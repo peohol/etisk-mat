@@ -4,6 +4,7 @@ import {
   instructionSteps,
   measuredAmount,
   presentIngredientLine,
+  fractionText,
   practicalMeasure,
   quantityText,
   recipeInstructionTexts,
@@ -313,6 +314,8 @@ export interface PipelineStores {
   closedGaps?: ReadonlySet<string>;
   /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
   adminInstructions?: AdminInstructionsStorePort;
+  /** Teksten i utkastet fremgangsmåten sist ble hentet fra (ADR 20261229-st09). Uten utkast skriver agenten den. */
+  usedStepDraft?: (candidateId: string) => Promise<readonly string[] | undefined>;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -1790,7 +1793,7 @@ export async function recipeGuidedStepContext(
     Recipe,
     "title" | "ingredients" | "removedIngredientIds" | "preparationSteps" | "cookingSteps" | "steps"
   >,
-  stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
+  stores: Pick<PipelineStores, "ingredients" | "adminInstructions" | "usedStepDraft">,
   candidateId?: string,
 ): Promise<GuidedStepGenerationContext> {
   const ingredients = (await stepLines(recipe.ingredients, stores)).map(
@@ -1800,7 +1803,7 @@ export async function recipeGuidedStepContext(
       // Samme mål som leseren får: ½ ts natron, ikke 2,3 g.
       const measure = practicalMeasure(line, ingredient);
       const amount = measure
-        ? `${Number(measure.quantity.toFixed(measure.unit === "ml" ? 0 : 2))} ${measure.unit}`
+        ? `${fractionText(measure.quantity) ?? Number(measure.quantity.toFixed(measure.quantity < 10 ? 2 : 0))} ${measure.unit}`
         : displayQuantity !== undefined &&
           `${quantityText(displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? displayUnit}`;
       return {
@@ -1816,12 +1819,16 @@ export async function recipeGuidedStepContext(
     recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0
       ? [...recipe.preparationSteps, ...recipe.cookingSteps]
       : recipe.steps;
-  const adminInstructions = await loadAdminInstructionLines(stores, candidateId);
+  // Er fremgangsmåten endret etter utkastet, gjelder ikke utkastet lenger.
+  const drafted = candidateId && (await stores.usedStepDraft?.(candidateId));
+  const isTextFixed = !!drafted && JSON.stringify(drafted) === JSON.stringify(freeformSteps);
+  const adminInstructions = isTextFixed ? [] : await loadAdminInstructionLines(stores, candidateId);
   const removed = await namedIngredients(recipe.removedIngredientIds ?? [], stores);
   return {
     recipeTitle: recipe.title,
     ingredients,
     freeformSteps,
+    ...(isTextFixed ? { isTextFixed } : {}),
     ...(removed.length > 0 ? { removedIngredients: removed.map(({ name }) => name) } : {}),
     ...(adminInstructions.length > 0 ? { adminInstructions } : {}),
   };
@@ -1900,7 +1907,9 @@ export async function runEquipStep(
   const result = {
     ...generation.data,
     steps: completeGeneratedSteps(
-      generation.data.steps,
+      context.isTextFixed
+        ? generation.data.steps.map(({ sensoryCue: _cue, ...step }) => step)
+        : generation.data.steps,
       await stepLines(recipe.ingredients, stores),
     ),
   };

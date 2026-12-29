@@ -97,6 +97,7 @@ export * from "./recipeStepGeneration";
 export * from "./recipeStepPresentation";
 export * from "./sensoryCue";
 export * from "./ingredientLinePresentation";
+export { fractionText } from "./quantityNotation";
 export * from "./provenance";
 export * from "./attributeProvenance";
 export * from "./agentTask";

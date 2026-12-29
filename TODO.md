@@ -320,7 +320,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Visningen: bare nyttig utstyr og nye ferdighetstegn, én «Tilbereding», egenskaper ved varen på linjen, og
         beregningsanslag som ikke ser ut som mengder å måle opp.
   - [x] Nye regler for agentene som skriver og kontrollerer stegene, og filformat for ferdige utkast.
-  - [ ] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
+  - [x] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
+  - [x] Kildens skjemål og brøker, gresk salat i nytt format, og én knapp for nye versjoner av synlige oppskrifter.
+  - [ ] De eksisterende oppskriftene kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten

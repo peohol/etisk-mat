@@ -14,6 +14,7 @@ import { getLiveIngredients } from "@/data/live-ingredients";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { selectPublishedNotLive } from "@/data/live-catalog-status";
+import { loadNewVersions } from "@/data/new-recipe-versions";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
 import { hasServingsGap } from "@/data/ingredient-gaps-core";
 import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../_components/labels";
@@ -22,6 +23,8 @@ import {
   agentFillRemovalAnchor,
   isRemovableAgentFillDimension,
 } from "@/app/ingredienser/[slug]/agent-fill-removal";
+import { FormBusyIndicator } from "../_components/FormBusyIndicator";
+import { showNewVersions } from "./actions";
 import { AgentFillOverviewList } from "./AgentFillOverview";
 import { AGENT_FILL_OVERVIEW_DIMENSIONS, buildAgentFillOverview } from "@/data/agent-fill-overview";
 import { loadRecentAgentFillTasks } from "@/lib/supabase/agent-fill-tasks";
@@ -34,13 +37,71 @@ export const metadata: Metadata = {
 // Beregner hull + leser beslutninger per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
+// `showNewVersions` skriver flere oppskrifter til databasen i samme forespørsel (ADR 0172).
+export const maxDuration = 60;
+
+/** Kvitteringen etter «Vis alle på nettstedet». */
+function NewVersionsOutcome({
+  vist,
+  feilet,
+  avbrutt,
+  stoppet,
+  remaining,
+}: {
+  vist?: string;
+  feilet?: string;
+  avbrutt?: string;
+  stoppet?: string;
+  remaining: number;
+}) {
+  if (vist === undefined && stoppet === undefined) return null;
+  const shown = Number(vist) || 0;
+  const failed = Number(feilet) || 0;
+  const interrupted = Number(avbrutt) || 0;
+  const notReached = remaining - failed - interrupted;
+  const isDone = stoppet === undefined && failed + interrupted + remaining === 0;
+  const text = stoppet
+    ? "Ingenting ble endret, fordi nettstedet ikke kan skrive til databasen akkurat nå."
+    : [
+        shown === 1
+          ? "Én oppskrift er oppdatert på nettstedet."
+          : `${shown} oppskrifter er oppdatert på nettstedet.`,
+        ...(failed > 0
+          ? [`${failed} kunne ikke oppdateres. Systemet må se på dem; å prøve igjen hjelper ikke.`]
+          : []),
+        ...(interrupted > 0
+          ? [
+              `${interrupted} ble avbrutt av en feil. Prøv igjen; skjer det på nytt, må systemet se på dem.`,
+            ]
+          : []),
+        ...(notReached > 0 ? [`${notReached} gjenstår. Trykk en gang til.`] : []),
+      ].join(" ");
+  return (
+    <p
+      role="status"
+      className={`mt-6 rounded-lg border p-4 text-sm ${
+        isDone
+          ? "border-green-200 bg-green-50 text-green-900"
+          : "border-amber-200 bg-amber-50 text-amber-900"
+      }`}
+    >
+      {text}
+    </p>
+  );
+}
+
 /**
  * «Oppskrifter og data» (ADR 0152, ADR 0190): det som faktisk venter på redaktøren, og innsyn i det
  * systemet gjør selv. Datahull i ingrediensene (klima, pris, næring, dyrevelferd) fylles av systemet
  * og er aldri en oppgave for redaktøren; de vises bare som en rolig status. En oppskrift er klar for
  * katalogen først når alle ingrediensene har data på plass (eller hullet er avklart som «ikke aktuelt»).
  */
-export default async function AdminGapsPage() {
+export default async function AdminGapsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vist?: string; feilet?: string; avbrutt?: string; stoppet?: string }>;
+}) {
+  const outcome = await searchParams;
   const [gapState, recipeDecisions, publishedIngredients, liveIngredients, views, agentFillTasks] =
     await Promise.all([
       loadIngredientGapState(),
@@ -79,6 +140,7 @@ export default async function AdminGapsPage() {
     publishedNotLive.map((recipe) => recipe.candidateId),
     gapState,
   );
+  const newVersions = await loadNewVersions(gapState);
   const waitingForSubRecipe = publishedNotLive.filter((recipe) => recipe.waitingFor.length > 0);
   const readyForCatalog = publishedNotLive.filter(
     (recipe) =>
@@ -118,7 +180,7 @@ export default async function AdminGapsPage() {
   });
   const openGapCount = openGapKeys.size;
 
-  const nothingToDo = readyForCatalog.length === 0;
+  const nothingToDo = readyForCatalog.length + newVersions.length === 0;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -127,10 +189,47 @@ export default async function AdminGapsPage() {
         lede="Oppskrifter som er klare til å vises, og det systemet arbeider med. Problemer i oppskriftene og manglende data om ingrediensene løser systemet selv."
       />
 
+      <NewVersionsOutcome {...outcome} remaining={newVersions.length} />
+
       {nothingToDo ? (
         <div className="mt-8">
           <EmptyState>Ingenting venter på deg akkurat nå.</EmptyState>
         </div>
+      ) : null}
+
+      {newVersions.length > 0 ? (
+        <Section
+          title="Nye versjoner av synlige oppskrifter"
+          count={newVersions.length}
+          description="Disse oppskriftene er på nettstedet, men i en eldre versjon. De nye er kontrollert og klare. Ett klikk viser alle."
+        >
+          <div className="em-card p-4">
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {newVersions.map((recipe) => (
+                <li key={recipe.candidateId}>
+                  <Link
+                    href={`/admin/pipeline/${recipe.candidateId}`}
+                    className="text-green-800 hover:underline"
+                  >
+                    {recipe.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <form action={showNewVersions} className="mt-4">
+              <FormBusyIndicator slowActionMs={65000} />
+              <button
+                type="submit"
+                className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"
+              >
+                {newVersions.length === 1
+                  ? "Vis den nye versjonen på nettstedet"
+                  : `Vis alle ${newVersions.length} på nettstedet`}
+              </button>
+              <p className="mt-2 text-xs text-gray-500">Det kan ta opptil et minutt.</p>
+            </form>
+          </div>
+        </Section>
       ) : null}
 
       {readyForCatalog.length > 0 ? (

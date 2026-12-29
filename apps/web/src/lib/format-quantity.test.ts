@@ -50,6 +50,40 @@ describe("roundToSignificantDigits", () => {
   });
 });
 
+describe("mengden på ingredienslinjen", () => {
+  const shown = (quantity: number, unit: "g" | "ml" | "ts" | "ss" | "stk", isExact?: true) =>
+    amountText({ quantity, unit, label: unit, ...(isExact ? { isExact } : {}) });
+
+  it("viser skjeer og stykker som brøker", () => {
+    expect([0.125, 0.25, 0.5, 0.75, 1.5].map((quantity) => shown(quantity, "ts"))).toEqual([
+      "⅛ ts",
+      "¼ ts",
+      "½ ts",
+      "¾ ts",
+      "1½ ts",
+    ]);
+    expect(shown(2 / 3, "stk")).toBe("⅔ stk");
+    expect(shown(1.1, "ss")).toBe("1,1 ss");
+    expect(shown(2, "ss")).toBe("2 ss");
+    expect(shown(0.5, "g")).toBe("0,5 g");
+  });
+
+  it("beholder kildens egne metriske mål, men runder av omregnede", () => {
+    expect([shown(575, "ml", true), shown(1350, "g", true), shown(125, "ml", true)]).toEqual([
+      "575 ml",
+      "1350 g",
+      "125 ml",
+    ]);
+    // 575 ml til halvannen gang så mange er 862,5.
+    expect(shown(862.5, "ml", true)).toBe("865 ml");
+    expect([shown(237, "ml"), shown(1420, "ml"), shown(681, "g")]).toEqual([
+      "240 ml",
+      "1400 ml",
+      "680 g",
+    ]);
+  });
+});
+
 describe("fmtQty", () => {
   it("bruker norsk desimalkomma", () => {
     expect(fmtQty(9.33)).toBe("9,3");
@@ -96,10 +130,10 @@ describe("formatEnvironmentValue", () => {
 describe("mengder man kan måle opp", () => {
   it("runder små volum til nærmeste 5 ml og resten til to gjeldende siffer", () => {
     // ⅓, ¾ og 1 amerikansk kopp er 79, 178 og 237 ml.
-    expect([79, 178, 237, 5].map((ml) => roundDisplayQuantity(ml, "ml"))).toEqual([
+    expect([79, 178, 237, 5].map((ml) => roundDisplayQuantity(ml, { unit: "ml" }))).toEqual([
       80, 180, 240, 5,
     ]);
-    expect(roundDisplayQuantity(81, "g")).toBe(81);
+    expect(roundDisplayQuantity(81, { unit: "g" })).toBe(81);
   });
 
   it("skriver «1 løk», ikke «1 stk løk»", () => {

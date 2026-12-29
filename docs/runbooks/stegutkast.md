@@ -28,6 +28,26 @@ skriver utkastet, og kjøringen bruker teksten ordrett. Skjemaet er `StepDraft` 
 Mengder og ingredienser kan ikke endres her. Slikt rettes i agentkøen
 ([agent-API-et](agent-api.md#spørsmål-på-oppskrifter-trinn-c)).
 
+En linje som er satt inn igjen, blir stående ved senere kjøringer: den gir ikke lenger noen sak, så den gamle avgjørelsen
+om å ta den ut brukes ikke igjen.
+
+## Finne oppskriftene
+
+`pnpm pipeline outdated-steps` viser oppskriftene der stegene er skrevet etter de gamle reglene, og om det ligger et utkast.
+
+## Ta utkastene i bruk
+
+1. Utkastene må være på `main`.
+2. Koordinatoren bestiller én kjøring med `request_recipe_reruns` og `stepsOnly: { candidateIds }` (høyst 100).
+   Oppskrifter uten utkast kan også være med; da skriver kjøringen teksten selv.
+3. `rerun-ordered` legger inn utkastet, flytter filen til `work/<kandidat>/step-draft.json` og setter oppskriften til
+   `explained`. Har utkastet en feil, står oppskriften urørt, og meldingen sier hva som er galt.
+4. Kjøringen tar utstyrssteget og den uavhengige kontrollen som vanlig. Skårene regnes ikke ut på nytt.
+5. Oppskrifter som alt er synlige, viser den nye teksten når redaktøren trykker «Vis alle på nettstedet» under
+   «Nye versjoner av synlige oppskrifter» i Admin → «Oppskrifter og data».
+
+Oppskrifter med en redaktørendring (speilegg, gresk salat) kan ikke bestilles før endringen er fjernet.
+
 ## Kontroll
 
 `pnpm vitest run apps/worker/src/pipeline/stepDrafts.test.ts` sier hva som må rettes i hvert utkast. CI kjører den samme

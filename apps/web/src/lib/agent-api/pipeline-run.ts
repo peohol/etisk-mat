@@ -1,5 +1,4 @@
 import "server-only";
-import { refetchOrderId } from "@etisk-mat/domain";
 import type { PipelineRunPort, PipelineRunView, RecipeImportView } from "@etisk-mat/agent-api";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { triggerPipelineRun, type TriggerPipelineResult } from "@/lib/pipeline-trigger";
@@ -11,7 +10,9 @@ import {
   intakeDeadline,
   listRunRequests,
   recipeLockRows,
+  recipeOrderId,
   submissionLockRow,
+  type RecipeOrder,
   type RunRequest,
 } from "./run-locks";
 
@@ -179,6 +180,8 @@ export interface PipelineRunTargets {
   refetchIds?: readonly string[];
   /** Les dem på nytt også når kildesiden er uendret (#862). */
   rereadUnchanged?: boolean;
+  /** Oppskrifter som bare skal få nye steg, uten ny skåring (ADR 20261229-st09). */
+  stepsOnlyIds?: readonly string[];
   submissionIds?: readonly string[];
 }
 
@@ -195,13 +198,17 @@ export async function requestPipelineRun(
     candidateIds: rerunIds = [],
     refetchIds = [],
     rereadUnchanged = false,
+    stepsOnlyIds = [],
     submissionIds = [],
   }: PipelineRunTargets,
   reason: string,
   requestedBy: string,
 ): Promise<PipelineRunOutcome> {
-  const refetch = new Set(refetchIds);
-  const candidateIds = [...new Set([...rerunIds, ...refetchIds])];
+  const orders = new Map<string, RecipeOrder>([
+    ...stepsOnlyIds.map((id) => [id, "steps"] as const),
+    ...refetchIds.map((id) => [id, rereadUnchanged ? "reread" : "refetch"] as const),
+  ]);
+  const candidateIds = [...new Set([...rerunIds, ...orders.keys()])];
   const targets = [...candidateIds, ...submissionIds];
   const state = await loadRunState();
   if (runsInProgress(state).length > 0) {
@@ -211,9 +218,7 @@ export async function requestPipelineRun(
   // så en samtidig forespørsel for det samme ikke får dem. Radene vi har sett, er fra ferdige kjøringer; en
   // rad som er kommet til etterpå, er nyere og blir stående.
   const rows = [
-    ...candidateIds.flatMap((id) =>
-      recipeLockRows(id, { refetch: refetch.has(id), rereadUnchanged }),
-    ),
+    ...candidateIds.flatMap((id) => recipeLockRows(id, orders.get(id))),
     ...submissionIds.map(submissionLockRow),
   ];
   const store = getRecipeRerunRequestStore();
@@ -236,8 +241,13 @@ export async function requestPipelineRun(
       );
     }
   };
-  // Tok en samtidig bestilling oppskriften, skal den ikke få med seg vår bestilling av ny henting.
-  const lost = new Set(alreadyRunning.map((id) => refetchOrderId(id, rereadUnchanged)));
+  // Tok en samtidig bestilling oppskriften, skal den ikke få med seg det vi bestilte.
+  const lost = new Set(
+    alreadyRunning.flatMap((id) => {
+      const order = orders.get(id);
+      return order ? [recipeOrderId(id, order)] : [];
+    }),
+  );
   await releaseLocks(claimed.filter((row) => lost.has(row.candidateId)));
   if (toRun.size === 0) return { outcome: "already_running", alreadyRunning };
 
@@ -247,14 +257,14 @@ export async function requestPipelineRun(
           `Kjør «pnpm pipeline intake-submissions» og deretter pipelinen for de nye innsendingene (${submissionsToRun.join(", ")}).`,
         ]
       : []),
-    ...(recipesToRun.some((id) => refetch.has(id))
+    ...(recipesToRun.some((id) => refetchIds.includes(id))
       ? [
           "Kjør først «pnpm pipeline refetch-ordered» (henter kildesiden på nytt for det som er bestilt).",
         ]
       : []),
     ...(recipesToRun.length > 0
       ? [
-          `Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter) og «pnpm pipeline resume-held-back» (tilbakeholdte oppskrifter) og «pnpm pipeline rerun-ordered» (rettet i koden), og deretter pipelinen for ${recipesToRun
+          `Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter) og «pnpm pipeline resume-held-back» (tilbakeholdte oppskrifter) og «pnpm pipeline rerun-ordered» (rettet i koden, eller bare nye steg), og deretter pipelinen for ${recipesToRun
             .map((id) => {
               const title = loadCandidateRecipe(id)?.title;
               return title ? `«${title}» (${id})` : id;

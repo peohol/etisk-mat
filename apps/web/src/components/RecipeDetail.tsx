@@ -892,19 +892,23 @@ export function RecipeDetail({
                     const canCycle = options.length > 1;
                     // Avrundede, tetthets-/standardvekt-utledede mål får «~».
                     const approximate = current.derived ? "~" : "";
-                    const qtyText = `${approximate}${quantityText(current.quantity, current.quantityMin, displayQuantityFormat(current.unit))}`;
+                    const qtyText = `${approximate}${quantityText(current.quantity, current.quantityMin, displayQuantityFormat(current))}`;
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
                     const asideMeasure = lineComplementaryAside(options, current.key);
                     const aside =
                       asideMeasure != null
-                        ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, displayQuantityFormat(asideMeasure.unit))} ${asideMeasure.unit}`
+                        ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, displayQuantityFormat(asideMeasure))} ${asideMeasure.unit}`
                         : null;
                     const countedWeight = countedWeightText(line, scale);
                     return (
                       <div className="em-ingline" key={index}>
-                        <span className="em-ingline__q em-mono">{qtyText}</span>
+                        <span
+                          className={`em-ingline__q em-mono${/\p{No}/u.test(qtyText) ? " em-ingline__q--fraction" : ""}`}
+                        >
+                          {qtyText}
+                        </span>
                         <button
                           type="button"
                           onClick={() =>

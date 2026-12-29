@@ -48,9 +48,9 @@ describe("equipmentMentionedInText", () => {
     expect(equipmentMentionedInText("Du skal vente i ti minutter.").map((e) => e.id)).not.toContain(
       "skal",
     );
-    expect(
-      equipmentMentionedInText("Hell alt i langpannen.").map((e) => e.id),
-    ).not.toContain("stekepanne");
+    expect(equipmentMentionedInText("Hell alt i langpannen.").map((e) => e.id)).not.toContain(
+      "stekepanne",
+    );
   });
 });
 
@@ -70,6 +70,18 @@ describe("detectEquipmentReviewIssues (ADR 0154: begge retninger)", () => {
       TS,
     );
     expect(issues.filter((i) => i.kind === "unused_equipment")).toEqual([]);
+  });
+
+  it("«bollen» i teksten er dekket av «salatbolle» på lista", () => {
+    const missing = (equipment: string[]) =>
+      detectEquipmentReviewIssues(
+        "cand",
+        equipment,
+        ["Ha melonen i en salatbolle.", "Ha løken i bollen."],
+        "2026-12-29T00:00:00Z",
+      ).filter(({ kind }) => kind === "missing_equipment");
+    expect(missing(["salatbolle"])).toEqual([]);
+    expect(missing(["kniv"])).toHaveLength(1);
   });
 
   it("beholder-navn med formålshale matcher trinnteksten («bolle til gulrøtter» ↔ «i en stor bolle»)", () => {

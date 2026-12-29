@@ -32,6 +32,7 @@ import {
   isEstimatedPortion,
   presentIngredientLine,
   purchaseName,
+  isMetricInSource,
   practicalMeasure,
   withoutCoating,
 } from "@etisk-mat/domain";
@@ -552,6 +553,8 @@ export interface RecipeIngredientView {
   estimatedPortion?: true;
   /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det. */
   practicalMeasure?: PracticalMeasure;
+  /** Mengden er kildens egen, i metriske mål, og avrundes ikke slik en omregnet mengde gjør. */
+  isMetricInSource?: true;
   slug?: string;
   gramPerPiece?: number;
   /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123) – delenhet↔g-veksling. */
@@ -1325,6 +1328,7 @@ export function pipelineRecipeView(
         : {}),
       ...(isEstimatedPortion(line) ? { estimatedPortion: true as const } : {}),
       ...(measure !== undefined ? { practicalMeasure: measure } : {}),
+      ...(isMetricInSource(line) ? { isMetricInSource: true as const } : {}),
       slug: ingredient?.slug,
       gramPerPiece: gramPerPieceFor(line, ingredient),
       gramPerCountedUnit: ingredient?.gramPerCountedUnit,

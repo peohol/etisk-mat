@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { REFETCH_ORDER_PREFIX, refetchOrderId } from "@etisk-mat/domain";
+import { isOrderDetail, refetchOrderId, stepsOrderId } from "@etisk-mat/domain";
 import { candidateById, loadCandidateRecipe } from "@/data/recipe-review";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
@@ -30,8 +30,8 @@ export interface RunRequest {
 export async function listRunRequests(sinceIso: string): Promise<RunRequest[]> {
   const rows = (await getRecipeRerunRequestStore()?.listSince(sinceIso)) ?? [];
   return rows.flatMap(({ candidateId, baseline, requestedAt }) => {
-    // Bestillingen av ny henting står ved siden av oppskriftens egen låsrad, og er ikke et eget mål.
-    if (candidateId.startsWith(REFETCH_ORDER_PREFIX)) return [];
+    // Hva som er bestilt, står ved siden av oppskriftens egen låsrad, og er ikke et eget mål.
+    if (isOrderDetail(candidateId)) return [];
     const isSubmission = candidateId.startsWith(SUBMISSION_LOCK_PREFIX);
     return {
       type: isSubmission ? "submission" : "recipe",
@@ -48,21 +48,20 @@ export const submissionLockRow = (submissionId: string) => ({
   baseline: createHash("sha256").update(`intake:${submissionId}`).digest("hex"),
 });
 
+/** Hva kjøringen skal gjøre med en oppskrift, når det ikke er å ta i bruk løsninger eller skåre på nytt. */
+export type RecipeOrder = "refetch" | "reread" | "steps";
+
+/** Id-en `order` lagres med, som `refetch-ordered` og `rerun-ordered` leser. */
+export const recipeOrderId = (candidateId: string, order: RecipeOrder): string =>
+  order === "steps" ? stepsOrderId(candidateId) : refetchOrderId(candidateId, order === "reread");
+
 /**
- * Låsraden for en oppskrift. Skal kilden hentes på nytt (`refetch`), følger bestillingen med i en egen rad som
- * `refetch-ordered` leser. Låsraden er den samme for begge, så to bestillinger av samme oppskrift aldri går.
+ * Låsraden for en oppskrift, og en egen rad med hva som er bestilt (`order`). Låsraden er den samme for alle, så to
+ * bestillinger av samme oppskrift aldri går.
  */
-export const recipeLockRows = (
-  candidateId: string,
-  {
-    refetch = false,
-    rereadUnchanged = false,
-  }: { refetch?: boolean; rereadUnchanged?: boolean } = {},
-) => {
+export const recipeLockRows = (candidateId: string, order?: RecipeOrder) => {
   const lock = { candidateId, baseline: candidateBaseline(candidateId) };
-  return refetch
-    ? [lock, { ...lock, candidateId: refetchOrderId(candidateId, rereadUnchanged) }]
-    : [lock];
+  return order ? [lock, { ...lock, candidateId: recipeOrderId(candidateId, order) }] : [lock];
 };
 
 /**

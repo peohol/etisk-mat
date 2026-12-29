@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isMetricInSource,
   practicalMeasure,
   presentIngredientLine,
   purchaseName,
@@ -160,5 +161,25 @@ describe("practicalMeasure", () => {
       practicalMeasure(salt, { canonicalName: "Salt", densityGramPerMl });
     expect(withDensity(1.2)).toEqual({ quantity: 1, unit: "ts" });
     expect(withDensity(0.4)).toBeUndefined();
+  });
+});
+
+describe("isMetricInSource", () => {
+  const states = (displayQuantity: number, displayUnit: "g" | "ml", source: string) =>
+    isMetricInSource({ displayQuantity, displayUnit, sourceLines: [source] });
+
+  it("kjenner igjen kildens egne gram og ml", () => {
+    expect(states(575, "ml", "5.75 dl (575 ml) water")).toBe(true);
+    expect(states(600, "ml", "6 dl melk")).toBe(true);
+    expect(states(1000, "ml", "1 liter vann")).toBe(true);
+    expect(states(1350, "g", "3 lbs (1350 g), chicken parts")).toBe(true);
+  });
+
+  it("er ikke fornøyd med en omregnet mengde", () => {
+    expect(states(237, "ml", "1 cup water")).toBe(false);
+    expect(states(1420, "ml", "3 pints water")).toBe(false);
+    expect(states(681, "g", "1¼–1½ pounds of fish")).toBe(false);
+    // Tallet er et annet mål enn det på linjen.
+    expect(states(100, "ml", "100 g carrots")).toBe(false);
   });
 });

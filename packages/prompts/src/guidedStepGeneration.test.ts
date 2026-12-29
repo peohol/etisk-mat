@@ -34,7 +34,7 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("lar retten avgjøre hvor mye som klargjøres på forhånd", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.11.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.12.0");
     // Ingen absolutte krav om beholdere eller faser.
     expect(prompt).not.toMatch(/\bR\d+:/u);
     expect(prompt).not.toContain("FORBEREDELSER");
@@ -73,6 +73,16 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("[2] hvitløk (valgfritt)");
     expect(prompt).toContain("Hakk løken.");
     expect(prompt).toContain("Stek i 3 minutter.");
+  });
+
+  it("ber bare om koblinger, utstyr og nedtellinger når teksten er ferdig", () => {
+    const fixed = guidedStepGenerationPrompt({ ...ctx, isTextFixed: true });
+    expect(fixed).toContain("ordrett");
+    expect(fixed).toContain("## Utstyr");
+    expect(fixed).not.toContain("## Språk");
+    expect(fixed).not.toContain("## Eksempler på nivået");
+    expect(fixed).not.toContain(HOME_COOK_QUESTION);
+    expect(prompt).toContain(HOME_COOK_QUESTION);
   });
 
   it("fletter inn beskjeder fra redaksjonen som egen seksjon (ADR 0160), og utelater den ellers", () => {

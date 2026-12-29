@@ -100,6 +100,23 @@ export const UNICODE_FRACTIONS: Record<string, number> = {
   "⅙": 1 / 6,
   "⅚": 5 / 6,
 };
+/** Brøkene man har skjeer til, eller deler en vare i. */
+const PRACTICAL_FRACTIONS = ["⅛", "¼", "⅓", "½", "⅔", "¾"].map(
+  (char) => [char, UNICODE_FRACTIONS[char]!] as const,
+);
+/** 0,33 og 0,13 er avrundet fra ⅓ og ⅛. */
+const FRACTION_TOLERANCE = 0.01;
+
+/** Mengden som brøk når den er en: 0,5 er «½» og 1,25 er «1¼». Ellers `undefined`, også for hele tall. */
+export function fractionText(quantity: number): string | undefined {
+  const whole = Math.floor(quantity);
+  const [char] =
+    PRACTICAL_FRACTIONS.find(
+      ([, value]) => Math.abs(quantity - whole - value) < FRACTION_TOLERANCE,
+    ) ?? [];
+  return char && `${whole || ""}${char}`;
+}
+
 /** Unicode-brøkene som tegnklasse-innhold, så alle regex-er i domenelaget kjenner de samme. */
 export const FRACTION_CHARS = Object.keys(UNICODE_FRACTIONS).join("");
 

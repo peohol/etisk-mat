@@ -260,7 +260,7 @@ async function writeExplainPrompt(
  * forklarings-suksess og (re)genereres ved første equip-submit hvis svar-filen mangler (samme
  * robusthet som kanonisering/forklaring).
  */
-async function writeEquipPrompt(
+export async function writeEquipPrompt(
   baseDir: string,
   candidateId: string,
   recipe: Recipe,

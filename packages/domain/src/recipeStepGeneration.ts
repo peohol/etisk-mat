@@ -81,20 +81,40 @@ export function stepsNamingContainers(
   );
 }
 
+/** Feilmeldinger når stegene ikke gjengir den ferdige teksten ordrett, i samme rekkefølge. */
+function changedTexts(
+  steps: readonly Pick<RecipeStep, "order" | "text">[],
+  fixedTexts: readonly string[],
+): string[] {
+  if (steps.length !== fixedTexts.length) {
+    return [
+      `Teksten har ${fixedTexts.length} steg, men svaret har ${steps.length}. Ett steg per tekst.`,
+    ];
+  }
+  const texts = [...steps].sort((a, b) => a.order - b.order).map(({ text }) => text.trim());
+  return fixedTexts.flatMap((text, index) =>
+    texts[index] === text.trim() ? [] : [`Steg ${index} skal ha teksten ordrett: «${text}»`],
+  );
+}
+
 /**
  * Bygger et `RecipeStepGenerationResult`-skjema bundet til oppskriftens ANTALL ingredienslinjer: hver
  * `ingredientRefs[].recipeIngredientPosition` må peke på en gyldig linje (0..count-1), slik at et steg
  * aldri refererer en ingrediens som ikke finnes. Håndheves på validering, ikke bare i prompten (samme
  * mønster som `explanationSchemaFor`). Med `recipeTexts` (fremgangsmåten og notatene) må også tider,
  * nedtellinger og grader stå i oppskriften (#689). Med `ingredientNames` avvises tekst som viser til beholdere med
- * navn etter maten.
+ * navn etter maten. Med `fixedTexts` er teksten ferdig skrevet, og hvert steg må gjengi den ordrett.
  */
 export function recipeStepGenerationSchemaFor(
   recipeIngredientCount: number,
   recipeTexts?: readonly string[],
   ingredientNames?: readonly string[],
+  fixedTexts?: readonly string[],
 ) {
   return RecipeStepGenerationResult.superRefine((result, ctx) => {
+    for (const message of fixedTexts ? changedTexts(result.steps, fixedTexts) : []) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
+    }
     for (const message of ingredientNames
       ? stepsNamingContainers(result.steps, ingredientNames)
       : []) {

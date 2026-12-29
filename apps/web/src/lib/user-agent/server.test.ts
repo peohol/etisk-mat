@@ -254,7 +254,7 @@ describe("get_recipes", () => {
       return recipe.ingredients.map(({ text }: { text: string }) => text).join();
     };
     expect(await lentils(4)).toContain("250 g tørkede røde linser");
-    expect(await lentils(2)).toContain("130 g tørkede røde linser");
+    expect(await lentils(2)).toContain("125 g tørkede røde linser");
     const [four] = await call("get_recipes", { ids: [LENTIL_STEW] });
     expect(four.ingredients).toBeDefined();
     expect(four.steps).toBeUndefined();
