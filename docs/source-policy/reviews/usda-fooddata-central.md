@@ -11,7 +11,9 @@
 - **Kilde-id:** `src-usda-fooddata-central`.
 - **Referanse:** U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, SR Legacy,
   april 2018. <https://fdc.nal.usda.gov/>
-- **Lisens:** public domain (CC0 1.0). USDA ber om å bli oppgitt som kilde.
+- **Lisens:** public domain (CC0 1.0), lest 29.12.2026 i [USDAs API-guide](https://fdc.nal.usda.gov/api-guide):
+  «USDA FoodData Central data are in the public domain and they are not copyrighted. They are published under
+  CC0 1.0 Universal». USDA ber om å bli oppgitt som kilde.
 
 ## Hva som brukes
 
@@ -27,7 +29,13 @@ CSV-pakken. Regler for valg, omregning og sikkerhet står i
 - Bare næring. Vekt per mål, spiselig andel og andre opplysninger hos USDA er ikke godkjent.
 - `src-usda-canned-ripe-olives` er en egen, eldre godkjenning av en annen USDA-standard, bare for avrent vekt.
 
-## Gjenstår
+## Importen
 
-- Lisensteksten og filformatet bekreftes hos USDA når CSV-pakken hentes. Nettstedet var ikke åpnet i
-  arbeidsmiljøet da dette ble skrevet.
+`FoodData_Central_sr_legacy_food_csv_2018-04.zip` ble hentet fra
+[nedlastingssiden](https://fdc.nal.usda.gov/download-datasets/) 29.12.2026. Filformatet, enhetene og kodene stemte
+med det importen krever, blant annet 2000 (sukker i alt, g), 1062 (energi, kJ) og 1093 (natrium, mg). Alle tallene
+i kopien er sammenlignet med CSV-filene med et eget skript, uten avvik.
+
+Av 7793 matvarer er 5099 med. 847 er ferdigmat, barnemat og restaurantmat. 1847 mangler et tall vi krever av
+Matvaretabellen, oftest sukker (1702). Mange av dem er rå grønnsaker, lam, vilt og fisk. De kan ikke velges, fordi et
+tall som mangler, aldri regnes som 0.

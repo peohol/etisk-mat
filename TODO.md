@@ -107,7 +107,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       næring ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Næring kan hentes fra USDA når Matvaretabellen mangler matvaren
       ([ADR 20261229-364k](docs/adr/20261229-364k-naering-fra-usda-nar-matvaretabellen-mangler-matvaren.md)).
-- [ ] Legg inn USDAs tabell med `import-usda` når fdc.nal.usda.gov er åpnet, og fyll sterk chilisaus
+- [x] USDAs tabell (SR Legacy, 5099 matvarer) er lagt inn.
+- [ ] Kunnskap fyller sterk chilisaus med `fdc:174527`
       ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
       ([#887](https://github.com/peohol/etisk-mat/issues/887)).

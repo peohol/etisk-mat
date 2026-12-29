@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  acquireUsdaSnapshot,
   INGREDIENT_DATA_BORROWS,
   NewIngredientNutritionSnapshot,
   nutritionSnapshotData,
@@ -12,42 +13,18 @@ import { pipelineRecipeView } from "./recipe-data";
 
 const SAUCE = "ing-sterk-chilisaus";
 
-// Oppdiktet rad på USDA-tabellens form, med omtrent det saltet en tynn chilisaus har.
-const grams = (nutrientId: string, quantity: number, unit = "g") => ({
-  nutrientId,
-  sourceId: "A",
-  quantity,
-  unit,
-});
+const acquired = await acquireUsdaSnapshot("174527");
+if (!acquired.ok) throw new Error(acquired.message);
 const snapshot = NewIngredientNutritionSnapshot.parse({
   ingredientId: SAUCE,
   ingredientName: "Sterk chilisaus",
   sourceRecordId: "src-usda-fooddata-central",
-  foodId: "900001",
-  foodName: "Sauce, hot",
-  row: {
-    retrievedAt: "2026-12-29T08:00:00.000Z",
-    snapshotHash: `sha256:${"0".repeat(64)}`,
-    raw: {
-      foodId: "900001",
-      foodName: "Sauce, hot",
-      foodGroupId: "Soups, Sauces, and Gravies",
-      energy: { sourceId: "A", quantity: 46, unit: "kJ" },
-      calories: { sourceId: "A", quantity: 11, unit: "kcal" },
-      constituents: [
-        grams("1003", 0.5),
-        grams("1004", 0.4),
-        grams("1005", 1.8),
-        grams("1079", 0.3),
-        grams("2000", 1.3),
-        grams("1258", 0.1),
-        grams("1093", 2400, "mg"),
-      ],
-    },
-  },
-  sourceCodes: { A: "Analytical" },
+  foodId: "174527",
+  foodName: acquired.foodName,
+  row: acquired.row,
+  sourceCodes: acquired.sourceCodes,
   origin: "agent",
-  lookupKey: "fdc:900001",
+  lookupKey: "fdc:174527",
   rationale: "Test.",
   createdBy: "arbeid",
 });
@@ -76,10 +53,10 @@ describe("næring fra USDA i oppskriftene (#941)", () => {
     expect(sources(before)).toEqual(["Matvaretabellen"]);
 
     const after = pipelineRecipeView(recipe, usda);
-    // Regnet for hånd: 50 ml saus med vekten til eddik (1 g/ml) er 50 g. 2,4 g natrium × 2,5 = 6 g salt per 100 g,
-    // altså 3 g salt i retten og 1 g per porsjon. Kilden til oppskriften tilsier ca. 1 g.
+    // Regnet for hånd: 50 ml saus med vekten til eddik (1 g/ml) er 50 g. 2,643 g natrium × 2,5 = 6,6075 g salt
+    // per 100 g, altså 3,30375 g salt i retten og 1,10 g per porsjon. Kilden til oppskriften tilsier ca. 1 g.
     expect(recipe.servings).toBe(3);
-    expect(sauceSalt(after)).toBeCloseTo(3, 5);
+    expect(sauceSalt(after)).toBeCloseTo(3.30375, 5);
     expect(sources(after)).toEqual(expect.arrayContaining(["USDA FoodData Central"]));
   });
 
