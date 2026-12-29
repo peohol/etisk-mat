@@ -673,13 +673,13 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(explained.ok).toBe(true);
     expect(explained.message).toContain("Neste: utstyr");
 
-    // Forklarings-suksess skrev utstyrs-prompten med oppskriftsgrunnlaget (tittel + R1-reglene).
+    // Forklarings-suksess skrev utstyrs-prompten med oppskriftsgrunnlaget (tittel og ingredienslinjene).
     const prompt = await readFile(
       path.join(baseDir, "work", candidateId, "equip.prompt.md"),
       "utf8",
     );
     expect(prompt).toContain("Linsegryte med gulrot");
-    expect(prompt).toContain("R1:");
+    expect(prompt).toContain("## Beholdere");
 
     await putResponse(candidateId, "equip", VALID_GUIDED_STEPS);
     const equipped = await handleSubmit(candidateId, "equip", baseDir, testIo);

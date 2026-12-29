@@ -298,7 +298,7 @@ describe("planReviewResolutions", () => {
       unspecifiedAccepted: true,
     });
 
-    // Valgfritt krydder med alternativ i notatet (caprese): blir ikke-valgfritt, alternativet beholdes.
+    // Valgfritt krydder med alternativ i notatet (caprese): er fortsatt valgfritt, og alternativet beholdes.
     const herbs = makeRecipe([
       line({
         ingredientId: "ing-italiensk-krydder",
@@ -321,7 +321,7 @@ describe("planReviewResolutions", () => {
     );
     expect(accepted.recipe.ingredients[0]).toMatchObject({
       note: "etter smak, eller oregano og pepper",
-      optional: false,
+      optional: true,
       unspecifiedAccepted: true,
     });
     expect(detectRecipeShapeReviewIssues("cand-1", accepted.recipe.ingredients, TS)).toEqual([]);

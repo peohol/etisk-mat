@@ -120,6 +120,8 @@ export function estimatedQuantityNote(
   return existingNote ? `${estimate}; ${existingNote}` : estimate;
 }
 
+const WEIGHED_DRY = "veid tørr";
+
 /** Matvarens navn sier at den er tørr («Ris, polert, langkornet, tørr»), så vekten gjelder før koking. */
 const DRY_FOOD_NAME = /(?<!\p{L})tørre?(?!\p{L})/iu;
 
@@ -138,7 +140,7 @@ export function standardPortionNote(
   if (existingNote && hasEstimatedQuantityNote({ note: existingNote })) {
     return existingNote.includes(loan) ? existingNote : `${existingNote}; ${loan}`;
   }
-  const dry = DRY_FOOD_NAME.test(foodName) ? ", veid tørr" : "";
+  const dry = DRY_FOOD_NAME.test(foodName) ? `, ${WEIGHED_DRY}` : "";
   const portion =
     `${ESTIMATED_NOTE}${dry} (kilden oppgir ingen), én vanlig porsjon per person` +
     (loan && `, ${loan}`);
@@ -173,3 +175,9 @@ export function splitEstimatedNote(line: {
  */
 export const isEstimatedPortion = (line: { note?: string | null | undefined }): boolean =>
   /per person/u.test(splitEstimatedNote(line)?.basis ?? "");
+
+/** Hvordan en anslått porsjon er veid, når det ikke er som den serveres: «ca. 330 g ris, veid tørr». */
+export const portionWeighing = (line: { note?: string | null | undefined }): string | undefined =>
+  isEstimatedPortion(line) && splitEstimatedNote(line)?.basis.includes(WEIGHED_DRY)
+    ? WEIGHED_DRY
+    : undefined;

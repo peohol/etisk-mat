@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   INGREDIENT_CATEGORY_LABELS_NB,
   isEstimatedPortion,
+  portionWeighing,
   practicalMeasure,
   presentIngredientLine,
   withPresentedDetails,
@@ -109,7 +110,7 @@ function buildGatherGroups(
       position,
       name: presented.name,
       quantity,
-      note: presented.details,
+      note: [presented.details, portionWeighing(line)].filter(Boolean).join(", ") || undefined,
       optional: line.optional,
       ...(substitutions !== undefined ? { substitutions } : {}),
       ...(globalSubstitution !== undefined ? { globalSubstitution } : {}),

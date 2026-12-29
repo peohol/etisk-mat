@@ -1,6 +1,10 @@
 import { foldDiacritics, norwegianStemPattern } from "./common";
 import { quantitiesNotHighestInRange } from "./quantityCrossCheck";
-import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
+import {
+  isOptionalInSource,
+  lostSourceQuantities,
+  lostSourceQuantityExplanation,
+} from "./sourceQuantity";
 import {
   canonicalizeEquipmentName,
   isEquipmentNameInText,
@@ -15,7 +19,8 @@ import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
 import type { SkepticFinding } from "./skepticReview";
-import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
+import type { RecipeStep, StepKind } from "./recipeStep";
+import { instructionSteps } from "./recipeStepEditing";
 import {
   checkStepContainerConsistency,
   type ContainerConsistencyProblemKind,
@@ -112,6 +117,9 @@ function buildLineIssue(params: {
  *    står kildelinjen i forklaringen og konteksten, og linjen kan ikke godtas uten mengde. Oppgir kilden
  *    et intervall, og linjen har en annen mengde enn høyeste verdi, meldes det på samme måte (#616).
  *
+ * En linje kilden selv kaller valgfri («garlic (optional)»), er ikke en mangel når kilden ikke oppgir mengde: den
+ * vises som valgfri og regnes ikke med.
+ *
  * Vi flagger bevisst IKKE lenger `optional` (en valgfri ingrediens med en tydelig mengde er fullt
  * publiserbar; `optional` er rent visning og teller likt i skåringen) eller mengde-tokens i
  * fritekstNOTATER (notatet er ren tilleggsinfo – f.eks. et bytteforslag «kan byttes med ¼ ss estragon»
@@ -129,8 +137,11 @@ export function detectRecipeShapeReviewIssues(
   const notHighest = quantitiesNotHighestInRange(ingredients);
   ingredients.forEach((line, linePosition) => {
     const lostSourceLine = lost.get(linePosition);
-    // Godtatt uten mengde av redaksjonen (ADR 0184): ikke lenger en mangel, med mindre kilden oppgir den.
-    if (line.unspecifiedQuantity && (!line.unspecifiedAccepted || lostSourceLine !== undefined)) {
+    // Godtatt uten mengde av redaksjonen (ADR 0184), eller valgfri i kilden: ikke en mangel, med mindre kilden
+    // oppgir mengden.
+    const canBeWithoutQuantity =
+      line.unspecifiedAccepted === true || (line.optional && isOptionalInSource(line));
+    if (line.unspecifiedQuantity && (!canBeWithoutQuantity || lostSourceLine !== undefined)) {
       issues.push(
         buildLineIssue({
           candidateId,
@@ -358,10 +369,9 @@ export function detectUncertainCoatingReviewIssues(
 /**
  * Utstyrsdeteksjon BEGGE veier (ADR 0102 problem 2 + ADR 0154):
  *
- *  1. `unused_equipment` (`warning`): utstyr på lista som verken nevnes i fremgangsmåten, er
- *     implisert av handlingene (R10: kniv av «hakk», kjøkkenvekt av «vei» – prompt-reglene holder
- *     bevisst slike redskap UTE av trinnteksten, R11), eller kanonisk omtales via vokabularet.
- *     Holder ikke publisering alene – admin fjerner det eller beskriver bruken.
+ *  1. `unused_equipment` (`warning`): utstyr på lista som ingen steg bruker: det er verken koblet til et
+ *     steg (`usedInSteps`), nevnt i teksten, eller implisert av handlingene (kniv av «hakk»). At teksten
+ *     ikke nevner utstyret, er ikke en feil: leseren skal ikke måtte lese om stekespaden.
  *  2. `missing_equipment` (`blocker`, R8-kompletthet): et kjerneutstyr (kokekar/beholder/ovn,
  *     `requireListed` i vokabularet) omtales i et trinn, men ingenting på utstyrslista kanoniserer
  *     til samme utstyr. Presis (ordgrense + kuratert vokabular) – derfor blokkerende.
@@ -374,7 +384,9 @@ export function detectEquipmentReviewIssues(
   equipment: readonly string[],
   steps: readonly string[],
   detectedAt: string,
+  usedInSteps: readonly string[] = [],
 ): ReviewIssue[] {
+  const boundNames = new Set(usedInSteps.map((name) => name.trim().toLowerCase()));
   const stepsText = steps.join(" \n ").toLowerCase().normalize("NFC");
   const issues: ReviewIssue[] = [];
 
@@ -387,6 +399,7 @@ export function detectEquipmentReviewIssues(
 
   // Retning 1: oppført, men ikke brukt/implisert.
   for (const equipmentName of equipment) {
+    if (boundNames.has(equipmentName.trim().toLowerCase())) continue;
     const canonical = canonicalizeEquipmentName(equipmentName);
     // Standardredskap (håndredskap som impliseres av en handling, R10/R11 – kniv, skjærefjøl, rivjern,
     // måleskjeer, kjøkkenvekt, sleiv, stekespade …) hører KUN hjemme på utstyrslista og skrives bevisst
@@ -416,8 +429,8 @@ export function detectEquipmentReviewIssues(
         candidateId,
         equipmentName,
         explanation:
-          `Utstyret «${equipmentName}» er oppført, men nevnes ikke i fremgangsmåten. ` +
-          "Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+          `Utstyret «${equipmentName}» er oppført, men ingen steg bruker det. ` +
+          "Fjern det fra utstyrslista, eller koble det til steget der det brukes.",
         detectedAt,
       }),
     );
@@ -544,85 +557,81 @@ export function detectRemovedIngredientInStepsReviewIssues(
  */
 const PARALLEL_STEP_MARKER = /(?<![\p{L}])mens\s[^.!?]{0,60}?\p{L}{2,}(?:er|es)(?![\p{L}])/iu;
 
+/** Matlaging som ikke kan stå etter servering. En merknad eller hviletid kan. */
+const COOKING_KINDS: ReadonlySet<StepKind> = new Set([
+  "preheat",
+  "prep",
+  "measure",
+  "combine",
+  "cook",
+  "bake",
+]);
+/** Det en varm ovn, grill eller panne brukes til. */
+const HEATING_KINDS: ReadonlySet<StepKind> = new Set(["cook", "bake"]);
+
 /**
- * Steg som står FEIL i fase-rekkefølgen (ADR 0102/0104): et forberedelsessteg (kutting/oppmåling) som
- * dukker opp ETTER at tilberedingen allerede har begynt, eller et tilberedingssteg etter servering.
- * Den faseinndelte visningen (RecipeDetail, `STEP_PHASES`) grupperer steg etter `kind`, så et slikt
- * feilplassert steg ville bli RYKKET ut av sin egen sekvens i visningen (mise en place hører hjemme
- * FØR tilberedingen). Vi sammenligner derfor hvert stegs fase-rang mot den HØYESTE fasen vi har passert
- * i `order`-sekvensen: en lavere rang enn det betyr at steget står for sent.
+ * Steg som står på et sted der de ikke kan gjøres (ADR 0102/0104): matlaging etter servering, og forvarming ingen
+ * senere steg har bruk for. At noe klargjøres mens noe annet står på komfyren, er ikke en feil, men ofte den beste måten
+ * å lage maten på. Rekkefølgen fra oppskriften beholdes i visningen.
  *
- * To naturlige prep-etter-cook-mønstre unntas (Fase B-funn 1, kalibrert mot ekte kjøringer):
- *  - GARNITYR-forberedelser: et FORBEREDELSES-steg der alle `ingredientRefs` peker på
- *    `isGarnish`-linjer (garnityr klargjøres gjerne mens retten koker/etter blending). Krever at
- *    kalleren sender `ingredients`. Gjelder kun forberedelsesfasen – et tilberedingssteg etter
- *    servering er feilplassert også når det gjelder garnityr.
- *  - PARALLELL-steg: teksten markerer selv samtidighet med en pågående handling
- *    («… mens suppen koker»).
+ * Unntatt etter servering: pynt som ikke skal stekes (alle linjene steget bruker, er `isGarnish`) og steg som selv sier at de gjøres samtidig
+ * med noe («… mens suppen koker»).
  *
- * `warning` (holder ikke publisering alene): heuristikken bygger på den agent-utledede `kind`-en, som i
- * sjeldne tilfeller kan bomme – funnet løftes for admin (flytt steget, eller bekreft rekkefølgen) framfor
- * å blokkere. «Finn fram»-stegene har ingen fase og hoppes over. Ren funksjon; tom/ukjent
- * `structuredSteps` ⇒ ingen issues.
+ * `warning`: heuristikken bygger på den agent-utledede `kind`-en, så funnet løftes for vurdering. Ren funksjon.
  */
 export function detectPrepCookInconsistencyReviewIssues(
   candidateId: string,
   structuredSteps: readonly RecipeStep[] | undefined,
   detectedAt: string,
-  ingredients?: readonly RecipeIngredient[],
+  ingredients: readonly RecipeIngredient[] = [],
 ): ReviewIssue[] {
-  if (structuredSteps === undefined || structuredSteps.length === 0) return [];
-  const garnishPositions = new Set<number>();
-  ingredients?.forEach((line, position) => {
-    if (line.isGarnish) garnishPositions.add(position);
-  });
-  const ordered = [...structuredSteps].sort((a, b) => a.order - b.order);
-  const issues: ReviewIssue[] = [];
-  let maxRankSoFar = -1;
-  let maxPhaseTitle: string | undefined;
-  for (const step of ordered) {
-    const rank = stepKindPhaseRank(step.kind);
-    if (rank === undefined) continue; // «finn fram»-steg – ingen fase.
-    if (rank < maxRankSoFar) {
-      // Garnityr-forberedelser: klargjøring av pynt hører naturlig hjemme underveis/etter
-      // tilberedingen. Kun forberedelsesfasen (rank 0) unntas – se dokblokken.
-      const isGarnishPrepStep =
-        rank === 0 &&
-        step.ingredientRefs.length > 0 &&
-        step.ingredientRefs.every((ref) => garnishPositions.has(ref.recipeIngredientPosition));
-      if (isGarnishPrepStep || PARALLEL_STEP_MARKER.test(step.text)) continue;
-      const stepPhase = stepKindPhaseTitle(step.kind);
-      issues.push(
-        ReviewIssue.parse({
-          id: deriveReviewIssueId({
-            kind: "prep_cook_inconsistency",
-            candidateId,
-            stepOrder: step.order,
-          }),
+  const ordered = instructionSteps(structuredSteps ?? []);
+  const firstServing = ordered.findIndex(({ kind }) => kind === "serve");
+  const isGarnish = ({ kind, ingredientRefs }: RecipeStep) =>
+    !HEATING_KINDS.has(kind) &&
+    ingredientRefs.length > 0 &&
+    ingredientRefs.every((ref) => ingredients[ref.recipeIngredientPosition]?.isGarnish === true);
+  return ordered.flatMap((step, index) => {
+    const isAfterServing =
+      firstServing !== -1 &&
+      index > firstServing &&
+      COOKING_KINDS.has(step.kind) &&
+      !isGarnish(step) &&
+      !PARALLEL_STEP_MARKER.test(step.text);
+    const isUnusedPreheat =
+      step.kind === "preheat" &&
+      !ordered.slice(index + 1).some(({ kind }) => HEATING_KINDS.has(kind));
+    if (!isAfterServing && !isUnusedPreheat) return [];
+    return [
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({
           kind: "prep_cook_inconsistency",
-          severity: "warning",
-          subjectType: "recipe_step",
           candidateId,
           stepOrder: step.order,
-          explanation:
-            `Steget «${step.text}» hører til «${stepPhase}», men står etter at «${maxPhaseTitle}» ` +
-            "allerede har begynt. Flytt forberedelsen før tilberedingen, eller bekreft at rekkefølgen er riktig.",
-          context: {
-            stepText: step.text,
-            stepKind: step.kind,
-            stepPhase,
-            afterPhase: maxPhaseTitle,
-          },
-          detectedAt,
         }),
-      );
-      continue; // Behold den passerte (senere) fasen som referanse for resten av sekvensen.
-    }
-    maxRankSoFar = rank;
-    maxPhaseTitle = stepKindPhaseTitle(step.kind);
-  }
-  return issues;
+        kind: "prep_cook_inconsistency",
+        severity: "warning",
+        subjectType: "recipe_step",
+        candidateId,
+        stepOrder: step.order,
+        explanation: isAfterServing
+          ? `Steget «${step.text}» er matlaging, men står etter serveringen. Flytt det dit det skal gjøres, eller bekreft at rekkefølgen er riktig.`
+          : `Steget «${step.text}» varmer opp noe, men ingen senere steg steker eller koker. Flytt eller fjern det, eller bekreft at rekkefølgen er riktig.`,
+        context: { stepText: step.text, stepKind: step.kind },
+        detectedAt,
+      }),
+    ];
+  });
 }
+
+/**
+ * Koblingene er bare til systemet. At en bolle fylles to ganger, er gjenbruk, og at ingen steg henter fra den, betyr
+ * bare at teksten ikke nevner det. Ingen av delene er en feil i oppskriften.
+ */
+const HARMLESS_CONTAINER_PROBLEMS: ReadonlySet<ContainerConsistencyProblemKind> = new Set([
+  "duplicate_introduction",
+  "unused_container",
+]);
 
 /** Brukerrettet forklaring per beholder-konsistensfeil (norsk bokmål). `name` = etikett eller id. */
 function containerProblemExplanation(
@@ -676,6 +685,7 @@ export function detectContainerInconsistencyReviewIssues(
   // får hver sin id – ellers ville én resolusjon skjult begge.
   const seen = new Set<string>();
   for (const problem of checkStepContainerConsistency(structuredSteps)) {
+    if (HARMLESS_CONTAINER_PROBLEMS.has(problem.kind)) continue;
     const dedupeKey = `${problem.kind}|${problem.stepOrder}|${problem.containerId}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);

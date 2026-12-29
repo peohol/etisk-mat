@@ -26,6 +26,10 @@ robust, mer deterministisk og mer brukbar fra admin-grensesnittet.
 
 ## Observerte problemer (oppskrifter)
 
+> Punkt 2 og 3 er erstattet 29.12.2026 av
+> [ADR 20261229-st09](../adr/20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md): teksten nevner
+> beholdere bare når det hjelper kokken, og forberedelser gjøres når det passer i arbeidet.
+
 1. **kcal-per-porsjon-skalering mangler** for mange oppskrifter som faktisk har energidata. Skalering
    skal oppdatere ingrediensmengder, næring/miljø/pris per porsjon og andre avledede per-porsjon-
    visninger konsistent.

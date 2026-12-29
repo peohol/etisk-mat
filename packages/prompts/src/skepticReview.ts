@@ -1,3 +1,4 @@
+import { HOME_COOK_QUESTION } from "./guidedStepGeneration";
 import { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
 
 export interface SkepticReviewContext {
@@ -38,6 +39,11 @@ export function skepticReviewPrompt(ctx: SkepticReviewContext): string {
           "  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som",
           "  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen",
           "  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.",
+          `- en fremgangsmåte som ikke holder. Spør: «${HOME_COOK_QUESTION}» Se etter steg som mangler, står på feil plass`,
+          "  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og",
+          "  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge",
+          "  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking",
+          "  underveis er ikke feil, og fett uten mengde skal ikke veies.",
         ]
       : []),
     "- ugyldige enhetskonverteringer",

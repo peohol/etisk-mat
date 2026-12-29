@@ -324,7 +324,7 @@ describe("withSourceOptional", () => {
     withSourceOptional(
       recipeOf([grams("ing-x", 50, { sourceLines: [sourceLine], ...extra })]).ingredients[0]!,
     ).optional;
-  it("leser bare av kildelinjen om en linje med mengde er valgfri", () => {
+  it("leser bare av kildelinjen om en linje er valgfri, med og uten mengde", () => {
     expect(marked("¼ chile pepper, seeds removed (optional)")).toBe(true);
     expect(marked("2 oz bread (optional—leave out for a thinner soup)")).toBe(true);
     expect(marked("1 cucumber (optionally peeled)")).toBe(false);
@@ -332,6 +332,6 @@ describe("withSourceOptional", () => {
     const [unspecified] = recipeOf([
       { ingredientId: "ing-x", unspecifiedQuantity: true, sourceLines: ["Cilantro (optional)"] },
     ]).ingredients;
-    expect(withSourceOptional(unspecified!).optional).toBe(false);
+    expect(withSourceOptional(unspecified!).optional).toBe(true);
   });
 });

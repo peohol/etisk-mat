@@ -195,7 +195,7 @@ describe("oppskriftene i køen (#674)", () => {
     expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
   });
 
-  it("viser linjer med mengde som valgfrie når kilden sier det (#769)", () => {
+  it("viser linjer som valgfrie når kilden sier det (#769)", () => {
     const wrong = committed.flatMap(({ recipe }) =>
       recipe.ingredients
         .filter((line) => withSourceOptional(line) !== line)

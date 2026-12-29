@@ -1,4 +1,11 @@
 import {
+  completeGeneratedSteps,
+  deriveRecipeEquipment,
+  instructionSteps,
+  measuredAmount,
+  presentIngredientLine,
+  quantityText,
+  recipeInstructionTexts,
   Ingredient,
   ProvenanceRun,
   Recipe,
@@ -74,8 +81,9 @@ import {
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
-  type RecipeStep,
+  type RecipeIngredient,
   type RecipeStepGenerationResult,
+  type StepLine,
   type ReviewAgentInstruction,
   type ReviewIssue,
   type Score,
@@ -1604,6 +1612,16 @@ async function loadScoringBasis(
   return { recipesById, ingredientsById, evidenceByIngredientId, distinctIds };
 }
 
+/** Skårene slik skåringssteget regner dem, uten å lagre noe. */
+export async function computeRecipeScores(
+  recipe: Recipe,
+  stores: PipelineStores,
+  computedAt: string,
+) {
+  const { distinctIds, ...basis } = await loadScoringBasis(recipe, stores, computedAt);
+  return { distinctIds, result: recipeScoresV2({ recipe, ...basis }, { computedAt }) };
+}
+
 export async function runScoreStep(
   candidate: RecipeCandidate,
   recipe: Recipe,
@@ -1612,13 +1630,7 @@ export async function runScoreStep(
   const startedAt = nowOf(stores)().toISOString();
   const computedAt = startedAt;
 
-  const { recipesById, ingredientsById, evidenceByIngredientId, distinctIds } =
-    await loadScoringBasis(recipe, stores, computedAt);
-
-  const result = recipeScoresV2(
-    { recipe, ingredientsById, evidenceByIngredientId, recipesById },
-    { computedAt },
-  );
+  const { result, distinctIds } = await computeRecipeScores(recipe, stores, computedAt);
   const scores: Score[] = [
     result.health,
     result.environment,
@@ -1765,8 +1777,8 @@ export async function runExplainStep(
 
 /**
  * Bygger konteksten utstyrssteget (guided-step-generation, ADR 0064) gir agenten: rettens tittel,
- * ingredienslinjene med posisjon/navn/kategori/mengde og fritekst-fremgangsmåten. Navn og kategori
- * hentes fra ingredienskorpuset (Matvaretabellen + pipeline-utkast); ukjente faller tilbake på id-en.
+ * ingredienslinjene slik leseren ser dem (`presentIngredientLine`) og fritekst-fremgangsmåten. En mengde
+ * som bare er et beregningsanslag, er ikke med, så agenten aldri ber kokken veie det.
  * Strukturerte forberedelser/tilbereding brukes når de finnes, ellers den flate `steps`-lista.
  * `candidateId` (valgfri) henter i tillegg admin-beskjedene fra forrige vurderingsrunde (ADR 0160)
  * via `stores.adminInstructions`, så de flettes inn i prompten ved re-kjøring.
@@ -1779,19 +1791,23 @@ export async function recipeGuidedStepContext(
   stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
   candidateId?: string,
 ): Promise<GuidedStepGenerationContext> {
-  const ingredients: GuidedStepGenerationContext["ingredients"] = [];
-  for (const [position, line] of recipe.ingredients.entries()) {
-    const full = await stores.ingredients.getById(line.ingredientId);
-    ingredients.push({
-      position,
-      name: full?.canonicalName ?? line.ingredientId,
-      ...(line.displayQuantity !== undefined && line.displayUnit !== undefined
-        ? { displayQuantity: line.displayQuantity, displayUnit: line.displayUnit }
-        : {}),
-      ...(full?.category ? { category: full.category } : {}),
-      ...(line.note ? { note: line.note } : {}),
-    });
-  }
+  const ingredients = (await stepLines(recipe.ingredients, stores)).map(
+    ({ line, ingredient }, position) => {
+      const { name, details } = presentIngredientLine(line, ingredient.canonicalName);
+      const { displayQuantity, displayUnit } = measuredAmount(line) ?? {};
+      return {
+        position,
+        name,
+        ...(displayQuantity !== undefined
+          ? {
+              amount: `${quantityText(displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? displayUnit}`,
+            }
+          : {}),
+        ...(details !== undefined ? { details } : {}),
+        ...(line.optional ? { optional: true } : {}),
+      };
+    },
+  );
   const freeformSteps =
     recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0
       ? [...recipe.preparationSteps, ...recipe.cookingSteps]
@@ -1805,6 +1821,21 @@ export async function recipeGuidedStepContext(
     ...(removed.length > 0 ? { removedIngredients: removed.map(({ name }) => name) } : {}),
     ...(adminInstructions.length > 0 ? { adminInstructions } : {}),
   };
+}
+
+/** Ingredienslinjene med ingrediensen de viser til. Ukjente får id-en som navn. */
+async function stepLines(
+  ingredients: readonly RecipeIngredient[],
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<StepLine[]> {
+  return Promise.all(
+    ingredients.map(async (line) => ({
+      line,
+      ingredient: (await stores.ingredients.getById(line.ingredientId)) ?? {
+        canonicalName: line.ingredientId,
+      },
+    })),
+  );
 }
 
 /** Ingrediensene med navn, i samme rekkefølge. */
@@ -1837,29 +1868,10 @@ async function loadAdminInstructionLines(
 }
 
 /**
- * Komplett, deduplisert utstyrsliste utledet DETERMINISTISK av de genererte stegene (rekkefølge
- * bevart). R8 krever at utstyrslista er komplett; vi tar unionen over ALLE steg (ikke bare
- * `gather_equipment`), slik at et beholder som bare nevnes i et forberedelsessteg likevel havner på lista.
- */
-export function deriveRecipeEquipment(steps: readonly RecipeStep[]): string[] {
-  const seen = new Set<string>();
-  const equipment: string[] = [];
-  for (const step of steps) {
-    for (const item of step.equipment) {
-      const trimmed = item.trim();
-      if (trimmed.length === 0 || seen.has(trimmed)) continue;
-      seen.add(trimmed);
-      equipment.push(trimmed);
-    }
-  }
-  return equipment;
-}
-
-/**
  * Steg 13: utstyr/veiledede steg (ADR 0052 / ADR 0064) – explained → equipped. KI-steg
- * (guided-step-generation): agenten gjør rettens fritekst-trinn om til STRUKTURERTE `RecipeStep`,
- * utleder utstyr og mellomlagringsbeholdere (beholder-reglene R1–R11) og refererer ingrediensene på
- * posisjon. Svaret valideres mot `RecipeStepGenerationResult` BUNDET til rettens ingredienslinjer
+ * (guided-step-generation): agenten skriver fremgangsmåten som STRUKTURERTE `RecipeStep` med utstyr og
+ * ingrediensreferanser på posisjon. Koden legger til «finn frem»-stegene og rydder i det som ikke skal med
+ * (`completeGeneratedSteps`). Svaret valideres mot `RecipeStepGenerationResult` BUNDET til rettens ingredienslinjer
  * (posisjoner utenfor området avvises). Ved suksess utledes en komplett utstyrsliste deterministisk
  * fra stegene og skrives tilbake på oppskriften (`recipe.equipment`); de strukturerte stegene lagres
  * som egen artefakt av CLI-en.
@@ -1881,15 +1893,22 @@ export async function runEquipStep(
     return { candidate: halted, run: generation.run, outcome: "halted" };
   }
   const timestamp = nowOf(stores)().toISOString();
+  const result = {
+    ...generation.data,
+    steps: completeGeneratedSteps(
+      generation.data.steps,
+      await stepLines(recipe.ingredients, stores),
+    ),
+  };
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
       ...recipe,
-      equipment: deriveRecipeEquipment(generation.data.steps),
+      equipment: deriveRecipeEquipment(result.steps),
       // Lagre de strukturerte stegene som AUTORITATIV steg-representasjon (ADR 0104): visning +
       // matlagingsmodus viser dem gruppert i faser med utstyr per steg. Tidligere ble de forkastet
       // etter at utstyrslista var utledet.
-      structuredSteps: generation.data.steps,
+      structuredSteps: result.steps,
       updatedAt: timestamp,
     },
     "Recipe",
@@ -1904,7 +1923,7 @@ export async function runEquipStep(
     candidate: advanced,
     run: generation.run,
     outcome: "advanced",
-    data: { recipe: updatedRecipe, result: generation.data },
+    data: { recipe: updatedRecipe, result },
   };
 }
 
@@ -1931,6 +1950,7 @@ export function recipeSkepticEvidenceSummary(
   explanation: Explanation,
   adminInstructions: readonly string[] = [],
   ingredientLines: readonly string[] = [],
+  instructions: readonly string[] = [],
 ): string {
   const lines = [
     `Kilde: ${recipe.source.title}${recipe.source.sourceRecordId ? ` (${recipe.source.sourceRecordId})` : ""}.`,
@@ -1949,6 +1969,13 @@ export function recipeSkepticEvidenceSummary(
       "",
       "Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:",
       ...ingredientLines,
+    );
+  }
+  if (instructions.length > 0) {
+    lines.push(
+      "",
+      "Fremgangsmåten slik leseren ser den:",
+      ...instructions.map((text, index) => `${index + 1}. ${text}`),
     );
   }
   if (adminInstructions.length > 0) {
@@ -2081,6 +2108,7 @@ export async function runReviewStep(
         explanation,
         await loadAdminInstructionLines(stores, candidate.id),
         await skepticIngredientLines(recipe, stores),
+        recipeInstructionTexts(recipe),
       ),
     },
     client,
@@ -2277,12 +2305,9 @@ export async function runReviewStep(
   // Utstyrsdeteksjonen (ADR 0154) skal se TILBEREDINGS-/forberedelsestrinnene: «finn frem»-stegene
   // lister alt utstyr og ville maskert både «ubrukt» og «mangler på lista». Strukturerte steg (ADR
   // 0104) er autoritative når de finnes; ellers den flate steg-lista.
+  const instructions = instructionSteps(recipe.structuredSteps ?? []);
   const equipmentStepTexts =
-    recipe.structuredSteps !== undefined && recipe.structuredSteps.length > 0
-      ? recipe.structuredSteps
-          .filter((step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment")
-          .map((step) => step.text)
-      : recipe.steps;
+    instructions.length > 0 ? instructions.map((step) => step.text) : recipe.steps;
   const uncertainMatches = detectUncertainIngredientMatchReviewIssues(
     candidate.id,
     uncertainMatchLines,
@@ -2319,7 +2344,13 @@ export async function runReviewStep(
       detectedAt,
     ),
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
-    ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
+    ...detectEquipmentReviewIssues(
+      candidate.id,
+      recipe.equipment,
+      equipmentStepTexts,
+      detectedAt,
+      deriveRecipeEquipment(instructions),
+    ),
     ...detectUnusedIngredientReviewIssues(
       candidate.id,
       recipe.ingredients,

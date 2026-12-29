@@ -319,7 +319,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#959](https://github.com/peohol/etisk-mat/issues/959), ADR 20261229-st09):
   - [x] Visningen: bare nyttig utstyr og nye ferdighetstegn, én «Tilbereding», egenskaper ved varen på linjen, og
         beregningsanslag som ikke ser ut som mengder å måle opp.
-  - [ ] Nye regler for agentene som skriver og kontrollerer stegene.
+  - [x] Nye regler for agentene som skriver og kontrollerer stegene, og filformat for ferdige utkast.
   - [ ] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).

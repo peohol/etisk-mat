@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Ingredient, Recipe, RecipeCandidate } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
-import { deriveRecipeEquipment, recipeGuidedStepContext, runEquipStep } from "./steps";
+import { recipeGuidedStepContext, runEquipStep } from "./steps";
 import type { PipelineStores } from "./steps";
 
 const TS = "2026-06-13T00:00:00.000Z";
@@ -135,30 +135,6 @@ function guidedResponse(): string {
   });
 }
 
-describe("deriveRecipeEquipment", () => {
-  it("tar unionen over alle steg, dedupliserer og bevarer rekkefølge", () => {
-    const equipment = deriveRecipeEquipment([
-      RecipeStepFromEquipment(["Kniv", "Skjærefjøl"]),
-      RecipeStepFromEquipment(["Skjærefjøl", "Kjele"]),
-    ]);
-    expect(equipment).toEqual(["Kniv", "Skjærefjøl", "Kjele"]);
-  });
-});
-
-function RecipeStepFromEquipment(equipment: string[]) {
-  return {
-    id: "x",
-    order: 0,
-    kind: "gather_equipment" as const,
-    text: "t",
-    ingredientRefs: [],
-    equipment,
-    introducesContainers: [],
-    usesContainerIds: [],
-    dependsOn: [],
-  };
-}
-
 describe("runEquipStep", () => {
   it("avanserer explained → equipped og utleder utstyrslista fra stegene", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
@@ -169,12 +145,17 @@ describe("runEquipStep", () => {
     expect(result.candidate.status).toBe("equipped");
     // Utstyrslista er unionen over alle steg, deduplisert og i rekkefølge.
     expect(result.data?.recipe.equipment).toEqual([
-      "Stekepanne",
       "Kniv",
       "Skjærefjøl",
       "Liten skål",
+      "Stekepanne",
       "Målebeger",
     ]);
+    // «Finn frem»-stegene er kodens egne, uansett hva svaret hadde.
+    expect(result.data?.result.steps[0]).toMatchObject({
+      id: "gather-ingredients",
+      text: "Finn frem ingrediensene.",
+    });
     expect(result.data?.result.steps).toHaveLength(4);
     // De strukturerte stegene lagres nå AUTORITATIVT på oppskriften (ADR 0104), ikke bare forkastet.
     expect(result.data?.recipe.structuredSteps).toHaveLength(4);
@@ -184,7 +165,7 @@ describe("runEquipStep", () => {
 
   it("stopper (halted) ved ugyldig svar uten å avansere", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
-    // Mangler gather_equipment-steg ⇒ valideringsfeil ⇒ ingen data.
+    // Ingen steg har utstyr ⇒ valideringsfeil ⇒ ingen data.
     const client: ModelClient = createStubModelClient(() =>
       JSON.stringify({
         steps: [{ id: "s-0", order: 0, kind: "cook", text: "Kok alt." }],
@@ -234,6 +215,31 @@ describe("recipeGuidedStepContext – admin-beskjeder (ADR 0160)", () => {
       "cand-1",
     );
     expect(withoutPort.adminInstructions).toBeUndefined();
+  });
+
+  it("gir agenten linjene slik leseren ser dem, uten mengden når den er et beregningsanslag", async () => {
+    const [onion, water] = recipe().ingredients;
+    const context = await recipeGuidedStepContext(
+      {
+        ...recipe(),
+        ingredients: [
+          { ...onion!, form: "tørket", note: undefined },
+          { ...water!, note: "anslått mengde (kilden oppgir ingen); rikelig, til koking" },
+          {
+            ingredientId: "ing-lok",
+            unspecifiedQuantity: true,
+            optional: true,
+            note: "etter smak",
+          },
+        ],
+      },
+      stores({ candidates: [] }),
+    );
+    expect(context.ingredients).toEqual([
+      { position: 0, name: "tørket løk", amount: "100 g" },
+      { position: 1, name: "rikelig med vann til koking" },
+      { position: 2, name: "løk etter smak", optional: true },
+    ]);
   });
 
   it("sender med navnet på ingredienser som er tatt ut av oppskriften", async () => {
