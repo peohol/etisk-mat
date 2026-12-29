@@ -118,6 +118,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ADR 0101, tillegg, [#978](https://github.com/peohol/etisk-mat/issues/978)).
 - [ ] Lasagnen kjøres på nytt med svarene, også 300 g (anslag) for de 16 lasagneplatene
       ([#978](https://github.com/peohol/etisk-mat/issues/978)).
+- [x] Et svar fra eieren kan gjelde én av to like linjer, og en godkjent pakkevekt beholdes på uendrede linjer når
+      kilden leses på nytt ([#985](https://github.com/peohol/etisk-mat/issues/985), ADR 20261226-n31x, tillegg).
 - [ ] Kunnskap fyller sterk chilisaus med `fdc:174527`
       ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes

@@ -24,6 +24,8 @@ const OwnerAnswer = z
         z
           .object({
             line: z.string().trim().min(1).max(1000),
+            /** Overskriften linjen står under («Hvit saus»). Trengs når den samme linjen står i flere deler. */
+            under: z.string().trim().min(1).max(200).optional(),
             becomes: z.array(Line).min(1).max(10),
           })
           .strict(),
@@ -44,6 +46,14 @@ export const OwnRecipeText = z
   .strict();
 export type OwnRecipeText = z.infer<typeof OwnRecipeText>;
 
+/** Overskriften over en linje: den nærmeste linjen foran som verken er tom, et punkt i en liste eller et steg. */
+const headingAbove = (lines: readonly string[], position: number): string | undefined =>
+  lines
+    .slice(0, position)
+    .map((text) => text.trim())
+    .filter((text) => text !== "" && !/^(?:[*•-]|\d+[.)])/u.test(text))
+    .at(-1);
+
 /**
  * Teksten etter hvert svar, den første uten noen: `versions.at(-1)` er dagens tekst. Et tall i en ny linje må stå
  * i svaret eller i linjen den erstatter. Kan et svar ikke brukes, kommer alt som må rettes i stedet.
@@ -56,14 +66,16 @@ export function ownRecipeVersions({
   const versions = [lines.join("\n")];
   const problems: string[] = [];
   answers.forEach(({ quote, changes }, index) => {
-    for (const { line, becomes } of changes) {
-      const where = `Svar ${index + 1}, «${line}»`;
-      const position = lines.findIndex((text) => text.trim() === line);
-      if (position === -1) {
+    for (const { line, under, becomes } of changes) {
+      const where = `Svar ${index + 1}, «${line}»${under ? ` under «${under}»` : ""}`;
+      const [position, another] = lines.flatMap((text, at) =>
+        text.trim() === line && (!under || headingAbove(lines, at) === under) ? [at] : [],
+      );
+      if (position === undefined) {
         problems.push(`${where}: linjen finnes ikke i teksten.`);
-      } else if (lines.some((text, other) => other > position && text.trim() === line)) {
+      } else if (another !== undefined) {
         problems.push(
-          `${where}: linjen står flere ganger, så det er uklart hvilken som skal endres.`,
+          `${where}: linjen står flere ganger, så det er uklart hvilken som skal endres. Oppgi overskriften i «under».`,
         );
       } else {
         for (const text of textsWithNumbersNotInSource(becomes, `${quote}\n${line}`)) {

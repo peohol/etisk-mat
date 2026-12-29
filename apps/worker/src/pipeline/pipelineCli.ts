@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
@@ -5,8 +6,11 @@ import {
   ExtractedRecipe,
   MIN_MERGE_CONFIDENCE,
   Recipe,
+  RecipeIngredient,
+  hasPackageWeightNote,
   normalizeTitleKey,
   unknownEquipmentNames,
+  withDecidedPackageWeights,
   type EvidenceItem,
   type SourceRecord,
 } from "@etisk-mat/domain";
@@ -29,6 +33,7 @@ import {
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
+  listImportedRecipes,
   loadCandidate,
   explanationArtifactExists,
   loadExplanation,
@@ -309,6 +314,41 @@ export async function writeSource(
 ): Promise<void> {
   await writeText(workPath(baseDir, candidateId, "inbox.json"), JSON.stringify(item, null, 2));
   await writeText(workPath(baseDir, candidateId, "source.txt"), item.rawSourceContent);
+}
+
+const previousLinesPath = (baseDir: string, candidateId: string): string =>
+  workPath(baseDir, candidateId, "previous-lines.json");
+
+/**
+ * Tar vare på linjene når en ny lesing av kilden erstatter en oppskrift med godkjent pakkevekt, så
+ * kanoniseringen kan bruke vekten på de samme linjene. Alle linjene tas med, for en linje som sto flere ganger,
+ * får ikke vekten. Et nytt forsøk skriver ikke over dem.
+ */
+async function keepPreviousLines(
+  baseDir: string,
+  candidateId: string,
+  recipeId: string,
+): Promise<void> {
+  if (existsSync(previousLinesPath(baseDir, candidateId))) return;
+  const previous = (await listImportedRecipes(baseDir)).find(
+    ({ recipe }) => recipe.id === recipeId,
+  );
+  const lines = previous?.recipe.ingredients ?? [];
+  if (!lines.some(hasPackageWeightNote)) return;
+  await writeText(previousLinesPath(baseDir, candidateId), JSON.stringify(lines, null, 2));
+}
+
+async function readPreviousLines(
+  baseDir: string,
+  candidateId: string,
+): Promise<RecipeIngredient[]> {
+  const file = previousLinesPath(baseDir, candidateId);
+  if (!existsSync(file)) return [];
+  return validateOrThrow(
+    z.array(RecipeIngredient),
+    JSON.parse(await readFile(file, "utf8")),
+    "RecipeIngredient[]",
+  );
 }
 
 /** Kildeteksten kandidaten sist ble lest fra, eller `undefined` når den ikke er lagret. */
@@ -886,13 +926,20 @@ export async function handleSubmit(
     if (result.outcome !== "advanced" || !result.data) {
       return { ok: false, message: describeHalt(result) };
     }
+    const canonicalized = {
+      ...result.data.recipe,
+      ingredients: withDecidedPackageWeights(
+        result.data.recipe.ingredients,
+        await readPreviousLines(baseDir, candidateId),
+      ),
+    };
     // Skriv den kanoniserte oppskriften tilbake (arbeidskopi + importert utkast).
     await writeText(
       workPath(baseDir, candidateId, "recipe.json"),
-      JSON.stringify(result.data.recipe, null, 2),
+      JSON.stringify(canonicalized, null, 2),
     );
     await saveImportedRecipe(baseDir, {
-      recipe: result.data.recipe,
+      recipe: canonicalized,
       sourceIngredientLines: extract.ingredientLines,
       candidateId,
     });
@@ -944,6 +991,9 @@ export async function handleSubmit(
     return { ok: false, message: describeHalt(result) };
   }
   await clearRecipeResults(baseDir, candidateId);
+  if (candidate.sourceRefetchedAt !== undefined) {
+    await keepPreviousLines(baseDir, candidateId, recipe.id);
+  }
   await saveImportedRecipe(baseDir, {
     recipe,
     sourceIngredientLines: extract.ingredientLines,

@@ -26,8 +26,9 @@ og ikke bruk reglene for manglende mengder på noe eieren har svart på. Andre o
 
 - **`originalText`**: `work/<kandidat-id>/source.txt`, linje for linje, slik den var før det første svaret. Endres aldri.
 - **`quote`**: eierens ord, ordrett. **`reference`**: hvor de står, så kontrolløren kan slå dem opp.
-- **`line`**: hele linjen som endres. Den må stå nøyaktig én gang i teksten. **`becomes`**: det som skal stå i stedet.
-  Ta med linjen selv og en linje til for å sette inn noe nytt.
+- **`line`**: hele linjen som endres. Står den samme linjen i flere deler, sier **`under`** hvilken overskrift den
+  står under (`"under": "Hvit saus"`). Da må den stå én gang der, og ellers én gang i hele teksten.
+- **`becomes`**: det som skal stå i stedet. Ta med linjen selv og en linje til for å sette inn noe nytt.
 - Et tall i `becomes` må stå i sitatet eller i `line`. Skriv det slik eieren gjorde, og regn ikke om.
 - Vekten av det som telles, skrives i parentes: «16 lasagneplater (300 g)». Er den et anslag: «(300 g, anslått vekt)».
 - Et nytt svar legges til nederst. Et svar som er brukt, endres ikke.
@@ -39,4 +40,4 @@ og ikke bruk reglene for manglende mengder på noe eieren har svart på. Andre o
 2. Når PR-en er på `main` og rullet ut, bestiller koordinatoren `request_recipe_reruns` med
    `refetchSource: { candidateIds }`.
 3. Kjøringen leser oppskriften på nytt. Åpne oppgaver om den gamle teksten faller bort, og det som fortsatt mangler,
-   kommer som nye oppgaver.
+   kommer som nye oppgaver. En godkjent pakkevekt beholdes på linjer som er ordrett de samme.
