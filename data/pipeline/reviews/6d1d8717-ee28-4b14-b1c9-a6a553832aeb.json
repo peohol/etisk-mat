@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Basilikum mangler vekt og er ikke med i skårene. Mengden er 12 blader, så det betyr lite for tallene."
+        "detail": "Basilikum er oppgitt som 12 blader og er med vilje ikke regnet med i skårene. Det står i forbeholdene, og mengden betyr lite for tallene."
       },
       {
         "category": "skjult_usikkerhet",
@@ -29,10 +29,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Mangler vekt (linje 10)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]

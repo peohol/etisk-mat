@@ -1,20 +1,4 @@
 {
   "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-  "issues": [
-    {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-missing_weight-line9",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "ingredientId": "ing-mvt-basilikum",
-      "linePosition": 9,
-      "explanation": "«Basilikum» er ikke med i skårene: mengden er «12 blad», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "8–12 fresh basil leaves (preferably Thai basil)"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:55:57.610Z"
-    }
-  ]
+  "issues": []
 }

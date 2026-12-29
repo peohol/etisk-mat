@@ -1,6 +1,6 @@
 {
   "id": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Orange,_Spinach_and_Cherry_Tomatoes",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_with_orange,_spinach_and_cherry_tomatoes",
@@ -21,8 +21,12 @@
     "33e16e39-299c-4a1a-ab96-ad6949a56d3f",
     "run-1798491265301-5fe594bc-5563-407b-aee2-3133380ab6e4",
     "run-1798491304338-16324881-dedb-40d3-9035-968bed750861",
-    "run-1798491360642-95dc6a6c-5857-4977-a99f-2942022ebf0b"
+    "run-1798491360642-95dc6a6c-5857-4977-a99f-2942022ebf0b",
+    "e2222bcb-8cd7-4315-aa13-9821bb6d3b97",
+    "run-1798536732173-13fc5965-0d05-4b8c-b9dd-dec17401d3fe",
+    "run-1798536751285-0f0b0684-eb4f-4910-9069-0643636f9856",
+    "run-1798536769230-43913a29-52d9-481a-970f-b0dd9a30cc88"
   ],
   "discoveredAt": "2026-12-28T19:15:25.214Z",
-  "statusChangedAt": "2026-12-28T20:56:00.802Z"
+  "statusChangedAt": "2026-12-29T09:32:49.431Z"
 }

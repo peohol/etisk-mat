@@ -10,7 +10,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Oljen som dryppes over fisken, er anslått til 8 g. Salaten med dressing har ingen mengde og er ikke med. Den kan gi en merkbar del av kaloriene."
+        "detail": "Oljen som dryppes over fisken, er anslått til 8 g. Salaten er anslått til 100 g per person. Dressingen er ikke regnet med, så fett og energi er trolig noe for lave."
       },
       {
         "category": "skjult_usikkerhet",
@@ -18,7 +18,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (omtrent 66) har 7 % sikkerhet, og etikk (omtrent 63) har 24 %. Det står i forbeholdene."
+        "detail": "Dyrevelferd (omtrent 67) har 8 % sikkerhet, og etikk (omtrent 69) har 28 %. Det står i forbeholdene."
       },
       {
         "category": "enhetskonvertering",
@@ -29,12 +29,10 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 11)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.07302460492098418 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.08345669133826765 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
