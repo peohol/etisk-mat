@@ -4,138 +4,134 @@
       "recipeIngredientId": "ing-vegansk-kjottdeig",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-plantebasert-middagsdeig",
-      "mergeConfidence": 0.82,
-      "mergeReason": "Vegansk kjøttdeig ≈ Matvaretabellens plantebaserte middagsdeig av soyaprotein (nærmeste generiske basisvare).",
-      "reviewFlags": ["produktvariant: merke/sammensetning uspesifisert i kilden"]
+      "mergeConfidence": 0.85,
+      "mergeReason": "Vegansk kjøttdeig er plantebasert middagsdeig."
     },
     {
       "recipeIngredientId": "ing-lok",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-lok",
-      "mergeConfidence": 0.95,
-      "mergeReason": "Vanlig gul løk = Matvaretabellens rå løk."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
-      "recipeIngredientId": "ing-hvitloksfedd",
+      "recipeIngredientId": "ing-hvitlok",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-hvitlok",
-      "mergeConfidence": 0.93,
-      "mergeReason": "Hvitløksfedd = Matvaretabellens rå hvitløk (fedd er mengdeangivelse, ikke egen vare)."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
-      "recipeIngredientId": "ing-mvt-gulrot",
+      "recipeIngredientId": "ing-gulrot",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-gulrot",
-      "mergeConfidence": 0.99,
-      "mergeReason": "Allerede kanonisert til Matvaretabellens gulrot."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-hermetiske-tomater",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
-      "mergeConfidence": 0.95,
-      "mergeReason": "Hermetiske tomater = Matvaretabellens hermetiske tomat."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-tomatpure",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-tomatpure",
-      "mergeConfidence": 0.97,
-      "mergeReason": "Tomatpuré = Matvaretabellens tomatpuré."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-misopaste",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-miso",
-      "mergeConfidence": 0.9,
-      "mergeReason": "Misopaste = Matvaretabellens fermenterte soyabønnepasta (miso)."
+      "mergeConfidence": 0.96,
+      "mergeReason": "Misopaste er miso."
     },
     {
       "recipeIngredientId": "ing-vann",
-      "decision": "create_new",
-      "proposedNameNb": "Vann",
-      "categories": ["annet"],
-      "mergeConfidence": 0.95,
-      "mergeReason": "Springvann; Matvaretabellen har ingen oppføring med fullt næringssett (vann er per definisjon energi-/næringsfritt)."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-basilikum",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-basilikum",
-      "mergeConfidence": 0.93,
-      "mergeReason": "Basilikum = Matvaretabellens ferske rå basilikum."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-salt",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-salt",
-      "mergeConfidence": 0.96,
-      "mergeReason": "Salt = Matvaretabellens bordsalt."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-pepper",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-pepper",
-      "mergeConfidence": 0.95,
-      "mergeReason": "Pepper = Matvaretabellens sorte pepper."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-olivenolje",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-olivenolje",
-      "mergeConfidence": 0.97,
-      "mergeReason": "Olivenolje = Matvaretabellens olivenolje."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-smor",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-smor",
-      "mergeConfidence": 0.97,
-      "mergeReason": "Smør = Matvaretabellens smør."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-hvetemel",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-hvetemel",
-      "mergeConfidence": 0.95,
-      "mergeReason": "Hvetemel = Matvaretabellens siktede hvetemel."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-melk",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-melk",
-      "mergeConfidence": 0.92,
-      "mergeReason": "Melk = Matvaretabellens uspesifiserte melk."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
-      "recipeIngredientId": "ing-revet-parmesan",
+      "recipeIngredientId": "ing-parmesan",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-parmesan",
-      "mergeConfidence": 0.95,
-      "mergeReason": "Revet parmesan = Matvaretabellens parmesan (riving er tilberedningstilstand)."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-muskatnott",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-muskatnott",
-      "mergeConfidence": 0.95,
-      "mergeReason": "Muskatnøtt = Matvaretabellens malte muskat."
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
       "recipeIngredientId": "ing-lasagneplater",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-lasagneplater",
-      "mergeConfidence": 0.85,
-      "mergeReason": "Lasagneplater = Matvaretabellens naturelle tørre pasta (generisk hvetepasta som ernæringsproxy).",
-      "reviewFlags": ["ernæringsproxy: generisk tørr pasta for lasagneplate"]
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme ingrediens som den eksisterende."
     },
     {
-      "recipeIngredientId": "ing-revet-ost",
+      "recipeIngredientId": "ing-mozzarella",
       "decision": "match_existing",
-      "canonicalIngredientId": "ing-mvt-gulost",
-      "mergeConfidence": 0.85,
-      "mergeReason": "Revet ost (uspesifisert) = Matvaretabellens uspesifiserte gulost (generisk gratineringsost).",
-      "reviewFlags": ["uspesifisert osttype i kilden"]
+      "canonicalIngredientId": "ing-mozzarella",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Revet mozzarella er den faste typen, som er samme ingrediens som den eksisterende."
     }
   ]
 }

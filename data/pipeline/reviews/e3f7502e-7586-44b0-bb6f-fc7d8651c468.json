@@ -5,26 +5,35 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Massedekning er bare ~48 %; flere ingredienslinjer har uløst mengde. Skårene er derfor et grovt estimat, ærlig reflektert i lav confidence og i forklaringens forbehold."
+        "category": "enhetskonvertering",
+        "detail": "Kilden oppgir at 4 ss miso veier 70 g, men linjen har bare volumet, og vekten mangler i skårene. Miso er svært salt, så helseskåren er trolig for høy til vekten er lagt inn."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferdsskåren (55,9; konfidens 14 %) bygger på et tynt, delvis sjablongbasert grunnlag for storfe/meieri (Animalia-rubrikker). Korrekt merket som foreløpig."
+        "detail": "Vekten av bunten med basilikum mangler, så basilikum er ikke med i skårene. Forklaringen sier dette."
       },
       {
-        "category": "overtolkning",
-        "detail": "Miljøtallene er internasjonale LCA-snitt (Poore & Nemecek/AGRIBALYSE/DeDuCE); norsk produksjon kan avvike. Merket som forbehold."
+        "category": "skjult_usikkerhet",
+        "detail": "Vekten av de 16 lasagneplatene (300 g) er et anslag fra eieren av oppskriften. Platene står for en god del av kaloriene, så et avvik merkes i alle skårene. Linjen er merket som anslått."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (84) har bare 27 % sikkerhet. Forklaringen sier at den er usikker."
       }
     ],
-    "requiredActions": [],
+    "requiredActions": [
+      "Legg inn vekten på miso (70 g i kilden) og på bunten med basilikum."
+    ],
     "publishBlockers": []
   },
   "decision": {
-    "status": "publish",
-    "blockers": [],
+    "status": "hold",
+    "blockers": [
+      "Mangler vekt (linje 7)",
+      "Mangler vekt (linje 9)"
+    ],
     "notes": [
-      "Lav samlet confidence (0.13633398564905413 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2714285714285714 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

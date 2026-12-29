@@ -7,12 +7,14 @@
     "ingredients": [
       {
         "ingredientId": "ing-mvt-plantebasert-middagsdeig",
-        "unspecifiedQuantity": true,
-        "note": "1 pakke",
+        "displayQuantity": 300,
+        "displayUnit": "g",
+        "canonicalQuantity": 300,
+        "canonicalUnit": "g",
         "section": "Tomatsaus",
         "optional": false,
         "sourceLines": [
-          "1 pakke vegansk kjøttdeig"
+          "300 g vegansk kjøttdeig"
         ]
       },
       {
@@ -21,7 +23,7 @@
         "displayUnit": "stk",
         "section": "Tomatsaus",
         "optional": false,
-        "form": "finhakket",
+        "form": "hakket",
         "sourceLines": [
           "1 løk"
         ]
@@ -33,7 +35,7 @@
         "countedUnit": "fedd",
         "section": "Tomatsaus",
         "optional": false,
-        "form": "finhakket",
+        "form": "hakket",
         "sourceLines": [
           "2 hvitløksfedd"
         ]
@@ -76,14 +78,14 @@
       },
       {
         "ingredientId": "ing-mvt-miso",
-        "displayQuantity": 70,
-        "displayUnit": "g",
-        "canonicalQuantity": 70,
-        "canonicalUnit": "g",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
         "section": "Tomatsaus",
         "optional": false,
         "sourceLines": [
-          "4 ss misopaste"
+          "4 ss misopaste (70 g)"
         ]
       },
       {
@@ -100,22 +102,26 @@
       },
       {
         "ingredientId": "ing-mvt-basilikum",
-        "unspecifiedQuantity": true,
-        "note": "masse",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "countedUnit": "bunt",
         "section": "Tomatsaus",
         "optional": false,
+        "condition": "fersk",
         "sourceLines": [
-          "Masse basilikum"
+          "1 bunt basilikum"
         ]
       },
       {
         "ingredientId": "ing-mvt-salt",
-        "unspecifiedQuantity": true,
-        "note": "etter behov",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
         "section": "Tomatsaus",
         "optional": false,
         "sourceLines": [
-          "Salt etter behov"
+          "1/2 ts salt"
         ]
       },
       {
@@ -132,12 +138,15 @@
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
-        "unspecifiedQuantity": true,
+        "displayQuantity": 50,
+        "displayUnit": "ml",
+        "canonicalQuantity": 50,
+        "canonicalUnit": "ml",
         "note": "til steking",
         "section": "Tomatsaus",
         "optional": false,
         "sourceLines": [
-          "Olivenolje til steking"
+          "50 ml olivenolje til steking"
         ]
       },
       {
@@ -191,14 +200,14 @@
       },
       {
         "ingredientId": "ing-mvt-salt",
-        "displayQuantity": 1,
+        "displayQuantity": 0.5,
         "displayUnit": "ts",
-        "canonicalQuantity": 5,
+        "canonicalQuantity": 2.5,
         "canonicalUnit": "ml",
         "section": "Hvit saus",
         "optional": false,
         "sourceLines": [
-          "1 ts salt"
+          "1/2 ts salt"
         ]
       },
       {
@@ -209,6 +218,7 @@
         "canonicalUnit": "ml",
         "section": "Hvit saus",
         "optional": false,
+        "form": "malt",
         "sourceLines": [
           "0.5 ts pepper"
         ]
@@ -228,63 +238,502 @@
       },
       {
         "ingredientId": "ing-mvt-lasagneplater",
-        "unspecifiedQuantity": true,
-        "note": "etter formstørrelse",
+        "displayQuantity": 16,
+        "displayUnit": "stk",
+        "canonicalQuantity": 300,
+        "canonicalUnit": "g",
+        "note": "anslått vekt, 300 g til sammen",
+        "section": "Avslutning",
         "optional": false,
         "sourceLines": [
-          "lasagneplater"
+          "16 lasagneplater (300 g, anslått vekt)"
         ]
       },
       {
-        "ingredientId": "ing-mvt-gulost",
-        "unspecifiedQuantity": true,
-        "note": "til dryssing",
+        "ingredientId": "ing-mozzarella",
+        "displayQuantity": 200,
+        "displayUnit": "g",
+        "canonicalQuantity": 200,
+        "canonicalUnit": "g",
+        "section": "Avslutning",
         "optional": false,
         "form": "revet",
         "sourceLines": [
-          "revet ost"
+          "200 g revet mozzarella"
         ]
       }
     ],
     "equipment": [
-      "Stor stekepanne",
-      "Kjele",
-      "Ildfast form",
-      "Kniv",
-      "Skjærefjøl",
-      "Rivjern",
-      "Måleskjeer",
-      "Målebeger",
-      "Sleiv",
-      "Visp",
-      "Slikkepott",
-      "Bolle til brunet middagsdeig",
-      "Liten bolle til løk og gulrot",
-      "Liten skål til hvitløk",
-      "Liten skål til revet parmesan",
-      "Liten skål til revet muskatnøtt",
-      "Liten skål til revet gulost"
+      "kniv",
+      "skjærefjøl",
+      "rivjern",
+      "stor stekepanne",
+      "stekespade",
+      "tallerken",
+      "måleskjeer",
+      "målebeger",
+      "pepperkvern",
+      "ovn",
+      "kjele",
+      "visp",
+      "ildfast form",
+      "øse"
     ],
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
-      "Forvarm ovnen til 225 °C.",
-      "Hakk løken og hvitløken fint, og riv gulroten.",
-      "Brun den veganske kjøttdeigen i litt olivenolje, og sett den til side.",
-      "Surr løken i olivenolje til den er gyllen, omtrent 5 minutter.",
-      "Tilsett hvitløken og surr ett minutt til.",
-      "Rør inn tomatpuréen og surr ett minutt.",
-      "Ha i kjøttdeigen, hermetiske tomater, misopaste, vann og basilikum, og smak til med salt og pepper.",
-      "La tomatsausen småkoke i 10 minutter til den tykner.",
-      "Smelt smøret til hvit saus og rør inn hvetemelet uten å la det bli brunt.",
-      "Spe med litt melk om gangen under omrøring til sausen er jevn.",
-      "Kok opp til sausen tykner og begynner å boble.",
-      "Rør inn revet parmesan, salt, pepper og revet muskatnøtt.",
-      "Smør et tynt lag hvit saus i bunnen av en ildfast form.",
-      "Legg på lasagneplater, så tomatsaus og hvit saus, og gjenta lagene til formen er full.",
-      "Avslutt med et lag hvit saus og dryss revet ost over.",
+      "Sett ovnen på 225 °C. Hakk løken og hvitløken, og riv gulroten.",
+      "Stek den veganske kjøttdeigen i litt av olivenoljen, og ta den ut av pannen.",
+      "Stek løken i resten av olivenoljen i omtrent 5 minutter, til den har fått godt med farge. Ha i hvitløken og stek i 1 minutt, og rør så inn tomatpureen og stek i 1 minutt til.",
+      "Tilsett kjøttdeigen, gulroten, de hermetiske tomatene, misopastaen, vannet, basilikumen, saltet og pepperen. La tomatsausen småkoke i 10 minutter, til den begynner å tykne.",
+      "Riv parmesanen og muskatnøtten til den hvite sausen, og mal pepperen.",
+      "Smelt smøret og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.",
+      "Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+      "Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.",
+      "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus.",
+      "Strø den revne mozzarellaen over det øverste laget.",
       "Stek lasagnen midt i ovnen på over- og undervarme i 25 minutter.",
-      "La lasagnen hvile i 20 minutter før servering."
+      "La lasagnen hvile i 20 minutter før du serverer den."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 400,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 200,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 11,
+            "displayQuantity": 50,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 12,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 13,
+            "displayQuantity": 3,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 14,
+            "displayQuantity": 600,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 15,
+            "displayQuantity": 5,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 16,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 17,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 18,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 19,
+            "displayQuantity": 16,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 20,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "rivjern",
+          "stor stekepanne",
+          "stekespade",
+          "tallerken",
+          "måleskjeer",
+          "målebeger",
+          "pepperkvern",
+          "ovn",
+          "kjele",
+          "visp",
+          "ildfast form",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-0",
+        "order": 2,
+        "kind": "prep",
+        "text": "Hakk løken og hvitløken, og riv gulroten.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "rivjern"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-1",
+        "order": 3,
+        "kind": "cook",
+        "text": "Stek middagsdeigen i litt av olivenoljen i en stor stekepanne. Legg den over på en tallerken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 11
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "stekespade",
+          "tallerken"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-2",
+        "order": 4,
+        "kind": "cook",
+        "text": "Stek løken i resten av olivenoljen i samme panne i omtrent 5 minutter, til den har fått godt med farge.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 11
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "stekespade"
+        ],
+        "timer": {
+          "durationSeconds": 300,
+          "label": "Stek løken",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-3",
+        "order": 5,
+        "kind": "cook",
+        "text": "Tilsett hvitløken og stek i 1 minutt. Rør inn tomatpureen og stek i 1 minutt til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "stekespade",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-4",
+        "order": 6,
+        "kind": "cook",
+        "text": "Ha middagsdeigen tilbake i pannen, og tilsett gulroten, hermetiske tomater, miso, vann, basilikum, salt og pepper. La tomatsausen småkoke i 10 minutter, til den begynner å tykne.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "stekespade",
+          "målebeger",
+          "måleskjeer"
+        ],
+        "timer": {
+          "durationSeconds": 600,
+          "label": "Småkok tomatsausen",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-5",
+        "order": 7,
+        "kind": "preheat",
+        "text": "Sett ovnen på 225 °C over- og undervarme mens tomatsausen småkoker. Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 15
+          },
+          {
+            "recipeIngredientPosition": 17
+          },
+          {
+            "recipeIngredientPosition": 18
+          }
+        ],
+        "equipment": [
+          "rivjern",
+          "pepperkvern",
+          "måleskjeer",
+          "ovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-6",
+        "order": 8,
+        "kind": "cook",
+        "text": "Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 12
+          },
+          {
+            "recipeIngredientPosition": 13
+          },
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "visp",
+          "måleskjeer",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-7",
+        "order": 9,
+        "kind": "cook",
+        "text": "Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "visp",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-8",
+        "order": 10,
+        "kind": "combine",
+        "text": "Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 15
+          },
+          {
+            "recipeIngredientPosition": 16
+          },
+          {
+            "recipeIngredientPosition": 17
+          },
+          {
+            "recipeIngredientPosition": 18
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "visp",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-9",
+        "order": 11,
+        "kind": "combine",
+        "text": "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø revet mozzarella på toppen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 19
+          },
+          {
+            "recipeIngredientPosition": 20
+          }
+        ],
+        "equipment": [
+          "ildfast form",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-10",
+        "order": 12,
+        "kind": "bake",
+        "text": "Stek lasagnen midt i ovnen i 25 minutter.",
+        "ingredientRefs": [],
+        "equipment": [
+          "ildfast form"
+        ],
+        "timer": {
+          "durationSeconds": 1500,
+          "label": "Stek lasagnen",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "recipe-lasagne-etisk-mat-step-11",
+        "order": 13,
+        "kind": "rest",
+        "text": "La lasagnen hvile i 20 minutter før du serverer den.",
+        "ingredientRefs": [],
+        "equipment": [],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "La lasagnen hvile",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
     ],
     "source": {
       "id": "srcmeta-lasagne-etisk-mat",
@@ -293,463 +742,12 @@
       "title": "Lasagne",
       "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
       "publisher": "Etisk Mat (repo-eier)",
-      "retrievedAt": "2026-06-12T19:33:29.845Z",
+      "retrievedAt": "2026-12-29T19:16:31.561Z",
       "retrievalMethod": "manual",
       "reliabilityTier": "high",
       "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
     },
-    "scores": [
-      {
-        "subjectType": "recipe",
-        "subjectId": "recipe-lasagne-etisk-mat",
-        "dimension": "health",
-        "basis": "per_100g",
-        "value": 63.39978500698335,
-        "confidence": 0.4047619047619051,
-        "formulaVersion": "health-recipe@1.1.0",
-        "dataVersion": "health-recipe-profile@1.1.0",
-        "computedAt": "2026-06-17T07:20:43.929Z",
-        "explanation": {
-          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
-          "factors": [
-            {
-              "label": "Næringstetthet",
-              "contribution": 29.183159926557128,
-              "value": 53.50245986535474,
-              "weight": 0.5454545454545454,
-              "evidenceIds": [
-                "ev-mvt-06-042-g-fiber",
-                "ev-mvt-06-038-g-fiber",
-                "ev-mvt-06-036-g-fiber",
-                "ev-mvt-06-070-g-fiber",
-                "ev-mvt-06-080-g-fiber",
-                "ev-mvt-08-005-g-fiber",
-                "ev-mvt-05-010-g-fiber",
-                "ev-mvt-01-291-g-fiber",
-                "ev-mvt-01-200-g-fiber",
-                "ev-mvt-12-022-g-fiber",
-                "ev-mvt-06-042-g-protein",
-                "ev-mvt-06-038-g-protein",
-                "ev-mvt-06-036-g-protein",
-                "ev-mvt-06-070-g-protein",
-                "ev-mvt-06-080-g-protein",
-                "ev-mvt-08-005-g-protein",
-                "ev-mvt-05-010-g-protein",
-                "ev-mvt-01-291-g-protein",
-                "ev-mvt-01-200-g-protein",
-                "ev-mvt-12-022-g-protein"
-              ],
-              "note": "Delskår 53.5/100 (rettens profil per 100 g: base 40; fiber 1.0797514241325739 g → +5.4 (tak 35); protein 3.241481097876748 g → +8.1 (tak 25)); re-normalisert andel 55 %"
-            },
-            {
-              "label": "Uheldig belastning",
-              "contribution": 34.21662508042622,
-              "value": 75.27657517693768,
-              "weight": 0.45454545454545453,
-              "evidenceIds": [
-                "ev-mvt-06-042-g-salt",
-                "ev-mvt-06-038-g-salt",
-                "ev-mvt-06-036-g-salt",
-                "ev-mvt-06-070-g-salt",
-                "ev-mvt-06-080-g-salt",
-                "ev-mvt-08-005-g-salt",
-                "ev-mvt-05-010-g-salt",
-                "ev-mvt-01-291-g-salt",
-                "ev-mvt-01-200-g-salt",
-                "ev-mvt-12-022-g-salt",
-                "ev-mvt-06-042-g-sugar",
-                "ev-mvt-06-038-g-sugar",
-                "ev-mvt-06-036-g-sugar",
-                "ev-mvt-06-070-g-sugar",
-                "ev-mvt-06-080-g-sugar",
-                "ev-mvt-08-005-g-sugar",
-                "ev-mvt-05-010-g-sugar",
-                "ev-mvt-01-291-g-sugar",
-                "ev-mvt-01-200-g-sugar",
-                "ev-mvt-12-022-g-sugar",
-                "ev-mvt-06-042-g-saturated-fat",
-                "ev-mvt-06-038-g-saturated-fat",
-                "ev-mvt-06-036-g-saturated-fat",
-                "ev-mvt-06-070-g-saturated-fat",
-                "ev-mvt-06-080-g-saturated-fat",
-                "ev-mvt-08-005-g-saturated-fat",
-                "ev-mvt-05-010-g-saturated-fat",
-                "ev-mvt-01-291-g-saturated-fat",
-                "ev-mvt-01-200-g-saturated-fat",
-                "ev-mvt-12-022-g-saturated-fat"
-              ],
-              "note": "Delskår 75.3/100 (rettens profil per 100 g: base 100; salt 0.5783877093043328 g → −11.6 (tak 50); sukker 3.968876229932678 g → −7.9 (tak 30); mettet fett 1.7393060590367688 g → −5.2 (tak 30)); re-normalisert andel 45 %"
-            }
-          ],
-          "evidenceIds": [
-            "ev-mvt-06-042-g-fiber",
-            "ev-mvt-06-038-g-fiber",
-            "ev-mvt-06-036-g-fiber",
-            "ev-mvt-06-070-g-fiber",
-            "ev-mvt-06-080-g-fiber",
-            "ev-mvt-08-005-g-fiber",
-            "ev-mvt-05-010-g-fiber",
-            "ev-mvt-01-291-g-fiber",
-            "ev-mvt-01-200-g-fiber",
-            "ev-mvt-12-022-g-fiber",
-            "ev-mvt-06-042-g-protein",
-            "ev-mvt-06-038-g-protein",
-            "ev-mvt-06-036-g-protein",
-            "ev-mvt-06-070-g-protein",
-            "ev-mvt-06-080-g-protein",
-            "ev-mvt-08-005-g-protein",
-            "ev-mvt-05-010-g-protein",
-            "ev-mvt-01-291-g-protein",
-            "ev-mvt-01-200-g-protein",
-            "ev-mvt-12-022-g-protein",
-            "ev-mvt-06-042-g-salt",
-            "ev-mvt-06-038-g-salt",
-            "ev-mvt-06-036-g-salt",
-            "ev-mvt-06-070-g-salt",
-            "ev-mvt-06-080-g-salt",
-            "ev-mvt-08-005-g-salt",
-            "ev-mvt-05-010-g-salt",
-            "ev-mvt-01-291-g-salt",
-            "ev-mvt-01-200-g-salt",
-            "ev-mvt-12-022-g-salt",
-            "ev-mvt-06-042-g-sugar",
-            "ev-mvt-06-038-g-sugar",
-            "ev-mvt-06-036-g-sugar",
-            "ev-mvt-06-070-g-sugar",
-            "ev-mvt-06-080-g-sugar",
-            "ev-mvt-08-005-g-sugar",
-            "ev-mvt-05-010-g-sugar",
-            "ev-mvt-01-291-g-sugar",
-            "ev-mvt-01-200-g-sugar",
-            "ev-mvt-12-022-g-sugar",
-            "ev-mvt-06-042-g-saturated-fat",
-            "ev-mvt-06-038-g-saturated-fat",
-            "ev-mvt-06-036-g-saturated-fat",
-            "ev-mvt-06-070-g-saturated-fat",
-            "ev-mvt-06-080-g-saturated-fat",
-            "ev-mvt-08-005-g-saturated-fat",
-            "ev-mvt-05-010-g-saturated-fat",
-            "ev-mvt-01-291-g-saturated-fat",
-            "ev-mvt-01-200-g-saturated-fat",
-            "ev-mvt-12-022-g-saturated-fat"
-          ],
-          "caveats": [
-            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
-            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke.",
-            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
-          ]
-        },
-        "isExampleData": false
-      },
-      {
-        "subjectType": "recipe",
-        "subjectId": "recipe-lasagne-etisk-mat",
-        "dimension": "environment",
-        "basis": "per_100g",
-        "value": 64.00594214756843,
-        "confidence": 0.6977633103992501,
-        "formulaVersion": "environment-recipe@1.1.0",
-        "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-06-17T07:20:43.929Z",
-        "explanation": {
-          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
-          "factors": [
-            {
-              "label": "Klimagassutslipp",
-              "contribution": 17.471871079982993,
-              "value": 62.89873588793877,
-              "weight": 0.2777777777777778,
-              "evidenceIds": [
-                "ev-pn-co2e-ing-mvt-lok",
-                "ev-pn-co2e-ing-mvt-hvitlok",
-                "ev-pn-co2e-ing-mvt-gulrot",
-                "ev-pn-co2e-ing-mvt-hermetiske-tomater",
-                "ev-pn-co2e-ing-mvt-tomatpure",
-                "ev-pn-co2e-ing-mvt-hvetemel",
-                "ev-pn-co2e-ing-mvt-melk",
-                "ev-pn-co2e-ing-mvt-parmesan"
-              ],
-              "note": "Delskår 62.9/100 (rettens massevektede intensitet: 2.617676 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
-            },
-            {
-              "label": "Arealbeslag",
-              "contribution": 9.150055176278453,
-              "value": 54.900331057670726,
-              "weight": 0.16666666666666666,
-              "evidenceIds": [
-                "ev-pn-land-ing-mvt-lok",
-                "ev-pn-land-ing-mvt-hvitlok",
-                "ev-pn-land-ing-mvt-gulrot",
-                "ev-pn-land-ing-mvt-hermetiske-tomater",
-                "ev-pn-land-ing-mvt-tomatpure",
-                "ev-pn-land-ing-mvt-hvetemel",
-                "ev-pn-land-ing-mvt-melk",
-                "ev-pn-land-ing-mvt-parmesan"
-              ],
-              "note": "Delskår 54.9/100 (rettens massevektede intensitet: 6.055407 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
-            },
-            {
-              "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 8.975062268143356,
-              "value": 80.77556041329021,
-              "weight": 0.1111111111111111,
-              "evidenceIds": [
-                "ev-agb-ecotox-ing-mvt-lok",
-                "ev-agb-ecotox-ing-mvt-hvitlok",
-                "ev-agb-ecotox-ing-mvt-gulrot",
-                "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
-                "ev-agb-ecotox-ing-mvt-tomatpure",
-                "ev-agb-ecotox-ing-mvt-hvetemel",
-                "ev-agb-ecotox-ing-mvt-melk",
-                "ev-agb-ecotox-ing-mvt-parmesan"
-              ],
-              "note": "Delskår 80.8/100 (rettens massevektede intensitet: 12.998304 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
-            },
-            {
-              "label": "Vannbruk",
-              "contribution": 4.0568212565154145,
-              "value": 36.51139130863873,
-              "weight": 0.1111111111111111,
-              "evidenceIds": [
-                "ev-pn-watersc-ing-mvt-lok",
-                "ev-pn-watersc-ing-mvt-hvitlok",
-                "ev-pn-watersc-ing-mvt-gulrot",
-                "ev-pn-watersc-ing-mvt-hermetiske-tomater",
-                "ev-pn-watersc-ing-mvt-tomatpure",
-                "ev-pn-watersc-ing-mvt-hvetemel",
-                "ev-pn-watersc-ing-mvt-melk",
-                "ev-pn-watersc-ing-mvt-parmesan"
-              ],
-              "note": "Delskår 36.5/100 (rettens massevektede intensitet: 14649.428238 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
-            },
-            {
-              "label": "Biodiversitet og avskoging",
-              "contribution": 15.303842453515541,
-              "value": 68.86729104081994,
-              "weight": 0.2222222222222222,
-              "evidenceIds": [
-                "ev-deduce-bio-ing-mvt-lok",
-                "ev-deduce-bio-ing-mvt-hvitlok",
-                "ev-deduce-bio-ing-mvt-gulrot",
-                "ev-deduce-bio-ing-mvt-hermetiske-tomater",
-                "ev-deduce-bio-ing-mvt-tomatpure",
-                "ev-deduce-bio-ing-mvt-hvetemel",
-                "ev-deduce-bio-ing-mvt-melk",
-                "ev-deduce-bio-ing-mvt-parmesan"
-              ],
-              "note": "Delskår 68.9/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 68.9/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
-            },
-            {
-              "label": "Eutrofiering og forsuring",
-              "contribution": 9.048289913132677,
-              "value": 81.4346092181941,
-              "weight": 0.1111111111111111,
-              "evidenceIds": [
-                "ev-pn-so2e-ing-mvt-lok",
-                "ev-pn-so2e-ing-mvt-hvitlok",
-                "ev-pn-so2e-ing-mvt-gulrot",
-                "ev-pn-so2e-ing-mvt-hermetiske-tomater",
-                "ev-pn-so2e-ing-mvt-tomatpure",
-                "ev-pn-so2e-ing-mvt-hvetemel",
-                "ev-pn-so2e-ing-mvt-melk",
-                "ev-pn-so2e-ing-mvt-parmesan",
-                "ev-pn-po4e-ing-mvt-lok",
-                "ev-pn-po4e-ing-mvt-hvitlok",
-                "ev-pn-po4e-ing-mvt-gulrot",
-                "ev-pn-po4e-ing-mvt-hermetiske-tomater",
-                "ev-pn-po4e-ing-mvt-tomatpure",
-                "ev-pn-po4e-ing-mvt-hvetemel",
-                "ev-pn-po4e-ing-mvt-melk",
-                "ev-pn-po4e-ing-mvt-parmesan"
-              ],
-              "note": "Delskår 81.4/100 (rettens massevektede intensitet: snitt av 18.266416 g SO2e/kg → 100 − 15·log2(1 + v/10) og 9.674084 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
-            }
-          ],
-          "evidenceIds": [
-            "ev-pn-co2e-ing-mvt-lok",
-            "ev-pn-co2e-ing-mvt-hvitlok",
-            "ev-pn-co2e-ing-mvt-gulrot",
-            "ev-pn-co2e-ing-mvt-hermetiske-tomater",
-            "ev-pn-co2e-ing-mvt-tomatpure",
-            "ev-pn-co2e-ing-mvt-hvetemel",
-            "ev-pn-co2e-ing-mvt-melk",
-            "ev-pn-co2e-ing-mvt-parmesan",
-            "ev-pn-land-ing-mvt-lok",
-            "ev-pn-land-ing-mvt-hvitlok",
-            "ev-pn-land-ing-mvt-gulrot",
-            "ev-pn-land-ing-mvt-hermetiske-tomater",
-            "ev-pn-land-ing-mvt-tomatpure",
-            "ev-pn-land-ing-mvt-hvetemel",
-            "ev-pn-land-ing-mvt-melk",
-            "ev-pn-land-ing-mvt-parmesan",
-            "ev-agb-ecotox-ing-mvt-lok",
-            "ev-agb-ecotox-ing-mvt-hvitlok",
-            "ev-agb-ecotox-ing-mvt-gulrot",
-            "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
-            "ev-agb-ecotox-ing-mvt-tomatpure",
-            "ev-agb-ecotox-ing-mvt-hvetemel",
-            "ev-agb-ecotox-ing-mvt-melk",
-            "ev-agb-ecotox-ing-mvt-parmesan",
-            "ev-pn-watersc-ing-mvt-lok",
-            "ev-pn-watersc-ing-mvt-hvitlok",
-            "ev-pn-watersc-ing-mvt-gulrot",
-            "ev-pn-watersc-ing-mvt-hermetiske-tomater",
-            "ev-pn-watersc-ing-mvt-tomatpure",
-            "ev-pn-watersc-ing-mvt-hvetemel",
-            "ev-pn-watersc-ing-mvt-melk",
-            "ev-pn-watersc-ing-mvt-parmesan",
-            "ev-deduce-bio-ing-mvt-lok",
-            "ev-deduce-bio-ing-mvt-hvitlok",
-            "ev-deduce-bio-ing-mvt-gulrot",
-            "ev-deduce-bio-ing-mvt-hermetiske-tomater",
-            "ev-deduce-bio-ing-mvt-tomatpure",
-            "ev-deduce-bio-ing-mvt-hvetemel",
-            "ev-deduce-bio-ing-mvt-melk",
-            "ev-deduce-bio-ing-mvt-parmesan",
-            "ev-pn-so2e-ing-mvt-lok",
-            "ev-pn-so2e-ing-mvt-hvitlok",
-            "ev-pn-so2e-ing-mvt-gulrot",
-            "ev-pn-so2e-ing-mvt-hermetiske-tomater",
-            "ev-pn-so2e-ing-mvt-tomatpure",
-            "ev-pn-so2e-ing-mvt-hvetemel",
-            "ev-pn-so2e-ing-mvt-melk",
-            "ev-pn-so2e-ing-mvt-parmesan",
-            "ev-pn-po4e-ing-mvt-lok",
-            "ev-pn-po4e-ing-mvt-hvitlok",
-            "ev-pn-po4e-ing-mvt-gulrot",
-            "ev-pn-po4e-ing-mvt-hermetiske-tomater",
-            "ev-pn-po4e-ing-mvt-tomatpure",
-            "ev-pn-po4e-ing-mvt-hvetemel",
-            "ev-pn-po4e-ing-mvt-melk",
-            "ev-pn-po4e-ing-mvt-parmesan"
-          ],
-          "caveats": [
-            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke.",
-            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
-          ]
-        },
-        "isExampleData": false
-      },
-      {
-        "subjectType": "recipe",
-        "subjectId": "recipe-lasagne-etisk-mat",
-        "dimension": "welfare",
-        "basis": "unspecified",
-        "value": 55.87442922374429,
-        "confidence": 0.13633398564905413,
-        "formulaVersion": "welfare-recipe@1.0.0",
-        "dataVersion": "welfare-recipe-massweighted@1.0.0",
-        "computedAt": "2026-06-17T07:20:43.929Z",
-        "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 3 animalske ingredienser.",
-          "factors": [
-            {
-              "label": "Smør",
-              "contribution": 2.404109589041096,
-              "value": 58.5,
-              "weight": 0.0411,
-              "evidenceIds": [
-                "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
-                "ev-animalia-cattle-ing-mvt-smor-wq_environment",
-                "ev-animalia-cattle-ing-mvt-smor-wq_health",
-                "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
-                "ev-animalia-cattle-ing-mvt-smor-wq_slaughter"
-              ],
-              "note": "welfare@1.0.0 58.5/100 × masseandel 4 % (confidence 0.30)"
-            },
-            {
-              "label": "Melk",
-              "contribution": 53.42465753424657,
-              "value": 58.5,
-              "weight": 0.9132,
-              "evidenceIds": [
-                "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
-                "ev-animalia-cattle-ing-mvt-melk-wq_environment",
-                "ev-animalia-cattle-ing-mvt-melk-wq_health",
-                "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
-                "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
-              ],
-              "note": "welfare@1.0.0 58.5/100 × masseandel 91 % (confidence 0.30)"
-            },
-            {
-              "label": "Parmesan",
-              "contribution": 0.045662100456621,
-              "value": 1,
-              "weight": 0.0457,
-              "evidenceIds": [],
-              "note": "welfare@1.0.0 1.0/100 × masseandel 5 % (confidence 0.00)"
-            }
-          ],
-          "evidenceIds": [
-            "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
-            "ev-animalia-cattle-ing-mvt-smor-wq_environment",
-            "ev-animalia-cattle-ing-mvt-smor-wq_health",
-            "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
-            "ev-animalia-cattle-ing-mvt-smor-wq_slaughter",
-            "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
-            "ev-animalia-cattle-ing-mvt-melk-wq_environment",
-            "ev-animalia-cattle-ing-mvt-melk-wq_health",
-            "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
-            "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
-          ],
-          "caveats": [
-            "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
-            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke."
-          ]
-        },
-        "isExampleData": false
-      },
-      {
-        "subjectType": "recipe",
-        "subjectId": "recipe-lasagne-etisk-mat",
-        "dimension": "ethics",
-        "basis": "unspecified",
-        "value": 60.85945004769872,
-        "confidence": 0.3346333187988057,
-        "formulaVersion": "ethics-recipe@1.0.0",
-        "dataVersion": "ethics-recipe-composition@1.0.0",
-        "computedAt": "2026-06-17T07:20:43.929Z",
-        "explanation": {
-          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
-          "factors": [
-            {
-              "label": "Helse (rett)",
-              "contribution": 63.39978500698335,
-              "value": 63.39978500698335,
-              "weight": 0.3,
-              "evidenceIds": [],
-              "note": "63.4/100 (health-recipe@1.1.0)"
-            },
-            {
-              "label": "Miljø (rett)",
-              "contribution": 64.00594214756843,
-              "value": 64.00594214756843,
-              "weight": 0.35,
-              "evidenceIds": [],
-              "note": "64.0/100 (environment-recipe@1.1.0)"
-            },
-            {
-              "label": "Dyrevelferd (rett)",
-              "contribution": 55.87442922374429,
-              "value": 55.87442922374429,
-              "weight": 0.35,
-              "evidenceIds": [],
-              "note": "55.9/100 (welfare-recipe@1.0.0)"
-            }
-          ],
-          "evidenceIds": [],
-          "caveats": [
-            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
-            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke."
-          ]
-        },
-        "isExampleData": false
-      }
-    ],
+    "scores": [],
     "tags": [],
     "categories": {
       "meals": [
@@ -763,33 +761,33 @@
         "ovnsrett"
       ]
     },
-    "status": "published",
+    "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-06-12T19:34:26.178Z",
-    "updatedAt": "2026-06-17T07:21:42.828Z"
+    "updatedAt": "2026-12-29T19:19:18.668Z"
   },
   "sourceIngredientLines": [
-    "1 pakke vegansk kjøttdeig",
+    "300 g vegansk kjøttdeig",
     "1 løk",
     "2 hvitløksfedd",
     "1 gulrot",
     "400 g hermetiske tomater",
     "2 ss tomatpuré",
-    "4 ss misopaste",
+    "4 ss misopaste (70 g)",
     "2 dl vann",
-    "Masse basilikum",
-    "Salt etter behov",
+    "1 bunt basilikum",
+    "1/2 ts salt",
     "½ teskje pepper",
-    "Olivenolje til steking",
+    "50 ml olivenolje til steking",
     "2 ss smør",
     "3 ss hvetemel",
     "6 dl melk",
     "5 ss revet parmesan",
-    "1 ts salt",
+    "1/2 ts salt",
     "0.5 ts pepper",
     "0.5 ts muskattnøtt",
-    "lasagneplater",
-    "revet ost"
+    "16 lasagneplater (300 g, anslått vekt)",
+    "200 g revet mozzarella"
   ],
   "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468"
 }
