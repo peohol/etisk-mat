@@ -17,6 +17,10 @@
     {
       "category": "oversettelse",
       "detail": "Kilden bruker ovn på 175 °C og grillelement om hverandre. Trinnet sier derfor begge deler, og tiden på 3 minutter forutsetter at grillelementet er på."
+    },
+    {
+      "category": "annet",
+      "detail": "Frukt er tatt ut av ingredienslisten, men siste steg foreslår «gjerne frisk frukt» ved servering. Det følger kilden («Serve immediately with crusty bread and fresh fruit») og er et frivillig tips, ikke en del av retten. Frukten er derfor ikke med i mengder eller skårer."
     }
   ],
   "requiredActions": [],
