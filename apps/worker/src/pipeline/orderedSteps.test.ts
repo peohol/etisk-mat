@@ -1,8 +1,6 @@
 import { existsSync } from "node:fs";
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   detectRecipeShapeReviewIssues,
   stepsOrderId,
@@ -11,17 +9,15 @@ import {
 } from "@etisk-mat/domain";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadCandidate } from "./fileStores";
+import { createFrikadellerPipeline, FRIKADELLER } from "./frikadellerFixture";
 import { handleOrderedReruns } from "./orderedRerunsCli";
 import { listOutdatedSteps } from "./orderedSteps";
 import { handleSubmit } from "./pipelineCli";
 import { stepDraftPath } from "./stepDrafts";
 
-const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.meta.url));
-
-/** Kjører en ekte, ferdig oppskrift, kopiert til en egen mappe. */
+/** Kjører en ekte, ferdig oppskrift fra faste testdata. */
 describe("bestilling av bare nye steg", () => {
-  const recipeId = "recipe-frikadeller-av-kalv-og-svin";
-  const id = "fc713687-5c4e-4d7b-a72c-5cacbbba6267";
+  const { recipeId, candidateId: id } = FRIKADELLER;
   const steps = [
     "Finhakk løken og eventuelt hvitløken.",
     "Bland kjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
@@ -40,20 +36,7 @@ describe("bestilling av bare nye steg", () => {
   const status = async () => (await loadCandidate(baseDir, id)).status;
 
   beforeEach(async () => {
-    baseDir = await mkdtemp(path.join(tmpdir(), "bare-steg-"));
-    for (const dir of ["ingredients", "evidence", "mass-facts"]) {
-      await symlink(path.join(PIPELINE_DIR, dir), file(dir));
-    }
-    const copied = [
-      `recipes/${recipeId}.json`,
-      `work/${id}`,
-      ...["candidates", "scores", "explanations", "canonicalizations", "issues", "reviews"].map(
-        (dir) => `${dir}/${id}.json`,
-      ),
-    ];
-    for (const name of copied)
-      await cp(path.join(PIPELINE_DIR, name), file(name), { recursive: true });
-    await mkdir(file("step-drafts"));
+    baseDir = await createFrikadellerPipeline();
     // Som om oppskriften ble ferdig før bestillingen, uansett når den ble kjørt.
     const { statusChangedAt } = await loadCandidate(baseDir, id);
     requestedAt = new Date(Date.parse(statusChangedAt) + 60_000).toISOString();

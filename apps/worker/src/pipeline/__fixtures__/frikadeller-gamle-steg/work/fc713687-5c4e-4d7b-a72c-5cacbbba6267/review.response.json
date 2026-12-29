@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden sier «lots of butter» til stekingen, uten mengde. 29 g er et anslag på smøret som blir med i maten (3 g fett per 100 g mat). Det er trolig mer smør i pannen enn dette."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et anslag."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferdsskåren har bare 20 % sikkerhet, selv om kjøttet står for det meste av kaloriene. Det står i forbeholdene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Brødsmulene er oppgitt som omtrent 20 % av volumet eller ¾ cup, og egg og løk i stykk, så vektene er omtrentlige."
+    },
+    {
+      "category": "formell_inkonsistens",
+      "detail": "Hvitløken er tatt ut av ingrediensene og de veiledede stegene, men den eldre fritekstversjonen av fremgangsmåten nevner den fortsatt. Kjent fra sak #773."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}
