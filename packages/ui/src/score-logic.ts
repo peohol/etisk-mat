@@ -15,7 +15,7 @@ export interface ScoreState {
 }
 
 /**
- * Dimensjonene som vises i full skårliste på detaljsiden (pris vises som faktatall, ikke skår).
+ * Dimensjonene som vises på oppskriftssiden og oppskriftskortene (pris vises som faktatall, ikke skår).
  * Etikk står sist fordi den er en samlet vurdering bygd på de øvrige (helse, miljø, dyrevelferd) –
  * da leses delskårene først og helheten til slutt.
  */

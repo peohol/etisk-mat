@@ -4,6 +4,7 @@ import { Icon, TileIcon } from "./Icon";
 import type { IconName } from "./Icon";
 import {
   barFillStyle,
+  DETAIL_DIMENSIONS,
   scoreColor,
   SCALE_GRADIENT_CSS,
   confInfo,
@@ -150,16 +151,10 @@ export function ScoreRow({
 }
 
 /** Kompakt skåroversikt for oppskriftskort: fargekodede dimensjons-merker. */
-export function CompactScores({
-  scores,
-  dims = ["health", "environment", "price", "ethics"],
-}: {
-  scores: readonly Score[];
-  dims?: ScoreDimension[];
-}) {
+export function CompactScores({ scores }: { scores: readonly Score[] }) {
   return (
     <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-      {dims.map((dimension) => {
+      {DETAIL_DIMENSIONS.map((dimension) => {
         const state = scoreState(scores.find((s) => s.dimension === dimension));
         const color = scoreColor(state);
         const missing = state.band === "missing";
