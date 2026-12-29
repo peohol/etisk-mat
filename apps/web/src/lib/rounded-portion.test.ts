@@ -4,15 +4,17 @@ import { correctedPerServing, roundingRatio } from "./rounded-portion";
 describe("roundingRatio", () => {
   it("er forholdet mellom avrundet og eksakt mengde", () => {
     // 166,6 → 170 (2 gjeldende siffer): forhold 170/166,6.
-    expect(roundingRatio(166.6)).toBeCloseTo(170 / 166.6, 6);
+    expect(roundingRatio({ quantity: 166.6, unit: "g" })).toBeCloseTo(170 / 166.6, 6);
     // Tall som allerede er «pent» gir forhold 1.
-    expect(roundingRatio(250)).toBe(1);
+    expect(roundingRatio({ quantity: 250, unit: "g" })).toBe(1);
+    // ⅓ kopp er 79 ml, og måles som 80 ml.
+    expect(roundingRatio({ quantity: 79, unit: "ml" })).toBeCloseTo(80 / 79, 6);
   });
 
   it("gir 1 når det ikke er noe å avrunde", () => {
     expect(roundingRatio(undefined)).toBe(1);
     expect(roundingRatio(null)).toBe(1);
-    expect(roundingRatio(0)).toBe(1);
+    expect(roundingRatio({ quantity: 0, unit: "g" })).toBe(1);
   });
 });
 

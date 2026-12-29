@@ -7,6 +7,9 @@ Dato: 2026-06-25
 > steg-generering + utstyrssteget) og ADR 0052 (beholder-regler). Realiserer det ADR 0026 utsatte:
 > å koble `RecipeStep[]` til `Recipe` og gjøre den til den autoritative steg-visningen.
 
+> Endret 29.12.2026: inndelingen i Forberedelser og Tilbereding i visningen er endret i
+> [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md).
+
 ## Kontekst
 
 Repo-eier observerte to konkrete problemer i publiserte oppskrifter:

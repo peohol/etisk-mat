@@ -240,6 +240,25 @@ regnes med i skårene.
     Eksempel: 672 g laks med 96 g mel, salt, pepper og panko som fester seg, er 768 g. 768 × 3 % / 0,99 = 23 g
     olivenolje.
 
+19. **Kyllingfilet i stykk, salat som tilbehør og urter i blader (tillegg 2026-12-29, #957).** Repo-eier valgte
+    «Ja, alle tre» på et kort i prosjektet Kunnskap 29.12.2026 kl. 08:22 UTC. Hver har sin egen tillatelse, og uten
+    en avgjort regel med den stopper linjen som før. Oppgir kilden en vekt, brukes den.
+    - **Hel kyllingfilet, `chicken_fillet_weight`:** Matvaretabellens «porsjon» for rå filet uten skinn (03.205,
+      195 g). Agenten foreslår linjens mengde uendret, og koden leser vekten av raden ingrediensen selv bruker.
+      4 fileter er 780 g. Kildens ord avgjør om antallet teller hele fileter (`countsWholeChickenFillets`): små
+      fileter, halve og doble fileter, strimler, biter, lårfilet, fileter med skinn eller bein og andre fugler gjør
+      det ikke. En amerikansk «whole chicken breast» er ofte to fileter og avvises. Oppgir kilden vekten («4
+      kyllingfileter à 150 g»), avvises forslaget med `source_states_quantity`, som for pakker (pkt. 12). Notatet sier «anslått vekt», ikke «anslått mengde», for
+      antallet er kildens.
+    - **Salat som tilbehør, `side_salad_portion`:** 100 g per person, porsjonen Helsedirektoratet oppgir for «en
+      liten bolle med salat». Matvaretabellen har bare vekten av en desiliter. Mengden følger antallet porsjoner
+      (`gramPerServing`). Gjelder grønn salat, ikke salat til pynt. Dressing uten mengde er ikke med, og notatet
+      sier det. Regelen for standardporsjon (pkt. 8) gir ikke lov, for den viser til Matvaretabellen.
+    - **Urter i blader, `herb_leaves_without_weight`:** «12 blad basilikum» vises med antallet og teller ikke i
+      skårene. Leseren får vite det under vurderingene. Gjelder krydder og urter der `countedUnit` er blad, ikke
+      gram, ss, bunt eller kvist, og ikke bladgrønnsaker. Virker som hele krydder (ADR 0190 pkt. 8), med samme
+      kode: `uncountedLineKind`.
+
 ## Konsekvenser
 
 - En oppskrift kan publiseres med linjer uten mengde når redaksjonen har bestemt det. Prinsipp 9 holder:

@@ -3,7 +3,7 @@ import { quantitiesNotHighestInRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import {
   canonicalizeEquipmentName,
-  equipmentHeadPhrase,
+  isEquipmentNameInText,
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
@@ -356,34 +356,6 @@ export function detectUncertainCoatingReviewIssues(
 }
 
 /**
- * Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller GJENSTANDS-frasens hovedord
- * (formålshale «… til krydder» strippet først – ellers ble «gulrøtter» hovedordet i «bolle til
- * gulrøtter»). Substring (ikke ordgrense): «bolle» skal matche «bollen»/«krydderbollen». For ord
- * utenfor vokabularet prøves i tillegg en enkel entall/flertall-stammetrim (-er/-ene), så
- * «suppeboller» på lista matcher «suppebolle» i steget (Fase B-funn 3).
- */
-function equipmentMentioned(equipmentName: string, foldedStepsText: string): boolean {
-  const folded = foldDiacritics(equipmentName.toLowerCase()).trim();
-  if (folded.length === 0) return true; // tomt navn – ikke flagg
-  if (foldedStepsText.includes(folded)) return true;
-  const headPhrase = foldDiacritics(equipmentHeadPhrase(equipmentName));
-  const words = headPhrase.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
-  const headNoun = words[words.length - 1];
-  if (headNoun === undefined) return false;
-  if (foldedStepsText.includes(headNoun)) return true;
-  // Entall/flertall-gap: «suppeboller»/«suppebollene» ↔ «suppebolle». Trim kun de to vanlige
-  // flertallsendelsene, og krev en stamme på minst 5 tegn: korte stammer kolliderer med verb
-  // («former» → «form deigen», «rister» → «rist brødet») og ville skjult ekte ubrukt utstyr;
-  // ordene utenfor vokabularet er i praksis sammensetninger og godt lengre.
-  for (const suffix of ["ene", "er"]) {
-    if (!headNoun.endsWith(suffix)) continue;
-    const stem = headNoun.slice(0, -suffix.length);
-    if (stem.length >= 5 && foldedStepsText.includes(stem)) return true;
-  }
-  return false;
-}
-
-/**
  * Utstyrsdeteksjon BEGGE veier (ADR 0102 problem 2 + ADR 0154):
  *
  *  1. `unused_equipment` (`warning`): utstyr på lista som verken nevnes i fremgangsmåten, er
@@ -404,7 +376,6 @@ export function detectEquipmentReviewIssues(
   detectedAt: string,
 ): ReviewIssue[] {
   const stepsText = steps.join(" \n ").toLowerCase().normalize("NFC");
-  const foldedStepsText = foldDiacritics(stepsText);
   const issues: ReviewIssue[] = [];
 
   // Kanoniske id-er som ER dekket av utstyrslista (for retning 2).
@@ -431,7 +402,7 @@ export function detectEquipmentReviewIssues(
       canonical.requireListed !== true;
     if (isStandardHandTool) continue;
     const mentioned =
-      equipmentMentioned(equipmentName, foldedStepsText) ||
+      isEquipmentNameInText(equipmentName, stepsText) ||
       (canonical !== undefined &&
         (isEquipmentMentioned(canonical, stepsText) ||
           (canonical.impliedByActions?.test(stepsText) ?? false)));

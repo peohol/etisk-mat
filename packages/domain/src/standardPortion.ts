@@ -1,3 +1,4 @@
+import { standardPortionNote } from "./cookingFat";
 import { gramPerPieceFor, type GramPerPieceBySize, type PieceSizeText } from "./pieceSize";
 import { displayToCanonical } from "./units";
 
@@ -43,6 +44,39 @@ export interface StandardServingPortion {
 /** Mengden i hele gram når hver porsjon får `gramPerServing`. */
 export function gramsForServings(gramPerServing: number, servings: number): number {
   return Math.round(gramPerServing * servings);
+}
+
+/**
+ * Salat som tilbehør uten mengde (#957, ADR 0184 pkt. 19): repo-eier valgte Helsedirektoratets porsjon
+ * 29.12.2026. Matvaretabellen har bare vekten av en desiliter salat, ikke en porsjon.
+ */
+export const SIDE_SALAD_PORTION = {
+  grams: 100,
+  sourceId: "src-helsedir-kostrad",
+  citation:
+    "Helsedirektoratet, «Det bør tilbys grønnsaker og frukt/bær daglig» (0006-0002-cdb03e67-e363-46d3-8952-a2511945133b): «En porsjon (tilsvarende 100 gram) kan for eksempel være: en liten bolle med salat»",
+} as const;
+
+/** Er varen grønn salat? Retter som potetsalat og gresk salat er noe annet. */
+export function isGreenSalad(name: string): boolean {
+  return /^(?:(?:blandet|grønn)\s+)?(?:blad|hjerte|isberg|romano|crispi|plukk|babyleaf)?salat(?:blanding)?(?:,|$)/iu.test(
+    name.trim(),
+  );
+}
+
+/** Er salaten bare pynt? Da er en hel porsjon for mye. */
+export function mentionsDecoration(texts: readonly string[]): boolean {
+  return texts.some((text) => /(?<!\p{L})(?:pynt|dekor|garnish|decorat)/iu.test(text));
+}
+
+const SALAD_PORTION_SOURCE = "porsjonen er fra Helsedirektoratet";
+
+/** Notatet leseren ser: anslaget, kilden til porsjonen, og at en dressing uten mengde ikke er med. */
+export function sideSaladNote(existingNote?: string | null): string {
+  const note = standardPortionNote(existingNote);
+  if (note.includes(SALAD_PORTION_SOURCE)) return note;
+  const dressing = /dressing/iu.test(note) ? ", og dressingen er ikke regnet med" : "";
+  return `${note}; ${SALAD_PORTION_SOURCE}${dressing}`;
 }
 
 /**

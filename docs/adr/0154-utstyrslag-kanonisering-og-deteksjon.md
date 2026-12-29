@@ -5,6 +5,9 @@
   (generalisert review-modell), ADR 0104 (strukturerte steg autoritative), ADR 0145 (navngitte
   beholdere), produksjonsklargjøringsplanen Fase 3 (`docs/plans/produksjonsklargjoring.md`).
 
+> Endret 29.12.2026: hva som vises under steget, avgjøres nå etter
+> [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md).
+
 ## Kontekst
 
 Utstyr har vært strukturelt tynt: frie strenger unionert fra de genererte stegene

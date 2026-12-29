@@ -246,8 +246,8 @@ describe("get_recipes", () => {
       const [recipe] = await call("get_recipes", { ids: [LENTIL_STEW], servings });
       return recipe.ingredients.map(({ text }: { text: string }) => text).join();
     };
-    expect(await lentils(4)).toContain("250 g Røde linser");
-    expect(await lentils(2)).toContain("130 g Røde linser");
+    expect(await lentils(4)).toContain("250 g tørkede røde linser");
+    expect(await lentils(2)).toContain("130 g tørkede røde linser");
     const [four] = await call("get_recipes", { ids: [LENTIL_STEW] });
     expect(four.ingredients).toBeDefined();
     expect(four.steps).toBeUndefined();
@@ -271,7 +271,7 @@ describe("get_recipes", () => {
     };
     const full = recipeViews.find(({ id }) => id === RICE_AND_BEANS)!.servings;
     expect(await texts(full)).toContain(
-      "420 g Svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)",
+      "420 g hermetiske svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)",
     );
     expect((await texts(full / 2)).join()).toContain("ca. 130 g uten væske");
   });
@@ -352,7 +352,7 @@ describe("check_menu: planens eksempel", () => {
     );
     expect(Object.keys(shopping)).toEqual([day(0), day(3)]);
     // 250 g + 125 g = 375 g, vist med to gjeldende siffer.
-    expect(shopping[day(0)].buy).toContain("Røde linser: 380 g");
+    expect(shopping[day(0)].buy).toContain("Tørkede røde linser: 380 g");
     expect(shopping[day(0)].checkAtHome.join()).toContain("Løk");
     expect(shopping[day(0)].buy.join()).not.toContain("Løk");
   });

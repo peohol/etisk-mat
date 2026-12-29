@@ -78,6 +78,12 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  *   koden med samme tall som for stekepanne, og merkes som anslag (ADR 0184 pkt. 18).
  * - `coating_adherence`: av mel og strø maten vendes i, regnes bare det som fester seg, med andeler fra
  *   Matvaretabellen (#869).
+ * - `chicken_fillet_weight`: en hel kyllingfilet uten oppgitt vekt veier det Matvaretabellen oppgir som én
+ *   porsjon, hentet av koden og merket som anslag (ADR 0184 pkt. 19).
+ * - `side_salad_portion`: salat som tilbehør uten mengde får Helsedirektoratets porsjon per person, regnet ut
+ *   av koden og merket som anslag (ADR 0184 pkt. 19).
+ * - `herb_leaves_without_weight`: urter oppgitt i blader vises med antallet og trenger ikke vekt for å være
+ *   publiseringsklare. De regnes ikke med i skårene (ADR 0184 pkt. 19).
  */
 export const ClarificationGrant = z.enum([
   "accept_unspecified",
@@ -98,6 +104,9 @@ export const ClarificationGrant = z.enum([
   "dish_oil_estimate",
   "oven_fat_estimate",
   "coating_adherence",
+  "chicken_fillet_weight",
+  "side_salad_portion",
+  "herb_leaves_without_weight",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

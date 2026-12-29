@@ -1,5 +1,11 @@
 // Ren sjekk av redaksjonens regler for hull (ADR 0184). Ingen database her, så den kan enhetstestes.
-import { rulesGranting, type Clarification, type IngredientGapDimension } from "@etisk-mat/domain";
+import {
+  rulesGranting,
+  UNCOUNTED_LINE_GRANTS,
+  type Clarification,
+  type IngredientGapDimension,
+  type UncountedLineKind,
+} from "@etisk-mat/domain";
 
 /** Ingrediensen en regel vurderes mot: id og slug gjelder begge, kategorien kan avgrense. */
 interface RuleSubject {
@@ -27,20 +33,18 @@ export function ruleAllowsWaterDensity(
 }
 
 /**
- * Gir en avgjort regel eksplisitt lov (`grants: ["counted_spice_without_weight"]` på valgt svar) til at
- * et helt krydder oppgitt i stykk (laurbærblad, kanelstang) ikke trenger gramvekt for å være
- * publiseringsklar? `wholeSpice` avgjøres av skåringen (`resolveRecipeMassLines`), så alle bruker samme
- * regel. Gjelder bare telte linjer uten kjent vekt per stykk (ADR 0190 pkt. 8).
+ * Gir en avgjort regel eksplisitt lov til at en telt linje står uten gramvekt og likevel er publiseringsklar?
+ * Gjelder hele krydder som tas ut før servering (ADR 0190 pkt. 8) og urter oppgitt i blader (ADR 0184 pkt. 19),
+ * med hver sin tillatelse. `uncounted` avgjøres av skåringen (`resolveRecipeMassLines`), så alle bruker samme
+ * regel. Andre linjer uten kjent vekt trenger den fortsatt.
  */
-export function ruleAllowsCountedSpiceWithoutWeight(
+export function ruleAllowsCountedLineWithoutWeight(
   rules: readonly Clarification[],
-  subject: RuleSubject & { wholeSpice: boolean },
+  subject: RuleSubject & { uncounted?: UncountedLineKind },
 ): boolean {
-  // Regelen gjelder hele krydder som tas ut før servering (det repo-eier svarte på), ikke alt i
-  // kategorien: telte ferske urter spises og skal fortsatt ha vekt.
-  if (!subject.wholeSpice) return false;
+  if (subject.uncounted === undefined) return false;
   return (
-    rulesGranting(rules, "counted_spice_without_weight", {
+    rulesGranting(rules, UNCOUNTED_LINE_GRANTS[subject.uncounted], {
       ingredientKeys: [subject.ingredientId, subject.slug],
       category: subject.category,
     }).length > 0

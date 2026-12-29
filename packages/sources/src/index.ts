@@ -120,9 +120,9 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["api"],
     updateCadence: "periodic",
     notes:
-      "Nasjonale faglige råd «Kostråd og næringsstoffer» + rapporten «Referanseverdier for energi og næringsstoffer», via Innholdstjeneste-API-et. Normativt/metodisk grunnlag for helseskår (ikke rå ingrediensdata – det er Matvaretabellens rolle). NLOD krever kildeangivelse. MERK: API-et krever en abonnementsnøkkel (Azure APIM) fra utvikler.helsedirektoratet.no (HELSEDIR_SUBSCRIPTION_KEY); klient klar i @etisk-mat/public-data (ADR 0077), ingen data hentet før nøkkel finnes.",
+      "Nasjonale faglige råd «Kostråd og næringsstoffer» + rapporten «Referanseverdier for energi og næringsstoffer», via Innholdstjeneste-API-et. Normativt/metodisk grunnlag for helseskår (ikke rå ingrediensdata – det er Matvaretabellens rolle). NLOD krever kildeangivelse. MERK: API-et krever en abonnementsnøkkel (Azure APIM) fra utvikler.helsedirektoratet.no (HELSEDIR_SUBSCRIPTION_KEY); klient klar i @etisk-mat/public-data (ADR 0077), ingen data hentet før nøkkel finnes. Brukes også til porsjonen av salat som tilbehør (100 g), etter repo-eiers valg 2026-12-29 (#957).",
     createdAt: TS,
-    updatedAt: "2026-06-14T00:00:00.000Z",
+    updatedAt: "2026-12-29T00:00:00.000Z",
   },
   {
     id: "src-helsedir-referanseverdier",

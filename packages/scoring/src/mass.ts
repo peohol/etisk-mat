@@ -7,7 +7,8 @@ import {
   isCoatingRole,
   isFishForCoating,
   isMassAttribute,
-  isWholeSpiceRemovedBeforeServing,
+  uncountedLineKind,
+  type UncountedLineKind,
   lineEdibleWeight,
   massValueOf,
 } from "@etisk-mat/domain";
@@ -413,10 +414,10 @@ export interface UnresolvedMassLine {
   /** Øvre grense (gram) når linjen kan begrenses ovenfra, ellers `undefined`. */
   upperBoundGrams?: number;
   /**
-   * Telt helt krydder som tas ut før servering (laurbærblad, kanelstang; regel 4ea97974, ADR 0190
-   * pkt. 8). Trenger ikke vekt og er neglisjerbar i dekningssjekker, som «etter smak»-linjer.
+   * Telt linje som kan stå uten vekt: helt krydder som tas ut før servering (regel 4ea97974, ADR 0190 pkt. 8)
+   * eller urter i blader (#957). Neglisjerbar i dekningssjekker, som «etter smak»-linjer.
    */
-  negligible?: boolean;
+  uncounted?: UncountedLineKind;
 }
 
 /** Oppskriftens linjer delt i løste (med gram) og uløste (med årsak), pluss aggregater. */
@@ -460,17 +461,16 @@ export function resolveRecipeMassLines(
       const line = recipe.ingredients[i];
       const reason = result.reason ?? "missing_density";
       const ingredient = ingredientsById.get(result.ingredientId);
-      const negligible =
-        reason === "missing_canonical_mass" &&
-        ingredient !== undefined &&
-        line !== undefined &&
-        isWholeSpiceRemovedBeforeServing(ingredient, line);
+      const uncounted =
+        reason === "missing_canonical_mass" && ingredient !== undefined && line !== undefined
+          ? uncountedLineKind(ingredient, line)
+          : undefined;
       unresolvedMassLines.push({
         ingredientId: result.ingredientId,
         lineIndex: i,
         reason,
         upperBoundGrams: line ? unresolvedLineUpperBoundGrams(line) : undefined,
-        ...(negligible ? { negligible: true } : {}),
+        ...(uncounted ? { uncounted } : {}),
       });
     }
   });

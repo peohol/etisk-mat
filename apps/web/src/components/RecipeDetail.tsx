@@ -5,13 +5,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import {
-  hasEstimatedQuantityNote,
   instructionSteps,
   MAX_SERVINGS,
   quantityText,
   recipeCategoryGroups,
-  STEP_PHASES,
-  stepKindPhaseTitle,
+  stepSections,
 } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -51,7 +49,13 @@ import {
   uncorrectedPriceText,
 } from "@/lib/format-price";
 import { fmtDate } from "@/lib/format-date";
-import { countedWeightText, fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
+import {
+  countedWeightText,
+  displayQuantityFormat,
+  estimateText,
+  fmtQty,
+  formatEnvironmentValue,
+} from "@/lib/format-quantity";
 import { portionWord, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
@@ -72,7 +76,7 @@ import {
   selectedLineOption,
 } from "@/lib/recipe-line-units";
 import { recipeEquipmentGroups } from "@/lib/step-containers";
-import { commaList, ingredientNameList, lowerFirst } from "@/lib/text";
+import { commaList, ingredientNameList, lowerFirst, upperFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
    Tro port av design/app/desktop2.jsx (DRecipeDetail) + screens2.jsx, koblet til ekte data. */
@@ -119,64 +123,51 @@ function formatStepDuration(seconds: number): string {
   return remainder === 0 ? `${hours} t` : `${hours} t ${remainder} min`;
 }
 
+const STEP_NOTE_STYLE = { display: "block", marginTop: 4, fontSize: 12 } as const;
+
 /**
- * Strukturert steg-visning (ADR 0026/0104): grupperer stegene i Forberedelser/Tilbereding/Servering
- * etter `kind`, og viser hvilket UTSTYR hvert steg bruker (problem 2 & 3). «Finn fram»-stegene
- * (gather_ingredients/gather_equipment) utelates – de dekkes av Ingredienser-/Utstyr-seksjonene.
+ * Fremgangsmåten fra de strukturerte stegene. Hva som vises, avgjøres av `stepSections` i domenet, felles med
+ * matlagingsmodusen: utstyr og ferdighetstegn bare når de sier noe mer enn teksten, og egen del for
+ * forberedelser bare når det er flere av dem. Stegene nummereres fortløpende, som i matlagingsmodusen.
  */
-function StructuredStepList({ steps }: { steps: RecipeStep[] }) {
-  const ordered = [...steps].sort((a, b) => a.order - b.order);
-  return (
-    <>
-      {STEP_PHASES.map((phase) => {
-        const phaseSteps = ordered.filter((step) => stepKindPhaseTitle(step.kind) === phase.title);
-        if (phaseSteps.length === 0) return null;
-        return (
-          <Section key={phase.title} title={phase.title}>
-            <div>
-              {phaseSteps.map((step, index) => (
-                <div className="em-step" key={step.id}>
-                  <span className="em-step__n em-mono">{index + 1}</span>
-                  <span className="em-step__t">
-                    {step.text}
-                    {step.equipment.length > 0 ? (
-                      <span
-                        className="em-faint"
-                        style={{ display: "block", marginTop: 4, fontSize: 12 }}
-                      >
-                        Utstyr: {step.equipment.map(lowerFirst).join(", ")}
-                      </span>
-                    ) : null}
-                    {step.timer ? (
-                      <span
-                        className="em-faint"
-                        style={{ display: "block", marginTop: 4, fontSize: 12 }}
-                      >
-                        Tid: ca. {formatStepDuration(step.timer.durationSeconds)}
-                      </span>
-                    ) : null}
-                    {step.sensoryCue ? (
-                      <span
-                        style={{
-                          display: "block",
-                          marginTop: 4,
-                          fontSize: 12.5,
-                          fontStyle: "italic",
-                          color: "var(--em-ink-2)",
-                        }}
-                      >
-                        Tegn på at det er klart: {step.sensoryCue}
-                      </span>
-                    ) : null}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Section>
-        );
-      })}
-    </>
-  );
+function StructuredStepList({ steps }: { steps: readonly RecipeStep[] }) {
+  let number = 0;
+  return stepSections(steps).map((section) => (
+    <Section key={section.title} title={section.title}>
+      <div>
+        {section.steps.map(({ step, equipment, cue }) => (
+          <div className="em-step" key={step.id}>
+            <span className="em-step__n em-mono">{(number += 1)}</span>
+            <span className="em-step__t">
+              {step.text}
+              {equipment.length > 0 ? (
+                <span className="em-faint" style={STEP_NOTE_STYLE}>
+                  Utstyr: {equipment.map(lowerFirst).join(", ")}
+                </span>
+              ) : null}
+              {step.timer ? (
+                <span className="em-faint" style={STEP_NOTE_STYLE}>
+                  Tid: ca. {formatStepDuration(step.timer.durationSeconds)}
+                </span>
+              ) : null}
+              {cue ? (
+                <span
+                  style={{
+                    ...STEP_NOTE_STYLE,
+                    fontSize: 12.5,
+                    fontStyle: "italic",
+                    color: "var(--em-ink-2)",
+                  }}
+                >
+                  Tegn på at det er klart: {cue}
+                </span>
+              ) : null}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Section>
+  ));
 }
 
 function Section({
@@ -285,6 +276,47 @@ function GlobalSubstitutionNote({
   );
 }
 
+/** Navnet på linjen med det som hører til: notat, «valgfritt», andre mål og bytter. */
+function IngredientLineText({
+  line,
+  name = line.lineName,
+  asides,
+}: {
+  line: RecipeView["ingredients"][number];
+  name?: string;
+  /** Små opplysninger etter navnet. Tomme hoppes over. */
+  asides: readonly (string | null)[];
+}) {
+  return (
+    <span className="em-ingline__n">
+      {line.slug ? <Link href={`/ingredienser/${line.slug}`}>{name}</Link> : name}
+      {line.optional ? (
+        <span className="em-faint" style={{ fontSize: 12 }}>
+          {" "}
+          (valgfritt)
+        </span>
+      ) : null}
+      {line.note ? (
+        <span className="em-faint" style={{ fontSize: 12 }}>
+          {" "}
+          · {line.note}
+        </span>
+      ) : null}
+      {asides.filter(Boolean).map((aside) => (
+        <span className="em-faint" style={{ fontSize: 11 }} key={aside}>
+          {" "}
+          · {aside}
+        </span>
+      ))}
+      {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
+      {line.substitutions ? <SubstitutionNote substitutions={line.substitutions} /> : null}
+      {line.globalSubstitution ? (
+        <GlobalSubstitutionNote globalSubstitution={line.globalSubstitution} />
+      ) : null}
+    </span>
+  );
+}
+
 export function RecipeDetail({
   recipe,
   chips,
@@ -307,8 +339,7 @@ export function RecipeDetail({
   /** Hva som alt er planlagt de neste dagene. Null/utelatt → «Legg i kalenderen» vises ikke. */
   calendar?: PlannedDays | null;
   /**
-   * Strukturerte steg (ADR 0026/0104): autoritativ steg-visning gruppert i Forberedelser/Tilbereding
-   * med utstyr per steg. Utelatt → fall tilbake til de tekstbaserte stegene.
+   * Strukturerte steg (ADR 0026/0104): autoritativ steg-visning (`stepSections`). Utelatt → fall tilbake til de tekstbaserte stegene.
    */
   guidedSteps?: RecipeStep[];
   /** Innlogget brukers serverlagrede preferanser (kun for å lese standard kcal-mål). */
@@ -382,7 +413,7 @@ export function RecipeDetail({
     // Avrund den SAMME mengden (i den SAMME effektive enheten) som ingredienslista viser, så de
     // avrundede bidragene matcher det man faktisk måler opp (Codex P2, nå generalisert til alle enheter).
     const option = selectedLineOption(buildLineUnitCycle(line, scale), units[index]);
-    return roundingRatio(option?.quantity);
+    return roundingRatio(option);
   });
 
   // Per-porsjon-verdi for et nærings-/miljøtall, summert fra per-linje-bidragene med avrunding.
@@ -500,6 +531,10 @@ export function RecipeDetail({
       estimatedFrom: contribution.priceEstimatedFrom,
     }))
     .sort((a, b) => b.centralPerServing - a.centralPerServing);
+
+  const calculationNotes = recipe.ingredients.flatMap(({ lineName, calculationNote }) =>
+    calculationNote === undefined ? [] : [`${upperFirst(lineName)}: ${calculationNote}`],
+  );
 
   const coatingLines = recipe.ingredients.filter((line) => line.coating !== undefined);
   const coatingNote =
@@ -819,41 +854,21 @@ export function RecipeDetail({
                 <Fragment key={group.name ?? `uten-seksjon-${groupIndex}`}>
                   {group.name ? <h3 className="em-ingsection">{group.name}</h3> : null}
                   {group.items.map(({ line, index }) => {
-                    // Uspesifisert mengde (ADR 0054): vis kun navn + notat, uten porsjonsskalering.
-                    if (line.displayQuantity === undefined || line.displayUnit === undefined) {
+                    // Uten mengde å måle opp (ADR 0054), også når mengden bare er et beregningsanslag.
+                    const estimate = estimateText(line, scale);
+                    if (
+                      line.displayQuantity === undefined ||
+                      line.displayUnit === undefined ||
+                      estimate !== null
+                    ) {
                       return (
                         <div className="em-ingline" key={index}>
                           <span className="em-ingline__q em-mono" aria-hidden="true" />
-                          <span className="em-ingline__n">
-                            {line.slug ? (
-                              <Link href={`/ingredienser/${line.slug}`}>
-                                {lowerFirst(line.lineName ?? line.name)}
-                              </Link>
-                            ) : (
-                              lowerFirst(line.lineName ?? line.name)
-                            )}
-                            {line.note ? (
-                              <span className="em-faint" style={{ fontSize: 12 }}>
-                                {" "}
-                                · {line.note}
-                              </span>
-                            ) : null}
-                            {line.optional ? (
-                              <span className="em-faint" style={{ fontSize: 11 }}>
-                                {" "}
-                                (valgfritt)
-                              </span>
-                            ) : null}
-                            {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
-                            {line.substitutions ? (
-                              <SubstitutionNote substitutions={line.substitutions} />
-                            ) : null}
-                            {line.globalSubstitution ? (
-                              <GlobalSubstitutionNote
-                                globalSubstitution={line.globalSubstitution}
-                              />
-                            ) : null}
-                          </span>
+                          <IngredientLineText
+                            line={line}
+                            name={upperFirst(line.lineName)}
+                            asides={[estimate]}
+                          />
                         </div>
                       );
                     }
@@ -875,21 +890,16 @@ export function RecipeDetail({
                         derived: false,
                       } as const);
                     const canCycle = options.length > 1;
-                    // Mengden er anslått (stekefett, ADR 0184): «ca.», som for anslått antall porsjoner.
                     // Avrundede, tetthets-/standardvekt-utledede mål får «~».
-                    const approximate = hasEstimatedQuantityNote(line)
-                      ? "ca. "
-                      : current.derived
-                        ? "~"
-                        : "";
-                    const qtyText = `${approximate}${quantityText(current.quantity, current.quantityMin, fmtQty)}`;
+                    const approximate = current.derived ? "~" : "";
+                    const qtyText = `${approximate}${quantityText(current.quantity, current.quantityMin, displayQuantityFormat(current.unit))}`;
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
                     const asideMeasure = lineComplementaryAside(options, current.key);
                     const aside =
                       asideMeasure != null
-                        ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, fmtQty)} ${asideMeasure.unit}`
+                        ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, displayQuantityFormat(asideMeasure.unit))} ${asideMeasure.unit}`
                         : null;
                     const countedWeight = countedWeightText(line, scale);
                     return (
@@ -920,57 +930,20 @@ export function RecipeDetail({
                             />
                           ) : null}
                         </button>
-                        <span className="em-ingline__n">
-                          {line.slug ? (
-                            <Link href={`/ingredienser/${line.slug}`}>
-                              {lowerFirst(line.lineName ?? line.name)}
-                            </Link>
-                          ) : (
-                            lowerFirst(line.lineName ?? line.name)
-                          )}
-                          {line.note ? (
-                            <span className="em-faint" style={{ fontSize: 12 }}>
-                              {" "}
-                              · {line.note}
-                            </span>
-                          ) : null}
-                          {line.optional ? (
-                            <span className="em-faint" style={{ fontSize: 11 }}>
-                              {" "}
-                              (valgfritt)
-                            </span>
-                          ) : null}
-                          {aside ? (
-                            <span className="em-faint" style={{ fontSize: 11 }}>
-                              {" "}
-                              · {aside}
-                            </span>
-                          ) : null}
-                          {countedWeight ? (
-                            <span className="em-faint" style={{ fontSize: 11 }}>
-                              {" "}
-                              · {countedWeight}
-                            </span>
-                          ) : null}
-                          {line.coating ? (
-                            <span className="em-faint" style={{ fontSize: 11 }}>
-                              {" "}
-                              ·{" "}
-                              {line.coating.counted === "part"
-                                ? `ca. ${fmtQty(line.coating.grams * scale)} g fester seg (anslag)`
-                                : line.coating.counted === "all"
-                                  ? "alt fester seg (anslag)"
-                                  : "alt er regnet med"}
-                            </span>
-                          ) : null}
-                          {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
-                          {line.substitutions ? (
-                            <SubstitutionNote substitutions={line.substitutions} />
-                          ) : null}
-                          {line.globalSubstitution ? (
-                            <GlobalSubstitutionNote globalSubstitution={line.globalSubstitution} />
-                          ) : null}
-                        </span>
+                        <IngredientLineText
+                          line={line}
+                          asides={[
+                            aside,
+                            countedWeight,
+                            line.coating?.counted === "part"
+                              ? `ca. ${fmtQty(line.coating.grams * scale)} g fester seg (anslag)`
+                              : line.coating?.counted === "all"
+                                ? "alt fester seg (anslag)"
+                                : line.coating
+                                  ? "alt er regnet med"
+                                  : null,
+                          ]}
+                        />
                       </div>
                     );
                   })}
@@ -986,6 +959,11 @@ export function RecipeDetail({
                   ),
                 )}
                 .
+              </p>
+            ) : null}
+            {calculationNotes.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 11.5 }}>
+                Slik er mengdene regnet: {calculationNotes.join(". ")}.
               </p>
             ) : null}
             <p className="em-faint" style={{ fontSize: 11.5 }}>
@@ -1079,6 +1057,12 @@ export function RecipeDetail({
               <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                 Vurderingene er uten {ingredientNameList(recipe.weightMissingIngredients)}, fordi
                 vekten mangler.
+              </p>
+            ) : null}
+            {!allUnscored && recipe.herbLeafIngredients.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
+                Vurderingene er uten {ingredientNameList(recipe.herbLeafIngredients)}, fordi mengden
+                er oppgitt i blader.
               </p>
             ) : null}
             <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>

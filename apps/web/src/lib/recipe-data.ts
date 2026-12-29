@@ -8,9 +8,11 @@ import type {
   Score,
   SourceType,
   IngredientDisplayOverride,
+  PracticalMeasure,
   RecipeAllergens,
   RecipeCategories,
   RecipeDiet,
+  UncountedLineKind,
 } from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
@@ -27,8 +29,10 @@ import {
   isCoatingRole,
   isFishForCoating,
   lineEdibleWeight,
-  lineFoodName,
-  lineNoteText,
+  isEstimatedPortion,
+  presentIngredientLine,
+  purchaseName,
+  practicalMeasure,
   withoutCoating,
 } from "@etisk-mat/domain";
 import {
@@ -532,11 +536,22 @@ export interface RecipeIngredientView {
   section?: string;
   /** Telt delenhet for en stk-linje, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
   countedUnit?: string;
+  /** Tilleggsopplysninger etter navnet på linjen: «eller margarin eller matolje». */
   note?: string;
   optional: boolean;
   name: string;
-  /** Navnet på linjen når det ikke er ingrediensens eget: «Ris (kokt)» (#932). */
-  lineName?: string;
+  /** Det som står på linjen: «kvernet kalvekjøtt», «smør til steking» (`presentIngredientLine`). */
+  lineName: string;
+  /** Navnet på handlelisten: ingrediensen med egenskapene ved varen, «kvernet kalvekjøtt». */
+  purchaseName: string;
+  /** Satt når mengden er et beregningsanslag, ikke noe man skal måle opp. Teksten sier hva det bygger på. */
+  estimateBasis?: string;
+  /** Det notatet sier om hvordan tallene er regnet ut. Vises under lista, ikke på linjen. */
+  calculationNote?: string;
+  /** Anslaget er en porsjon noen skal spise, så det sier også omtrent hvor mye man trenger å kjøpe. */
+  estimatedPortion?: true;
+  /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det. */
+  practicalMeasure?: PracticalMeasure;
   slug?: string;
   gramPerPiece?: number;
   /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123) – delenhet↔g-veksling. */
@@ -688,6 +703,8 @@ export interface RecipeView extends ServingsInfo {
   environmentSources: SourceLike[];
   /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
   weightMissingIngredients: string[];
+  /** Navn på urtene som er oppgitt i blader og derfor ikke er med i skårene (#957). */
+  herbLeafIngredients: string[];
   /** Ingrediensene der vekten i oppskriften er lånt fra en lignende matvare (regel 64783367, #723). */
   weightStandIns: { name: string; from: string }[];
   /** Ingrediensene uten velferdsdata som skåren er regnet uten eller har lånt skår for (#756). */
@@ -911,7 +928,7 @@ export function recipeUnresolvedWeightLines(
         slug: ingredient?.slug ?? line.ingredientId,
         category: ingredient?.category ?? "annet",
         reason: line.reason,
-        wholeSpice: line.negligible === true,
+        ...(line.uncounted ? { uncounted: line.uncounted } : {}),
       };
     },
   );
@@ -1006,8 +1023,8 @@ export interface UnresolvedWeightLine {
   category: string;
   /** `missing_canonical_mass` = telt vare uten kjent vekt per stykk; `missing_density` = volum uten tetthet. */
   reason: string;
-  /** Telt helt krydder som tas ut før servering, uten kjent vekt per stykk. */
-  wholeSpice: boolean;
+  /** Telt linje som kan stå uten vekt når en regel gir lov: helt krydder eller urter i blader. */
+  uncounted?: UncountedLineKind;
 }
 
 /**
@@ -1088,11 +1105,11 @@ export function pipelineRecipeView(
     evidenceByIngredientId,
     recipesById,
   });
-  // Hele krydder som tas ut før servering, trenger ikke vekt (ADR 0190 pkt. 8).
-  const weightMissingIngredients = [
+  const unresolvedLines = unresolvedWeightLines(recipe, { recipesById, ingredientsById });
+  const unresolvedNames = (uncounted: UncountedLineKind | undefined) => [
     ...new Set(
-      unresolvedWeightLines(recipe, { recipesById, ingredientsById })
-        .filter((line) => line.negligible !== true)
+      unresolvedLines
+        .filter((line) => line.uncounted === uncounted)
         .map(
           (line) =>
             ingredientsById.get(line.ingredientId)?.canonicalName ??
@@ -1100,6 +1117,9 @@ export function pipelineRecipeView(
         ),
     ),
   ];
+  // Hele krydder som tas ut før servering, og urter i blader trenger ikke vekt.
+  const weightMissingIngredients = unresolvedNames(undefined);
+  const herbLeafIngredients = unresolvedNames("herb_leaves");
   const weightStandIns = weightFactsUsed(recipe, { recipesById, ingredientsById }).flatMap(
     ({ ingredientId, fact }) => {
       const own = mvtIngredientById.get(ingredientId);
@@ -1276,7 +1296,8 @@ export function pipelineRecipeView(
     const substitutions = lineSubstitutions.get(index);
     const cooked = cookedFormOfLine(line, ingredient);
     const name = ingredient?.canonicalName ?? line.ingredientId;
-    const lineName = lineFoodName(line, name);
+    const presented = presentIngredientLine(line, name);
+    const measure = ingredient && practicalMeasure(line, ingredient);
     const subRecipe =
       line.subRecipeId !== undefined
         ? {
@@ -1293,10 +1314,17 @@ export function pipelineRecipeView(
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,
       countedUnit: line.countedUnit,
-      note: lineNoteText(line),
+      note: presented.details,
       optional: line.optional,
       name,
-      ...(lineName !== name ? { lineName } : {}),
+      lineName: presented.name,
+      purchaseName: purchaseName(line, name),
+      ...(presented.estimateBasis !== undefined ? { estimateBasis: presented.estimateBasis } : {}),
+      ...(presented.calculationNote !== undefined
+        ? { calculationNote: presented.calculationNote }
+        : {}),
+      ...(isEstimatedPortion(line) ? { estimatedPortion: true as const } : {}),
+      ...(measure !== undefined ? { practicalMeasure: measure } : {}),
       slug: ingredient?.slug,
       gramPerPiece: gramPerPieceFor(line, ingredient),
       gramPerCountedUnit: ingredient?.gramPerCountedUnit,
@@ -1393,6 +1421,7 @@ export function pipelineRecipeView(
     climateMissingIngredients: environment.missingClimateIngredientIds.map(nameOf),
     environmentSources,
     weightMissingIngredients,
+    herbLeafIngredients,
     weightStandIns,
     welfareGapIngredientIds: recipeResult.welfare.assessed
       ? (recipeResult.welfare.gap?.ingredientIds ?? [])

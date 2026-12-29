@@ -17,6 +17,11 @@
   **«Referanseverdier for energi og næringsstoffer»**, levert via Helsedirektoratets
   **Innholdstjeneste-API** (normerende innhold).
 
+- **Tillegg 2026-12-29:** repo-eier valgte også porsjonen «tilsvarende 100 gram … en liten bolle med salat» fra «Det
+  bør tilbys grønnsaker og frukt/bær daglig» (`0006-0002-cdb03e67-e363-46d3-8952-a2511945133b`) for salat som
+  tilbehør uten mengde ([#957](https://github.com/peohol/etisk-mat/issues/957)). Sitatet er lest av Kunnskap. Notatet på
+  linjen oppgir kilden. Andre porsjoner herfra krever et nytt valg.
+
 ## Grunnlag for godkjenning
 
 - **Autoritativ norsk myndighetskilde** for kosthold og ernæring – det normative grunnlaget for

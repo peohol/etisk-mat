@@ -49,6 +49,13 @@ import {
   UnspecifiedQuantityNote,
   wholeItemsCountedInText,
   WholeItemUnit,
+  chickenFilletNote,
+  chickenFilletPortion,
+  countsWholeChickenFillets,
+  isGreenSalad,
+  mentionsDecoration,
+  SIDE_SALAD_PORTION,
+  sideSaladNote,
   type AgentTask,
   type CoatingRole,
   type PackageWeight,
@@ -641,7 +648,7 @@ const NOT_IN_SOURCE_MESSAGE =
   "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), regner vi med høyeste verdi (2 ss).";
 
 const WEIGHT_STILL_MISSING_MESSAGE =
-  "Løsningen gir fortsatt ingen vekt, så ingrediensen ville falt ut av skårene. Oppgir oppskriften en vekt i teksten («1 pakke (300 g)»), foreslå den i gram. Har ingrediensen nå fått en kildebelagt vekt eller tetthet, foreslå requeue. Har ingen godkjent kilde vekten, kan en lignende matvare låne den ut: foreslå det med propose_borrowed_weight, og gi fra deg oppgaven med release_task (blocked) til vekten er kontrollert. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel gir lov (grants package_weight, eller whole_item_weight for «1 bunt», «1 brød» og andre hele salgsenheter), foreslå linjens mengde uendret (stk): koden henter vekten fra butikkvaren. Ellers skal vekten ikke anslås: still spørsmålet med raise_clarification hvis ingen avgjort regel dekker det, og gi fra deg oppgaven med release_task (blocked).";
+  "Løsningen gir fortsatt ingen vekt, så ingrediensen ville falt ut av skårene. Oppgir oppskriften en vekt i teksten («1 pakke (300 g)»), foreslå den i gram. Har ingrediensen nå fått en kildebelagt vekt eller tetthet, foreslå requeue. Har ingen godkjent kilde vekten, kan en lignende matvare låne den ut: foreslå det med propose_borrowed_weight, og gi fra deg oppgaven med release_task (blocked) til vekten er kontrollert. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel gir lov (grants package_weight, eller whole_item_weight for «1 bunt», «1 brød» og andre hele salgsenheter), foreslå linjens mengde uendret (stk): koden henter vekten fra butikkvaren. Det samme gjelder hele kyllingfileter når en regel gir lov (grants chicken_fillet_weight): koden henter vekten fra Matvaretabellen. Urter oppgitt i blader trenger ikke vekt når en regel har grants herb_leaves_without_weight: foreslå requeue. Ellers skal vekten ikke anslås: still spørsmålet med raise_clarification hvis ingen avgjort regel dekker det, og gi fra deg oppgaven med release_task (blocked).";
 
 type RuleRef = { id: string; title: string; answer: string | null };
 /** En mengde koden har regnet ut etter en regel, med grunnlaget kontrolløren trenger. */
@@ -651,7 +658,9 @@ type DerivedQuantity = {
     | "relative_quantity"
     | "frying_oil_uptake"
     | "package_weight"
-    | "cooking_fat_estimate";
+    | "cooking_fat_estimate"
+    | "side_salad_portion"
+    | "chicken_fillet_weight";
   grams: number;
   /** Linjene mengden er regnet fra; de må fortsatt være avklart når kontrollen godkjenner. */
   dependsOnPositions?: number[];
@@ -1288,6 +1297,9 @@ async function deriveQuantity(
     }
   }
 
+  const salad = await deriveSideSalad(fail, ports, taskKind, recipe, line, proposal, expectGrams);
+  if (salad) return salad;
+
   const [rule] = await decidedRulesGranting(ports, "standard_portion", line.ingredientId, taskKind);
   const facts = rule ? await port.portionMassFacts(line) : null;
   // Mengden er antall porsjoner × porsjonsvekt, så antallet må være avgjort først (#674).
@@ -1320,6 +1332,62 @@ async function deriveQuantity(
   };
 }
 
+/**
+ * Salat som tilbehør uten mengde, etter regel (ADR 0184 pkt. 19): Helsedirektoratets porsjon per person. Følger
+ * antallet porsjoner som en standardporsjon. `null` når varen ikke er grønn salat eller ingen regel gir lov.
+ */
+async function deriveSideSalad(
+  fail: TaskHelpers["fail"],
+  ports: AgentApiPorts,
+  taskKind: AgentTask["kind"],
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number],
+  proposal: { note?: string | undefined },
+  expectGrams: (rule: RuleRef, grams: number, how: string) => ActionResult | null,
+): Promise<
+  | ActionResult
+  | { rule: RuleRef; derived: DerivedQuantity; linePayload: Record<string, unknown> }
+  | null
+> {
+  if (!isGreenSalad(line.name)) return null;
+  const [rule] = await decidedRulesGranting(
+    ports,
+    "side_salad_portion",
+    line.ingredientId,
+    taskKind,
+  );
+  if (!rule) return null;
+  const note = proposal.note ?? line.note;
+  if (mentionsDecoration([note ?? "", ...(line.sourceLines ?? [])])) {
+    return fail(
+      "quantity_not_in_source",
+      "Salaten er til pynt, og regelen gjelder salat som tilbehør. Gi fra deg oppgaven med release_task (blocked) og forklar.",
+    );
+  }
+  if (hasUndecidedServings(recipe)) return fail("reference_unsettled", SERVINGS_UNDECIDED_MESSAGE);
+  const { grams: gramPerServing, sourceId, citation } = SIDE_SALAD_PORTION;
+  const grams = gramsForServings(gramPerServing, recipe.servings);
+  const ruleRef = { id: rule.id, title: rule.title, answer: rule.answer };
+  return (
+    expectGrams(
+      ruleRef,
+      grams,
+      `${recipe.servings} porsjoner × ${gramPerServing} g salat. Gjelder salat som spises ved siden av retten, ikke noen blader i den`,
+    ) ?? {
+      rule: ruleRef,
+      derived: {
+        method: "side_salad_portion",
+        grams,
+        gramPerServing,
+        servings: recipe.servings,
+        sourceId,
+        citation,
+      },
+      linePayload: { gramPerServing, note: sideSaladNote(note) },
+    }
+  );
+}
+
 const PACKAGE_WEIGHT_GAP_TEXT: Record<PackageWeightGap, string> = {
   missing_price:
     "Ingrediensen har ingen butikkpris ennå, så det finnes ingen vare å hente vekten fra. Fyll prishullet først, og ta oppgaven etterpå.",
@@ -1331,6 +1399,28 @@ const PACKAGE_WEIGHT_GAP_TEXT: Record<PackageWeightGap, string> = {
   unknown_edible_share:
     "Vi vet ikke hvor mye av varen som kan spises (skall, stein, skrell). Oppdater prisen med om varen er hel eller renset, og ta oppgaven etterpå.",
 };
+
+/** Kildens ord om linjen: kildelinjene, notatet og problemets kontekst. */
+const sourceTextsFor = (
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number],
+): string[] => [...(line.sourceLines ?? []), ...lineTexts(issue, recipe)];
+
+/** Avslaget når kilden selv oppgir vekt eller volum. Den går foran vekten koden ellers henter. */
+function statedAmountRefusal(
+  fail: TaskHelpers["fail"],
+  sourceTexts: string[],
+  insteadOf: string,
+): ActionResult | null {
+  const stated = sourceTexts.find(statesMassOrVolume);
+  return stated === undefined
+    ? null
+    : fail(
+        "source_states_quantity",
+        `Kilden oppgir selv vekt eller volum («${stated}»). Foreslå den mengden i stedet for ${insteadOf}.`,
+      );
+}
 
 /**
  * «1 pakke» uten vekt i kilden får vekten av en vanlig norsk pakke når en avgjort regel gir lov (ADR 0184
@@ -1365,15 +1455,9 @@ async function derivePackageWeight(
   }
   const [rule] = await decidedRulesGranting(ports, grant, line.ingredientId, taskKind);
   if (!rule) return null;
-  // Kildens egen vekt går foran en vanlig norsk pakke.
-  const sourceTexts = [...(line.sourceLines ?? []), ...lineTexts(issue, recipe)];
-  const stated = sourceTexts.find(statesMassOrVolume);
-  if (stated !== undefined) {
-    return fail(
-      "source_states_quantity",
-      `Kilden oppgir selv vekt eller volum («${stated}»). Foreslå den mengden i stedet for en vanlig norsk pakke.`,
-    );
-  }
+  const sourceTexts = sourceTextsFor(issue, recipe, line);
+  const refusal = statedAmountRefusal(fail, sourceTexts, "en vanlig norsk pakke");
+  if (refusal) return refusal;
   if (wholeItem) {
     if (grant !== "whole_item_weight") {
       return fail(
@@ -1422,6 +1506,65 @@ async function derivePackageWeight(
       canonicalUnit: "g",
       countedUnit,
       note: packageWeightNote(countedUnit, weight, proposal.note ?? line.note),
+    },
+  };
+}
+
+/**
+ * Hele kyllingfileter uten vekt i kilden, etter regel (ADR 0184 pkt. 19): antallet står, og koden henter vekten
+ * per filet fra matvareraden ingrediensen selv bruker. `null` når linjen ikke teller hele kyllingfileter, raden
+ * mangler målet, eller ingen regel gir lov.
+ */
+async function deriveChickenFilletWeight(
+  fail: TaskHelpers["fail"],
+  ports: AgentApiPorts,
+  port: RecipeIssuePort,
+  taskKind: AgentTask["kind"],
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number] | undefined,
+  proposal: ResolutionFields,
+): Promise<
+  | ActionResult
+  | { rule: RuleRef; derived: DerivedQuantity; linePayload: Record<string, unknown> }
+  | null
+> {
+  if (proposal.action !== "set_quantity" || !line || line.displayQuantity === null) return null;
+  if (
+    proposal.displayUnit !== line.displayUnit ||
+    proposal.displayQuantity !== line.displayQuantity ||
+    !countsWholeChickenFillets(line)
+  ) {
+    return null;
+  }
+  const portion = chickenFilletPortion((await port.portionMassFacts?.(line))?.servingPortion);
+  if (!portion) return null;
+  const [rule] = await decidedRulesGranting(
+    ports,
+    "chicken_fillet_weight",
+    line.ingredientId,
+    taskKind,
+  );
+  if (!rule) return null;
+  const refusal = statedAmountRefusal(
+    fail,
+    sourceTextsFor(issue, recipe, line),
+    "standardvekten av en kyllingfilet",
+  );
+  if (refusal) return refusal;
+  const grams = line.displayQuantity * portion.grams;
+  return {
+    rule: { id: rule.id, title: rule.title, answer: rule.answer },
+    derived: {
+      method: "chicken_fillet_weight",
+      grams,
+      gramsPerFillet: portion.grams,
+      sourceFoodName: portion.foodName,
+    },
+    linePayload: {
+      canonicalQuantity: grams,
+      canonicalUnit: "g",
+      note: chickenFilletNote(portion.grams, proposal.note ?? line.note),
     },
   };
 }
@@ -1964,27 +2107,29 @@ async function checkResolution(
   // Mangler linjen vekt (#582), må forslaget gi en. Samme mengde på nytt («1 pakke») gjør ikke det, og
   // reglene som regner ut mengder, gjelder linjer uten mengde. En ny kjøring uten ny vekt ville gitt
   // samme sak på nytt, skjult bak denne beslutningen.
-  // Unntaket er «1 pakke» når en regel lar koden hente vekten av en vanlig norsk pakke.
+  // Unntakene er «1 pakke» og hele kyllingfileter når en regel lar koden hente vekten.
   if (
     issue.kind === "missing_weight" &&
     !(await givesWeight(port, issue, recipe, line, resolution))
   ) {
-    const fromPackage = await derivePackageWeight(
-      fail,
-      ports,
-      port,
-      taskKind,
-      issue,
-      recipe,
-      line,
-      resolution,
-    );
-    if (fromPackage === null) return fail("weight_still_missing", WEIGHT_STILL_MISSING_MESSAGE);
-    if (isActionResult(fromPackage)) return fromPackage;
+    const estimated =
+      (await derivePackageWeight(fail, ports, port, taskKind, issue, recipe, line, resolution)) ??
+      (await deriveChickenFilletWeight(
+        fail,
+        ports,
+        port,
+        taskKind,
+        issue,
+        recipe,
+        line,
+        resolution,
+      ));
+    if (estimated === null) return fail("weight_still_missing", WEIGHT_STILL_MISSING_MESSAGE);
+    if (isActionResult(estimated)) return estimated;
     return {
-      grantingRule: fromPackage.rule,
-      derivedQuantity: fromPackage.derived,
-      linePayload: fromPackage.linePayload,
+      grantingRule: estimated.rule,
+      derivedQuantity: estimated.derived,
+      linePayload: estimated.linePayload,
     };
   }
   // Prinsipp 9 / ADR 0101: mengden må kunne leses deterministisk ut av oppskriftens egen tekst.
@@ -2092,7 +2237,7 @@ function requeueResolve(
 
 /** Svaret koden selv gir på en blokkert oppgave når vekten den ventet på, er på plass. */
 const HAS_WEIGHT =
-  "Linjen kan nå regnes om til gram med dagens data og kode. Foreslå requeue, så oppskriften kjøres på nytt.";
+  "Linjen mangler ikke lenger vekt med dagens data, regler og kode. Foreslå requeue, så oppskriften kjøres på nytt.";
 const ISSUE_GONE =
   "Problemet er ikke åpent lenger: det er avgjort, eller borte etter en ny kjøring.";
 
@@ -2269,7 +2414,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     .strict();
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
-    description: `Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion (én porsjon per person, bare for tilbehør «til servering»), relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten eller nærmeste lignende rett × vekten av det som stekes; koden velger linjene som stekes og navngir dem i svaret, så les stegene og gi fra deg oppgaven som blocked hvis de er feil) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); gir regelen grants cooking_fat_estimate (smør eller olje til steking i panne, i eggerøre eller på brødskiver), legger du ved cookingFat: { use: pan_frying | scrambled_eggs | bread_spread, positions: linjene som stekes i fettet eller smøres, ikke valgfrie linjer }. Gir regelen grants bread_oil_estimate (olje som helles eller ringles over brød), gjør du det samme med use: bread_drizzle og brødet i positions. Gir regelen grants dish_oil_estimate (olje som dryppes eller ringles over en salat eller en annen ferdig rett, ikke brød), bruker du use: dish_drizzle uten positions, og koden regner en fast mengde per porsjon. Ikke bruk accept_unspecified på olje som dryppes over. Les hva som stekes i stegene: ${FRIED_LINES_RULE}. Les stegene først, og sjekk at de ikke oppgir mengden, og at ikke noe annet fett i oppskriften går i samme panne (tallet gjelder alt stekefettet samlet; da gir du fra deg oppgaven som blocked). Gir regelen grants oven_fat_estimate (olje eller smør som smøres på eller blandes med mat som stekes i ovnen), bruker du use: oven_baking og maten i positions. ${COATED_FOOD_RULE} Gjelder ikke frityr eller fett til å smøre en form; en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel har grants package_weight, foreslår du linjens mengde uendret (stk), og koden henter vekten av en vanlig norsk pakke fra butikkvaren prisen bygger på; package_weight_unavailable sier hva som mangler. Med grants whole_item_weight gjelder det samme for ${WholeItemUnit.options.map((unit) => `«1 ${unit}»`).join(", ")}. Der kan du legge ved wholeItem: countedUnit når linjen mangler enheten («helt brød»), og lookupKey («strekkode:${PRICE_ITEM_FORM_LABELS.edible}» eller «strekkode:${PRICE_ITEM_FORM_LABELS.whole}») når varen prisen bygger på, ikke er av typen kilden beskriver; finn en slik vare med price_candidates. Mangler ingrediensen vekt per volum eller stykk, kan den lånes med propose_borrowed_weight. Ellers: requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing. For uncertain_cooked_amount (ris eller pasta som kan være målt før eller etter koking): oppgi linjens mengde uendret og measuredAs: cooked når kilden måler den ferdig kokte varen («2 cups day-old rice» til stekt ris), eller dry når den måler den tørre varen som så kokes. Les kildelinjen og stegene (kokes varen i oppskriften, er mengden vanligvis tørr), og sjekk i rationale at mengden per porsjon er rimelig: vanligvis 50–100 g tørr eller 150–300 g kokt. Avgjør ikke kilden det, gi fra deg oppgaven med release_task (blocked)), add_ingredient (bare for missing_ingredient: ingrediensen kilden bruker, men som mangler på listen: ingredientId (må finnes; bruk search), section når oppskriften er delt opp, sourceText = kildens ord om ingrediensen, ordrett og på kildens språk, fra ingredienslisten eller trinnene, displayQuantity og displayUnit, countedUnit når en stk-linje teller deler eller pakninger («fedd», «skive», «boks»), valgfri note. Mengden må stå i kildens ord, ellers må en avgjort regel la koden regne den ut som for set_quantity, med cookingFat for stekefett. Valgfrie ingredienser uten mengde legges ikke til), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId: ingrediensen linjen skal ha. Er koblingen i et uncertain_ingredient_match-problem alt riktig, velg linjens egen ingredientId for å bekrefte den, og begrunn med kildelinjen og hvilke andre ingredienser du vurderte. variety er sorten kilden navngir, ordrett, når ingrediensen er mer generell), set_edible_weight (bare for uncertain_edible_weight: vekten på linjen kan være med bein, skall eller væsken i boksen, mens næring og klima gjelder det som spises. Les kildens ord og stegene. Er vekten med bein eller skall, oppgir du lookupKey «mvt:<matvarekode>» for matvaren med samme stykningsdel og samme skinn eller uten; finn den med nutrition_candidates, der ediblePercent viser hvor mye som spises. Koden regner om, og prisen følger fortsatt vekten man kjøper. Er vekten med væsken i boksen («1 can (15 oz) beans, drained»), oppgir du i stedet lookupKey med strekkoden til en vanlig norsk butikkvare av samme slag, funnet med price_candidates; koden regner ut andelen uten væske av varens avrente vekt eller andelen produsenten oppgir. Varierer andelen mellom varene, velger du en vanlig vare nær midten og skriver spennet i rationale. Er vekten uten bein, skall og væske, eller spises alt, oppgir du allEdible: true. Det gjelder også når vekten på boksen trolig er avrent, som for amerikansk hermetisk sopp og oliven. Skriv i rationale hvilke ord i kilden du bygger på, og hvilke andre matvarer du vurderte. Sier ikke kilden nok til å avgjøre det, gi fra deg oppgaven med release_task (blocked)), set_coating (bare for uncertain_coating: maten ser ut til å vendes i mel eller strø, og bare det som fester seg, spises. Les stegene, og oppgi linjenumrene (position): coated = maten som paneres, flour = melet, mixedInFlour = salt, pepper og annet som blandes i melet før maten vendes i det, crumbs = strøet (panko, griljermel, kavring, også urter og nøtter som males sammen med det), mixedInCrumbs = olje, smør, salt og annet som ifølge stegene blandes i strøet før maten vendes i det. Det som er blandet inn, teller med samme andel som strøet. Egg og sitronsaft er ikke med, og heller ikke olje på fisken, i pannen eller i formen. Salt og pepper som strøs rett på maten, er heller ikke med. Koden regner ut hvor mye som fester seg, så oppgi aldri et tall. For fisk kreves en avgjort regel med grants coating_adherence, ellers no_rule. For annen mat teller alt, med en merknad til leseren. Er det ikke panering (melet er til deigen eller sausen), oppgir du bare notCoating: true. Vendes ulik mat i ulikt mel, gi fra deg oppgaven med release_task (blocked) og forklar), correct_from_source (bare for source_deviation: et avvik fra kilden som Dev har registrert, med kildens ord ordrett i problemets context.sourceText. Rett det avviket gjelder, samlet i ett forslag: note (hele det nye notatet på linjen; tomt fjerner det), displayQuantity med displayUnit, og/eller steps (hele den rettede fremgangsmåten). Utelatte felt endres ikke. Mengden må stå i kildens ord, eller følge av en andel der («half and half», «halvparten»), og da regner koden den ut av linjens mengde. Andre tall i notatet og stegene må stå i kildens ord eller i oppskriften. Ellers avvises det med not_in_source. Er det registrerte avviket feil, gi fra deg oppgaven med release_task (blocked) og forklar), link_subrecipe (subRecipeId: id-en til en publisert oppskrift, fra matchedRecipeId i problemets kontekst eller oppskriftslista i avvisningen; når «ingrediensen» er en egen rett vi har oppskrift på, som pico de gallo i guacamole. Koden regner ut vekten av linjen fra oppskriften på den, og råvarene teller i skårene. Mangler noe i underoppskriften vekt, avvises det til vekten er på plass der), set_servings (servings: helt tall; bare når kilden ikke oppgir antall porsjoner. Anslå hvor mange porsjoner oppskriften gir ut fra hva slags rett det er, og vekten og energien til hele retten i recipe.servingsBasis fra get_recipe_issue, og skriv regnestykket i rationale. Leseren ser antallet som et anslag. Står det likevel et antall eller et intervall («6–8») i kilden, gi fra deg oppgaven med release_task (blocked) og skriv kildens ord. Linjer med gramPerServing har én standardporsjon per person; koden regner dem om til det nye antallet), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.`,
+    description: `Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion (én porsjon per person, bare for tilbehør «til servering»), relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten eller nærmeste lignende rett × vekten av det som stekes; koden velger linjene som stekes og navngir dem i svaret, så les stegene og gi fra deg oppgaven som blocked hvis de er feil) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); gir regelen grants side_salad_portion (salat som tilbehør uten mengde, ikke til pynt eller blader i retten), regner koden ut Helsedirektoratets porsjon per person på samme måte; gir regelen grants cooking_fat_estimate (smør eller olje til steking i panne, i eggerøre eller på brødskiver), legger du ved cookingFat: { use: pan_frying | scrambled_eggs | bread_spread, positions: linjene som stekes i fettet eller smøres, ikke valgfrie linjer }. Gir regelen grants bread_oil_estimate (olje som helles eller ringles over brød), gjør du det samme med use: bread_drizzle og brødet i positions. Gir regelen grants dish_oil_estimate (olje som dryppes eller ringles over en salat eller en annen ferdig rett, ikke brød), bruker du use: dish_drizzle uten positions, og koden regner en fast mengde per porsjon. Ikke bruk accept_unspecified på olje som dryppes over. Les hva som stekes i stegene: ${FRIED_LINES_RULE}. Les stegene først, og sjekk at de ikke oppgir mengden, og at ikke noe annet fett i oppskriften går i samme panne (tallet gjelder alt stekefettet samlet; da gir du fra deg oppgaven som blocked). Gir regelen grants oven_fat_estimate (olje eller smør som smøres på eller blandes med mat som stekes i ovnen), bruker du use: oven_baking og maten i positions. ${COATED_FOOD_RULE} Gjelder ikke frityr eller fett til å smøre en form; en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel har grants package_weight, foreslår du linjens mengde uendret (stk), og koden henter vekten av en vanlig norsk pakke fra butikkvaren prisen bygger på; package_weight_unavailable sier hva som mangler. Med grants whole_item_weight gjelder det samme for ${WholeItemUnit.options.map((unit) => `«1 ${unit}»`).join(", ")}. Der kan du legge ved wholeItem: countedUnit når linjen mangler enheten («helt brød»), og lookupKey («strekkode:${PRICE_ITEM_FORM_LABELS.edible}» eller «strekkode:${PRICE_ITEM_FORM_LABELS.whole}») når varen prisen bygger på, ikke er av typen kilden beskriver; finn en slik vare med price_candidates. Med grants chicken_fillet_weight gjelder det samme for hele kyllingfileter («4 kyllingfileter»): foreslå linjens mengde uendret, og koden henter vekten per filet fra Matvaretabellen. Det gjelder ikke små fileter, strimler, biter eller andre fugler. Urter oppgitt i blader («12 basilikumblader») trenger ikke vekt når en regel har grants herb_leaves_without_weight: foreslå requeue, så vises de med antallet uten å telle i skårene. Mangler ingrediensen vekt per volum eller stykk, kan den lånes med propose_borrowed_weight. Ellers: requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing. For uncertain_cooked_amount (ris eller pasta som kan være målt før eller etter koking): oppgi linjens mengde uendret og measuredAs: cooked når kilden måler den ferdig kokte varen («2 cups day-old rice» til stekt ris), eller dry når den måler den tørre varen som så kokes. Les kildelinjen og stegene (kokes varen i oppskriften, er mengden vanligvis tørr), og sjekk i rationale at mengden per porsjon er rimelig: vanligvis 50–100 g tørr eller 150–300 g kokt. Avgjør ikke kilden det, gi fra deg oppgaven med release_task (blocked)), add_ingredient (bare for missing_ingredient: ingrediensen kilden bruker, men som mangler på listen: ingredientId (må finnes; bruk search), section når oppskriften er delt opp, sourceText = kildens ord om ingrediensen, ordrett og på kildens språk, fra ingredienslisten eller trinnene, displayQuantity og displayUnit, countedUnit når en stk-linje teller deler eller pakninger («fedd», «skive», «boks»), valgfri note. Mengden må stå i kildens ord, ellers må en avgjort regel la koden regne den ut som for set_quantity, med cookingFat for stekefett. Valgfrie ingredienser uten mengde legges ikke til), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId: ingrediensen linjen skal ha. Er koblingen i et uncertain_ingredient_match-problem alt riktig, velg linjens egen ingredientId for å bekrefte den, og begrunn med kildelinjen og hvilke andre ingredienser du vurderte. variety er sorten kilden navngir, ordrett, når ingrediensen er mer generell), set_edible_weight (bare for uncertain_edible_weight: vekten på linjen kan være med bein, skall eller væsken i boksen, mens næring og klima gjelder det som spises. Les kildens ord og stegene. Er vekten med bein eller skall, oppgir du lookupKey «mvt:<matvarekode>» for matvaren med samme stykningsdel og samme skinn eller uten; finn den med nutrition_candidates, der ediblePercent viser hvor mye som spises. Koden regner om, og prisen følger fortsatt vekten man kjøper. Er vekten med væsken i boksen («1 can (15 oz) beans, drained»), oppgir du i stedet lookupKey med strekkoden til en vanlig norsk butikkvare av samme slag, funnet med price_candidates; koden regner ut andelen uten væske av varens avrente vekt eller andelen produsenten oppgir. Varierer andelen mellom varene, velger du en vanlig vare nær midten og skriver spennet i rationale. Er vekten uten bein, skall og væske, eller spises alt, oppgir du allEdible: true. Det gjelder også når vekten på boksen trolig er avrent, som for amerikansk hermetisk sopp og oliven. Skriv i rationale hvilke ord i kilden du bygger på, og hvilke andre matvarer du vurderte. Sier ikke kilden nok til å avgjøre det, gi fra deg oppgaven med release_task (blocked)), set_coating (bare for uncertain_coating: maten ser ut til å vendes i mel eller strø, og bare det som fester seg, spises. Les stegene, og oppgi linjenumrene (position): coated = maten som paneres, flour = melet, mixedInFlour = salt, pepper og annet som blandes i melet før maten vendes i det, crumbs = strøet (panko, griljermel, kavring, også urter og nøtter som males sammen med det), mixedInCrumbs = olje, smør, salt og annet som ifølge stegene blandes i strøet før maten vendes i det. Det som er blandet inn, teller med samme andel som strøet. Egg og sitronsaft er ikke med, og heller ikke olje på fisken, i pannen eller i formen. Salt og pepper som strøs rett på maten, er heller ikke med. Koden regner ut hvor mye som fester seg, så oppgi aldri et tall. For fisk kreves en avgjort regel med grants coating_adherence, ellers no_rule. For annen mat teller alt, med en merknad til leseren. Er det ikke panering (melet er til deigen eller sausen), oppgir du bare notCoating: true. Vendes ulik mat i ulikt mel, gi fra deg oppgaven med release_task (blocked) og forklar), correct_from_source (bare for source_deviation: et avvik fra kilden som Dev har registrert, med kildens ord ordrett i problemets context.sourceText. Rett det avviket gjelder, samlet i ett forslag: note (hele det nye notatet på linjen; tomt fjerner det), displayQuantity med displayUnit, og/eller steps (hele den rettede fremgangsmåten). Utelatte felt endres ikke. Mengden må stå i kildens ord, eller følge av en andel der («half and half», «halvparten»), og da regner koden den ut av linjens mengde. Andre tall i notatet og stegene må stå i kildens ord eller i oppskriften. Ellers avvises det med not_in_source. Er det registrerte avviket feil, gi fra deg oppgaven med release_task (blocked) og forklar), link_subrecipe (subRecipeId: id-en til en publisert oppskrift, fra matchedRecipeId i problemets kontekst eller oppskriftslista i avvisningen; når «ingrediensen» er en egen rett vi har oppskrift på, som pico de gallo i guacamole. Koden regner ut vekten av linjen fra oppskriften på den, og råvarene teller i skårene. Mangler noe i underoppskriften vekt, avvises det til vekten er på plass der), set_servings (servings: helt tall; bare når kilden ikke oppgir antall porsjoner. Anslå hvor mange porsjoner oppskriften gir ut fra hva slags rett det er, og vekten og energien til hele retten i recipe.servingsBasis fra get_recipe_issue, og skriv regnestykket i rationale. Leseren ser antallet som et anslag. Står det likevel et antall eller et intervall («6–8») i kilden, gi fra deg oppgaven med release_task (blocked) og skriv kildens ord. Linjer med gramPerServing har én standardporsjon per person; koden regner dem om til det nye antallet), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.`,
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -2403,7 +2548,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     });
   const review: ActionDefinition<typeof reviewInput> = {
     name: REVIEW_WITH,
-    description: `Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. Er vekten hentet fra en vanlig norsk pakke (payload.derivedQuantity.method = package_weight), sjekk at butikkvaren er samme type vare som linjen (frossen eller fersk, i lake eller tørr) og selges i samme slags pakke. Er lookupKey satt, har agenten valgt en annen vare enn prisvaren: sjekk at den er en vanlig vare av typen kilden beskriver. Er mengden olje tatt opp i frityr (payload.derivedQuantity.method = frying_oil_uptake), les stegene: sjekk at friedLines er nettopp det som ligger i oljen (${FRIED_LINES_RULE}; resten står i notCounted), at kilden ikke oppgir mengden, og, når standIn er satt, at den lignende retten passer. Er mengden olje som helles over brød (payload.derivedQuantity.use = bread_drizzle), les stegene og sjekk at usedOn er brødet oljen helles over, at kilden ikke oppgir mengden, og at ingenting i otherFats også går på brødet. Er det olje som dryppes over en ferdig rett (payload.derivedQuantity.use = dish_drizzle), les stegene og sjekk at oljen faktisk dryppes over retten til slutt, og ikke brukes til steking, i en dressing eller på brød, at kilden ikke oppgir mengden, og at ingenting i otherFats også dryppes over. Er mengden ellers anslått stekefett (payload.derivedQuantity.method = cooking_fat_estimate), les stegene og kilden selv: sjekk at fettet brukes slik use sier (pan_frying i panne, oven_baking på eller blandet med mat som stekes i ovnen, aldri til å smøre en form eller i frityr), at usedOn er nettopp det som stekes i fettet eller smøres (${FRIED_LINES_RULE}; det som er utelatt, står i notCounted; er maten panert, viser usedOn grammene som fester seg), at kilden ikke oppgir mengden noe sted, og at ingen av varene i otherFats går i samme panne eller på den samme maten i ovnen ifølge stegene (olje blandet i strøet står i usedOn, er en del av maten og regnes ikke dobbelt; for annet fett ville mengden blitt regnet dobbelt: reject med block=true). For link_subrecipe: sjekk at oppskriften er samme rett som kildelinjen mener, og at vekten og råvarene i preview.subRecipe er rimelige. For choose_match: les kildelinjen og søk selv (search) etter en ingrediens som passer bedre; det gjelder også når forslaget bekrefter ingrediensen linjen alt har. For set_servings: gjør ditt eget anslag først, og godkjenn bare når gram og kcal per porsjon i forhåndsvisningen er rimelig for retten og kilden ikke oppgir noe antall. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. For add_ingredient: les hele kildeteksten i payload.sourcePassage og kildens trinn, og sjekk at ordene i sourceText faktisk betyr ingrediensen, at den ikke alt er med på en annen linje, at delen er riktig, og at mengden er kildens eller regnet ut etter regelen. For set_edible_weight: les kildelinjen og stegene før begrunnelsen, og avgjør selv om vekten er med bein eller skall slik varen vanligvis selges. Søk så med nutrition_candidates: passer en annen stykningsdel bedre (med eller uten skinn, lår eller hel fugl)? Er vekten med væsken i boksen, sjekk med price_candidates at butikkvaren er av samme slag, og at andelen ikke avviker fra andre vanlige varer uten at det står i begrunnelsen. For amerikansk hermetisk sopp og oliven er vekten på boksen vanligvis alt uten væske. payload.edibleWeight viser andelen og grammene før og etter. For measuredAs (uncertain_cooked_amount): les kildelinjen og stegene før begrunnelsen, avgjør selv om mengden er målt før eller etter koking, og sjekk at gram og kcal per porsjon i forhåndsvisningen er rimelig. For set_coating: les alle stegene før begrunnelsen, og avgjør selv hvilke linjer som er maten som paneres, melet, strøet og det som er blandet i melet eller strøet; sammenlign med payload.coating.lines. Mel til deig eller saus er ikke panering, og salt og pepper som strøs rett på maten, er ikke blandet i melet. Olje hører bare til strøet når stegene sier at den blandes i det, ikke når den dryppes over maten eller er i pannen eller formen. Er noe utelatt eller feil, underkjenn. payload.coating viser andelene koden regner med, og payload.grantingRule regelen som gir lov. For correct_from_source: les kildens ord i payload.sourcePassage og selve kilden, sjekk at notatet, mengden og stegene sier det kilden sier, og verken mer eller mindre, og at resten av stegene er uendret. payload.sourceQuantity viser hvordan mengden følger av ordene; sjekk at en andel gjelder nettopp denne ingrediensen. For variety: sjekk at det er sorten kilden navngir, og at ordet kan stå i en norsk oppskrift. Leverer kontrolloppgaven.`,
+    description: `Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. Er vekten hentet fra en vanlig norsk pakke (payload.derivedQuantity.method = package_weight), sjekk at butikkvaren er samme type vare som linjen (frossen eller fersk, i lake eller tørr) og selges i samme slags pakke. Er lookupKey satt, har agenten valgt en annen vare enn prisvaren: sjekk at den er en vanlig vare av typen kilden beskriver. Er vekten regnet per kyllingfilet (payload.derivedQuantity.method = chicken_fillet_weight), les kildelinjen: sjekk at antallet teller hele, vanlige fileter uten skinn og bein, ikke små fileter, strimler eller hele bryst med to fileter, og at kilden ikke oppgir vekten noe sted. Er mengden salat regnet per person (payload.derivedQuantity.method = side_salad_portion), les stegene: sjekk at salaten spises ved siden av retten og ikke bare er noen blader i eller på den. Er mengden olje tatt opp i frityr (payload.derivedQuantity.method = frying_oil_uptake), les stegene: sjekk at friedLines er nettopp det som ligger i oljen (${FRIED_LINES_RULE}; resten står i notCounted), at kilden ikke oppgir mengden, og, når standIn er satt, at den lignende retten passer. Er mengden olje som helles over brød (payload.derivedQuantity.use = bread_drizzle), les stegene og sjekk at usedOn er brødet oljen helles over, at kilden ikke oppgir mengden, og at ingenting i otherFats også går på brødet. Er det olje som dryppes over en ferdig rett (payload.derivedQuantity.use = dish_drizzle), les stegene og sjekk at oljen faktisk dryppes over retten til slutt, og ikke brukes til steking, i en dressing eller på brød, at kilden ikke oppgir mengden, og at ingenting i otherFats også dryppes over. Er mengden ellers anslått stekefett (payload.derivedQuantity.method = cooking_fat_estimate), les stegene og kilden selv: sjekk at fettet brukes slik use sier (pan_frying i panne, oven_baking på eller blandet med mat som stekes i ovnen, aldri til å smøre en form eller i frityr), at usedOn er nettopp det som stekes i fettet eller smøres (${FRIED_LINES_RULE}; det som er utelatt, står i notCounted; er maten panert, viser usedOn grammene som fester seg), at kilden ikke oppgir mengden noe sted, og at ingen av varene i otherFats går i samme panne eller på den samme maten i ovnen ifølge stegene (olje blandet i strøet står i usedOn, er en del av maten og regnes ikke dobbelt; for annet fett ville mengden blitt regnet dobbelt: reject med block=true). For link_subrecipe: sjekk at oppskriften er samme rett som kildelinjen mener, og at vekten og råvarene i preview.subRecipe er rimelige. For choose_match: les kildelinjen og søk selv (search) etter en ingrediens som passer bedre; det gjelder også når forslaget bekrefter ingrediensen linjen alt har. For set_servings: gjør ditt eget anslag først, og godkjenn bare når gram og kcal per porsjon i forhåndsvisningen er rimelig for retten og kilden ikke oppgir noe antall. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. For add_ingredient: les hele kildeteksten i payload.sourcePassage og kildens trinn, og sjekk at ordene i sourceText faktisk betyr ingrediensen, at den ikke alt er med på en annen linje, at delen er riktig, og at mengden er kildens eller regnet ut etter regelen. For set_edible_weight: les kildelinjen og stegene før begrunnelsen, og avgjør selv om vekten er med bein eller skall slik varen vanligvis selges. Søk så med nutrition_candidates: passer en annen stykningsdel bedre (med eller uten skinn, lår eller hel fugl)? Er vekten med væsken i boksen, sjekk med price_candidates at butikkvaren er av samme slag, og at andelen ikke avviker fra andre vanlige varer uten at det står i begrunnelsen. For amerikansk hermetisk sopp og oliven er vekten på boksen vanligvis alt uten væske. payload.edibleWeight viser andelen og grammene før og etter. For measuredAs (uncertain_cooked_amount): les kildelinjen og stegene før begrunnelsen, avgjør selv om mengden er målt før eller etter koking, og sjekk at gram og kcal per porsjon i forhåndsvisningen er rimelig. For set_coating: les alle stegene før begrunnelsen, og avgjør selv hvilke linjer som er maten som paneres, melet, strøet og det som er blandet i melet eller strøet; sammenlign med payload.coating.lines. Mel til deig eller saus er ikke panering, og salt og pepper som strøs rett på maten, er ikke blandet i melet. Olje hører bare til strøet når stegene sier at den blandes i det, ikke når den dryppes over maten eller er i pannen eller formen. Er noe utelatt eller feil, underkjenn. payload.coating viser andelene koden regner med, og payload.grantingRule regelen som gir lov. For correct_from_source: les kildens ord i payload.sourcePassage og selve kilden, sjekk at notatet, mengden og stegene sier det kilden sier, og verken mer eller mindre, og at resten av stegene er uendret. payload.sourceQuantity viser hvordan mengden følger av ordene; sjekk at en andel gjelder nettopp denne ingrediensen. For variety: sjekk at det er sorten kilden navngir, og at ordet kan stå i en norsk oppskrift. Leverer kontrolloppgaven.`,
     roles: ["kontroll"],
     input: reviewInput,
     handler: async (ports, caller, input) => {

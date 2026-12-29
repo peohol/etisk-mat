@@ -37,11 +37,11 @@ export function dataMassCoverage(basis: MassCoverageBasis, coveredMassGrams: num
   return Math.min(1, coveredMassGrams / resolved);
 }
 
-/** Holdes linjen utenfor dekningen? «Etter smak» og hele krydder som tas ut før servering. */
+/** Holdes linjen utenfor dekningen? «Etter smak», hele krydder som tas ut før servering og urter i blader. */
 export function isNegligibleMassLine(
   line: MassCoverageBasis["unresolvedMassLines"][number],
 ): boolean {
-  return line.reason === "unspecified_quantity" || line.negligible === true;
+  return line.reason === "unspecified_quantity" || line.uncounted !== undefined;
 }
 
 /**

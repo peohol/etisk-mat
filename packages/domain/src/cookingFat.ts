@@ -149,3 +149,27 @@ export function standardPortionNote(
 export function hasEstimatedQuantityNote(line: { note?: string | null | undefined }): boolean {
   return line.note?.startsWith(ESTIMATED_NOTE) ?? false;
 }
+
+/**
+ * Deler notatet på en linje med anslått mengde i det kokken trenger og det som bare forklarer regnestykket. «Rikelig,
+ * til steking» er en opplysning om matlagingen. Hvordan mengden er anslått, hører til beregningen, og mengden skal
+ * ikke måles opp. `undefined` når mengden ikke er et anslag.
+ */
+export function splitEstimatedNote(line: {
+  note?: string | null | undefined;
+}): { basis: string; note?: string } | undefined {
+  if (!hasEstimatedQuantityNote(line)) return undefined;
+  const [estimate = "", ...rest] = line.note!.split("; ");
+  const note = rest.join("; ");
+  return {
+    basis: estimate.slice(ESTIMATED_NOTE.length).replace(" (kilden oppgir ingen)", "").trimStart(),
+    ...(note ? { note } : {}),
+  };
+}
+
+/**
+ * Er anslaget en porsjon noen skal spise (ris og brød til servering), eller bare det maten tar opp av fett? En porsjon
+ * sier omtrent hvor mye man trenger. Opptatt fett sier ikke hvor mye som skal i pannen eller frityrgryten.
+ */
+export const isEstimatedPortion = (line: { note?: string | null | undefined }): boolean =>
+  /per person/u.test(splitEstimatedNote(line)?.basis ?? "");

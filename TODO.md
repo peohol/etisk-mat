@@ -108,6 +108,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Næring kan hentes fra USDA når Matvaretabellen mangler matvaren
       ([ADR 20261229-364k](docs/adr/20261229-364k-naering-fra-usda-nar-matvaretabellen-mangler-matvaren.md)).
 - [x] USDAs tabell (SR Legacy, 5099 matvarer) er lagt inn.
+- [x] Hele kyllingfileter, salat som tilbehør og urter i blader kan regnes eller vises uten vekt i kilden
+      (ADR 0184 pkt. 19, [#957](https://github.com/peohol/etisk-mat/issues/957)). Kunnskap registrerer reglene og
+      løser de tre linjene.
 - [ ] Kunnskap fyller sterk chilisaus med `fdc:174527`
       ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
@@ -312,6 +315,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#825](https://github.com/peohol/etisk-mat/issues/825), ADR 20261226-j4cn).
 - [x] Alt som publiseres, må ha serveringsrolle, også ved overstyring i admin
       ([#825](https://github.com/peohol/etisk-mat/issues/825)).
+- [ ] Revisjon av fremgangsmåte, utstyr og ingredienslinjer
+      ([#959](https://github.com/peohol/etisk-mat/issues/959), ADR 20261229-st09):
+  - [x] Visningen: bare nyttig utstyr og nye ferdighetstegn, én «Tilbereding», egenskaper ved varen på linjen, og
+        beregningsanslag som ikke ser ut som mengder å måle opp.
+  - [ ] Nye regler for agentene som skriver og kontrollerer stegene.
+  - [ ] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
@@ -345,9 +354,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   ([fasit](docs/scoring/fasit/README.md)) og [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#10-målt-i-prøvepartiet).
   [Menyopplysninger](docs/product/menyopplysninger-provepartiet.json) er kontrollert, men ikke tatt i bruk.
   De 12 neste middagene er bestilt og i arbeid ([#908](https://github.com/peohol/etisk-mat/issues/908)); fasit er
-  regnet for karrigryten, pastaen, fiskegryten, risretten med tofu, kosharyen, laksespagettien, frikadellene og
-  risen med svarte bønner. Frikadellene har ett kjent prisavvik
-  ([#951](https://github.com/peohol/etisk-mat/issues/951)).
+  regnet for karrigryten, pastaen, fiskegryten, risretten med tofu, kosharyen, laksespagettien, frikadellene,
+  risen med svarte bønner og laksen med chilisaus.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.
