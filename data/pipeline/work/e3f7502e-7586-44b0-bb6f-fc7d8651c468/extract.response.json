@@ -2,44 +2,44 @@
   "title": "Lasagne",
   "language": "nb",
   "ingredientLines": [
-    "1 pakke vegansk kjøttdeig",
+    "300 g vegansk kjøttdeig",
     "1 løk",
     "2 hvitløksfedd",
     "1 gulrot",
     "400 g hermetiske tomater",
     "2 ss tomatpuré",
-    "4 ss misopaste",
+    "4 ss misopaste (70 g)",
     "2 dl vann",
-    "Masse basilikum",
-    "Salt etter behov",
+    "1 bunt basilikum",
+    "1/2 ts salt",
     "½ teskje pepper",
-    "Olivenolje til steking",
+    "50 ml olivenolje til steking",
     "2 ss smør",
     "3 ss hvetemel",
     "6 dl melk",
     "5 ss revet parmesan",
-    "1 ts salt",
+    "1/2 ts salt",
     "0.5 ts pepper",
     "0.5 ts muskattnøtt",
-    "lasagneplater",
-    "revet ost"
+    "16 lasagneplater (300 g, anslått vekt)",
+    "200 g revet mozzarella"
   ],
   "ingredientSections": [
     {
       "name": "Tomatsaus",
       "lines": [
-        "1 pakke vegansk kjøttdeig",
+        "300 g vegansk kjøttdeig",
         "1 løk",
         "2 hvitløksfedd",
         "1 gulrot",
         "400 g hermetiske tomater",
         "2 ss tomatpuré",
-        "4 ss misopaste",
+        "4 ss misopaste (70 g)",
         "2 dl vann",
-        "Masse basilikum",
-        "Salt etter behov",
+        "1 bunt basilikum",
+        "1/2 ts salt",
         "½ teskje pepper",
-        "Olivenolje til steking"
+        "50 ml olivenolje til steking"
       ]
     },
     {
@@ -49,7 +49,7 @@
         "3 ss hvetemel",
         "6 dl melk",
         "5 ss revet parmesan",
-        "1 ts salt",
+        "1/2 ts salt",
         "0.5 ts pepper",
         "0.5 ts muskattnøtt"
       ]
@@ -57,8 +57,8 @@
     {
       "name": "Avsluttende tilbereding",
       "lines": [
-        "lasagneplater",
-        "revet ost"
+        "16 lasagneplater (300 g, anslått vekt)",
+        "200 g revet mozzarella"
       ]
     }
   ],
@@ -77,10 +77,11 @@
     "Tilsett ost og krydder.",
     "Start og slutt med et lag hvit saus.",
     "Legg på lasagneplater, rød saus, hvit saus, lasgneplater osv.",
-    "Dryss ost oppå det siste laget med hvit saus.",
+    "Dryss revet mozzarella oppå det siste laget med hvit saus.",
     "Stek i 25 minutter, midt i ovnen på over- og undervarme.",
     "La kjøle seg ned i 20 minutter før servering."
   ],
   "servings": 4,
-  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/lasagne"
+  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+  "servingsText": "4 porsjoner"
 }

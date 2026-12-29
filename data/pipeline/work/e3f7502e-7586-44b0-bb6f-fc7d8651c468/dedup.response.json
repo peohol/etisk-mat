@@ -1,5 +1,1 @@
-{
-  "decision": "unique",
-  "reasoning": "Det finnes ingen eksisterende oppskrifter å sammenligne med, så kandidaten kan ikke være en duplikat.",
-  "confidence": 0.95
-}
+{"decision":"unique","reasoning":"Ingen av de eksisterende oppskriftene er lasagne. De andre pastarettene er kokt pasta med saus, uten lasagneplater, hvit saus og ovnssteking i lag.","confidence":0.97}

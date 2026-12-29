@@ -597,7 +597,779 @@
     }
   ],
   "adminEvidence": [],
-  "reviewable": [],
+  "reviewable": [
+    {
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "sourceRefetchedAt": "2026-12-29T19:16:31.561Z",
+      "recipe": {
+        "id": "recipe-lasagne-etisk-mat",
+        "title": "Lasagne",
+        "slug": "lasagne",
+        "servings": 4,
+        "ingredients": [
+          {
+            "ingredientId": "ing-mvt-plantebasert-middagsdeig",
+            "displayQuantity": 300,
+            "displayUnit": "g",
+            "canonicalQuantity": 300,
+            "canonicalUnit": "g",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "300 g vegansk kjøttdeig"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-lok",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "section": "Tomatsaus",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "1 løk"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hvitlok",
+            "displayQuantity": 2,
+            "displayUnit": "stk",
+            "countedUnit": "fedd",
+            "section": "Tomatsaus",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "2 hvitløksfedd"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-gulrot",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "section": "Tomatsaus",
+            "optional": false,
+            "form": "revet",
+            "sourceLines": [
+              "1 gulrot"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hermetiske-tomater",
+            "displayQuantity": 400,
+            "displayUnit": "g",
+            "canonicalQuantity": 400,
+            "canonicalUnit": "g",
+            "section": "Tomatsaus",
+            "optional": false,
+            "condition": "hermetisert",
+            "sourceLines": [
+              "400 g hermetiske tomater"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-tomatpure",
+            "displayQuantity": 2,
+            "displayUnit": "ss",
+            "canonicalQuantity": 30,
+            "canonicalUnit": "ml",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "2 ss tomatpuré"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-miso",
+            "displayQuantity": 4,
+            "displayUnit": "ss",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "ml",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "4 ss misopaste (70 g)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-vann",
+            "displayQuantity": 200,
+            "displayUnit": "ml",
+            "canonicalQuantity": 200,
+            "canonicalUnit": "ml",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "2 dl vann"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-basilikum",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "countedUnit": "bunt",
+            "section": "Tomatsaus",
+            "optional": false,
+            "condition": "fersk",
+            "sourceLines": [
+              "1 bunt basilikum"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "1/2 ts salt"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "½ teskje pepper"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "displayQuantity": 50,
+            "displayUnit": "ml",
+            "canonicalQuantity": 50,
+            "canonicalUnit": "ml",
+            "note": "til steking",
+            "section": "Tomatsaus",
+            "optional": false,
+            "sourceLines": [
+              "50 ml olivenolje til steking"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-smor",
+            "displayQuantity": 2,
+            "displayUnit": "ss",
+            "canonicalQuantity": 30,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "sourceLines": [
+              "2 ss smør"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hvetemel",
+            "displayQuantity": 3,
+            "displayUnit": "ss",
+            "canonicalQuantity": 45,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "sourceLines": [
+              "3 ss hvetemel"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-melk",
+            "displayQuantity": 600,
+            "displayUnit": "ml",
+            "canonicalQuantity": 600,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "sourceLines": [
+              "6 dl melk"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-parmesan",
+            "displayQuantity": 5,
+            "displayUnit": "ss",
+            "canonicalQuantity": 75,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "form": "revet",
+            "sourceLines": [
+              "5 ss revet parmesan"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "sourceLines": [
+              "1/2 ts salt"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "form": "malt",
+            "sourceLines": [
+              "0.5 ts pepper"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-muskatnott",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "section": "Hvit saus",
+            "optional": false,
+            "form": "revet",
+            "sourceLines": [
+              "0.5 ts muskattnøtt"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-lasagneplater",
+            "displayQuantity": 16,
+            "displayUnit": "stk",
+            "canonicalQuantity": 300,
+            "canonicalUnit": "g",
+            "note": "anslått vekt, 300 g til sammen",
+            "section": "Avslutning",
+            "optional": false,
+            "sourceLines": [
+              "16 lasagneplater (300 g, anslått vekt)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mozzarella",
+            "displayQuantity": 200,
+            "displayUnit": "g",
+            "canonicalQuantity": 200,
+            "canonicalUnit": "g",
+            "section": "Avslutning",
+            "optional": false,
+            "form": "revet",
+            "sourceLines": [
+              "200 g revet mozzarella"
+            ]
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "rivjern",
+          "stor stekepanne",
+          "stekespade",
+          "tallerken",
+          "måleskjeer",
+          "målebeger",
+          "pepperkvern",
+          "ovn",
+          "kjele",
+          "visp",
+          "ildfast form",
+          "øse"
+        ],
+        "preparationSteps": [],
+        "cookingSteps": [],
+        "steps": [
+          "Sett ovnen på 225 °C. Hakk løken og hvitløken, og riv gulroten.",
+          "Stek den veganske kjøttdeigen i litt av olivenoljen, og ta den ut av pannen.",
+          "Stek løken i resten av olivenoljen i omtrent 5 minutter, til den har fått godt med farge. Ha i hvitløken og stek i 1 minutt, og rør så inn tomatpureen og stek i 1 minutt til.",
+          "Tilsett kjøttdeigen, gulroten, de hermetiske tomatene, misopastaen, vannet, basilikumen, saltet og pepperen. La tomatsausen småkoke i 10 minutter, til den begynner å tykne.",
+          "Riv parmesanen og muskatnøtten til den hvite sausen, og mal pepperen.",
+          "Smelt smøret og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.",
+          "Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+          "Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.",
+          "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus.",
+          "Strø den revne mozzarellaen over det øverste laget.",
+          "Stek lasagnen midt i ovnen på over- og undervarme i 25 minutter.",
+          "La lasagnen hvile i 20 minutter før du serverer den."
+        ],
+        "structuredSteps": [
+          {
+            "id": "gather-ingredients",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem ingrediensene.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 300,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 2,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 400,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 2,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 4,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 200,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 9,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 10,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 11,
+                "displayQuantity": 50,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 2,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 13,
+                "displayQuantity": 3,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 14,
+                "displayQuantity": 600,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 15,
+                "displayQuantity": 5,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 16,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 17,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 18,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 19,
+                "displayQuantity": 16,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 20,
+                "displayQuantity": 200,
+                "displayUnit": "g"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "gather-equipment",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyret.",
+            "ingredientRefs": [],
+            "equipment": [
+              "kniv",
+              "skjærefjøl",
+              "rivjern",
+              "stor stekepanne",
+              "stekespade",
+              "tallerken",
+              "måleskjeer",
+              "målebeger",
+              "pepperkvern",
+              "ovn",
+              "kjele",
+              "visp",
+              "ildfast form",
+              "øse"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-0",
+            "order": 2,
+            "kind": "prep",
+            "text": "Hakk løken og hvitløken, og riv gulroten.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 3
+              }
+            ],
+            "equipment": [
+              "kniv",
+              "skjærefjøl",
+              "rivjern"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-1",
+            "order": 3,
+            "kind": "cook",
+            "text": "Stek middagsdeigen i litt av olivenoljen i en stor stekepanne. Legg den over på en tallerken.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 11
+              }
+            ],
+            "equipment": [
+              "stor stekepanne",
+              "stekespade",
+              "tallerken"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-2",
+            "order": 4,
+            "kind": "cook",
+            "text": "Stek løken i resten av olivenoljen i samme panne i omtrent 5 minutter, til den har fått godt med farge.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 11
+              }
+            ],
+            "equipment": [
+              "stor stekepanne",
+              "stekespade"
+            ],
+            "timer": {
+              "durationSeconds": 300,
+              "label": "Stek løken",
+              "optional": false
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-3",
+            "order": 5,
+            "kind": "cook",
+            "text": "Tilsett hvitløken og stek i 1 minutt. Rør inn tomatpureen og stek i 1 minutt til.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 5
+              }
+            ],
+            "equipment": [
+              "stor stekepanne",
+              "stekespade",
+              "måleskjeer"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-4",
+            "order": 6,
+            "kind": "cook",
+            "text": "Ha middagsdeigen tilbake i pannen, og tilsett gulroten, hermetiske tomater, miso, vann, basilikum, salt og pepper. La tomatsausen småkoke i 10 minutter, til den begynner å tykne.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              },
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 7
+              },
+              {
+                "recipeIngredientPosition": 8
+              },
+              {
+                "recipeIngredientPosition": 9
+              },
+              {
+                "recipeIngredientPosition": 10
+              }
+            ],
+            "equipment": [
+              "stor stekepanne",
+              "stekespade",
+              "målebeger",
+              "måleskjeer"
+            ],
+            "timer": {
+              "durationSeconds": 600,
+              "label": "Småkok tomatsausen",
+              "optional": false
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-5",
+            "order": 7,
+            "kind": "preheat",
+            "text": "Sett ovnen på 225 °C over- og undervarme mens tomatsausen småkoker. Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 15
+              },
+              {
+                "recipeIngredientPosition": 17
+              },
+              {
+                "recipeIngredientPosition": 18
+              }
+            ],
+            "equipment": [
+              "rivjern",
+              "pepperkvern",
+              "måleskjeer",
+              "ovn"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-6",
+            "order": 8,
+            "kind": "cook",
+            "text": "Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 12
+              },
+              {
+                "recipeIngredientPosition": 13
+              },
+              {
+                "recipeIngredientPosition": 14
+              }
+            ],
+            "equipment": [
+              "kjele",
+              "visp",
+              "måleskjeer",
+              "målebeger"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-7",
+            "order": 9,
+            "kind": "cook",
+            "text": "Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 14
+              }
+            ],
+            "equipment": [
+              "kjele",
+              "visp",
+              "målebeger"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-8",
+            "order": 10,
+            "kind": "combine",
+            "text": "Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 15
+              },
+              {
+                "recipeIngredientPosition": 16
+              },
+              {
+                "recipeIngredientPosition": 17
+              },
+              {
+                "recipeIngredientPosition": 18
+              }
+            ],
+            "equipment": [
+              "kjele",
+              "visp",
+              "måleskjeer"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-9",
+            "order": 11,
+            "kind": "combine",
+            "text": "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø revet mozzarella på toppen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 19
+              },
+              {
+                "recipeIngredientPosition": 20
+              }
+            ],
+            "equipment": [
+              "ildfast form",
+              "øse"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-10",
+            "order": 12,
+            "kind": "bake",
+            "text": "Stek lasagnen midt i ovnen i 25 minutter.",
+            "ingredientRefs": [],
+            "equipment": [
+              "ildfast form"
+            ],
+            "timer": {
+              "durationSeconds": 1500,
+              "label": "Stek lasagnen",
+              "optional": false
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "recipe-lasagne-etisk-mat-step-11",
+            "order": 13,
+            "kind": "rest",
+            "text": "La lasagnen hvile i 20 minutter før du serverer den.",
+            "ingredientRefs": [],
+            "equipment": [],
+            "timer": {
+              "durationSeconds": 1200,
+              "label": "La lasagnen hvile",
+              "optional": false
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          }
+        ],
+        "source": {
+          "id": "srcmeta-lasagne-etisk-mat",
+          "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+          "sourceType": "manual_entry",
+          "title": "Lasagne",
+          "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+          "publisher": "Etisk Mat (repo-eier)",
+          "retrievedAt": "2026-12-29T19:16:31.561Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "high",
+          "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
+        },
+        "scores": [],
+        "tags": [],
+        "categories": {
+          "meals": [
+            "middag"
+          ],
+          "servingRoles": [
+            "hovedrett"
+          ],
+          "dishTypes": [
+            "pastarett",
+            "ovnsrett"
+          ]
+        },
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-06-12T19:34:26.178Z",
+        "updatedAt": "2026-12-29T19:19:18.668Z"
+      }
+    }
+  ],
   "recipeIngredientIds": [
     "ing-brodsmuler",
     "ing-brune-linser",
@@ -664,7 +1436,6 @@
     "ing-mvt-koriander",
     "ing-mvt-korianderfro",
     "ing-mvt-kremflote",
-    "ing-mvt-lasagneplater",
     "ing-mvt-laurbaerblad",
     "ing-mvt-loff",
     "ing-mvt-lok",
@@ -672,7 +1443,6 @@
     "ing-mvt-mandler",
     "ing-mvt-matflote",
     "ing-mvt-melk",
-    "ing-mvt-miso",
     "ing-mvt-muskatnott",
     "ing-mvt-natron",
     "ing-mvt-nellik",
@@ -692,7 +1462,6 @@
     "ing-mvt-persille",
     "ing-mvt-pinjekjerner",
     "ing-mvt-pitabrod",
-    "ing-mvt-plantebasert-middagsdeig",
     "ing-mvt-potet",
     "ing-mvt-rapsolje",
     "ing-mvt-rode-linser",
@@ -732,7 +1501,27 @@
     "ing-vineddik",
     "ing-yoghurt"
   ],
-  "pendingIngredientIds": [],
+  "pendingIngredientIds": [
+    "ing-mozzarella",
+    "ing-mvt-basilikum",
+    "ing-mvt-gulrot",
+    "ing-mvt-hermetiske-tomater",
+    "ing-mvt-hvetemel",
+    "ing-mvt-hvitlok",
+    "ing-mvt-lasagneplater",
+    "ing-mvt-lok",
+    "ing-mvt-melk",
+    "ing-mvt-miso",
+    "ing-mvt-muskatnott",
+    "ing-mvt-olivenolje",
+    "ing-mvt-parmesan",
+    "ing-mvt-pepper",
+    "ing-mvt-plantebasert-middagsdeig",
+    "ing-mvt-salt",
+    "ing-mvt-smor",
+    "ing-mvt-tomatpure",
+    "ing-mvt-vann"
+  ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {
       "meals": [
