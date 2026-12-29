@@ -60,6 +60,7 @@ export const PIPELINE_SUBDIRS = [
   "explanations",
   "steps",
   "step-drafts",
+  "own-recipes",
   "reviews",
   "issues",
   "instructions",

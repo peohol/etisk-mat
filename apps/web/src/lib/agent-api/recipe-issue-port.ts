@@ -52,6 +52,7 @@ import { buildResolutionPreview, recipeServingsBasis } from "@/data/review-previ
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { knownIngredient } from "@/data/ingredient-catalogue";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
+import { hasOwnerAnswers } from "@/data/own-recipes";
 import {
   loadResumeStatus,
   loadSubRecipeLinkPreview,
@@ -501,7 +502,9 @@ function refetchProblem(
   decidedIds: ReadonlySet<string>,
 ): string | null {
   if (!candidate) return "ukjent oppskrift.";
-  if (!crawlableRecipePage(candidate.sourceUrl)) return "kilden kan ikke hentes automatisk.";
+  if (!crawlableRecipePage(candidate.sourceUrl) && !hasOwnerAnswers(candidate.id)) {
+    return "kilden kan ikke hentes automatisk, og det ligger ingen svar fra eieren i data/pipeline/own-recipes/.";
+  }
   if (!canRefetchCandidate(candidate.status)) return `oppskriften har status ${candidate.status}.`;
   if (candidate.recipeId && editedRecipeIds.has(candidate.recipeId)) {
     return "en redaktør har endret ingrediensene. Endringen må fjernes først.";

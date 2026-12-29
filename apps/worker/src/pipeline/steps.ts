@@ -27,6 +27,7 @@ import {
   withServingsOrigin,
   withSourceTotalTime,
   withoutEstimatedPieceMass,
+  withStatedEstimate,
   hasServingRole,
   servingsMismatch,
   sourceServings,
@@ -817,7 +818,9 @@ export async function runStandardizeStep(
     withServingsOrigin(
       {
         ...standardization.data,
-        ingredients: ingredients.map((line) => withSourceOptional(withSourceRange(line))),
+        ingredients: ingredients.map((line) =>
+          withStatedEstimate(withSourceOptional(withSourceRange(line))),
+        ),
       },
       extract,
     ),

@@ -16,6 +16,9 @@ ingen crawling – `retrievalMethodsAllowed: manual`.
 - **ADR 0051-gaten:** oppfyller kravet `approved` + `allowedUse: full` + `recipe` i
   `allowedForDimensions` som pipeline-innboksen forutsetter.
 
+- **Rettelser:** svarer repo-eier senere på et spørsmål om en egen oppskrift, er svaret en ny versjon av kildeteksten.
+  Det lagres med dato, henvisning og ordrett sitat ([ADR 20261229-tgz1](../../adr/20261229-tgz1-svar-fra-eieren-retter-teksten-til-egne-oppskrifter.md)).
+
 ## Revurdering
 
 Ingen planlagt – kilden er repo-eiers eget innhold. Trekkes tilbake ved behov ved å sette

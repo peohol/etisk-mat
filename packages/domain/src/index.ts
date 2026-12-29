@@ -92,6 +92,7 @@ export * from "./recipeStep";
 export * from "./recipeStepContainers";
 export * from "./recipeStepEditing";
 export * from "./stepDraft";
+export * from "./ownRecipeText";
 export * from "./generatedSteps";
 export * from "./recipeStepGeneration";
 export * from "./recipeStepPresentation";

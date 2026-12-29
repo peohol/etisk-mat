@@ -832,9 +832,13 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       chosenOption: 0,
       scope: { ingredients: ["ing-kokt-ris"], taskKinds: ["resolve_recipe_issue"] },
     } as unknown as Clarification;
-    const start = async (facts: Record<string, unknown> | null, rules = [rule]) => {
+    const start = async (
+      facts: Record<string, unknown> | null,
+      rules = [rule],
+      note = "til servering",
+    ) => {
       const { ports, claim, resolveOne, tasks } = setup(
-        { ingredientId: "ing-kokt-ris", name: "Ris", note: "til servering", optional: false },
+        { ingredientId: "ing-kokt-ris", name: "Ris", note, optional: false },
         [],
         undefined,
         { servings: 6 },
@@ -869,6 +873,9 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     };
     // 6 personer × 55 g = 330 g, regnet for hånd i #900.
     const { propose, tasks } = await start(RICE);
+    // Det som går i selve retten, får ikke porsjonen: mengden må komme fra kilden (#978).
+    const partOfDish = await start(RICE, [rule], "etter formstørrelse");
+    expect(await partOfDish.propose(330)).toMatchObject({ code: "quantity_not_in_source" });
     const wrong = await propose(400);
     expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
     expect(JSON.stringify(wrong)).toContain("330 g");

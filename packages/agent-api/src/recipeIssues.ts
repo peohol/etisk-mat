@@ -53,6 +53,7 @@ import {
   chickenFilletPortion,
   countsWholeChickenFillets,
   isGreenSalad,
+  isServedAlongside,
   mentionsDecoration,
   SIDE_SALAD_PORTION,
   sideSaladNote,
@@ -1301,7 +1302,15 @@ async function deriveQuantity(
   const salad = await deriveSideSalad(fail, ports, taskKind, recipe, line, proposal, expectGrams);
   if (salad) return salad;
 
-  const [rule] = await decidedRulesGranting(ports, "standard_portion", line.ingredientId, taskKind);
+  // Regelen gjelder tilbehør. Det som går i selve retten, trenger en mengde fra kilden (#978).
+  const alongside = isServedAlongside(
+    line.name,
+    [...lineTexts(issue, recipe), ...(line.sourceLines ?? [])],
+    recipe.steps,
+  );
+  const [rule] = alongside
+    ? await decidedRulesGranting(ports, "standard_portion", line.ingredientId, taskKind)
+    : [];
   const facts = rule ? await port.portionMassFacts(line) : null;
   // Mengden er antall porsjoner × porsjonsvekt, så antallet må være avgjort først (#674).
   if (rule && hasUndecidedServings(recipe)) {
@@ -2697,7 +2706,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter som er til vurdering (needs_review) eller ferdige (published), og ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De skåres på nytt og går gjennom den samme publiseringsgaten; en ferdig oppskrift kan derfor bli holdt tilbake, og versjonen som alt er synlig på nettstedet, endres ikke av kjøringen. Kan en av dem ikke kjøres på nytt, bestilles ingenting (not_rerunnable, med grunnen). refetchSource henter i tillegg kildesiden på nytt for oppskrifter der siden er endret etter at vi hentet den (candidateIds, høyst ti; bare kilder crawleren kan hente). Er teksten endret, leses oppskriften på nytt fra den med samme id og går gjennom hele kontrollen; tidligere løsninger og beslutninger på den gjelder ikke lenger, og dagens versjon på nettstedet står til en redaktør gjør den nye synlig. Er siden uendret, endres ikke oppskriften, med mindre codeFixPullRequest er oppgitt (PR-en, merget og rullet ut, som rettet en feil i koden som leser kilden): da leses den på nytt uansett. Kan en av dem ikke hentes, bestilles ingenting (not_refetchable). stepsOnly skriver bare fremgangsmåten og utstyret på nytt for oppskrifter som er ferdige eller til vurdering, uten ny skåring: skårer, bilder og id er uendret, og oppskriften går gjennom kontrollen og publiseringsgaten etterpå. Ligger det et utkast i data/pipeline/step-drafts/ på main, brukes teksten der ordrett (docs/runbooks/stegutkast.md); ellers skriver kjøringen den etter gjeldende regler. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix, refetchSource og stepsOnly.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter som er til vurdering (needs_review) eller ferdige (published), og ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De skåres på nytt og går gjennom den samme publiseringsgaten; en ferdig oppskrift kan derfor bli holdt tilbake, og versjonen som alt er synlig på nettstedet, endres ikke av kjøringen. Kan en av dem ikke kjøres på nytt, bestilles ingenting (not_rerunnable, med grunnen). refetchSource henter i tillegg kildesiden på nytt for oppskrifter der siden er endret etter at vi hentet den (candidateIds, høyst ti; bare kilder crawleren kan hente, og eierens egne oppskrifter når nye svar fra eieren ligger på main i data/pipeline/own-recipes/). Er teksten endret, leses oppskriften på nytt fra den med samme id og går gjennom hele kontrollen; tidligere løsninger og beslutninger på den gjelder ikke lenger, og dagens versjon på nettstedet står til en redaktør gjør den nye synlig. Er siden uendret, endres ikke oppskriften, med mindre codeFixPullRequest er oppgitt (PR-en, merget og rullet ut, som rettet en feil i koden som leser kilden): da leses den på nytt uansett. Kan en av dem ikke hentes, bestilles ingenting (not_refetchable). stepsOnly skriver bare fremgangsmåten og utstyret på nytt for oppskrifter som er ferdige eller til vurdering, uten ny skåring: skårer, bilder og id er uendret, og oppskriften går gjennom kontrollen og publiseringsgaten etterpå. Ligger det et utkast i data/pipeline/step-drafts/ på main, brukes teksten der ordrett (docs/runbooks/stegutkast.md); ellers skriver kjøringen den etter gjeldende regler. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix, refetchSource og stepsOnly.",
     roles: ["koordinator"],
     input: rerunInput,
     handler: async (ports, _caller, { codeFix, refetchSource, stepsOnly }) => {
