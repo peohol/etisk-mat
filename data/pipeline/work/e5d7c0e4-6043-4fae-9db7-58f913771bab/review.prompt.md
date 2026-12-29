@@ -82,7 +82,7 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 Fremgangsmåten slik leseren ser den:
 1. La yoghurten renne av i en sil eller et klede over en bolle i kjøleskapet i omtrent 3 timer.
 2. Finhakk hvitløken. Rør den sammen med yoghurten, olivenoljen og eventuelt sitronsaft i en bolle. Dekk til, og sett kaldt i minst 1 time.
-3. Skjær agurkene i terninger, dryss over litt av saltet, og la dem renne av i et dørslag.
+3. Skjær agurkene i terninger mens yoghurtblandingen står kaldt. Dryss over litt av saltet, og la dem renne av i et dørslag.
 4. Hakk dillen. Vend den inn sammen med agurken, og visp blandingen jevn. Smak til med resten av saltet og eventuelt pepper.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:

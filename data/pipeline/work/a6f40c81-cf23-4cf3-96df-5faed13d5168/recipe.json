@@ -136,7 +136,7 @@
       "displayUnit": "ts",
       "canonicalQuantity": 5,
       "canonicalUnit": "ml",
-      "note": "mer etter smak",
+      "note": "hvitvinseddik; mer etter smak",
       "section": "Tomatsaus",
       "optional": false,
       "sourceLines": [
@@ -1339,5 +1339,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:17:38.289Z",
-  "updatedAt": "2026-12-29T10:36:02.085Z"
+  "updatedAt": "2026-12-29T11:07:49.165Z"
 }
