@@ -28,7 +28,7 @@ Returner KUN ett JSON-objekt med feltene:
 
 ## Kandidat
 Tittel: Lasagne
-Ingredienser: 300 g vegansk kjøttdeig, 1 løk, 2 hvitløksfedd, 1 gulrot, 400 g hermetiske tomater, 2 ss tomatpuré, 4 ss misopaste (70 g), 2 dl vann, 1 bunt basilikum, 1/2 ts salt, ½ teskje pepper, 50 ml olivenolje til steking, 2 ss smør, 3 ss hvetemel, 6 dl melk, 5 ss revet parmesan, 1/2 ts salt, 0.5 ts pepper, 0.5 ts muskattnøtt, 16 lasagneplater (300 g, anslått vekt), 200 g revet mozzarella
+Ingredienser: 300 g vegansk kjøttdeig, 1 løk, 2 hvitløksfedd, 1 gulrot, 400 g hermetiske tomater, 2 ss tomatpuré, 4 ss misopaste (70 g), 2 dl vann, 1 bunt basilikum, 1/2 ts salt, ½ teskje pepper, 50 ml olivenolje til steking, 2 ss smør, 3 ss hvetemel, 6 dl melk, 5 ss revet parmesan, 1 ts salt, 0.5 ts pepper, 0.5 ts muskattnøtt, 16 lasagneplater (300 g, anslått vekt), 200 g revet mozzarella
 
 ## Eksisterende oppskrifter (sammenligningsgrunnlag)
 - recipe-amerikanske-pannekaker: «Amerikanske pannekaker» (ingredienser: 120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain), 1 ½ tsp baking powder, 1 pinch salt, 250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk), 1 egg, separated, 1 tbsp white sugar (optional))

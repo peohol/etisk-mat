@@ -6,18 +6,18 @@
       "subjectId": "recipe-lasagne-etisk-mat",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 71.47355936698958,
-      "confidence": 0.8501615560386461,
+      "value": 71.29818796074501,
+      "confidence": 0.8501617167060959,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-29T19:57:26.891Z",
+      "computedAt": "2026-12-29T20:29:05.419Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 23.38188279616672,
-            "value": 66.8053794176192,
+            "contribution": 23.37827038302795,
+            "value": 66.79505823722272,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-678-g-fiber",
@@ -357,12 +357,12 @@
               "ev-mvt-05-016-µg-selenium",
               "ev-mvt-db-531163e9fde6-µg-selenium"
             ],
-            "note": "Delskår 66.8/100 (rettens profil per 100 g: fiber 2.013715086595255 g/100 g → 33.6/100; fiber 1.41 g/100 kcal → 47.0/100; protein 5.46 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 86.6/100); renormalisert andel 35 %"
+            "note": "Delskår 66.8/100 (rettens profil per 100 g: fiber 2.011097780443911 g/100 g → 33.5/100; fiber 1.41 g/100 kcal → 47.0/100; protein 5.46 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 86.7/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 27.662838490760887,
-            "value": 79.03668140217397,
+            "contribution": 27.492416477230865,
+            "value": 78.54976136351677,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-678-g-salt",
@@ -450,7 +450,7 @@
               "ev-mvt-05-016-kcal",
               "ev-mvt-db-531163e9fde6-kcal"
             ],
-            "note": "Delskår 79.0/100 (rettens profil per 100 g: salt 0.8184803283611973 g/100 g → −24.6, salt 5.11 g/porsjon → −80.0; mettet fett 2.5782560816898585 g/100 g → −25.8; tilsatt sukker 0 g/100 g → −0.0; energitetthet 142.7871658824707 kcal/100 g → 97.3/100); renormalisert andel 35 %"
+            "note": "Delskår 78.5/100 (rettens profil per 100 g: salt 0.9451809638072385 g/100 g → −28.4, salt 5.91 g/porsjon → −80.0; mettet fett 2.5749050189962004 g/100 g → −25.7; tilsatt sukker 0 g/100 g → −0.0; energitetthet 142.60157968406318 kcal/100 g → 97.4/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
@@ -568,8 +568,8 @@
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 6.028651516668336,
-            "value": 60.28651516668335,
+            "contribution": 6.0273145370925825,
+            "value": 60.27314537092582,
             "weight": 0.1,
             "evidenceIds": [],
             "note": "Delskår 60.3/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 60.3/100 (massedekning 100 %)); renormalisert andel 10 %"
@@ -1118,10 +1118,10 @@
       "dimension": "environment",
       "basis": "per_100g",
       "value": 52.42500087132542,
-      "confidence": 0.6417673165972753,
+      "confidence": 0.640933185911836,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-29T19:57:26.891Z",
+      "computedAt": "2026-12-29T20:29:05.419Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -1402,7 +1402,7 @@
       "confidence": 0.3,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-29T19:57:26.891Z",
+      "computedAt": "2026-12-29T20:29:05.419Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 34.1 % av kaloriene og trekker skåren til 84.6/100.",
         "factors": [
@@ -1481,21 +1481,21 @@
       "subjectId": "recipe-lasagne-etisk-mat",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 68.02164357407311,
-      "confidence": 0.5350877843381612,
+      "value": 67.97153003524546,
+      "confidence": 0.5348442955063659,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-29T19:57:26.891Z",
+      "computedAt": "2026-12-29T20:29:05.419Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 71.47355936698958,
-            "value": 71.47355936698958,
+            "contribution": 71.29818796074501,
+            "value": 71.29818796074501,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "71.5/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "71.3/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",

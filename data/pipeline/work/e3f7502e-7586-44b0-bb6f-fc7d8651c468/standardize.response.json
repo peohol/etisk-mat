@@ -184,13 +184,13 @@
     },
     {
       "ingredientId": "ing-salt",
-      "displayQuantity": 0.5,
+      "displayQuantity": 1,
       "displayUnit": "ts",
-      "canonicalQuantity": 2.5,
+      "canonicalQuantity": 5,
       "canonicalUnit": "ml",
       "section": "Hvit saus",
       "sourceLines": [
-        "1/2 ts salt"
+        "1 ts salt"
       ]
     },
     {

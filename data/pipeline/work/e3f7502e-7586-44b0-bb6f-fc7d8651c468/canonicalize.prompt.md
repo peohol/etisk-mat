@@ -39,7 +39,7 @@ under (samme recipeIngredientId, ingen utelatt, ingen ekstra). Hver avgjørelse 
 - ing-misopaste — kildelinjer: «4 ss misopaste (70 g)»
 - ing-vann — kildelinjer: «2 dl vann»
 - ing-basilikum — kildelinjer: «1 bunt basilikum»
-- ing-salt — kildelinjer: «1/2 ts salt», «1/2 ts salt»
+- ing-salt — kildelinjer: «1/2 ts salt», «1 ts salt»
 - ing-pepper — kildelinjer: «½ teskje pepper», «0.5 ts pepper»
 - ing-olivenolje — kildelinjer: «50 ml olivenolje til steking»
 - ing-smor — kildelinjer: «2 ss smør»

@@ -1,0 +1,263 @@
+[
+  {
+    "ingredientId": "ing-mvt-plantebasert-middagsdeig",
+    "displayQuantity": 300,
+    "displayUnit": "g",
+    "canonicalQuantity": 300,
+    "canonicalUnit": "g",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "300 g vegansk kjøttdeig"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-lok",
+    "displayQuantity": 1,
+    "displayUnit": "stk",
+    "section": "Tomatsaus",
+    "optional": false,
+    "form": "hakket",
+    "sourceLines": [
+      "1 løk"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-hvitlok",
+    "displayQuantity": 2,
+    "displayUnit": "stk",
+    "countedUnit": "fedd",
+    "section": "Tomatsaus",
+    "optional": false,
+    "form": "hakket",
+    "sourceLines": [
+      "2 hvitløksfedd"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-gulrot",
+    "displayQuantity": 1,
+    "displayUnit": "stk",
+    "section": "Tomatsaus",
+    "optional": false,
+    "form": "revet",
+    "sourceLines": [
+      "1 gulrot"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-hermetiske-tomater",
+    "displayQuantity": 400,
+    "displayUnit": "g",
+    "canonicalQuantity": 400,
+    "canonicalUnit": "g",
+    "section": "Tomatsaus",
+    "optional": false,
+    "condition": "hermetisert",
+    "sourceLines": [
+      "400 g hermetiske tomater"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-tomatpure",
+    "displayQuantity": 2,
+    "displayUnit": "ss",
+    "canonicalQuantity": 30,
+    "canonicalUnit": "ml",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "2 ss tomatpuré"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-miso",
+    "displayQuantity": 70,
+    "displayUnit": "g",
+    "canonicalQuantity": 70,
+    "canonicalUnit": "g",
+    "note": "4 ss",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "4 ss misopaste (70 g)"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-vann",
+    "displayQuantity": 200,
+    "displayUnit": "ml",
+    "canonicalQuantity": 200,
+    "canonicalUnit": "ml",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "2 dl vann"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-basilikum",
+    "displayQuantity": 1,
+    "displayUnit": "stk",
+    "canonicalQuantity": 13,
+    "canonicalUnit": "g",
+    "countedUnit": "bunt",
+    "note": "vanlig norsk bunt, 13 g spiselig vekt",
+    "section": "Tomatsaus",
+    "optional": false,
+    "condition": "fersk",
+    "sourceLines": [
+      "1 bunt basilikum"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-salt",
+    "displayQuantity": 0.5,
+    "displayUnit": "ts",
+    "canonicalQuantity": 2.5,
+    "canonicalUnit": "ml",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "1/2 ts salt"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-pepper",
+    "displayQuantity": 0.5,
+    "displayUnit": "ts",
+    "canonicalQuantity": 2.5,
+    "canonicalUnit": "ml",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "½ teskje pepper"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-olivenolje",
+    "displayQuantity": 50,
+    "displayUnit": "ml",
+    "canonicalQuantity": 50,
+    "canonicalUnit": "ml",
+    "note": "til steking",
+    "section": "Tomatsaus",
+    "optional": false,
+    "sourceLines": [
+      "50 ml olivenolje til steking"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-smor",
+    "displayQuantity": 2,
+    "displayUnit": "ss",
+    "canonicalQuantity": 30,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "sourceLines": [
+      "2 ss smør"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-hvetemel",
+    "displayQuantity": 3,
+    "displayUnit": "ss",
+    "canonicalQuantity": 45,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "sourceLines": [
+      "3 ss hvetemel"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-melk",
+    "displayQuantity": 600,
+    "displayUnit": "ml",
+    "canonicalQuantity": 600,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "sourceLines": [
+      "6 dl melk"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-parmesan",
+    "displayQuantity": 5,
+    "displayUnit": "ss",
+    "canonicalQuantity": 75,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "form": "revet",
+    "sourceLines": [
+      "5 ss revet parmesan"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-salt",
+    "displayQuantity": 0.5,
+    "displayUnit": "ts",
+    "canonicalQuantity": 2.5,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "sourceLines": [
+      "1/2 ts salt"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-pepper",
+    "displayQuantity": 0.5,
+    "displayUnit": "ts",
+    "canonicalQuantity": 2.5,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "form": "malt",
+    "sourceLines": [
+      "0.5 ts pepper"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-muskatnott",
+    "displayQuantity": 0.5,
+    "displayUnit": "ts",
+    "canonicalQuantity": 2.5,
+    "canonicalUnit": "ml",
+    "section": "Hvit saus",
+    "optional": false,
+    "form": "revet",
+    "sourceLines": [
+      "0.5 ts muskattnøtt"
+    ]
+  },
+  {
+    "ingredientId": "ing-mvt-lasagneplater",
+    "displayQuantity": 16,
+    "displayUnit": "stk",
+    "canonicalQuantity": 300,
+    "canonicalUnit": "g",
+    "note": "anslått vekt, 300 g til sammen",
+    "section": "Avslutning",
+    "optional": false,
+    "sourceLines": [
+      "16 lasagneplater (300 g, anslått vekt)"
+    ]
+  },
+  {
+    "ingredientId": "ing-mozzarella",
+    "displayQuantity": 200,
+    "displayUnit": "g",
+    "canonicalQuantity": 200,
+    "canonicalUnit": "g",
+    "section": "Avslutning",
+    "optional": false,
+    "form": "revet",
+    "sourceLines": [
+      "200 g revet mozzarella"
+    ]
+  }
+]
