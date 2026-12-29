@@ -17,6 +17,11 @@ export interface ShoppingContribution {
   ingredientId: string;
   /** Masse i gram for denne retten. Udefinert for ingredienser med uspesifisert mengde (ADR 0054). */
   grams?: number;
+  /**
+   * Massen er et anslag vi har gjort (ADR 0184). En «portion» sier omtrent hvor mye man trenger. Et rent
+   * beregningsanslag («calculation»), som fettet maten tar opp i pannen, gjelder bare prisen og ikke hva man kjøper.
+   */
+  estimate?: "portion" | "calculation";
   /** Rettens prisanslag for ingrediensen (kr, hele oppskriften). Udefinert uten pris eller masse. */
   priceCentralNok?: number;
   priceLowNok?: number;
@@ -40,8 +45,12 @@ export interface ShoppingItem {
   category: IngredientCategory;
   /** Summert masse (gram), eller udefinert når alle bidrag var uspesifiserte. */
   grams?: number;
-  /** Minst én rett oppgir ikke mengden, så `grams` og prisen er for lave. */
+  /** Minst én rett oppgir ikke hvor mye man trenger, så `grams` er for lav. */
   gramsIncomplete?: true;
+  /** Minst én rett mangler masse, så prisen er for lav. */
+  priceIncomplete?: true;
+  /** En del av mengden er en anslått porsjon. */
+  gramsApproximate?: true;
   /** Prisanslag for den summerte mengden (kr) – hovedtall + typisk spenn. Udefinert uten pris/masse. */
   priceCentralNok?: number;
   priceLowNok?: number;
@@ -87,8 +96,10 @@ export interface AggregateShoppingListArgs {
 }
 
 /** Mengden til visning, med «minst» når en rett ikke oppgir den. Null når ingen gjør det. */
-export function shoppingAmount({ grams, gramsIncomplete }: ShoppingItem): string | null {
-  return grams === undefined ? null : `${gramsIncomplete ? "minst " : ""}${fmtQty(grams)} g`;
+export function shoppingAmount(item: ShoppingItem): string | null {
+  if (item.grams === undefined) return null;
+  const prefix = item.gramsIncomplete ? "minst " : item.gramsApproximate ? "ca. " : "";
+  return `${prefix}${fmtQty(item.grams)} g`;
 }
 
 /** Bygger den utledede handlelista fra rettenes ingrediensbidrag. Ren funksjon (ingen I/O). */
@@ -98,6 +109,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
   const itemById = new Map<string, ShoppingItem>();
   for (const contribution of args.contributions) {
     const { ingredientId } = contribution;
+    const toBuy = contribution.estimate !== "calculation";
     const meta = args.metaById.get(ingredientId);
     const item = itemById.get(ingredientId) ?? {
       ingredientId,
@@ -107,10 +119,13 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
     };
     for (const field of ["grams", "priceCentralNok", "priceLowNok", "priceHighNok"] as const) {
       const value = contribution[field];
+      if (field === "grams" && !toBuy) continue;
       if (value === undefined || !Number.isFinite(value)) continue;
       item[field] = (item[field] ?? 0) + value;
     }
-    if (contribution.grams === undefined) item.gramsIncomplete = true;
+    if (contribution.estimate === "portion") item.gramsApproximate = true;
+    if (contribution.grams === undefined) item.priceIncomplete = true;
+    if (contribution.grams === undefined || !toBuy) item.gramsIncomplete = true;
     if (contribution.priceUncorrected) item.priceUncorrected = true;
     item.priceEstimatedFrom = earliestIsoDate(
       item.priceEstimatedFrom,
@@ -144,7 +159,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
   let checkedCount = 0;
   for (const item of items) {
     if (item.checked) checkedCount += 1;
-    if (item.gramsIncomplete) hasUnpricedItems = true;
+    if (item.priceIncomplete) hasUnpricedItems = true;
     if (item.priceCentralNok === undefined) {
       hasUnpricedItems = true;
       continue;

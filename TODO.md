@@ -312,6 +312,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#825](https://github.com/peohol/etisk-mat/issues/825), ADR 20261226-j4cn).
 - [x] Alt som publiseres, må ha serveringsrolle, også ved overstyring i admin
       ([#825](https://github.com/peohol/etisk-mat/issues/825)).
+- [ ] Revisjon av fremgangsmåte, utstyr og ingredienslinjer
+      ([#959](https://github.com/peohol/etisk-mat/issues/959), ADR 20261229-st09):
+  - [x] Visningen: bare nyttig utstyr og nye ferdighetstegn, én «Tilbereding», egenskaper ved varen på linjen, og
+        beregningsanslag som ikke ser ut som mengder å måle opp.
+  - [ ] Nye regler for agentene som skriver og kontrollerer stegene.
+  - [ ] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten

@@ -1,5 +1,11 @@
 import type { Recipe } from "./recipe";
-import { STEP_PHASES, stepKindPhaseTitle, type RecipeStep, type StepKind } from "./recipeStep";
+import {
+  STEP_PHASES,
+  stepKindPhaseRank,
+  stepKindPhaseTitle,
+  type RecipeStep,
+  type StepKind,
+} from "./recipeStep";
 
 /**
  * Rene hjelpefunksjoner for admin-redigering av strukturerte steg (ADR 0152).
@@ -22,13 +28,14 @@ export const PHASE_DEFAULT_KIND: Readonly<Record<string, StepKind>> = {
 export const PHASE_TITLES: readonly string[] = STEP_PHASES.map((phase) => phase.title);
 
 /**
- * Steg-typen et steg skal ha etter flytting til `phaseTitle`: typen beholdes når den allerede hører
- * til fasen (f.eks. `bake` forblir `bake` innen Tilbereding), ellers brukes fasens standardtype – slik
- * at faseinndelingen i visningen alltid stemmer med der admin slapp steget.
+ * Steg-typen et steg skal ha i `phaseTitle`: typen beholdes når den kan stå der (en forberedelse kan gjøres midt i
+ * tilberedingen, `groupStepsByPhase`), ellers brukes fasens standardtype.
  */
 export function coerceKindForPhase(kind: StepKind, phaseTitle: string): StepKind {
-  if (stepKindPhaseTitle(kind) === phaseTitle) return kind;
-  return PHASE_DEFAULT_KIND[phaseTitle] ?? "note";
+  const own = stepKindPhaseTitle(kind);
+  return own === phaseTitle || (own === "Forberedelser" && phaseTitle === "Tilbereding")
+    ? kind
+    : (PHASE_DEFAULT_KIND[phaseTitle] ?? "note");
 }
 
 /** Er dette et «finn fram»-steg (egne seksjoner, redigeres ikke i steg-editoren)? */
@@ -87,21 +94,20 @@ export function assembleEditedSteps(
 }
 
 /**
- * Grupperer instruksjonsstegene per fasetittel (kanonisk faserekkefølge, stigende `order` innen fasen).
- * Steg uten fase (skal ikke forekomme for instruksjonssteg) legges i Tilbereding, så ingenting mistes.
+ * Deler instruksjonsstegene i faser UTEN å endre rekkefølgen: fasen går bare fremover. En forberedelse som står
+ * midt i tilberedingen («hakk persillen mens suppen koker»), blir derfor stående der den gjøres.
  */
 export function groupStepsByPhase(
   steps: readonly RecipeStep[],
 ): { title: string; steps: RecipeStep[] }[] {
-  const ordered = instructionSteps(steps);
-  return STEP_PHASES.map((phase) => ({
-    title: phase.title,
-    steps: ordered.filter(
-      (step) =>
-        (stepKindPhaseTitle(step.kind) ?? "Tilbereding") === phase.title ||
-        (stepKindPhaseTitle(step.kind) === undefined && phase.title === "Tilbereding"),
-    ),
-  }));
+  const groups = STEP_PHASES.map((phase) => ({ title: phase.title, steps: [] as RecipeStep[] }));
+  let current = 0;
+  for (const step of instructionSteps(steps)) {
+    // Steg uten fase skal ikke forekomme her, men hører i så fall til tilberedingen, så ingenting mistes.
+    current = Math.max(current, stepKindPhaseRank(step.kind) ?? 1);
+    groups[current]!.steps.push(step);
+  }
+  return groups;
 }
 
 /**

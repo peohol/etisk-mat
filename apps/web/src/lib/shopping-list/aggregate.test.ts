@@ -119,6 +119,28 @@ describe("aggregateShoppingList", () => {
     expect(view.checkedCount).toBe(1);
   });
 
+  it("et beregningsanslag gir pris, men sier ikke hvor mye man skal kjøpe", () => {
+    // Fettet maten tar opp i pannen (ADR 0184).
+    const { groups, hasUnpricedItems, totalCentralNok } = build({
+      contributions: [
+        { ...carrot(29), estimate: "calculation" },
+        { ...onion(29), estimate: "calculation" },
+        onion(100),
+      ],
+    });
+    const [gulrot, lok] = groups[0]!.items;
+    expect(shoppingAmount(gulrot!)).toBeNull();
+    expect(shoppingAmount(lok!)).toBe("minst 100 g");
+    // Alt er priset: 0,029 × 20 + 0,129 × 15 = 2,515 kr.
+    expect(hasUnpricedItems).toBe(false);
+    expect(totalCentralNok).toBeCloseTo(2.515);
+  });
+
+  it("en anslått porsjon sier omtrent hvor mye man trenger", () => {
+    const { groups } = build({ contributions: [{ ...carrot(220), estimate: "portion" }] });
+    expect(shoppingAmount(groups[0]!.items[0]!)).toBe("ca. 220 g");
+  });
+
   it("sier «minst» når en av rettene ikke oppgir mengden, og fører summen som en delsum", () => {
     const { groups, hasUnpricedItems } = build({
       contributions: [carrot(200), { ingredientId: "ing-gulrot" }, onion(50), onion(100)],

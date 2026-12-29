@@ -34,8 +34,11 @@ describe("coerceKindForPhase", () => {
 
   it("bruker fasens standardtype når typen ikke hører til fasen", () => {
     expect(coerceKindForPhase("cook", "Forberedelser")).toBe("prep");
-    expect(coerceKindForPhase("prep", "Tilbereding")).toBe("cook");
     expect(coerceKindForPhase("cook", "Servering")).toBe("serve");
+  });
+
+  it("lar en forberedelse stå midt i tilberedingen", () => {
+    expect(coerceKindForPhase("prep", "Tilbereding")).toBe("prep");
   });
 
   it("har en standardtype for hver fase", () => {
@@ -102,6 +105,19 @@ describe("groupStepsByPhase", () => {
     expect(groups[0]?.steps.map((s) => s.id)).toEqual(["prep1"]);
     expect(groups[1]?.steps.map((s) => s.id)).toEqual(["cook1", "cook2"]);
     expect(groups[2]?.steps.map((s) => s.id)).toEqual(["serve"]);
+  });
+
+  it("endrer aldri rekkefølgen: en forberedelse underveis blir stående der den gjøres", () => {
+    const groups = groupStepsByPhase([
+      step({ id: "kok", order: 0, kind: "cook" }),
+      step({ id: "hakk", order: 1, kind: "prep" }),
+      step({ id: "server", order: 2, kind: "serve" }),
+    ]);
+    expect(groups.map((group) => group.steps.map((s) => s.id))).toEqual([
+      [],
+      ["kok", "hakk"],
+      ["server"],
+    ]);
   });
 });
 

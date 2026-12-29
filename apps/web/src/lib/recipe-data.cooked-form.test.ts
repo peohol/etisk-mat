@@ -41,11 +41,11 @@ describe("pasta målt ferdig kokt", () => {
 
   it("leseren ser at mengden er kokt, og hvor mye det er tørt", () => {
     const [line] = view.ingredients;
-    expect(line?.lineName).toBe("Lasagneplater (kokt)");
+    expect(line?.lineName).toBe("lasagneplater (kokt)");
     expect(line?.dryGrams).toBeCloseTo(113.07, 2);
     // Bytter leseren til gram, er det vekten av den kokte pastaen.
     expect(line?.densityGramPerMl).toBe(0.59);
-    expect(ingredientLine(line!, 1)).toBe("500 ml Lasagneplater (kokt) (ca. 110 g tørr)");
+    expect(ingredientLine(line!, 1)).toBe("500 ml lasagneplater (kokt) (ca. 110 g tørr)");
     // I handlelisten er det den tørre varen som kjøpes.
     expect(ingredientMeta([view]).get(PASTA)?.name).toBe("Lasagneplater");
   });
@@ -53,7 +53,7 @@ describe("pasta målt ferdig kokt", () => {
   it("den samme mengden tørr pasta er uendret", () => {
     const dry = viewOf({ displayUnit: "g", canonicalUnit: "g" });
     expect(dry.ingredientContributions[0]?.grams).toBe(500);
-    expect(dry.ingredients[0]).not.toHaveProperty("lineName");
+    expect(dry.ingredients[0]?.lineName).toBe("lasagneplater");
     expect(dry.ingredients[0]?.dryGrams).toBeUndefined();
   });
 });
