@@ -28,6 +28,7 @@ tallene står bare i JSON-en.
 | Spagetti med laks, fløtesaus og dill | [spagetti-med-laks-flotesaus-og-dill.json](spagetti-med-laks-flotesaus-og-dill.json) | [spagetti-med-laks-flotesaus-og-dill.md](spagetti-med-laks-flotesaus-og-dill.md) | alt (Kunnskap) |
 | Frikadeller av kalv og svin | [frikadeller-av-kalv-og-svin.json](frikadeller-av-kalv-og-svin.json) | [frikadeller-av-kalv-og-svin.md](frikadeller-av-kalv-og-svin.md) | alt (Kunnskap) |
 | Ris med svarte bønner, tomat og chili | [ris-med-svarte-bonner-tomat-og-chili.json](ris-med-svarte-bonner-tomat-og-chili.json) | [ris-med-svarte-bonner-tomat-og-chili.md](ris-med-svarte-bonner-tomat-og-chili.md) | alt (Kunnskap) |
+| Ovnsbakt laks med chilisaus, ris og grønnsaker | [ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.json](ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.json) | [ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.md](ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 

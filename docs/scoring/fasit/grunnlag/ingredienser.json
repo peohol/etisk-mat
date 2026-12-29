@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-28T22:16:28.502Z",
+  "exportedAt": "2026-12-29T09:19:48.885Z",
   "source": "Datalån, gjeldende Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser (DEV-databasen), eksportert med pnpm fasit:ingrediensgrunnlag",
   "dataBorrows": [
     {
@@ -6874,6 +6874,156 @@
       "createdAt": "2026-12-26T07:06:19.943416+00:00"
     },
     {
+      "ingredientId": "ing-sterk-chilisaus",
+      "ingredientName": "Sterk chilisaus",
+      "sourceRecordId": "src-usda-fooddata-central",
+      "foodId": "174527",
+      "foodName": "Sauce, ready-to-serve, pepper or hot",
+      "row": {
+        "retrievedAt": "2026-12-29T08:51:02.880Z",
+        "snapshotHash": "sha256:d32ebc9d3f602cd4f834263ef00c0c5bf5686a0f1f4250b821e5ddfbd7ad9292",
+        "raw": {
+          "foodId": "174527",
+          "foodName": "Sauce, ready-to-serve, pepper or hot",
+          "foodGroupId": "Soups, Sauces, and Gravies",
+          "energy": {
+            "sourceId": "ukjent",
+            "quantity": 46,
+            "unit": "kJ"
+          },
+          "calories": {
+            "sourceId": "NC",
+            "quantity": 11,
+            "unit": "kcal"
+          },
+          "constituents": [
+            {
+              "nutrientId": "1003",
+              "sourceId": "ukjent",
+              "quantity": 0.51,
+              "unit": "g"
+            },
+            {
+              "nutrientId": "1004",
+              "sourceId": "ukjent",
+              "quantity": 0.37,
+              "unit": "g"
+            },
+            {
+              "nutrientId": "1005",
+              "sourceId": "NC",
+              "quantity": 1.75,
+              "unit": "g"
+            },
+            {
+              "nutrientId": "1079",
+              "sourceId": "FLA",
+              "quantity": 0.3,
+              "unit": "g"
+            },
+            {
+              "nutrientId": "1087",
+              "sourceId": "ukjent",
+              "quantity": 8,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1089",
+              "sourceId": "ukjent",
+              "quantity": 0.48,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1090",
+              "sourceId": "ukjent",
+              "quantity": 5,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1092",
+              "sourceId": "ukjent",
+              "quantity": 144,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1093",
+              "sourceId": "ukjent",
+              "quantity": 2643,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1095",
+              "sourceId": "ukjent",
+              "quantity": 0.11,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1103",
+              "sourceId": "Z",
+              "quantity": 0,
+              "unit": "µg"
+            },
+            {
+              "nutrientId": "1106",
+              "sourceId": "FLA",
+              "quantity": 8,
+              "unit": "µg"
+            },
+            {
+              "nutrientId": "1109",
+              "sourceId": "FLA",
+              "quantity": 0.12,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1162",
+              "sourceId": "ukjent",
+              "quantity": 74.8,
+              "unit": "mg"
+            },
+            {
+              "nutrientId": "1177",
+              "sourceId": "ukjent",
+              "quantity": 6,
+              "unit": "µg"
+            },
+            {
+              "nutrientId": "1178",
+              "sourceId": "ukjent",
+              "quantity": 0,
+              "unit": "µg"
+            },
+            {
+              "nutrientId": "1258",
+              "sourceId": "ukjent",
+              "quantity": 0.052,
+              "unit": "g"
+            },
+            {
+              "nutrientId": "2000",
+              "sourceId": "FLA",
+              "quantity": 1.26,
+              "unit": "g"
+            }
+          ]
+        }
+      },
+      "sourceCodes": {
+        "Z": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)",
+        "NC": "Calculated",
+        "FLA": "Estimated formulation based on ingredient list; Linear program used to estimate ingredients; Analytical data",
+        "ukjent": "USDA oppgir ikke metoden."
+      },
+      "origin": "agent",
+      "lookupKey": "fdc:174527",
+      "nutritionMatch": "same_food",
+      "usedFor": "nutrition",
+      "rationale": "Matvaretabellen mangler en sterk chilisaus av cayennetypen (se forsøkene). Peder valgte «Ja, fast ved hull» 29.12.2026: USDA kan brukes for næring når Matvaretabellen mangler matvaren (#941).\n\nFDC 174527 «Sauce, ready-to-serve, pepper or hot» er den generelle raden for sterk saus som helles rett fra flasken, altså samme vare som kildens «hot sauce». Per 100 g: 11 kcal, 1,26 g sukker og 2 643 mg natrium = 6,61 g salt. Jeg har lest tallene i USDAs egen datafil (SR Legacy, april 2018), uavhengig av appen, og de stemmer med verktøyet. Karbohydrat er 1,75 g med fiber hos USDA, og 1,45 g uten fiber, slik Matvaretabellen regner.\n\nKontroll mot kilden (Cookbook:Salmon with Rice and Sauce, 3 porsjoner, 50 ml saus): kildens tabell viser 483 mg natrium og 0,2 g tilsatt sukker per porsjon. Med denne raden gir sausen 6,6075 × 50 ÷ 100 ÷ 3 = 1,10 g salt per porsjon. Kilden tilsier ca. 1 g fra sausen. Søt chilisaus ville gitt ca. 7 g sukker per porsjon, og Tabasco bare ca. 0,3 g salt.\n\nUsikkerhet: saltet varierer mellom merker, og raden gjelder amerikanske varer. Hovedvaren for pris, Louisiana Hot Sauce, er av samme type. Pico de gallo bruker sausen uten mengde, så den endres ikke.",
+      "createdBy": "Kunnskap – arbeid (connector)",
+      "id": "fe2dc654-c27f-4fb5-b5c9-69a2a3565fa7",
+      "createdAt": "2026-12-29T09:05:58.627335+00:00"
+    },
+    {
       "ingredientId": "ing-sukkerkulor",
       "ingredientName": "Sukkerkulør",
       "sourceRecordId": "src-matvaretabellen",
@@ -7710,8 +7860,5 @@
       "dimension": "nutrition"
     }
   ],
-  "deletedIngredientIds": [
-    "ing-mvt-yoghurt",
-    "ing-pico-de-gallo"
-  ]
+  "deletedIngredientIds": ["ing-mvt-yoghurt", "ing-pico-de-gallo"]
 }
