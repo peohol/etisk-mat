@@ -19,6 +19,7 @@ const LENTIL_STEW = "recipe-rod-linsegryte";
 const LENTIL_SOUP = "recipe-rod-linsesuppe";
 const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
 const TABBOULEH = "recipe-tabbouleh";
+const RICE_AND_BEANS = "recipe-ris-med-svarte-bonner-tomat-og-chili";
 const PORRIDGE = "recipe-havregrot";
 
 type Saved = Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds">;
@@ -260,6 +261,19 @@ describe("get_recipes", () => {
     expect(steps[0]).toContain("bulguren");
     expect(steps.join(" ")).toContain("olivenolje");
     expect(steps.join(" ")).not.toMatch(/\boliven\b/i);
+  });
+
+  it("sier hvor mye som er igjen uten væske, som nettsiden (#910)", async () => {
+    // 420 g × 0,61 = 256 g bønner, og 128 g til halvparten av porsjonene. Vises med to gjeldende siffer.
+    const texts = async (servings: number) => {
+      const [recipe] = await call("get_recipes", { ids: [RICE_AND_BEANS], servings });
+      return recipe.ingredients.map(({ text }: { text: string }) => text);
+    };
+    const full = recipeViews.find(({ id }) => id === RICE_AND_BEANS)!.servings;
+    expect(await texts(full)).toContain(
+      "420 g Svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)",
+    );
+    expect((await texts(full / 2)).join()).toContain("ca. 130 g uten væske");
   });
 
   it("gir ikke ut en oppskrift som ikke er synlig", async () => {

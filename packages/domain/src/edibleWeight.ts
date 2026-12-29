@@ -141,6 +141,18 @@ export function lineEdibleWeight(
 }
 
 /**
+ * Notatet slik leseren ser det. Er vekten på linjen med væsken i boksen, er «uten væsken» feil ved siden av den.
+ * Da står det i stedet hva man skal gjøre: «420 g … 1 boks, hell av væsken» (#910).
+ */
+export const lineNoteText = ({
+  note,
+  edibleWeight,
+}: Pick<RecipeIngredient, "note" | "edibleWeight">): string | undefined =>
+  edibleWeight?.productEan === undefined
+    ? note
+    : note?.replace(/(?<!\p{L})uten væsken?(?!\p{L})/u, "hell av væsken");
+
+/**
  * Andelen prisen per kilo skal rettes med for linjen (se `ediblePrice`): hvor mye av varen, slik den selges,
  * som spises. Er vekten avgjort med en matvare uten skinn, må man kjøpe mer enn oppskriften oppgir (#886).
  * `soldFractionByFoodId` er andelene fra Matvaretabellen.

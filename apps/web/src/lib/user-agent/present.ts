@@ -6,7 +6,7 @@ import {
 } from "@etisk-mat/domain";
 import { DETAIL_DIMENSIONS, displayedScoreValue, scoreState } from "@etisk-mat/ui";
 import { priceEstimateLabel } from "@/lib/format-price";
-import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
+import { countedWeightText, fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
 import { servingsLabel } from "@/lib/format-servings";
 import type { RecipeIngredientView, RecipeView } from "@/lib/recipe-data";
 import { resolveSiteUrl } from "@/lib/site-url";
@@ -96,7 +96,10 @@ export function recipeSummary(view: RecipeView) {
   };
 }
 
-/** «400 g Spinat (fersk)», skalert til antall porsjoner. */
+/**
+ * «400 g Spinat (fersk)» eller «420 g Svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)», skalert til
+ * antall porsjoner og med samme ord som på nettsiden.
+ */
 export function ingredientLine(line: RecipeIngredientView, scale: number): string {
   const quantity =
     line.displayQuantity === undefined
@@ -106,10 +109,11 @@ export function ingredientLine(line: RecipeIngredientView, scale: number): strin
           line.displayQuantityMin === undefined ? undefined : line.displayQuantityMin * scale,
           fmtQty,
         )} ${line.countedUnit ?? line.displayUnit ?? ""}`.trim();
+  const details = [line.note, countedWeightText(line, scale)].filter(Boolean).join("; ");
   return [
     ...(quantity === null ? [] : [quantity]),
     line.lineName ?? line.name,
-    ...(line.note ? [`(${line.note})`] : []),
+    ...(details ? [`(${details})`] : []),
     ...(line.optional ? ["(kan sløyfes)"] : []),
   ].join(" ");
 }

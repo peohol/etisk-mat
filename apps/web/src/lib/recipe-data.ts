@@ -28,6 +28,7 @@ import {
   isFishForCoating,
   lineEdibleWeight,
   lineFoodName,
+  lineNoteText,
   withoutCoating,
 } from "@etisk-mat/domain";
 import {
@@ -1289,7 +1290,7 @@ export function pipelineRecipeView(
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,
       countedUnit: line.countedUnit,
-      note: line.note,
+      note: lineNoteText(line),
       optional: line.optional,
       name,
       ...(lineName !== name ? { lineName } : {}),
