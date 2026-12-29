@@ -154,6 +154,21 @@ describe("isServedAlongside", () => {
     expect(isServedAlongside("Rice", ["rice"], ["Serve over rice."])).toBe(true);
   });
 
+  it("kjenner igjen navnet fra starten av ordet, også bøyd", () => {
+    expect(isServedAlongside("Ris", ["ris"], ["Server gryten med risen."])).toBe(true);
+    expect(isServedAlongside("Ris, kokt", ["ris"], ["Server med ris."])).toBe(true);
+    expect(isServedAlongside("Ris", ["ris"], ["Server med frisk koriander."])).toBe(false);
+    expect(isServedAlongside("Ris", ["ris"], ["Server risottoen varm."])).toBe(false);
+    expect(isServedAlongside("Kokt ris", ["ris"], ["Server med kokte poteter."])).toBe(false);
+  });
+
+  it("krever at varen står etter serveringsordet i samme setning", () => {
+    expect(isServedAlongside("Ris", ["ris"], ["Rør inn ris og server straks."])).toBe(false);
+    expect(
+      isServedAlongside("Ris", ["ris"], ["Server straks. Ris som er igjen, kan fryses."]),
+    ).toBe(false);
+  });
+
   it("regner ikke det som går i retten som tilbehør (#978)", () => {
     const steps = [
       "Legg på lasagneplater og saus.",

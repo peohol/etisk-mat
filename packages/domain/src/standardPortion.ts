@@ -64,24 +64,29 @@ export function isGreenSalad(name: string): boolean {
   );
 }
 
+const SERVING = "(?<!\\p{L})(?:server\\p{L}*|serve[ds]?|serving|tilbehør)(?!\\p{L})";
+const INFLECTION = "(?:e|en|et|a|er|ene|ne|n|r|s)?(?!\\p{L})";
+
 /**
  * Serveres varen ved siden av retten? Det må stå på linjen («til servering»), eller et trinn må si at retten
- * serveres med den. Ellers er den en del av retten, og én porsjon per person sier ikke hvor mye som går med (#978).
+ * serveres med den: varen kommer etter serveringsordet i samme setning. Ellers er den en del av retten, og én
+ * porsjon per person sier ikke hvor mye som går med (#978).
  */
 export function isServedAlongside(
   name: string,
   lineTexts: readonly string[],
   steps: readonly string[],
 ): boolean {
-  const serving = /(?<!\p{L})(?:server\p{L}*|serve[ds]?|serving|tilbehør)(?!\p{L})/iu;
-  const words = name.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
-  return (
-    lineTexts.some((text) => serving.test(text)) ||
-    steps.some((step) => {
-      const text = step.toLowerCase();
-      return serving.test(text) && words.some((word) => text.includes(word));
-    })
-  );
+  const serving = new RegExp(SERVING, "iu");
+  if (lineTexts.some((text) => serving.test(text))) return true;
+  // Selve varen er siste ord før et komma: «kokt ris» og «ris, kokt» er begge ris.
+  const food = name
+    .split(",")[0]!
+    .match(/\p{L}+/gu)
+    ?.at(-1);
+  if (food === undefined) return false;
+  const servedWith = new RegExp(`${SERVING}[^.!?]*(?<!\\p{L})${food}${INFLECTION}`, "iu");
+  return steps.some((step) => servedWith.test(step));
 }
 
 /** Er salaten bare pynt? Da er en hel porsjon for mye. */
