@@ -2,16 +2,9 @@ import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { RecipeAllergens, Score } from "@etisk-mat/domain";
-import {
-  Chip,
-  CompactScores,
-  DETAIL_DIMENSIONS,
-  EmptyInline,
-  Icon,
-  RatingStars,
-  scoreState,
-} from "@etisk-mat/ui";
+import { Chip, DETAIL_DIMENSIONS, EmptyInline, Icon, RatingStars, scoreState } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { CompactScores } from "@/app/skarverksted/viz";
 import { AllergenInfo } from "@/components/AllergenInfo";
 
 /* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx.

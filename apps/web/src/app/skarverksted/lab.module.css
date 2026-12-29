@@ -1,0 +1,313 @@
+/* Prøvesidene i verkstedet. */
+.demo {
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px dashed var(--em-line-strong);
+  border-radius: var(--em-r);
+  color: var(--em-ink-2);
+  font-size: 14px;
+}
+.choice,
+.scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.choice button,
+.scenarios button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--em-line-strong);
+  border-radius: var(--em-r);
+  background: var(--em-surface);
+  color: var(--em-ink);
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+}
+.choice button[aria-pressed="true"],
+.scenarios button[aria-pressed="true"] {
+  border-color: var(--em-accent);
+  background: var(--em-accent);
+  color: #fff;
+}
+
+.sets {
+  display: grid;
+  gap: 28px;
+  margin-bottom: 20px;
+}
+.set {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+.shown {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+.stack {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .sets[data-two] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sets:not([data-two]) .shown {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .sets:not([data-two]) .shown > :first-child {
+    grid-row: span 2;
+  }
+}
+.editor {
+  display: grid;
+  gap: 10px;
+}
+.input {
+  display: grid;
+  grid-template: "name range number" auto "none basis miss" auto / 92px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+.input legend {
+  float: left;
+  grid-area: name;
+  padding: 0;
+  font-weight: 600;
+}
+.input input[type="range"] {
+  grid-area: range;
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--em-accent);
+}
+.input input[type="number"],
+.input select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--em-line-strong);
+  border-radius: var(--em-r);
+  background: var(--em-surface);
+  color: var(--em-ink);
+  font-size: 16px;
+}
+.input input[type="number"] {
+  grid-area: number;
+}
+.input select {
+  grid-area: basis;
+  min-width: 0;
+  font-size: 14px;
+}
+.input .check {
+  grid-area: miss;
+}
+.input:disabled {
+  opacity: 0.6;
+}
+@media (min-width: 700px) {
+  .sets:not([data-two]) .input {
+    grid-template: "name range number basis miss" auto / 100px minmax(0, 1fr) 84px 190px 90px;
+  }
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--em-accent);
+}
+
+.gallery {
+  display: grid;
+  gap: 40px;
+}
+.gallery > section {
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--em-line-strong);
+}
+.gallery > section > header {
+  margin-bottom: 18px;
+}
+.gallery h2,
+.task h2 {
+  font-family: var(--em-font-display);
+  font-size: 24px;
+  font-weight: var(--em-weight-heading);
+}
+.gallery > section > header p {
+  max-width: 68ch;
+  color: var(--em-ink-2);
+  font-size: 15px;
+}
+.sets4,
+.samples {
+  display: grid;
+  gap: 22px 28px;
+}
+.sets4 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  margin-bottom: 26px;
+}
+.samples {
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+}
+.samples[data-surface="list"] {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.samples[data-surface="page"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.sets4 figure {
+  padding: 16px;
+  border-radius: var(--em-r);
+  background: var(--em-surface);
+}
+.samples figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.gallery figcaption {
+  margin-top: 8px;
+  color: var(--em-ink-3);
+  font-size: 12.5px;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.task {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.task > div {
+  width: 100%;
+  margin: 0;
+}
+.oneCard {
+  max-width: 360px;
+}
+.results {
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.results :is(th, td) {
+  padding: 7px 28px 7px 0;
+  border-bottom: 1px solid var(--em-line);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.table :is(th, td) {
+  padding: 10px 18px 10px 0;
+  border-bottom: 1px solid var(--em-line);
+  text-align: left;
+  vertical-align: middle;
+}
+.table thead th {
+  color: var(--em-ink-2);
+  font-size: 14px;
+  font-weight: 560;
+}
+.table thead button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--em-data-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.table tbody th {
+  width: 34%;
+  font-weight: 560;
+}
+.table tbody th a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+}
+.table img,
+.table a > span:first-child {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--em-r-image);
+  background: var(--em-surface-sunken);
+  object-fit: cover;
+}
+.table small {
+  display: block;
+  color: var(--em-ink-3);
+  font-size: 13px;
+  font-weight: var(--em-weight-text);
+}
+.na {
+  color: var(--em-ink-3);
+  font-size: 13px;
+}
+.na::first-letter {
+  text-transform: uppercase;
+}
+@media (min-width: 701px) {
+  .naName {
+    display: none;
+  }
+  .na {
+    display: inline-block;
+  }
+}
+@media (max-width: 700px) {
+  .table thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .table,
+  .table tbody {
+    display: block;
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--em-line);
+  }
+  .table tbody :is(th, td) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .table tbody th,
+  .table td[colspan] {
+    grid-column: 1 / -1;
+  }
+}

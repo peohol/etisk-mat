@@ -9,15 +9,8 @@ import {
   formatReferencePercent,
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
-import {
-  CaveatBox,
-  Chip,
-  describeScoreFactor,
-  EmptyInline,
-  Icon,
-  ScoreRow,
-  SourceTag,
-} from "@etisk-mat/ui";
+import { CaveatBox, Chip, EmptyInline, Icon, SourceTag } from "@etisk-mat/ui";
+import { ScoreFactors, ScoreRow } from "@/app/skarverksted/viz";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { edibleFractionOf, nutritionTableNote } from "@/data/ingredient-data-borrow";
@@ -286,18 +279,7 @@ function HealthScoreSection({ score, sources }: { score: Score; sources: SourceL
     <Section title="Helseskår (beregnet)">
       <ScoreRow dimension="health" score={score} />
       {described.length > 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {described.map((factor) => (
-            <div key={factor.label} className="em-factor em-factor--pos">
-              <span className="em-factor__sign">
-                <Icon name="check" size={11} />
-              </span>
-              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                {describeScoreFactor("health", factor, "ingredient")}
-              </div>
-            </div>
-          ))}
-        </div>
+        <ScoreFactors dimension="health" factors={described} subjectKind="ingredient" />
       ) : null}
       <div
         style={{
@@ -355,18 +337,7 @@ function DimensionScoreSection({
     <Section title={title}>
       <ScoreRow dimension={dimension} score={score ?? undefined} />
       {described.length > 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {described.map((factor) => (
-            <div key={factor.label} className="em-factor em-factor--pos">
-              <span className="em-factor__sign">
-                <Icon name="check" size={11} />
-              </span>
-              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                {describeScoreFactor(dimension, factor, "ingredient")}
-              </div>
-            </div>
-          ))}
-        </div>
+        <ScoreFactors dimension={dimension} factors={described} subjectKind="ingredient" />
       ) : null}
       <div
         style={{
@@ -654,10 +625,7 @@ export default async function IngredientDetailPage({
       ) : null}
 
       {borrowSentences.length > 0 || tableNote ? (
-        <div
-          className="em-card em-card--pad emd-maincol"
-          style={{ marginBottom: 22 }}
-        >
+        <div className="em-card em-card--pad emd-maincol" style={{ marginBottom: 22 }}>
           {tableNote ? <p style={{ margin: 0, fontSize: 14 }}>{tableNote}</p> : null}
           {borrowSentences.map((sentence) => (
             <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14 }}>

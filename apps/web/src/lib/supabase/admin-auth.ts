@@ -11,7 +11,9 @@
 // Den rene allowlist-logikken bor i `admin-allowlist.ts` (uten next/*-import) så den kan deles med
 // Edge-middleware. Denne modulen legger på server-only-bitene (cookie-økt + redirect).
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { READER_VIEW_COOKIE } from "@/app/skarverksted/frame-boot";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import {
   adminEmailAllowlist,
@@ -24,6 +26,10 @@ export { adminEmailAllowlist };
 /** Er den nåværende forespørselen fra en autorisert admin? Kaster aldri. */
 export async function isCurrentUserAdmin(): Promise<boolean> {
   if (!isSupabaseDeployment()) return true;
+  // Skårverkstedet viser siden slik leserne ser den. Dette kan bare ta bort tilgang, aldri gi den.
+  if (process.env.VERCEL_ENV !== "production" && (await cookies()).has(READER_VIEW_COOKIE)) {
+    return false;
+  }
   const user = await getAuthenticatedUser();
   return isAdminEmail(user?.email);
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PreferenceChange } from "@etisk-mat/domain";
 import { deletePreferences } from "@/app/konto/preferences-actions";
+import { useExample } from "@/lib/example";
 import {
   flushChoices,
   forgetChoices,
@@ -49,7 +50,10 @@ const ACCOUNT_SAVE_DELAY_MS = 600;
  * styrer om noe lagres; skrus den av, glemmes alt.
  */
 export function usePreferences(serverInitial: ServerPreferences | null): UsePreferences {
-  const [prefs, setPrefs] = useState<PersistedPreferences>(serverInitial ?? DEFAULT_PREFERENCES);
+  const example = useExample();
+  const [prefs, setPrefs] = useState<PersistedPreferences>(
+    example?.preferences ?? serverInitial ?? DEFAULT_PREFERENCES,
+  );
   const [remember, setRememberState] = useState(true);
   const [ready, setReady] = useState(false);
   // Fersk referanse, så to valg rett etter hverandre bygger på hverandre.
@@ -63,6 +67,10 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
   }, []);
 
   useEffect(() => {
+    if (example) {
+      setReady(true);
+      return;
+    }
     /** Tar med valg som er gjort på enheten, men som siden ikke har med seg. */
     const sync = () => {
       if (!readRemember()) return;
@@ -90,12 +98,12 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("pageshow", onPageShow);
     };
-  }, [account, show]);
+  }, [account, show, example]);
 
   const persist = useCallback(
     (change: PreferenceChange) => {
       const keys = Object.keys(change);
-      if (keys.length === 0) return;
+      if (keys.length === 0 || example) return;
       if (account) {
         recordChoice(account, change);
         // Allergener, utelatelser og bytter brukes også på tjeneren, og skal på plass straks.
@@ -104,7 +112,7 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
         saveLocalChange(change);
       }
     },
-    [account],
+    [account, example],
   );
 
   const update = useCallback(
@@ -120,6 +128,7 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
   const setRemember = useCallback(
     (value: boolean) => {
       setRememberState(value);
+      if (example) return;
       writeRemember(value);
       if (value) {
         // Begynn å huske gjeldende valg.
@@ -131,7 +140,7 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
         clearLocalPreferences();
       }
     },
-    [persist, account],
+    [persist, account, example],
   );
 
   return { prefs, update, flush: flushChoices, remember, setRemember, ready };

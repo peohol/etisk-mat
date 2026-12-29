@@ -9,7 +9,16 @@ import {
   savedCategoryChoices,
 } from "@etisk-mat/domain";
 import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
-import { EmptyState, Icon, Sheet, Tooltip, scaleColor } from "@etisk-mat/ui";
+import {
+  EmptyState,
+  Icon,
+  Sheet,
+  Tooltip,
+  displayedScoreValue,
+  scaleColor,
+  scoreState,
+} from "@etisk-mat/ui";
+import { MinScoreSlider as WorkshopMinScoreSlider } from "@/app/skarverksted/viz";
 import { RecipeCard } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
@@ -74,7 +83,7 @@ function DietFilter({
 }
 
 /** Glidebryter (visuell analog skala) for en minimums-skår. Bevisst uten tallvisning. */
-function MinScoreSlider({
+export function MinScoreSlider({
   label,
   value,
   onChange,
@@ -127,6 +136,7 @@ function FilterFields({
   availableCategories,
   categoryCounts,
   allergenControl,
+  items,
 }: {
   /** Lagrede valg er lest inn, og feltene kan brukes. */
   ready: boolean;
@@ -148,6 +158,8 @@ function FilterFields({
   categoryCounts: RecipeCategoryCounts;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
   allergenControl: ReactNode;
+  /** Alle oppskriftene, så filteret kan vise hvor skårene deres ligger. */
+  items: readonly RecipeListItem[];
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   return (
@@ -259,14 +271,24 @@ function FilterFields({
 
       <hr className="em-divider" />
 
-      {MIN_SCORE_FILTERS.map(({ key, label }) => (
-        <MinScoreSlider
-          key={key}
-          label={label}
-          value={filters[key]}
-          onChange={(value) => update({ [key]: value })}
-        />
-      ))}
+      {MIN_SCORE_FILTERS.map(({ key, dimension, label }) => {
+        const props = {
+          label,
+          value: filters[key],
+          onChange: (value: number) => update({ [key]: value }),
+        };
+        return (
+          <WorkshopMinScoreSlider
+            key={key}
+            {...props}
+            dimension={dimension}
+            values={items.map(({ scores }) =>
+              displayedScoreValue(scoreState(scores.find((s) => s.dimension === dimension))),
+            )}
+            today={<MinScoreSlider {...props} />}
+          />
+        );
+      })}
 
       <hr className="em-divider" />
 
@@ -471,6 +493,7 @@ export function RecipesList({
       setApplyKcalAsDefault={setApplyKcalAsDefault}
       availableCategories={availableCategories}
       categoryCounts={counts}
+      items={items}
       allergenControl={
         <AllergenFilterControl
           ingredients={ingredients}

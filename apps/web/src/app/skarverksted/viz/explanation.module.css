@@ -1,0 +1,83 @@
+.today,
+.body {
+  display: flex;
+  flex-direction: column;
+}
+.today {
+  gap: 8px;
+}
+.body {
+  gap: 18px;
+  font-size: 15px;
+  line-height: var(--em-leading-tight);
+}
+.body h3 {
+  margin: 0 0 8px;
+  font-family: var(--em-font-display);
+  font-size: 18px;
+  font-weight: var(--em-weight-heading);
+}
+.head {
+  padding: 16px;
+  border-radius: var(--em-r);
+  background: var(--em-surface-2);
+}
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 10px;
+  color: var(--em-ink-3);
+  font-size: 13px;
+}
+.levels [data-current] {
+  color: var(--em-ink);
+  font-weight: 620;
+}
+.factors {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.factor {
+  display: grid;
+  grid-template: "name value" auto "graphic graphic" auto "text text" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--em-line);
+}
+.factorName {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-weight: 600;
+}
+.factorName em {
+  color: var(--em-ink-2);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+.factorName em::before {
+  content: "↓ ";
+}
+.factorValue {
+  grid-area: value;
+}
+.factorGraphic {
+  grid-area: graphic;
+}
+.factorText {
+  grid-area: text;
+  color: var(--em-ink-2);
+  font-size: 14px;
+}
+.basis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
