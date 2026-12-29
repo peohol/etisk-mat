@@ -39,5 +39,6 @@ spørsmål hver gang, når en annen agent kontrollerer hvert valg.
 
 - Agentene kan fylle næringshull uten å spørre repo-eier. Andre nye kilder, og USDA til annet enn næring, krever
   fortsatt et ja.
-- Fila må lages av den ekte CSV-pakken før noen rad kan velges. Til da svarer søket at tallene ikke er lagt inn.
+- 5099 av 7793 matvarer kan velges. De fleste av de andre mangler tall for sukker
+  ([kildevurderingen](../source-policy/reviews/usda-fooddata-central.md)).
 - Nyere og merkevarespesifikke tall hos USDA er ikke med.

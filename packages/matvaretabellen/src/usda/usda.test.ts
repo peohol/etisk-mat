@@ -8,7 +8,7 @@ import {
 import usdaFile from "../fixtures/usda-sr-legacy.json";
 import { computeSnapshotHash } from "../snapshotHash";
 import { buildUsdaDataset, formatUsdaDataset, type UsdaFiles } from "./importUsda";
-import { acquireUsdaSnapshot, usdaCandidates, usdaCatalogue, UsdaFoodRow } from "./usdaDataset";
+import { acquireUsdaSnapshot, usdaCandidates, usdaCatalogue, usdaSnapshotRow } from "./usdaDataset";
 import { USDA_NUTRIENT_UNITS, USDA_TABLE } from "./usdaTable";
 
 // Oppdiktede tall på USDAs filformat. De tester lesingen og omregningen, ikke hva USDA oppgir.
@@ -185,8 +185,32 @@ describe("næring fra USDA når Matvaretabellen mangler matvaren (#941)", () => 
     expect(await acquireUsdaSnapshot("1", { catalogue })).toMatchObject({ code: "not_found" });
   });
 
-  it("den lagrede tabellen er uendret siden importen, og hver matvare kan leses", () => {
+  it("den lagrede tabellen er uendret siden importen, og hver matvare kan brukes", () => {
     expect(usdaFile._meta.contentHash).toBe(computeSnapshotHash(usdaFile.foods));
-    for (const food of usdaFile.foods) UsdaFoodRow.parse(food);
+    const stored = usdaCatalogue(usdaFile);
+    // USDAs egen telling: 7793 matvarer i pakken.
+    const omitted = Object.values(usdaFile._meta.omitted).reduce((sum, count) => sum + count, 0);
+    expect(stored.byId.size + omitted).toBe(7793);
+    for (const food of stored.dataset.foods) {
+      USDA_TABLE.nutrients(usdaSnapshotRow(stored.dataset, food).raw);
+    }
+  });
+
+  it("sterk chilisaus har tallene Kunnskap leste i USDAs egen fil (#941)", async () => {
+    const result = await usdaCandidates("sauce pepper hot");
+    const sauce = result.ok && result.candidates.find((food) => food.foodId === "174527");
+    // 2643 mg natrium × 2,5 = 6,6075 g salt. 1,75 g − 0,3 g fiber = 1,45 g karbohydrat.
+    expect(sauce).toMatchObject({
+      foodName: "Sauce, ready-to-serve, pepper or hot",
+      nutrientsPer100g: {
+        kcal: 11,
+        g_protein: 0.51,
+        g_fat: 0.37,
+        g_saturated_fat: 0.052,
+        g_carbohydrate: 1.45,
+        g_salt: 6.6075,
+      },
+    });
+    expect(await acquireUsdaSnapshot("174527")).toMatchObject({ ok: true });
   });
 });

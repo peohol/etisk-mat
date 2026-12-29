@@ -17,3 +17,6 @@ packages/**/fixtures/
 
 # Markdown (docs/ADR/TODO) formateres ikke – bevarer norsk prosa og tabeller som de er
 **/*.md
+
+# Generert av import-usda, med én matvare per linje.
+packages/matvaretabellen/src/fixtures/usda-sr-legacy.json
