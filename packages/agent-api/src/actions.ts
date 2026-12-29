@@ -25,7 +25,12 @@ import {
   searchAgribalyseProducts,
   suggestPooreNemecekProduct,
 } from "@etisk-mat/impact";
-import { NUTRITION_LENDERS, nutritionSnapshotFoodId } from "@etisk-mat/matvaretabellen";
+import {
+  MATVARETABELLEN_TABLE,
+  NUTRITION_LENDERS,
+  nutritionTableLookup,
+  USDA_TABLE,
+} from "@etisk-mat/matvaretabellen";
 import type {
   AgentApiPorts,
   Caller,
@@ -331,14 +336,14 @@ function isValidGapLookup(dimension: FillableGapDimension, lookupKey: string): b
   if (dimension === "price") return parseMarkedPriceLookupKey(lookupKey) !== null;
   if (dimension === "environment") return isCompleteEnvironmentLookup(lookupKey);
   if (gapLookupOptions(dimension).includes(lookupKey)) return true;
-  return dimension === "nutrition" && nutritionSnapshotFoodId(lookupKey) !== null;
+  return dimension === "nutrition" && nutritionTableLookup(lookupKey) !== null;
 }
 
 /** Hva agenten skal gjøre når oppslaget ikke er lovlig. */
 const INVALID_LOOKUP_MESSAGES: Record<FillableGapDimension, string> = {
   price: PRICE_LOOKUP_KEY_RULE,
   nutrition:
-    "Ukjent oppslag. Gi id-en til en utlåner fra gap_options, eller «mvt:<matvarekode>» fra nutrition_candidates.",
+    "Ukjent oppslag. Gi id-en til en utlåner fra gap_options, eller «mvt:<matvarekode>» fra nutrition_candidates. Mangler Matvaretabellen matvaren: «fdc:<id>» fra nutrition_candidates med source «usda».",
   environment:
     "Oppslaget er ukjent eller ufullstendig. Poore & Nemecek har ikke økotoksisitet, så gi «<kategori>+agb:<kode>»: kategorien fra gap_options og raden for samme vare (eller nærmeste) fra environment_candidates, f.eks. «Cheese+agb:19590». Passer ingen kategori, gi bare «agb:<kode>».",
   welfare: "Ukjent oppslag. Velg et av valgene fra gap_options.",
@@ -354,6 +359,9 @@ const POORE_NEMECEK_OPTIONS = pooreNemecekProducts.map((product) => ({
 
 const NUTRITION_MATCH_RULE =
   "Næring krever match: «same_food» når matvaren er samme matvare som ingrediensen (samme råvare og bearbeiding, eventuelt under et annet navn), ellers «proxy» (stedfortreder). En stedfortreder lagres med lavere sikkerhet. Er du i tvil, bruk proxy.";
+
+const USDA_LAST_RESORT_RULE =
+  "USDA («fdc:») kan bare brukes når Matvaretabellen mangler matvaren. Søk der først med flere ord, og skriv i attempts hvilke ord du prøvde og hvorfor treffene ikke passet. Kontrolløren ser listen.";
 
 export const ACTIONS = [
   defineAction({
@@ -668,7 +676,7 @@ export const ACTIONS = [
   defineAction({
     name: "gap_options",
     description:
-      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø; products viser tallene per kg. lookupKey er «<kategori>+agb:<kode>», der koden er raden fra environment_candidates som gir økotoksisiteten. Passer ingen kategori forsvarlig, gi bare «agb:<kode>»), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>») eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø; products viser tallene per kg. lookupKey er «<kategori>+agb:<kode>», der koden er raden fra environment_candidates som gir økotoksisiteten. Passer ingen kategori forsvarlig, gi bare «agb:<kode>»), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>», eller «fdc:<id>» når Matvaretabellen mangler matvaren) eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -716,18 +724,31 @@ export const ACTIONS = [
   defineAction({
     name: "nutrition_candidates",
     description:
-      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode, navn og hovedtallene per 100 g (nutrientsPer100g; null = ikke oppgitt i kilden) målene kilden har vekt for (portions, «1 dl = 55 g») og hvor mye av varen som spises (ediblePercent, uten bein, skall og skrell; null = ikke oppgitt), rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder.",
+      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode, navn og hovedtallene per 100 g (nutrientsPer100g; null = ikke oppgitt i kilden) målene kilden har vekt for (portions, «1 dl = 55 g») og hvor mye av varen som spises (ediblePercent, uten bein, skall og skrell; null = ikke oppgitt), rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder. Mangler Matvaretabellen matvaren, søk med source «usda» og engelske ord («hot sauce»): du får rader fra USDA FoodData Central med lookupKey «fdc:<id>», bare til næring. Det er amerikanske varer: unngå berikede («enriched», «fortified») og merkevarer når det finnes en vanlig.",
     roles: ["kunnskap", "kontroll", "koordinator"],
-    input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
+    input: z
+      .object({
+        query: z.string().trim().min(2).max(100),
+        source: z.enum(["matvaretabellen", "usda"]).default("matvaretabellen"),
+      })
+      .strict(),
     handler: async (ports, _caller, input) => {
       const gaps = gapPortOrFail(ports);
       if (isActionResult(gaps)) return gaps;
       if (!gaps.nutritionCandidates) {
-        return fail("unavailable", "Søk i Matvaretabellen er ikke tilgjengelig her.");
+        return fail("unavailable", "Søk i næringstabellene er ikke tilgjengelig her.");
       }
-      const result = await gaps.nutritionCandidates(input.query);
+      const table = input.source === "usda" ? USDA_TABLE : MATVARETABELLEN_TABLE;
+      const result = await gaps.nutritionCandidates(input.query, input.source);
       return result.ok
-        ? ok({ query: input.query, candidates: result.candidates })
+        ? ok({
+            query: input.query,
+            source: table.title,
+            candidates: result.candidates.map((candidate) => ({
+              lookupKey: candidate.lenderId ?? `${table.lookupPrefix}${candidate.foodId}`,
+              ...candidate,
+            })),
+          })
         : fail(result.code, result.message);
     },
   }),
@@ -793,7 +814,7 @@ export const ACTIONS = [
   defineAction({
     name: "fill_gap",
     description:
-      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. For næring: oppgi også match, «same_food» (samme matvare) eller «proxy» (stedfortreder, lagres med lavere sikkerhet). For pris: oppgi også searchTerm, ordet som fant varen (matchedTerms i price_candidates). Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
+      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. For næring: oppgi også match, «same_food» (samme matvare) eller «proxy» (stedfortreder, lagres med lavere sikkerhet). Tall fra USDA («fdc:<id>») krever attempts: søkene som viser at Matvaretabellen mangler matvaren. For pris: oppgi også searchTerm, ordet som fant varen (matchedTerms i price_candidates). Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
     roles: ["kunnskap", "koordinator"],
     input: z
       .object({
@@ -832,6 +853,13 @@ export const ACTIONS = [
       }
       if (input.match === undefined && dimension.data === "nutrition") {
         return fail("invalid_input", NUTRITION_MATCH_RULE);
+      }
+      if (
+        dimension.data === "nutrition" &&
+        nutritionTableLookup(input.lookupKey)?.table === USDA_TABLE &&
+        input.attempts.length === 0
+      ) {
+        return fail("invalid_input", USDA_LAST_RESORT_RULE);
       }
       // Bekreft (og forleng) uttaket før noe skrives, så bare den som har oppgaven kan fylle hullet.
       const held = await ports.queue.heartbeat(
@@ -893,7 +921,11 @@ export const ACTIONS = [
       // Bestill uavhengig kontroll FØR oppgaven leveres, så en feilet levering aldri etterlater en
       // fylling uten kontroll.
       // Oppsummeringen sier hvilken rad oppslaget er (navn på matvare eller AGRIBALYSE-rad).
-      const review = await orderReview({ ...fill, summary: filled.summary });
+      const review = await orderReview({
+        ...fill,
+        summary: filled.summary,
+        ...(input.attempts.length > 0 ? { attempts: input.attempts } : {}),
+      });
       const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
         summary: filled.summary,
         attempts: input.attempts,
@@ -917,7 +949,7 @@ export const ACTIONS = [
   defineAction({
     name: "review_fill",
     description:
-      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. Gjelder det pris, kontroller også at hver vare i lookupKey er riktig merket hel eller renset (get_ingredient viser prisen per spiselig kilo), og at koder skilt med «+» er samme slags vare (summary i payload viser navn og pris per butikk). Gjelder det næring, kontroller også match i payload: «same_food» gir full sikkerhet og skal bare brukes når det faktisk er samme matvare. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
+      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. Gjelder det pris, kontroller også at hver vare i lookupKey er riktig merket hel eller renset (get_ingredient viser prisen per spiselig kilo), og at koder skilt med «+» er samme slags vare (summary i payload viser navn og pris per butikk). Gjelder det næring, kontroller også match i payload: «same_food» gir full sikkerhet og skal bare brukes når det faktisk er samme matvare. Er tallene fra USDA (lookupKey «fdc:<id>»), søk selv i Matvaretabellen med nutrition_candidates, og underkjenn når den har matvaren eller en like god stedfortreder. Sammenlign også tallene med det kilden eller varedeklarasjonen tilsier. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
     roles: ["kontroll"],
     input: z
       .object({

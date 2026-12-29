@@ -4,11 +4,7 @@
 // skåringskoden bare lastes av server-detaljsiden, ikke av søket/favoritt-laget.
 
 import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
-import {
-  matvaretabellenImport,
-  MATVARETABELLEN_SOURCE_RECORD_ID,
-  MATVARETABELLEN_TITLE,
-} from "@etisk-mat/matvaretabellen";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { ingredientHealthScore } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
@@ -52,19 +48,6 @@ const adminHealthEvidenceByIngredientId = (() => {
 /** Delt tomt kart for live admin-bevis-default (unngår nytt objekt per kall). */
 const EMPTY_ADMIN_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
 
-/** Matvaretabellen-kildemerket (standardkilden for næringstall). */
-const MATVARETABELLEN_TAG: SourceLike = {
-  id: MATVARETABELLEN_SOURCE_RECORD_ID,
-  title: MATVARETABELLEN_TITLE,
-  approvalStatus: "approved",
-};
-
-/**
- * Distinkte kildemerker for næringsradene som FAKTISK vises. Korpus-bevis bærer
- * `sourceRecordId = src-matvaretabellen` (→ Matvaretabellen-merket); admin-innlagte enter_data-bevis
- * har bare `source.id`/`title` (ennå ingen kilderegister-rad) – bevar dem, så en manuelt fylt rad
- * ikke feilattribueres til Matvaretabellen (samme mønster som `distinctImpactSourceTags`).
- */
 /**
  * Deduper næringsbevis per næringsstoff (`valueUnit` + `valueBasis`), og BEVARER rekkefølgen. Ved
  * overlapp vinner det FØRSTE beviset – kallerne legger korpus-bevisene først, så Matvaretabellen
@@ -99,21 +82,26 @@ function nutrientKeyUnit(valueUnit: string): string {
   return valueUnit === "g_sugar" || valueUnit === "g_total_sugar" ? "sugar" : valueUnit;
 }
 
+/** Et næringstall per 100 g. */
+export const isNutrientEvidence = (item: EvidenceItem): boolean =>
+  item.dimension === "health" &&
+  item.value !== undefined &&
+  item.valueUnit !== undefined &&
+  item.valueBasis === "per_100g";
+
+/**
+ * Distinkte kildemerker for næringsbevisene som faktisk brukes. Tabellene (Matvaretabellen, USDA) har en rad i
+ * kilderegisteret; admin-innlagte bevis har bare `source.id`. Tittelen er alltid kildens egen, så ingen
+ * rad feilattribueres til Matvaretabellen (samme mønster som `distinctImpactSourceTags`).
+ */
 export function distinctNutritionSourceTags(items: readonly EvidenceItem[]): SourceLike[] {
   const seen = new Set<string>();
   const tags: SourceLike[] = [];
   for (const item of items) {
-    const recordId = item.source.sourceRecordId;
-    const key = recordId ?? item.source.id;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (recordId === MATVARETABELLEN_SOURCE_RECORD_ID) {
-      tags.push(MATVARETABELLEN_TAG);
-    } else if (recordId !== undefined) {
-      tags.push({ id: recordId, title: recordId, approvalStatus: "approved" });
-    } else {
-      tags.push({ id: item.source.id, title: item.source.title, approvalStatus: "approved" });
-    }
+    const id = item.source.sourceRecordId ?? item.source.id;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    tags.push({ id, title: item.source.title, approvalStatus: "approved" });
   }
   return tags;
 }
@@ -223,10 +211,7 @@ export function publishedIngredientNutrition(
     // bare fyller hull). Bevisene bærer utlånerens kilde med lavere confidence + «lånt»-merking.
     ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
   ]);
-  const filtered = all.filter(
-    (item) =>
-      item.value !== undefined && item.valueUnit !== undefined && item.valueBasis === "per_100g",
-  );
+  const filtered = all.filter(isNutrientEvidence);
   const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
     filtered.map((item) => ({
       valueUnit: item.valueUnit as string,

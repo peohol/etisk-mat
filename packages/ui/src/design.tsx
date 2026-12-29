@@ -237,16 +237,16 @@ export interface NutritionRow {
 
 export function NutritionPanel({
   rows,
-  source,
+  sources = [],
   referenceSource,
   coverage,
 }: {
   rows: NutritionRow[] | null;
-  /** Kilde for de absolutte næringstallene (f.eks. Matvaretabellen). */
-  source?: SourceLike | null;
+  /** Kildene for de absolutte næringstallene (f.eks. Matvaretabellen). */
+  sources?: readonly SourceLike[];
   /**
    * Kilde for «%»-kolonnen (referanseverdiene for anbefalt daglig inntak, f.eks. Helsedirektoratet).
-   * Vises ved siden av `source` nederst, men kun når minst én rad faktisk har en prosent.
+   * Vises ved siden av `sources` nederst, men kun når minst én rad faktisk har en prosent.
    */
   referenceSource?: SourceLike | null;
   coverage?: "god" | "delvis" | "mangler" | null;
@@ -282,7 +282,7 @@ export function NutritionPanel({
           </div>
         ))}
       </div>
-      {source || showReferenceSource ? (
+      {sources.length > 0 || showReferenceSource ? (
         <div
           style={{
             display: "flex",
@@ -293,7 +293,9 @@ export function NutritionPanel({
             gap: 6,
           }}
         >
-          {source ? <SourceTag source={source} /> : null}
+          {sources.map((source) => (
+            <SourceTag key={source.id} source={source} />
+          ))}
           {showReferenceSource ? <SourceTag source={referenceSource} /> : null}
         </div>
       ) : null}

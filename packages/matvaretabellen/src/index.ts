@@ -11,6 +11,7 @@
 export * from "./rawSchema";
 export * from "./nutrientMapping";
 export * from "./sourceInfo";
+export * from "./nutritionTable";
 export * from "./mapFood";
 export * from "./snapshotHash";
 export * from "./provenance";
@@ -26,6 +27,8 @@ export * from "./fasitIngredientBasis";
 export * from "./ediblePart";
 export * from "./animalShare";
 export * from "./cookedForm";
+export { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable";
+export { acquireUsdaSnapshot, usdaCandidates, type UsdaCandidate } from "./usda/usdaDataset";
 export { parseIngredientName } from "./ingredientNameParser";
 export { fetchFoodsCatalogue, fetchSourceCodes, ApiFood, type FetchCatalogueOptions } from "./api";
 export {

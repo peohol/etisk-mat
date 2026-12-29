@@ -208,9 +208,9 @@ export interface NutritionValue {
  * næringsfylling lagret, ikke bare hvilken matvare som ble valgt.
  */
 export interface IngredientCurrentNutrition {
-  /** «korpus» = egen Matvaretabellen-rad i repoet, «matvaretabellen_rad» = versjonert rad i databasen
-   *  (ADR 0185), «lån» = datalån fra en annen ingrediens (ADR 0130/0131). */
-  origin: "korpus" | "matvaretabellen_rad" | "lån";
+  /** «korpus» = egen Matvaretabellen-rad i repoet, «matvaretabellen_rad» og «usda_rad» = versjonert rad i
+   *  databasen (ADR 0185, #941), «lån» = datalån fra en annen ingrediens (ADR 0130/0131). */
+  origin: "korpus" | "matvaretabellen_rad" | "usda_rad" | "lån";
   /** Kort beskrivelse av kilden, f.eks. matvarenavn og -kode eller utlånerens navn. */
   source: string;
   foodId: string | null;
@@ -258,6 +258,9 @@ export interface IngredientCurrentMass {
   /** Vekten av én skive (#922). */
   gramPerSlice: IngredientMassFact | null;
 }
+
+/** Tabellen `nutrition_candidates` søker i. */
+export type NutritionSearchSource = "matvaretabellen" | "usda";
 
 export interface GapPort {
   listOpenGaps(): Promise<OpenGap[]>;
@@ -307,22 +310,28 @@ export interface GapPort {
     rationale: string;
   }): Promise<{ ok: true } | { ok: false; code: GapFillRejection; message: string }>;
   /**
-   * Matvarer i Matvaretabellens live katalog som passer et søkeord (ADR 0185), rangert. `lenderId` er
-   * satt når matvaren allerede finnes i korpuset; da lånes næringen i stedet for å hente den på nytt.
+   * Matvarer som passer et søkeord, rangert: i Matvaretabellens live katalog (ADR 0185), eller i USDA-tabellen
+   * når Matvaretabellen mangler matvaren (#941). `lenderId` er satt når matvaren allerede finnes i korpuset; da
+   * lånes næringen i stedet for å hente den på nytt.
    */
-  nutritionCandidates?(query: string): Promise<
+  nutritionCandidates?(
+    query: string,
+    source: NutritionSearchSource,
+  ): Promise<
     | {
         ok: true;
         candidates: Array<{
           foodId: string;
           foodName: string;
-          lenderId: string | null;
+          /** Varegruppen hos USDA. */
+          group?: string;
+          lenderId?: string | null;
           /** Hovedtallene per 100 g, med samme enhetsnavn som næringsbevisene. Null = ikke oppgitt. */
           nutrientsPer100g: Record<string, number | null>;
           /** Kildens mål med vekt («1 dl = 55 g»). */
-          portions: string[];
+          portions?: string[];
           /** Hvor mange prosent av varen som spises. Null = ikke oppgitt. */
-          ediblePercent: number | null;
+          ediblePercent?: number | null;
         }>;
       }
     | { ok: false; code: "unavailable"; message: string }

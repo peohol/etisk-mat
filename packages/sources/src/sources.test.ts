@@ -223,6 +223,12 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-fineli", "environment")).toBe(false);
   });
 
+  it("USDA FoodData Central er bare godkjent for næring (#941)", () => {
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-usda-fooddata-central");
+    expect(publishable("src-usda-fooddata-central", "nutrition")).toBe(true);
+    expect(publishable("src-usda-fooddata-central", "density")).toBe(false);
+  });
+
   it("Helsedirektoratet er approved + full for scoring_methodology (kostråd/referanseverdier), ikke nutrition", () => {
     const hdir = rec("src-helsedir-kostrad");
     expect(hdir.approvalStatus).toBe("approved");

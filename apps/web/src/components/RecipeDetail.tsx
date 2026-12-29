@@ -1144,7 +1144,7 @@ export function RecipeDetail({
                 <div className="em-card em-card--pad">
                   <NutritionPanel
                     rows={activeNutritionRows}
-                    source={recipe.nutritionSource}
+                    sources={recipe.nutritionSources}
                     referenceSource={HELSEDIR_REFERANSEVERDIER_TAG}
                     coverage={
                       activeNutritionRows
@@ -1179,7 +1179,7 @@ export function RecipeDetail({
               </div>
             ) : (
               <div className="em-card em-card--pad">
-                <NutritionPanel rows={null} source={recipe.nutritionSource} coverage="mangler" />
+                <NutritionPanel rows={null} coverage="mangler" />
               </div>
             )}
           </div>

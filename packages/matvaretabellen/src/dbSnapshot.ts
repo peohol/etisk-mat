@@ -12,8 +12,10 @@ import {
   type MassAttribute,
   type ServingPortion,
 } from "@etisk-mat/domain";
+import { MATVARETABELLEN_TABLE, type NutritionTable } from "./nutritionTable";
 import { SnapshotRow } from "./rawSchema";
 import { MATVARETABELLEN_SOURCE_RECORD_ID } from "./sourceInfo";
+import { USDA_SOURCE_RECORD_ID, USDA_TABLE } from "./usda/usdaTable";
 import {
   faoSourcedDensityFor,
   mapRowWithSelection,
@@ -31,6 +33,9 @@ import { rankFoodMatches, type FoodMatch } from "./matchFood";
  * matvare live fra det godkjente API-et og lagrer rådataen (validert `SnapshotRow` + kildekodene) som
  * en ny rad i databasen. Næringsbevisene bygges av den SAMME mappingen som korpuset i repoet
  * (`mapRowWithSelection`), så tallene er deterministiske og sporbare. Agenten velger bare matvarekoden.
+ *
+ * Mangler Matvaretabellen matvaren, kan raden i stedet være fra USDA FoodData Central (#941). Den leses fra den
+ * lagrede tabellen i repoet (`usda/`), lagres på samme måte og kontrolleres likt.
  */
 
 /** Oppslagsnøkkelen agenten gir i fill_gap for næring: «mvt:<matvarekode>», f.eks. «mvt:01.329». */
@@ -40,6 +45,27 @@ const FoodId = z
   .string()
   .trim()
   .regex(/^[0-9A-Za-z][0-9A-Za-z.-]{0,30}$/, "Ugyldig matvarekode.");
+
+/** Tabellene en næringsrad kan komme fra. Matvaretabellen er hovedkilden, USDA er reserven (#941). */
+const NUTRITION_TABLES = [MATVARETABELLEN_TABLE, USDA_TABLE] as const;
+
+const nutritionTableOf = (sourceRecordId: string | undefined): NutritionTable =>
+  NUTRITION_TABLES.find((table) => table.sourceRecordId === sourceRecordId) ??
+  MATVARETABELLEN_TABLE;
+
+/**
+ * Tabellen og matvarekoden en oppslagsnøkkel for næring peker på («mvt:01.329» eller «fdc:174527»), eller
+ * `null` når den ikke har en av de formene. Bare for næring: vekt og spiselig andel hentes alltid med
+ * {@link nutritionSnapshotFoodId}, fordi USDA bare er godkjent for næring.
+ */
+export function nutritionTableLookup(
+  lookupKey: string,
+): { table: NutritionTable; foodId: string } | null {
+  const matvareId = nutritionSnapshotFoodId(lookupKey);
+  if (matvareId !== null) return { table: MATVARETABELLEN_TABLE, foodId: matvareId };
+  const usda = /^fdc:(\d{1,10})$/i.exec(lookupKey.trim());
+  return usda?.[1] ? { table: USDA_TABLE, foodId: usda[1] } : null;
+}
 
 /** Matvarekoden i en oppslagsnøkkel «mvt:<kode>», eller `null` når nøkkelen ikke har den formen. */
 export function nutritionSnapshotFoodId(lookupKey: string): string | null {
@@ -71,7 +97,7 @@ const nutritionSnapshotFields = z
     ingredientId: z.string().trim().min(1).max(200),
     /** Navnet ingrediensen hadde da raden ble laget (for lesbare bevis). */
     ingredientName: z.string().trim().min(1).max(200),
-    sourceRecordId: z.literal(MATVARETABELLEN_SOURCE_RECORD_ID),
+    sourceRecordId: z.enum([MATVARETABELLEN_SOURCE_RECORD_ID, USDA_SOURCE_RECORD_ID]),
     foodId: FoodId,
     foodName: z.string().trim().min(1).max(500),
     /** Validert rådata fra API-et (næring + porsjoner), med hentetidspunkt og innholds-hash. */
@@ -97,6 +123,14 @@ function checkNutritionSnapshot(
   }
   if (snapshot.usedFor !== "nutrition" && snapshot.nutritionMatch !== "proxy") {
     ctx.addIssue({ code: "custom", message: "En lånt vekt er alltid fra en stedfortreder." });
+  }
+  if (snapshot.sourceRecordId === USDA_SOURCE_RECORD_ID) {
+    if (snapshot.usedFor !== "nutrition" || snapshot.row.portions !== undefined) {
+      ctx.addIssue({ code: "custom", message: "USDA er bare godkjent for næring, ikke for vekt." });
+    }
+    if (nutritionTableLookup(snapshot.lookupKey)?.table !== USDA_TABLE) {
+      ctx.addIssue({ code: "custom", message: "Oppslaget peker ikke på USDA-tabellen." });
+    }
   }
   try {
     mergeSourceCodes(snapshot.sourceCodes, snapshot.row, new Map());
@@ -143,6 +177,8 @@ export interface NutritionSnapshotData {
   cookedForm?: CookedForm;
   /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
   standInFoodName?: string;
+  /** Tittelen på tabellen næringen er hentet fra når det ikke er Matvaretabellen (#941). */
+  reserveTableTitle?: string;
   /** Matvarens eget mål «porsjon». Aldri fra en stedfortreder (#900). */
   servingPortion?: ServingPortion;
   /** Kilden til vektene i `MASS_ATTRIBUTES`, for de av dem raden gir. */
@@ -179,8 +215,10 @@ export function nutritionSnapshotData(
     IngredientNutritionSnapshot,
     "id" | "ingredientId" | "ingredientName" | "foodId" | "row" | "lookupKey" | "rationale"
   > &
-    Partial<Pick<IngredientNutritionSnapshot, "nutritionMatch" | "usedFor">>,
+    Partial<Pick<IngredientNutritionSnapshot, "nutritionMatch" | "usedFor" | "sourceRecordId">>,
 ): NutritionSnapshotData {
+  const table = nutritionTableOf(snapshot.sourceRecordId);
+  const reserve = table === MATVARETABELLEN_TABLE ? {} : { reserveTableTitle: table.title };
   const key = `db-${snapshot.id
     .replace(/[^0-9a-z]/gi, "")
     .slice(0, 12)
@@ -192,12 +230,17 @@ export function nutritionSnapshotData(
       ingredientId: snapshot.ingredientId,
       slug: slugify(snapshot.ingredientName) || "ingrediens",
       canonicalName: snapshot.ingredientName,
-      category: inferCategory({ foodGroupId: snapshot.row.raw.foodGroupId } as Parameters<
-        typeof inferCategory
-      >[0]),
+      // Gruppene i `inferCategory` er Matvaretabellens. Kategorien brukes ikke videre herfra.
+      category:
+        table === MATVARETABELLEN_TABLE
+          ? inferCategory({ foodGroupId: snapshot.row.raw.foodGroupId } as Parameters<
+              typeof inferCategory
+            >[0])
+          : "annet",
       rationale: snapshot.rationale,
     },
     key,
+    table,
   );
   const evidence = mapped.evidence.filter((item) => item.dimension === "health");
   const fao = faoSourcedDensityFor(snapshot.ingredientName, snapshot.ingredientId);
@@ -262,6 +305,7 @@ export function nutritionSnapshotData(
       ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
       ...(edibleFraction !== undefined ? { edibleFraction } : {}),
       ...cookedForm,
+      ...reserve,
       standInFoodName,
       massSources,
     };
@@ -269,6 +313,7 @@ export function nutritionSnapshotData(
   const servingPortion = servingPortionOf(snapshot.row);
   return {
     evidence,
+    ...reserve,
     ...(servingPortion ? { servingPortion } : {}),
     ...(mapped.ingredient.densityGramPerMl !== undefined
       ? { densityGramPerMl: mapped.ingredient.densityGramPerMl }

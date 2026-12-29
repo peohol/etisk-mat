@@ -83,8 +83,33 @@ export interface IngredientDataBorrowInfo {
   /** Samme matvare eller stedfortreder. Satt sammen med `nutritionFrom` (#683). */
   nutritionMatch?: NutritionMatch;
   densityFrom?: BorrowLender;
-  /** Matvaren i Matvaretabellen som står i stedet for ingrediensen, når raden er en stedfortreder. */
+  /** Matvaren i næringstabellen som står i stedet for ingrediensen, når raden er en stedfortreder. */
   standInFoodName?: string;
+  /** Tabellen næringen er hentet fra når Matvaretabellen mangler matvaren (#941). */
+  reserveTableTitle?: string;
+}
+
+/**
+ * Forklaringen på ingredienssiden når tallene ikke er for matvaren selv, eller ikke er fra Matvaretabellen.
+ * `null` når det ikke er noe å forklare.
+ */
+export function nutritionTableNote(
+  ingredientName: string,
+  info: Pick<IngredientDataBorrowInfo, "standInFoodName" | "reserveTableTitle"> | null,
+): string | null {
+  const { standInFoodName, reserveTableTitle } = info ?? {};
+  const missing = `Matvaretabellen har ikke ${ingredientName.toLowerCase()}, så `;
+  const reserve = `den amerikanske tabellen ${reserveTableTitle}`;
+  if (standInFoodName !== undefined) {
+    return (
+      `${missing}vi bruker næringsinnholdet i «${standInFoodName}»` +
+      `${reserveTableTitle === undefined ? "" : ` fra ${reserve}`}, som er det nærmeste vi har funnet. ` +
+      "Tallene er derfor mer usikre."
+    );
+  }
+  return reserveTableTitle === undefined
+    ? null
+    : `${missing}næringsinnholdet er hentet fra ${reserve}. Norske varer kan være litt annerledes.`;
 }
 
 /**
@@ -181,7 +206,10 @@ export function expandBorrowsFor(
   // Versjonerte Matvaretabellen-rader i databasen (ADR 0185) er ingrediensens EGNE næringstall. Et
   // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
   const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
-  const standInFoodNameByIngredientId = new Map<string, string>();
+  const tableNoteByIngredientId = new Map<
+    string,
+    Pick<IngredientDataBorrowInfo, "standInFoodName" | "reserveTableTitle">
+  >();
   const snapshotMassSourcesByIngredientId = new Map<string, SnapshotMassSource[]>();
   const servingPortionByIngredientId = new Map(corpusServingPortions);
   for (const snapshot of nutritionSnapshots) {
@@ -207,8 +235,12 @@ export function expandBorrowsFor(
       (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
     ) {
       borrowedEvidenceByIngredientId.set(snapshot.ingredientId, snapshot.evidence);
-      if (snapshot.standInFoodName !== undefined) {
-        standInFoodNameByIngredientId.set(snapshot.ingredientId, snapshot.standInFoodName);
+      const { standInFoodName, reserveTableTitle } = snapshot;
+      if (standInFoodName !== undefined || reserveTableTitle !== undefined) {
+        tableNoteByIngredientId.set(snapshot.ingredientId, {
+          ...(standInFoodName !== undefined ? { standInFoodName } : {}),
+          ...(reserveTableTitle !== undefined ? { reserveTableTitle } : {}),
+        });
       }
     }
     if (
@@ -281,10 +313,9 @@ export function expandBorrowsFor(
       return source?.standIn ? source.standInFoodName : undefined;
     },
     borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
-      const standInFoodName = standInFoodNameByIngredientId.get(ingredientId);
-      const standIn = standInFoodName !== undefined ? { standInFoodName } : {};
+      const tableNote = tableNoteByIngredientId.get(ingredientId);
       const declaration = borrowByIngredientId.get(ingredientId);
-      if (declaration === undefined) return standInFoodName !== undefined ? standIn : null;
+      if (declaration === undefined) return tableNote ?? null;
       const nutritionFrom =
         (borrowedEvidenceByIngredientId.get(ingredientId) ?? []).length > 0
           ? lenderInfo(declaration.nutritionFromId)
@@ -292,15 +323,11 @@ export function expandBorrowsFor(
       const densityFrom = borrowedDensityByIngredientId.has(ingredientId)
         ? lenderInfo(declaration.densityFromId)
         : undefined;
-      if (
-        nutritionFrom === undefined &&
-        densityFrom === undefined &&
-        standInFoodName === undefined
-      ) {
+      if (nutritionFrom === undefined && densityFrom === undefined && tableNote === undefined) {
         return null;
       }
       return {
-        ...standIn,
+        ...tableNote,
         ...(nutritionFrom
           ? { nutritionFrom, nutritionMatch: declaration.nutritionMatch ?? "proxy" }
           : {}),

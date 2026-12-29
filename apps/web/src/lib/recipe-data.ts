@@ -64,11 +64,7 @@ import type {
   RecipeNutrientsPerServing,
   RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
-import {
-  matvaretabellenImport,
-  MATVARETABELLEN_TITLE,
-  soldEdibleFractionByFoodId,
-} from "@etisk-mat/matvaretabellen";
+import { matvaretabellenImport, soldEdibleFractionByFoodId } from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
   KASSALAPP_LICENSE,
@@ -78,6 +74,10 @@ import {
 import { scoreState } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
+import {
+  distinctNutritionSourceTags,
+  isNutrientEvidence,
+} from "@/data/published-ingredient-detail";
 import { pipelineWelfareEvidenceByIngredientId } from "@/data/sourced-impact";
 import {
   loadPublishedPipelineData,
@@ -671,7 +671,8 @@ export interface RecipeView extends ServingsInfo {
   scores: Score[];
   /** Faktabaserte per-porsjon-næringsrader med rå mengder (kun der vi har kildebelagte tall). */
   nutritionRows: NutritionAmountRow[] | null;
-  nutritionSource: SourceLike | null;
+  /** Kildene til næringstallene i ingrediensene som er regnet med. */
+  nutritionSources: SourceLike[];
   /** True når alle masse-løste linjer hadde komplette kjerne-næringstall (ellers delsum). */
   nutritionComplete: boolean;
   /** Faktabaserte per-porsjon-miljørader med rå mengder (kun der vi har kildebelagte tall). */
@@ -1138,15 +1139,17 @@ export function pipelineRecipeView(
   // når minst ett kildebelagt tall finnes – ellers viser kortene «mangler».
   const nutrition = buildNutritionRows(nutrients, energyKcalDisplayFactor);
   const nutritionRows = nutrition?.rows ?? null;
-  const nutritionSource: SourceLike | null = nutritionRows
-    ? {
-        id: "src-matvaretabellen",
-        title: MATVARETABELLEN_TITLE,
-        sourceType: "database",
-        approvalStatus: "approved",
-        allowedForDimensions: ["nutrition"],
-      }
-    : null;
+  const nutritionSources = nutritionRows
+    ? distinctNutritionSourceTags(
+        effectiveRecipe.ingredients.flatMap((line) => {
+          const ingredient = ingredientsById.get(line.ingredientId);
+          // En linje uten vekt («etter smak») bidrar ikke, så kilden hennes er ikke brukt.
+          return ingredient && resolveIngredientMassGrams(line, ingredient).grams !== undefined
+            ? (evidenceByIngredientId.get(line.ingredientId) ?? []).filter(isNutrientEvidence)
+            : [];
+        }),
+      )
+    : [];
   const environment = estimateRecipeEnvironmentPerServing({
     recipe,
     ingredientsById,
@@ -1383,7 +1386,7 @@ export function pipelineRecipeView(
     rating: undefined,
     scores,
     nutritionRows,
-    nutritionSource,
+    nutritionSources,
     nutritionComplete: nutrition?.complete ?? false,
     environmentRows,
     environmentComplete: environmentResult?.complete ?? false,
