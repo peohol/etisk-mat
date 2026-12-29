@@ -8,8 +8,8 @@
 const FILLER = new Set(
   (
     "til og i på av er har skal være blir de den det dem en et ei som når du mens men eller så at alt alle " +
-    "fortsatt fremdeles begynner begynt å litt helt ganske akkurat nesten godt fint med over rundt under for " +
-    "noe noen bare ikke lenger sin sitt sine seg hver hele"
+    "begynner begynt å helt ganske godt fint med over rundt under for " +
+    "noe noen bare lenger sin sitt sine seg hver hele grader celsius c"
   ).split(" "),
 );
 
@@ -60,7 +60,26 @@ function stateWords(cue: string): string[] {
   return verb === -1 && content.length > 1 ? content.slice(1) : content;
 }
 
+/**
+ * Det som avgjør når man skal stoppe: tallene med enheten sin («70 °»), nektelser og forbehold («nesten»). Mangler ett av
+ * dem i instruksen, sier tegnet noe eget.
+ */
+const decisive = (text: string): string[] =>
+  [
+    ...text
+      .toLowerCase()
+      .normalize("NFC")
+      .replace(/(?<=\d)\s*(?:°\s*c?|grader|celsius)(?!\p{L})/gu, "°")
+      .matchAll(
+        /(?<number>\d+(?:[.,]\d+)?)\s*(?<unit>°|\p{L}{1,3})?|(?<!\p{L})(?:ikke|ingen|uten|aldri|nesten|akkurat|vidt|knapt|litt|lett|delvis|halvveis|fortsatt|fremdeles)(?!\p{L})/gu,
+      ),
+  ].map(({ 0: all, groups }) =>
+    groups?.number ? `${groups.number.replace(",", ".")} ${groups.unit ?? ""}` : all,
+  );
+
 export function isRedundantSensoryCue(cue: string, instruction: string): boolean {
+  const stated = new Set(decisive(instruction));
+  if (decisive(cue).some((value) => !stated.has(value))) return false;
   const said = words(instruction).map(stem);
   return stateWords(cue)
     .map(stem)

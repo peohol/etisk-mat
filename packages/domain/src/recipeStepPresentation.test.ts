@@ -125,6 +125,7 @@ describe("isRedundantSensoryCue", () => {
     ["til skivene er gylne på begge sider", "Stek brødskivene gyllenbrune på begge sider."],
     ["når vannet koker", "Kok opp vannet."],
     ["til hvitløken dufter", "Stek i omtrent 1 minutt, til den dufter."],
+    ["til oljen er 190 grader", "Varm oljen til 190 °C."],
   ])("«%s» gjentar «%s»", (cue, instruction) => {
     expect(isRedundantSensoryCue(cue, instruction)).toBe(true);
   });
@@ -133,6 +134,11 @@ describe("isRedundantSensoryCue", () => {
     ["til kjøttsaften er klar", "Stek kyllingen i 25 minutter."],
     ["til osten har smeltet og bobler", "Stek i ovnen i 15 minutter."],
     ["til en kniv glir lett inn", "Kok potetene i 20 minutter."],
+    // Tall, nektelser og forbehold avgjør når man skal stoppe.
+    ["til kjernetemperaturen er 70 °C", "Stek midt i ovnen på 200 °C til den er gjennomstekt."],
+    ["til oljen er 180 °C", "Varm oljen til 190 °C."],
+    ["til kjøttet ikke er rosa", "Stek det rosa kjøttet gjennom."],
+    ["til eggene nesten har ønsket konsistens", "Rør til eggene har ønsket konsistens."],
   ])("«%s» sier noe mer enn «%s»", (cue, instruction) => {
     expect(isRedundantSensoryCue(cue, instruction)).toBe(false);
   });

@@ -72,6 +72,10 @@ export function countedWeightText(
   return dryGrams === undefined ? null : `ca. ${fmtQty(dryGrams * scale)} g tørr`;
 }
 
+/** En anslått mengde: «ca. 220 g». */
+export const approximateAmountText = (quantity: number, unit: DisplayUnit): string =>
+  `ca. ${fmtQty(quantity)} ${unit}`;
+
 /**
  * Mengden tallene er regnet med når kilden ikke oppgir noen («regnet med ca. 29 g»). Den er et beregningsanslag, ikke
  * noe man skal måle opp. Null når mengden på linjen er oppskriftens egen.
@@ -84,8 +88,9 @@ export function estimateText(
   }: Pick<RecipeIngredientView, "estimateBasis" | "displayQuantity" | "displayUnit">,
   scale: number,
 ): string | null {
-  if (estimateBasis === undefined || displayQuantity === undefined) return null;
-  const amount = `regnet med ca. ${fmtQty(displayQuantity * scale)} ${displayUnit}`;
+  if (estimateBasis === undefined || displayQuantity === undefined || displayUnit === undefined)
+    return null;
+  const amount = `regnet med ${approximateAmountText(displayQuantity * scale, displayUnit)}`;
   return estimateBasis === "" ? amount : `${amount}, ${estimateBasis}`;
 }
 

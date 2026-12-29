@@ -44,7 +44,12 @@ const PURCHASE_PROPERTIES: Readonly<Record<string, Property>> = {
   iskald: { neuter: "iskaldt", plural: "iskalde" },
   usaltet: { plural: "usaltede" },
   saltet: { plural: "saltede" },
+  marinert: { plural: "marinerte" },
+  grov: { neuter: "grovt", plural: "grove" },
 };
+
+/** Tilstander man sørger for selv når varen er kjøpt. Kokken trenger dem, men ikke handlelisten. */
+const OWN_CONDITION: ReadonlySet<string> = new Set(["romtemperert", "iskald", "nykvernet"]);
 
 /** Det man vanligvis gjør selv. Vises bare når mengden er målt etterpå, i volum. */
 const OWN_PREPARATION: Readonly<Record<string, Property>> = {
@@ -58,6 +63,9 @@ const OWN_PREPARATION: Readonly<Record<string, Property>> = {
   knust: { plural: "knuste" },
   moset: { plural: "mosede" },
   strimlet: { plural: "strimlede" },
+  pisket: { plural: "piskede" },
+  vispet: { plural: "vispede" },
+  skrelt: { plural: "skrelte" },
 };
 
 /** Ord som ender på -er i entall. */
@@ -104,7 +112,12 @@ export function purchaseName(
   { form, condition, note }: Pick<RecipeIngredient, "form" | "condition" | "note">,
   name: string,
 ): string {
-  return withProperties({ form, condition, note }, name, false);
+  const bought = (property: string | undefined) =>
+    property !== undefined &&
+    OWN_CONDITION.has(propertyOf(PURCHASE_PROPERTIES, property)?.[0] ?? "")
+      ? undefined
+      : property;
+  return withProperties({ form: bought(form), condition: bought(condition), note }, name, false);
 }
 
 function withProperties(
@@ -113,29 +126,38 @@ function withProperties(
   measuredByVolume: boolean,
 ): string {
   let name = lowerFirst(fullName);
-  const said = `${name} ${note ?? ""}`.toLowerCase();
+  // Det som står etter «eller», gjelder alternativet: «fersk koriander, eller fersk persille».
+  const [ownNote = ""] = (note ?? "").toLowerCase().split(/(?<!\p{L})eller(?!\p{L})/u);
+  const said = ` ${`${name} ${ownNote}`
+    .toLowerCase()
+    .match(/\p{L}+/gu)
+    ?.join(" ")} `;
+  const isSaid = (text: string) => said.includes(` ${text} `);
   const adjectives: string[] = [];
   const suffixes: string[] = [];
   const add = (lemma: string, property: Property) => {
-    if (!formsOf(lemma, property).some((word) => said.includes(word)))
-      adjectives.push(inflect(lemma, property, name));
+    if (!formsOf(lemma, property).some(isSaid)) adjectives.push(inflect(lemma, property, name));
   };
   const bought = condition === undefined ? undefined : propertyOf(PURCHASE_PROPERTIES, condition);
   if (bought) add(...bought);
   // Om maten er målt kokt, avgjøres av `lineFoodName`. «Kokt» her kan bety at den skal kokes.
-  else if (condition !== undefined && !/kokt/u.test(condition) && !said.includes(condition))
+  else if (condition !== undefined && !/kokt/u.test(condition) && !isSaid(condition))
     suffixes.push(`, ${condition}`);
 
-  if (form !== undefined && !said.includes(form)) {
+  if (form !== undefined && !isSaid(form)) {
     const property = propertyOf(PURCHASE_PROPERTIES, form);
     const own = propertyOf(OWN_PREPARATION, form);
     // Hermetiske og frosne varer kjøpes ferdig delt opp: «hermetiske tomater i terninger».
     const isReadyMade = /hermeti|fros/u.test(`${name} ${condition ?? ""}`);
     if (property) add(...property);
-    else if (form === "filet" && /^\p{L}+$/u.test(name)) name = filetName(name);
-    else if (own && (measuredByVolume || isReadyMade)) add(...own);
-    else if (form === "i deler" || (/^i /u.test(form) && (measuredByVolume || isReadyMade)))
+    else if (form === "filet") {
+      if (/^\p{L}+$/u.test(name) && !name.endsWith("filet")) name = filetName(name);
+    } else if (own) {
+      if (measuredByVolume || isReadyMade) add(...own);
+    } else if (form === "i deler" || (/^i /u.test(form) && (measuredByVolume || isReadyMade)))
       suffixes.push(` ${form}`);
+    // En egenskap vi ikke kjenner, skal heller stå enn å bli borte.
+    else if (/^\p{L}+$/u.test(form)) suffixes.push(`, ${form}`);
   }
   return `${[...adjectives, name].join(" ")}${suffixes.join("")}`;
 }
@@ -223,13 +245,13 @@ export function presentIngredientLine(line: RecipeIngredient, name: string): Pre
   };
 }
 
-/** Målene kilden kan oppgi ved siden av vekten, i ml for målebeger. Kildene våre bruker amerikansk kopp. */
+/** Målene kilden kan oppgi ved siden av vekten. Kildene våre bruker amerikansk kopp. */
 const SOURCE_MEASURES = [
-  { words: "tsp|teaspoons?|ts|teskje(?:er)?", unit: "ts", factor: 1 },
-  { words: "tbsp|tablespoons?|ss|spiseskje(?:er)?", unit: "ss", factor: 1 },
-  { words: "cups?|kopp(?:er)?", unit: "ml", factor: 236.6 },
-  { words: "dl", unit: "ml", factor: 100 },
-  { words: "ml", unit: "ml", factor: 1 },
+  { words: "tsp|teaspoons?|ts|teskje(?:er)?", unit: "ts", factor: 1, ml: 5 },
+  { words: "tbsp|tablespoons?|ss|spiseskje(?:er)?", unit: "ss", factor: 1, ml: 15 },
+  { words: "cups?|kopp(?:er)?", unit: "ml", factor: 236.6, ml: 1 },
+  { words: "dl", unit: "ml", factor: 100, ml: 1 },
+  { words: "ml", unit: "ml", factor: 1, ml: 1 },
 ] as const;
 
 export interface PracticalMeasure {
@@ -237,15 +259,28 @@ export interface PracticalMeasure {
   unit: (typeof SOURCE_MEASURES)[number]["unit"];
 }
 
-/** Volumet eller skjemålet i kildelinjen: «⅓ cup (81 g)» er 79 ml. */
-function sourceMeasure(source: string): PracticalMeasure | undefined {
-  for (const { words, unit, factor } of SOURCE_MEASURES) {
+const NUMBER = String.raw`[\d½⅓⅔¼¾⅛](?:[\d½⅓⅔¼¾⅛.,/ ]*[\d½⅓⅔¼¾⅛])?`;
+const ANY_MEASURE = new RegExp(
+  String.raw`(?<!\p{L})(?:${SOURCE_MEASURES.map(({ words }) => words).join("|")})(?!\p{L})`,
+  "giu",
+);
+
+/**
+ * Volumet eller skjemålet i kildelinjen: «⅓ cup (81 g)» er 79 ml. Bare når linjen har ett eneste mål og det er ett
+ * tall: «1 cup + 2 tbsp», «1 cup, plus 1 tbsp for brushing» og «1–2 tsp» sier ikke én mengde for hele linjen.
+ */
+function sourceMeasure(source: string): (PracticalMeasure & { ml: number }) | undefined {
+  if (source.match(ANY_MEASURE)?.length !== 1) return undefined;
+  for (const { words, unit, factor, ml } of SOURCE_MEASURES) {
     const match = new RegExp(
-      String.raw`(?<![\p{L}\d])([\d½⅓⅔¼¾⅛][\d½⅓⅔¼¾⅛.,/ ]*)\s*(?:${words})(?!\p{L})`,
+      String.raw`(?<![\p{L}\d])(?<!\d\s*(?:[-–—]|to|til|or|eller)\s*)(${NUMBER})\s*(?:${words})(?!\p{L})`,
       "iu",
     ).exec(source);
     const number = match && readLeadingNumber(normalizeQuantityText(match[1]!));
-    if (number && number.rest.trim() === "") return { quantity: number.value * factor, unit };
+    if (number && number.rest.trim() === "") {
+      const quantity = number.value * factor;
+      return { quantity, unit, ml: quantity * ml };
+    }
   }
   return undefined;
 }
@@ -256,9 +291,28 @@ const SPOON_RATHER_THAN_SCALE_GRAMS = 15;
 /** Det man heller måler i et målebeger enn på en vekt. */
 const LIQUID = /(?:melk|fløte|vann|juice|saft|kraft|buljong|vin|eddik)$/iu;
 
+/** Gram per ml som er mulig for det vi måler slik, når tettheten er ukjent: tørkede urter til sirup og salt. */
+const POSSIBLE_DENSITY = { liquid: [0.85, 1.35], other: [0.1, 1.6] } as const;
+/** Så mye kan vekten avvike fra målet når tettheten er kjent. Skjemål er runde tall. */
+const DENSITY_TOLERANCE = 1.4;
+
+/** Gjelder målet hele vekten på linjen? «1 tsp stock powder» i 300 g kraft gjør det ikke. */
+function matchesWeight(
+  ml: number,
+  grams: number,
+  isLiquid: boolean,
+  densityGramPerMl: number | undefined,
+): boolean {
+  const [lowest, highest] =
+    densityGramPerMl === undefined
+      ? POSSIBLE_DENSITY[isLiquid ? "liquid" : "other"]
+      : [densityGramPerMl / DENSITY_TOLERANCE, densityGramPerMl * DENSITY_TOLERANCE];
+  return grams / ml >= lowest && grams / ml <= highest;
+}
+
 /**
- * Et mål som er lettere å bruke enn vekten på linjen, når kilden selv oppgir det: «½ tsp (2.3 g)» natron, eller «⅓ cup
- * (81 g)» kjernemelk. Vekten på linjen, som alt regnes med, er uendret.
+ * Et mål som er lettere å bruke enn vekten på linjen, når kilden selv oppgir det for hele mengden: «½ tsp (2.3 g)»
+ * natron, eller «⅓ cup (81 g)» kjernemelk. Vekten på linjen, som alt regnes med, er uendret.
  */
 export function practicalMeasure(
   {
@@ -266,13 +320,19 @@ export function practicalMeasure(
     displayQuantity,
     sourceLines = [],
   }: Pick<RecipeIngredient, "displayUnit" | "displayQuantity" | "sourceLines">,
-  name: string,
+  {
+    canonicalName,
+    densityGramPerMl,
+  }: { canonicalName: string; densityGramPerMl?: number | undefined },
 ): PracticalMeasure | undefined {
   if (displayUnit !== "g" || displayQuantity === undefined || sourceLines.length !== 1)
     return undefined;
   const measure = sourceMeasure(sourceLines[0]!);
-  return LIQUID.test(name) ||
-    (measure?.unit !== "ml" && displayQuantity < SPOON_RATHER_THAN_SCALE_GRAMS)
-    ? measure
+  const isLiquid = LIQUID.test(canonicalName);
+  if (measure === undefined) return undefined;
+  const { quantity, unit, ml } = measure;
+  const isEasier = isLiquid || (unit !== "ml" && displayQuantity < SPOON_RATHER_THAN_SCALE_GRAMS);
+  return isEasier && matchesWeight(ml, displayQuantity, isLiquid, densityGramPerMl)
+    ? { quantity, unit }
     : undefined;
 }

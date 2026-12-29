@@ -28,12 +28,18 @@ export const PHASE_DEFAULT_KIND: Readonly<Record<string, StepKind>> = {
 export const PHASE_TITLES: readonly string[] = STEP_PHASES.map((phase) => phase.title);
 
 /**
- * Steg-typen et steg skal ha i `phaseTitle`: typen beholdes når den kan stå der (en forberedelse kan gjøres midt i
- * tilberedingen, `groupStepsByPhase`), ellers brukes fasens standardtype.
+ * Steg-typen et steg skal ha i `phaseTitle`: typen beholdes når den kan stå der, ellers brukes fasens standardtype. En
+ * forberedelse kan gjøres midt i tilberedingen (`groupStepsByPhase`), men bare når matlagingen alt er i gang. Flyttes den
+ * til første plass i «Tilbereding», ville den ellers vært tilbake i «Forberedelser» neste gang.
  */
-export function coerceKindForPhase(kind: StepKind, phaseTitle: string): StepKind {
+export function coerceKindForPhase(
+  kind: StepKind,
+  phaseTitle: string,
+  isCookingStarted: boolean,
+): StepKind {
   const own = stepKindPhaseTitle(kind);
-  return own === phaseTitle || (own === "Forberedelser" && phaseTitle === "Tilbereding")
+  return own === phaseTitle ||
+    (isCookingStarted && own === "Forberedelser" && phaseTitle === "Tilbereding")
     ? kind
     : (PHASE_DEFAULT_KIND[phaseTitle] ?? "note");
 }

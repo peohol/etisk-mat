@@ -375,10 +375,12 @@ function mergeEditedSteps(
   payload: readonly EditedStepPayload[],
 ): RecipeStep[] {
   const byId = new Map(currentSteps.map((step) => [step.id, step]));
+  let isCookingStarted = false;
   return payload.map((edited, index) => {
     const existing = byId.get(edited.id);
     const baseKind: StepKind = existing?.kind ?? PHASE_DEFAULT_KIND[edited.phase] ?? "note";
-    const kind = coerceKindForPhase(baseKind, edited.phase);
+    const kind = coerceKindForPhase(baseKind, edited.phase, isCookingStarted);
+    isCookingStarted ||= edited.phase === "Tilbereding";
     const text = edited.text.trim();
     if (!text) throw new Error("Et steg kan ikke være tomt.");
     const timer =

@@ -39,11 +39,13 @@ mulig boller» er heller ikke et mål i seg selv.
    (`presentIngredientLine`, `purchaseName`).
 7. **Et beregningsanslag er aldri noe man skal måle opp.** Linjen viser det kilden sier («Rikelig med smør til steking»),
    og ved siden av, dempet, hva tallene er regnet med. I handlelisten gir et beregningsanslag pris, men ikke mengde. En
-   anslått porsjon (ris til servering) vises der med «ca.». Anslaget, notatet og sporet i dataene er uendret.
+   anslått porsjon (ris til servering) vises med «ca.» der og i matlagingsmodusen, for den sier hvor mye man trenger. Anslaget, notatet og sporet i dataene er uendret.
 8. **Mål som er lette å bruke:** oppgir kilden «½ tsp (2.3 g)», vises ½ ts. Væske vises i ml når kilden oppgir volumet.
-   Volum under 1 dl rundes til nærmeste 5 ml. Vekten på linjen, som alt regnes med, er uendret.
-9. **Valgfrie ingredienser uten mengde vises.** Regel ca1e3124 («valgfrie urter uten mengde fjernes») gjelder ikke
-   lenger. De er med på linjen, merket «valgfritt», og regnes ikke med, så skårene er de samme.
+   Volum under 1 dl rundes til nærmeste 5 ml. Vekten på linjen, som alt regnes med, er uendret. Målet brukes bare når
+   kildelinjen har ett eneste mål, og det passer med vekten.
+9. **Valgfrie ingredienser uten mengde vises**, merket «valgfritt», og regnes ikke med. Visningen er klar. At
+   standardiseringen og sakene i køen beholder dem, kommer i del 2. Til da gjelder regel ca1e3124 («valgfrie urter uten
+   mengde fjernes») som før.
 
 ## Konsekvenser
 

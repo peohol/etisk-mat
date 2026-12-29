@@ -46,6 +46,28 @@ describe("egenskaper ved varen", () => {
     expect(purchaseName(byVolume, "Løk")).toBe("løk");
   });
 
+  it("handlelisten tar ikke med tilstander man sørger for selv", () => {
+    const butter = grams({ condition: "romtemperert" });
+    expect(nameOf(butter, "Smør")).toBe("romtemperert smør");
+    expect(purchaseName(butter, "Smør")).toBe("smør");
+    expect(purchaseName(grams({ condition: "iskaldt" }), "Vann")).toBe("vann");
+  });
+
+  it("sammenligner hele ord, og ikke med det som står etter «eller»", () => {
+    const of = (over: Partial<RecipeIngredient>, name: string) => nameOf(grams(over), name);
+    expect(of({ form: "hel", note: "helst svart" }, "Pepper")).toBe("hel pepper");
+    expect(of({ condition: "fersk", note: "eller fersk persille" }, "Koriander")).toBe(
+      "fersk koriander",
+    );
+    expect(of({ condition: "saltet", note: "eller usaltet" }, "Smør")).toBe("saltet smør");
+  });
+
+  it("mister ikke en egenskap", () => {
+    expect(nameOf(grams({ form: "grovt" }), "Salt")).toBe("grovt salt");
+    expect(nameOf(grams({ form: "marinert" }), "Oksekjøtt")).toBe("marinert oksekjøtt");
+    expect(nameOf(grams({ form: "gravet" }), "Ørret")).toBe("ørret, gravet");
+  });
+
   it("gjentar ikke det navnet eller notatet alt sier", () => {
     expect(nameOf(grams({ condition: "tørket" }), "Tørkede aprikoser")).toBe("tørkede aprikoser");
     expect(presentIngredientLine(grams({ condition: "moden", note: "modne" }), "Tomat")).toEqual({
@@ -100,7 +122,7 @@ describe("mengder kokken ikke skal måle opp", () => {
 
 describe("practicalMeasure", () => {
   const measure = (displayQuantity: number, source: string, name: string) =>
-    practicalMeasure(grams({ displayQuantity, sourceLines: [source] }), name);
+    practicalMeasure(grams({ displayQuantity, sourceLines: [source] }), { canonicalName: name });
 
   it("bruker kildens skjemål i stedet for noen få gram", () => {
     expect(measure(2.3, "Baking soda, ½ tsp (2.3 g)", "Natron")).toEqual({
@@ -118,5 +140,25 @@ describe("practicalMeasure", () => {
     expect(buttermilk?.quantity).toBeCloseTo(78.9, 1);
     expect(measure(250, "All-purpose flour, 2 cups (250 g)", "Hvetemel")).toBeUndefined();
     expect(measure(200, "200 g milk", "Melk")).toBeUndefined();
+  });
+
+  it.each([
+    [270, "Water, 1 cup + 2 tbsp (270 g)", "Vann"],
+    [12, "Salt, 1 tbsp + 1 tsp (12 g)", "Salt"],
+    [240, "Milk, 1 cup (240 g), plus 1 tbsp for brushing", "Melk"],
+    [300, "300 g vegetable broth (made with 1 tsp stock powder)", "Grønnsakskraft"],
+    [4, "1–2 tsp (4 g) cinnamon", "Kanel"],
+    [4, "1 to 2 tsp (4 g) cinnamon", "Kanel"],
+    [4, "a heaping tsp (4 g) cinnamon", "Kanel"],
+  ])("viser vekten når målet ikke gjelder hele mengden: %i g av «%s»", (quantity, source, name) => {
+    expect(measure(quantity, source, name)).toBeUndefined();
+  });
+
+  it("kontrollerer målet mot tettheten når den er kjent", () => {
+    const salt = grams({ displayQuantity: 6, sourceLines: ["1 tsp (6 g) salt"] });
+    const withDensity = (densityGramPerMl: number) =>
+      practicalMeasure(salt, { canonicalName: "Salt", densityGramPerMl });
+    expect(withDensity(1.2)).toEqual({ quantity: 1, unit: "ts" });
+    expect(withDensity(0.4)).toBeUndefined();
   });
 });

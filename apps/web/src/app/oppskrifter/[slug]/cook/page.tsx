@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   INGREDIENT_CATEGORY_LABELS_NB,
+  isEstimatedPortion,
   practicalMeasure,
   presentIngredientLine,
   withPresentedDetails,
@@ -20,7 +21,7 @@ import {
   type GlobalSubstitutionView,
 } from "@/lib/preferences/global-substitutions";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import { amountText } from "@/lib/format-quantity";
+import { amountText, approximateAmountText } from "@/lib/format-quantity";
 import { portionCount } from "@/lib/format-servings";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { buildLineUnitCycle } from "@/lib/recipe-line-units";
@@ -49,13 +50,22 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
   ...published.ingredientDrafts.map((ingredient) => [ingredient.id, ingredient] as const),
 ]);
 
-/** Mengden som på oppskriftssiden. */
+/**
+ * Mengden som på oppskriftssiden. En anslått porsjon («ca. 220 g» ris) sier hvor mye man trenger. Et annet
+ * beregningsanslag er ikke noe man skal måle opp (ADR 0054).
+ */
 function lineAmount(
   line: Recipe["ingredients"][number],
-  name: string,
+  ingredient: Ingredient | undefined,
+  isEstimate: boolean,
   scale: number,
 ): string | undefined {
-  const measure = practicalMeasure(line, name);
+  if (isEstimate) {
+    return isEstimatedPortion(line) && line.displayQuantity !== undefined && line.displayUnit
+      ? approximateAmountText(line.displayQuantity * scale, line.displayUnit)
+      : undefined;
+  }
+  const measure = ingredient && practicalMeasure(line, ingredient);
   const [option] = buildLineUnitCycle({ ...line, practicalMeasure: measure }, scale);
   return option && amountText(option);
 }
@@ -91,9 +101,7 @@ function buildGatherGroups(
     const category: IngredientCategory = ingredient?.category ?? "annet";
     const name = ingredient?.canonicalName ?? line.ingredientId;
     const presented = presentIngredientLine(line, name);
-    // Uten mengde å måle opp (ADR 0054), også når mengden på linjen bare er et beregningsanslag.
-    const quantity =
-      presented.estimateBasis === undefined ? lineAmount(line, name, scale) : undefined;
+    const quantity = lineAmount(line, ingredient, presented.estimateBasis !== undefined, scale);
     const substitutions = lineSubstitutions.get(position);
     const globalSubstitution = globalSubstitutions.get(position);
     const items = byCategory.get(category) ?? [];

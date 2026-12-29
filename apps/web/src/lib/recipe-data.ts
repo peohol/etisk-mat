@@ -1291,7 +1291,7 @@ export function pipelineRecipeView(
     const cooked = cookedFormOfLine(line, ingredient);
     const name = ingredient?.canonicalName ?? line.ingredientId;
     const presented = presentIngredientLine(line, name);
-    const measure = practicalMeasure(line, name);
+    const measure = ingredient && practicalMeasure(line, ingredient);
     const subRecipe =
       line.subRecipeId !== undefined
         ? {

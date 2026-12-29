@@ -28,17 +28,24 @@ function step(
 
 describe("coerceKindForPhase", () => {
   it("beholder typen når den allerede hører til fasen", () => {
-    expect(coerceKindForPhase("bake", "Tilbereding")).toBe("bake");
-    expect(coerceKindForPhase("measure", "Forberedelser")).toBe("measure");
+    expect(coerceKindForPhase("bake", "Tilbereding", false)).toBe("bake");
+    expect(coerceKindForPhase("measure", "Forberedelser", false)).toBe("measure");
   });
 
   it("bruker fasens standardtype når typen ikke hører til fasen", () => {
-    expect(coerceKindForPhase("cook", "Forberedelser")).toBe("prep");
-    expect(coerceKindForPhase("cook", "Servering")).toBe("serve");
+    expect(coerceKindForPhase("cook", "Forberedelser", false)).toBe("prep");
+    expect(coerceKindForPhase("cook", "Servering", true)).toBe("serve");
   });
 
-  it("lar en forberedelse stå midt i tilberedingen", () => {
-    expect(coerceKindForPhase("prep", "Tilbereding")).toBe("prep");
+  it("lar en forberedelse stå midt i tilberedingen, men ikke som første steg der", () => {
+    expect(coerceKindForPhase("prep", "Tilbereding", true)).toBe("prep");
+    const moved = coerceKindForPhase("prep", "Tilbereding", false);
+    const [preparation, cooking] = groupStepsByPhase([
+      step({ id: "s1", order: 0, kind: "prep" }),
+      step({ id: "s2", order: 1, kind: moved }),
+    ]);
+    expect(preparation?.steps.map(({ id }) => id)).toEqual(["s1"]);
+    expect(cooking?.steps.map(({ id }) => id)).toEqual(["s2"]);
   });
 
   it("har en standardtype for hver fase", () => {
