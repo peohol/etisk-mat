@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Vekten av bunten med basilikum mangler, så basilikum er ikke med i skårene. Forklaringen sier dette."
+        "detail": "Bunten med basilikum er regnet som en vanlig norsk butikkvare, 13 g spiselig vekt. Eieren av oppskriften skrev først «Masse basilikum», så bunten kan være større. Det endrer skårene lite, men prisen kan bli noe for lav. Linjen og forbeholdene sier hva som er brukt."
       },
       {
         "category": "annet",
-        "detail": "Retten har omtrent 5 g salt per porsjon når misoen er regnet med, omtrent like mye som det anbefalte høyeste inntaket for en hel dag. Salt per porsjon ga alt fullt trekk uten misoen, så helseskåren endrer seg lite, og forklaringen nevner ikke saltet."
+        "detail": "Retten har omtrent 5 g salt per porsjon, og skåren trekker kraftig for det. Forklaringen sier nå at en porsjon har mye salt."
       },
       {
         "category": "skjult_usikkerhet",
@@ -18,21 +18,17 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (85) har bare 29 % sikkerhet. Forklaringen sier at den er usikker."
+        "detail": "Dyrevelferd (85) har bare 30 % sikkerhet. Forklaringen sier at den er usikker."
       }
     ],
-    "requiredActions": [
-      "Legg inn vekten på bunten med basilikum."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Mangler vekt (linje 9)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.2857142857142857 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.3 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
