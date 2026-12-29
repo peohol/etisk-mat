@@ -9,13 +9,7 @@ import {
   savedCategoryChoices,
 } from "@etisk-mat/domain";
 import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
-import {
-  EmptyState,
-  Icon,
-  Sheet,
-  Tooltip,
-  scaleColor,
-} from "@etisk-mat/ui";
+import { EmptyState, Icon, Sheet, Tooltip, scaleColor } from "@etisk-mat/ui";
 import { MinScoreSlider as WorkshopMinScoreSlider } from "@/app/skarverksted/viz";
 import { RecipeCard } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
