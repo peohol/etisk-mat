@@ -265,6 +265,51 @@ describe("handleOrderedRefetches", () => {
     expect((await loadCandidate(baseDir, ID)).status).toBe("rejected");
   });
 
+  it("beholder en godkjent pakkevekt når linjen er ordrett den samme (#985)", async () => {
+    const bag = {
+      ingredientId: "ing-potet",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      countedUnit: "pose",
+      sourceLines: ["1 bag potatoes"],
+    };
+    const weight = {
+      canonicalQuantity: 900,
+      canonicalUnit: "g",
+      note: "vanlig norsk pose, 900 g",
+    };
+    const readWith = async (ingredientLines: string[]) => {
+      await addCandidate();
+      await writeJson(`work/${ID}/source.txt`, `${OLD_TEXT}\n`);
+      await writeJson(RECIPE_FILE, {
+        recipe: { ...RECIPE, ingredients: [{ ...bag, ...weight }] },
+        sourceIngredientLines: bag.sourceLines,
+        candidateId: ID,
+      });
+      await order(`Yields 4 servings. ${ingredientLines.join(". ")}. Boil the potatoes.`);
+      await answer("extract", { ...EXTRACT, ingredientLines });
+      // Modellen gir først en egen id; vekten kobles på etter kanoniseringen.
+      const ingredients = [{ ...bag, ingredientId: "ing-poteter", sourceLines: ingredientLines }];
+      await answer("standardize", { ...STANDARDIZED, ingredients });
+      expect((await answer("dedup", UNIQUE)).ok).toBe(true);
+      const canonicalized = await answer("canonicalize", {
+        decisions: [
+          {
+            recipeIngredientId: "ing-poteter",
+            decision: "match_existing",
+            canonicalIngredientId: "ing-potet",
+            mergeConfidence: 0.95,
+            mergeReason: "Samme råvare.",
+          },
+        ],
+      });
+      expect(canonicalized.ok).toBe(true);
+      return (await readRecipe()).ingredients[0];
+    };
+    expect(await readWith(["1 bag potatoes"])).toMatchObject(weight);
+    expect((await readWith(["1 bag new potatoes"]))?.canonicalQuantity).toBeUndefined();
+  });
+
   it("forkaster ikke en oppskrift vi har når den nye siden ikke er en oppskrift eller ligner en annen rett", async () => {
     const before = await read(RECIPE_FILE);
     await order(NEW_TEXT);

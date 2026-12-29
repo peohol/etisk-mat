@@ -144,6 +144,20 @@
           ]
         }
       ]
+    },
+    {
+      "statedOn": "2026-12-29",
+      "reference": "Repo-eier kl. 20:09 UTC, gjengitt i https://github.com/peohol/etisk-mat/issues/985",
+      "quote": "Ok, behold 1 ts salt i den hvite sausen.",
+      "changes": [
+        {
+          "line": "* 1/2 ts salt",
+          "under": "Hvit saus",
+          "becomes": [
+            "* 1 ts salt"
+          ]
+        }
+      ]
     }
   ]
 }

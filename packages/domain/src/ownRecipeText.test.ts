@@ -11,7 +11,10 @@ const originalText = [
   "Montering",
   "1. Legg plater.",
 ];
-const answer = (quote: string, ...changes: { line: string; becomes: string[] }[]) => ({
+const answer = (
+  quote: string,
+  ...changes: { line: string; under?: string; becomes: string[] }[]
+) => ({
   statedOn: "2026-12-29",
   reference: "Svar i saken",
   quote,
@@ -66,6 +69,49 @@ describe("ownRecipeVersions", () => {
     expect(versionsOf(doubled, SALT)).toEqual({
       problems: [expect.stringContaining("flere ganger")],
     });
+  });
+});
+
+describe("den samme linjen i to deler (#985)", () => {
+  const versions = (under?: string) =>
+    ownRecipeVersions(
+      OwnRecipeText.parse({
+        candidateId: "c1",
+        originalText: [
+          "Rød saus",
+          "",
+          "* 1/2 ts salt",
+          "1. Rør.",
+          "Hvit saus",
+          "* smør",
+          "* 1/2 ts salt",
+        ],
+        answers: [
+          answer("Ok, behold 1 ts salt i den hvite sausen.", {
+            line: "* 1/2 ts salt",
+            ...(under ? { under } : {}),
+            becomes: ["* 1 ts salt"],
+          }),
+        ],
+      }),
+    );
+  const textAfter = (under: string) => {
+    const result = versions(under);
+    return "versions" in result ? result.versions[1] : result.problems;
+  };
+
+  it("endrer bare linjen under overskriften svaret gjelder", () => {
+    expect(textAfter("Hvit saus")).toBe(
+      "Rød saus\n\n* 1/2 ts salt\n1. Rør.\nHvit saus\n* smør\n* 1 ts salt",
+    );
+    expect(textAfter("Rød saus")).toBe(
+      "Rød saus\n\n* 1 ts salt\n1. Rør.\nHvit saus\n* smør\n* 1/2 ts salt",
+    );
+  });
+
+  it("avviser linjen uten overskrift, og med en overskrift som ikke finnes", () => {
+    expect(versions()).toEqual({ problems: [expect.stringContaining("flere ganger")] });
+    expect(versions("Brun saus")).toEqual({ problems: [expect.stringContaining("finnes ikke")] });
   });
 });
 

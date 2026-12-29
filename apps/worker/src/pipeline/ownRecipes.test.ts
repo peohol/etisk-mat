@@ -46,11 +46,8 @@ describe("svarene i data/pipeline/own-recipes", async () => {
     ]) {
       expect(lines).toContain(line);
     }
-    // Saltet i begge sausene, også der kilden sa 1 ts.
-    expect(lines.filter((line) => /salt$/iu.test(line))).toEqual([
-      "* 1/2 ts salt",
-      "* 1/2 ts salt",
-    ]);
+    // Tomatsausen først, så den hvite sausen (#985).
+    expect(lines.filter((line) => /salt$/iu.test(line))).toEqual(["* 1/2 ts salt", "* 1 ts salt"]);
   });
 
   it("gjelder bare eierens egne oppskrifter", async () => {

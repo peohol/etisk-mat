@@ -66,3 +66,12 @@ En feil i koden som leser kilden, kan gjøre at oppskriften mister noe som står
 ikke på nytt. Koordinatoren kan derfor oppgi PR-en med rettelsen (`codeFixPullRequest` i `refetchSource`). Da går
 oppskriften gjennom de samme stegene også når siden er uendret. Bestillingen lagres med prefikset
 `refetch:reread:`. Alt annet i beslutningen gjelder likt, også at gamle løsninger må avgjøres på nytt.
+
+## Tillegg 29.12.2026: pakkevekten på en uendret linje beholdes (#985)
+
+Punkt 4 finnes fordi en gammel løsning kunne truffet en annen linje. Den grunnen gjelder ikke når svaret er bundet
+til kildens egne ord. Har den forrige versjonen en godkjent vekt for en vanlig norsk pakke («1 bunt basilikum», 13 g),
+beholdes den når kildelinjen er ordrett den samme og står bare én gang i begge versjonene, og ingrediensen, antallet,
+enheten og tilstanden er like (`withDecidedPackageWeights`). Vekten er slått opp av koden etter repo-eiers regel
+og alt kontrollert, så en ny runde ville gitt det samme svaret. Linjene tas vare på i `work/<kandidat-id>/previous-lines.json`.
+Alle andre løsninger må fortsatt avgjøres på nytt.

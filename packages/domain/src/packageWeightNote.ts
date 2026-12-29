@@ -154,6 +154,49 @@ export function packageWeightNote(
   return existingNote ? `${own}; ${existingNote}` : own;
 }
 
+/**
+ * Det pakkevekten avhenger av. Er alt dette likt, er det det samme spørsmålet som er besvart. Tilstanden er
+ * modellens lesing av kildelinjen, og «fersk» er det samme som at ingenting er sagt.
+ */
+const packageQuestion = (line: RecipeIngredient): string =>
+  JSON.stringify([
+    line.ingredientId,
+    line.displayQuantity,
+    line.displayUnit,
+    line.countedUnit,
+    line.condition === "fersk" ? null : (line.condition ?? null),
+    line.sourceLines,
+  ]);
+
+/**
+ * Linjene etter at kilden er lest på nytt, med pakkevekten som alt er godkjent for nøyaktig den samme linjen
+ * (ADR 20261226-n31x, tillegg, #985). Kildelinjen må være ordrett den samme og stå bare én gang i begge
+ * versjonene, og ingrediensen, antallet, enheten og tilstanden må være like. En vekt linjen alt har, røres ikke.
+ */
+export function withDecidedPackageWeights(
+  ingredients: readonly RecipeIngredient[],
+  previous: readonly RecipeIngredient[],
+): RecipeIngredient[] {
+  const only = (lines: readonly RecipeIngredient[], question: string) => {
+    const [first, second] = lines.filter((line) => packageQuestion(line) === question);
+    return second === undefined ? first : undefined;
+  };
+  return ingredients.map((line) => {
+    if (line.canonicalQuantity !== undefined || !line.sourceLines?.length) return line;
+    const question = packageQuestion(line);
+    const decided = only(ingredients, question) && only(previous, question);
+    if (!decided?.note || !hasPackageWeightNote(decided)) return line;
+    const [weight] = decided.note.split("; ");
+    const { canonicalQuantity, canonicalUnit } = decided;
+    return {
+      ...line,
+      canonicalQuantity,
+      canonicalUnit,
+      note: line.note ? `${weight}; ${line.note}` : weight,
+    };
+  });
+}
+
 /** Er linjens vekt satt som en vanlig norsk pakke? Da sier notatet det, med samme vekt per pakke. */
 export function hasPackageWeightNote(line: RecipeIngredient): boolean {
   const { countedUnit, canonicalQuantity, canonicalUnit, displayQuantity, note } = line;
