@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RecipeDiet, dietSatisfies } from "./animalOrigin";
 import { ALLERGEN_LABELS_NB, Allergen } from "./allergen";
 import { Id, IsoDate } from "./common";
 import { INGREDIENT_CATEGORY_LABELS_NB, IngredientCategory } from "./ingredient";
@@ -94,7 +95,7 @@ export const MenuRequirementKinds = z.discriminatedUnion("kind", [
   requirement("avoid_ingredients", { ingredientIds: z.array(Id).min(1).max(100) }),
   requirement("avoid_ingredient_categories", { categories: z.array(IngredientCategory).min(1) }),
   requirement("diet", {
-    diet: z.enum(["vegansk", "vegetarisk"]),
+    diet: RecipeDiet,
     min: Count.optional().describe("Minst så mange måltider. Uten: alle."),
   }),
   requirement("category", {
@@ -132,7 +133,7 @@ export interface MenuRecipe {
   ingredients: readonly { id: string; name: string; category: IngredientCategory }[];
   allergens: RecipeAllergens;
   /** Kostmerket når det er sikkert, ellers null. */
-  diet: "vegansk" | "vegetarisk" | null;
+  diet: RecipeDiet | null;
   /** Er alle varene kjent? Hvis ikke, kan vi ikke bekrefte at noe mangler i retten. */
   ingredientsKnown: boolean;
   /** Forbeholdet når kostmerket avhenger av hvilken vare som kjøpes. */
@@ -226,8 +227,8 @@ function avoidIngredients(
   return recipe.ingredientsKnown ? met() : unclear(UNKNOWN_CONTENT);
 }
 
-function hasDiet(recipe: MenuRecipe, wanted: "vegansk" | "vegetarisk"): Verdict {
-  if (recipe.diet === "vegansk" || recipe.diet === wanted) return met();
+function hasDiet(recipe: MenuRecipe, wanted: RecipeDiet): Verdict {
+  if (dietSatisfies(recipe.diet, wanted)) return met();
   if (!recipe.ingredientsKnown) return unclear(UNKNOWN_CONTENT);
   // Et forbehold om vegansk sier også at retten kan være vegetarisk; et forbehold om vegetarisk sier ingenting
   // om vegansk.

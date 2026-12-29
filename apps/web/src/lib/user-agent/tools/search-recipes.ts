@@ -3,13 +3,20 @@ import type { RECIPE_CATEGORY_DIMENSIONS } from "@etisk-mat/domain";
 import {
   Allergen,
   Id,
+  RecipeDiet,
   RecipeSortDirection,
   matchRecipesByPantry,
   recipeCategoryIds,
   type RecipeSortKey,
 } from "@etisk-mat/domain";
 import { partitionByExclusions } from "@/lib/exclusions";
-import { SORT_OPTIONS, filterRecipes, sortRecipes, type RecipeListItem } from "@/lib/recipe-list";
+import {
+  SORT_OPTIONS,
+  filterRecipes,
+  minimumScores,
+  sortRecipes,
+  type RecipeListItem,
+} from "@/lib/recipe-list";
 import { ingredientName, type MenuData } from "../menu-data";
 import { recipeSummary } from "../present";
 import { assertKnownIngredients, menuTool } from "../tool";
@@ -42,16 +49,14 @@ const Criteria = z.object({
   meals: categoryFilter("meals").optional().describe("Minst én av disse. Samme for de to neste."),
   servingRoles: categoryFilter("servingRoles").optional(),
   dishTypes: categoryFilter("dishTypes").optional(),
-  diet: z
-    .enum(["vegansk", "vegetarisk"])
-    .optional()
-    .describe("vegetarisk tar med veganske retter."),
+  diet: RecipeDiet.optional().describe("vegetarisk tar med veganske retter."),
   maxTotalMinutes: z.number().int().positive().max(1440).optional(),
   avoidAllergens: z.array(Allergen).min(1).optional(),
   avoidIngredientIds: Ids.optional(),
   useIngredientIds: Ids.optional().describe("Retter som bruker minst én av disse, flest først."),
   minHealth: MinScore.optional(),
   minEnvironment: MinScore.optional(),
+  minWelfare: MinScore.optional(),
   minEthics: MinScore.optional(),
 });
 type Criteria = z.infer<typeof Criteria>;
@@ -83,9 +88,8 @@ function matching(entries: readonly Entry[], criteria: Criteria): Entry[] {
             servingRoles: criteria.servingRoles ?? [],
             dishTypes: criteria.dishTypes ?? [],
           },
-          minHealth: criteria.minHealth ?? 0,
-          minEnvironment: criteria.minEnvironment ?? 0,
-          minEthics: criteria.minEthics ?? 0,
+          diet: criteria.diet ?? null,
+          ...minimumScores(criteria),
         },
         exclusion: { excludedAllergens: [], excludedIngredientIds: [] },
         showExcluded: true,
@@ -99,10 +103,9 @@ function matching(entries: readonly Entry[], criteria: Criteria): Entry[] {
       excludedIngredientIds: criteria.avoidIngredientIds ?? [],
     },
   ).visible.map(({ entry }) => entry);
-  const { diet, maxTotalMinutes, useIngredientIds } = criteria;
+  const { maxTotalMinutes, useIngredientIds } = criteria;
   return wanted.filter(
     ({ view }) =>
-      (diet === undefined || view.diet === diet || view.diet === "vegansk") &&
       (maxTotalMinutes === undefined ||
         (view.totalTimeMinutes !== undefined && view.totalTimeMinutes <= maxTotalMinutes)) &&
       (useIngredientIds === undefined ||

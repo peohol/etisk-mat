@@ -36,8 +36,9 @@ describe("RecipeFilterPreferences", () => {
     expect(p.meals).toEqual([]);
     expect(p.minHealth).toBe(0);
     expect(p.minEnvironment).toBe(0);
+    expect(p.minWelfare).toBe(0);
     expect(p.minEthics).toBe(0);
-    expect(p.diets).toEqual({ vegansk: false, vegetarisk: false, glutenfri: false });
+    expect(p.diet).toBeNull();
   });
 
   it("husker sortering, sorteringsretning og kcal-mål", () => {
@@ -60,9 +61,17 @@ describe("RecipeFilterPreferences", () => {
     expect(() => RecipeFilterPreferences.parse({ targetKcal: -100 })).toThrow();
   });
 
+  it("tåler rader fra før kostvalget, og avviser ukjent kosthold", () => {
+    const old = { diets: { vegansk: false, vegetarisk: false, glutenfri: false } };
+    expect(RecipeFilterPreferences.parse(old).diet).toBeNull();
+    expect(RecipeFilterPreferences.parse({ diet: "vegansk" }).diet).toBe("vegansk");
+    expect(() => RecipeFilterPreferences.parse({ diet: "glutenfri" })).toThrow();
+  });
+
   it("avviser min-skårer utenfor [0,100]", () => {
     expect(() => RecipeFilterPreferences.parse({ minHealth: 120 })).toThrow();
     expect(() => RecipeFilterPreferences.parse({ minEnvironment: 120 })).toThrow();
+    expect(() => RecipeFilterPreferences.parse({ minWelfare: 101 })).toThrow();
     expect(() => RecipeFilterPreferences.parse({ minEthics: -5 })).toThrow();
   });
 });

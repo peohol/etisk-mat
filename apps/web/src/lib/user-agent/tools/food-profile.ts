@@ -4,6 +4,7 @@ import {
   INGREDIENT_CATEGORY_LABELS_NB,
   savedCategoryChoices,
 } from "@etisk-mat/domain";
+import { minimumScores } from "@/lib/recipe-list";
 import { ingredientName, type MenuData } from "../menu-data";
 import { menuTool } from "../tool";
 
@@ -13,9 +14,8 @@ const orList = new Intl.ListFormat("nb", { type: "disjunction" });
 function standardFilters({ recipeFilters }: MenuData) {
   const chosen = Object.entries({
     ...savedCategoryChoices(recipeFilters),
-    minHealth: recipeFilters.minHealth,
-    minEnvironment: recipeFilters.minEnvironment,
-    minEthics: recipeFilters.minEthics,
+    diet: recipeFilters.diet,
+    ...minimumScores(recipeFilters),
   }).filter(([, value]) => (Array.isArray(value) ? value.length > 0 : Boolean(value)));
   return Object.fromEntries(chosen);
 }
