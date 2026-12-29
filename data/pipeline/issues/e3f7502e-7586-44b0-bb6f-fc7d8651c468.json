@@ -1,25 +1,4 @@
 {
   "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
-  "issues": [
-    {
-      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-missing_weight-line8",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
-      "ingredientId": "ing-mvt-basilikum",
-      "linePosition": 8,
-      "explanation": "«Basilikum» er ikke med i skårene: mengden er «1 bunt», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 bunt basilikum",
-        "reopenedAt": "2026-12-29T19:42:08.918Z",
-        "sourceLines": [
-          "1 bunt basilikum"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-29T19:44:04.996Z",
-      "firstFoundAt": "2026-12-29T19:44:04.996Z"
-    }
-  ]
+  "issues": []
 }
