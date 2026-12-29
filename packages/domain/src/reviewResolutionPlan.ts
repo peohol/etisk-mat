@@ -752,8 +752,7 @@ export function planReviewResolutions(
         }
         // Et eksisterende notat («finhakket», «eller oregano og pepper») overskrives aldri: den faste
         // formuleringen erstatter bare et tomt notat eller en annen fast formulering, og settes ellers
-        // foran («etter smak, eller oregano og pepper»). Godtatt betyr at linjen hører til oppskriften,
-        // så en valgfri linje blir ikke-valgfri (valgfrie linjer kan ikke publiseres).
+        // foran («etter smak, eller oregano og pepper»). En valgfri linje er fortsatt valgfri.
         const nextNote = !note.success
           ? existing.note
           : existing.note === undefined || UnspecifiedQuantityNote.safeParse(existing.note).success
@@ -764,7 +763,6 @@ export function planReviewResolutions(
         nextIngredients[linePosition] = RecipeIngredient.parse({
           ...existing,
           unspecifiedAccepted: true,
-          optional: false,
           ...(nextNote !== undefined ? { note: nextNote } : {}),
         });
         recipeChanged = true;

@@ -68,13 +68,14 @@ describe("generateGuidedSteps (frakoblet)", () => {
     expect(result.data?.steps.some((step) => step.kind === "gather_equipment")).toBe(true);
   });
 
-  it("manglende gather_equipment-steg → needs_review", async () => {
+  it("tekst som omtaler maten som en beholder → needs_review, med beskjed om hvordan den skal skrives", async () => {
     const response = validResponse();
-    response.steps[1]!.kind = "prep";
+    response.steps.at(-1)!.text = "Ha innholdet i skålen i kjelen.";
     const client = createStubModelClient(() => JSON.stringify(response));
     const result = await generateGuidedSteps(input, client, { now: fixedNow, createId: seqId });
 
     expect(result.run.status).toBe("needs_review");
+    expect(JSON.stringify(result.run)).toContain("Skriv hva som brukes");
     expect(result.data).toBeUndefined();
   });
 

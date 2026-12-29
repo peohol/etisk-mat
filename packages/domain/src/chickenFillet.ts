@@ -1,3 +1,4 @@
+import { statesMassOrVolume } from "./quantityCrossCheck";
 import type { RecipeIngredient } from "./recipe";
 import type { ServingPortion } from "./standardPortion";
 
@@ -63,4 +64,21 @@ export function chickenFilletPortion(
 export function chickenFilletNote(gramsPerFillet: number, existingNote?: string | null): string {
   const own = `anslått vekt, ${gramsPerFillet} g per filet`;
   return existingNote ? `${own}; ${existingNote}` : own;
+}
+
+/** Er vekten på linjen nøyaktig den regelen gir, og ikke kildens egen eller et annet anslag? */
+export function hasChickenFilletWeight(
+  line: RecipeIngredient,
+  portion: ServingPortion | undefined,
+): boolean {
+  const fillet = chickenFilletPortion(portion);
+  return (
+    fillet !== undefined &&
+    line.displayQuantity != null &&
+    countsWholeChickenFillets(line) &&
+    !(line.sourceLines ?? []).some(statesMassOrVolume) &&
+    line.canonicalUnit === "g" &&
+    line.canonicalQuantity === line.displayQuantity * fillet.grams &&
+    (line.note ?? "").startsWith(chickenFilletNote(fillet.grams))
+  );
 }

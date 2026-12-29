@@ -119,7 +119,7 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 10): Trinn 7–8: den panerte fisken legges i formen, litt olivenolje dryppes over, og fisken stekes i ovnen. Kilden sier bare «a little oil». Regel ff216e70: 3 g fett per 100 g mat, der bare paneringen som fester seg, regnes med. Maten er lysing (6), strøet (0, 1, 2) og oljen som er blandet i strøet (3). Regnet for hånd: 200 g fisk + 46 g strø + ca. 10 g olje i strøet = 256 g, × 3 % ≈ 7,7 g fett, ≈ 8 g olje. Oljen i strøet har mengde i kilden og er en del av maten, så dette kommer i tillegg (avklart av Dev i PR 923). Ikke fett til å smøre formen. Kontroll: Lest kilden: «Place each fillet in a gratin dish, drizzling a little oil on top», så stekes fisken 20 minutter i ovnen. Ingen mengde er oppgitt, og oljen er ikke til å smøre formen. Regel ff216e70 gjelder. Maten i kontakt med oljen er fisken og strøet som fester seg, medregnet oljen som er blandet i strøet. Regnet selv: 200 + 37 + 6 + 4 + 11 = 258 g, × 3 % = 7,7 g fett, delt på 0,99 = 7,8 g olje, avrundet 8 g. De 2 spiseskjeene i strøet har mengde i kilden og er en egen bruk, så dette er ikke dobbel telling (PR 923). Egg er ikke regnet med og ville gitt lite utslag.
+- Uklar/uspesifisert mengde (linje 11): Kilden serverer fisken med salat uten å oppgi mengde. Regel ae2fcaee (Peder 29.12.2026) gir 100 g per person, porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Oppskriften er til 2 porsjoner, så 2 × 100 g = 200 g. Dressingen har ingen mengde i kilden og er ikke med. Kontroll: Kilden sier «Serve with a dressed salad» uten mengde, altså salat som tilbehør og ikke pynt. Oppskriften er til 2 («servings = 2 persons»), så 2 × 100 g = 200 g. Regel ae2fcaee stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og 100 g er porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Næringen er bladsalat (06.058), som passer med grønn salat. Notatet sier at mengden er anslått og at dressingen ikke er regnet med, så energi og fett er noe for lave. Endringen i helse (73 til 79) og miljø (53 til 63) er rimelig når 200 g salat kommer til.
 
 ## Oppskrift: Ovnsbakt lysing med urter og pinjekjerner
 Ingredienser (posisjon i klammer):
@@ -133,7 +133,7 @@ Ingredienser (posisjon i klammer):
   [7] 1 stk Egg, kategori: egg
   [8] Sitronsaft (litt, til å dryppe over), kategori: frukt
   [9] 8 g Olivenolje (anslått mengde; litt, til å dryppe over fisken før steking), kategori: fett_olje
-  [10] Salat (med dressing, til servering), kategori: grønnsak
+  [10] 200 g Salat (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med), kategori: grønnsak
 
 Fremgangsmåte (fritekst):
   1. Hakk persillen.

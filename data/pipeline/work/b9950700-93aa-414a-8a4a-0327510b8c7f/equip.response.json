@@ -51,7 +51,9 @@
           "displayUnit": "g"
         },
         {
-          "recipeIngredientPosition": 10
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 200,
+          "displayUnit": "g"
         }
       ]
     },

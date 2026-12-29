@@ -1,21 +1,16 @@
 {
   "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
   "skepticReview": {
-    "status": "fail",
-    "criticalFindings": [
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Kyllingfileten er hovedingrediensen, men de fire filetene mangler vekt og er ikke med i noen av skårene. Helse (omtrent 80) og miljø (omtrent 76) gjelder i praksis bare grønnsakene, urtene og oljen."
-      },
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren har 70 % sikkerhet selv om kyllingen ikke er regnet med. Den er høyere enn dekningen tilsier, og miljøskåren blir trolig lavere når kyllingen kommer med."
-      }
-    ],
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd og etikk er ikke skåret. Det står i forklaringen."
+        "detail": "Vekten av kyllingfiletene er et anslag på 195 g per filet (780 g til sammen), fordi kilden ikke oppgir vekten. Kylling er den største ingrediensen, så anslaget betyr mye for alle skårene. Det kan være noe høyt."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (omtrent 57) har bare 27 % sikkerhet. Det står i forbeholdene."
       },
       {
         "category": "enhetskonvertering",
@@ -26,20 +21,15 @@
         "detail": "Dill er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
       }
     ],
-    "requiredActions": [
-      "Fastsett vekten av kyllingfiletene fra en godkjent kilde, og regn alle fire skårene på nytt."
-    ],
-    "publishBlockers": [
-      "Kyllingfilet mangler vekt og er ikke med i skårene."
-    ]
+    "requiredActions": [],
+    "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Skeptiker-agenten ga status 'fail'.",
-      "Skeptiker-agenten har åpne publiseringsblokkere.",
-      "Mangler vekt (linje 7)"
-    ],
-    "notes": []
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Lav samlet confidence (0.2666666666666666 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
   }
 }

@@ -50,7 +50,7 @@ export type { ExplanationGenerationContext } from "./explanationGeneration";
 export { monitorReviewPrompt } from "./monitorReview";
 export type { MonitorReviewContext } from "./monitorReview";
 
-export { guidedStepGenerationPrompt } from "./guidedStepGeneration";
+export { guidedStepGenerationPrompt, HOME_COOK_QUESTION } from "./guidedStepGeneration";
 export type {
   GuidedStepGenerationContext,
   GuidedStepIngredientContext,

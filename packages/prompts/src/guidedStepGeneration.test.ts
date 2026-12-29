@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { guidedStepGenerationPrompt } from "./guidedStepGeneration";
+import { guidedStepGenerationPrompt, HOME_COOK_QUESTION } from "./guidedStepGeneration";
 import { PROMPT_VERSIONS } from "./versions";
 
 const ctx = {
   recipeTitle: "Testgryte",
   ingredients: [
-    {
-      position: 0,
-      name: "Løk",
-      displayQuantity: 1,
-      displayUnit: "stk",
-      category: "grønnsak",
-      note: "hakket",
-    },
-    { position: 1, name: "Salt", displayQuantity: 1, displayUnit: "ts", category: "krydder" },
+    { position: 0, name: "løk", amount: "1 stk", details: "hakket" },
+    { position: 1, name: "rikelig med smør til steking" },
+    { position: 2, name: "hvitløk", optional: true },
   ],
   freeformSteps: ["Hakk løken.", "Stek i 3 minutter."],
 };
@@ -39,87 +33,31 @@ describe("guidedStepGenerationPrompt", () => {
     );
   });
 
-  it("koder inn fire-faser-flyten og kategorisert finn frem", () => {
-    expect(prompt).toContain("INGREDIENSER");
-    expect(prompt).toContain("UTSTYR");
-    expect(prompt).toContain("FORBEREDELSER");
-    expect(prompt).toContain("TILBEREDING");
-    expect(prompt).toContain("mellomlagringsbeholdere");
+  it("lar retten avgjøre hvor mye som klargjøres på forhånd", () => {
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.11.0");
+    // Ingen absolutte krav om beholdere eller faser.
+    expect(prompt).not.toMatch(/\bR\d+:/u);
+    expect(prompt).not.toContain("FORBEREDELSER");
+    expect(prompt).toContain("rett fra pakken, målebegeret eller skjærefjølen og i retten");
+    expect(prompt).toContain("Klargjør på forhånd når det har en hensikt");
+    expect(prompt).toContain("wok, frityrsteking");
+    expect(prompt).toContain("ikke færrest mulig boller");
   });
 
-  it("koder inn beholder-/utstyrsreglene R1–R13 (ADR 0052/0145/0154)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.10.0");
-    expect(prompt).toContain("Navnet slutter på det vanlige ordet for tingen");
-    for (const rule of [
-      "R1:",
-      "R2:",
-      "R3:",
-      "R4:",
-      "R5:",
-      "R6:",
-      "R7:",
-      "R8:",
-      "R9:",
-      "R10:",
-      "R11:",
-      "R12:",
-      "R13:",
-    ]) {
-      expect(prompt).toContain(rule);
-    }
-    expect(prompt).toContain("blandes ALDRI i samme beholder");
-    expect(prompt).toContain("Tørt og vått aldri i samme beholder");
-    expect(prompt).toContain("aldri i samme beholder");
-    expect(prompt).toContain("standard kjøkkenutstyr");
+  it("vil ha teksten om maten, ikke om beholderne og det selvsagte redskapet", () => {
+    expect(prompt).toContain("Omtal maten, ikke det den ligger i");
+    expect(prompt).toContain("Selvsagt utstyr skrives ikke i `text`");
+    expect(prompt).toContain("Kjøkkenvekt hører til bare når noe skal veies");
+    expect(prompt).toContain("Vanligvis hører tegnet hjemme i");
   });
 
-  it("skiller implisitt fra ikke-implisitt utstyr i R8 (repo-eier-presisering)", () => {
-    // Kun ikke-implisitt utstyr (beholdere/spesialutstyr) skal omtales i trinnene; implisitt
-    // standardredskap står kun på lista. Skal ikke motsi R11/R13.
-    expect(prompt).toContain("IKKE-IMPLISITT utstyr");
-    expect(prompt).toContain("mandolin");
-    expect(prompt).toContain("Dette motsier ikke R11/R13.");
-  });
-
-  it("koder inn implisitt utstyr (R10, repo-eier-tillegg)", () => {
-    expect(prompt).toContain("R10:");
-    expect(prompt).toContain("kniv + skjærefjøl");
-    expect(prompt).toContain("dørslag");
-    expect(prompt).toContain("kokevannet helles av");
-    expect(prompt).toContain("kjøkkenvekt");
-  });
-
-  it("krever beholderbruk i selve trinnteksten og holder åpenbart redskap utenfor (R11, repo-eier-tillegg)", () => {
-    expect(prompt).toContain("R11:");
-    // Beholderbruken skal stå EKSPLISITT i selve trinnteksten, med konkret eksempel (løk / hvitløk+ingefær / krydder).
-    expect(prompt).toContain("SELVE TRINNTEKSTEN");
-    expect(prompt).toContain("Hakk løken og ha den i en bolle");
-    expect(prompt).toContain("hvitløk");
-    expect(prompt).toContain("ingefær");
-    // Åpenbart standardredskap (kniv/stekespade) skrives IKKE inn i teksten, kun på utstyrslisten.
-    expect(prompt).toContain("stekespade");
-    expect(prompt).toContain("utstyrslisten");
-  });
-
-  it("krever maskinlesbar beholder-kobling (R12, ADR 0145): introducesContainers + usesContainerIds", () => {
-    expect(prompt).toContain("R12:");
-    expect(prompt).toContain("introducesContainers");
-    expect(prompt).toContain("usesContainerIds");
-    // Stabil id + etikett der beholderen innføres; kun id-en gjenbrukes ved henting.
-    expect(prompt).toContain("MASKINLESBART");
-    expect(prompt).toContain("NØYAKTIG ÉN gang");
-  });
-
-  it("krever konsistente utstyrsnavn og komplett utstyrsliste (R13, ADR 0154)", () => {
-    expect(prompt).toContain("R13:");
-    expect(prompt).toContain("KONSISTENTE UTSTYRSNAVN");
-    // Kokekar/beholdere som brukes i et trinn SKAL stå på utstyrslisten (R8-kompletthet).
-    expect(prompt).toContain("SKAL stå på utstyrslisten");
+  it("spør til slutt om en hjemmekokk ville gjort det slik", () => {
+    expect(prompt).toContain(HOME_COOK_QUESTION);
   });
 
   it("ber agenten referere ingredienslinjer på posisjon, ikke ingrediens-id", () => {
     expect(prompt).toContain("recipeIngredientPosition");
-    expect(prompt).toContain("IKKE ingrediens-id");
+    expect(prompt).toContain("ikke ingrediens-id");
   });
 
   it("krever norsk bokmål, confidence og needs_review", () => {
@@ -130,8 +68,9 @@ describe("guidedStepGenerationPrompt", () => {
 
   it("tar med oppskriftens ingredienser (med posisjon) og fritekst-steg", () => {
     expect(prompt).toContain("Testgryte");
-    expect(prompt).toContain("[0] 1 stk Løk (hakket)");
-    expect(prompt).toContain("[1] 1 ts Salt");
+    expect(prompt).toContain("[0] 1 stk løk (hakket)");
+    expect(prompt).toContain("[1] rikelig med smør til steking\n");
+    expect(prompt).toContain("[2] hvitløk (valgfritt)");
     expect(prompt).toContain("Hakk løken.");
     expect(prompt).toContain("Stek i 3 minutter.");
   });

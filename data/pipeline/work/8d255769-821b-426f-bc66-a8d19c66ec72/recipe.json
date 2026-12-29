@@ -73,7 +73,7 @@
       "unspecifiedQuantity": true,
       "unspecifiedAccepted": true,
       "note": "og/eller hvitløk, etter smak",
-      "optional": false,
+      "optional": true,
       "sourceLines": [
         "1 pinch of pepper and/or garlic to taste (optional)"
       ]
