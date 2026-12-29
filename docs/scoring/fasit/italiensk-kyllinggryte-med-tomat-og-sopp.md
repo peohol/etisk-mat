@@ -16,12 +16,12 @@ før appens resultat ble sammenlignet (#857). Tallene gjelder 4 porsjoner; hver 
 | hvitlokspulver | 0,4 | 1,4 | 0,07 | 0,001 | 0,0007 | 0,26 |
 | oregano | 1,0 | 2,5 | 0,09 | 0,001 | ikke aktuelt | 1,58 |
 | torket-basilikum | 0,5 | 1,2 | 0,12 | 0,001 | ikke aktuelt | 1,35 |
-| hvitvin | 60,0 | 41,4 | 0,06 | 0,000 | 0,1074 | 11,40 |
+| hvitvin | 60,0 | 41,4 | 0,06 | 0,000 | 0,1074 | 11,18 |
 | sukkerkulor | 2,9 | ikke aktuelt | ikke aktuelt | ikke aktuelt | 0,0052 | 1,02 |
 | sukker | 4,5 | 18,0 | 0,00 | 0,000 | 0,0034 | 0,17 |
-| **Per porsjon** | 527,1 | 368,4 | 55,59 | 2,585 | 2,8460 | 62,29 |
+| **Per porsjon** | 527,1 | 368,4 | 55,59 | 2,585 | 2,8460 | 62,24 |
 
-Prisspenn per porsjon: 57,27–85,74 kr.
+Prisspenn per porsjon: 57,26–85,69 kr.
 
 ## Merknader
 

@@ -311,19 +311,19 @@
           "calculation": "125 g × 1,79 ÷ 1000 = 0,22375 kg CO2e"
         },
         "nok": {
-          "value": 23.75,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Matvarer» (tabell 14700): 186,5333 × 104,1 ÷ 102,2 = 190 kr/kg",
-          "calculation": "125 g × 190 kr/kg ÷ 1000 = 23,75 kr"
+          "value": 23.29375,
+          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Vin fra druer» (tabell 14700): 186,5333 × 101,6 ÷ 101,7 = 186,35 kr/kg",
+          "calculation": "125 g × 186,35 kr/kg ÷ 1000 = 23,29375 kr"
         },
         "nok_low": {
-          "value": 13.16625,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): nedre spenn i prisraden (105,33 kr/kg)",
-          "calculation": "125 g × 105,33 kr/kg ÷ 1000 = 13,16625 kr"
+          "value": 13.15375,
+          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): nedre spenn i prisraden (105,33 kr/kg), justert som hovedprisen fordi det gir videst spenn: 105,33 × 101,6 ÷ 101,7 = 105,23 kr/kg",
+          "calculation": "125 g × 105,23 kr/kg ÷ 1000 = 13,15375 kr"
         },
         "nok_high": {
-          "value": 23.75,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Matvarer» (tabell 14700): 186,5333 × 104,1 ÷ 102,2 = 190 kr/kg",
-          "calculation": "125 g × 190 kr/kg ÷ 1000 = 23,75 kr"
+          "value": 23.29375,
+          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Vin fra druer» (tabell 14700): 186,5333 × 101,6 ÷ 101,7 = 186,35 kr/kg",
+          "calculation": "125 g × 186,35 kr/kg ÷ 1000 = 23,29375 kr"
         }
       }
     },
@@ -893,19 +893,19 @@
       "calculation": "(0,07317 + 0,08 + 3,4075 + 0,22375 + 0,7875 + 0,04725 + 0,000954 + 0,000573 + 0,3925 + 0,00585) ÷ 2 porsjoner = 2,509524 kg CO2e"
     },
     "nok": {
-      "value": 79.58302261,
+      "value": 79.35489761,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,3485 + 5,941219 + 84,5 + 23,75 + 25,416667 + 1,695 + 1,745 + 1,624691 + 11,45 + 1,694969) ÷ 2 porsjoner = 79,583023 kr"
+      "calculation": "(1,3485 + 5,941219 + 84,5 + 23,29375 + 25,416667 + 1,695 + 1,745 + 1,624691 + 11,45 + 1,694969) ÷ 2 porsjoner = 79,354898 kr"
     },
     "nok_low": {
-      "value": 53.30070877,
+      "value": 53.29445877,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,3485 + 5,941219 + 51,875 + 13,16625 + 20,1675 + 1,64505 + 1,745 + 1,624691 + 7,475 + 1,613208) ÷ 2 porsjoner = 53,300709 kr"
+      "calculation": "(1,3485 + 5,941219 + 51,875 + 13,15375 + 20,1675 + 1,64505 + 1,745 + 1,624691 + 7,475 + 1,613208) ÷ 2 porsjoner = 53,294459 kr"
     },
     "nok_high": {
-      "value": 89.49256738,
+      "value": 89.26444238,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(2,997 + 8,373333 + 87,5 + 23,75 + 25,416667 + 2,7675 + 1,745 + 1,624691 + 22,45 + 2,360943) ÷ 2 porsjoner = 89,492567 kr"
+      "calculation": "(2,997 + 8,373333 + 87,5 + 23,29375 + 25,416667 + 2,7675 + 1,745 + 1,624691 + 22,45 + 2,360943) ÷ 2 porsjoner = 89,264442 kr"
     }
   },
   "completeness": {
