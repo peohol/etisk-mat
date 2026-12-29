@@ -16,6 +16,16 @@ describe("telte linjer uten vekt", () => {
     expect(kind("Laurbærblad", "krydder_urter", "blad")).toBe("whole_spice");
   });
 
+  it("oppgir kilden vekten av bladene, skal den brukes", () => {
+    const leaves = (sourceLine: string) =>
+      uncountedLineKind(
+        { canonicalName: "Basilikum", category: "krydder_urter" },
+        { displayUnit: "stk", countedUnit: "blad", sourceLines: [sourceLine] },
+      );
+    expect(leaves("12 basil leaves")).toBe("herb_leaves");
+    expect(leaves("12 basilikumblader (10 g)")).toBeUndefined();
+  });
+
   it("gjelder ikke andre mål, og ikke bladgrønnsaker", () => {
     expect(kind("Basilikum", "krydder_urter", "bunt")).toBeUndefined();
     expect(kind("Basilikum", "krydder_urter", "kvist")).toBeUndefined();

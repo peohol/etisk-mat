@@ -1400,6 +1400,28 @@ const PACKAGE_WEIGHT_GAP_TEXT: Record<PackageWeightGap, string> = {
     "Vi vet ikke hvor mye av varen som kan spises (skall, stein, skrell). Oppdater prisen med om varen er hel eller renset, og ta oppgaven etterpå.",
 };
 
+/** Kildens ord om linjen: kildelinjene, notatet og problemets kontekst. */
+const sourceTextsFor = (
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number],
+): string[] => [...(line.sourceLines ?? []), ...lineTexts(issue, recipe)];
+
+/** Avslaget når kilden selv oppgir vekt eller volum. Den går foran vekten koden ellers henter. */
+function statedAmountRefusal(
+  fail: TaskHelpers["fail"],
+  sourceTexts: string[],
+  insteadOf: string,
+): ActionResult | null {
+  const stated = sourceTexts.find(statesMassOrVolume);
+  return stated === undefined
+    ? null
+    : fail(
+        "source_states_quantity",
+        `Kilden oppgir selv vekt eller volum («${stated}»). Foreslå den mengden i stedet for ${insteadOf}.`,
+      );
+}
+
 /**
  * «1 pakke» uten vekt i kilden får vekten av en vanlig norsk pakke når en avgjort regel gir lov (ADR 0184
  * pkt. 12). Agenten foreslår linjens mengde uendret; koden henter vekten fra butikkvaren og setter
@@ -1433,15 +1455,9 @@ async function derivePackageWeight(
   }
   const [rule] = await decidedRulesGranting(ports, grant, line.ingredientId, taskKind);
   if (!rule) return null;
-  // Kildens egen vekt går foran en vanlig norsk pakke.
-  const sourceTexts = [...(line.sourceLines ?? []), ...lineTexts(issue, recipe)];
-  const stated = sourceTexts.find(statesMassOrVolume);
-  if (stated !== undefined) {
-    return fail(
-      "source_states_quantity",
-      `Kilden oppgir selv vekt eller volum («${stated}»). Foreslå den mengden i stedet for en vanlig norsk pakke.`,
-    );
-  }
+  const sourceTexts = sourceTextsFor(issue, recipe, line);
+  const refusal = statedAmountRefusal(fail, sourceTexts, "en vanlig norsk pakke");
+  if (refusal) return refusal;
   if (wholeItem) {
     if (grant !== "whole_item_weight") {
       return fail(
@@ -1500,16 +1516,19 @@ async function derivePackageWeight(
  * mangler målet, eller ingen regel gir lov.
  */
 async function deriveChickenFilletWeight(
+  fail: TaskHelpers["fail"],
   ports: AgentApiPorts,
   port: RecipeIssuePort,
   taskKind: AgentTask["kind"],
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
   line: RecipeIssueRecipe["ingredients"][number] | undefined,
   proposal: ResolutionFields,
-): Promise<{
-  rule: RuleRef;
-  derived: DerivedQuantity;
-  linePayload: Record<string, unknown>;
-} | null> {
+): Promise<
+  | ActionResult
+  | { rule: RuleRef; derived: DerivedQuantity; linePayload: Record<string, unknown> }
+  | null
+> {
   if (proposal.action !== "set_quantity" || !line || line.displayQuantity === null) return null;
   if (
     proposal.displayUnit !== line.displayUnit ||
@@ -1527,6 +1546,12 @@ async function deriveChickenFilletWeight(
     taskKind,
   );
   if (!rule) return null;
+  const refusal = statedAmountRefusal(
+    fail,
+    sourceTextsFor(issue, recipe, line),
+    "standardvekten av en kyllingfilet",
+  );
+  if (refusal) return refusal;
   const grams = line.displayQuantity * portion.grams;
   return {
     rule: { id: rule.id, title: rule.title, answer: rule.answer },
@@ -2089,7 +2114,16 @@ async function checkResolution(
   ) {
     const estimated =
       (await derivePackageWeight(fail, ports, port, taskKind, issue, recipe, line, resolution)) ??
-      (await deriveChickenFilletWeight(ports, port, taskKind, line, resolution));
+      (await deriveChickenFilletWeight(
+        fail,
+        ports,
+        port,
+        taskKind,
+        issue,
+        recipe,
+        line,
+        resolution,
+      ));
     if (estimated === null) return fail("weight_still_missing", WEIGHT_STILL_MISSING_MESSAGE);
     if (isActionResult(estimated)) return estimated;
     return {

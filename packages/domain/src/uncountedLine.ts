@@ -1,5 +1,6 @@
 import type { ClarificationGrant } from "./agentClarification";
 import type { Ingredient } from "./ingredient";
+import { statesMassOrVolume } from "./quantityCrossCheck";
 import type { RecipeIngredient } from "./recipe";
 import { isWholeSpiceRemovedBeforeServing } from "./wholeSpice";
 
@@ -16,20 +17,22 @@ export const UNCOUNTED_LINE_GRANTS = {
 } as const satisfies Record<UncountedLineKind, ClarificationGrant>;
 
 type CountedLine = Parameters<typeof isWholeSpiceRemovedBeforeServing>[1] &
-  Pick<RecipeIngredient, "countedUnit">;
+  Pick<RecipeIngredient, "countedUnit" | "sourceLines">;
 
 /**
  * Urter oppgitt i blader («12 basilikumblader», #957). Bare krydder og urter: salat, spinat og kål er mat, og
- * trenger vekt. Bunt, kvist og stykk er mer enn noen blader og trenger det også.
+ * trenger vekt. Bunt, kvist og stykk er mer enn noen blader og trenger det også. Oppgir kilden vekten eller
+ * volumet, skal det brukes.
  */
 function countsHerbLeaves(
   ingredient: Pick<Ingredient, "category">,
-  { displayUnit, countedUnit }: CountedLine,
+  { displayUnit, countedUnit, sourceLines = [] }: CountedLine,
 ): boolean {
   return (
     ingredient.category === "krydder_urter" &&
     displayUnit === "stk" &&
-    /^blad(?:er)?$/iu.test(countedUnit?.trim() ?? "")
+    /^blad(?:er)?$/iu.test(countedUnit?.trim() ?? "") &&
+    !sourceLines.some(statesMassOrVolume)
   );
 }
 

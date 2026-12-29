@@ -15,10 +15,10 @@ const PART_AFTER =
   /^[\s-]*(?:strips?|tenders?|tenderloins?|pieces?|chunks?|cubes?|slices?|cutlets?|bites?|biter?|strimler?|stykker?|skiver?|terninger?)(?!\p{L})/iu;
 /** Ord foran fileten som betyr at den ikke er en vanlig, hel kyllingfilet uten skinn og bein. */
 const OTHER_BEFORE =
-  /(?<!\p{L})(?:small|little|mini|baby|thin|tiny|små|liten|lita|lite|tynne?|inner|turkey|duck|goose|kalkun|and|gås|bone[\s-]in|skin[\s-]on|strips?|pieces?|biter?|strimler?|skiver?)(?!\p{L})/iu;
-/** Det samme når det står i resten av linjen. */
-const WITH_SKIN_OR_BONE =
-  /bone[\s-]in|skin[\s-]on|with (?:the )?(?:skin|bone)|med (?:skinn|bein|ben)(?!\p{L})/iu;
+  /(?<!\p{L})(?:small|little|mini|baby|thin|tiny|små|liten|lita|lite|tynne?|inner|halv(?:t|e|erte?)?|half|halves|halved|double|dobb?elt?|doble|thighs?|legs?|kyllinglår|lår|turkey|duck|goose|kalkun|ande|gås|bone[\s-]in|skin[\s-]on|strips?|pieces?|biter?|strimler?|skiver?)(?!\p{L})/iu;
+/** Det samme når det står i resten av linjen («filet av kyllinglår»). */
+const OTHER_ANYWHERE =
+  /bone[\s-]in|skin[\s-]on|with (?:the )?(?:skin|bone)|med (?:skinn|bein|ben)(?!\p{L})|(?<!\p{L})(?:av|from|of) (?:the )?(?:\p{L}+ )?(?:\p{L}*lår|thighs?|legs?)(?!\p{L})/iu;
 /** På amerikansk er en «whole chicken breast» ofte begge filetene. */
 const DOUBLE_BREAST = /(?<!\p{L})whole(?!\p{L})(?!.*(?:half|halves|fill?ets?)(?!\p{L}))/iu;
 
@@ -30,7 +30,7 @@ function countsWholeFillets(sourceLine: string): boolean {
   return !(
     OTHER_BEFORE.test(before) ||
     PART_AFTER.test(after) ||
-    WITH_SKIN_OR_BONE.test(sourceLine) ||
+    OTHER_ANYWHERE.test(sourceLine) ||
     DOUBLE_BREAST.test(before + match[0])
   );
 }

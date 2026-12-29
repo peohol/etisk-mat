@@ -246,8 +246,9 @@ regnes med i skårene.
     - **Hel kyllingfilet, `chicken_fillet_weight`:** Matvaretabellens «porsjon» for rå filet uten skinn (03.205,
       195 g). Agenten foreslår linjens mengde uendret, og koden leser vekten av raden ingrediensen selv bruker.
       4 fileter er 780 g. Kildens ord avgjør om antallet teller hele fileter (`countsWholeChickenFillets`): små
-      fileter, strimler, biter, fileter med skinn eller bein og andre fugler gjør det ikke. En amerikansk «whole
-      chicken breast» er ofte to fileter og avvises. Notatet sier «anslått vekt», ikke «anslått mengde», for
+      fileter, halve og doble fileter, strimler, biter, lårfilet, fileter med skinn eller bein og andre fugler gjør
+      det ikke. En amerikansk «whole chicken breast» er ofte to fileter og avvises. Oppgir kilden vekten («4
+      kyllingfileter à 150 g»), avvises forslaget med `source_states_quantity`, som for pakker (pkt. 12). Notatet sier «anslått vekt», ikke «anslått mengde», for
       antallet er kildens.
     - **Salat som tilbehør, `side_salad_portion`:** 100 g per person, porsjonen Helsedirektoratet oppgir for «en
       liten bolle med salat». Matvaretabellen har bare vekten av en desiliter. Mengden følger antallet porsjoner

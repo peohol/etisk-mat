@@ -1833,6 +1833,21 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       expect(await propose({}, [FILLET_RULE], null)).toMatchObject(missing);
     });
 
+    it.each([
+      "4 (6-ounce) boneless skinless chicken breasts",
+      "4 kyllingfileter à 150 g",
+      "4 boneless skinless chicken breasts (600 g total)",
+    ])("oppgir kilden vekten («%s»), brukes den i stedet for 195 g", async (sourceLine) => {
+      const { propose, proposed } = await start(
+        { ...FILLETS, note: null, sourceLines: [sourceLine] },
+        "missing_weight",
+        [FILLET_RULE],
+        FILLET_FACTS,
+      );
+      expect(await propose(4, "stk")).toMatchObject({ ok: false, code: "source_states_quantity" });
+      expect(proposed()).toBeUndefined();
+    });
+
     const SALAD = {
       ingredientId: "ing-salat",
       name: "Salat",

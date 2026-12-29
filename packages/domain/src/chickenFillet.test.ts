@@ -19,6 +19,8 @@ describe("hele kyllingfileter uten oppgitt vekt (#957)", () => {
     "1 hel kyllingfilet, i små biter",
     "3 brystfileter av kylling",
     "4 large chicken breasts",
+    "2 boneless and skinless chicken breasts",
+    "4 chicken breasts, halved lengthwise",
   ])("«%s» teller hele fileter", (line) => {
     expect(counts(line)).toBe(true);
   });
@@ -37,6 +39,14 @@ describe("hele kyllingfileter uten oppgitt vekt (#957)", () => {
     "2 turkey breast fillets",
     "2 kalkunfileter",
     "6 chicken thighs",
+    "4 chicken thigh fillets",
+    "4 lårfileter av kylling",
+    "4 fileter av kyllinglår",
+    "1 double chicken breast",
+    "1 dobbel kyllingfilet",
+    "2 doble kyllingfileter",
+    "4 halved chicken breasts",
+    "1 halv kyllingfilet",
     "1 chicken",
   ])("«%s» gjør det ikke", (line) => {
     expect(counts(line)).toBe(false);
