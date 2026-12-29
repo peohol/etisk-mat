@@ -2,15 +2,21 @@ import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { RecipeAllergens, Score } from "@etisk-mat/domain";
-import { Chip, CompactScores, EmptyInline, Icon, RatingStars, scoreState } from "@etisk-mat/ui";
+import {
+  Chip,
+  CompactScores,
+  DETAIL_DIMENSIONS,
+  EmptyInline,
+  Icon,
+  RatingStars,
+  scoreState,
+} from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { AllergenInfo } from "@/components/AllergenInfo";
 
 /* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx.
    Kortet holdes bevisst enkelt: tid/pris og ev. kosthold-tagger over, og kvalitative
-   symboler for helse, miljø og etikk (ikke pris – anslått pris vises som tall). */
-
-const CARD_SCORE_DIMS = ["health", "environment", "ethics"] as const;
+   symboler for de samme skårene som på oppskriftssiden (ikke pris – anslått pris vises som tall). */
 
 export interface RecipeCardChip {
   kind?: "neutral" | "data" | "accent" | "good" | "warn" | "missing";
@@ -44,7 +50,7 @@ function RecipeCardInner({
   /** Miniatyrbilde (ADR 0150): fyller bunnen av kortet kant til kant, under alt annet innhold. */
   imageUrl?: string;
 }) {
-  const allUnscored = CARD_SCORE_DIMS.every(
+  const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(scores.find((s) => s.dimension === dimension)).kind === "unscored",
   );
   return (
@@ -123,7 +129,7 @@ function RecipeCardInner({
               flexWrap: "wrap",
             }}
           >
-            <CompactScores scores={scores} dims={[...CARD_SCORE_DIMS]} />
+            <CompactScores scores={scores} />
             {rating && rating.count > 0 ? (
               <RatingStars average={rating.average} count={rating.count} size={14} />
             ) : null}

@@ -293,6 +293,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       er regnet på nytt (49,45) (#760, ADR 20261226-rch8).
 - [x] Et allergen eller et annet valg går ikke lenger tapt når leseren går videre med en gang: det skrives på
       enheten straks og ligger der til kontoen har det (#737).
+- [x] Oppskriftskortene viser også dyrevelferd: de samme fire skårene som oppskriftssiden.
 - [ ] Slår leseren av «Husk» og går videre før kontoen har svart, kan de lagrede valgene bli liggende på kontoen.
 - [x] Svarer ikke databasen, sier siden fra i stedet for å vise oppskrifter som ikke er gjort synlige (#721,
       ADR 20261226-h56t).
