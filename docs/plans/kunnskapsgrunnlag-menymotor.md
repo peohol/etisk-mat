@@ -317,7 +317,8 @@ etter prøvepartiet.
 | Flere pakninger per vare og holdbarhetsfelt | Krever kode | Fase 4 |
 
 **Mellomløsning:** I prøvepartiet skriver vi menyopplysningene i én JSON-fil i formatet avtalt i #835. Dev kan da lese dem inn når feltene er klare. Ingen
-oppskrifter må kjøres på nytt. Fila er kontrollert og ligger i [menyopplysninger-provepartiet.json](../product/menyopplysninger-provepartiet.json).
+oppskrifter må kjøres på nytt. Fila er kontrollert og ligger i [menyopplysninger-provepartiet.json](../product/menyopplysninger-provepartiet.json). Tilsvarende for de
+12 neste ligger i [menyopplysninger-tolv-middager.json](../product/menyopplysninger-tolv-middager.json).
 
 **Ansvar:** Kunnskap eier innhold, kriterier, anslagsmetoder, kombinasjoner og fasit. Dev eier felt, motor, app og MCP.
 

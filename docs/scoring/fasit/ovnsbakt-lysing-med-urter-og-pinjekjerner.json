@@ -1,0 +1,794 @@
+{
+  "recipeSlug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+  "preparedBy": "Kunnskap (tolv middager, #908), 29.12.2026",
+  "sources": [
+    "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 04.004, 05.069, 06.058",
+    "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
+    "Klima der AGRIBALYSE er oppgitt: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
+    "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt, for hermetikk uten væske",
+    "Oppskriftslinjene: oppskriftsfila etter kjøringen 29.12.2026 (PR 964)"
+  ],
+  "servings": 2,
+  "tolerance": {
+    "relative": 0.001
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-brodsmuler",
+        "displayQuantity": 237,
+        "displayUnit": "ml",
+        "canonicalQuantity": 237,
+        "canonicalUnit": "ml",
+        "section": "Urtepanering",
+        "optional": false,
+        "sourceLines": ["1 cup breadcrumbs"],
+        "coating": {
+          "role": "crumb"
+        }
+      },
+      "grams": {
+        "value": 94.8,
+        "source": "Matvaretabellen 05.192 «Kavring, søt, sukkerkavring»: 1 dl = 40 g (lånt vekt)",
+        "calculation": "1 cup = 237 ml; 237 ml × 40 g ÷ 100 ml = 94,8 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 139.74079349,
+          "source": "Matvaretabellen 05.069: 378 kcal per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 378 ÷ 100 = 139,740793 kcal"
+        },
+        "g_protein": {
+          "value": 4.32531027,
+          "source": "Matvaretabellen 05.069: 11,7 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 11,7 ÷ 100 = 4,32531 g"
+        },
+        "g_fat": {
+          "value": 3.36413021,
+          "source": "Matvaretabellen 05.069: 9,1 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 9,1 ÷ 100 = 3,36413 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.36968464,
+          "source": "Matvaretabellen 05.069: 1 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 1 ÷ 100 = 0,369685 g"
+        },
+        "g_carbohydrate": {
+          "value": 22.14410987,
+          "source": "Matvaretabellen 05.069: 59,9 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 59,9 ÷ 100 = 22,14411 g"
+        },
+        "g_sugar": {
+          "value": 0.22181078,
+          "source": "Matvaretabellen 05.069: 0,6 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 0,6 ÷ 100 = 0,221811 g"
+        },
+        "g_fiber": {
+          "value": 1.84842319,
+          "source": "Matvaretabellen 05.069: 5 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 5 ÷ 100 = 1,848423 g"
+        },
+        "g_salt": {
+          "value": 0.36968464,
+          "source": "Matvaretabellen 05.069: 1 g per 100 g",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 1 ÷ 100 = 0,369685 g"
+        },
+        "kg_co2e": {
+          "value": 0.05804049,
+          "source": "Poore & Nemecek (2018) Wheat & Rye (Bread): 1,57 kg CO2e per kg",
+          "calculation": "94,8 g × 46 ÷ 117,96 × 1,57 ÷ 1000 = 0,05804 kg CO2e"
+        },
+        "nok": {
+          "value": 10.7835,
+          "source": "DB-prisrad (ingredient_price_snapshots 16b51a71, Kassalapp 28.12.2026): «Griljermel 400 g», Oda, 45,5 kr (113,75 kr/kg)",
+          "calculation": "94,8 g × 113,75 kr/kg ÷ 1000 = 10,7835 kr"
+        },
+        "nok_low": {
+          "value": 7.54608,
+          "source": "DB-prisrad (ingredient_price_snapshots 16b51a71, Kassalapp 28.12.2026): nedre spenn i prisraden (79,6 kr/kg)",
+          "calculation": "94,8 g × 79,6 kr/kg ÷ 1000 = 7,54608 kr"
+        },
+        "nok_high": {
+          "value": 13.0113,
+          "source": "DB-prisrad (ingredient_price_snapshots 16b51a71, Kassalapp 28.12.2026): øvre spenn i prisraden (137,25 kr/kg)",
+          "calculation": "94,8 g × 137,25 kr/kg ÷ 1000 = 13,0113 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-persille",
+        "displayQuantity": 118,
+        "displayUnit": "ml",
+        "canonicalQuantity": 118,
+        "canonicalUnit": "ml",
+        "note": "eller andre urter, for eksempel estragon",
+        "section": "Urtepanering",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["½ cup chopped herbs (e.g. parsley, tarragon, etc.)"],
+        "coating": {
+          "role": "crumb"
+        }
+      },
+      "grams": {
+        "value": 14.16,
+        "source": "Matvaretabellen 06.050 «Persille, norsk, rå»: 1 dl = 12 g",
+        "calculation": "½ cup = 118 ml; 118 ml × 12 g ÷ 100 ml = 14,16 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 1.76699898,
+          "source": "Matvaretabellen 06.050: 32 kcal per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 32 ÷ 100 = 1,766999 kcal"
+        },
+        "g_protein": {
+          "value": 0.17117803,
+          "source": "Matvaretabellen 06.050: 3,1 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 3,1 ÷ 100 = 0,171178 g"
+        },
+        "g_fat": {
+          "value": 0.02208749,
+          "source": "Matvaretabellen 06.050: 0,4 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 0,4 ÷ 100 = 0,022087 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.050: 0 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.08834995,
+          "source": "Matvaretabellen 06.050: 1,6 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 1,6 ÷ 100 = 0,08835 g"
+        },
+        "g_sugar": {
+          "value": 0.08834995,
+          "source": "Matvaretabellen 06.050: 1,6 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 1,6 ÷ 100 = 0,08835 g"
+        },
+        "g_fiber": {
+          "value": 0.27609359,
+          "source": "Matvaretabellen 06.050: 5 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 5 ÷ 100 = 0,276094 g"
+        },
+        "g_salt": {
+          "value": 0.00552187,
+          "source": "Matvaretabellen 06.050: 0,1 g per 100 g",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 0,1 ÷ 100 = 0,005522 g"
+        },
+        "kg_co2e": {
+          "value": 0.00292659,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "14,16 g × 46 ÷ 117,96 × 0,53 ÷ 1000 = 0,002927 kg CO2e"
+        },
+        "nok": {
+          "value": 17.11,
+          "source": "DB-prisrad (ingredient_price_snapshots 57fb0935, Kassalapp 26.12.2026): «Bladpersille 40g pakke», SPAR, 31,9 kr (797,5 kr/kg); hel vare, spiselig andel 66 % (Matvaretabellen 06.050)",
+          "calculation": "14,16 g ÷ 0,66 × 797,5 kr/kg ÷ 1000 = 17,11 kr"
+        },
+        "nok_low": {
+          "value": 17.11,
+          "source": "DB-prisrad (ingredient_price_snapshots 57fb0935, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 57fb0935, Kassalapp 26.12.2026): «Bladpersille 40g pakke», SPAR, 31,9 kr (797,5 kr/kg); hel vare, spiselig andel 66 % (Matvaretabellen 06.050)",
+          "calculation": "14,16 g ÷ 0,66 × 797,5 kr/kg ÷ 1000 = 17,11 kr"
+        },
+        "nok_high": {
+          "value": 18.71909091,
+          "source": "DB-prisrad (ingredient_price_snapshots 57fb0935, Kassalapp 26.12.2026): øvre spenn i prisraden (872,5 kr/kg); hel vare, spiselig andel 66 % (Matvaretabellen 06.050)",
+          "calculation": "14,16 g ÷ 0,66 × 872,5 kr/kg ÷ 1000 = 18,719091 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pinjekjerner",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "section": "Urtepanering",
+        "optional": false,
+        "sourceLines": ["1 tablespoon pine nuts"],
+        "coating": {
+          "role": "crumb"
+        }
+      },
+      "grams": {
+        "value": 9.0,
+        "source": "Matvaretabellen 06.614 «Pinjekjerner»: 1 dl = 60 g",
+        "calculation": "1 ss = 15 ml; 15 ml × 60 g ÷ 100 ml = 9 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 23.33926755,
+          "source": "Matvaretabellen 06.614: 665 kcal per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 665 ÷ 100 = 23,339268 kcal"
+        },
+        "g_protein": {
+          "value": 0.491353,
+          "source": "Matvaretabellen 06.614: 14 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 14 ÷ 100 = 0,491353 g"
+        },
+        "g_fat": {
+          "value": 2.1724822,
+          "source": "Matvaretabellen 06.614: 61,9 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 61,9 ÷ 100 = 2,172482 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.15091556,
+          "source": "Matvaretabellen 06.614: 4,3 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 4,3 ÷ 100 = 0,150916 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.34745677,
+          "source": "Matvaretabellen 06.614: 9,9 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 9,9 ÷ 100 = 0,347457 g"
+        },
+        "g_sugar": {
+          "value": 0.16846389,
+          "source": "Matvaretabellen 06.614: 4,8 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 4,8 ÷ 100 = 0,168464 g"
+        },
+        "g_fiber": {
+          "value": 0.21057986,
+          "source": "Matvaretabellen 06.614: 6 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 6 ÷ 100 = 0,21058 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.614: 0 g per 100 g",
+          "calculation": "9 g × 46 ÷ 117,96 × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.00150916,
+          "source": "Poore & Nemecek (2018) Nuts: 0,43 kg CO2e per kg",
+          "calculation": "9 g × 46 ÷ 117,96 × 0,43 ÷ 1000 = 0,001509 kg CO2e"
+        },
+        "nok": {
+          "value": 6.91714286,
+          "source": "DB-prisrad (ingredient_price_snapshots ea85be56, Kassalapp 28.12.2026): «Pinjekjerner Naturell 35g Grønn&frisk», Meny, 26,9 kr (768,5714 kr/kg)",
+          "calculation": "9 g × 768,5714 kr/kg ÷ 1000 = 6,917143 kr"
+        },
+        "nok_low": {
+          "value": 5.62221,
+          "source": "DB-prisrad (ingredient_price_snapshots ea85be56, Kassalapp 28.12.2026): nedre spenn i prisraden (624,69 kr/kg)",
+          "calculation": "9 g × 624,69 kr/kg ÷ 1000 = 5,62221 kr"
+        },
+        "nok_high": {
+          "value": 7.182,
+          "source": "DB-prisrad (ingredient_price_snapshots ea85be56, Kassalapp 28.12.2026): øvre spenn i prisraden (798 kr/kg)",
+          "calculation": "9 g × 798 kr/kg ÷ 1000 = 7,182 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "eller avokadoolje",
+        "section": "Urtepanering",
+        "optional": false,
+        "sourceLines": ["2 tablespoons avocado oil or olive oil"],
+        "coating": {
+          "role": "crumb_mix"
+        }
+      },
+      "grams": {
+        "value": 27.0,
+        "source": "Matvaretabellen 08.019 «Olivenolje»: 1 dl = 90 g",
+        "calculation": "2 ss = 30 ml; 30 ml × 90 g ÷ 100 ml = 27 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 93.91861648,
+          "source": "Matvaretabellen 08.019: 892 kcal per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 892 ÷ 100 = 93,918616 kcal"
+        },
+        "g_protein": {
+          "value": 0.02105799,
+          "source": "Matvaretabellen 08.019: 0,2 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 0,2 ÷ 100 = 0,021058 g"
+        },
+        "g_fat": {
+          "value": 10.42370295,
+          "source": "Matvaretabellen 08.019: 99 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 99 ÷ 100 = 10,423703 g"
+        },
+        "g_saturated_fat": {
+          "value": 1.474059,
+          "source": "Matvaretabellen 08.019: 14 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 14 ÷ 100 = 1,474059 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 46 ÷ 117,96 × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.05706714,
+          "source": "Poore & Nemecek (2018) Olive Oil: 5,42 kg CO2e per kg",
+          "calculation": "27 g × 46 ÷ 117,96 × 5,42 ÷ 1000 = 0,057067 kg CO2e"
+        },
+        "nok": {
+          "value": 2.697,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,9 kr (99,8889 kr/kg)",
+          "calculation": "27 g × 99,8889 kr/kg ÷ 1000 = 2,697 kr"
+        },
+        "nok_low": {
+          "value": 2.697,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,9 kr (99,8889 kr/kg)",
+          "calculation": "27 g × 99,8889 kr/kg ÷ 1000 = 2,697 kr"
+        },
+        "nok_high": {
+          "value": 5.994,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): øvre spenn i prisraden (222 kr/kg)",
+          "calculation": "27 g × 222 kr/kg ÷ 1000 = 5,994 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "etter smak",
+        "section": "Urtepanering",
+        "optional": false,
+        "sourceLines": ["Salt to taste"]
+      },
+      "grams": {
+        "missing": true,
+        "reason": "Etter smak, uten mengde i kilden"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "etter smak",
+        "section": "Urtepanering",
+        "optional": false,
+        "sourceLines": ["Pepper to taste"]
+      },
+      "grams": {
+        "missing": true,
+        "reason": "Etter smak, uten mengde i kilden"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-lysing",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "canonicalQuantity": 200,
+        "canonicalUnit": "g",
+        "countedUnit": "filet",
+        "section": "Fisk",
+        "optional": false,
+        "sourceLines": ["2 ea. (200 g) hake fillets"],
+        "coating": {
+          "role": "coated"
+        }
+      },
+      "grams": {
+        "value": 200.0,
+        "source": "Oppskriftslinjen: 2 fileter på til sammen 200 g (kilden: 2 ea. (200 g))",
+        "calculation": "200 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 168.0,
+          "source": "Matvaretabellen 04.004: 84 kcal per 100 g",
+          "calculation": "200 g × 84 ÷ 100 = 168 kcal"
+        },
+        "g_protein": {
+          "value": 38.0,
+          "source": "Matvaretabellen 04.004: 19 g per 100 g",
+          "calculation": "200 g × 19 ÷ 100 = 38 g"
+        },
+        "g_fat": {
+          "value": 1.8,
+          "source": "Matvaretabellen 04.004: 0,9 g per 100 g",
+          "calculation": "200 g × 0,9 ÷ 100 = 1,8 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.2,
+          "source": "Matvaretabellen 04.004: 0,1 g per 100 g",
+          "calculation": "200 g × 0,1 ÷ 100 = 0,2 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0,
+          "source": "Matvaretabellen 04.004: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 04.004: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 04.004: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.4,
+          "source": "Matvaretabellen 04.004: 0,2 g per 100 g",
+          "calculation": "200 g × 0,2 ÷ 100 = 0,4 g"
+        },
+        "kg_co2e": {
+          "value": 1.57,
+          "source": "AGRIBALYSE 3.2 «Merlu, filet, surgelé, cru»: 7,85 kg CO2e per kg",
+          "calculation": "200 g × 7,85 ÷ 1000 = 1,57 kg CO2e"
+        },
+        "nok": {
+          "value": 91.8,
+          "source": "DB-prisrad (ingredient_price_snapshots 8da433b7, Kassalapp 28.12.2026): «Lysing Filet Vill pr Kg», Meny, 459 kr (459 kr/kg)",
+          "calculation": "200 g × 459 kr/kg ÷ 1000 = 91,8 kr"
+        },
+        "nok_low": {
+          "value": 91.8,
+          "source": "DB-prisrad (ingredient_price_snapshots 8da433b7, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 8da433b7, Kassalapp 28.12.2026): «Lysing Filet Vill pr Kg», Meny, 459 kr (459 kr/kg)",
+          "calculation": "200 g × 459 kr/kg ÷ 1000 = 91,8 kr"
+        },
+        "nok_high": {
+          "value": 119.8,
+          "source": "DB-prisrad (ingredient_price_snapshots 8da433b7, Kassalapp 28.12.2026): øvre spenn i prisraden (599 kr/kg)",
+          "calculation": "200 g × 599 kr/kg ÷ 1000 = 119,8 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-egg",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "section": "Fisk",
+        "optional": false,
+        "form": "pisket",
+        "sourceLines": ["1 egg, beaten"]
+      },
+      "grams": {
+        "value": 55.0,
+        "source": "Matvaretabellen 02.001 «Egg, rå»: 1 stk = 55 g",
+        "calculation": "1 stk × 55 g = 55 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 81.95,
+          "source": "Matvaretabellen 02.001: 149 kcal per 100 g",
+          "calculation": "55 g × 149 ÷ 100 = 81,95 kcal"
+        },
+        "g_protein": {
+          "value": 7.15,
+          "source": "Matvaretabellen 02.001: 13 g per 100 g",
+          "calculation": "55 g × 13 ÷ 100 = 7,15 g"
+        },
+        "g_fat": {
+          "value": 5.885,
+          "source": "Matvaretabellen 02.001: 10,7 g per 100 g",
+          "calculation": "55 g × 10,7 ÷ 100 = 5,885 g"
+        },
+        "g_saturated_fat": {
+          "value": 1.65,
+          "source": "Matvaretabellen 02.001: 3 g per 100 g",
+          "calculation": "55 g × 3 ÷ 100 = 1,65 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.165,
+          "source": "Matvaretabellen 02.001: 0,3 g per 100 g",
+          "calculation": "55 g × 0,3 ÷ 100 = 0,165 g"
+        },
+        "g_sugar": {
+          "value": 0.165,
+          "source": "Matvaretabellen 02.001: 0,3 g per 100 g",
+          "calculation": "55 g × 0,3 ÷ 100 = 0,165 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 02.001: 0 g per 100 g",
+          "calculation": "55 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.22,
+          "source": "Matvaretabellen 02.001: 0,4 g per 100 g",
+          "calculation": "55 g × 0,4 ÷ 100 = 0,22 g"
+        },
+        "kg_co2e": {
+          "value": 0.25685,
+          "source": "Poore & Nemecek (2018) Eggs: 4,67 kg CO2e per kg",
+          "calculation": "55 g × 4,67 ÷ 1000 = 0,25685 kg CO2e"
+        },
+        "nok": {
+          "value": 3.32777778,
+          "source": "DB-prisrad (ingredient_price_snapshots 42429805, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», SPAR, 59,9 kr / (18 stk × 55 g) (60,5051 kr/kg)",
+          "calculation": "55 g × 60,5051 kr/kg ÷ 1000 = 3,327778 kr"
+        },
+        "nok_low": {
+          "value": 2.511875,
+          "source": "DB-prisrad (ingredient_price_snapshots 42429805, Kassalapp 26.12.2026): nedre spenn i prisraden (40,19 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 02.001)",
+          "calculation": "55 g ÷ 0,88 × 40,19 kr/kg ÷ 1000 = 2,511875 kr"
+        },
+        "nok_high": {
+          "value": 5.65015,
+          "source": "DB-prisrad (ingredient_price_snapshots 42429805, Kassalapp 26.12.2026): øvre spenn i prisraden (102,73 kr/kg)",
+          "calculation": "55 g × 102,73 kr/kg ÷ 1000 = 5,65015 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-sitronsaft",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "litt, til å dryppe over",
+        "section": "Fisk",
+        "optional": false,
+        "sourceLines": ["Lemon juice"]
+      },
+      "grams": {
+        "missing": true,
+        "reason": "Uten mengde i kilden (regel 879c61d9)"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 8,
+        "displayUnit": "g",
+        "canonicalQuantity": 8,
+        "canonicalUnit": "g",
+        "note": "anslått mengde; litt, til å dryppe over fisken før steking",
+        "section": "Fisk",
+        "optional": false,
+        "sourceLines": ["a little oil"]
+      },
+      "grams": {
+        "value": 8.0,
+        "source": "Regel ff216e70: 3 g fett per 100 g mat i ovnen, regnet av fisken og paneringen som fester seg; olivenolje er 99 % fett",
+        "calculation": "(200 + 46 + 10,528993) g × 3 ÷ 100 ÷ 0,99 = 7,773606, avrundet til 8 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 71.36,
+          "source": "Matvaretabellen 08.019: 892 kcal per 100 g",
+          "calculation": "8 g × 892 ÷ 100 = 71,36 kcal"
+        },
+        "g_protein": {
+          "value": 0.016,
+          "source": "Matvaretabellen 08.019: 0,2 g per 100 g",
+          "calculation": "8 g × 0,2 ÷ 100 = 0,016 g"
+        },
+        "g_fat": {
+          "value": 7.92,
+          "source": "Matvaretabellen 08.019: 99 g per 100 g",
+          "calculation": "8 g × 99 ÷ 100 = 7,92 g"
+        },
+        "g_saturated_fat": {
+          "value": 1.12,
+          "source": "Matvaretabellen 08.019: 14 g per 100 g",
+          "calculation": "8 g × 14 ÷ 100 = 1,12 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "8 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "8 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "8 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "8 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.04336,
+          "source": "Poore & Nemecek (2018) Olive Oil: 5,42 kg CO2e per kg",
+          "calculation": "8 g × 5,42 ÷ 1000 = 0,04336 kg CO2e"
+        },
+        "nok": {
+          "value": 0.79911111,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,9 kr (99,8889 kr/kg)",
+          "calculation": "8 g × 99,8889 kr/kg ÷ 1000 = 0,799111 kr"
+        },
+        "nok_low": {
+          "value": 0.79911111,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,9 kr (99,8889 kr/kg)",
+          "calculation": "8 g × 99,8889 kr/kg ÷ 1000 = 0,799111 kr"
+        },
+        "nok_high": {
+          "value": 1.776,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): øvre spenn i prisraden (222 kr/kg)",
+          "calculation": "8 g × 222 kr/kg ÷ 1000 = 1,776 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-salat",
+        "displayQuantity": 200,
+        "displayUnit": "g",
+        "canonicalQuantity": 200,
+        "canonicalUnit": "g",
+        "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med",
+        "section": "Fisk",
+        "optional": false,
+        "isGarnish": true,
+        "sourceLines": ["dressed salad"],
+        "gramPerServing": 100
+      },
+      "grams": {
+        "value": 200.0,
+        "source": "Regel ae2fcaee: salat som tilbehør er 100 g per person (Helsedirektoratet: «en liten bolle med salat»)",
+        "calculation": "2 porsjoner × 100 g = 200 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 22.0,
+          "source": "Matvaretabellen 06.058: 11 kcal per 100 g",
+          "calculation": "200 g × 11 ÷ 100 = 22 kcal"
+        },
+        "g_protein": {
+          "value": 2.4,
+          "source": "Matvaretabellen 06.058: 1,2 g per 100 g",
+          "calculation": "200 g × 1,2 ÷ 100 = 2,4 g"
+        },
+        "g_fat": {
+          "value": 0.2,
+          "source": "Matvaretabellen 06.058: 0,1 g per 100 g",
+          "calculation": "200 g × 0,1 ÷ 100 = 0,2 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.058: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 1.4,
+          "source": "Matvaretabellen 06.058: 0,7 g per 100 g",
+          "calculation": "200 g × 0,7 ÷ 100 = 1,4 g"
+        },
+        "g_sugar": {
+          "value": 1.4,
+          "source": "Matvaretabellen 06.058: 0,7 g per 100 g",
+          "calculation": "200 g × 0,7 ÷ 100 = 1,4 g"
+        },
+        "g_fiber": {
+          "value": 2.0,
+          "source": "Matvaretabellen 06.058: 1 g per 100 g",
+          "calculation": "200 g × 1 ÷ 100 = 2 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.058: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.106,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "200 g × 0,53 ÷ 1000 = 0,106 kg CO2e"
+        },
+        "nok": {
+          "value": 25.46099291,
+          "source": "DB-prisrad (ingredient_price_snapshots 29906866, Kassalapp 28.12.2026): «Hjertesalat 2pk Gartner», Meny, 35,9 kr (119,6667 kr/kg); hel vare, spiselig andel 94 % (Matvaretabellen 06.058)",
+          "calculation": "200 g ÷ 0,94 × 119,6667 kr/kg ÷ 1000 = 25,460993 kr"
+        },
+        "nok_low": {
+          "value": 14.18510638,
+          "source": "DB-prisrad (ingredient_price_snapshots 29906866, Kassalapp 28.12.2026): nedre spenn i prisraden (66,67 kr/kg); hel vare, spiselig andel 94 % (Matvaretabellen 06.058)",
+          "calculation": "200 g ÷ 0,94 × 66,67 kr/kg ÷ 1000 = 14,185106 kr"
+        },
+        "nok_high": {
+          "value": 62.25,
+          "source": "DB-prisrad (ingredient_price_snapshots 29906866, Kassalapp 28.12.2026): øvre spenn i prisraden (311,25 kr/kg)",
+          "calculation": "200 g × 311,25 kr/kg ÷ 1000 = 62,25 kr"
+        }
+      }
+    }
+  ],
+  "perServing": {
+    "kcal": {
+      "value": 301.03783825,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(139,740793 + 1,766999 + 23,339268 + 93,918616 + 168 + 81,95 + 71,36 + 22) ÷ 2 porsjoner = 301,037838 kcal"
+    },
+    "g_protein": {
+      "value": 26.28744964,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(4,32531 + 0,171178 + 0,491353 + 0,021058 + 38 + 7,15 + 0,016 + 2,4) ÷ 2 porsjoner = 26,28745 g"
+    },
+    "g_fat": {
+      "value": 15.89370142,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(3,36413 + 0,022087 + 2,172482 + 10,423703 + 1,8 + 5,885 + 7,92 + 0,2) ÷ 2 porsjoner = 15,893701 g"
+    },
+    "g_saturated_fat": {
+      "value": 2.4823296,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,369685 + 0 + 0,150916 + 1,474059 + 0,2 + 1,65 + 1,12 + 0) ÷ 2 porsjoner = 2,48233 g"
+    },
+    "g_carbohydrate": {
+      "value": 12.07245829,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(22,14411 + 0,08835 + 0,347457 + 0 + 0 + 0,165 + 0 + 1,4) ÷ 2 porsjoner = 12,072458 g"
+    },
+    "g_sugar": {
+      "value": 1.02181231,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,221811 + 0,08835 + 0,168464 + 0 + 0 + 0,165 + 0 + 1,4) ÷ 2 porsjoner = 1,021812 g"
+    },
+    "g_fiber": {
+      "value": 2.16754832,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(1,848423 + 0,276094 + 0,21058 + 0 + 0 + 0 + 0 + 2) ÷ 2 porsjoner = 2,167548 g"
+    },
+    "g_salt": {
+      "value": 0.49760326,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,369685 + 0,005522 + 0 + 0 + 0,4 + 0,22 + 0 + 0) ÷ 2 porsjoner = 0,497603 g"
+    },
+    "kg_co2e": {
+      "value": 1.04787669,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,05804 + 0,002927 + 0,001509 + 0,057067 + 1,57 + 0,25685 + 0,04336 + 0,106) ÷ 2 porsjoner = 1,047877 kg CO2e"
+    },
+    "nok": {
+      "value": 79.44776233,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(10,7835 + 17,11 + 6,917143 + 2,697 + 91,8 + 3,327778 + 0,799111 + 25,460993) ÷ 2 porsjoner = 79,447762 kr"
+    },
+    "nok_low": {
+      "value": 71.13569125,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(7,54608 + 17,11 + 5,62221 + 2,697 + 91,8 + 2,511875 + 0,799111 + 14,185106) ÷ 2 porsjoner = 71,135691 kr"
+    },
+    "nok_high": {
+      "value": 117.19127045,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(13,0113 + 18,719091 + 7,182 + 5,994 + 119,8 + 5,65015 + 1,776 + 62,25) ÷ 2 porsjoner = 117,19127 kr"
+    }
+  },
+  "completeness": {
+    "nutrition": false,
+    "environment": false,
+    "price": false
+  },
+  "notes": [
+    "Masse per porsjon: 259,8 g råvarer, med bare den delen av paneringen som fester seg.",
+    "Panering (regel 0bff400d): fisken vendes bare i strø, så 23 g strø fester seg per 100 g fisk, 46 g av 117,96 g. Det er 39 % av brødsmulene, persillen, pinjekjernene og oljen i strøet. Næring og klima regnes av det, prisen av alt. Gram på linjene er mengden i oppskriften.",
+    "Fisken: kilden sier «2 ea. (200 g) hake fillets». Det leses som 200 g til sammen. Leses det som 200 g per filet, blir porsjonen omtrent dobbelt så stor.",
+    "Lysing: Matvaretabellen har ikke lysing, så næringen er for brosme, en annen mager hvit fisk.",
+    "Salat: kilden oppgir ingen mengde. 100 g per person er et anslag (regel ae2fcaee), og dressingen er ikke regnet med.",
+    "Egg: hele egget er regnet med, men noe blir igjen i skålen.",
+    "Salt og pepper «etter smak» og sitronsaft har ingen mengde (regel 6b54d4c1 og 879c61d9), så næring, klima og pris er delsummer. Saltet er derfor for lavt.",
+    "Brødsmuler: næringen er lånt fra lyst knekkebrød og vekten per dl fra kavring.",
+    "Olje over fisken: kilden oppgir ingen mengde. 8 g er et anslag (regel ff216e70)."
+  ]
+}
