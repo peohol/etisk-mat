@@ -18,8 +18,8 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     servings: 4,
     energyPerServingKcal: null,
     scores: [],
+    diet: null,
     dietChips: [],
-    healthValue: null,
     searchText: "",
     ingredientIds: [],
     allergens: { certain: [], varying: [], unknown: [] },
@@ -61,6 +61,29 @@ describe("sortMetric", () => {
     // 81 / 25 kr = 3,24 → 3,2.
     const it2 = item({ pricePerServingNok: 24, scores: [score("health", 81, 0.1)] });
     expect(sortMetric(it2, "ratio-health", null)).toEqual({ value: 3.2, preliminary: true });
+  });
+
+  it("sorterer på dyrevelferd, og holder retter uten vurdering utenfor", () => {
+    const scored = item({ pricePerServingNok: 10, scores: [score("welfare", 61.8)] });
+    expect(sortMetric(scored, "welfare", null)).toEqual({ value: 62, preliminary: false });
+    // 62 / 10 kr = 6,2.
+    expect(sortMetric(scored, "ratio-welfare", null)?.value).toBe(6.2);
+    // Uvurdert er ukjent, ikke dårlig: nederst begge veier.
+    const list = [
+      item({ title: "Uvurdert" }),
+      item({ title: "Egg", scores: [score("welfare", 62)] }),
+      item({ title: "Vegansk", scores: [score("welfare", 100)] }),
+    ];
+    expect(titles(sortRecipes(list, "welfare", "desc", null))).toEqual([
+      "Vegansk",
+      "Egg",
+      "Uvurdert",
+    ]);
+    expect(titles(sortRecipes(list, "welfare", "asc", null))).toEqual([
+      "Egg",
+      "Vegansk",
+      "Uvurdert",
+    ]);
   });
 
   it("ratio er null når skår eller pris mangler", () => {

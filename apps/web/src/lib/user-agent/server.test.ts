@@ -130,6 +130,18 @@ describe("search_recipes", () => {
     expect(result.hiddenByProfile).toBe(hidden.length);
   });
 
+  it("filtrerer og sorterer på dyrevelferd", async () => {
+    const search = { sort: "welfare", sortDirection: "asc", limit: 25 };
+    const all = await call("search_recipes", search, serverFor(saved({})));
+    const strict = await call(
+      "search_recipes",
+      { ...search, minWelfare: 90 },
+      serverFor(saved({})),
+    );
+    expect(strict.total).toBeGreaterThan(0);
+    expect(strict.total).toBeLessThan(all.total);
+  });
+
   it("skjuler det profilen unngår, og viser det bare når det bes om uttrykkelig", async () => {
     const server = serverFor(saved({ excludedAllergens: ["melk"] }));
     const search = { query: "tomatsuppe", limit: 25 };

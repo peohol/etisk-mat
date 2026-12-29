@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { detectAllergens } from "./allergen";
 import {
   AnimalOrigin,
@@ -186,7 +187,12 @@ export function isPartlyAnimal(ingredient: AnimalOriginInput): boolean {
   );
 }
 
-export type RecipeDiet = "vegansk" | "vegetarisk";
+export const RecipeDiet = z.enum(["vegetarisk", "vegansk"]);
+export type RecipeDiet = z.infer<typeof RecipeDiet>;
+
+/** Passer en rett med dette kostmerket for den som vil ha `wanted`? Vegansk mat er også vegetarisk. */
+export const dietSatisfies = (diet: RecipeDiet | null, wanted: RecipeDiet): boolean =>
+  diet === wanted || diet === "vegansk";
 
 export interface RecipeDietResult {
   /** Merket som er sikkert, eller utelatt når ingen merking er trygg. */

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RecipeDiet } from "./animalOrigin";
 import { Id, IsoDateTime } from "./common";
 import { IngredientPreferences } from "./ingredientPreferences";
 
@@ -29,9 +30,11 @@ export const RecipeSortKey = z.enum([
   "price",
   "health",
   "environment",
+  "welfare",
   "ethics",
   "ratio-health",
   "ratio-environment",
+  "ratio-welfare",
   "ratio-ethics",
 ]);
 export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
@@ -39,14 +42,6 @@ export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
 /** Sorteringsretning: høy→lav (desc) eller lav→høy (asc). */
 export const RecipeSortDirection = z.enum(["desc", "asc"]);
 export type RecipeSortDirection = z.infer<typeof RecipeSortDirection>;
-
-/** Diett-flagg brukeren kan filtrere på som standard. */
-export const DietPreferences = z.object({
-  vegansk: z.boolean().default(false),
-  vegetarisk: z.boolean().default(false),
-  glutenfri: z.boolean().default(false),
-});
-export type DietPreferences = z.infer<typeof DietPreferences>;
 
 /** Lagrede standardvalg for oppskriftsfiltrering (speiler filtrene i RecipesList). */
 export const RecipeFilterPreferences = z.object({
@@ -72,9 +67,12 @@ export const RecipeFilterPreferences = z.object({
   minHealth: z.number().min(0).max(100).default(0),
   /** Minimum miljøskår (0 = ingen grense). */
   minEnvironment: z.number().min(0).max(100).default(0),
+  /** Minimum dyrevelferdsskår (0 = ingen grense). */
+  minWelfare: z.number().min(0).max(100).default(0),
   /** Minimum etikkskår (0 = ingen grense). */
   minEthics: z.number().min(0).max(100).default(0),
-  diets: DietPreferences.default({}),
+  /** Bare vegetariske (også veganske) eller bare veganske retter. `null` = alle. */
+  diet: RecipeDiet.nullable().default(null),
 });
 export type RecipeFilterPreferences = z.infer<typeof RecipeFilterPreferences>;
 
