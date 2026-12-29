@@ -1,5 +1,5 @@
 import "server-only";
-import type { Recipe } from "@etisk-mat/domain";
+import type { Clarification, Recipe } from "@etisk-mat/domain";
 import {
   gapDimensionKey,
   isRecipeHeldBack,
@@ -25,7 +25,7 @@ import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { pipelineRecipesById } from "@/data/pipeline-recipes";
 import { resolveMergedIngredients } from "@/data/published-ingredients";
 import { loadCandidateRecipe } from "@/data/recipe-review";
-import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
+import { ruleAllowsCountedLineWithoutWeight } from "@/lib/agent-api/gap-rules";
 import {
   pipelineRecipeView,
   previewSubRecipeLink,
@@ -50,6 +50,10 @@ import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review"
  * Det eneste redaktøren da legger til selv, er bildet. Hullene leses levende (samme mål som ingredienssiden), ikke fra de foreldede problemkortene.
  */
 
+/** Hele krydder (laurbærblad) og urter i blader trenger ikke vekt når en avgjort regel sier det. */
+const needsWeightUnder = (rules: readonly Clarification[]) => (line: UnresolvedWeightLine) =>
+  !ruleAllowsCountedLineWithoutWeight(rules, line);
+
 /** Åpne datahull per kandidat. Ukjent kandidat/oppskrift gir ingen oppføring. */
 export async function loadRecipeDataGapsByCandidate(
   candidateIds: readonly string[],
@@ -63,9 +67,7 @@ export async function loadRecipeDataGapsByCandidate(
     loadDecidedClarificationRules(),
     loadActiveDisplayOverrides(),
   ]);
-  // Et helt krydder i stykk (laurbærblad) trenger ikke vekt når en avgjort regel sier det (ADR 0190 pkt. 8).
-  const needsWeight = (line: UnresolvedWeightLine) =>
-    !ruleAllowsCountedSpiceWithoutWeight(rules, line);
+  const needsWeight = needsWeightUnder(rules);
   const recipesById = pipelineRecipesById();
   const gapByIngredientId = new Map(open.map((gap) => [gap.ingredientId, gap] as const));
   const isLasting = (ingredientId: string) => {
@@ -114,25 +116,23 @@ export async function loadRecipeDataGapsByCandidate(
 }
 
 /**
- * Posisjonene til linjene i en kandidat som fortsatt ikke kan regnes om til gram, målt nå med samme
- * regel og data som nettsiden (#582). `null` når oppskriften ikke kan leses.
+ * Posisjonene til linjene i en kandidat som fortsatt mangler vekt de trenger, målt nå med samme regler og data
+ * som nettsiden (#582). `null` når oppskriften ikke kan leses.
  */
 export async function loadUnresolvedWeightPositions(
   candidateId: string,
 ): Promise<ReadonlySet<number> | null> {
   const recipe = loadCandidateRecipe(candidateId);
   if (!recipe) return null;
-  const [borrowExpansion, displayOverrides] = await Promise.all([
+  const [borrowExpansion, displayOverrides, rules] = await Promise.all([
     loadActiveBorrowExpansion(),
     loadActiveDisplayOverrides(),
+    loadDecidedClarificationRules(),
   ]);
   return new Set(
-    recipeUnresolvedWeightLines(
-      recipe,
-      borrowExpansion,
-      pipelineRecipesById(),
-      displayOverrides,
-    ).map((line) => line.linePosition),
+    recipeUnresolvedWeightLines(recipe, borrowExpansion, pipelineRecipesById(), displayOverrides)
+      .filter(needsWeightUnder(rules))
+      .map((line) => line.linePosition),
   );
 }
 

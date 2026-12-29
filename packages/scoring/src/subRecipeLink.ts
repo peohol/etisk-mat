@@ -59,7 +59,7 @@ export function checkSubRecipeLink(
   if (line === undefined) return { ok: false, reason: "no_weight" };
   const linked: Recipe = { ...recipe, ingredients: [{ ...line, subRecipeId }] };
   const missing = unresolvedWeightLines(linked, context).filter(
-    (item) => item.subRecipeId !== undefined && item.negligible !== true,
+    (item) => item.subRecipeId !== undefined && item.uncounted === undefined,
   );
   if (missing.length > 0) return { ok: false, reason: "missing_within", missing };
   const { effectiveRecipe, expansions } = buildEffectiveRecipe(linked, context);

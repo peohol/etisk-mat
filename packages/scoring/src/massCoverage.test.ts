@@ -97,14 +97,14 @@ describe("felles dekningsgate (ADR 20261214-0rc7)", () => {
         lineIndex: 6,
         reason: "missing_canonical_mass",
         upperBoundGrams: undefined,
-        negligible: true,
+        uncounted: "whole_spice",
       },
     ]);
     expect(meetsMassResolutionCoverage(withBay)).toBe(true);
 
     // En annen telt vare uten vekt (ikke et helt krydder) teller fortsatt mot dekningen.
     const withLemon = resolveRecipeMassLines(recipeOf([...lines, counted("x", 1)]), ingredients);
-    expect(withLemon.unresolvedMassLines[0]?.negligible).toBeUndefined();
+    expect(withLemon.unresolvedMassLines[0]?.uncounted).toBeUndefined();
     expect(meetsMassResolutionCoverage(withLemon)).toBe(false);
   });
 });

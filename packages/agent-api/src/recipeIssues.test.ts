@@ -1721,6 +1721,175 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
   });
 
+  describe("kyllingfilet i stykk og salat som tilbehør etter regel (ADR 0184 pkt. 19, #957)", () => {
+    const ruleWith = (grant: string) =>
+      ({
+        id: "95700000-0000-4000-8000-000000000001",
+        status: "decided",
+        title: "Når oppskriften ikke oppgir vekt",
+        answer: "Ja.",
+        options: [{ label: "Ja", consequence: "Vises som anslag.", grants: [grant] }],
+        chosenOption: 0,
+        scope: { taskKinds: ["resolve_recipe_issue"] },
+      }) as unknown as Clarification;
+
+    async function start(
+      line: Partial<RecipeIssueRecipe["ingredients"][number]>,
+      kind: RecipeIssueView["kind"],
+      rules: Clarification[],
+      facts: Record<string, unknown> | null,
+      origin: Partial<RecipeIssueRecipe> = {},
+    ) {
+      const base = setup({ optional: false, ...line }, [], [issue("issue-957", kind)], origin);
+      const ports = {
+        ...base.ports,
+        recipeIssues: { ...base.ports.recipeIssues, portionMassFacts: async () => facts },
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            rules.filter((item) => statuses.includes(item.status)),
+        } as unknown as ClarificationPort,
+      } as typeof base.ports;
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = base.resolveOne("issue-957");
+      base.claim(task.id);
+      const propose = (displayQuantity: number, displayUnit: string) =>
+        dispatch(ports, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution: { action: "set_quantity", displayQuantity, displayUnit },
+            rationale: "Kilden oppgir ingen vekt, og en regel gjelder.",
+          },
+        });
+      const proposed = () =>
+        [...base.tasks.values()].find((item) => item.kind === "quality_check")?.payload;
+      return { propose, proposed };
+    }
+
+    const FILLETS = {
+      ingredientId: "ing-kyllingfilet",
+      name: "Kyllingfilet",
+      displayQuantity: 4,
+      displayUnit: "stk",
+      note: "brystfileter uten skinn og bein",
+      unspecifiedQuantity: false,
+      sourceLines: ["4 skinless boneless chicken breast halves, thinly sliced crosswise"],
+    };
+    const FILLET_FACTS = {
+      sourceFoodName: "Kyllingfilet",
+      servingPortion: { grams: 195, foodName: "Kylling, filet, uten skinn, rå" },
+    };
+    const FILLET_RULE = ruleWith("chicken_fillet_weight");
+
+    it("fire kyllingfileter er 4 × 195 = 780 g, og bare vekten er merket som anslag", async () => {
+      const { propose, proposed } = await start(
+        FILLETS,
+        "missing_weight",
+        [FILLET_RULE],
+        FILLET_FACTS,
+      );
+      expect(await propose(4, "stk")).toMatchObject({ ok: true });
+      expect(proposed()).toMatchObject({
+        grantingRule: { id: FILLET_RULE.id },
+        derivedQuantity: {
+          method: "chicken_fillet_weight",
+          grams: 780,
+          gramsPerFillet: 195,
+          sourceFoodName: "Kylling, filet, uten skinn, rå",
+        },
+        resolution: {
+          structuredPayload: {
+            displayQuantity: 4,
+            displayUnit: "stk",
+            canonicalQuantity: 780,
+            canonicalUnit: "g",
+            note: "anslått vekt, 195 g per filet; brystfileter uten skinn og bein",
+          },
+        },
+      });
+    });
+
+    it("uten regel, for små fileter og for andre varer mangler vekten fortsatt", async () => {
+      const missing = { ok: false, code: "weight_still_missing" };
+      const propose = async (
+        line: object,
+        rules = [FILLET_RULE],
+        facts: Record<string, unknown> | null = FILLET_FACTS,
+        quantity = 4,
+      ) =>
+        (await start({ ...FILLETS, ...line }, "missing_weight", rules, facts)).propose(
+          quantity,
+          "stk",
+        );
+      expect(await propose({}, [])).toMatchObject(missing);
+      expect(await propose({}, [ruleWith("standard_portion")])).toMatchObject(missing);
+      expect(await propose({ sourceLines: ["4 small chicken breasts"] })).toMatchObject(missing);
+      expect(await propose({}, [FILLET_RULE], FILLET_FACTS, 5)).toMatchObject(missing);
+      const turkey = { grams: 195, foodName: "Kalkun, bryst, filet, uten skinn, rå" };
+      expect(
+        await propose({}, [FILLET_RULE], { ...FILLET_FACTS, servingPortion: turkey }),
+      ).toMatchObject(missing);
+      expect(await propose({}, [FILLET_RULE], null)).toMatchObject(missing);
+    });
+
+    const SALAD = {
+      ingredientId: "ing-salat",
+      name: "Salat",
+      note: "med dressing, til servering",
+      sourceLines: ["dressed salad"],
+    };
+    // Matvaretabellen har bare vekten av en desiliter salat.
+    const SALAD_FACTS = { sourceFoodName: "Salat", densityGramPerMl: 0.25 };
+    const SALAD_RULE = ruleWith("side_salad_portion");
+    const salad = (rules = [SALAD_RULE], line: object = {}, origin = {}) =>
+      start({ ...SALAD, ...line }, "ill_defined_quantity", rules, SALAD_FACTS, {
+        servings: 2,
+        ...origin,
+      });
+
+    it("salat til to er 2 × 100 = 200 g, og følger antallet porsjoner", async () => {
+      const { propose, proposed } = await salad();
+      const wrong = await propose(150, "g");
+      expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+      expect(JSON.stringify(wrong)).toContain("200 g");
+      expect(await propose(200, "g")).toMatchObject({ ok: true });
+      expect(proposed()).toMatchObject({
+        derivedQuantity: {
+          method: "side_salad_portion",
+          grams: 200,
+          gramPerServing: 100,
+          sourceId: "src-helsedir-kostrad",
+        },
+        resolution: {
+          structuredPayload: {
+            displayQuantity: 200,
+            displayUnit: "g",
+            gramPerServing: 100,
+            note: "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med",
+          },
+        },
+      });
+    });
+
+    it("salat uten egen regel, til pynt eller med uavklarte porsjoner får ingen mengde", async () => {
+      const missing = { ok: false, code: "quantity_not_in_source" };
+      expect(await (await salad([])).propose(200, "g")).toMatchObject(missing);
+      expect(await (await salad([ruleWith("standard_portion")])).propose(200, "g")).toMatchObject(
+        missing,
+      );
+      expect(await (await salad(undefined, { note: "til pynt" })).propose(200, "g")).toMatchObject(
+        missing,
+      );
+      expect(
+        await (await salad(undefined, { name: "Potetsalat" })).propose(200, "g"),
+      ).toMatchObject(missing);
+      expect(
+        await (await salad(undefined, {}, { servingsNotInSource: true })).propose(200, "g"),
+      ).toMatchObject({ ok: false, code: "reference_unsettled" });
+    });
+  });
+
   describe("smør og olje til steking i panne eller på brød etter regel (ADR 0184 pkt. 13)", () => {
     const rule = {
       id: "ede46865-07a5-47ef-9493-2158722241b8",
