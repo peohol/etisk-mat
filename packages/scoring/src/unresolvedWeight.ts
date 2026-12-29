@@ -69,13 +69,17 @@ export function missingMassCaveats(
   const groups: [string, string[]][] = [
     [
       "Ikke med i skåren fordi vekten mangler",
-      names((line) => needsWeight(line) && !isUnknown(line) && line.negligible !== true),
+      names((line) => needsWeight(line) && !isUnknown(line) && line.uncounted === undefined),
     ],
     ["Ikke med i skåren fordi ingrediensen er ukjent", names(isUnknown)],
     ["Uten mengde i oppskriften, og derfor ikke med i skåren", names((line) => !needsWeight(line))],
     [
       "Hele krydder som tas ut før servering, er ikke med i skåren",
-      names((line) => line.negligible === true),
+      names((line) => line.uncounted === "whole_spice"),
+    ],
+    [
+      "Urter oppgitt i blader er ikke med i skåren",
+      names((line) => line.uncounted === "herb_leaves"),
     ],
   ];
   return groups
