@@ -1,6 +1,6 @@
 # Kunnskapsgrunnlag for menymotoren
 
-27. desember 2026 · Eies av Etisk mat Kunnskap · **Status 28.12.2026: prøvepartiet på fire middager er ferdig og målt (del 10). Resten er ikke bestilt**
+27. desember 2026 · Eies av Etisk mat Kunnskap · **Status 29.12.2026: prøvepartiet på fire og partiet på tolv middager er regnet, kontrollert og målt (del 10 og 11). Resten er ikke bestilt**
 
 Faglig del av [produktplanen](maltidsplanlegging-og-bruker-mcp.md), som Dev eier sammen med den tekniske planen. Samordnet
 med Dev i [#835](https://github.com/peohol/etisk-mat/issues/835) og med Devs [tekniske plan](maltidsplanlegging-teknisk.md). Testmenyer: [fasit for menymotoren](../scoring/fasit/menymotor/README.md).
@@ -370,3 +370,38 @@ målt. Fire retter er for få til å love en dato. Mål på nytt etter de 12 nes
 4. Kjør en rett på nytt først når alle dens saker er avgjort, så antallet kjøringer går ned mot to.
 5. Regn én av fem retter for hånd, som planlagt i del 5. Laks, kylling, kikerter og egg er nå dekket.
 6. Meld en rett klar først når kjente feil i merker, pris og næring er rettet.
+
+## 11. Målt i partiet på tolv
+
+Tolv middager, 28.–29.12.2026 ([#908](https://github.com/peohol/etisk-mat/issues/908)). Samme kilder som i del 10. Tall for køen gjelder alle
+ingrediensoppgaver i perioden og sakene på de tolv rettene. Aktiv tid er tiden en oppgave var reservert.
+
+| Mål | Prøvepartiet (4) | Partiet på tolv |
+|---|---|---|
+| Fra bestilling til alle var regnet og kontrollert | ca. 8 timer | 15,5 timer (18:29–10:02 UTC). Åtte var ferdige etter 4,8 timer. Resten ventet på fire svar fra Peder og ny kode |
+| Aktiv tid i agentkøen, arbeid og kontroll samlet | ca. 45 min per rett | ca. 11 min per rett (2,2 timer i alt) |
+| Oppgaver i køen, arbeid og kontroll samlet | ca. 33 per rett | ca. 26 per rett (154 arbeidsoppgaver og 159 kontroller) |
+| Nye ingredienser | 7 | 14 |
+| Kjøringer per rett | 2, 5, 6 og 7 | 2 til 6, midterste verdi 3 |
+| Forslag avvist i kontroll | 3 av 67 | 6 av 159 |
+| Saker til Dev | 12 | 17, og tre er fortsatt åpne ([#910](https://github.com/peohol/etisk-mat/issues/910), [#915](https://github.com/peohol/etisk-mat/issues/915), [#942](https://github.com/peohol/etisk-mat/issues/942)) |
+| Nye regler Peder måtte avgjøre | 4, på to kort | 4, på to kort. Målet på høyst 2 per 10 retter er ikke nådd |
+| Høyst 30 minutter aktiv tid (anslag) | ikke satt mål | 7 av 12. Målet var 6 |
+| Helt måltid til middag alene | 1 av 4 | 3 av 12: pastaen, fiskegryten og laksen med chilisaus |
+
+Håndregning, koding og kjøring av oppskrifter er ikke med i aktiv tid og er ikke målt. Prisen på frikadellene ble rettet fra 44 til 42 kr etter at retten
+var meldt klar ([#951](https://github.com/peohol/etisk-mat/issues/951)). Revisjonen av stegene ([#959](https://github.com/peohol/etisk-mat/issues/959)) er en egen bestilling og
+er ikke med. Fire retter venter på den før de meldes klare.
+
+**Hva det betyr.** Vi har 19 middager, 11 av dem vegetariske. Planen sa minst 12. Det er fortsatt nok til fire vegetarmiddager i uka i to uker. Det mangler 21–31 for å nå 40–50. Arbeidet per
+rett gikk ned til omtrent en firedel, fordi reglene var på plass og ingrediensene gikk igjen. Det som stopper nå, er nye mengdeord i kilden og hull i
+næringstabellen, ikke antall agenter.
+
+**Den største svakheten er tilbehøret.** Ni av tolv retter mangler grønnsaker, noe mettende eller protein for å være en hel middag. Flere slike
+retter gjør ikke motoren mye bedre før den kan legge til tilbehør.
+
+**Anbefalt før neste parti**
+
+1. Lag først noen få enkle tilbehør, som kokte poteter, salat, råkost og brød, og godkjenn reglene for kombinasjoner i del 3.
+2. Velg deretter retter som er hele måltider alene, og minst halvparten vegetariske.
+3. Behold leseregelen fra del 10. Kjør importen for hele partiet først, så alle regelspørsmål kan samles på ett kort samme dag.
