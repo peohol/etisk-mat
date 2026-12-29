@@ -41,7 +41,7 @@ const STATUS_META: Record<
   },
   limited: {
     label: "Begrenset bruk",
-    chip: "bg-orange-100 text-orange-900",
+    chip: "bg-blue-100 text-blue-900",
     explanation:
       "Kilden brukes bare som faglig referanse eller til kontroll – ikke som datakilde i appen.",
   },
@@ -66,7 +66,7 @@ function SourceCard({ source }: { source: SourceCardView }) {
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="mr-1 text-base font-semibold text-gray-900">{source.title}</h3>
         <span
-          className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${status.chip}`}
+          className={`inline-block rounded-chip px-2 py-0.5 text-xs font-semibold ${status.chip}`}
         >
           {status.label}
         </span>
@@ -106,9 +106,7 @@ function SourceCard({ source }: { source: SourceCardView }) {
             Besøk kilden <Icon name="external" size={12} />
           </a>
         ) : null}
-        {source.reviewedLine ? (
-          <span className="text-gray-500">{source.reviewedLine}</span>
-        ) : null}
+        {source.reviewedLine ? <span className="text-gray-500">{source.reviewedLine}</span> : null}
       </div>
 
       {source.details.length > 0 ? (
@@ -136,9 +134,7 @@ export function SourcesBrowser({ sources }: { sources: SourceCardView[] }) {
   const query = q.trim().toLowerCase();
 
   const groups = useMemo(() => {
-    const hits = query
-      ? sources.filter((source) => source.searchText.includes(query))
-      : sources;
+    const hits = query ? sources.filter((source) => source.searchText.includes(query)) : sources;
     return GROUP_ORDER.map((statusKey) => ({
       statusKey,
       meta: STATUS_META[statusKey],

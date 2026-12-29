@@ -426,11 +426,11 @@ export default async function AdminRecipeReviewPage({
             : ""}
         </p>
         {recipePreview ? (
-          <div className="mt-3 rounded-2xl border border-gray-200 bg-white px-3 py-2 sm:px-5">
+          <div className="mt-3 rounded-lg border border-gray-200 px-3 py-2 sm:px-5">
             {recipePreview}
           </div>
         ) : detail.recipe ? (
-          <div className="mt-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="mt-3 rounded-lg border border-gray-200 bg-white p-4">
             <p className="text-sm text-amber-800">
               Full forhåndsvisning er ikke tilgjengelig for denne kandidaten ennå (en eller flere
               ingredienser mangler i registeret) – her er en forenklet visning.
@@ -558,10 +558,7 @@ export default async function AdminRecipeReviewPage({
                     sekunder (ruta tillater opptil 60 s), så nødbremsen heves over det så indikatoren
                     ikke slukner før handlingen faktisk er ferdig og siden svarer. */}
                 <FormBusyIndicator slowActionMs={65000} />
-                <button
-                  type="submit"
-                  className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"
-                >
+                <button type="submit" className="em-btn em-btn--primary">
                   Gjør synlig på nettstedet
                 </button>
                 <span className="ml-2 align-middle text-xs text-gray-500">
@@ -695,7 +692,7 @@ export default async function AdminRecipeReviewPage({
             <div className="mt-3">
               <ConfirmSubmitButton
                 confirmText="Forkaste oppskriften? Den arkiveres ved neste kjøring. Du kan angre før det."
-                className="rounded border border-red-300 px-3 py-1 text-sm font-medium text-red-700 hover:bg-red-50"
+                className="em-btn em-btn--ghost em-btn--sm text-red-700"
               >
                 Forkast
               </ConfirmSubmitButton>
@@ -753,7 +750,7 @@ export default async function AdminRecipeReviewPage({
               <div className="mt-3">
                 <ConfirmSubmitButton
                   confirmText="Publisere oppskriften tross kontrollen? Den publiseres med manglene, og overstyringen føres i beslutningen."
-                  className="rounded bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-700"
+                  className="em-btn em-btn--primary em-btn--sm"
                 >
                   Overstyr og publiser likevel
                 </ConfirmSubmitButton>

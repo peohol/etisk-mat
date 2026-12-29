@@ -1,7 +1,8 @@
 "use client";
 
 import { ChoiceFields } from "@/components/ChoiceFields";
-import { useMemo, useState } from "react";
+import { CoverageDial } from "@/components/CoverageDial";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   matchRecipesByPantry,
@@ -20,6 +21,7 @@ import type { IngredientSearchItem } from "@/lib/search-data";
 import { AddToShoppingListButton } from "@/components/AddToShoppingListButton";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
+import { useRoomBelow, useScrollHints } from "@/components/scroll-panel";
 
 export interface PantryIngredient {
   id: string;
@@ -61,6 +63,10 @@ export function PantryMatcher({
   // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
   const { prefs, update, remember, setRemember, ready } = usePreferences(serverInitial);
   const [query, setQuery] = useState("");
+  const card = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useRoomBelow(card);
+  useScrollHints(list);
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
   const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
     cat !== undefined && MEAT_FISH.includes(cat);
@@ -191,9 +197,9 @@ export function PantryMatcher({
     <div className="emd-list">
       <aside className="emd-rail">
         <section
+          ref={card}
           aria-labelledby="kurv-tittel"
-          className="em-card em-card--pad"
-          style={{ display: "flex", flexDirection: "column", gap: 12 }}
+          className="em-card em-card--pad emd-pantry"
         >
           <div>
             <h2 id="kurv-tittel" className="em-display" style={{ fontSize: 17 }}>
@@ -235,15 +241,7 @@ export function PantryMatcher({
               />
               Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
             </label>
-            <div
-              style={{
-                maxHeight: 420,
-                overflowY: "auto",
-                display: "flex",
-                flexDirection: "column",
-                gap: 12,
-              }}
-            >
+            <div ref={list} className="emd-pantry__list em-scrollfade">
               {groupedIngredients.length === 0 ? (
                 <p className="em-faint" style={{ fontSize: 12, margin: 0 }}>
                   Ingen ingredienser passer søket.
@@ -333,96 +331,53 @@ export function PantryMatcher({
                 padding: 0,
                 display: "flex",
                 flexDirection: "column",
-                gap: 12,
+                gap: 10,
               }}
             >
               {visibleResults.map((match) => {
                 const recipe = recipeById.get(match.recipeId);
                 if (!recipe) return null;
-                const pct = Math.round(match.coverage * 100);
-                const complete = match.missing.length === 0;
                 return (
-                  <li key={match.recipeId} className="em-card em-card--pad">
-                    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                      <EntityThumbnail
-                        imageUrl={recipe.imageUrl}
-                        icon="book"
-                        size={44}
-                        radius={8}
-                      />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            justifyContent: "space-between",
-                            gap: 12,
-                          }}
-                        >
-                          <Link
-                            href={`/oppskrifter/${recipe.slug}`}
-                            className="em-display"
-                            style={{
-                              fontSize: 17,
-                              fontWeight: 600,
-                              color: "var(--em-ink)",
-                              textDecoration: "none",
-                            }}
-                          >
-                            {recipe.title}
-                          </Link>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "flex-end",
-                              gap: 8,
-                              flexShrink: 0,
-                            }}
-                          >
-                            <span
-                              className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}
-                            >
-                              {pct} % dekket
-                            </span>
-                            {isLoggedIn ? (
-                              <AddToShoppingListButton
-                                recipeId={match.recipeId}
-                                missingIngredientIds={match.missing}
-                                initialPlanned={plannedRecipes.has(match.recipeId)}
-                              />
-                            ) : null}
-                          </div>
-                        </div>
-                        {match.substituted.length > 0 ? (
-                          <p className="em-muted" style={{ fontSize: 13, marginTop: 7 }}>
-                            Erstattet:{" "}
-                            {match.substituted
-                              .map(
-                                (s) =>
-                                  `${nameById.get(s.ingredientId) ?? s.ingredientId} → ${
-                                    nameById.get(s.withIngredientId) ?? s.withIngredientId
-                                  }`,
-                              )
-                              .join(", ")}
-                          </p>
+                  <li key={match.recipeId} className="em-card emd-match">
+                    <EntityThumbnail imageUrl={recipe.imageUrl} icon="book" size={64} />
+                    <div className="emd-match__main">
+                      <Link href={`/oppskrifter/${recipe.slug}`} className="emd-match__title">
+                        {recipe.title}
+                      </Link>
+                      {match.substituted.length > 0 ? (
+                        <p className="em-muted">
+                          Erstattet:{" "}
+                          {match.substituted
+                            .map(
+                              (s) =>
+                                `${nameById.get(s.ingredientId) ?? s.ingredientId} → ${
+                                  nameById.get(s.withIngredientId) ?? s.withIngredientId
+                                }`,
+                            )
+                            .join(", ")}
+                        </p>
+                      ) : null}
+                      {match.missing.length > 0 ? (
+                        <p style={{ color: "var(--em-warn-ink)" }}>
+                          Mangler: {match.missing.map((id) => nameById.get(id) ?? id).join(", ")}
+                        </p>
+                      ) : (
+                        <p style={{ color: "var(--em-good)", fontWeight: 600 }}>
+                          Du har alt du trenger.
+                        </p>
+                      )}
+                      <div className="emd-match__side">
+                        <span className="emd-match__coverage">
+                          <CoverageDial share={match.coverage} />
+                          {Math.round(match.coverage * 100)} % dekket
+                        </span>
+                        {isLoggedIn ? (
+                          <AddToShoppingListButton
+                            recipeId={match.recipeId}
+                            missingIngredientIds={match.missing}
+                            initialPlanned={plannedRecipes.has(match.recipeId)}
+                          />
                         ) : null}
-                        {match.missing.length > 0 ? (
-                          <p style={{ fontSize: 13, marginTop: 7, color: "var(--em-warn-ink)" }}>
-                            Mangler: {match.missing.map((id) => nameById.get(id) ?? id).join(", ")}
-                          </p>
-                        ) : (
-                          <p
-                            style={{
-                              fontSize: 13,
-                              marginTop: 7,
-                              color: "var(--em-good)",
-                              fontWeight: 600,
-                            }}
-                          >
-                            Du har alt du trenger.
-                          </p>
-                        )}
                       </div>
                     </div>
                   </li>

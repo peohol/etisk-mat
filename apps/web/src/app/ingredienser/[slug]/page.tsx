@@ -45,8 +45,8 @@ import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactNotes, type MassFactNote } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail, getLiveIngredients } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
-import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { LinkRow } from "@/components/LinkRow";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
@@ -64,7 +64,7 @@ import {
   UnusedIngredientAdminModule,
   WelfareSourceAdminModule,
 } from "./IngredientAdminModules";
-import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
+import { HeroPhoto } from "@/components/entity-image/HeroPhoto";
 import { AgentFillRemovalModule } from "./AgentFillRemovalModule";
 import { currentPriceSnapshots } from "@etisk-mat/domain";
 import { loadIngredientPriceSnapshots } from "@/lib/supabase/ingredient-price-snapshot";
@@ -140,9 +140,7 @@ function fmtQty(value: number): string {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="em-card em-card--pad emd-section">
-      <h2 className="em-display" style={{ fontSize: 19 }}>
-        {title}
-      </h2>
+      <h2 className="emd-sectiontitle">{title}</h2>
       {children}
     </section>
   );
@@ -582,9 +580,9 @@ export default async function IngredientDetailPage({
     : undefined;
   const agentPriceSnapshotId = currentPrice?.origin === "agent" ? currentPrice.id : null;
 
-  // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
-  const metaChips = (
-    <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
+  // Etikettene på bildet, eller under navnet når ingrediensen ikke har bilde.
+  const labels = (
+    <>
       <Chip
         kind={evidence.length > 0 ? "good" : "missing"}
         icon={evidence.length > 0 ? "check" : "missing"}
@@ -596,8 +594,7 @@ export default async function IngredientDetailPage({
           {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
         </Chip>
       ) : null}
-      {favorite ? <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} /> : null}
-    </div>
+    </>
   );
 
   return (
@@ -610,75 +607,39 @@ export default async function IngredientDetailPage({
           generering og hardkoder seed-utlåneren. Når et aktivt lån finnes (seed ELLER en DB-overstyring),
           er den dynamiske «lånt fra X»-forklaringen under fasiten – så vi skjuler den statiske teksten
           for å unngå motstridende utlåner-info etter en admin-endring (ADR 0131, Codex P2). */}
-      <header style={{ marginBottom: 26, maxWidth: 760 }}>
+      <header className="emd-detailhead emd-maincol">
+        <div>
+          <span className="em-eyebrow">{INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}</span>
+          <h1 className="emd-h1">{ingredient.canonicalName}</h1>
+        </div>
         {image ? (
-          <>
-            {/* Med bilde: kategori + navn oppå bildet (øverst venstre), meta nederst venstre
-                i glass-overlegg (ADR 0150-layout). */}
-            <HeroImageOverlay
-              image={image}
-              altFallback={`Bilde av ${ingredient.canonicalName}`}
-              top={
-                <div>
-                  <span className="em-eyebrow">
-                    {INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
-                  </span>
-                  <h1 className="emd-h1" style={{ marginTop: 4 }}>
-                    {ingredient.canonicalName}
-                  </h1>
-                </div>
-              }
-              bottom={metaChips}
-            />
-            {aliases.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 13, marginTop: 12 }}>
-                Også kjent som: {aliases.join(", ")}
-              </p>
-            ) : null}
-            {ingredient.description && !borrow ? (
-              <p className="em-muted" style={{ fontSize: 15.5, marginTop: 10 }}>
-                {ingredient.description}
-              </p>
-            ) : null}
-            {isAdmin ? (
-              <EntityImageAdmin
-                entityType="ingredient"
-                entityId={ingredient.id}
-                slug={slug}
-                entityName={ingredient.canonicalName}
-                hasImage={image !== null}
-              />
-            ) : null}
-          </>
-        ) : (
-          <>
-            {/* Uten bilde: klassisk stablet layout. */}
-            <span className="em-eyebrow">{INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}</span>
-            <h1 className="emd-h1" style={{ fontSize: 36, marginTop: 6 }}>
-              {ingredient.canonicalName}
-            </h1>
-            {aliases.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 13, marginTop: 6 }}>
-                Også kjent som: {aliases.join(", ")}
-              </p>
-            ) : null}
-            {ingredient.description && !borrow ? (
-              <p className="em-muted" style={{ fontSize: 15.5, marginTop: 10 }}>
-                {ingredient.description}
-              </p>
-            ) : null}
-            {isAdmin ? (
-              <EntityImageAdmin
-                entityType="ingredient"
-                entityId={ingredient.id}
-                slug={slug}
-                entityName={ingredient.canonicalName}
-                hasImage={image !== null}
-              />
-            ) : null}
-            <div style={{ marginTop: 14 }}>{metaChips}</div>
-          </>
-        )}
+          <HeroPhoto image={image} altFallback={`Bilde av ${ingredient.canonicalName}`}>
+            {labels}
+          </HeroPhoto>
+        ) : null}
+        {ingredient.description && !borrow ? (
+          <p className="em-muted emd-detailhead__desc">{ingredient.description}</p>
+        ) : null}
+        {aliases.length > 0 ? (
+          <p className="em-faint" style={{ fontSize: 13 }}>
+            Også kjent som: {aliases.join(", ")}
+          </p>
+        ) : null}
+        {isAdmin ? (
+          <EntityImageAdmin
+            entityType="ingredient"
+            entityId={ingredient.id}
+            slug={slug}
+            entityName={ingredient.canonicalName}
+            hasImage={image !== null}
+          />
+        ) : null}
+        {image ? null : <div className="emd-labels">{labels}</div>}
+        {favorite ? (
+          <div>
+            <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} />
+          </div>
+        ) : null}
       </header>
 
       {/* Admin (ADR 0152): endre visningsnavn og kategori direkte på siden. */}
@@ -694,8 +655,8 @@ export default async function IngredientDetailPage({
 
       {borrowSentences.length > 0 || tableNote ? (
         <div
-          className="em-card em-card--pad"
-          style={{ marginBottom: 22, maxWidth: 760, borderLeft: "3px solid var(--em-clay)" }}
+          className="em-card em-card--pad emd-maincol"
+          style={{ marginBottom: 22 }}
         >
           {tableNote ? <p style={{ margin: 0, fontSize: 14 }}>{tableNote}</p> : null}
           {borrowSentences.map((sentence) => (
@@ -806,34 +767,17 @@ export default async function IngredientDetailPage({
 
           {usedIn.length > 0 ? (
             <Section title="Brukes i">
-              <div className="emd-cards">
+              <div className="emd-cards emd-cards--rows">
                 {usedIn.map((recipe) => (
-                  <Link
+                  <LinkRow
                     key={recipe.id}
                     href={`/oppskrifter/${recipe.slug}`}
-                    className="em-card em-card--pad"
-                    style={{
-                      textDecoration: "none",
-                      color: "inherit",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 11,
-                    }}
-                  >
-                    <EntityThumbnail
-                      imageUrl={recipe.imageUrl}
-                      icon="book"
-                      size={30}
-                      className="em-srcrow__icon"
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 14 }}>{recipe.title}</div>
-                      <div className="em-faint" style={{ fontSize: 12 }}>
-                        {servingsLabel(recipe)}
-                      </div>
-                    </div>
-                    <Icon name="chevron" size={14} style={{ color: "var(--em-ink-3)" }} />
-                  </Link>
+                    icon="book"
+                    imageUrl={recipe.imageUrl}
+                    thumbnailSize={30}
+                    title={recipe.title}
+                    detail={servingsLabel(recipe)}
+                  />
                 ))}
               </div>
             </Section>

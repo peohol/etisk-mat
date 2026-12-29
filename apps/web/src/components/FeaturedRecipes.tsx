@@ -42,7 +42,7 @@ export function FeaturedRecipes({
   if (visible.length === 0) return null;
 
   return (
-    <div className="emd-cards">
+    <div className="emd-cards emd-cards--recipes">
       {visible.map((recipe) => (
         <RecipeCard
           key={recipe.slug}

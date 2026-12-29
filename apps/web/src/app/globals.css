@@ -53,12 +53,14 @@
   /* Myk, grønnsvart skygge-tone (organisk) til frittflytende flater. */
   --em-shadow: 22, 35, 30;
 
-  /* Hjørneradier. I rem (ADR 0106): pikselidentiske ved standard rot-størrelse (16 px), men
-     skalerer nå med brukerens skriftstørrelse. Kommentaren viser px-ekvivalenten ved 16 px. */
-  --em-r-sm: 0.5rem; /* 8px */
-  --em-r-md: 0.75rem; /* 12px */
-  --em-r-lg: 1.125rem; /* 18px */
-  --em-r-xl: 1.625rem; /* 26px */
+  /* Små hjørner på alle flater, knapper og felt (se design/layout.md). Runde hjørner er bare til
+     det som er rundt: ikonknapper, tall-merker, stolper og flata bak valgt fane på mobil. */
+  --em-r: 0.5rem;
+  --em-r-image: 0.375rem;
+  --em-r-chip: 0.3125rem;
+  /* Sidespalten på oppskrift og ingrediens, og avstanden til den. */
+  --em-rail-detail: 350px;
+  --em-gap-detail: 34px;
 
   /* Avstandsskala (margin/padding/gap) i rem – se ADR 0106. Bruk var(--em-space-*) i ny kode
      framfor rå px. px-ekvivalent ved 16 px rot-størrelse i kommentar. */
@@ -83,22 +85,7 @@
   font-weight: var(--em-weight-text);
   line-height: var(--em-leading);
   color: var(--em-ink);
-  /* Kystlys: svakt grønnblått felt øverst over havregrunnen (svært subtilt). */
   background-color: var(--em-bg);
-  background-image:
-    radial-gradient(
-      135% 72% at 50% -8%,
-      color-mix(in srgb, var(--em-data) 10%, transparent),
-      transparent 58%
-    ),
-    radial-gradient(
-      120% 56% at 50% -4%,
-      color-mix(in srgb, var(--em-accent) 8%, transparent),
-      transparent 52%
-    );
-  background-repeat: no-repeat;
-  /* Kystlyset ligger fast i viewporten – glir ikke oppover og forsvinner når man scroller. */
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -212,21 +199,24 @@
 .em-card {
   background: var(--em-surface);
   border: none;
-  border-radius: var(--em-r-lg);
+  border-radius: var(--em-r);
   overflow: hidden;
-  /* Frittflytende flate: dybde via myk skygge + subtil flatekontrast, ikke kantlinje. */
-  box-shadow: 0 2px 10px rgba(var(--em-shadow), 0.07);
 }
 .em-card--pad {
-  padding: 16px;
+  padding: 22px;
+}
+@media (max-width: 860px) {
+  .em-card--pad {
+    padding: 18px;
+  }
 }
 .em-card__body {
-  padding: 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-/* Tilstands-tintede kort (brukes på admin-lister): samme frittflytende kort-flate, men beholder
+/* Tilstands-tintede kort (brukes på admin-lister): samme kort-flate, men beholder
    tilstandens farge – fjernet = rødt, lagt til/nytt = grønt. Definert etter .em-card så bakgrunnen
    overstyrer kremhvit når begge klassene står sammen. */
 .em-card--danger {
@@ -241,54 +231,37 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  border: 1px solid transparent;
+  min-height: 20px;
 }
 .em-chip svg {
   width: 12px;
   height: 12px;
 }
 .em-chip--neutral {
-  background: var(--em-surface-sunken);
   color: var(--em-ink-2);
-  border-color: var(--em-line);
 }
 .em-chip--data {
-  background: var(--em-data-soft);
   color: var(--em-data-ink);
 }
 .em-chip--accent {
-  background: var(--em-accent-soft);
   color: var(--em-accent-ink);
 }
 .em-chip--good {
-  background: var(--em-good-soft);
   color: var(--em-good);
 }
 .em-chip--warn {
-  background: var(--em-warn-soft);
   color: var(--em-warn-ink);
 }
-/* Rød «fare»-pille – brukes til allergen-merker på oppskriftskortene (tydelig signal). */
+/* Rødt merke – brukes til allergenene på oppskriftskortene (tydelig signal). */
 .em-chip--danger {
-  background: var(--em-danger-soft);
   color: var(--em-danger);
 }
 .em-chip--missing {
-  background: transparent;
   color: var(--em-ink-3);
-  border: 1px dashed var(--em-line-strong);
-}
-.em-chip--lg {
-  height: 28px;
-  font-size: 12.5px;
-  padding: 0 11px;
 }
 
 /* ── Skår: rad med stolpe ──────────────────────────────────────────────────── */
@@ -387,7 +360,7 @@
   display: flex;
   gap: 10px;
   padding: 11px 12px;
-  border-radius: var(--em-r-md);
+  border-radius: var(--em-r);
   background: var(--em-data-soft);
   color: var(--em-data-ink);
   font-size: 12.5px;
@@ -418,7 +391,7 @@
   gap: 8px;
   height: 46px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--em-r);
   border: 1px solid transparent;
   font-size: 14.5px;
   font-weight: 600;
@@ -432,12 +405,11 @@
   filter: brightness(1.06);
 }
 .em-btn--ghost {
-  background: var(--em-surface);
+  background: var(--em-surface-sunken);
   color: var(--em-ink);
-  border-color: var(--em-line-strong);
 }
 .em-btn--ghost:hover {
-  background: var(--em-surface-sunken);
+  background: var(--em-line);
 }
 .em-btn--block {
   width: 100%;
@@ -479,14 +451,14 @@
   gap: 6px;
   padding: 0;
   text-decoration: underline;
-  text-decoration-style: dotted;
   text-underline-offset: 3px;
   cursor: pointer;
   transition: color 0.12s ease;
+  text-decoration-color: var(--em-line-strong);
 }
 .em-linkbtn:hover {
   color: var(--em-accent-ink);
-  text-decoration-style: solid;
+  text-decoration-color: currentColor;
 }
 .em-linkbtn svg {
   width: 14px;
@@ -502,7 +474,7 @@
   padding: 0 14px;
   background: var(--em-surface);
   border: 1px solid var(--em-line-strong);
-  border-radius: 999px;
+  border-radius: var(--em-r);
   color: var(--em-ink-3);
 }
 .em-search input {
@@ -515,7 +487,7 @@
   font-size: 14.5px;
   color: var(--em-ink);
 }
-/* Søkefeltet er en pille rundt et kantløst input – ring hele pillen ved fokus. */
+/* Søkefeltet er en ramme rundt et kantløst input – ring hele rammen ved fokus. */
 .em-search:focus-within {
   border-color: var(--em-accent);
   box-shadow: 0 0 0 3px var(--em-accent-soft);
@@ -535,7 +507,7 @@
   z-index: 60;
   background: var(--em-surface);
   border: 1px solid var(--em-line);
-  border-radius: 16px;
+  border-radius: var(--em-r);
   box-shadow:
     0 14px 36px rgba(var(--em-shadow), 0.16),
     0 2px 6px rgba(var(--em-shadow), 0.08);
@@ -561,10 +533,8 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px 5px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--em-ink-3);
 }
 .em-searchmenu__item {
@@ -572,7 +542,7 @@
   align-items: center;
   gap: 11px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--em-r-chip);
   text-decoration: none;
   color: var(--em-ink);
 }
@@ -581,17 +551,6 @@
 .em-searchmenu__item:focus {
   background: var(--em-surface-sunken);
   outline: none;
-}
-.em-searchmenu__itemicon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 9px;
-  background: var(--em-surface-2);
-  color: var(--em-ink-3);
 }
 .em-searchmenu__itemtext {
   display: flex;
@@ -641,7 +600,7 @@
 .em-searchmenu__all:hover,
 .em-searchmenu__all:focus {
   background: var(--em-accent-soft);
-  border-radius: 10px;
+  border-radius: var(--em-r-chip);
   outline: none;
 }
 /* Tekst-input i skjemaer (samme uttrykk som .em-search, men for vanlige felt). */
@@ -652,7 +611,7 @@
   padding: 0 13px;
   background: var(--em-surface);
   border: 1px solid var(--em-line-strong);
-  border-radius: var(--em-r-md);
+  border-radius: var(--em-r);
   font: inherit;
   /* Feltet ligger gjerne i en .em-field-etikett (fet); selve inntastingen skal være normal. */
   font-weight: var(--em-weight-text);
@@ -698,8 +657,8 @@
   align-items: center;
   gap: 9px;
   font-size: 14px;
-  padding: 6px 9px;
-  border-radius: 9px;
+  padding: 9px;
+  border-radius: var(--em-r);
   cursor: pointer;
   font-weight: var(--em-weight-text);
 }
@@ -781,7 +740,7 @@
 .em-flap {
   appearance: none;
   border: none;
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--em-r) var(--em-r) 0 0;
   background: var(--em-surface-sunken);
   padding: 10px 18px 9px;
   /* Fanene ligger nøyaktig på kortets øvre kant (ingen overlapp ned i kortet). Den aktive
@@ -794,22 +753,10 @@
   cursor: pointer;
   position: relative;
 }
-/* Aktiv flapp «åpner seg» inn i kortet: samme overflate-farge som kortet (kantløst, jf. .em-card),
-   så fanen og kortet smelter sammen til én flate. z-index løfter den foran kortets toppskygge. */
+/* Aktiv flapp «åpner seg» inn i kortet: samme overflate-farge, så fanen og kortet blir én flate. */
 .em-flap[aria-selected="true"] {
   background: var(--em-surface);
   color: var(--em-accent-ink);
-  z-index: 1;
-}
-/* Faner + kort som ÉN løftet flate. `drop-shadow` følger den faktiske silhuetten (faner + kort),
-   i motsetning til `box-shadow` som ville lagt en rektangulær skygge bak den tomme plassen over
-   kortet. Kortet dropper sin egen skygge her, så modulen får én felles, sammenhengende skygge –
-   da ser ikke den inaktive fanen løsrevet/skyggeløs ut. */
-.em-authmodule {
-  filter: drop-shadow(0 4px 14px rgba(var(--em-shadow), 0.1));
-}
-.em-authmodule .em-card {
-  box-shadow: none;
 }
 
 .em-filterrow {
@@ -825,9 +772,9 @@
   flex-shrink: 0;
   height: 34px;
   padding: 0 13px;
-  border-radius: 999px;
+  border-radius: var(--em-r-chip);
   border: 1px solid var(--em-line-strong);
-  background: var(--em-surface);
+  background: none;
   font-size: 13px;
   font-weight: 600;
   color: var(--em-ink-2);
@@ -836,8 +783,8 @@
   gap: 6px;
 }
 .em-filterchip[aria-pressed="true"] {
-  background: var(--em-accent);
-  color: #fff;
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
   border-color: var(--em-accent);
 }
 .em-filterchip:disabled {
@@ -845,15 +792,17 @@
   cursor: default;
 }
 .em-filterchip .count {
-  background: var(--em-surface-sunken);
-  color: var(--em-ink-2);
-  border-radius: 999px;
-  padding: 0 6px;
   font-size: 11px;
+  font-weight: var(--em-weight-meta);
+  opacity: 0.75;
 }
-.em-filterchip[aria-pressed="true"] .count {
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+.em-filterchip:hover:not(:disabled) {
+  border-color: var(--em-accent);
+}
+@media (max-width: 860px) {
+  .em-filterchip {
+    min-height: 40px;
+  }
 }
 
 /* Sammenleggbar filtergruppe (måltid, serveringsrolle, rettstype). */
@@ -914,7 +863,7 @@
   z-index: 300;
   max-width: 260px;
   padding: 8px 11px;
-  border-radius: 10px;
+  border-radius: var(--em-r);
   background: var(--em-ink);
   color: #fffdf7;
   font-family: var(--em-font-ui);
@@ -940,7 +889,7 @@
 }
 .em-sheet {
   background: var(--em-surface);
-  border-radius: var(--em-r-xl) var(--em-r-xl) 0 0;
+  border-radius: var(--em-r) var(--em-r) 0 0;
   max-height: 88%;
   display: flex;
   flex-direction: column;
@@ -985,6 +934,41 @@
   flex-shrink: 0;
 }
 
+/* Hele skjermen, som et eget vindu. */
+.em-overlay--full .em-sheet {
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+.em-overlay--full .em-sheet__head {
+  align-items: center;
+  padding-top: calc(env(safe-area-inset-top) + 12px);
+}
+.em-sheet__foot {
+  flex-shrink: 0;
+  padding: 12px 18px calc(env(safe-area-inset-bottom) + 12px);
+  border-top: 1px solid var(--em-line);
+}
+/* Filteret i eget vindu på mobil. */
+.em-filterwindow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.em-filterwindow__reset {
+  min-height: 44px;
+  padding-inline: 6px;
+}
+:is(.em-filterwindow, .emd-rail) .em-eyebrow {
+  color: var(--em-ink);
+}
+:is(.em-filterwindow, .emd-rail--filter) .em-checkrow {
+  padding-inline: 0;
+}
+
 /* Sentrert modal-variant (desktop «Hvorfor?») */
 .em-overlay--centered {
   justify-content: center;
@@ -992,7 +976,7 @@
   padding: 28px;
 }
 .em-overlay--centered .em-sheet {
-  border-radius: var(--em-r-xl);
+  border-radius: var(--em-r);
   max-width: 600px;
   width: 100%;
   max-height: 86%;
@@ -1004,12 +988,28 @@
 .em-overlay--centered .em-sheet__head {
   padding-top: 16px;
 }
+/* Tett innhold, så hele vinduet får plass på en liten skjerm. */
+.em-overlay--dense {
+  padding: 12px;
+}
+.em-overlay--dense .em-sheet {
+  max-height: 100%;
+}
+.em-overlay--dense .em-sheet__body {
+  gap: 10px;
+  padding: 12px 18px 14px;
+}
+.em-overlay--dense .em-checkrow {
+  min-height: 34px;
+  padding: 4px 0;
+  line-height: 1.2;
+}
 
 /* segment toggle (enkel/teknisk) */
 .em-seg {
   display: inline-flex;
   background: var(--em-surface-sunken);
-  border-radius: 999px;
+  border-radius: var(--em-r);
   padding: 3px;
   gap: 2px;
 }
@@ -1018,7 +1018,7 @@
   background: none;
   height: 32px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--em-r-chip);
   font-size: 13px;
   font-weight: 600;
   color: var(--em-ink-2);
@@ -1096,7 +1096,7 @@
 .em-nutri__v {
   display: inline-flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 6px;
 }
 .em-nutri__pct {
   font-size: 11.5px;
@@ -1111,7 +1111,7 @@
   gap: 8px;
   padding: 9px 0;
   border-bottom: 1px solid var(--em-line);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: var(--em-weight-text);
 }
 .em-ingline:last-child {
@@ -1120,8 +1120,10 @@
 .em-ingline__q {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  min-width: 38px;
+  min-width: 52px;
   text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 /* Brøkene er for små til å skilles i skriften med fast bredde. */
 .em-ingline__q--fraction {
@@ -1132,34 +1134,42 @@
   flex: 1;
 }
 .em-ingline__n a {
-  color: var(--em-data-ink);
+  color: inherit;
   text-decoration: underline;
-  text-decoration-style: dotted;
   text-underline-offset: 3px;
   cursor: pointer;
   transition: color 0.12s ease;
+  text-decoration-color: var(--em-line-strong);
 }
 .em-ingline__n a:hover {
   color: var(--em-accent-ink);
-  text-decoration-style: solid;
+  text-decoration-color: currentColor;
 }
 .em-ingline__unit {
-  font-size: 11px;
-  color: var(--em-ink-3);
-  border: 1px solid var(--em-line-strong);
-  border-radius: 6px;
-  padding: 1px 6px;
+  font-size: 0.93em;
+  color: var(--em-ink-2);
   display: inline-flex;
   align-items: center;
+  position: relative;
+  min-width: 56px;
+  flex-shrink: 0;
+  text-align: left;
+}
+/* Trykkflata er større enn teksten. */
+.em-ingline__unit::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+.em-ingline__unit svg {
+  opacity: 0.6;
 }
 /* Seksjonsoverskrift i ingredienslisten (ADR 0054), f.eks. «Tomatsaus» / «Hvit saus». */
 .em-ingsection {
   margin: 16px 0 2px;
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--em-ink-3);
+  color: var(--em-ink);
   font-family: var(--em-font-ui);
 }
 
@@ -1192,58 +1202,45 @@
   letter-spacing: 0;
 }
 .em-equip__items {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: var(--em-weight-text);
   line-height: var(--em-leading-tight);
-}
-
-/* Kategoriene på oppskriftssiden: «Suppe · Forrett, smårett · Lunsj, middag». */
-.em-categoryline {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--em-ink-3);
-}
-.em-categoryline li:not(:last-child)::after {
-  content: "·";
-  margin: 0 7px;
 }
 
 /* steg */
 .em-step {
   display: flex;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--em-line);
-}
-.em-step:last-child {
-  border-bottom: none;
+  gap: 20px;
+  padding: 14px 0;
 }
 .em-step__n {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--em-accent-soft);
-  color: var(--em-accent-ink);
-  font-weight: 700;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 34px;
   flex-shrink: 0;
+  color: var(--em-title);
+  font-family: var(--em-font-display);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1;
 }
 .em-step__t {
-  font-size: 14px;
-  padding-top: 2px;
+  max-width: 38em;
+  padding-top: 4px;
+  font-family: var(--em-font-display);
+  font-size: 18px;
   font-weight: var(--em-weight-text);
+  line-height: 1.6;
+}
+.em-step__note {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--em-font-ui);
+  font-size: 13px;
 }
 
 /* seksjonsoverskrift */
 .em-sechead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1253,10 +1250,8 @@
   font-size: 17px;
 }
 .em-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--em-ink-3);
   font-family: var(--em-font-ui);
 }
@@ -1300,50 +1295,139 @@
   }
 }
 
-/* provenance / kilderad */
-.em-srcrow {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--em-line);
-}
-.em-srcrow:last-child {
-  border-bottom: none;
-}
-.em-srcrow__icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+/* Miniatyrbilde i en rad. Uten bilde står det et ikon der. */
+.em-thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--em-r-image);
   background: var(--em-surface-sunken);
+  color: var(--em-ink-3);
+}
+/* Lenket rad med bilde, navn og en liten opplysning. */
+.em-linkrow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--em-ink-2);
-  flex-shrink: 0;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--em-line);
+  color: inherit;
+  text-decoration: none;
 }
-.em-srcrow__title {
-  font-size: 13.5px;
+.em-linkrow__text {
+  flex: 1;
+  min-width: 0;
+}
+.em-linkrow__title {
+  display: block;
+  font-size: 15px;
   font-weight: 600;
 }
-.em-srcrow__meta {
-  font-size: 11.5px;
+.em-linkrow:hover .em-linkrow__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.em-linkrow__detail {
+  display: block;
+  font-size: 12px;
   font-weight: var(--em-weight-meta);
   color: var(--em-ink-3);
-  margin-top: 1px;
+}
+/* Rad i en liste brukeren eier (favoritter, planlagte retter), med en rolig handling til høyre. */
+.em-listtitle {
+  font-size: 19px;
+}
+.em-listrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.em-listrow + .em-listrow {
+  border-top: 1px solid var(--em-line);
+}
+.em-listrow__title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+.em-listrow__title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.em-listrow .em-btn--ghost {
+  padding-inline: 8px;
+  background: none;
+  color: var(--em-ink-2);
+}
+.em-listrow .em-btn--ghost:hover {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink);
+}
+.em-checkrow--line {
+  gap: 10px;
+  padding-inline: 0;
+  border-bottom: 1px solid var(--em-line);
+  border-radius: 0;
+}
+/* Forklaringer bak en knapp. */
+.em-notes__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--em-ink-2);
+  font-size: 13.5px;
+  font-weight: var(--em-weight-meta);
+  text-align: left;
+}
+.em-notes__toggle:hover {
+  color: var(--em-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.em-notes__toggle[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.em-notes {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+}
+@media (max-width: 860px) {
+  .em-notes__toggle {
+    min-height: 44px;
+  }
+}
+/* Hvor mye av retten man har. */
+.em-dial {
+  flex-shrink: 0;
+}
+.em-dial__plate {
+  fill: var(--em-surface-sunken);
+  stroke: var(--em-line-strong);
+}
+.em-dial__share {
+  fill: none;
+  stroke: var(--em-accent);
+  stroke-width: 8;
 }
 
 /* klikkbar kildemerkelapp (ikon + navn) → lenker til kildekortet på /kilder */
 a.em-srctag {
-  text-decoration: none;
+  text-decoration: underline;
   cursor: pointer;
-  transition:
-    background 0.12s ease,
-    color 0.12s ease;
+  transition: color 0.12s ease;
+  text-decoration-color: var(--em-line-strong);
+  text-underline-offset: 3px;
 }
 a.em-srctag:hover {
-  background: var(--em-data);
-  color: #fff;
+  color: var(--em-accent-ink);
+  text-decoration-color: currentColor;
 }
 
 /* kildekort på /kilder: gi anker-scroll litt klaring under den klistrede toppen */
@@ -1371,7 +1455,7 @@ a.em-srctag:hover {
   font-weight: 600;
   color: var(--em-ink-2);
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: var(--em-r);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1405,8 +1489,7 @@ a.em-srctag:hover {
   min-width: 210px;
   background: var(--em-surface);
   border: none;
-  /* Container-radius større enn item-radius (se a-regelen under). */
-  border-radius: 14px;
+  border-radius: var(--em-r);
   box-shadow:
     0 14px 36px rgba(var(--em-shadow), 0.16),
     0 2px 6px rgba(var(--em-shadow), 0.08);
@@ -1433,8 +1516,7 @@ a.em-srctag:hover {
   align-items: center;
   gap: 9px;
   padding: 9px 12px;
-  /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (14px) − padding (6px) = 8px. */
-  border-radius: 8px;
+  border-radius: var(--em-r-chip);
   font-size: 14px;
   font-weight: 600;
   color: var(--em-ink-2);
@@ -1485,7 +1567,7 @@ a.em-srctag:hover {
   right: 8px;
   background: var(--em-surface);
   border: none;
-  border-radius: 18px;
+  border-radius: var(--em-r);
   box-shadow:
     0 -10px 34px rgba(var(--em-shadow), 0.2),
     0 -2px 8px rgba(var(--em-shadow), 0.1);
@@ -1504,8 +1586,7 @@ a.em-srctag:hover {
   align-items: center;
   gap: 11px;
   padding: 13px 14px;
-  /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (18px) − padding (8px) = 10px. */
-  border-radius: 10px;
+  border-radius: var(--em-r-chip);
   font-size: 15px;
   font-weight: 600;
   color: var(--em-ink);
@@ -1563,7 +1644,7 @@ a.em-srctag:hover {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--em-bg) 86%, #fff);
+  background: color-mix(in srgb, var(--em-bg) 94%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--em-line);
 }
@@ -1604,9 +1685,9 @@ a.em-srctag:hover {
   gap: 4px;
   flex-shrink: 0;
 }
-/* Kun toppnivå-lenkene (direkte barn) er piller. Uten «>» ville denne regelen også truffet
-   dropdown-itemene (.emd-navmenu a er etterkommere av .emd-nav) og – med lik spesifisitet, men
-   senere i fila – overstyrt deres radius/display til pille. Derfor `> a`. */
+/* Kun toppnivå-lenkene (direkte barn). Uten «>» ville denne regelen også truffet dropdown-itemene
+   (.emd-navmenu a er etterkommere av .emd-nav) og – med lik spesifisitet, men senere i fila –
+   overstyrt deres radius/display. Derfor `> a`. */
 .emd-nav > a {
   background: none;
   border: none;
@@ -1615,7 +1696,7 @@ a.em-srctag:hover {
   font-weight: 600;
   color: var(--em-ink-2);
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: var(--em-r);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1638,7 +1719,8 @@ a.em-srctag:hover {
   background: var(--em-surface-sunken);
   color: var(--em-ink);
 }
-.emd-nav > a[aria-current="true"] {
+.emd-nav > a[aria-current="true"],
+.emd-adminnav a[aria-current] {
   background: var(--em-accent-soft);
   color: var(--em-accent-ink);
 }
@@ -1649,10 +1731,7 @@ a.em-srctag:hover {
   margin-left: auto;
 }
 
-/* Mobil topbar + bunnfaner (skjult på desktop) */
-.em-mtopbar {
-  display: none;
-}
+/* Bunnfaner på mobil (skjult på desktop) */
 .em-tabbar {
   display: none;
 }
@@ -1662,6 +1741,12 @@ a.em-srctag:hover {
   flex: 1;
   width: 100%;
 }
+@media (max-width: 860px) {
+  /* Ingen toppmeny på mobil, så innholdet holder selv avstand til klokka på telefonen. */
+  .em-main {
+    padding-top: env(safe-area-inset-top);
+  }
+}
 
 /* ── Admin-navigasjon + oppgave-indikatorer (ADR 0152) ─────────────────────── */
 /* Admin-menyen ligger fast under hovedmenyen når man scroller. Desktop-topbaren er 66px høy og
@@ -1670,11 +1755,12 @@ a.em-srctag:hover {
   position: sticky;
   top: 66px;
   z-index: 25;
+  background: var(--em-bg);
 }
 @media (max-width: 860px) {
-  /* Mobil-topbaren er sticky med safe-area-inset; innholdet er ~54px høyt (12+30+12). */
+  /* Mobilen har ingen toppmeny. */
   .emd-adminnav {
-    top: calc(env(safe-area-inset-top) + 54px);
+    top: env(safe-area-inset-top);
   }
 }
 
@@ -1763,70 +1849,92 @@ a.em-srctag:hover {
   color: var(--em-accent-ink);
 }
 
-/* ── Hero-bilde med glass-overlegg (ADR 0150) ────────────────────────────────
-   Bilde for oppskrift/ingrediens der tittel og meta legges OPPÅ bildet i delvis
-   gjennomsiktige, blur-bakgrunnede beholdere (glass). overflow: hidden + radius lar
-   overleggene og bildet følge de avrundede hjørnene. Ingen bokskygge (bevisst). */
+/* ── Toppen av oppskrift og ingrediens ─────────────────────────────────────────
+   Tittelen står over bildet, og korte fakta ligger som etiketter nederst på det. Uten bilde står
+   etikettene under tittelen. Bredden følger hovedspalten under.  */
+.emd-detailhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+/* Like bred som hovedspalten i .emd-detail under. */
+@media (min-width: 861px) {
+  .emd-maincol {
+    margin-right: calc(var(--em-rail-detail) + var(--em-gap-detail));
+  }
+}
+.emd-detailhead .emd-h1 {
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.emd-detailhead__desc {
+  max-width: 44em;
+  font-size: 16px;
+}
+.emd-detailhead__scores {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  color: var(--em-data-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.emd-detailhead__scores:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .emd-photo {
   position: relative;
-  margin: 0;
-  border-radius: 14px;
-  overflow: hidden;
+  margin: 8px 0 0;
 }
 .emd-photo__img {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
+  max-height: 62vh;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--em-r-image);
 }
-.emd-photo__overlay {
+.emd-photo__labels {
   position: absolute;
-  left: 14px;
-  width: fit-content;
-  max-width: calc(100% - 28px);
-  padding: 9px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
+  inset: auto 0 0;
+  padding: 12px;
 }
-.emd-photo__overlay--top {
-  top: 14px;
-}
-/* Tittelen i topp-overlegget arver terrakotta-fargen; ingen egne marger her. */
-.emd-photo__overlay--top .emd-h1 {
-  margin: 0;
-  font-size: 30px;
-}
-.emd-photo__overlay--bottom {
-  bottom: 14px;
+.emd-labels,
+.emd-photo__labels {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-@media (max-width: 560px) {
-  .emd-photo__overlay {
-    left: 8px;
-    max-width: calc(100% - 16px);
-    padding: 7px 10px;
-  }
-  .emd-photo__overlay--top {
-    top: 8px;
-  }
-  .emd-photo__overlay--bottom {
-    bottom: 8px;
-  }
-  .emd-photo__overlay--top .emd-h1 {
-    font-size: 23px;
+.emd-label,
+:is(.emd-labels, .emd-photo__labels) > .em-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: var(--em-r-chip);
+  background: rgba(255, 254, 250, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--em-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+@media (max-width: 700px) {
+  .emd-photo__labels {
+    padding: 8px;
+    gap: 5px;
   }
 }
 
 /* ── Forside ───────────────────────────────────────────────────────────────── */
 .emd-hero {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 40px;
-  align-items: center;
-  padding: 28px 0 44px;
+  padding: 12px 0 36px;
 }
 .emd-hero__title {
   font-size: 50px;
@@ -1834,42 +1942,154 @@ a.em-srctag:hover {
   line-height: 1.05;
   letter-spacing: -0.016em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.emd-hero__mark {
+  display: none;
+}
+@media (max-width: 860px) {
+  .emd-hero__mark {
+    display: flex;
+    margin-left: -6px;
+  }
 }
 .emd-hero__lede {
   font-size: 17px;
   color: var(--em-ink-2);
   margin-top: 26px;
-  max-width: 30em;
+  max-width: 640px;
   font-weight: var(--em-weight-text);
+  text-wrap: pretty;
 }
-.emd-hero__cta {
-  display: flex;
+.emd-homehead {
+  margin-bottom: 18px;
+}
+:is(h2.emd-homehead, .emd-homehead h2) {
+  font-size: 24px;
+}
+.emd-homehead .em-linkbtn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.emd-features {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--em-line);
+}
+.emd-features__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 26px 32px;
+}
+.emd-feature {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
   gap: 12px;
-  margin-top: 26px;
-  flex-wrap: wrap;
 }
-.emd-band {
-  /* Fremhevet flate: myk fjord-toning (grønt → sjøblått) i stedet for ren accent-soft. */
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--em-accent-soft) 88%, var(--em-surface)) 0%,
-    var(--em-data-soft) 100%
-  );
-  border-radius: var(--em-r-xl);
-  padding: 34px 38px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  flex-wrap: wrap;
+.emd-feature > svg {
+  margin: 6px;
+  color: var(--em-accent-ink);
+}
+.emd-feature .em-cardtitle {
+  margin-bottom: 5px;
+}
+.emd-feature p {
+  font-size: 14px;
 }
 
 /* ── Kortrutenett ──────────────────────────────────────────────────────────── */
 .emd-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 24px;
   align-items: start;
+}
+/* Kortene er like høye i hver rad, med bildene på linje. */
+.emd-cards--recipes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+@media (max-width: 1080px) {
+  .emd-cards--recipes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .emd-cards--recipes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Rader i spalter (ingredienser, søketreff). */
+.emd-cards--rows {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 0 32px;
+}
+/* ── Oppskriftskort ────────────────────────────────────────────────────────── */
+.em-recipecard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+.em-recipecard__media {
+  order: -1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: var(--em-surface-sunken);
+  color: var(--em-ink-3);
+}
+.em-recipecard__media img {
+  object-fit: cover;
+}
+.em-recipecard__body {
+  flex: 1;
+}
+.em-recipecard__title {
+  font-size: 19px;
+  line-height: 1.22;
+}
+.em-recipecard:hover .em-recipecard__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.em-recipecard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.em-recipecard__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.em-recipecard__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: var(--em-leading-tight);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.em-recipecard__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.em-recipecard__scores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: auto;
 }
 
 /* ── Liste m/ rail ─────────────────────────────────────────────────────────── */
@@ -1883,18 +2103,12 @@ a.em-srctag:hover {
   position: sticky;
   top: 90px;
 }
-/* «Filtrer og sorter» scroller INTERNT i en child-div, slik at selve kortrammen (avrundede hjørner
-   + skygge) aldri klippes. Høyden kappes på kortet (ikke raden) så flex-barnet under løser seg mot
-   en konkret høyde og faktisk får scroll. overflow: hidden arves fra .em-card → hjørnene bevares. */
-.emd-rail__card {
+/* Filterpanelet går aldri under kanten av skjermen: `useRoomBelow` måler plassen, og innholdet ruller
+   for seg selv. */
+.emd-rail__panel {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 110px);
-  /* Paddingen ligger på KORTET (ikke scroll-flaten), slik at scrollbaren – som lever på child-div-en
-     under – skyves inn fra de avrundede hjørnene: topp/bunn = border-radius (18px), så den starter
-     der øvre hjørne slutter og ender der nedre hjørne begynner, og 16px inn fra høyre kant. Samme
-     luftige, innrammede uttrykk som scroll-flaten i «Hva har du tilgjengelig?». */
-  padding: 18px 16px;
+  max-height: max(260px, var(--room-below, calc(100vh - 110px)));
 }
 .emd-rail__scroll {
   flex: 1;
@@ -1914,6 +2128,25 @@ a.em-srctag:hover {
   flex-direction: column;
   gap: 18px;
   margin-right: 14px;
+}
+/* Innholdet tones ut der det er mer å rulle til (`useScrollHints`). */
+.em-scrollfade {
+  --above: 0px;
+  --below: 0px;
+  --fade: linear-gradient(
+    transparent,
+    #000 var(--above),
+    #000 calc(100% - var(--below)),
+    transparent
+  );
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.em-scrollfade[data-more-above] {
+  --above: 36px;
+}
+.em-scrollfade[data-more-below] {
+  --below: 36px;
 }
 .emd-rail__group {
   display: flex;
@@ -1939,12 +2172,186 @@ a.em-srctag:hover {
   justify-content: space-between;
   gap: 14px;
 }
+/* ── Søk og filterknapp over oppskriftene ──────────────────────────────────── */
+.em-searchrow {
+  margin-bottom: 18px;
+}
+.em-filterbar {
+  display: none;
+}
+@media (max-width: 860px) {
+  .em-searchrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .em-searchrow .em-search {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .em-filterbar {
+    display: contents;
+  }
+  .em-filterbar__open {
+    height: auto;
+    min-height: 44px;
+  }
+  /* Valgte filtre på én linje, helt ut til skjermkanten. */
+  .em-filterbar__chips {
+    flex: 0 0 calc(100% + 32px);
+    display: flex;
+    gap: 8px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .em-filterbar__chips svg {
+    opacity: 0.7;
+  }
+  .emd-rail--filter {
+    display: none;
+  }
+}
+/* ── «Hva kan jeg lage?» ───────────────────────────────────────────────────── */
+.emd-pantry {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.emd-pantry__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+/* Kategorinavn over en avkryssingsliste er en overskrift, ikke en merkelapp. */
+:is(.emd-pantry__list .em-eyebrow, .em-eyebrow--list) {
+  font-size: 14px;
+  color: var(--em-ink);
+}
+.emd-pantry__list .em-checkrow {
+  padding-block: 5px;
+}
+@media (min-width: 861px) {
+  /* Hele panelet får plass på skjermen, og bare lista ruller. */
+  .emd-pantry {
+    max-height: max(260px, var(--room-below, calc(100vh - 110px)));
+    overflow-y: auto;
+  }
+  :is(.emd-pantry, .emd-pantry > fieldset) > * {
+    flex-shrink: 0;
+  }
+  :is(.emd-pantry, .emd-pantry > fieldset) > .emd-pantry__list {
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: none;
+  }
+}
+.emd-match {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.emd-match__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  gap: 3px 20px;
+  font-size: 13px;
+}
+.emd-match__main > :not(.emd-match__side) {
+  grid-column: 1;
+}
+.emd-match__title {
+  font-family: var(--em-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  color: var(--em-ink);
+}
+.emd-match__title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.emd-match__side {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.emd-match__coverage {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .emd-match__main {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .emd-match__side {
+    grid-area: auto;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .emd-match .em-btn {
+    min-height: 44px;
+  }
+}
+/* ── Ingredienskatalogen ───────────────────────────────────────────────────── */
+.emd-jumplist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.emd-jumplist button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  color: var(--em-data-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.emd-jumplist button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.emd-jumplist span {
+  color: var(--em-ink-3);
+  font-weight: var(--em-weight-meta);
+}
+@media (max-width: 860px) {
+  /* Én linje som skyves sidelengs. */
+  .emd-jumplist {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .emd-jumplist button {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+}
 
 /* ── Detaljsider ───────────────────────────────────────────────────────────── */
 .emd-detail {
   display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 34px;
+  grid-template-columns: 1fr var(--em-rail-detail);
+  gap: var(--em-gap-detail);
   align-items: start;
 }
 .emd-detail__rail {
@@ -1952,21 +2359,49 @@ a.em-srctag:hover {
   top: 90px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 .emd-detail__main {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
   min-width: 0;
+}
+/* Hopp til en seksjon stopper under den faste toppmenyen. */
+.emd-category,
+.emd-section {
+  scroll-margin-top: 80px;
 }
 .emd-section {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.emd-section > h2 {
+.emd-section > h2,
+h2.emd-sectiontitle {
   font-size: 21px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+/* Eget kaloriantall for ingredienslista. */
+.emd-kcal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r);
+}
+.emd-kcal__input {
+  width: 84px;
+  padding: 5px 8px;
+  border: 1px solid var(--em-line-strong);
+  border-radius: var(--em-r);
+  background: var(--em-bg);
+  color: inherit;
+  font-size: 14px;
+  text-align: right;
 }
 
 /* ── Artikkel (metode/om) ──────────────────────────────────────────────────── */
@@ -1980,52 +2415,12 @@ a.em-srctag:hover {
   gap: 16px;
 }
 
-/* ── Hover ─────────────────────────────────────────────────────────────────── */
-.em-card {
-  transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease;
-}
-button.em-card:hover,
-a.em-card:hover {
-  /* Lett fysisk løft: kortet hever seg og skyggen blir bredere/mykere (ingen kantlinje). */
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(var(--em-shadow), 0.14);
-}
-
 /* ════════════════════════════════════════════════════════════════════════════
    Mobil (≤860px): skjul desktop-nav, vis topbar + bunnfaner, full-bleed kort.
    ════════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 860px) {
   .emd-topbar {
     display: none;
-  }
-  .em-mtopbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
-    background: color-mix(in srgb, var(--em-bg) 90%, #fff);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--em-line);
-  }
-  .em-mtopbar__mark {
-    /* Frittstående, pustende monogram (uten beholder). Symbolet bærer selv accent-fargen. */
-    color: var(--em-accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .em-mtopbar__title {
-    flex: 1;
-    min-width: 0;
-  }
-  .em-mtopbar__title .em-wordmark {
-    font-size: 18px;
   }
   .em-tabbar {
     display: flex;
@@ -2078,11 +2473,6 @@ a.em-card:hover {
   .emd-h1 {
     font-size: 25px;
   }
-  .emd-hero {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 8px 0 26px;
-  }
   .emd-hero__title {
     font-size: 34px;
   }
@@ -2091,20 +2481,11 @@ a.em-card:hover {
     margin-top: 18px;
   }
   .emd-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
   .emd-rail {
     position: static;
-  }
-  .emd-rail__card {
-    max-height: none; /* full høyde på mobil – ingen intern scroll */
-  }
-  .emd-rail__scroll {
-    overflow: visible;
-  }
-  .emd-rail__scrollinner {
-    margin-right: 0; /* ingen intern scrollbar på mobil – ingen grunn til luft for den */
   }
   .emd-detail {
     grid-template-columns: 1fr;
@@ -2113,11 +2494,12 @@ a.em-card:hover {
   .emd-detail__rail {
     position: static;
   }
+  .emd-detail__rail,
+  .emd-detail__main {
+    gap: 16px;
+  }
   .emd-twocol {
     grid-template-columns: 1fr;
-  }
-  .emd-band {
-    padding: 24px 22px;
   }
 }
 
@@ -2183,7 +2565,7 @@ a.em-card:hover {
   gap: 6px;
   height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: var(--em-r);
   border: 1px solid var(--em-line-strong);
   background: var(--em-surface);
   color: var(--em-ink-2);
@@ -2202,10 +2584,13 @@ a.em-card:hover {
 }
 .emd-cook__title {
   letter-spacing: -0.016em;
-  font-size: 30px;
+  font-size: 19px;
   font-weight: var(--em-weight-title);
   line-height: 1.1;
   margin-top: 2px;
+}
+.emd-cook .em-eyebrow {
+  font-size: 14px;
 }
 .emd-cook__progresshead {
   display: flex;
@@ -2217,7 +2602,7 @@ a.em-card:hover {
   white-space: nowrap;
 }
 .emd-cook__progress {
-  height: 8px;
+  height: 4px;
   border-radius: 999px;
   background: var(--em-surface-sunken);
   overflow: hidden;
@@ -2239,15 +2624,12 @@ a.em-card:hover {
   gap: 3px;
   width: 100%;
   text-align: left;
-  background: var(--em-surface-2);
-  border: 1px solid var(--em-line);
-  border-radius: var(--em-r-md);
-  padding: 11px 16px;
+  border-radius: var(--em-r);
+  padding: 11px 0;
   color: var(--em-ink-2);
 }
 .emd-cook__prev:hover {
-  border-color: var(--em-line-strong);
-  background: var(--em-surface-sunken);
+  color: var(--em-ink);
 }
 .emd-cook__prevtext {
   font-size: 13.5px;
@@ -2258,13 +2640,11 @@ a.em-card:hover {
 }
 .emd-cook__stepcard {
   background: var(--em-surface);
-  border: 1px solid var(--em-line);
-  border-radius: var(--em-r-xl);
+  border-radius: var(--em-r);
   padding: 32px;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  box-shadow: 0 12px 36px rgba(var(--em-shadow), 0.07);
 }
 .emd-cook__steptop {
   display: flex;
@@ -2282,8 +2662,8 @@ a.em-card:hover {
 .emd-cook__steptext {
   font-family: var(--em-font-display);
   letter-spacing: -0.01em;
-  font-size: 27px;
-  line-height: 1.32;
+  font-size: 25px;
+  line-height: 1.4;
   color: var(--em-ink);
   text-wrap: pretty;
   font-weight: 450; /* lange steg leses på avstand, litt lettere enn en tittel */
@@ -2293,7 +2673,7 @@ a.em-card:hover {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--em-ink-2);
 }
 .emd-cook__meta svg,
@@ -2312,7 +2692,7 @@ a.em-card:hover {
   gap: 8px;
   height: 42px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--em-r);
   border: 1px solid transparent;
   background: var(--em-accent);
   color: #fff;
@@ -2377,9 +2757,9 @@ a.em-card:hover {
   gap: 13px;
   width: 100%;
   text-align: left;
-  background: var(--em-surface);
+  background: none;
   border: 1px solid var(--em-line-strong);
-  border-radius: var(--em-r-md);
+  border-radius: var(--em-r);
   padding: 11px 14px;
   color: var(--em-ink);
   font-size: 15px;
@@ -2421,8 +2801,13 @@ a.em-card:hover {
 .emd-cook__finish {
   width: 100%;
   border: 1px solid transparent;
-  border-radius: var(--em-r-lg);
+  border-radius: var(--em-r);
   font: inherit;
+  position: sticky;
+  bottom: 14px;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-top: auto;
 }
 .emd-cook__next {
   display: flex;
@@ -2437,11 +2822,9 @@ a.em-card:hover {
   filter: brightness(1.12);
 }
 .emd-cook__nexteyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.62;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
 }
 .emd-cook__nexttext {
   font-size: 14.5px;
@@ -2572,17 +2955,17 @@ a.em-card:hover {
     padding: calc(env(safe-area-inset-top) + 18px) 16px 20px;
     gap: 14px;
   }
-  .emd-cook__title {
-    font-size: 23px;
-  }
   .emd-cook__stepcard {
     padding: 20px;
-    border-radius: var(--em-r-lg);
     gap: 16px;
-    box-shadow: none;
   }
   .emd-cook__steptext {
     font-size: 21px;
+  }
+  .emd-cook__next,
+  .emd-cook__finish {
+    bottom: 0;
+    min-height: 68px;
   }
   .emd-cook__tips {
     display: none;
@@ -2759,7 +3142,7 @@ html.em-gate-locked body {
   padding: 34px 30px 30px;
   text-align: center;
   border: 1px solid var(--em-line);
-  border-radius: var(--em-r-xl);
+  border-radius: var(--em-r);
   background: rgba(255, 255, 255, 0.5); /* hvitt kort, 50 % gjennomsiktig */
   -webkit-backdrop-filter: blur(2px); /* samme innstilling som den pustende lasteindikatoren */
   backdrop-filter: blur(2px);
@@ -2815,7 +3198,7 @@ html.em-gate-locked body {
   place-items: center;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: var(--em-r-md);
+  border-radius: var(--em-r);
   background: var(--em-surface-sunken);
   font-size: var(--em-text-sm);
   outline: 3px solid transparent;
@@ -2877,7 +3260,7 @@ html.em-gate-locked body {
   width: 6rem;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border-radius: var(--em-r-sm);
+  border-radius: var(--em-r);
 }
 .em-imagecard__rejectopen {
   align-self: flex-start;
@@ -2901,7 +3284,7 @@ html.em-gate-locked body {
   gap: var(--em-space-2) var(--em-space-4);
   margin-top: var(--em-space-5);
   padding: var(--em-space-3) var(--em-space-4);
-  border-radius: var(--em-r-lg);
+  border-radius: var(--em-r);
   background: var(--em-surface);
   box-shadow: 0 6px 24px rgba(var(--em-shadow), 0.18);
   font-size: var(--em-text-sm);
@@ -2925,7 +3308,7 @@ html.em-gate-locked body {
 .emd-today {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 36px;
 }
 .emd-dish {
@@ -2979,6 +3362,9 @@ html.em-gate-locked body {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
+}
+.emd-week .emd-dish__actions {
+  gap: 4px 8px;
 }
 /* Tekstknapper med stor nok trykkflate. */
 .emd-dish__small,
@@ -3113,7 +3499,7 @@ html.em-gate-locked body {
   font-size: 14px;
   background: var(--em-surface);
   border: 1px solid var(--em-line-strong);
-  border-radius: var(--em-r-md);
+  border-radius: var(--em-r);
   box-shadow: 0 2px 10px rgba(var(--em-shadow), 0.12);
   pointer-events: auto;
 }
@@ -3148,7 +3534,7 @@ html.em-gate-locked body {
   color: var(--em-ink);
   background: var(--em-surface);
   border: 1px solid var(--em-line);
-  border-radius: var(--em-r-md);
+  border-radius: var(--em-r);
 }
 .emd-choice:hover:not(:disabled) {
   border-color: var(--em-accent);
@@ -3185,8 +3571,16 @@ html.em-gate-locked body {
   flex-shrink: 0;
 }
 .emd-stepper__btn {
+  position: relative;
+  border-radius: var(--em-r);
   background: var(--em-surface);
   border: 1px solid var(--em-line-strong);
+}
+/* Trykkflata er større enn knappen. */
+.emd-stepper__btn::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
 .emd-stepper__btn[aria-disabled="true"] {
   opacity: 0.4;

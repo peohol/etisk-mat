@@ -10,12 +10,37 @@ import { Icon } from "./Icon";
    Egen klient-modul (ikke i den server-trygge `design`-barrelen): `createPortal` er en klient-only
    API som ikke finnes i `react-dom`s RSC-server-entry, så importen må holdes utenfor moduler som
    Server Components trekker inn (f.eks. `CaveatBox`). */
+/** Vinduene som er åpne, med det øverste sist. Bare det øverste svarer på tastaturet. */
+const openSheets: HTMLElement[] = [];
+
+let scrollLocks = 0;
+let unlockScroll = () => {};
+
+/**
+ * Låser rullingen av siden bak. Låsen er felles for alle åpne vinduer og slippes når det siste lukkes, så rekkefølgen
+ * de lukkes i, ikke har noe å si (et vindu kan åpnes fra et annet, og begge kan forsvinne samtidig).
+ */
+function lockPageScroll(): () => void {
+  if (scrollLocks++ === 0) {
+    const roots = [document.documentElement, document.body];
+    const previous = roots.map(({ style }) => style.overflow);
+    roots.forEach(({ style }) => (style.overflow = "hidden"));
+    unlockScroll = () => roots.forEach(({ style }, i) => (style.overflow = previous[i] ?? ""));
+  }
+  return () => {
+    if (--scrollLocks === 0) unlockScroll();
+  };
+}
+
 export function Sheet({
   title,
   subtitle,
   onClose,
   headRight,
   centered,
+  dense,
+  full,
+  footer,
   children,
 }: {
   title: ReactNode;
@@ -23,6 +48,12 @@ export function Sheet({
   onClose: () => void;
   headRight?: ReactNode;
   centered?: boolean;
+  /** Tettere innhold, så hele vinduet får plass på en liten skjerm. */
+  dense?: boolean;
+  /** Dekker hele skjermen, som et eget vindu. */
+  full?: boolean;
+  /** Står fast nederst, under innholdet som ruller. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -32,19 +63,10 @@ export function Sheet({
   onCloseRef.current = onClose;
 
   // Lås scroll på bakgrunnen mens sheeten er åpen, så innholdet bak ikke kan rulles (særlig på
-  // mobil der bunn-sheeten dekker mindre av skjermen). Vi setter `overflow: hidden` på <html> og
-  // <body> og legger tilbake forrige verdi ved lukking, slik at vi ikke overskriver annen styling.
+  // mobil der bunn-sheeten dekker mindre av skjermen).
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const { documentElement, body } = document;
-    const prevHtml = documentElement.style.overflow;
-    const prevBody = body.style.overflow;
-    documentElement.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      documentElement.style.overflow = prevHtml;
-      body.style.overflow = prevBody;
-    };
+    return lockPageScroll();
   }, []);
 
   // Fokushåndtering for modalen. Siden overlayet portaleres til <body> (se nederst) ligger det ikke
@@ -65,7 +87,9 @@ export function Sheet({
 
     (focusable()[0] ?? sheet).focus();
 
+    openSheets.push(sheet);
     const onKeyDown = (event: KeyboardEvent) => {
+      if (openSheets.at(-1) !== sheet) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -93,6 +117,7 @@ export function Sheet({
     document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
+      openSheets.splice(openSheets.indexOf(sheet), 1);
       previouslyFocused?.focus?.();
     };
   }, []);
@@ -100,7 +125,14 @@ export function Sheet({
   const headStyle: CSSProperties | undefined = centered ? { paddingTop: 16 } : undefined;
   const overlay = (
     <div
-      className={`em-overlay${centered ? " em-overlay--centered" : ""}`}
+      className={[
+        "em-overlay",
+        centered && "em-overlay--centered",
+        dense && "em-overlay--dense",
+        full && "em-overlay--full",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       onClick={onClose}
       role="presentation"
     >
@@ -112,7 +144,7 @@ export function Sheet({
         aria-modal="true"
         tabIndex={-1}
       >
-        {!centered ? <div className="em-sheet__grab" /> : null}
+        {!centered && !full ? <div className="em-sheet__grab" /> : null}
         <div className="em-sheet__head" style={headStyle}>
           <div style={{ minWidth: 0 }}>
             <h3 className="em-display" style={{ fontSize: 19, lineHeight: 1.15 }}>
@@ -132,6 +164,7 @@ export function Sheet({
           </div>
         </div>
         <div className="em-sheet__body">{children}</div>
+        {footer ? <div className="em-sheet__foot">{footer}</div> : null}
       </div>
     </div>
   );

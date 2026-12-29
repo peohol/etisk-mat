@@ -24,7 +24,7 @@ interaktivt verksted (PR 855).
 ## Filene
 
 Skriftene ligger i `apps/web/src/app/fonts/` med lisensene i `OFL.txt`, og hentes ikke fra andre nettsteder. Første besøk
-henter ca. 95 kB for Literata og Source Sans 3. Kursiv og IBM Plex Mono hentes når de trengs.
+henter ca. 125 kB for Literata og Source Sans 3 med kursiv. IBM Plex Mono hentes når den trengs.
 
 De kommer fra npm-pakkene `@fontsource-variable/literata` 6.0.1, `@fontsource-variable/source-sans-3` 6.0.1 og
 `@fontsource/ibm-plex-mono` (latinsk utvalg). Source Sans 3 og Plex er uendret, fordi navnene er reservert. Literata har

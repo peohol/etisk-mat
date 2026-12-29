@@ -2,10 +2,9 @@
 
 import { useId, useRef, useState, useTransition } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import Link from "next/link";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import type { IngredientCategory } from "@etisk-mat/domain";
-import { EntityThumbnail } from "@/components/EntityThumbnail";
+import { LinkRow } from "@/components/LinkRow";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { UseDragReorderResult } from "@/components/dnd/useDragReorder";
 import { useCategoryDrag } from "@/components/dnd/useCategoryDrag";
@@ -23,11 +22,10 @@ import {
  * Ingrediensoversikt med admin-redigerbare matvarekategorier.
  *
  *  - For admin: en redigerbar innholdsfortegnelse øverst (dra-og-slipp rekkefølge, endre navn,
- *    opprette og slette kategorier). Skjult for vanlige besøkende – de lukkede kategoriene fungerer
- *    som innholdsfortegnelse.
+ *    opprette og slette kategorier). Alle andre får en hoppliste med kategoriene.
  *  - «Vis alle» / «Skjul alle» åpner/lukker alle kategoriene.
- *  - Kategoriene er lukket som standard og kan åpnes/lukkes (grid-animasjon som appens <details>, uten
- *    den vertikale linjen). Søk åpner kategoriene til treffene; å tømme søket lukker alle igjen.
+ *  - Kategoriene er åpne som standard og kan lukkes og åpnes (grid-animasjon som appens <details>, uten
+ *    den vertikale linjen). Søk viser alle treff; å tømme søket åpner alle igjen.
  *  - For admin har hver kategori et fritekstfelt med instrukser til agenter, og ingrediensene har
  *    håndtak: idet man løfter en ingrediens lukkes alle kategorier og hver tittel får et mottakerfelt,
  *    så man slipper ingrediensen på ønsket kategori (rekkefølgen innad er alltid alfabetisk).
@@ -111,7 +109,7 @@ export function IngredientCategoryBrowser({
   const [grouped, setGrouped] = useState<Record<string, CategorizedIngredient[]>>(() =>
     groupIngredients(categories, ingredients),
   );
-  // Kategoriene er LUKKET som standard (tom = lukket via `?? false`).
+  // Bare kategoriene brukeren selv har åpnet eller lukket. Resten er åpne.
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -143,7 +141,7 @@ export function IngredientCategoryBrowser({
   const isOpen = (categoryId: string): boolean => {
     if (dragging) return false;
     if (q) return true;
-    return open[categoryId] ?? false;
+    return open[categoryId] ?? true;
   };
 
   // ── Dra-og-slipp: kategori-rekkefølge i innholdsfortegnelsen (admin) ──────────────────────────────
@@ -202,17 +200,17 @@ export function IngredientCategoryBrowser({
   }
 
   function setAll(openState: boolean): void {
-    setOpen(openState ? Object.fromEntries(cats.map((category) => [category.id, true])) : {});
+    setOpen(Object.fromEntries(cats.map((category) => [category.id, openState])));
   }
 
   function toggle(categoryId: string): void {
     if (dragging || q) return; // ingen manuell toggling under drag/søk (tilstanden er overstyrt)
-    setOpen((prev) => ({ ...prev, [categoryId]: !(prev[categoryId] ?? false) }));
+    setOpen((prev) => ({ ...prev, [categoryId]: !(prev[categoryId] ?? true) }));
   }
 
   function changeQuery(value: string): void {
     setQuery(value);
-    if (value.trim() === "") setOpen({}); // tømt søk → alle kategorier lukkes igjen
+    if (value.trim() === "") setOpen({}); // tømt søk → alle kategorier er åpne igjen
   }
 
   function handleRename(id: string, name: string): void {
@@ -405,6 +403,18 @@ export function IngredientCategoryBrowser({
         </div>
       ) : null}
 
+      {/* ── Hoppliste ─────────────────────────────────────────────────────────────────────────────── */}
+      {anyVisibleSection && !q && !editable ? (
+        <nav className="emd-jumplist" aria-label="Kategorier">
+          {tocCategories.map((category) => (
+            <button key={category.id} type="button" onClick={() => navigateTo(category.id)}>
+              {category.name}
+              <span>{countOf(category.id)}</span>
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
       {/* ── Kategoriseksjonene ──────────────────────────────────────────────────────────────────── */}
       {!anyVisibleSection ? (
         <EmptyState
@@ -420,7 +430,7 @@ export function IngredientCategoryBrowser({
             const opened = isOpen(category.id);
             const active = ingredientDrag.activeCategoryId === category.id;
             return (
-              <section key={category.id} id={anchorId(category.id)}>
+              <section key={category.id} id={anchorId(category.id)} className="emd-category">
                 <div
                   ref={ingredientDrag.registerCategory(category.id)}
                   role="button"
@@ -439,9 +449,8 @@ export function IngredientCategoryBrowser({
                     alignItems: "center",
                     gap: 10,
                     width: "100%",
-                    padding: "8px 8px",
+                    padding: "8px 0",
                     cursor: dragging || q ? "default" : "pointer",
-                    borderRadius: 10,
                     // Fremhev mottakerkategorien under et drag.
                     background: active
                       ? "var(--em-accent-soft, rgba(194,107,77,0.16))"
@@ -464,7 +473,6 @@ export function IngredientCategoryBrowser({
                   <h2
                     style={{
                       fontSize: 22,
-                      color: "var(--em-title)",
                       margin: 0,
                     }}
                   >
@@ -499,8 +507,7 @@ export function IngredientCategoryBrowser({
                   }}
                 >
                   <div style={{ overflow: "hidden", minHeight: 0 }}>
-                    {/* Rikelig bunn-luft så kortenes boks-skygge (også ved hover) ikke klippes av overflow. */}
-                    <div style={{ padding: "6px 2px 28px" }}>
+                    <div style={{ padding: "4px 0 20px" }}>
                       {editable ? (
                         <InstructionsEditor
                           key={category.id}
@@ -516,7 +523,7 @@ export function IngredientCategoryBrowser({
                             : "Ingen ingredienser i denne kategorien."}
                         </p>
                       ) : (
-                        <div className="emd-cards">
+                        <div className="emd-cards emd-cards--rows">
                           {items.map((ingredient) => {
                             const showHandle = editable && !q;
                             const handle = ingredientDrag.handleProps(ingredient.id);
@@ -631,7 +638,7 @@ function CategoryToc({
                 dragged
                   ? {
                       height: dnd.clone?.height,
-                      borderRadius: 8,
+                      borderRadius: "var(--em-r)",
                       border: "2px dashed var(--em-accent, #c26b4d)",
                       background: "var(--em-data-bg, rgba(194,107,77,0.07))",
                     }
@@ -917,37 +924,23 @@ function InstructionsEditor({
 
 function IngredientCard({ ingredient }: { ingredient: CategorizedIngredient }) {
   return (
-    <Link
+    <LinkRow
       href={`/ingredienser/${ingredient.slug}`}
-      className="em-card em-card--pad"
-      style={{
-        textDecoration: "none",
-        color: "inherit",
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        flex: 1,
-        minWidth: 0,
-      }}
-    >
-      <EntityThumbnail imageUrl={ingredient.imageUrl} icon="ingredient" size={56} radius={10} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>
+      icon="ingredient"
+      imageUrl={ingredient.imageUrl}
+      thumbnailSize={56}
+      title={
+        <>
           {ingredient.name}
           {ingredient.unused ? (
             <span style={{ color: "#b91c1c", fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
               Ikke i bruk
             </span>
           ) : null}
-        </div>
-        {ingredient.alias ? (
-          <div className="em-faint" style={{ fontSize: 12 }}>
-            {ingredient.alias}
-          </div>
-        ) : null}
-      </div>
-      <Icon name="chevron" size={15} style={{ color: "var(--em-ink-3)" }} />
-    </Link>
+        </>
+      }
+      detail={ingredient.alias}
+    />
   );
 }
 

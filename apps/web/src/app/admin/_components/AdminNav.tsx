@@ -53,7 +53,7 @@ export function AdminNav() {
   useEffect(() => onAdminTaskCounts(setCounts), []);
 
   return (
-    <nav className="emd-adminnav border-b border-gray-200 bg-white/80 backdrop-blur">
+    <nav className="emd-adminnav border-b border-gray-200">
       <div className="flex w-full items-center gap-1 overflow-x-auto px-4 py-2 [justify-content:safe_center]">
         {ADMIN_NAV_ITEMS.map((item) => {
           const active = item.href === current;
@@ -63,11 +63,7 @@ export function AdminNav() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                active
-                  ? "bg-gray-900 text-white"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
+              className="relative shrink-0 rounded px-3 py-1.5 text-sm font-semibold text-gray-600 transition hover:text-gray-900"
             >
               {item.label}
               {badge > 0 ? (

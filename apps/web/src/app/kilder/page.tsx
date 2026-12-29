@@ -140,7 +140,7 @@ export default function KilderPage() {
                       style={{
                         width: 34,
                         height: 34,
-                        borderRadius: 9,
+                        borderRadius: "var(--em-r)",
                         flexShrink: 0,
                         background: "var(--em-data-soft)",
                         color: "var(--em-data-ink)",

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
+import { Notes } from "@/components/Notes";
 import { shoppingAmount, type ShoppingItem } from "@/lib/shopping-list/aggregate";
 import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
 
@@ -84,7 +85,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
   return (
     <div
       className="em-card em-card--pad"
-      style={{ display: "flex", flexDirection: "column", gap: 16 }}
+      style={{ display: "flex", flexDirection: "column", gap: 14 }}
     >
       {error ? (
         <p className="em-formerror" role="alert">
@@ -94,7 +95,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
 
       {/* Planlagte retter */}
       <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <h3 className="em-eyebrow">Planlagte retter</h3>
+        <h3 className="em-listtitle">Planlagte retter</h3>
         {plannedRecipes.length === 0 ? (
           <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
             Ingen planlagte retter ennå. Gå til «Hva kan jeg lage?» og trykk «Legg til i
@@ -103,17 +104,8 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column" }}>
             {plannedRecipes.map((recipe) => (
-              <div
-                key={recipe.recipeId}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  padding: "9px 0",
-                  borderTop: "1px solid var(--em-line)",
-                }}
-              >
-                <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
+              <div key={recipe.recipeId} className="em-listrow">
+                <span className="em-listrow__title">
                   {recipe.href ? <Link href={recipe.href}>{recipe.title}</Link> : recipe.title}
                   <span
                     className="em-faint"
@@ -145,10 +137,11 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
               display: "flex",
               alignItems: "baseline",
               justifyContent: "space-between",
-              gap: 12,
+              flexWrap: "wrap",
+              gap: "0 12px",
             }}
           >
-            <h3 className="em-eyebrow">
+            <h3 className="em-listtitle">
               Å handle ({checkedCount}/{list.itemCount} handlet)
             </h3>
             {totalLabel ? (
@@ -161,7 +154,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
 
           {list.groups.map((group) => (
             <div key={group.category}>
-              <div className="em-eyebrow" style={{ marginBottom: 6 }}>
+              <div className="em-eyebrow em-eyebrow--list" style={{ marginBottom: 6 }}>
                 {group.label}
               </div>
               <ul
@@ -179,10 +172,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
                   const priceLabel = itemPriceLabel(item);
                   return (
                     <li key={item.ingredientId}>
-                      <label
-                        className="em-checkrow"
-                        style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0" }}
-                      >
+                      <label className="em-checkrow em-checkrow--line">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -215,20 +205,26 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
             </div>
           ))}
 
-          <p className="em-faint" style={{ fontSize: 11.5, margin: 0 }}>
-            Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert på
-            tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;
-            varierer med butikk, merke og sesong.
-            {list.hasUnpricedItems
-              ? " Noen ingredienser mangler pris eller mengde og er ikke med i summen (markert med +)."
-              : ""}
-            {list.uncorrectedPriceItems.length > 0
-              ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
-              : ""}
-            {list.estimatedPriceItems.length > 0
-              ? ` ${estimatedPriceText(list.estimatedPriceItems)}`
-              : ""}
-          </p>
+          <Notes
+            label={
+              list.hasUnpricedItems ? "Minstemål: om mengdene og prisen" : "Om mengdene og prisen"
+            }
+          >
+            <p className="em-faint">
+              Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert
+              på tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;
+              varierer med butikk, merke og sesong.
+              {list.hasUnpricedItems
+                ? " Noen ingredienser mangler pris eller mengde og er ikke med i summen (markert med +)."
+                : ""}
+              {list.uncorrectedPriceItems.length > 0
+                ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
+                : ""}
+              {list.estimatedPriceItems.length > 0
+                ? ` ${estimatedPriceText(list.estimatedPriceItems)}`
+                : ""}
+            </p>
+          </Notes>
         </section>
       ) : null}
     </div>

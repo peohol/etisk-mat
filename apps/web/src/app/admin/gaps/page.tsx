@@ -218,10 +218,7 @@ export default async function AdminGapsPage({
             </ul>
             <form action={showNewVersions} className="mt-4">
               <FormBusyIndicator slowActionMs={65000} />
-              <button
-                type="submit"
-                className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"
-              >
+              <button type="submit" className="em-btn em-btn--primary">
                 {newVersions.length === 1
                   ? "Vis den nye versjonen på nettstedet"
                   : `Vis alle ${newVersions.length} på nettstedet`}

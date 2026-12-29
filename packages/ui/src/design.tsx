@@ -20,16 +20,14 @@ type ChipKind = "neutral" | "data" | "accent" | "good" | "warn" | "danger" | "mi
 export function Chip({
   kind = "neutral",
   icon,
-  lg,
   children,
 }: {
   kind?: ChipKind;
   icon?: IconName;
-  lg?: boolean;
   children: ReactNode;
 }) {
   return (
-    <span className={`em-chip em-chip--${kind}${lg ? " em-chip--lg" : ""}`}>
+    <span className={`em-chip em-chip--${kind}`}>
       {icon ? <Icon name={icon} size={12} /> : null}
       {children}
     </span>
@@ -166,7 +164,7 @@ export function CompactScores({ scores }: { scores: readonly Score[] }) {
             style={{
               width: 30,
               height: 30,
-              borderRadius: 9,
+              borderRadius: "var(--em-r)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -361,7 +359,7 @@ export function EmptyInline({
         display: "flex",
         gap: 10,
         padding: "14px 14px",
-        borderRadius: "var(--em-r-md)",
+        borderRadius: "var(--em-r)",
         border: "1px dashed var(--em-line-strong)",
         color: "var(--em-ink-2)",
         background: "var(--em-surface-2)",

@@ -44,10 +44,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 20261228-v524](docs/adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). De andre leveransene,
       også handlelista, er ikke bestilt.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
-      ([formspråk](design/ikonverksted/formsprak.md)). Layout og illustrasjoner (fase 4 i
+      ([formspråk](design/ikonverksted/formsprak.md)). Illustrasjoner (fase 4 i
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
 - [x] Ny typografi: Naturhåndbok (Literata og Source Sans 3), valgt av Peder, er innført i hele appen
       ([regler](design/typografi.md)).
+- [x] Ny layout: «Din blanding», godkjent av Peder, er innført i hele appen ([regler](design/layout.md)). Ikke prøvd i
+      Safari på iPhone.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og

@@ -47,33 +47,25 @@ function RecipeCardInner({
   allergens?: RecipeAllergens;
   /** «Vis allergeninfo» fra oppskriftsfilteret: når true vises allergenene på kortet. */
   showAllergens?: boolean;
-  /** Miniatyrbilde (ADR 0150): fyller bunnen av kortet kant til kant, under alt annet innhold. */
+  /** Miniatyrbilde (ADR 0150): fyller toppen av kortet kant til kant. Uten bilde vises et ikon. */
   imageUrl?: string;
 }) {
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(scores.find((s) => s.dimension === dimension)).kind === "unscored",
   );
+  const stars =
+    rating && rating.count > 0 ? (
+      <RatingStars average={rating.average} count={rating.count} size={14} />
+    ) : null;
   return (
-    <Link
-      href={href}
-      className="em-card"
-      // Flex-kolonne (ikke block) så miniatyrbildet kan pinnes til bunnen (marginTop: auto) også
-      // når grid-et strekker kortene i samme rad til lik høyde.
-      style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column" }}
-    >
-      <div className="em-card__body">
+    <Link href={href} className="em-card em-recipecard">
+      <div className="em-card__body em-recipecard__body">
         <div>
-          <h3 className="em-display" style={{ fontSize: 18.5, lineHeight: 1.12 }}>
-            {title}
-          </h3>
+          <h3 className="em-recipecard__title">{title}</h3>
           {meta.length > 0 ? (
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 7 }}>
+            <div className="em-faint em-recipecard__meta">
               {meta.map((bit, index) => (
-                <span
-                  key={index}
-                  className="em-faint"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12 }}
-                >
+                <span key={index}>
                   <Icon name={bit.icon} size={13} />
                   {bit.label}
                 </span>
@@ -81,24 +73,10 @@ function RecipeCardInner({
             </div>
           ) : null}
         </div>
-        {description ? (
-          <p
-            className="em-muted"
-            style={{
-              fontSize: 13,
-              lineHeight: "var(--em-leading-tight)",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {description}
-          </p>
-        ) : null}
+        {description ? <p className="em-muted em-recipecard__desc">{description}</p> : null}
 
         {chips.length > 0 ? (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div className="em-recipecard__chips">
             {chips.map((chip, index) => (
               <Chip key={index} kind={chip.kind} icon={chip.icon}>
                 {chip.label}
@@ -109,9 +87,7 @@ function RecipeCardInner({
 
         {allUnscored ? (
           <>
-            {rating && rating.count > 0 ? (
-              <RatingStars average={rating.average} count={rating.count} size={14} />
-            ) : null}
+            {stars}
             <EmptyInline
               icon="missing"
               title="Ingen vurderinger ennå"
@@ -119,39 +95,27 @@ function RecipeCardInner({
             />
           </>
         ) : (
-          <div
-            style={{
-              marginTop: 2,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 10,
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="em-recipecard__scores">
             <CompactScores scores={scores} />
-            {rating && rating.count > 0 ? (
-              <RatingStars average={rating.average} count={rating.count} size={14} />
-            ) : null}
+            {stars}
           </div>
         )}
 
         {showAllergens && allergens ? <AllergenInfo allergens={allergens} /> : null}
       </div>
-      {/* Miniatyrbildet ligger UTENFOR .em-card__body: kant til kant uten margin, og kortets
-          overflow:hidden + border-radius lar bildet følge de avrundede hjørnene. Dekorativt
-          (alt="") – tittelen står rett over. */}
-      {imageUrl ? (
-        <div style={{ position: "relative", aspectRatio: "3 / 2", marginTop: "auto" }}>
+      {/* Etter teksten i koden, så skjermlesere får navnet først. CSS legger bildet øverst. */}
+      <div className="em-recipecard__media">
+        {imageUrl ? (
           <Image
             src={imageUrl}
             alt=""
             fill
-            sizes="(max-width: 700px) 100vw, 400px"
-            style={{ objectFit: "cover" }}
+            sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 380px"
           />
-        </div>
-      ) : null}
+        ) : (
+          <Icon name="book" size={40} />
+        )}
+      </div>
     </Link>
   );
 }

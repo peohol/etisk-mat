@@ -106,7 +106,7 @@ function newStepId(): string {
 
 const cardStyle: CSSProperties = {
   border: "1px solid var(--em-line)",
-  borderRadius: 12,
+  borderRadius: "var(--em-r)",
   background: "var(--em-surface)",
   padding: "10px 12px",
 };
@@ -114,7 +114,7 @@ const cardStyle: CSSProperties = {
 const inputStyle: CSSProperties = {
   padding: "6px 9px",
   fontSize: 14,
-  borderRadius: 8,
+  borderRadius: "var(--em-r)",
   border: "1px solid var(--em-line-strong)",
   background: "var(--em-bg, #fff)",
   color: "inherit",
@@ -700,7 +700,7 @@ export default function RecipeAdminEditor({
                     ? {
                         // Placeholderen der ingrediensen lå (og der den lander om man slipper her).
                         height: ingredientsDnd.clone?.height,
-                        borderRadius: 12,
+                        borderRadius: "var(--em-r)",
                         border: "2px dashed var(--em-accent, #c26b4d)",
                         background: "var(--em-data-bg, rgba(194,107,77,0.07))",
                       }
@@ -1093,7 +1093,7 @@ export default function RecipeAdminEditor({
                         ? {
                             // Placeholderen: der feltet lå, og der det lander om man slipper her.
                             height: stepsDnd.clone?.height,
-                            borderRadius: 12,
+                            borderRadius: "var(--em-r)",
                             border: "2px dashed var(--em-accent, #c26b4d)",
                             background: "var(--em-data-bg, rgba(194,107,77,0.07))",
                           }
@@ -1320,7 +1320,7 @@ export default function RecipeAdminEditor({
                 ref={stepsDnd.registerLaneEnd(phase)}
                 style={{
                   minHeight: stepsDnd.isEmptyLaneActive(phase) ? 44 : 0,
-                  borderRadius: 10,
+                  borderRadius: "var(--em-r)",
                   border: stepsDnd.isEmptyLaneActive(phase) ? "2px dashed var(--em-line)" : "none",
                   display: stepsDnd.isEmptyLaneActive(phase) ? "flex" : "block",
                   alignItems: "center",
