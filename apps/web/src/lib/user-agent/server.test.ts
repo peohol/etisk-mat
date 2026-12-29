@@ -69,6 +69,11 @@ async function call(
   return JSON.parse(text);
 }
 const ids = (result: { recipes: { id: string }[] }) => result.recipes.map(({ id }) => id);
+/** Pastaen blant rettene med spinat, uansett hvor mange slike retter katalogen har. */
+const spinachPasta = async () => {
+  const result = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+  return result.recipes.find(({ id }: { id: string }) => id === SPINACH_PASTA);
+};
 
 describe("verktøylista", () => {
   it("har bare lesende verktøy, krever innloggingen og er kort", async () => {
@@ -144,9 +149,10 @@ describe("search_recipes", () => {
   });
 
   it("finner retter med spinat og stopper på en id som ikke finnes", async () => {
-    const result = await call("search_recipes", { useIngredientIds: [SPINACH] });
-    expect(ids(result)).toEqual([SPINACH_PASTA]);
-    expect(result.recipes[0].uses).toEqual(["Spinat"]);
+    const { recipes } = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+    expect(ids({ recipes })).toContain(SPINACH_PASTA);
+    expect(ids({ recipes })).not.toContain(LENTIL_SOUP);
+    for (const { uses } of recipes) expect(uses).toEqual(["Spinat"]);
     const wrong = await raw("search_recipes", { avoidIngredientIds: ["ing-koriandr"] });
     expect(wrong).toMatchObject({ isError: true });
     expect(wrong.text).toContain("ing-koriandr");
@@ -184,7 +190,7 @@ describe("search_recipes", () => {
   });
 
   it("merker foreløpige skårer og manglende priser i selve verdien", async () => {
-    const [pasta] = (await call("search_recipes", { useIngredientIds: [SPINACH] })).recipes;
+    const pasta = await spinachPasta();
     expect(pasta.scores.welfare).toContain("foreløpig");
     expect(pasta.pricePerServing).toBe("ukjent");
     expect(pasta.totalMinutes).toBe("ukjent");
@@ -224,7 +230,8 @@ describe("get_my_food_profile og find_ingredients", () => {
 
   it("finner varer på navn", async () => {
     const found = await call("find_ingredients", { names: ["Spinat", "enhjørning"] });
-    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: 1 });
+    const withSpinach = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: withSpinach.recipes.length });
     expect(found["enhjørning"]).toEqual([]);
   });
 });
