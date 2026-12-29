@@ -2,10 +2,12 @@ import "server-only";
 import type { IngredientDataBorrow, NutritionMatch } from "@etisk-mat/domain";
 import {
   acquireNutritionSnapshot,
+  acquireUsdaSnapshot,
   INGREDIENT_DATA_BORROWS,
   NUTRITION_LENDERS,
-  NUTRITION_SNAPSHOT_LOOKUP_PREFIX,
-  nutritionSnapshotFoodId,
+  nutritionTableLookup,
+  USDA_TABLE,
+  type NutritionTable,
 } from "@etisk-mat/matvaretabellen";
 import type { GapFillOutcome, GapFillRejection } from "@etisk-mat/agent-api";
 import { isKnownBorrower, storeDataBorrow } from "@/lib/data-borrow-store";
@@ -18,6 +20,7 @@ import {
 import {
   isSameAgentNutritionFill,
   NUTRITION_BORROWS_UNVERIFIED_REASON,
+  nutritionBorrowBlockedReason,
   nutritionFillBlockedReason,
   nutritionSnapshotFillBlock,
 } from "./nutrition-fill";
@@ -28,6 +31,8 @@ import {
  * Matvaretabellen-bevis i det versjonerte snapshotet i repoet; agenten velger bare utlåneren.
  * Finnes ingen egnet utlåner, kan agenten i stedet gi en matvarekode («mvt:<kode>»): koden henter da
  * matvaren live fra Matvaretabellen og lagrer den som en ny, uforanderlig rad i databasen (ADR 0185).
+ * Mangler Matvaretabellen matvaren, gir agenten en FDC-id («fdc:<id>»), og raden bygges av USDA-tabellen i
+ * repoet (#941).
  */
 
 const MATCH_SUMMARY: Record<NutritionMatch, string> = {
@@ -62,7 +67,7 @@ export async function loadNutritionFillBlocker(): Promise<(ingredientId: string)
 export async function fillNutritionGap(input: {
   ingredientId: string;
   name: string;
-  /** Utlåner-id (datalån) eller «mvt:<matvarekode>» (ny matvare fra Matvaretabellen). */
+  /** Utlåner-id (datalån), «mvt:<matvarekode>» (Matvaretabellen) eller «fdc:<id>» (USDA). */
   lenderId: string;
   match: NutritionMatch;
   rationale: string;
@@ -80,10 +85,21 @@ export async function fillNutritionGap(input: {
     return { ok: false, code: "unavailable", message: reason };
   }
   if (reason) return { ok: false, code: "ineligible", message: reason };
-  const foodId = nutritionSnapshotFoodId(input.lenderId);
-  if (foodId !== null) return fillFromMatvaretabellen({ ...input, foodId });
-  if (input.lenderId.trim().toLowerCase().startsWith(NUTRITION_SNAPSHOT_LOOKUP_PREFIX)) {
+  const lookup = nutritionTableLookup(input.lenderId);
+  if (lookup !== null) return fillFromTable({ ...input, ...lookup });
+  if (input.lenderId.includes(":")) {
     return { ok: false, code: "invalid_lookup", message: "Ugyldig matvarekode." };
+  }
+  const borrowReason = nutritionBorrowBlockedReason(
+    input.ingredientId,
+    await loadExistingBorrowsStrict(),
+  );
+  if (borrowReason) {
+    return {
+      ok: false,
+      code: borrowReason === NUTRITION_BORROWS_UNVERIFIED_REASON ? "unavailable" : "ineligible",
+      message: borrowReason,
+    };
   }
   if (deleted.has(input.lenderId)) {
     return {
@@ -109,10 +125,11 @@ export async function fillNutritionGap(input: {
   };
 }
 
-/** Henter matvaren live og lagrer den som en ny versjonert rad for ingrediensen (ADR 0185). */
-async function fillFromMatvaretabellen(input: {
+/** Henter matvaren fra tabellen og lagrer den som en ny versjonert rad for ingrediensen (ADR 0185). */
+async function fillFromTable(input: {
   ingredientId: string;
   name: string;
+  table: NutritionTable;
   foodId: string;
   match: NutritionMatch;
   rationale: string;
@@ -120,7 +137,11 @@ async function fillFromMatvaretabellen(input: {
 }): Promise<GapFillOutcome> {
   const repo = getIngredientNutritionSnapshotRepository();
   if (!repo) return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
-  const acquired = await acquireNutritionSnapshot(input.foodId);
+  const { table, foodId } = input;
+  const acquired =
+    table === USDA_TABLE
+      ? await acquireUsdaSnapshot(foodId)
+      : await acquireNutritionSnapshot(foodId);
   if (!acquired.ok) {
     return {
       ok: false,
@@ -132,13 +153,13 @@ async function fillFromMatvaretabellen(input: {
     await repo.insert({
       ingredientId: input.ingredientId,
       ingredientName: input.name,
-      sourceRecordId: "src-matvaretabellen",
-      foodId: input.foodId,
+      sourceRecordId: table.sourceRecordId,
+      foodId,
       foodName: acquired.foodName,
       row: acquired.row,
       sourceCodes: acquired.sourceCodes,
       origin: "agent",
-      lookupKey: `${NUTRITION_SNAPSHOT_LOOKUP_PREFIX}${input.foodId}`,
+      lookupKey: `${table.lookupPrefix}${foodId}`,
       nutritionMatch: input.match,
       rationale: input.rationale,
       createdBy: input.filledBy,
@@ -149,7 +170,7 @@ async function fillFromMatvaretabellen(input: {
   return {
     ok: true,
     stored: 1,
-    summary: `Næringsinnhold for «${input.name}» hentet fra Matvaretabellen («${acquired.foodName}», matvarekode ${input.foodId}). ${MATCH_SUMMARY[input.match]}`,
+    summary: `Næringsinnhold for «${input.name}» hentet fra ${table.title} («${acquired.foodName}», matvarekode ${foodId}). ${MATCH_SUMMARY[input.match]}`,
   };
 }
 
@@ -165,8 +186,8 @@ export async function revertNutritionFill(input: {
   lenderId: string;
   rationale: string;
 }): Promise<{ ok: true } | Rejection> {
-  const foodId = nutritionSnapshotFoodId(input.lenderId);
-  if (foodId !== null) {
+  const lookup = nutritionTableLookup(input.lenderId);
+  if (lookup !== null) {
     const repo = getIngredientNutritionSnapshotRepository();
     const current = await loadCurrentNutritionSnapshotsStrict();
     if (!repo || current === null) {
@@ -175,7 +196,8 @@ export async function revertNutritionFill(input: {
     const stored = current.find((snapshot) => snapshot.ingredientId === input.ingredientId);
     if (!stored) return { ok: true };
     if (
-      stored.foodId !== foodId ||
+      stored.foodId !== lookup.foodId ||
+      stored.sourceRecordId !== lookup.table.sourceRecordId ||
       stored.origin !== "agent" ||
       stored.rationale.trim() !== input.rationale.trim()
     ) {

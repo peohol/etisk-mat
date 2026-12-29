@@ -42,6 +42,22 @@ describe("describeDecisionInput", () => {
     ).toEqual(["Ny fremgangsmåte: 2 steg", "Ny utstyrsliste: kjele, bolle"]);
   });
 
+  it("viser hva som rettes etter kilden, og kildens ord (#881)", () => {
+    const lines = describeDecisionInput({
+      action: "correct_from_source",
+      structuredPayload: {
+        note: "",
+        displayQuantity: 237,
+        displayUnit: "ml",
+        steps: ["Kok løken."],
+        sourceText: "half and half",
+      },
+    });
+    expect(lines.join("\n")).toContain("237 ml");
+    expect(lines).toContain("Notatet på linjen er fjernet");
+    expect(lines.at(-1)).toBe("Kilden sier: «half and half»");
+  });
+
   it("dismiss/requeue uten payload gir kun ev. beskjed-linjen", () => {
     expect(describeDecisionInput({ action: "dismiss" })).toEqual([]);
     expect(describeDecisionInput({ action: "requeue", notes: "Prøv tynnere skiver." })).toEqual([

@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -65,12 +70,18 @@ Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0
 Forbehold: Dyrevelferdsskåren har svært lav sikkerhet (15 %) og bør leses som et grovt anslag. Helse (43 %) og etikk (34 %) er også usikre. | Salt, pepper og muskatnøtt har ingen mengde i oppskriften og er ikke med i skårene. Saltet i kokevannet er heller ikke regnet med. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Potet (melne poteter, ca. mengde) ← «About 1 kg/2¼ lb starchy (floury) potatoes»
+[0] Potet (melne, omtrentlig mengde) ← «About 1 kg/2¼ lb starchy (floury) potatoes»
 [1] Smør ← «60 g/4 tablespoons butter»
 [2] Melk (eller kaffefløte eller matfløte) ← «60 ml/¼ cup milk, half-and-half, or light cream»
 [3] Salt (etter smak, og ca. 1 ss i kokevannet) ← «Salt»
 [4] Pepper (etter smak) ← «Pepper»
 [5] Muskatnøtt (etter smak) ← «Nutmeg (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Skrell potetene, og skjær dem i terninger på 2–3 cm.
+2. Ha potetene i en kjele med omtrent 1,5 liter vann og 1 ss salt. Kok dem møre i 15–20 minutter, og hell av vannet.
+3. Press potetene gjennom en potetpresse, og rør inn smør og melk. Uten potetpresse tilsetter du smør og melk først og moser alt med en potetstapper.
+4. Smak til med salt, pepper og eventuelt muskatnøtt, og server varm.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 4): Kildens ingredienslinje er bare «Salt», og trinnet sier «Add salt, pepper and (if you like) nutmeg to taste». Regel 6b54d4c1 tillater salt etter smak uten mengde. Kilden oppgir også «about 1 tablespoon of salt» i 1,5 l kokevann. Det vannet helles av, så å føre 1 ss på linjen ville regnet med salt som ikke blir spist. Mengden i kokevannet står fortsatt i notatet og i steget. Potetene trekker litt salt, så helseskåren kan bli litt for gunstig; skeptikeren har påpekt det samme. Kontroll: Lest mot Cookbook:Mashed_Potatoes 26.12.2026: ingredienslinjen er bare «Salt», og trinn 5 sier «Add salt, pepper ... to taste». Den ene spiseskjeen gjelder 1,5 l kokevann som helles av («then drain»). Å føre den på linjen ville regnet med salt som for det meste ikke spises, og det er ikke mengden det smakes til med. Riktig å holde den utenfor. Den vises fortsatt i notatet og i steget. Poteten tar opp litt salt, så helseskåren er trolig litt for gunstig; forklaringen sier at saltet ikke er regnet med.

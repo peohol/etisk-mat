@@ -1,18 +1,27 @@
 import { foldDiacritics, norwegianStemPattern } from "./common";
 import { quantitiesNotHighestInRange } from "./quantityCrossCheck";
-import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
+import {
+  isOptionalInSource,
+  lostSourceQuantities,
+  lostSourceQuantityExplanation,
+} from "./sourceQuantity";
 import {
   canonicalizeEquipmentName,
-  equipmentHeadPhrase,
+  coveredEquipmentIds,
+  isEquipmentNameInText,
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
-import { needsEdibleWeightDecision } from "./edibleWeight";
+import { coatingContextLines, undecidedCoatingPosition } from "./coating";
+import { needsMeasuredFormDecision } from "./cookedForm";
+import { lineWeightIncludesLiquid, needsEdibleWeightDecision } from "./edibleWeight";
+import type { Ingredient } from "./ingredient";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
 import type { SkepticFinding } from "./skepticReview";
-import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
+import type { RecipeStep, StepKind } from "./recipeStep";
+import { instructionSteps } from "./recipeStepEditing";
 import {
   checkStepContainerConsistency,
   type ContainerConsistencyProblemKind,
@@ -56,7 +65,10 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
   missing_ingredient: "Ingrediens mangler på listen",
-  uncertain_edible_weight: "Uklart om vekten er med bein eller skall",
+  source_deviation: "Avviker fra kilden",
+  uncertain_edible_weight: "Uklart om vekten er med bein, skall eller væske",
+  uncertain_cooked_amount: "Uklart om mengden er målt før eller etter koking",
+  uncertain_coating: "Uklart hvor mye av paneringen som spises",
 };
 
 /** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
@@ -106,6 +118,9 @@ function buildLineIssue(params: {
  *    står kildelinjen i forklaringen og konteksten, og linjen kan ikke godtas uten mengde. Oppgir kilden
  *    et intervall, og linjen har en annen mengde enn høyeste verdi, meldes det på samme måte (#616).
  *
+ * En linje kilden selv kaller valgfri («garlic (optional)»), er ikke en mangel når kilden ikke oppgir mengde: den
+ * vises som valgfri og regnes ikke med.
+ *
  * Vi flagger bevisst IKKE lenger `optional` (en valgfri ingrediens med en tydelig mengde er fullt
  * publiserbar; `optional` er rent visning og teller likt i skåringen) eller mengde-tokens i
  * fritekstNOTATER (notatet er ren tilleggsinfo – f.eks. et bytteforslag «kan byttes med ¼ ss estragon»
@@ -123,8 +138,11 @@ export function detectRecipeShapeReviewIssues(
   const notHighest = quantitiesNotHighestInRange(ingredients);
   ingredients.forEach((line, linePosition) => {
     const lostSourceLine = lost.get(linePosition);
-    // Godtatt uten mengde av redaksjonen (ADR 0184): ikke lenger en mangel, med mindre kilden oppgir den.
-    if (line.unspecifiedQuantity && (!line.unspecifiedAccepted || lostSourceLine !== undefined)) {
+    // Godtatt uten mengde av redaksjonen (ADR 0184), eller valgfri i kilden: ikke en mangel, med mindre kilden
+    // oppgir mengden.
+    const canBeWithoutQuantity =
+      line.unspecifiedAccepted === true || (line.optional && isOptionalInSource(line));
+    if (line.unspecifiedQuantity && (!canBeWithoutQuantity || lostSourceLine !== undefined)) {
       issues.push(
         buildLineIssue({
           candidateId,
@@ -244,7 +262,7 @@ export function detectMissingWeightReviewIssues(
 }
 
 /**
- * Vekter som kan være med bein eller skall (#868). Næring og klima gjelder det som spises, så en slik vekt
+ * Vekter som kan være med bein, skall (#868) eller væske (#910). Næring og klima gjelder det som spises, så en slik vekt
  * må avgjøres før publisering: enten hvor mye av den som spises, eller at alt spises. En linje som alt er
  * avgjort (`edibleWeight`), meldes ikke igjen. Eksempeldata publiseres aldri. Ren funksjon.
  */
@@ -266,7 +284,7 @@ export function detectUncertainEdibleWeightReviewIssues(
         linePosition,
         kind: "uncertain_edible_weight",
         explanation:
-          `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med bein eller skall. ` +
+          `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med ${lineWeightIncludesLiquid(line) ? "væsken i boksen" : "bein eller skall"}. ` +
           "Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
         detectedAt,
         context: {
@@ -280,40 +298,81 @@ export function detectUncertainEdibleWeightReviewIssues(
 }
 
 /**
- * Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller GJENSTANDS-frasens hovedord
- * (formålshale «… til krydder» strippet først – ellers ble «gulrøtter» hovedordet i «bolle til
- * gulrøtter»). Substring (ikke ordgrense): «bolle» skal matche «bollen»/«krydderbollen». For ord
- * utenfor vokabularet prøves i tillegg en enkel entall/flertall-stammetrim (-er/-ene), så
- * «suppeboller» på lista matcher «suppebolle» i steget (Fase B-funn 3).
+ * Ris og pasta der kilden tyder på kokt, uten å avgjøre om mengden er målt før eller etter koking (#932). Tørr
+ * ris gir omtrent tre ganger så mye mat, så det må avgjøres før publisering. Eksempeldata publiseres aldri.
+ * Ren funksjon.
  */
-function equipmentMentioned(equipmentName: string, foldedStepsText: string): boolean {
-  const folded = foldDiacritics(equipmentName.toLowerCase()).trim();
-  if (folded.length === 0) return true; // tomt navn – ikke flagg
-  if (foldedStepsText.includes(folded)) return true;
-  const headPhrase = foldDiacritics(equipmentHeadPhrase(equipmentName));
-  const words = headPhrase.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
-  const headNoun = words[words.length - 1];
-  if (headNoun === undefined) return false;
-  if (foldedStepsText.includes(headNoun)) return true;
-  // Entall/flertall-gap: «suppeboller»/«suppebollene» ↔ «suppebolle». Trim kun de to vanlige
-  // flertallsendelsene, og krev en stamme på minst 5 tegn: korte stammer kolliderer med verb
-  // («former» → «form deigen», «rister» → «rist brødet») og ville skjult ekte ubrukt utstyr;
-  // ordene utenfor vokabularet er i praksis sammensetninger og godt lengre.
-  for (const suffix of ["ene", "er"]) {
-    if (!headNoun.endsWith(suffix)) continue;
-    const stem = headNoun.slice(0, -suffix.length);
-    if (stem.length >= 5 && foldedStepsText.includes(stem)) return true;
-  }
-  return false;
+export function detectUncertainCookedAmountReviewIssues(
+  candidateId: string,
+  recipe: Pick<Recipe, "ingredients" | "isExampleData">,
+  ingredientsById: ReadonlyMap<string, Pick<Ingredient, "canonicalName" | "cookedForm">>,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (recipe.isExampleData) return [];
+  return recipe.ingredients.flatMap((line, linePosition) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    if (ingredient === undefined || !needsMeasuredFormDecision(line, ingredient)) return [];
+    const { ingredientId, sourceLines, condition } = line;
+    return [
+      buildLineIssue({
+        candidateId,
+        ingredientId,
+        linePosition,
+        kind: "uncertain_cooked_amount",
+        explanation:
+          `Mengden «${ingredient.canonicalName}» (${line.displayQuantity} ${line.displayUnit}) kan være målt før eller etter koking. ` +
+          "Kokt vare veier omtrent tre ganger så mye som tørr, så det må avgjøres hva kilden mener.",
+        detectedAt,
+        context: {
+          ingredientName: ingredient.canonicalName,
+          ...(condition ? { condition } : {}),
+          ...(sourceLines ? { sourceLines } : {}),
+        },
+      }),
+    ];
+  });
+}
+
+/**
+ * Oppskrifter der maten vendes i mel eller strø (#869). Mye blir igjen i formen, så det må avgjøres hvilke
+ * linjer som er maten, melet og strøet før publisering. Koden regner så ut hvor mye som fester seg. En
+ * oppskrift som alt er avgjort, meldes ikke igjen. Eksempeldata publiseres aldri. Ren funksjon.
+ */
+export function detectUncertainCoatingReviewIssues(
+  candidateId: string,
+  recipe: Pick<Recipe, "ingredients" | "steps" | "isExampleData">,
+  ingredientsById: ReadonlyMap<string, Pick<Ingredient, "canonicalName">>,
+  detectedAt: string,
+): ReviewIssue[] {
+  const linePosition = recipe.isExampleData
+    ? undefined
+    : undecidedCoatingPosition(recipe, ingredientsById);
+  const line = linePosition === undefined ? undefined : recipe.ingredients[linePosition];
+  if (linePosition === undefined || line === undefined) return [];
+  const { ingredientId } = line;
+  const ingredientName = ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId;
+  return [
+    buildLineIssue({
+      candidateId,
+      ingredientId,
+      linePosition,
+      kind: "uncertain_coating",
+      explanation:
+        `Maten ser ut til å vendes i «${ingredientName}», og mye av paneringen blir igjen. Næring og klima ` +
+        "regnes av det som fester seg, så det må avgjøres hvilke linjer som er maten, melet og strøet.",
+      detectedAt,
+      // Alle linjene er med, så en avgjørelse kan bindes til dem den har roller for.
+      context: { ingredientName, lines: coatingContextLines(recipe.ingredients) },
+    }),
+  ];
 }
 
 /**
  * Utstyrsdeteksjon BEGGE veier (ADR 0102 problem 2 + ADR 0154):
  *
- *  1. `unused_equipment` (`warning`): utstyr på lista som verken nevnes i fremgangsmåten, er
- *     implisert av handlingene (R10: kniv av «hakk», kjøkkenvekt av «vei» – prompt-reglene holder
- *     bevisst slike redskap UTE av trinnteksten, R11), eller kanonisk omtales via vokabularet.
- *     Holder ikke publisering alene – admin fjerner det eller beskriver bruken.
+ *  1. `unused_equipment` (`warning`): utstyr på lista som ingen steg bruker: det er verken koblet til et
+ *     steg (`usedInSteps`), nevnt i teksten, eller implisert av handlingene (kniv av «hakk»). At teksten
+ *     ikke nevner utstyret, er ikke en feil: leseren skal ikke måtte lese om stekespaden.
  *  2. `missing_equipment` (`blocker`, R8-kompletthet): et kjerneutstyr (kokekar/beholder/ovn,
  *     `requireListed` i vokabularet) omtales i et trinn, men ingenting på utstyrslista kanoniserer
  *     til samme utstyr. Presis (ordgrense + kuratert vokabular) – derfor blokkerende.
@@ -326,20 +385,18 @@ export function detectEquipmentReviewIssues(
   equipment: readonly string[],
   steps: readonly string[],
   detectedAt: string,
+  usedInSteps: readonly string[] = [],
 ): ReviewIssue[] {
+  const boundNames = new Set(usedInSteps.map((name) => name.trim().toLowerCase()));
   const stepsText = steps.join(" \n ").toLowerCase().normalize("NFC");
-  const foldedStepsText = foldDiacritics(stepsText);
   const issues: ReviewIssue[] = [];
 
   // Kanoniske id-er som ER dekket av utstyrslista (for retning 2).
-  const listedCanonicalIds = new Set<string>();
-  for (const equipmentName of equipment) {
-    const canonical = canonicalizeEquipmentName(equipmentName);
-    if (canonical) listedCanonicalIds.add(canonical.id);
-  }
+  const listedCanonicalIds = coveredEquipmentIds(equipment);
 
   // Retning 1: oppført, men ikke brukt/implisert.
   for (const equipmentName of equipment) {
+    if (boundNames.has(equipmentName.trim().toLowerCase())) continue;
     const canonical = canonicalizeEquipmentName(equipmentName);
     // Standardredskap (håndredskap som impliseres av en handling, R10/R11 – kniv, skjærefjøl, rivjern,
     // måleskjeer, kjøkkenvekt, sleiv, stekespade …) hører KUN hjemme på utstyrslista og skrives bevisst
@@ -355,7 +412,7 @@ export function detectEquipmentReviewIssues(
       canonical.requireListed !== true;
     if (isStandardHandTool) continue;
     const mentioned =
-      equipmentMentioned(equipmentName, foldedStepsText) ||
+      isEquipmentNameInText(equipmentName, stepsText) ||
       (canonical !== undefined &&
         (isEquipmentMentioned(canonical, stepsText) ||
           (canonical.impliedByActions?.test(stepsText) ?? false)));
@@ -369,8 +426,8 @@ export function detectEquipmentReviewIssues(
         candidateId,
         equipmentName,
         explanation:
-          `Utstyret «${equipmentName}» er oppført, men nevnes ikke i fremgangsmåten. ` +
-          "Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+          `Utstyret «${equipmentName}» er oppført, men ingen steg bruker det. ` +
+          "Fjern det fra utstyrslista, eller koble det til steget der det brukes.",
         detectedAt,
       }),
     );
@@ -447,11 +504,41 @@ export function detectUnusedIngredientReviewIssues(
   return issues;
 }
 
+/** Serveringstips i en foldet setning: «server med brød og gjerne frisk frukt», «topp gjerne med for eksempel oliven». */
+const SERVING_TIP =
+  /(?<![a-z])(?:server|topp|pynt)(?:es)?(?![a-z]).*?(?<![a-z])(?:gjerne|for eksempel)(?![a-z])/;
+
+/**
+ * Der tipset slutter og en ny instruks begynner: «…, og topp salaten med oliven», «… og dryss over oliven». Et komma foran
+ * «og» regnes alltid som ny instruks, så tvil gir en sak og ikke en oversett ingrediens.
+ */
+const NEXT_INSTRUCTION =
+  /[;,] (?:og|sa) | og (?=(?:bland|bruk|dryss|dryp|drypp|fordel|gi|ha|hakk|hell|kok|legg|pynt|riv|ror|server|skjaer|smak|spe|sett|stek|stro|ta|tilsett|topp|varm|vend)(?![a-z]))/;
+
+/** Bruker teksten ingrediensen, utover å foreslå den som tilbehør? Et forslag krever ikke at den står på lista. */
+function usesIngredient(foldedText: string, pattern: RegExp): boolean {
+  return foldedText
+    .replaceAll("f.eks.", "for eksempel")
+    .split(/(?<=[.!?])\s+/)
+    .some((sentence) => {
+      const tip = SERVING_TIP.exec(sentence);
+      if (!tip) return pattern.test(sentence);
+      const tipStart = tip.index + tip[0].length;
+      const rest = sentence.slice(tipStart);
+      const next = rest.search(NEXT_INSTRUCTION);
+      return (
+        pattern.test(sentence.slice(0, tipStart)) ||
+        (next !== -1 && usesIngredient(rest.slice(next + 1), pattern))
+      );
+    });
+}
+
 /**
  * Steg som fortsatt nevner en ingrediens som er tatt ut av oppskriften (oliven i tabbouleh). Leseren får da
  * en instruks om noe som ikke står på lista. `warning`: ordet kan bety noe annet i teksten («smør formen»),
  * så funnet kan avvises, men det holder publisering tilbake til noen har sett på det (ADR 0193). Navn som
- * også passer på en ingrediens som er igjen («paprika» og «rød paprika»), hoppes over. Ren funksjon.
+ * også passer på en ingrediens som er igjen («paprika» og «rød paprika»), hoppes over, og det gjør også et rent
+ * serveringstips. Ren funksjon.
  */
 export function detectRemovedIngredientInStepsReviewIssues(
   candidateId: string,
@@ -468,7 +555,7 @@ export function detectRemovedIngredientInStepsReviewIssues(
     if (stem.length === 0) return [];
     const pattern = norwegianStemPattern(stem);
     if (remaining.some((other) => pattern.test(fold(other.name)))) return [];
-    const step = stepTexts.find((text) => pattern.test(fold(text)));
+    const step = stepTexts.find((text) => usesIngredient(fold(text), pattern));
     if (step === undefined) return [];
     const kind = "removed_ingredient_in_steps" as const;
     return [
@@ -497,85 +584,81 @@ export function detectRemovedIngredientInStepsReviewIssues(
  */
 const PARALLEL_STEP_MARKER = /(?<![\p{L}])mens\s[^.!?]{0,60}?\p{L}{2,}(?:er|es)(?![\p{L}])/iu;
 
+/** Matlaging som ikke kan stå etter servering. En merknad eller hviletid kan. */
+const COOKING_KINDS: ReadonlySet<StepKind> = new Set([
+  "preheat",
+  "prep",
+  "measure",
+  "combine",
+  "cook",
+  "bake",
+]);
+/** Det en varm ovn, grill eller panne brukes til. */
+const HEATING_KINDS: ReadonlySet<StepKind> = new Set(["cook", "bake"]);
+
 /**
- * Steg som står FEIL i fase-rekkefølgen (ADR 0102/0104): et forberedelsessteg (kutting/oppmåling) som
- * dukker opp ETTER at tilberedingen allerede har begynt, eller et tilberedingssteg etter servering.
- * Den faseinndelte visningen (RecipeDetail, `STEP_PHASES`) grupperer steg etter `kind`, så et slikt
- * feilplassert steg ville bli RYKKET ut av sin egen sekvens i visningen (mise en place hører hjemme
- * FØR tilberedingen). Vi sammenligner derfor hvert stegs fase-rang mot den HØYESTE fasen vi har passert
- * i `order`-sekvensen: en lavere rang enn det betyr at steget står for sent.
+ * Steg som står på et sted der de ikke kan gjøres (ADR 0102/0104): matlaging etter servering, og forvarming ingen
+ * senere steg har bruk for. At noe klargjøres mens noe annet står på komfyren, er ikke en feil, men ofte den beste måten
+ * å lage maten på. Rekkefølgen fra oppskriften beholdes i visningen.
  *
- * To naturlige prep-etter-cook-mønstre unntas (Fase B-funn 1, kalibrert mot ekte kjøringer):
- *  - GARNITYR-forberedelser: et FORBEREDELSES-steg der alle `ingredientRefs` peker på
- *    `isGarnish`-linjer (garnityr klargjøres gjerne mens retten koker/etter blending). Krever at
- *    kalleren sender `ingredients`. Gjelder kun forberedelsesfasen – et tilberedingssteg etter
- *    servering er feilplassert også når det gjelder garnityr.
- *  - PARALLELL-steg: teksten markerer selv samtidighet med en pågående handling
- *    («… mens suppen koker»).
+ * Unntatt etter servering: pynt som ikke skal stekes (alle linjene steget bruker, er `isGarnish`) og steg som selv sier at de gjøres samtidig
+ * med noe («… mens suppen koker»).
  *
- * `warning` (holder ikke publisering alene): heuristikken bygger på den agent-utledede `kind`-en, som i
- * sjeldne tilfeller kan bomme – funnet løftes for admin (flytt steget, eller bekreft rekkefølgen) framfor
- * å blokkere. «Finn fram»-stegene har ingen fase og hoppes over. Ren funksjon; tom/ukjent
- * `structuredSteps` ⇒ ingen issues.
+ * `warning`: heuristikken bygger på den agent-utledede `kind`-en, så funnet løftes for vurdering. Ren funksjon.
  */
 export function detectPrepCookInconsistencyReviewIssues(
   candidateId: string,
   structuredSteps: readonly RecipeStep[] | undefined,
   detectedAt: string,
-  ingredients?: readonly RecipeIngredient[],
+  ingredients: readonly RecipeIngredient[] = [],
 ): ReviewIssue[] {
-  if (structuredSteps === undefined || structuredSteps.length === 0) return [];
-  const garnishPositions = new Set<number>();
-  ingredients?.forEach((line, position) => {
-    if (line.isGarnish) garnishPositions.add(position);
-  });
-  const ordered = [...structuredSteps].sort((a, b) => a.order - b.order);
-  const issues: ReviewIssue[] = [];
-  let maxRankSoFar = -1;
-  let maxPhaseTitle: string | undefined;
-  for (const step of ordered) {
-    const rank = stepKindPhaseRank(step.kind);
-    if (rank === undefined) continue; // «finn fram»-steg – ingen fase.
-    if (rank < maxRankSoFar) {
-      // Garnityr-forberedelser: klargjøring av pynt hører naturlig hjemme underveis/etter
-      // tilberedingen. Kun forberedelsesfasen (rank 0) unntas – se dokblokken.
-      const isGarnishPrepStep =
-        rank === 0 &&
-        step.ingredientRefs.length > 0 &&
-        step.ingredientRefs.every((ref) => garnishPositions.has(ref.recipeIngredientPosition));
-      if (isGarnishPrepStep || PARALLEL_STEP_MARKER.test(step.text)) continue;
-      const stepPhase = stepKindPhaseTitle(step.kind);
-      issues.push(
-        ReviewIssue.parse({
-          id: deriveReviewIssueId({
-            kind: "prep_cook_inconsistency",
-            candidateId,
-            stepOrder: step.order,
-          }),
+  const ordered = instructionSteps(structuredSteps ?? []);
+  const firstServing = ordered.findIndex(({ kind }) => kind === "serve");
+  const isGarnish = ({ kind, ingredientRefs }: RecipeStep) =>
+    !HEATING_KINDS.has(kind) &&
+    ingredientRefs.length > 0 &&
+    ingredientRefs.every((ref) => ingredients[ref.recipeIngredientPosition]?.isGarnish === true);
+  return ordered.flatMap((step, index) => {
+    const isAfterServing =
+      firstServing !== -1 &&
+      index > firstServing &&
+      COOKING_KINDS.has(step.kind) &&
+      !isGarnish(step) &&
+      !PARALLEL_STEP_MARKER.test(step.text);
+    const isUnusedPreheat =
+      step.kind === "preheat" &&
+      !ordered.slice(index + 1).some(({ kind }) => HEATING_KINDS.has(kind));
+    if (!isAfterServing && !isUnusedPreheat) return [];
+    return [
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({
           kind: "prep_cook_inconsistency",
-          severity: "warning",
-          subjectType: "recipe_step",
           candidateId,
           stepOrder: step.order,
-          explanation:
-            `Steget «${step.text}» hører til «${stepPhase}», men står etter at «${maxPhaseTitle}» ` +
-            "allerede har begynt. Flytt forberedelsen før tilberedingen, eller bekreft at rekkefølgen er riktig.",
-          context: {
-            stepText: step.text,
-            stepKind: step.kind,
-            stepPhase,
-            afterPhase: maxPhaseTitle,
-          },
-          detectedAt,
         }),
-      );
-      continue; // Behold den passerte (senere) fasen som referanse for resten av sekvensen.
-    }
-    maxRankSoFar = rank;
-    maxPhaseTitle = stepKindPhaseTitle(step.kind);
-  }
-  return issues;
+        kind: "prep_cook_inconsistency",
+        severity: "warning",
+        subjectType: "recipe_step",
+        candidateId,
+        stepOrder: step.order,
+        explanation: isAfterServing
+          ? `Steget «${step.text}» er matlaging, men står etter serveringen. Flytt det dit det skal gjøres, eller bekreft at rekkefølgen er riktig.`
+          : `Steget «${step.text}» varmer opp noe, men ingen senere steg steker eller koker. Flytt eller fjern det, eller bekreft at rekkefølgen er riktig.`,
+        context: { stepText: step.text, stepKind: step.kind },
+        detectedAt,
+      }),
+    ];
+  });
 }
+
+/**
+ * Koblingene er bare til systemet. At en bolle fylles to ganger, er gjenbruk, og at ingen steg henter fra den, betyr
+ * bare at teksten ikke nevner det. Ingen av delene er en feil i oppskriften.
+ */
+const HARMLESS_CONTAINER_PROBLEMS: ReadonlySet<ContainerConsistencyProblemKind> = new Set([
+  "duplicate_introduction",
+  "unused_container",
+]);
 
 /** Brukerrettet forklaring per beholder-konsistensfeil (norsk bokmål). `name` = etikett eller id. */
 function containerProblemExplanation(
@@ -629,6 +712,7 @@ export function detectContainerInconsistencyReviewIssues(
   // får hver sin id – ellers ville én resolusjon skjult begge.
   const seen = new Set<string>();
   for (const problem of checkStepContainerConsistency(structuredSteps)) {
+    if (HARMLESS_CONTAINER_PROBLEMS.has(problem.kind)) continue;
     const dedupeKey = `${problem.kind}|${problem.stepOrder}|${problem.containerId}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);

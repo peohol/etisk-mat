@@ -8,6 +8,15 @@ import { handleAcquireGaps } from "./acquireGapsCli";
 
 const TS = "2026-06-14T10:00:00.000Z";
 
+/** Ingenting er hentet fra før. Testene skal ikke avhenge av hva som står i utvalget i dag. */
+const NOTHING_KNOWN = {
+  alreadyMappedEnv: new Set<string>(),
+  alreadyMappedBio: new Set<string>(),
+  alreadyMappedWelfare: new Set<string>(),
+  alreadyPricedIds: new Set<string>(),
+  envProductById: new Map<string, string>(),
+};
+
 /** Minimal gyldig ApiFood (konstituenter trengs ikke i dry-run – buildAcquiredRow hoppes over). */
 function food(foodId: string, foodGroupId: string, foodName: string): ApiFood {
   return {
@@ -139,12 +148,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
 
   function run(dryRun: boolean) {
     return handleAcquireGaps(CANDIDATE.id, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun,
       foods: CATALOGUE,
       nutritionFixturesDir,
       impactFixturesDir,
-      alreadyMappedEnv: new Set<string>(),
-      alreadyMappedWelfare: new Set<string>(),
       // Pris er best-effort og uavhengig (ADR 0090) – holdes AV i dimensjons-/dekningstestene
       // (og uten nettverk i CI). Egne pris-tester under dekker pris-stien eksplisitt.
       priceEnabled: false,
@@ -190,6 +198,55 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     ).toHaveLength(0);
   });
 
+  it("henter ikke en vare som alt er et utkast, og lager aldri to med samme navn", async () => {
+    // Slik ble «Kylling» (filet) og «Spinat» hentet ved siden av utkastene med samme slug (PR 909).
+    const ingredients = path.join(baseDir, "ingredients");
+    await mkdir(ingredients, { recursive: true });
+    for (const [slug, canonicalName] of [
+      ["kylling", "Kylling"],
+      ["spinat", "Spinat"],
+    ] as const) {
+      const draft = {
+        id: `ing-${slug}`,
+        slug,
+        canonicalName,
+        category: "grønnsak",
+        createdAt: TS,
+        updatedAt: TS,
+      };
+      await writeFile(path.join(ingredients, `ing-${slug}.json`), JSON.stringify(draft));
+    }
+    const line = (ingredientId: string, condition?: string) => ({
+      ...RECIPE.ingredients[0],
+      ingredientId,
+      ...(condition ? { condition } : {}),
+    });
+    const outcomes = async (ingredientId: string, sourceLine: string, condition?: string) => {
+      const work = path.join(baseDir, "work", CANDIDATE.id);
+      const recipe = { ...RECIPE, ingredients: [line(ingredientId, condition)] };
+      await writeFile(path.join(work, "recipe.json"), JSON.stringify(recipe));
+      const extract = { ...EXTRACT, ingredientLines: [sourceLine] };
+      await writeFile(path.join(work, "extract.json"), JSON.stringify(extract));
+      const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+        ...NOTHING_KNOWN,
+        dryRun: true,
+        foods: [
+          food("03.205", "3.3", "Kylling, filet, uten skinn, rå"),
+          food("06.064", "6.2", "Spinat, rå"),
+        ],
+        nutritionFixturesDir,
+        impactFixturesDir,
+        priceEnabled: false,
+      });
+      return result.message.split("\n").find((text) => text.includes(ingredientId)) ?? "";
+    };
+    expect(await outcomes("ing-spinat", "200 g spinach")).toMatch(/UTKAST.*ing-spinat/);
+    expect(await outcomes("ing-spinat", "200 g fresh spinach", "fersk")).toMatch(
+      /REVIEW.*utkastet ing-spinat/,
+    );
+    expect(await outcomes("ing-kylling", "500 g chicken")).toMatch(/UTKAST.*ing-kylling/);
+  });
+
   it("lar en ingrediens med AGRIBALYSE-fallback beholde den, uten P&N-rad (#669)", async () => {
     const line = { ...RECIPE.ingredients[0], ingredientId: "ing-avokado" };
     const work = path.join(baseDir, "work", CANDIDATE.id);
@@ -203,6 +260,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     );
 
     const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: [food("99.060", "6.2", "Avokado, rå")],
       nutritionFixturesDir,
@@ -238,6 +296,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     );
 
     const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: [
         food("06.064", "6.2", "Spinat, rå"),
@@ -261,13 +320,12 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     // Uten denne vakta ville en allerede-kuratert ingrediens fått en DUPLIKAT biodiversitets-mapping
     // skrevet til fixturen, som bryter ALL_BIO_ROWS-invarianten ved neste innlasting.
     const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: CATALOGUE,
       nutritionFixturesDir,
       impactFixturesDir,
-      alreadyMappedEnv: new Set<string>(),
       alreadyMappedBio: new Set<string>(["ing-mvt-brokkoli"]),
-      alreadyMappedWelfare: new Set<string>(),
       priceEnabled: false,
     });
     const brokkoliLine = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
@@ -310,13 +368,12 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     );
 
     const result = await handleAcquireGaps(candId, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: [food("99.030", "08.1", "Testolje, rå")],
       nutritionFixturesDir,
       impactFixturesDir,
       alreadyMappedEnv: new Set<string>(["ing-mvt-testolje"]),
-      alreadyMappedBio: new Set<string>(),
-      alreadyMappedWelfare: new Set<string>(),
       envProductById: new Map<string, string>([["ing-mvt-testolje", "Palm Oil"]]),
       priceEnabled: false,
     });
@@ -370,13 +427,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     );
 
     const result = await handleAcquireGaps(candId, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: [food("99.050", "13.1", "Testsalt, rå")],
       nutritionFixturesDir,
       impactFixturesDir,
-      alreadyMappedEnv: new Set<string>(),
-      alreadyMappedBio: new Set<string>(),
-      alreadyMappedWelfare: new Set<string>(),
       priceEnabled: false,
     });
     const line = result.message.split("\n").find((l) => l.includes("ing-testsalt")) ?? "";
@@ -388,13 +443,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
 
   it("flagger IKKE velferd for kjent ikke-norsk meieri (denylisten er allerede avklart)", async () => {
     const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: CATALOGUE,
       nutritionFixturesDir,
       impactFixturesDir,
-      alreadyMappedEnv: new Set<string>(),
-      alreadyMappedBio: new Set<string>(),
-      alreadyMappedWelfare: new Set<string>(),
       nonNorwegianDairy: new Set<string>(["ing-mvt-flote"]),
       priceEnabled: false,
     });
@@ -427,13 +480,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     );
 
     const result = await handleAcquireGaps(candId, baseDir, {
+      ...NOTHING_KNOWN,
       dryRun: true,
       foods: [food("06.avo", "6.2", "Avokado, rå")],
       nutritionFixturesDir,
       impactFixturesDir,
-      alreadyMappedEnv: new Set<string>(),
-      alreadyMappedBio: new Set<string>(),
-      alreadyMappedWelfare: new Set<string>(),
       priceEnabled: false,
     });
     // Kjernen i fiksen: ernæringen blir HENTET via det norske navnet (før traff den engelske linjen 0).
@@ -496,12 +547,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       } = {},
     ) {
       return handleAcquireGaps(CANDIDATE.id, baseDir, {
+        ...NOTHING_KNOWN,
         dryRun: over.dryRun ?? false,
         foods: CATALOGUE,
         nutritionFixturesDir,
         impactFixturesDir,
-        alreadyMappedEnv: new Set<string>(),
-        alreadyMappedWelfare: new Set<string>(),
         priceEnabled: over.priceEnabled ?? true,
         kassalappToken: "test-token",
         ...(over.kassalappFetch ? { kassalappFetch: over.kassalappFetch } : {}),
@@ -545,12 +595,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     it("uten nøkkel/deaktivert: pris hoppes over UTEN nettverkskall, og blokkerer ikke (rapporterer best-effort)", async () => {
       const fetchImpl = vi.fn() as unknown as typeof fetch;
       const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+        ...NOTHING_KNOWN,
         dryRun: true,
         foods: CATALOGUE,
         nutritionFixturesDir,
         impactFixturesDir,
-        alreadyMappedEnv: new Set<string>(),
-        alreadyMappedWelfare: new Set<string>(),
         priceEnabled: false,
         kassalappFetch: fetchImpl,
         priceFixturesDir,
@@ -601,12 +650,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     it("allerede priset ingrediens hoppes over (ingen duplikat-rad)", async () => {
       const fetchImpl = vi.fn().mockResolvedValue(brokkoliPrice()) as unknown as typeof fetch;
       const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+        ...NOTHING_KNOWN,
         dryRun: true,
         foods: CATALOGUE,
         nutritionFixturesDir,
         impactFixturesDir,
-        alreadyMappedEnv: new Set<string>(),
-        alreadyMappedWelfare: new Set<string>(),
         priceEnabled: true,
         kassalappToken: "test-token",
         kassalappFetch: fetchImpl,

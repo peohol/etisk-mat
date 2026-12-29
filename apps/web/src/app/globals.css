@@ -1028,6 +1028,15 @@
   color: var(--em-ink);
   box-shadow: 0 1px 3px rgba(var(--em-shadow), 0.1);
 }
+/* Hele bredden, med like brede valg. */
+.em-seg--full {
+  display: flex;
+}
+.em-seg--full button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 6px;
+}
 
 /* faktor-liste i forklaring */
 .em-factor {
@@ -1114,6 +1123,11 @@
   min-width: 38px;
   text-align: right;
 }
+/* Brøkene er for små til å skilles i skriften med fast bredde. */
+.em-ingline__q--fraction {
+  font-family: inherit;
+  font-size: 1.2em;
+}
 .em-ingline__n {
   flex: 1;
 }
@@ -1135,6 +1149,8 @@
   border: 1px solid var(--em-line-strong);
   border-radius: 6px;
   padding: 1px 6px;
+  display: inline-flex;
+  align-items: center;
 }
 /* Seksjonsoverskrift i ingredienslisten (ADR 0054), f.eks. «Tomatsaus» / «Hvit saus». */
 .em-ingsection {

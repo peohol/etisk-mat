@@ -162,11 +162,18 @@ Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer 
 `ingredient_data_borrows` med nøyaktig de samme vaktene som datalånet på ingredienssiden (`storeDataBorrow`),
 og tallene kopieres deterministisk fra utlånerens bevis i snapshotet i repoet; ingen ny kildedata hentes, så
 det trengs ikke noe nytt DB-snapshot. Oppskriftsskåringen leser lånene fra databasen, så de virker uten
-deploy. Har ingrediensen allerede et lån (f.eks. for vekt, lagt inn av en redaktør), er hullet
-`agentCanFill: false`: et nytt lån ville erstattet raden. Velg bare en utlåner som er lik nok i
+deploy. Låner ingrediensen alt næring, er hullet `agentCanFill: false`. Låner den bare vekt, avvises et
+nytt lån (det ville erstattet vektlånet), men en matvare (`mvt:` eller `fdc:`) kan brukes. Velg bare en utlåner som er lik nok i
 næringsinnhold; finnes ingen, gi fra deg oppgaven med `blocked` og forklar hvorfor (et ærlig hull er bedre
 enn feil tall). En underkjenning fjerner lånet bare hvis det fortsatt er agentens (samme utlåner og
 begrunnelse, ikke utvidet med vekt).
+
+**Næring fra USDA** (ADR 20261229-364k). Bare når Matvaretabellen mangler matvaren og ingen stedfortreder der er
+god nok. Søk først med flere ord i `nutrition_candidates`, så med `source: "usda"` og engelske ord («hot sauce»), og
+gi `fdc:<id>` som `lookupKey` i `fill_gap`. `attempts` må si hva du søkte på i Matvaretabellen og hvorfor treffene
+ikke passet. Velg helst en vanlig, uberiket vare, ikke en merkevare. Kontrolløren ser søkene i `payload.attempts`,
+leter selv i Matvaretabellen og sammenligner tallene med kilden eller en varedeklarasjon. USDA brukes aldri til
+vekt eller spiselig andel.
 
 Fjerner en redaktør en automatisk klimaverdi eller pris på ingredienssiden, legges hullet ut på nytt som
 `fill_gap` hvis det er åpent og agenter kan fylle det. `payload.rejected` har valget som ble fjernet og
@@ -218,6 +225,10 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    (`weightSource: other_store`). Oppgir én rad avrent vekt, gjelder den for alle butikkene. Er butikkene klart
    uenige om vekten, ofte med og uten lake, avvises varen, og kandidaten viser begge vektene (ADR 0191). Velg da
    en annen vare. Svaret nevner butikker som ikke teller med, og hvorfor.
+   Hermetikk i væske regnes uten væsken, med andelen i ingredienslisten når avrent vekt ikke er oppgitt. Mangler
+   begge, avvises varen. Er ingrediensen ferdig kraft, regnes prisen av hvor mye kraft pakningen gir («Klar 4l»),
+   aldri av vekten på terningene. `packageWeightNote` på kandidaten sier når dette gjelder
+   ([ADR 20261228-zez8](../adr/20261228-zez8-pakningsvekten-er-den-maten-oppskriften-bruker.md)).
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
    `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to, og
@@ -283,8 +294,15 @@ se «Mandat og godkjenning» i AGENTS.md).
 
 ## «Ikke aktuelt» for hull
 
-Hull som aldri vil bli fylt (klima for salt i spormengder, dyrevelferd eller pris for vann) merkes «ikke
-aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall eller skårer.
+Hull der bidraget er null eller ubetydelig (klima for salt i spormengder, dyrevelferd eller pris for vann)
+merkes «ikke aktuelt» i stedet for å stå åpne (ADR 0178). Når merkingen er godkjent, teller ingrediensen som
+dekket med bidrag 0 i summene for energi, næring, klima og pris, og summen vises som fullstendig (#884).
+For sauser og smakstilsetninger gjelder det næring bare opptil 1 ss (15 ml eller 15 g) per oppskrift; over
+det vises næringen som ufullstendig (#890), og hullet står åpent i den oppskriften (#938): oppskriften er ikke
+publiseringsklar, og `list_gaps` viser hullet som `fillable` med oppskriftene i `openInRecipes`, også når merkingen
+er godkjent. Da må næringen fylles med `fill_gap`.
+Skårene endres ikke. Merkingen kan derfor bare brukes når dette gjelder i alle oppskriftene ingrediensen
+brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.
 
 1. `list_gaps` gir hvert hull en `state`: `fillable` (fyll med `fill_gap`), `needs_human` (agenter kan
    ikke fylle; `whyNot` forklarer), `awaiting_review` (merket, venter på kontroll) og `not_applicable`
@@ -294,8 +312,9 @@ aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall ell
    avvises med `fillable`. Gjentatt merking er idempotent og beholder den første begrunnelsen.
 3. Merkingen bestiller en `quality_check` med `payload.reviewWith = "review_not_applicable"`. En
    kontrollør avgjør den med `review_not_applicable` (`approve` eller `reject` og en begrunnelse).
-   `reject` fjerner merkingen. Er merkingen endret siden kontrollen ble bestilt, svarer den
-   `changed_since_mark` og endrer ingenting; gi da fra deg oppgaven med `blocked`.
+   Forkast når vilkåret over ikke er oppfylt; `reject` fjerner merkingen. Er merkingen endret siden
+   kontrollen ble bestilt, svarer den `changed_since_mark` og endrer ingenting; gi da fra deg oppgaven med
+   `blocked`.
 
 
 ## Nye ingredienser (trinn B)
@@ -365,10 +384,21 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `serrano`), `add_ingredient` (bare for `missing_ingredient`: `ingredientId`, `section`, `sourceText` =
    kildens ord ordrett, `displayQuantity`, `displayUnit`, `countedUnit` når kilden teller
    fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
-   ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
+   ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`,
    `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
-   matvaren med samme stykningsdel når vekten er med bein eller skall, eller `allEdible: true` når alt spises;
-   `nutrition_candidates` viser andelen i `ediblePercent`)
+   matvaren med samme stykningsdel når vekten er med bein eller skall, strekkoden til en vanlig norsk butikkvare av
+   samme slag når vekten er med væsken i boksen (#910), eller `allEdible: true` når alt spises;
+   `nutrition_candidates` viser andelen i `ediblePercent`),
+   `set_coating` (bare for `uncertain_coating`, ADR 20261228-v9z5: linjenumrene for maten som paneres
+   (`coated`), melet (`flour`), det som er blandet i melet (`mixedInFlour`), strøet (`crumbs`) og det som er blandet
+   i strøet, også olje (`mixedInCrumbs`, #919), eller
+   `notCoating: true`. Koden regner ut hvor mye som fester seg. For fisk kreves en avgjort regel med
+   `grants: ["coating_adherence"]`, ellers `no_rule`; for annen mat teller alt),
+   `correct_from_source` (bare for `source_deviation`, et avvik Dev har registrert, ADR 20261228-8nc8: `note`,
+   `displayQuantity` med `displayUnit`, og/eller `steps`, samlet i ett forslag. Tallene må følge av kildens ord i
+   problemets `context.sourceText`, ellers `not_in_source`)
+   `set_quantity` med `measuredAs` (`cooked` eller `dry`) og linjens mengde uendret for `uncertain_cooked_amount`: ris
+   eller pasta som kan være målt før eller etter koking (#932), ellers `measured_form_required`,
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har
@@ -377,10 +407,13 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
    mangler prisen, fylles den først. Det samme gjelder «1 bunt», «1 brød» og andre hele salgsenheter
    (pkt. 14): legg ved `wholeItem` med `lookupKey` når prisvaren er en annen type enn kilden beskriver, og
-   `countedUnit` når linjen mangler enheten. Mangler ingrediensen vekt per volum eller stykk (`mass` i
+   `countedUnit` når linjen mangler enheten. Hele kyllingfileter uten vekt foreslås også med linjens mengde
+   uendret når en regel har `chicken_fillet_weight`; koden henter vekten per filet fra Matvaretabellen. Urter oppgitt i
+   blader trenger ikke vekt når en regel har `herb_leaves_without_weight`: foreslå `requeue`. Salat som tilbehør uten
+   mengde regnes ut per person når en regel har `side_salad_portion` (alle tre: ADR 0184 pkt. 19). Mangler ingrediensen vekt per volum eller stykk (`mass` i
    `get_ingredient`), kan den lånes fra en matvare i Matvaretabellen med samme form og oppdeling (pkt. 15):
    finn den med `nutrition_candidates` (`portions` viser målene), kall `propose_borrowed_weight` med
-   `ingredient`, `measure` (`volume` eller `piece`, et helt stykk; ikke en del som skive eller fedd), `lookupKey` (`mvt:<kode>`) og `rationale`, og gi
+   `ingredient`, `measure` (`volume`, `piece` for et helt stykk eller `slice` for en skive; ikke andre deler som fedd), `lookupKey` (`mvt:<kode>`) og `rationale`, og gi
    oppgaven for linjen fra deg som `blocked`. Kontrolløren tar `quality_check`-oppgaven og svarer med
    `review_borrowed_weight` (`approve`/`reject`). Etter godkjenning åpner `enqueue_recipe_issue_tasks`
    oppgaven for linjen igjen. Er «ingrediensen» en egen rett vi har en publisert oppskrift på
@@ -393,7 +426,11 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    på, brettes inn eller tilsettes etterpå); `not_derived_quantity` oppgir tallet
    (ADR 0184 pkt. 13). Olje som helles over brød, regnes ut på samme måte med `use: "bread_drizzle"` og
    brødet i `positions` (pkt. 16). Olje som dryppes over en salat eller en annen ferdig rett, er 5 g per
-   porsjon: `use: "dish_drizzle"` uten `positions` (pkt. 17). Slik olje godtas ikke uten mengde. Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
+   porsjon: `use: "dish_drizzle"` uten `positions` (pkt. 17). Slik olje godtas ikke uten mengde. Olje eller
+   smør som smøres på eller blandes med mat som stekes i ovnen, regnes som i panne med `use: "oven_baking"`,
+   men krever en regel med `oven_fat_estimate` (pkt. 18). Er maten panert, tas også melet, strøet og
+   det som er blandet i dem, med i `positions`; koden regner bare det som fester seg. Olje blandet i strøet er
+   ikke stekefett, så olje dryppet over regnes i tillegg. Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
    (`FRYING_OIL_UPTAKE_STUDIES`); mangler tallet for retten, gis oppgaven fra seg som `blocked` med et Issue
    til Dev med kilde og regnestykke per 100 g rå vekt (ADR 0184 pkt. 11). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
@@ -426,6 +463,12 @@ beslutning om oppskriften som en vanlig kjøring må ta i bruk først. Tidligere
 og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgjøres på nytt. Er siden uendret, endres
 ingenting, med mindre `codeFixPullRequest` er oppgitt i `refetchSource`: PR-en som rettet en feil i koden som leser
 kilden (#862). Da leses oppskriften på nytt uansett. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
+
+**Eieren har svart på en egen oppskrift (#978, ADR 20261229-tgz1).** Svaret skal ikke løses i køen. Det legges inn i
+kildeteksten, og den samme `refetchSource` tar det i bruk. Slik gjøres det: [egne oppskrifter](egne-oppskrifter.md).
+
+**Bare nye steg (ADR 20261229-st09).** `stepsOnly: { candidateIds }` i `request_recipe_reruns` skriver fremgangsmåten og
+utstyret på nytt uten ny skåring, gjerne fra et ferdig utkast. Slik gjøres det: [stegutkast](stegutkast.md).
 
 ## Oppskrifter til vurdering (trinn D)
 

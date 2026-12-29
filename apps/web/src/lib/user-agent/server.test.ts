@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleMcpMessage } from "@etisk-mat/mcp";
-import type { UserPreferences } from "@etisk-mat/domain";
+import { RecipeStep, type UserPreferences } from "@etisk-mat/domain";
+import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { partitionByExclusions } from "@/lib/exclusions";
+import { pipelineRecipeView } from "@/lib/recipe-data";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
 import { DEFAULT_FILTERS, filterRecipes, sortRecipes } from "@/lib/recipe-list";
 import { toRecipeListItem } from "@/lib/search-data";
@@ -18,6 +20,8 @@ const SPINACH_PASTA = "recipe-pasta-med-spinat-og-pekannotter";
 const LENTIL_STEW = "recipe-rod-linsegryte";
 const LENTIL_SOUP = "recipe-rod-linsesuppe";
 const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
+const TABBOULEH = "recipe-tabbouleh";
+const RICE_AND_BEANS = "recipe-ris-med-svarte-bonner-tomat-og-chili";
 const PORRIDGE = "recipe-havregrot";
 
 type Saved = Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds">;
@@ -67,6 +71,11 @@ async function call(
   return JSON.parse(text);
 }
 const ids = (result: { recipes: { id: string }[] }) => result.recipes.map(({ id }) => id);
+/** Pastaen blant rettene med spinat, uansett hvor mange slike retter katalogen har. */
+const spinachPasta = async () => {
+  const result = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+  return result.recipes.find(({ id }: { id: string }) => id === SPINACH_PASTA);
+};
 
 describe("verktøylista", () => {
   it("har bare lesende verktøy, krever innloggingen og er kort", async () => {
@@ -121,6 +130,18 @@ describe("search_recipes", () => {
     expect(result.hiddenByProfile).toBe(hidden.length);
   });
 
+  it("filtrerer og sorterer på dyrevelferd", async () => {
+    const search = { sort: "welfare", sortDirection: "asc", limit: 25 };
+    const all = await call("search_recipes", search, serverFor(saved({})));
+    const strict = await call(
+      "search_recipes",
+      { ...search, minWelfare: 90 },
+      serverFor(saved({})),
+    );
+    expect(strict.total).toBeGreaterThan(0);
+    expect(strict.total).toBeLessThan(all.total);
+  });
+
   it("skjuler det profilen unngår, og viser det bare når det bes om uttrykkelig", async () => {
     const server = serverFor(saved({ excludedAllergens: ["melk"] }));
     const search = { query: "tomatsuppe", limit: 25 };
@@ -142,9 +163,10 @@ describe("search_recipes", () => {
   });
 
   it("finner retter med spinat og stopper på en id som ikke finnes", async () => {
-    const result = await call("search_recipes", { useIngredientIds: [SPINACH] });
-    expect(ids(result)).toEqual([SPINACH_PASTA]);
-    expect(result.recipes[0].uses).toEqual(["Spinat"]);
+    const { recipes } = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+    expect(ids({ recipes })).toContain(SPINACH_PASTA);
+    expect(ids({ recipes })).not.toContain(LENTIL_SOUP);
+    for (const { uses } of recipes) expect(uses).toEqual(["Spinat"]);
     const wrong = await raw("search_recipes", { avoidIngredientIds: ["ing-koriandr"] });
     expect(wrong).toMatchObject({ isError: true });
     expect(wrong.text).toContain("ing-koriandr");
@@ -182,7 +204,7 @@ describe("search_recipes", () => {
   });
 
   it("merker foreløpige skårer og manglende priser i selve verdien", async () => {
-    const [pasta] = (await call("search_recipes", { useIngredientIds: [SPINACH] })).recipes;
+    const pasta = await spinachPasta();
     expect(pasta.scores.welfare).toContain("foreløpig");
     expect(pasta.pricePerServing).toBe("ukjent");
     expect(pasta.totalMinutes).toBe("ukjent");
@@ -222,7 +244,8 @@ describe("get_my_food_profile og find_ingredients", () => {
 
   it("finner varer på navn", async () => {
     const found = await call("find_ingredients", { names: ["Spinat", "enhjørning"] });
-    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: 1 });
+    const withSpinach = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: withSpinach.recipes.length });
     expect(found["enhjørning"]).toEqual([]);
   });
 });
@@ -244,12 +267,51 @@ describe("get_recipes", () => {
       const [recipe] = await call("get_recipes", { ids: [LENTIL_STEW], servings });
       return recipe.ingredients.map(({ text }: { text: string }) => text).join();
     };
-    expect(await lentils(4)).toContain("250 g Røde linser");
-    expect(await lentils(2)).toContain("130 g Røde linser");
+    expect(await lentils(4)).toContain("250 g tørkede røde linser");
+    expect(await lentils(2)).toContain("125 g tørkede røde linser");
     const [four] = await call("get_recipes", { ids: [LENTIL_STEW] });
     expect(four.ingredients).toBeDefined();
     expect(four.steps).toBeUndefined();
     expect((await raw("get_recipes", { ids: ["finnes-ikke"] })).text).toContain("finnes-ikke");
+  });
+
+  it("gir de veiledede stegene, som ikke nevner en fjernet ingrediens (#773)", async () => {
+    // Faste steg: en ingrediens er tatt ut, men står igjen i den eldre stegteksten ved siden av de veiledede stegene.
+    const guided = ["Dekk bulguren med kokende vann.", "Rør inn sitronsaft og olivenolje."];
+    const tabbouleh = pipelineRecipeView({
+      ...loadFallbackRecipes().find(({ id }) => id === TABBOULEH)!,
+      steps: ["Bland bulgur, olivenolje og oliven."],
+      structuredSteps: [
+        RecipeStep.parse({
+          id: "gather",
+          order: 0,
+          kind: "gather_ingredients",
+          text: "Finn frem ingrediensene.",
+        }),
+        ...guided.map((text, index) =>
+          RecipeStep.parse({ id: `s-${index}`, order: index + 1, kind: "combine", text }),
+        ),
+      ],
+    });
+    const [{ steps }] = await call(
+      "get_recipes",
+      { ids: [TABBOULEH], include: ["steps"] },
+      serverFor(null, [tabbouleh]),
+    );
+    expect(steps).toEqual(guided);
+  });
+
+  it("sier hvor mye som er igjen uten væske, som nettsiden (#910)", async () => {
+    // 420 g × 0,61 = 256 g bønner, og 128 g til halvparten av porsjonene. Vises med to gjeldende siffer.
+    const texts = async (servings: number) => {
+      const [recipe] = await call("get_recipes", { ids: [RICE_AND_BEANS], servings });
+      return recipe.ingredients.map(({ text }: { text: string }) => text);
+    };
+    const full = recipeViews.find(({ id }) => id === RICE_AND_BEANS)!.servings;
+    expect(await texts(full)).toContain(
+      "420 g hermetiske svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)",
+    );
+    expect((await texts(full / 2)).join()).toContain("ca. 130 g uten væske");
   });
 
   it("gir ikke ut en oppskrift som ikke er synlig", async () => {
@@ -328,7 +390,7 @@ describe("check_menu: planens eksempel", () => {
     );
     expect(Object.keys(shopping)).toEqual([day(0), day(3)]);
     // 250 g + 125 g = 375 g, vist med to gjeldende siffer.
-    expect(shopping[day(0)].buy).toContain("Røde linser: 380 g");
+    expect(shopping[day(0)].buy).toContain("Tørkede røde linser: 380 g");
     expect(shopping[day(0)].checkAtHome.join()).toContain("Løk");
     expect(shopping[day(0)].buy.join()).not.toContain("Løk");
   });

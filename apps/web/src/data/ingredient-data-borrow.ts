@@ -13,15 +13,24 @@ import type {
   EvidenceItem,
   Ingredient,
   IngredientDataBorrow,
+  MassAttribute,
+  MassFields,
   NutritionMatch,
+  ServingPortion,
 } from "@etisk-mat/domain";
-import { expandIngredientDataBorrows, unionIngredientDataBorrows } from "@etisk-mat/domain";
+import {
+  dropBorrowsFromDeletedLenders,
+  expandIngredientDataBorrows,
+  massValueOf,
+  unionIngredientDataBorrows,
+} from "@etisk-mat/domain";
 import {
   applySnapshotPieceWeights,
+  hasSnapshotPieceWeights,
+  corpusServingPortions,
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
   type NutritionSnapshotData,
-  type MassAttribute,
   type SnapshotMassSource,
   type SnapshotPieceWeights,
 } from "@etisk-mat/matvaretabellen";
@@ -74,8 +83,33 @@ export interface IngredientDataBorrowInfo {
   /** Samme matvare eller stedfortreder. Satt sammen med `nutritionFrom` (#683). */
   nutritionMatch?: NutritionMatch;
   densityFrom?: BorrowLender;
-  /** Matvaren i Matvaretabellen som står i stedet for ingrediensen, når raden er en stedfortreder. */
+  /** Matvaren i næringstabellen som står i stedet for ingrediensen, når raden er en stedfortreder. */
   standInFoodName?: string;
+  /** Tabellen næringen er hentet fra når Matvaretabellen mangler matvaren (#941). */
+  reserveTableTitle?: string;
+}
+
+/**
+ * Forklaringen på ingredienssiden når tallene ikke er for matvaren selv, eller ikke er fra Matvaretabellen.
+ * `null` når det ikke er noe å forklare.
+ */
+export function nutritionTableNote(
+  ingredientName: string,
+  info: Pick<IngredientDataBorrowInfo, "standInFoodName" | "reserveTableTitle"> | null,
+): string | null {
+  const { standInFoodName, reserveTableTitle } = info ?? {};
+  const missing = `Matvaretabellen har ikke ${ingredientName.toLowerCase()}, så `;
+  const reserve = `den amerikanske tabellen ${reserveTableTitle}`;
+  if (standInFoodName !== undefined) {
+    return (
+      `${missing}vi bruker næringsinnholdet i «${standInFoodName}»` +
+      `${reserveTableTitle === undefined ? "" : ` fra ${reserve}`}, som er det nærmeste vi har funnet. ` +
+      "Tallene er derfor mer usikre."
+    );
+  }
+  return reserveTableTitle === undefined
+    ? null
+    : `${missing}næringsinnholdet er hentet fra ${reserve}. Norske varer kan være litt annerledes.`;
 }
 
 /**
@@ -106,6 +140,8 @@ export interface BorrowExpansion {
    * for ingredienser som selv mangler den.
    */
   snapshotPieceWeightsByIngredientId: ReadonlyMap<string, SnapshotPieceWeights>;
+  /** Kildens eget mål «porsjon» for ingrediensen, fra raden den selv bruker (#900). */
+  servingPortionByIngredientId: ReadonlyMap<string, ServingPortion>;
   /**
    * Spiselig andel (issue #645) fra ingrediensen næringen er lånt fra, ellers fra den lagrede raden.
    */
@@ -121,7 +157,10 @@ export interface BorrowExpansion {
    * Navnet på matvaren en vekt er lånt fra når den er en stedfortreder, ellers `undefined`. `own` er
    * ingrediensen med bare sine egne tall: en egen vekt går alltid foran.
    */
-  weightStandInFor(own: Ingredient, attribute: MassAttribute): string | undefined;
+  weightStandInFor(
+    own: Pick<Ingredient, "id"> & MassFields,
+    attribute: MassAttribute,
+  ): string | undefined;
   /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
   borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null;
 }
@@ -167,11 +206,18 @@ export function expandBorrowsFor(
   // Versjonerte Matvaretabellen-rader i databasen (ADR 0185) er ingrediensens EGNE næringstall. Et
   // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
   const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
-  const standInFoodNameByIngredientId = new Map<string, string>();
+  const tableNoteByIngredientId = new Map<
+    string,
+    Pick<IngredientDataBorrowInfo, "standInFoodName" | "reserveTableTitle">
+  >();
   const snapshotMassSourcesByIngredientId = new Map<string, SnapshotMassSource[]>();
+  const servingPortionByIngredientId = new Map(corpusServingPortions);
   for (const snapshot of nutritionSnapshots) {
+    if (snapshot.servingPortion && !servingPortionByIngredientId.has(snapshot.ingredientId)) {
+      servingPortionByIngredientId.set(snapshot.ingredientId, snapshot.servingPortion);
+    }
     // Næringsraden kommer først, så en lånt vekt (#723) fyller bare det den ikke har.
-    if (snapshot.gramPerPiece !== undefined || snapshot.gramPerCountedUnit !== undefined) {
+    if (hasSnapshotPieceWeights(snapshot)) {
       snapshotPieceWeightsByIngredientId.set(
         snapshot.ingredientId,
         applySnapshotPieceWeights(
@@ -189,8 +235,12 @@ export function expandBorrowsFor(
       (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
     ) {
       borrowedEvidenceByIngredientId.set(snapshot.ingredientId, snapshot.evidence);
-      if (snapshot.standInFoodName !== undefined) {
-        standInFoodNameByIngredientId.set(snapshot.ingredientId, snapshot.standInFoodName);
+      const { standInFoodName, reserveTableTitle } = snapshot;
+      if (standInFoodName !== undefined || reserveTableTitle !== undefined) {
+        tableNoteByIngredientId.set(snapshot.ingredientId, {
+          ...(standInFoodName !== undefined ? { standInFoodName } : {}),
+          ...(reserveTableTitle !== undefined ? { reserveTableTitle } : {}),
+        });
       }
     }
     if (
@@ -227,6 +277,7 @@ export function expandBorrowsFor(
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
     snapshotPieceWeightsByIngredientId,
+    servingPortionByIngredientId,
     edibleFractionByIngredientId,
     snapshotMassSourcesByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
@@ -242,8 +293,8 @@ export function expandBorrowsFor(
       const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
       return borrowed ? { ...withWeights, densityGramPerMl: borrowed.value } : withWeights;
     },
-    weightStandInFor(own: Ingredient, attribute: MassAttribute): string | undefined {
-      if (own[attribute] !== undefined) return undefined;
+    weightStandInFor(own, attribute) {
+      if (massValueOf(own, attribute) !== undefined) return undefined;
       const declaration = borrowByIngredientId.get(own.id);
       const densityFrom =
         attribute === "densityGramPerMl"
@@ -262,10 +313,9 @@ export function expandBorrowsFor(
       return source?.standIn ? source.standInFoodName : undefined;
     },
     borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
-      const standInFoodName = standInFoodNameByIngredientId.get(ingredientId);
-      const standIn = standInFoodName !== undefined ? { standInFoodName } : {};
+      const tableNote = tableNoteByIngredientId.get(ingredientId);
       const declaration = borrowByIngredientId.get(ingredientId);
-      if (declaration === undefined) return standInFoodName !== undefined ? standIn : null;
+      if (declaration === undefined) return tableNote ?? null;
       const nutritionFrom =
         (borrowedEvidenceByIngredientId.get(ingredientId) ?? []).length > 0
           ? lenderInfo(declaration.nutritionFromId)
@@ -273,15 +323,11 @@ export function expandBorrowsFor(
       const densityFrom = borrowedDensityByIngredientId.has(ingredientId)
         ? lenderInfo(declaration.densityFromId)
         : undefined;
-      if (
-        nutritionFrom === undefined &&
-        densityFrom === undefined &&
-        standInFoodName === undefined
-      ) {
+      if (nutritionFrom === undefined && densityFrom === undefined && tableNote === undefined) {
         return null;
       }
       return {
-        ...standIn,
+        ...tableNote,
         ...(nutritionFrom
           ? { nutritionFrom, nutritionMatch: declaration.nutritionMatch ?? "proxy" }
           : {}),
@@ -310,6 +356,25 @@ export function edibleFractionOf(
  * domene-kjernen {@link unionIngredientDataBorrows}, så web og worker bruker samme logikk.
  */
 export const unionBorrows = unionIngredientDataBorrows;
+
+/**
+ * Utvidelsen live-appen regner med: databasens lån foran kode-seedet, uten lån fra slettede ingredienser
+ * (ADR 0174), og med de versjonerte Matvaretabellen-radene (ADR 0185). Fasittesten bygger den samme fra
+ * det eksporterte grunnlaget (#884).
+ */
+export function expandStoredBorrows(stored: {
+  borrows: readonly IngredientDataBorrow[];
+  deletedIngredientIds: ReadonlySet<string>;
+  nutritionSnapshots: readonly NutritionSnapshotEntry[];
+}): BorrowExpansion {
+  return expandBorrowsFor(
+    dropBorrowsFromDeletedLenders(
+      unionBorrows(INGREDIENT_DATA_BORROWS, stored.borrows),
+      stored.deletedIngredientIds,
+    ),
+    stored.nutritionSnapshots,
+  );
+}
 
 /**
  * Seed-/fallback-utvidelsen fra det kuraterte kode-registeret. Brukes som standard der ingen

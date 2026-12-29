@@ -10,7 +10,7 @@ import {
   type Recipe,
 } from "@etisk-mat/domain";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
-import { hasClimateValue, hasEnvironmentCoverage } from "@etisk-mat/scoring";
+import { closedGapsForRecipe, hasClimateValue, hasEnvironmentCoverage } from "@etisk-mat/scoring";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -112,12 +112,30 @@ function isEnvironmentNotApplicable(ingredient: Ingredient | undefined): boolean
 }
 
 /**
+ * Datahullene som er avklart i oppskriften selv: en saus over 1 ss er ikke avklart for næring (#938).
+ * Underoppskrifter har bestått sin egen kontroll og er ikke med.
+ */
+export async function closedGapsInRecipe(
+  recipe: Recipe,
+  stores: Pick<PipelineStores, "ingredients" | "closedGaps">,
+): Promise<ReadonlySet<string>> {
+  const { closedGaps } = stores;
+  if (!closedGaps || closedGaps.size === 0) return new Set();
+  const ids = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
+  const found = await Promise.all(ids.map((id) => stores.ingredients.getById(id)));
+  const ingredientsById = new Map(
+    found.flatMap((ingredient, index) => (ingredient ? [[ids[index]!, ingredient] as const] : [])),
+  );
+  return closedGapsForRecipe(recipe, closedGaps, { recipesById: new Map(), ingredientsById });
+}
+
+/**
  * Vurderer hver SUBSTANSIELL ingredienslinje i en kanonisert oppskrift: bygger arbeidslista (`gaps`)
  * mot kjernedimensjonene (masse + ernæring + miljø) OG avgjør om retten er `viable` (kan gi minst én
  * delskår). Deterministisk; ingen modellkall (ADR 0093).
  */
 export async function assessIngredientReadiness(
-  recipe: Pick<Recipe, "ingredients">,
+  recipe: Recipe,
   stores: Pick<PipelineStores, "ingredients" | "evidence" | "closedGaps">,
   options: {
     /**
@@ -135,6 +153,8 @@ export async function assessIngredientReadiness(
   let substantialLines = 0;
   let unspecifiedLines = 0;
   const nutritionFromBorrow = options.nutritionFromBorrow ?? new Set<string>();
+
+  const closedGaps = await closedGapsInRecipe(recipe, stores);
 
   for (const line of recipe.ingredients) {
     // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
@@ -171,7 +191,7 @@ export async function assessIngredientReadiness(
 
     // Et område godkjent som «ikke aktuelt» (ADR 0178) er avklart og skal ikke holde retten tilbake.
     const closed = (dimension: IngredientGapDimension) =>
-      stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension)) ?? false;
+      closedGaps.has(gapDimensionKey(line.ingredientId, dimension));
     const readiness: LineReadiness = {
       massResolvable,
       hasNutrition,

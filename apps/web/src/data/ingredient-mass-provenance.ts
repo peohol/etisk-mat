@@ -1,4 +1,4 @@
-// Kildestatus for en ingrediens' masse-faktatall (densityGramPerMl / gramPerPiece) til «Volum og
+// Kildestatus for en ingrediens' masse-faktatall (`MASS_ATTRIBUTES`) til «Volum og
 // vekt»-kortet. Kortet skal vise at verdien er KILDEBELAGT når den er det – ikke en generisk
 // «trenger egen kilde»-advarsel uansett.
 //
@@ -11,11 +11,18 @@
 //      primær, FAO fallback, ADR 0084) – men kun når den re-utledede verdien STEMMER med verdien
 //      ingrediensen faktisk viser (ingen feilattribuering).
 
-import type { AttributeProvenance, EvidenceItem, Ingredient } from "@etisk-mat/domain";
+import {
+  isMassAttribute,
+  MASS_ATTRIBUTES,
+  massValueOf,
+  type AttributeProvenance,
+  type EvidenceItem,
+  type Ingredient,
+  type MassAttribute,
+} from "@etisk-mat/domain";
 import {
   matvaretabellenImport,
   resolveIngredientMassFacts,
-  type MassAttribute,
   type SnapshotMassSource,
 } from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
@@ -46,7 +53,7 @@ const catalogEvidenceById = new Map(
 const catalogProvenanceByIngredient = new Map<string, AttributeProvenance[]>();
 for (const ap of matvaretabellenImport.attributeProvenance as AttributeProvenance[]) {
   if (ap.subjectType !== "ingredient" || !ap.subjectId) continue;
-  if (ap.attribute !== "densityGramPerMl" && ap.attribute !== "gramPerPiece") continue;
+  if (!isMassAttribute(ap.attribute)) continue;
   const list = catalogProvenanceByIngredient.get(ap.subjectId) ?? [];
   list.push(ap);
   catalogProvenanceByIngredient.set(ap.subjectId, list);
@@ -105,9 +112,8 @@ function fromResolver(ingredient: Ingredient): MassFactProvenance[] {
   const evidenceById = new Map(resolved.evidence.map((item) => [item.id, item] as const));
   const result: MassFactProvenance[] = [];
   for (const ap of resolved.attributeProvenance) {
-    const attribute = ap.attribute as MassAttribute;
-    const shown =
-      attribute === "densityGramPerMl" ? ingredient.densityGramPerMl : ingredient.gramPerPiece;
+    if (!isMassAttribute(ap.attribute)) continue;
+    const shown = massValueOf(ingredient, ap.attribute);
     // Bare attributter der den re-utledede verdien faktisk er den ingrediensen viser.
     if (shown === undefined || ap.value === undefined || !valuesMatch(ap.value, shown)) continue;
     result.push(fromProvenance(ap, evidenceById));
@@ -121,7 +127,7 @@ function fromSnapshot(
   sources: readonly SnapshotMassSource[],
 ): MassFactProvenance[] {
   return sources.flatMap(({ attribute, value, evidence, standIn, standInFoodName }) => {
-    const shown = ingredient[attribute];
+    const shown = massValueOf(ingredient, attribute);
     if (shown === undefined || !valuesMatch(value, shown)) return [];
     return [
       {
@@ -165,19 +171,18 @@ export interface MassFactNote {
 }
 
 /**
- * Én forklaring for hvert tall ingrediensen viser. Vekt per volum og per stykk kan ha ulik kilde, og bare den
- * ene kan være lånt (#723), så merkingen følger alltid tallet, aldri kortet som helhet.
+ * Én forklaring for hvert tall ingrediensen viser. Vektene kan ha ulik kilde, og bare én av dem kan være lånt (#723), så merkingen følger alltid tallet, aldri kortet som helhet.
  */
 export function massFactNotes(
   ingredient: Ingredient,
   snapshotSources?: readonly SnapshotMassSource[],
 ): MassFactNote[] {
   const provenance = massFactProvenanceFor(ingredient, snapshotSources);
-  return (["densityGramPerMl", "gramPerPiece"] as const)
-    .filter((attribute) => ingredient[attribute] !== undefined)
-    .map((attribute) => {
-      const own = provenance.find((item) => item.attribute === attribute);
-      if (!own?.publishable) return { attribute, status: "missing" };
-      return { attribute, status: own.standIn ? "stand_in" : "sourced", provenance: own };
-    });
+  return MASS_ATTRIBUTES.filter(
+    (attribute) => massValueOf(ingredient, attribute) !== undefined,
+  ).map((attribute) => {
+    const own = provenance.find((item) => item.attribute === attribute);
+    if (!own?.publishable) return { attribute, status: "missing" };
+    return { attribute, status: own.standIn ? "stand_in" : "sourced", provenance: own };
+  });
 }

@@ -111,6 +111,7 @@ describe("ende-til-ende: Kassalapp-pris → prisbevis → estimateRecipePricePer
     });
 
     const result = estimateRecipePricePerServing({
+      soldFractionByFoodId: new Map(),
       recipe,
       ingredientsById: new Map([["ing-test-mel", ingredient]]),
       evidenceByIngredientId: new Map([["ing-test-mel", [evidence]]]),

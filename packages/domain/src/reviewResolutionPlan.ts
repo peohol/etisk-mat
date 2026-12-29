@@ -5,11 +5,20 @@ import {
   displayToCanonical,
   hasDeterministicConversion,
 } from "./units";
+import {
+  CoatingAssignment,
+  coatingLinesUnchanged,
+  coatingProblem,
+  withCoatingRoles,
+} from "./coating";
+import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
 import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
+import { checkSourceCorrection, SourceCorrection, withSourceText } from "./sourceCorrection";
+import { standardPortionNote } from "./cookingFat";
 import { gramsForServings } from "./standardPortion";
 import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
 import {
@@ -22,6 +31,8 @@ import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import {
   decidedBeforeReopening,
   matchChoiceAppliesTo,
+  resolutionAppliesToIssue,
+  registeredIssuePosition,
   type ReviewIssue,
   type ReviewIssueKind,
   type ReviewResolution,
@@ -95,6 +106,8 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "requeue",
   "set_quantity",
   "set_edible_weight",
+  "set_coating",
+  "correct_from_source",
   "accept_unspecified",
   "add_ingredient",
   "set_servings",
@@ -211,6 +224,16 @@ function buildQuantityLine(
   }
   const displayUnit = unit.data;
 
+  // Ris og pasta (#932): bare svaret på om mengden er målt før eller etter koking er nytt.
+  if (kind === "uncertain_cooked_amount") {
+    const measuredAs = MeasuredAs.safeParse(payload?.["measuredAs"]);
+    const isUnchanged =
+      displayQuantity === existing.displayQuantity && displayUnit === existing.displayUnit;
+    return measuredAs.success && isUnchanged
+      ? { line: { ...existing, measuredAs: measuredAs.data } }
+      : { reason: "set_quantity krever measuredAs (cooked eller dry) og linjens mengde uendret." };
+  }
+
   const next: Record<string, unknown> = { ...existing };
   delete next.unspecifiedQuantity;
   delete next.unspecifiedAccepted;
@@ -218,6 +241,8 @@ function buildQuantityLine(
   next.displayQuantity = displayQuantity;
   delete next.displayQuantityMin; // settes på nytt fra kildelinjen under
   delete next.edibleWeight; // gjaldt den forrige vekten og må avgjøres på nytt
+  // Om mengden er målt før eller etter koking, gjaldt også den forrige mengden (#932).
+  delete next.measuredAs;
   // En ny mengde er bare en standardporsjon per person når koden har regnet den ut slik.
   const gramPerServing = numberFrom(payload, "gramPerServing");
   if (gramPerServing === undefined) delete next.gramPerServing;
@@ -258,6 +283,8 @@ function buildQuantityLine(
   } else if (kind === "quantity_in_note") {
     delete next.note;
   }
+  // En standardporsjon er et anslag, og leseren skal se det (#770).
+  if (next.gramPerServing !== undefined) next.note = standardPortionNote(stringFrom(next, "note"));
 
   const parsed = RecipeIngredient.safeParse(next);
   if (!parsed.success) {
@@ -303,6 +330,41 @@ function buildAddedLine(
     kind,
     servings,
   );
+}
+
+/**
+ * Bygger linjen for `correct_from_source` (#881). Bare det rettelsen oppgir, endres. Regner koden ut en andel
+ * av mengden, følger vekten av telte stykker med («4 stk, 672 g» → «2 stk, 336 g»).
+ */
+function buildCorrectedLine(
+  existing: RecipeIngredient,
+  { note, displayQuantity, displayUnit }: SourceCorrection,
+  sourceText: string,
+  share: number | undefined,
+  kind: ReviewIssueKind,
+  servings: number,
+): { line: RecipeIngredient } | { reason: string } {
+  const notePayload = note !== undefined ? { note } : {};
+  if (displayQuantity === undefined) {
+    const { note: previous, ...rest } = existing;
+    const next = note === undefined ? previous : note.trim() || undefined;
+    return { line: { ...rest, ...(next !== undefined ? { note: next } : {}) } };
+  }
+  const { canonicalQuantity, canonicalUnit } = existing;
+  const built = buildQuantityLine(
+    existing,
+    {
+      displayQuantity,
+      displayUnit,
+      ...notePayload,
+      ...(share !== undefined && canonicalQuantity !== undefined
+        ? { canonicalQuantity: canonicalQuantity * share, canonicalUnit }
+        : {}),
+    },
+    kind,
+    servings,
+  );
+  return "reason" in built ? built : { line: withSourceText(built.line, sourceText) };
 }
 
 /** Notatet med sorten kilden navngir, først («serrano, begynn med 3»), så den vises ved navnet. */
@@ -402,6 +464,22 @@ export function planReviewResolutions(
       );
       continue;
     }
+    // Problemets id er et linjenummer, og en annen ingrediens kan ha overtatt linjen (#943).
+    const line =
+      issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
+    if (
+      !resolutionAppliesToIssue(resolution, issue) ||
+      (line !== undefined &&
+        (line.ingredientId !== issue.ingredientId ||
+          !matchChoiceAppliesTo(resolution.structuredPayload, line)))
+    ) {
+      skip(
+        issueId,
+        action,
+        `${action}: beslutningen gjelder en annen linje eller et eldre problem, så dette må vurderes på nytt.`,
+      );
+      continue;
+    }
     // Fail-closed (ADR 0170): en requeue-drevet beslutning kan bare markeres resolved dersom retten
     // faktisk kan kjøres gjennom pipelinen på nytt. Er kandidaten ikke re-inntakbar (f.eks. publisert),
     // holdes beslutningen igjen – ellers ville issuet forsvunnet fra admin-køen uten at re-inntaket
@@ -467,33 +545,142 @@ export function planReviewResolutions(
         break;
       }
       case "set_edible_weight": {
-        // Hvor mye av den oppgitte vekten som spises (#868). Andelen kommer fra Matvaretabellen, slått opp av
-        // koden da forslaget ble lagt frem. Næring, klima og pris endres, så retten skåres på nytt.
+        // Hvor mye av den oppgitte vekten som spises (#868). Andelen kommer fra Matvaretabellen eller, for
+        // hermetikk, fra en butikkvare (#910), slått opp av koden da forslaget ble lagt frem. Næring, klima og pris endres, så retten skåres på nytt.
         const linePosition = requireLine(issue);
         const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
-        const { fraction, foodId } = resolution.structuredPayload ?? {};
-        const weight = LineEdibleWeight.safeParse({ fraction, foodId });
+        const { fraction, foodId, productEan } = resolution.structuredPayload ?? {};
+        const weight = LineEdibleWeight.safeParse({ fraction, foodId, productEan });
         if (linePosition === undefined || existing?.canonicalUnit !== "g") {
           skip(issueId, action, "set_edible_weight krever en linje med vekt i gram.");
           break;
         }
-        if (!weight.success || (weight.data.fraction < 1 && weight.data.foodId === undefined)) {
+        const hasSource =
+          weight.success &&
+          (weight.data.fraction === 1 ||
+            (weight.data.foodId ?? weight.data.productEan) !== undefined);
+        if (!weight.success || !hasSource) {
           skip(
             issueId,
             action,
-            "set_edible_weight krever fraction (over 0, høyst 1), og foodId når andelen er under 1.",
-          );
-          break;
-        }
-        if (!matchChoiceAppliesTo(resolution.structuredPayload, existing)) {
-          skip(
-            issueId,
-            action,
-            "set_edible_weight: linjen er endret siden avgjørelsen, så den må vurderes på nytt.",
+            "set_edible_weight krever fraction (over 0, høyst 1), og foodId eller productEan når andelen er under 1.",
           );
           break;
         }
         nextIngredients[linePosition] = { ...existing, edibleWeight: weight.data };
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "set_coating": {
+        // Hvilke linjer som er maten, melet og strøet i en panering (#869). Bare rollene lagres; hvor mye som
+        // fester seg, regnes ut ved hver skåring.
+        const roles = CoatingAssignment.array()
+          .min(1)
+          .safeParse(resolution.structuredPayload?.["assignments"]);
+        const problem = roles.success
+          ? coatingProblem(roles.data)
+          : "set_coating krever rollene i assignments.";
+        if (!roles.success || problem !== null) {
+          skip(issueId, action, problem ?? "set_coating er ugyldig.");
+          break;
+        }
+        // Hver rolle gjelder linjen den ble valgt for. Er en linje endret imens, avgjøres alt på nytt.
+        if (!coatingLinesUnchanged(roles.data, nextIngredients)) {
+          skip(
+            issueId,
+            action,
+            "set_coating: linjene er endret siden avgjørelsen, så paneringen må vurderes på nytt.",
+          );
+          break;
+        }
+        nextIngredients.splice(
+          0,
+          nextIngredients.length,
+          ...withCoatingRoles(nextIngredients, roles.data),
+        );
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "correct_from_source": {
+        // Et avvik Dev har funnet mellom oppskriften og kilden (#881): notat, mengde og steg rettes samlet,
+        // etter kildens ord slik de er registrert på problemet. Reglene for tall står i `checkSourceCorrection`.
+        const sourceText = stringFrom(issue.context, "sourceText");
+        const correction = SourceCorrection.safeParse(resolution.structuredPayload);
+        if (issue.kind !== "source_deviation" || sourceText === undefined || !correction.success) {
+          skip(
+            issueId,
+            action,
+            "correct_from_source krever et registrert avvik med kildens ord, og et gyldig notat, mengde eller steg.",
+          );
+          break;
+        }
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        // Linjenummeret kan være overtatt av en annen linje. Da rettes ingenting.
+        if (
+          linePosition !== undefined &&
+          (existing === undefined ||
+            existing.ingredientId !== issue.ingredientId ||
+            registeredIssuePosition(issue, recipe.ingredients) !== linePosition)
+        ) {
+          skip(
+            issueId,
+            action,
+            "correct_from_source: linjen avviket ble registrert på, er endret, borte eller ikke til å skille fra en annen. Avviket må registreres på nytt.",
+          );
+          break;
+        }
+        const { steps } = correction.data;
+        const checked = checkSourceCorrection(
+          correction.data,
+          sourceText,
+          { ingredients: nextIngredients, steps: nextSteps },
+          existing,
+        );
+        if (!checked.ok) {
+          skip(issueId, action, checked.problem);
+          break;
+        }
+        if (existing !== undefined && linePosition !== undefined) {
+          const { quantity } = checked;
+          const built = buildCorrectedLine(
+            existing,
+            correction.data,
+            sourceText,
+            quantity?.method === "source_share" ? quantity.factor : undefined,
+            issue.kind,
+            recipe.servings,
+          );
+          if ("reason" in built) {
+            skip(issueId, action, built.reason);
+            break;
+          }
+          const notHighest = quantity
+            ? quantitiesNotHighestInRange(
+                nextIngredients.map((line, position) =>
+                  position === linePosition ? built.line : line,
+                ),
+              ).get(linePosition)
+            : undefined;
+          if (notHighest !== undefined) {
+            skip(issueId, action, notHighest.explanation);
+            break;
+          }
+          nextIngredients[linePosition] = built.line;
+        }
+        if (steps !== undefined) {
+          nextSteps = steps;
+          stepsEdited = true;
+        } else {
+          // De veiledede stegene kan gjengi notatet og mengden, så de lages på nytt.
+          stepsInvalidated = true;
+        }
         recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);
@@ -565,8 +752,7 @@ export function planReviewResolutions(
         }
         // Et eksisterende notat («finhakket», «eller oregano og pepper») overskrives aldri: den faste
         // formuleringen erstatter bare et tomt notat eller en annen fast formulering, og settes ellers
-        // foran («etter smak, eller oregano og pepper»). Godtatt betyr at linjen hører til oppskriften,
-        // så en valgfri linje blir ikke-valgfri (valgfrie linjer kan ikke publiseres).
+        // foran («etter smak, eller oregano og pepper»). En valgfri linje er fortsatt valgfri.
         const nextNote = !note.success
           ? existing.note
           : existing.note === undefined || UnspecifiedQuantityNote.safeParse(existing.note).success
@@ -577,7 +763,6 @@ export function planReviewResolutions(
         nextIngredients[linePosition] = RecipeIngredient.parse({
           ...existing,
           unspecifiedAccepted: true,
-          optional: false,
           ...(nextNote !== undefined ? { note: nextNote } : {}),
         });
         recipeChanged = true;
@@ -631,14 +816,6 @@ export function planReviewResolutions(
             issueId,
             action,
             "choose_match krever matchedIngredientId (ikke-tom streng) i structuredPayload.",
-          );
-          break;
-        }
-        if (!matchChoiceAppliesTo(resolution.structuredPayload, existing)) {
-          skip(
-            issueId,
-            action,
-            "choose_match: linjen eller koblingen er endret siden valget, så den må vurderes på nytt.",
           );
           break;
         }

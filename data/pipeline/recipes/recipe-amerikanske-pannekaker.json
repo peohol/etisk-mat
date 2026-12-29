@@ -13,6 +13,7 @@
         "displayUnit": "g",
         "canonicalQuantity": 120,
         "canonicalUnit": "g",
+        "note": "siktet, sammalt eller halvt av hver",
         "optional": false,
         "sourceLines": [
           "120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)"
@@ -45,6 +46,7 @@
         "displayUnit": "ml",
         "canonicalQuantity": 250,
         "canonicalUnit": "ml",
+        "note": "eller kjernemelk, eller halvt av hver",
         "optional": false,
         "sourceLines": [
           "250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk)"
@@ -54,7 +56,6 @@
         "ingredientId": "ing-mvt-egg",
         "displayQuantity": 1,
         "displayUnit": "stk",
-        "note": "delt",
         "optional": false,
         "sourceLines": [
           "1 egg, separated"
@@ -74,40 +75,33 @@
       }
     ],
     "equipment": [
-      "Kjøkkenvekt",
-      "Måleskjeer",
-      "Målebeger",
-      "Stor bolle",
-      "Middels bolle",
-      "Sleiv",
-      "Visp",
-      "Slikkepott",
-      "Stekespade",
-      "Stekepanne"
+      "stor bolle",
+      "kjøkkenvekt",
+      "sil",
+      "måleskjeer",
+      "visp",
+      "målebeger",
+      "bolle",
+      "slikkepott",
+      "slippbelagt stekepanne",
+      "øse",
+      "stekespade"
     ],
-    "preparationSteps": [
-      "Bland mel, bakepulver og salt i en stor bolle."
-    ],
-    "cookingSteps": [
-      "Tilsett melken og rør til en glatt røre.",
-      "Del egget. Ha plommen i røren og hviten i en egen bolle, og rør røren godt.",
-      "Visp eggehviten stiv og vend den forsiktig inn i røren.",
-      "Hell små slanter av røren i en stekepanne, én om gangen.",
-      "Stek til kantene er tørre og det danner seg bobler på overflaten, snu og stek til pannekakene er gylne."
-    ],
+    "preparationSteps": [],
+    "cookingSteps": [],
     "steps": [
-      "Bland mel, bakepulver og salt i en stor bolle.",
-      "Tilsett melken og rør til en glatt røre.",
-      "Del egget. Ha plommen i røren og hviten i en egen bolle, og rør røren godt.",
-      "Visp eggehviten stiv og vend den forsiktig inn i røren.",
-      "Hell små slanter av røren i en stekepanne, og stek til kantene er tørre og det danner seg bobler, snu og stek til pannekakene er gylne."
+      "Bland hvetemel, bakepulver, salt og eventuelt sukker i en stor bolle.",
+      "Tilsett melken, og rør til røren er glatt.",
+      "Skill egget. Rør plommen inn i røren, og ha hviten i en egen bolle.",
+      "Visp eggehviten stiv, og vend den forsiktig inn i røren. Vil du ha tyngre pannekaker, kan du vende inn hviten uten å piske den.",
+      "Hell røren i en varm, slippbelagt stekepanne, én øse om gangen. Stek til kantene er tørre og overflaten bobler. Snu, og stek til pannekaken er gyllen."
     ],
     "structuredSteps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: hvetemel, bakepulver, salt, melk og egg, og sukker hvis du vil ha søtere pannekaker.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -120,8 +114,7 @@
             "displayUnit": "ts"
           },
           {
-            "recipeIngredientPosition": 2,
-            "note": "en klype"
+            "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 3,
@@ -136,8 +129,7 @@
           {
             "recipeIngredientPosition": 5,
             "displayQuantity": 1,
-            "displayUnit": "ss",
-            "note": "valgfritt"
+            "displayUnit": "ss"
           }
         ],
         "equipment": [],
@@ -146,22 +138,72 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: kjøkkenvekt, måleskjeer, målebeger, en stor bolle til røren, en middels bolle til eggehviten, sleiv, visp, slikkepott, stekespade og en stekepanne, gjerne med slippbelegg.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Kjøkkenvekt",
-          "Måleskjeer",
-          "Målebeger",
-          "Stor bolle",
-          "Middels bolle",
-          "Sleiv",
-          "Visp",
-          "Slikkepott",
-          "Stekespade",
-          "Stekepanne"
+          "stor bolle",
+          "kjøkkenvekt",
+          "sil",
+          "måleskjeer",
+          "visp",
+          "målebeger",
+          "bolle",
+          "slikkepott",
+          "slippbelagt stekepanne",
+          "øse",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "combine",
+        "text": "Bland hvetemel, bakepulver, salt og eventuelt sukker i en stor bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stor bolle",
+          "kjøkkenvekt",
+          "sil",
+          "måleskjeer",
+          "visp"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "combine",
+        "text": "Tilsett melken, og rør til røren er glatt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "stor bolle",
+          "målebeger",
+          "visp"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -169,203 +211,57 @@
       },
       {
         "id": "s-2",
-        "order": 2,
-        "kind": "prep",
-        "text": "Bland hvetemel, bakepulver og salt i den store bollen. Ha også i sukkeret hvis du bruker det.",
+        "order": 4,
+        "kind": "combine",
+        "text": "Skill egget. Rør plommen inn i røren, og ha hviten i en egen bolle.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 120,
-            "displayUnit": "g"
-          },
-          {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 1.5,
-            "displayUnit": "ts"
-          },
-          {
-            "recipeIngredientPosition": 2,
-            "note": "en klype"
-          },
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "note": "valgfritt"
+            "recipeIngredientPosition": 4
           }
         ],
         "equipment": [
-          "Kjøkkenvekt",
-          "Måleskjeer",
-          "Stor bolle"
+          "stor bolle",
+          "bolle",
+          "visp"
         ],
-        "introducesContainers": [
-          {
-            "id": "rorebolle",
-            "label": "stor bolle"
-          }
-        ],
+        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
         "id": "s-3",
-        "order": 3,
-        "kind": "measure",
-        "text": "Mål opp melken i målebegeret.",
+        "order": 5,
+        "kind": "combine",
+        "text": "Visp eggehviten stiv, og vend den forsiktig inn i røren. Vil du ha tyngre pannekaker, kan du vende inn hviten uten å piske den.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 250,
-            "displayUnit": "ml"
+            "recipeIngredientPosition": 4
           }
         ],
         "equipment": [
-          "Målebeger"
+          "bolle",
+          "stor bolle",
+          "visp",
+          "slikkepott"
         ],
-        "introducesContainers": [
-          {
-            "id": "melkebeger",
-            "label": "målebeger"
-          }
-        ],
+        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
         "id": "s-4",
-        "order": 4,
-        "kind": "combine",
-        "text": "Hell melken fra målebegeret i den store bollen, og rør til en glatt røre.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 250,
-            "displayUnit": "ml"
-          }
-        ],
-        "equipment": [
-          "Målebeger",
-          "Stor bolle",
-          "Sleiv"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "melkebeger",
-          "rorebolle"
-        ],
-        "dependsOn": [
-          "s-2",
-          "s-3"
-        ],
-        "sensoryCue": "til røren er glatt"
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "combine",
-        "text": "Del egget. Ha hviten i den middels store bollen og plommen i røren i den store bollen, og rør røren godt.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "delt"
-          }
-        ],
-        "equipment": [
-          "Middels bolle",
-          "Stor bolle",
-          "Sleiv"
-        ],
-        "introducesContainers": [
-          {
-            "id": "hvitebolle",
-            "label": "middels bolle"
-          }
-        ],
-        "usesContainerIds": [
-          "rorebolle"
-        ],
-        "dependsOn": [
-          "s-4"
-        ]
-      },
-      {
-        "id": "s-6",
         "order": 6,
-        "kind": "combine",
-        "text": "Visp eggehviten stiv i den middels store bollen, og vend den forsiktig inn i røren i den store bollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 4,
-            "note": "hviten"
-          }
-        ],
-        "equipment": [
-          "Middels bolle",
-          "Visp",
-          "Stor bolle",
-          "Slikkepott"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "hvitebolle",
-          "rorebolle"
-        ],
-        "dependsOn": [
-          "s-5"
-        ],
-        "sensoryCue": "til eggehviten er stiv"
-      },
-      {
-        "id": "s-7",
-        "order": 7,
         "kind": "cook",
-        "text": "Hell en liten slant røre fra den store bollen i en varm stekepanne, og stek til kantene er tørre og det danner seg bobler på overflaten.",
+        "text": "Hell røren i en varm, slippbelagt stekepanne, én øse om gangen. Stek til kantene er tørre og overflaten bobler. Snu, og stek til pannekaken er gyllen.",
         "ingredientRefs": [],
         "equipment": [
-          "Stor bolle",
-          "Stekepanne"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "rorebolle"
-        ],
-        "dependsOn": [
-          "s-6"
-        ],
-        "sensoryCue": "til kantene er tørre og overflaten bobler"
-      },
-      {
-        "id": "s-8",
-        "order": 8,
-        "kind": "cook",
-        "text": "Snu pannekaken i stekepannen og stek til den er gyllen. Stek resten av røren på samme måte, én pannekake om gangen.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Stekepanne",
-          "Stekespade"
+          "slippbelagt stekepanne",
+          "øse",
+          "stekespade"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "s-7"
-        ],
-        "sensoryCue": "til pannekaken er gyllen"
-      },
-      {
-        "id": "s-9",
-        "order": 9,
-        "kind": "serve",
-        "text": "Server pannekakene.",
-        "ingredientRefs": [],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [
-          "s-8"
-        ]
+        "dependsOn": []
       }
     ],
     "source": {
@@ -950,7 +846,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T09:11:49.422Z",
-    "updatedAt": "2026-12-26T17:44:59.447Z"
+    "updatedAt": "2026-12-29T10:36:12.501Z"
   },
   "sourceIngredientLines": [
     "120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)",

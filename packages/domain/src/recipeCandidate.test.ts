@@ -42,7 +42,8 @@ describe("RecipeCandidate", () => {
       RecipeCandidate.safeParse({ ...validCandidate, sourceUrl: "javascript:alert(1)" }).success,
     ).toBe(false);
     expect(
-      RecipeCandidate.safeParse({ ...validCandidate, sourceUrl: "data:text/html,<script>" }).success,
+      RecipeCandidate.safeParse({ ...validCandidate, sourceUrl: "data:text/html,<script>" })
+        .success,
     ).toBe(false);
   });
 });
@@ -97,6 +98,9 @@ describe("statusmaskinen (ADR 0052)", () => {
     expect(canTransitionCandidate("needs_review", "reviewed")).toBe(true); // manuell retur
     expect(canTransitionCandidate("needs_review", "evidence_gathered")).toBe(true); // requeue-re-inntak
     expect(canTransitionCandidate("published", "evidence_gathered")).toBe(true); // oppdateringsagenten
+    // Bare nye steg, uten ny skåring (ADR 20261229-st09).
+    expect(canTransitionCandidate("published", "explained")).toBe(true);
+    expect(canTransitionCandidate("needs_review", "explained")).toBe(true);
     expect(canTransitionCandidate("discovered", "extracted")).toBe(false);
     expect(canTransitionCandidate("extracted", "scored")).toBe(false);
     expect(canTransitionCandidate("rejected", "discovered")).toBe(false);

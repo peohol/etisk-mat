@@ -3,20 +3,24 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Kilden sier kyllingdeler uten skinn, men ikke om de er med bein. Alle 1350 g er regnet som rent kjøtt. Er delene med bein, er energien per porsjon, klimaavtrykket og kyllingens andel i skårene for høye."
+      "category": "annet",
+      "detail": "Redaksjonens beskjeder er fulgt: Kyllingen er regnet med bein og uten skinn, med 74 % spiselig andel (999 g kjøtt). Sukkerkulør har fått vekt og er med i skårene."
+    },
+    {
+      "category": "annet",
+      "detail": "Basilikumen er nå koblet til tørket basilikum, som kilden oppgir, og ikke til fersk. Det betyr lite for skårene, fordi mengden er bare en halv teskje."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Sukkerkulør er ikke med i skårene fordi vekten mangler. Mengden er ½ ts til fire porsjoner, så det betyr nesten ingenting for tallene."
+      "detail": "Kilden sier ikke hvilke kyllingstykker som brukes. Andelen kjøtt er hentet for lår. Med andre stykker kan kjøttmengden være omtrent 10 % lavere eller høyere, og det påvirker energien, klimaavtrykket og kyllingens andel."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Løken er oppgitt i volum, så vekten bygger på en omregning og avhenger av hvor fint den er hakket. Vekten av sukkerkulør er lånt fra soyasaus, men mengden er så liten at det betyr nesten ingenting."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (omtrent 56) og etikk (omtrent 59) har lav til middels sikkerhet, 26 % og 49 %. Dyrevelferden avhenger nesten bare av kyllingen."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Løken er oppgitt i volum, så vekten bygger på en omregning og avhenger av hvor fint den er hakket."
+      "detail": "Dyrevelferd (omtrent 59) og etikk (omtrent 61) har lav til middels sikkerhet, 28 % og 51 %. Dyrevelferden avhenger nesten bare av kyllingen."
     }
   ],
   "requiredActions": [],

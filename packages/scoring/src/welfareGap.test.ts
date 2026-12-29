@@ -150,6 +150,25 @@ describe("fasiten fra #756", () => {
     ]);
   });
 
+  // Fasit fra #928: resten av retten har 1492 kcal og 64,13, og 160 g challah har 408 kcal. Hele brødet som
+  // lånt egg gir 100·((1492·√0,6413 + 408·√0,582)/1900)² = 62,83. Er 17,18 % av kaloriene egg med 62, får brødet
+  // 100·(0,8282 + 0,1718·√0,62)² = 92,83 og retten 69,85.
+  it("fiskegryten: challah hever skåren når bare egget teller, og leseren får vite det når andelen er ukjent", () => {
+    const stew = line("Torsk", 1492, { category: "kjøtt", welfare: 64.13 });
+    const challah = (options: LineOptions) =>
+      line("Challah", 408, { category: "korn", ...options });
+    expect(score([stew, challah({ welfare: 62, share: 0.1718 })]).welfare).toBeCloseTo(69.85, 2);
+
+    const unknown = score([stew, challah({})]);
+    expect(unknown.welfare).toBeCloseTo(62.83, 1);
+    expect(unknown.notices).toEqual([
+      "Vi mangler data om dyrevelferd for challah. Skåren er lånt fra egg og melk.",
+      "Vi vet ikke hvor stor del av challah som er animalsk, så alt teller som animalsk. Skåren kan være for lav.",
+    ]);
+    // Merknaden gjelder også når dyret er kjent og bare andelen mangler.
+    expect(score([stew, challah({ welfare: 62 })]).notices).toEqual([unknown.notices![1]]);
+  });
+
   // Fasit fra tabellen i #760, regnet for hånd: 100·(del·√0,5175 + (1 − del))².
   it.each([
     [0.25, 86.5],

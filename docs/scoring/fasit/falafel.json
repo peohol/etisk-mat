@@ -32,15 +32,13 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 4,
         "displayUnit": "stk",
-        "canonicalQuantity": 12,
-        "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
         "form": "i skiver"
       },
       "grams": {
         "value": 12,
-        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g (linjen oppgir også 12 g eksplisitt)",
+        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g",
         "calculation": "4 fedd × 3 g = 12 g"
       }
     },

@@ -1,0 +1,118 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "preheat",
+      "text": "Forvarm ovnen til 180 °C.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "combine",
+      "text": "Hakk persillen. Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor. Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig. Ha den i en dyp tallerken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "målebeger",
+        "måleskjeer",
+        "foodprosessor",
+        "2 dype tallerkener"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Pisk egget lett i en annen dyp tallerken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "2 dype tallerkener",
+        "gaffel"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "combine",
+      "text": "Vend filetene først i egget og så i urteblandingen, til de er jevnt dekket.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "2 dype tallerkener",
+        "gaffel"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "bake",
+      "text": "Legg filetene i en ildfast form, og drypp over litt olivenolje. Stek i 20 minutter, til paneringen er brun.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "ildfast form",
+        "ovn"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Stek fisken",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "serve",
+      "text": "Drypp litt sitronsaft over fisken, og server med salat med dressing.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": []
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

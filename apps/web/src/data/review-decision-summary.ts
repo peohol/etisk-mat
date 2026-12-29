@@ -1,4 +1,9 @@
-import type { ReviewIssue, ReviewResolutionAction } from "@etisk-mat/domain";
+import {
+  COATING_ROLE_LABELS_NB,
+  CoatingAssignment,
+  type ReviewIssue,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
 import { servingsLabel } from "@/lib/format-servings";
 
 /**
@@ -29,7 +34,9 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   link_subrecipe: "Koblet til underoppskrift",
   edit_steps: "Fremgangsmåte rettet",
   add_ingredient: "Ingrediens lagt til",
-  set_edible_weight: "Vekt uten bein og skall avgjort",
+  correct_from_source: "Rettet etter kilden",
+  set_edible_weight: "Vekt uten bein, skall og væske avgjort",
+  set_coating: "Panering avgjort",
 };
 
 function payloadString(
@@ -74,6 +81,14 @@ export function describeDecisionInput(
       if (note) lines.push(`Notat på linjen: «${note}»`);
       break;
     }
+    case "correct_from_source": {
+      lines.push(...describeDecisionInput({ action: "set_quantity", structuredPayload: payload }));
+      if (payload?.note === "") lines.push("Notatet på linjen er fjernet");
+      lines.push(...describeDecisionInput({ action: "edit_steps", structuredPayload: payload }));
+      const source = payloadString(payload, "sourceText");
+      if (source) lines.push(`Kilden sier: «${source}»`);
+      break;
+    }
     case "add_ingredient": {
       const id = payloadString(payload, "ingredientId");
       const quantity = payloadNumber(payload, "displayQuantity");
@@ -87,7 +102,20 @@ export function describeDecisionInput(
       const fraction = payloadNumber(payload, "fraction");
       if (fraction === 1) lines.push("Hele vekten spises");
       else if (fraction !== undefined)
-        lines.push(`${Math.round(fraction * 100)} % av vekten spises (Matvaretabellen)`);
+        lines.push(
+          `${Math.round(fraction * 100)} % av vekten spises (${payloadString(payload, "productEan") ? "butikkvaren, uten væske" : "Matvaretabellen"})`,
+        );
+      break;
+    }
+    case "set_coating": {
+      const roles = CoatingAssignment.array().safeParse(payload?.assignments);
+      for (const { ingredientId, role } of roles.success ? roles.data : []) {
+        lines.push(
+          role === "none"
+            ? COATING_ROLE_LABELS_NB.none
+            : `${nameOf(ingredientId)}: ${COATING_ROLE_LABELS_NB[role]}`,
+        );
+      }
       break;
     }
     case "set_servings": {

@@ -1,0 +1,76 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-dill",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-dill",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-appelsinskall",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-appelsinskall",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-cherrytomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-cherrytomat",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-kyllingfilet",
+      "decision": "create_new",
+      "proposedNameNb": "Kyllingfilet",
+      "categories": [
+        "kjøtt"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Brystfilet uten skinn og bein. «Kylling» som er i bruk i korpuset, er hel kylling med annen pris, vekt per stykk og næring.",
+      "aliasesToAdd": [
+        "chicken breast"
+      ],
+      "reviewFlags": [
+        "«Kylling» i korpuset (ing-kylling) er hel kylling. Næringen for filet er matvare 03.205"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-spinat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-spinat",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fersk spinat treffer «Spinat», som alt er i bruk og har pris, næring og miljøtall."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

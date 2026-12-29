@@ -80,8 +80,9 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   explained: ["equipped"],
   equipped: ["reviewed"],
   reviewed: ["published", "needs_review", "rejected"],
-  published: ["evidence_gathered", "prefiltered"],
-  needs_review: ["reviewed", "rejected", "evidence_gathered", "prefiltered"],
+  // `explained`: bare stegene skrives på nytt, med skårene og forklaringen fra før (ADR 20261229-st09).
+  published: ["evidence_gathered", "explained", "prefiltered"],
+  needs_review: ["reviewed", "rejected", "evidence_gathered", "explained", "prefiltered"],
   rejected: [],
 };
 
@@ -136,10 +137,10 @@ export function isBeforeRecipeImport(status: RecipeCandidateStatus): boolean {
 }
 
 /**
- * Prefikset i `recipe_rerun_requests.candidate_id` for en bestilling av ny henting. Nettstedet skriver det,
- * og pipelinen leser det.
+ * Prefiksene i `recipe_rerun_requests.candidate_id` sier hva som er bestilt. Nettstedet skriver dem, og pipelinen
+ * leser dem.
  */
-export const REFETCH_ORDER_PREFIX = "refetch:";
+const REFETCH_ORDER_PREFIX = "refetch:";
 const REREAD_ORDER_PREFIX = `${REFETCH_ORDER_PREFIX}reread:`;
 
 /**
@@ -148,6 +149,15 @@ const REREAD_ORDER_PREFIX = `${REFETCH_ORDER_PREFIX}reread:`;
  */
 export const refetchOrderId = (candidateId: string, rereadUnchanged = false): string =>
   `${rereadUnchanged ? REREAD_ORDER_PREFIX : REFETCH_ORDER_PREFIX}${candidateId}`;
+
+const STEPS_ORDER_PREFIX = "steps:";
+
+/** Id-en en bestilling av nye steg uten ny skåring lagres med (ADR 20261229-st09). */
+export const stepsOrderId = (candidateId: string): string => `${STEPS_ORDER_PREFIX}${candidateId}`;
+
+/** Sier raden bare hva som er bestilt for en oppskrift, ved siden av oppskriftens egen rad? */
+export const isOrderDetail = (id: string): boolean =>
+  id.startsWith(REFETCH_ORDER_PREFIX) || id.startsWith(STEPS_ORDER_PREFIX);
 
 /**
  * En oppskriftskandidat i pipelinen. Bevisst slank: artefaktene (snapshot, utkast-Recipe,

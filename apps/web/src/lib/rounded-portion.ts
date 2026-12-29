@@ -5,15 +5,18 @@
 // enhets-uavhengig (display→kanonisk-konvertering forkorter bort), så det kan brukes direkte på
 // linjens bidrag til et hvilket som helst faktatall. Per porsjon:
 //   verdi = (energiskala / antall_porsjoner) × Σ_linje (linjebidrag_ved_oppskriftens_base × forhold_linje)
-import { roundToSignificantDigits } from "@/lib/format-quantity";
+import type { LineUnitOption } from "@/lib/recipe-line-units";
+import { roundDisplayQuantity } from "@/lib/format-quantity";
 
 /**
  * Avrundingsforhold for én ingredienslinje: `avrundet(skalert vist mengde) / skalert vist mengde`.
  * Returnerer 1 når linjen ikke har en mengde å avrunde (uspesifisert/0).
  */
-export function roundingRatio(scaledDisplayQuantity: number | null | undefined): number {
-  if (scaledDisplayQuantity == null || !(scaledDisplayQuantity > 0)) return 1;
-  return roundToSignificantDigits(scaledDisplayQuantity, 2) / scaledDisplayQuantity;
+export function roundingRatio(
+  shown: Pick<LineUnitOption, "quantity" | "unit" | "isExact"> | null | undefined,
+): number {
+  if (shown == null || !(shown.quantity > 0)) return 1;
+  return roundDisplayQuantity(shown.quantity, shown) / shown.quantity;
 }
 
 /**

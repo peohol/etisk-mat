@@ -3,9 +3,29 @@
     "sourceRecordId": "src-matvaretabellen",
     "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2026-12-26T11:42:29.512Z"
+    "retrievedAt": "2026-12-28T21:30:56.475Z"
   },
   "foods": {
+    "02.001": {
+      "foodName": "Egg, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 149,
+        "unit": "kcal"
+      },
+      "tracers": {
+        "Protein": {
+          "sourceId": "224b",
+          "quantity": 13,
+          "unit": "g"
+        },
+        "Kolest": {
+          "sourceId": "224b",
+          "quantity": 319,
+          "unit": "mg"
+        }
+      }
+    },
     "02.003": {
       "foodName": "Eggeplomme, rå",
       "calories": {
@@ -13,10 +33,37 @@
         "quantity": 321,
         "unit": "kcal"
       },
-      "protein": {
-        "sourceId": "224b",
-        "quantity": 16,
-        "unit": "g"
+      "tracers": {
+        "Protein": {
+          "sourceId": "224b",
+          "quantity": 16,
+          "unit": "g"
+        },
+        "Kolest": {
+          "sourceId": "224b",
+          "quantity": 845,
+          "unit": "mg"
+        }
+      }
+    },
+    "05.501": {
+      "foodName": "Brioche",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 435,
+        "unit": "kcal"
+      },
+      "tracers": {
+        "Protein": {
+          "sourceId": "MI0002",
+          "quantity": 10.9,
+          "unit": "g"
+        },
+        "Kolest": {
+          "sourceId": "MI0002",
+          "quantity": 160,
+          "unit": "mg"
+        }
       }
     },
     "08.009": {
@@ -26,10 +73,17 @@
         "quantity": 705,
         "unit": "kcal"
       },
-      "protein": {
-        "sourceId": "116a",
-        "quantity": 1,
-        "unit": "g"
+      "tracers": {
+        "Protein": {
+          "sourceId": "116a",
+          "quantity": 1,
+          "unit": "g"
+        },
+        "Kolest": {
+          "sourceId": "116a",
+          "quantity": 41,
+          "unit": "mg"
+        }
       }
     }
   }

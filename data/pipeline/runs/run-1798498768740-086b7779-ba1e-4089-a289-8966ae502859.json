@@ -1,0 +1,56 @@
+{
+  "id": "run-1798498768740-086b7779-ba1e-4089-a289-8966ae502859",
+  "runType": "evidence_review",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-12-28T22:59:28.738Z",
+  "completedAt": "2026-12-28T22:59:28.740Z",
+  "promptVersion": {
+    "promptKey": "skeptic-review",
+    "version": "0.2.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-c43200a1",
+  "steps": [
+    {
+      "id": "run-1798498768740-1ab516a6-4e7c-4e82-b004-67b197f44fc6",
+      "stepType": "critique",
+      "status": "needs_review",
+      "startedAt": "2026-12-28T22:59:28.738Z",
+      "completedAt": "2026-12-28T22:59:28.740Z",
+      "output": {
+        "schemaName": "SkepticReview",
+        "schemaVersion": "0.2.0",
+        "validated": false,
+        "validationErrors": [
+          "noncriticalFindings.4.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'fremgangsmåte'"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "noncriticalFindings.4.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'fremgangsmåte'"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "SkepticReview",
+      "schemaVersion": "0.2.0",
+      "validated": false,
+      "validationErrors": [
+        "noncriticalFindings.4.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'fremgangsmåte'"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

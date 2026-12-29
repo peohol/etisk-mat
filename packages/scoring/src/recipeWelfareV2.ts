@@ -1,6 +1,7 @@
 import {
   Score,
   animalOriginOf,
+  isPartlyAnimal,
   isWelfareRelevant,
   type EvidenceItem,
   type Ingredient,
@@ -16,6 +17,7 @@ import {
 } from "./welfarePolicy";
 import {
   resolveWelfareGap,
+  unknownAnimalShareNotice,
   welfareGapNotices,
   type WelfareCaloriePart,
   type WelfareGapResolution,
@@ -506,9 +508,19 @@ export function computeRecipeWelfareV2(
     recipeIsExampleData || lines.some((line) => line.ingredient?.isExampleData ?? false);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
+  // Sammensatte varer uten kjent animalsk andel er regnet som helt animalske, enten skåren er lånt eller ikke.
+  const countedWhole = substantiveAnimalLines.flatMap(({ ingredient }) =>
+    policy.compositeCounts === "animal_part" &&
+    welfareByIngredientId.get(ingredient.id)?.composite === undefined &&
+    !excludedIds.has(ingredient.id) &&
+    isPartlyAnimal(ingredient)
+      ? [ingredient]
+      : [],
+  );
   const notices = [
     ...new Set([...welfareByIngredientId.values()].flatMap((w) => w.composite?.notice ?? [])),
     ...(gap ? welfareGapNotices(gap) : []),
+    ...unknownAnimalShareNotice(countedWhole),
   ];
   if (gap) caveats.push(...gap.caveats);
 

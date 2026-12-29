@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refetchOrderId, type Clarification } from "@etisk-mat/domain";
+import { refetchOrderId, stepsOrderId, type Clarification } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ClarificationPort } from "./clarification";
 import { dispatch } from "./dispatch";
@@ -8,6 +8,7 @@ import {
   type ProposedRecipeResolution,
   type RecipeIssueRecipe,
   type RecipeIssuePort,
+  type DrainedShareLookup,
   type PackageWeightLookup,
   type PackageWeightRequest,
   type RecipeIssueView,
@@ -158,6 +159,7 @@ function setup(
       reruns.push([
         ...candidateIds,
         ...(refetch?.refetchIds ?? []).map((id) => refetchOrderId(id, refetch?.rereadUnchanged)),
+        ...(refetch?.stepsOnlyIds ?? []).map(stepsOrderId),
       ]);
       return { outcome: "sent" };
     },
@@ -232,6 +234,46 @@ describe("ny kjøring etter en koderettelse", () => {
       ok: false,
       code: "not_rerunnable",
       message: expect.stringContaining("ukjent oppskrift"),
+    });
+    expect(reruns).toEqual([]);
+  });
+});
+
+describe("bare nye steg (ADR 20261229-st09)", () => {
+  const order = (ports: Parameters<typeof dispatch>[0], key: string, input: object) =>
+    dispatch(ports, key, { action: "request_recipe_reruns", input });
+  const stepsOnly = { candidateIds: [CANDIDATE] };
+
+  it("bestilles bare av koordinatoren, og ikke mens oppskriften kjøres", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.kunnskap, { stepsOnly })).toMatchObject({
+      code: "forbidden",
+    });
+    expect(await order(ports, KEY_FOR.koordinator, { stepsOnly })).toMatchObject({
+      ok: true,
+      data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, stepsOnly: true }] },
+    });
+    expect(await order(ports, KEY_FOR.koordinator, { stepsOnly })).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
+    });
+    expect(reruns).toEqual([[stepsOrderId(CANDIDATE)]]);
+  });
+
+  it("bestiller ingenting når en oppskrift er ukjent, eller også skal skåres på nytt", async () => {
+    const { ports, reruns } = setup();
+    expect(
+      await order(ports, KEY_FOR.koordinator, { stepsOnly: { candidateIds: ["ukjent"] } }),
+    ).toMatchObject({ ok: false, code: "not_rerunnable" });
+    expect(
+      await order(ports, KEY_FOR.koordinator, {
+        stepsOnly,
+        codeFix: { ...stepsOnly, pullRequest: 720 },
+      }),
+    ).toMatchObject({
+      ok: false,
+      code: "not_rerunnable",
+      message: expect.stringContaining("både codeFix og stepsOnly"),
     });
     expect(reruns).toEqual([]);
   });
@@ -778,6 +820,106 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       // Linjen husker mengden per person, så den følger et nytt antall porsjoner (#674).
       resolution: { structuredPayload: { displayQuantity: 160, gramPerServing: 40 } },
     });
+  });
+
+  it("ris «til servering» får kildens porsjon på 55 g per person, og bare når kilden har målet (#900)", async () => {
+    const rule = {
+      id: "797a9a19-0000-4000-8000-000000000000",
+      status: "decided",
+      title: "Ris til servering",
+      answer: "Én standardporsjon per person.",
+      options: [{ label: "Ja", consequence: "Anslag.", grants: ["standard_portion"] }],
+      chosenOption: 0,
+      scope: { ingredients: ["ing-kokt-ris"], taskKinds: ["resolve_recipe_issue"] },
+    } as unknown as Clarification;
+    const start = async (
+      facts: Record<string, unknown> | null,
+      rules = [rule],
+      note = "til servering",
+    ) => {
+      const { ports, claim, resolveOne, tasks } = setup(
+        { ingredientId: "ing-kokt-ris", name: "Ris", note, optional: false },
+        [],
+        undefined,
+        { servings: 6 },
+      );
+      const target = {
+        ...ports,
+        recipeIssues: { ...ports.recipeIssues, portionMassFacts: async () => facts },
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            rules.filter((item) => statuses.includes(item.status)),
+        } as unknown as ClarificationPort,
+      } as typeof ports;
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-q-line8");
+      claim(task.id);
+      const propose = (grams: number) =>
+        dispatch(target, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution: { action: "set_quantity", displayQuantity: grams, displayUnit: "g" },
+            rationale: "Regelen gir én porsjon tørr ris per person.",
+          },
+        });
+      return { propose, tasks };
+    };
+    const RICE = {
+      densityGramPerMl: 0.8,
+      sourceFoodName: "Ris",
+      servingPortion: { grams: 55, foodName: "Ris, polert, langkornet, tørr" },
+    };
+    // 6 personer × 55 g = 330 g, regnet for hånd i #900.
+    const { propose, tasks } = await start(RICE);
+    // Det som går i selve retten, får ikke porsjonen: mengden må komme fra kilden (#978).
+    const partOfDish = await start(RICE, [rule], "etter formstørrelse");
+    expect(await partOfDish.propose(330)).toMatchObject({ code: "quantity_not_in_source" });
+    const wrong = await propose(400);
+    expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+    expect(JSON.stringify(wrong)).toContain("330 g");
+    expect(JSON.stringify(wrong)).toContain("Ris, polert, langkornet, tørr");
+    expect(await propose(330)).toMatchObject({ ok: true });
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check");
+    expect(review?.payload).toMatchObject({
+      derivedQuantity: {
+        grams: 330,
+        unitLabel: "porsjon",
+        sourceFoodName: "Ris, polert, langkornet, tørr",
+      },
+      resolution: {
+        structuredPayload: {
+          displayQuantity: 330,
+          gramPerServing: 55,
+          note: "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+        },
+      },
+    });
+    // Brød med lånt skivevekt (#922): 6 personer × 40 g = 240 g, og både kontrolløren og leseren ser lånet.
+    const LOAF = "Loff, fint brød (0-25 %), kjøpt";
+    const lent = await start({
+      sourceFoodName: "Challah",
+      gramPerCountedUnit: { skive: 40 },
+      sliceStandIn: LOAF,
+    });
+    expect(JSON.stringify(await lent.propose(200))).toContain("(lånt vekt)");
+    expect(await lent.propose(240)).toMatchObject({ ok: true });
+    const lentReview = [...lent.tasks.values()].find((item) => item.kind === "quality_check");
+    expect(lentReview?.payload).toMatchObject({
+      derivedQuantity: { unitLabel: "skive", sourceFoodName: LOAF, borrowedWeight: true },
+      resolution: {
+        structuredPayload: {
+          gramPerServing: 40,
+          note: expect.stringContaining(`vekten er lånt fra «${LOAF}»`),
+        },
+      },
+    });
+    const missing = { ok: false, code: "quantity_not_in_source" };
+    expect(await (await start(RICE, [])).propose(330)).toMatchObject(missing);
+    expect(await (await start({ ...RICE, servingPortion: undefined })).propose(330)).toMatchObject(
+      missing,
+    );
   });
 
   it("standardporsjon venter til et anslått antall porsjoner er godkjent (#674)", async () => {
@@ -1627,6 +1769,190 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
   });
 
+  describe("kyllingfilet i stykk og salat som tilbehør etter regel (ADR 0184 pkt. 19, #957)", () => {
+    const ruleWith = (grant: string) =>
+      ({
+        id: "95700000-0000-4000-8000-000000000001",
+        status: "decided",
+        title: "Når oppskriften ikke oppgir vekt",
+        answer: "Ja.",
+        options: [{ label: "Ja", consequence: "Vises som anslag.", grants: [grant] }],
+        chosenOption: 0,
+        scope: { taskKinds: ["resolve_recipe_issue"] },
+      }) as unknown as Clarification;
+
+    async function start(
+      line: Partial<RecipeIssueRecipe["ingredients"][number]>,
+      kind: RecipeIssueView["kind"],
+      rules: Clarification[],
+      facts: Record<string, unknown> | null,
+      origin: Partial<RecipeIssueRecipe> = {},
+    ) {
+      const base = setup({ optional: false, ...line }, [], [issue("issue-957", kind)], origin);
+      const ports = {
+        ...base.ports,
+        recipeIssues: { ...base.ports.recipeIssues, portionMassFacts: async () => facts },
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            rules.filter((item) => statuses.includes(item.status)),
+        } as unknown as ClarificationPort,
+      } as typeof base.ports;
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = base.resolveOne("issue-957");
+      base.claim(task.id);
+      const propose = (displayQuantity: number, displayUnit: string) =>
+        dispatch(ports, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution: { action: "set_quantity", displayQuantity, displayUnit },
+            rationale: "Kilden oppgir ingen vekt, og en regel gjelder.",
+          },
+        });
+      const proposed = () =>
+        [...base.tasks.values()].find((item) => item.kind === "quality_check")?.payload;
+      return { propose, proposed };
+    }
+
+    const FILLETS = {
+      ingredientId: "ing-kyllingfilet",
+      name: "Kyllingfilet",
+      displayQuantity: 4,
+      displayUnit: "stk",
+      note: "brystfileter uten skinn og bein",
+      unspecifiedQuantity: false,
+      sourceLines: ["4 skinless boneless chicken breast halves, thinly sliced crosswise"],
+    };
+    const FILLET_FACTS = {
+      sourceFoodName: "Kyllingfilet",
+      servingPortion: { grams: 195, foodName: "Kylling, filet, uten skinn, rå" },
+    };
+    const FILLET_RULE = ruleWith("chicken_fillet_weight");
+
+    it("fire kyllingfileter er 4 × 195 = 780 g, og bare vekten er merket som anslag", async () => {
+      const { propose, proposed } = await start(
+        FILLETS,
+        "missing_weight",
+        [FILLET_RULE],
+        FILLET_FACTS,
+      );
+      expect(await propose(4, "stk")).toMatchObject({ ok: true });
+      expect(proposed()).toMatchObject({
+        grantingRule: { id: FILLET_RULE.id },
+        derivedQuantity: {
+          method: "chicken_fillet_weight",
+          grams: 780,
+          gramsPerFillet: 195,
+          sourceFoodName: "Kylling, filet, uten skinn, rå",
+        },
+        resolution: {
+          structuredPayload: {
+            displayQuantity: 4,
+            displayUnit: "stk",
+            canonicalQuantity: 780,
+            canonicalUnit: "g",
+            note: "anslått vekt, 195 g per filet; brystfileter uten skinn og bein",
+          },
+        },
+      });
+    });
+
+    it("uten regel, for små fileter og for andre varer mangler vekten fortsatt", async () => {
+      const missing = { ok: false, code: "weight_still_missing" };
+      const propose = async (
+        line: object,
+        rules = [FILLET_RULE],
+        facts: Record<string, unknown> | null = FILLET_FACTS,
+        quantity = 4,
+      ) =>
+        (await start({ ...FILLETS, ...line }, "missing_weight", rules, facts)).propose(
+          quantity,
+          "stk",
+        );
+      expect(await propose({}, [])).toMatchObject(missing);
+      expect(await propose({}, [ruleWith("standard_portion")])).toMatchObject(missing);
+      expect(await propose({ sourceLines: ["4 small chicken breasts"] })).toMatchObject(missing);
+      expect(await propose({}, [FILLET_RULE], FILLET_FACTS, 5)).toMatchObject(missing);
+      const turkey = { grams: 195, foodName: "Kalkun, bryst, filet, uten skinn, rå" };
+      expect(
+        await propose({}, [FILLET_RULE], { ...FILLET_FACTS, servingPortion: turkey }),
+      ).toMatchObject(missing);
+      expect(await propose({}, [FILLET_RULE], null)).toMatchObject(missing);
+    });
+
+    it.each([
+      "4 (6-ounce) boneless skinless chicken breasts",
+      "4 kyllingfileter à 150 g",
+      "4 boneless skinless chicken breasts (600 g total)",
+    ])("oppgir kilden vekten («%s»), brukes den i stedet for 195 g", async (sourceLine) => {
+      const { propose, proposed } = await start(
+        { ...FILLETS, note: null, sourceLines: [sourceLine] },
+        "missing_weight",
+        [FILLET_RULE],
+        FILLET_FACTS,
+      );
+      expect(await propose(4, "stk")).toMatchObject({ ok: false, code: "source_states_quantity" });
+      expect(proposed()).toBeUndefined();
+    });
+
+    const SALAD = {
+      ingredientId: "ing-salat",
+      name: "Salat",
+      note: "med dressing, til servering",
+      sourceLines: ["dressed salad"],
+    };
+    // Matvaretabellen har bare vekten av en desiliter salat.
+    const SALAD_FACTS = { sourceFoodName: "Salat", densityGramPerMl: 0.25 };
+    const SALAD_RULE = ruleWith("side_salad_portion");
+    const salad = (rules = [SALAD_RULE], line: object = {}, origin = {}) =>
+      start({ ...SALAD, ...line }, "ill_defined_quantity", rules, SALAD_FACTS, {
+        servings: 2,
+        ...origin,
+      });
+
+    it("salat til to er 2 × 100 = 200 g, og følger antallet porsjoner", async () => {
+      const { propose, proposed } = await salad();
+      const wrong = await propose(150, "g");
+      expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+      expect(JSON.stringify(wrong)).toContain("200 g");
+      expect(await propose(200, "g")).toMatchObject({ ok: true });
+      expect(proposed()).toMatchObject({
+        derivedQuantity: {
+          method: "side_salad_portion",
+          grams: 200,
+          gramPerServing: 100,
+          sourceId: "src-helsedir-kostrad",
+        },
+        resolution: {
+          structuredPayload: {
+            displayQuantity: 200,
+            displayUnit: "g",
+            gramPerServing: 100,
+            note: "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med",
+          },
+        },
+      });
+    });
+
+    it("salat uten egen regel, til pynt eller med uavklarte porsjoner får ingen mengde", async () => {
+      const missing = { ok: false, code: "quantity_not_in_source" };
+      expect(await (await salad([])).propose(200, "g")).toMatchObject(missing);
+      expect(await (await salad([ruleWith("standard_portion")])).propose(200, "g")).toMatchObject(
+        missing,
+      );
+      expect(await (await salad(undefined, { note: "til pynt" })).propose(200, "g")).toMatchObject(
+        missing,
+      );
+      expect(
+        await (await salad(undefined, { name: "Potetsalat" })).propose(200, "g"),
+      ).toMatchObject(missing);
+      expect(
+        await (await salad(undefined, {}, { servingsNotInSource: true })).propose(200, "g"),
+      ).toMatchObject({ ok: false, code: "reference_unsettled" });
+    });
+  });
+
   describe("smør og olje til steking i panne eller på brød etter regel (ADR 0184 pkt. 13)", () => {
     const rule = {
       id: "ede46865-07a5-47ef-9493-2158722241b8",
@@ -1677,6 +2003,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         others?: Line[];
         fatPer100Gram?: number | null;
         recipe?: Partial<RecipeIssueRecipe>;
+        ingredients?: object[];
       } = {},
     ) {
       const { rules = [rule], others = [EGG, MILK, TOAST, VANILLA], fatPer100Gram = 82 } = options;
@@ -1694,8 +2021,14 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         undefined,
         options.recipe,
       );
+      const { ingredients } = options;
       const ports = {
         ...base.ports,
+        ...(ingredients
+          ? {
+              content: { ...base.ports.content, listIngredients: async () => ingredients as never },
+            }
+          : {}),
         recipeIssues: {
           ...base.ports.recipeIssues,
           portionMassFacts: async ({ name }: { name: string }) =>
@@ -1987,6 +2320,168 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         expect(await (await caprese({ rules: [older] })).resolve(accept)).toMatchObject({
           ok: true,
         });
+      });
+    });
+
+    describe("olje på mat som stekes i ovnen (pkt. 18, #900)", () => {
+      const ovenRule = {
+        ...rule,
+        id: "0f0e0900-0000-4000-8000-000000000000",
+        options: [{ label: "Ja", consequence: "Anslag.", grants: ["oven_fat_estimate"] }],
+        scope: { ingredients: ["ing-mvt-olivenolje"], taskKinds: ["resolve_recipe_issue"] },
+      } as unknown as Clarification;
+      const oil = {
+        ingredientId: "ing-mvt-olivenolje",
+        name: "Olivenolje",
+        note: "til dryssing",
+        sourceLines: ["Olive oil"],
+      };
+      const grams = (displayQuantity: number, coating?: Line["coating"]): Partial<Line> => ({
+        displayQuantity,
+        displayUnit: "g",
+        ...(coating ? { coating } : {}),
+      });
+      // Laksen i #900: 237 ml mel × 0,55 = 130,35 g, 15 ml salt × 1,3 = 19,5 g, 15 ml pepper × 0,6 = 9 g og
+      // 237 ml panko × 0,25 = 59,25 g. Per 100 g fisk fester 4,5 g mel seg, og 18 g strø når det ligger over mel.
+      const salmon = line(0, "Laks", { ...grams(672, "coated"), ingredientId: "ing-mvt-laks" });
+      const flour = line(1, "Hvetemel", grams(130.35, "flour"));
+      const salt = line(2, "Salt", grams(19.5, "flour_mix"));
+      const pepper = line(5, "Pepper", grams(9, "flour_mix"));
+      const crumb = line(3, "Panko", grams(59.25, "crumb"));
+      const lemon = line(4, "Sitronsaft", { unspecifiedQuantity: true, unspecifiedAccepted: true });
+      const FISH = [salmon, flour, salt, crumb, lemon, pepper];
+      const ALL = [0, 1, 2, 3, 4, 5];
+      const baked = (positions: number[]) => ({ use: "oven_baking", positions });
+      const oven = async (options: Parameters<typeof start>[0] = {}) =>
+        start({
+          rules: [ovenRule],
+          fat: oil,
+          others: FISH,
+          fatPer100Gram: 99,
+          ingredients: [
+            { id: "ing-mvt-laks", slug: "laks", canonicalName: "Laks", category: "fisk_skalldyr" },
+          ],
+          ...options,
+        });
+
+      it("regnes av maten og paneringen som fester seg, som anslag", async () => {
+        const { propose, approve, check, recorded } = await oven();
+        // Melet: 672 × 4,5 % = 30,24 g, altså 23,2 % av det oppgitte. Salt og pepper følger: 4,52 g og 2,09 g.
+        // Strøet: 672 × 18 % = 121 g, mer enn oppgitt, så alt teller. 672 + 30 + 5 + 59 + 2 = 768 g.
+        // 768 g × 3 % = 23,04 g fett; / 0,99 = 23,3 g olje. Uten fradrag: 890 g gir 27 g.
+        const wrong = await propose(27, baked(ALL));
+        expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+        expect(JSON.stringify(wrong)).toContain("23 g");
+        expect(await propose(23, baked(ALL))).toMatchObject({ ok: true });
+        expect(check().payload).toMatchObject({
+          grantingRule: { id: ovenRule.id },
+          derivedQuantity: {
+            use: "oven_baking",
+            grams: 23,
+            friedGrams: 768,
+            usedOn: [672, 30, 5, 59, 2].map((weight) => ({ grams: weight })),
+            notCounted: ["Sitronsaft"],
+            dependsOnPositions: [0, 1, 2, 3, 5],
+          },
+        });
+        expect(await approve()).toMatchObject({ ok: true, data: { verdict: "approve" } });
+        expect(recorded[0]?.structuredPayload).toMatchObject({
+          displayQuantity: 23,
+          note: "anslått mengde; til dryssing",
+        });
+      });
+
+      it("olje blandet i strøet er en del av paneringen, ikke stekefett regnet dobbelt (#919)", async () => {
+        // 200 g fisk × 23 % = 46 g av 130 g strø. Oljen følger: 27 × 46 ÷ 130 = 9,6 g. 200 + 46 + 10 = 256 g.
+        // 256 g × 3 % = 7,68 g fett; / 0,99 = 7,8 g olje.
+        const hake = { ...salmon, displayQuantity: 200 };
+        const crumbs = line(1, "Brødsmuler", grams(130, "crumb"));
+        const mixed = (coating?: Line["coating"]) =>
+          line(2, "Olivenolje", {
+            ...grams(27, coating),
+            ingredientId: oil.ingredientId,
+            note: "i strøet som stekes i ovnen",
+          });
+        const { propose, check } = await oven({ others: [hake, crumbs, mixed("crumb_mix")] });
+        const forgotten = await propose(8, baked([0, 1]));
+        expect(forgotten).toMatchObject({ ok: false, code: "invalid" });
+        expect(await propose(8, baked([0, 1, 2]))).toMatchObject({ ok: true });
+        expect(check().payload).toMatchObject({
+          derivedQuantity: {
+            friedGrams: 256,
+            usedOn: [200, 46, 10].map((weight) => ({ grams: weight })),
+            otherFats: [],
+          },
+        });
+        // Uten merkingen er den annet stekefett på samme mat, som før.
+        const unmarked = await oven({ others: [hake, crumbs, mixed()] });
+        expect(await unmarked.propose(8, baked([0, 1]))).toMatchObject(noBasis);
+        // Er det oljen i strøet som mangler mengde, gjelder ikke regelen for stekefett.
+        const vague = await oven({
+          others: [hake, crumbs],
+          fat: { ...oil, coating: "crumb_mix" },
+        });
+        const refused = await vague.propose(7, baked([0, 1]));
+        expect(refused).toMatchObject(noBasis);
+        expect(JSON.stringify(refused)).toContain("blandet i paneringen");
+      });
+
+      it("uten egen tillatelse avvises den med no_rule, og stekepannen låner den ikke", async () => {
+        const onlyPan = { ...rule, scope: ovenRule.scope } as Clarification;
+        for (const rules of [[], [onlyPan]]) {
+          expect(await (await oven({ rules })).propose(23, baked([0, 1, 2, 3, 5]))).toMatchObject({
+            ok: false,
+            code: "no_rule",
+          });
+        }
+        expect(
+          await (await oven()).propose(23, { use: "pan_frying", positions: [0, 1, 2, 3, 5] }),
+        ).toMatchObject(noBasis);
+      });
+
+      it("krever at paneringen er med, og at det er avgjort hva som er panering", async () => {
+        const forgotten = await (await oven()).propose(20, baked([0]));
+        expect(forgotten).toMatchObject({ ok: false, code: "invalid" });
+        expect(JSON.stringify(forgotten)).toContain("«Panko» (3)");
+        const undecided = await oven({
+          others: FISH.map(({ coating: _role, ...item }) => item),
+        });
+        undecided.setLineIssues([
+          {
+            issueId: "issue-panering",
+            linePosition: 1,
+            kind: "uncertain_coating",
+            decidedAction: null,
+          },
+        ]);
+        expect(await undecided.propose(31, baked([0]))).toMatchObject({
+          code: "reference_unsettled",
+        });
+      });
+
+      it("ukjent andel som fester seg, gir ukjent mengde", async () => {
+        const unknownFood = await oven({ ingredients: [] });
+        expect(await unknownFood.propose(23, baked([0, 1, 2, 3, 5]))).toMatchObject(noBasis);
+        const unknownFlour = line(1, "Ukjent", { ...grams(1, "flour"), displayUnit: "stk" });
+        const { propose } = await oven({ others: [salmon, unknownFlour, crumb] });
+        expect(await propose(23, baked([0, 1, 3]))).toMatchObject(noBasis);
+      });
+
+      it("en linje uten mengde må være godkjent slik for å holdes utenfor", async () => {
+        const open = { ...lemon, unspecifiedAccepted: undefined };
+        const others = [salmon, flour, salt, crumb, open, pepper];
+        const all = baked(ALL);
+        const { propose, setLineIssues } = await oven({ others });
+        expect(await propose(23, all)).toMatchObject(noBasis);
+        setLineIssues([
+          {
+            issueId: "issue-sitron",
+            linePosition: 4,
+            kind: "ill_defined_quantity",
+            decidedAction: "accept_unspecified",
+          },
+        ]);
+        expect(await propose(23, all)).toMatchObject({ ok: true });
       });
     });
 
@@ -2440,6 +2935,45 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
   });
 });
 
+describe("ris som kan være målt før eller etter koking (#932)", () => {
+  const RICE = issue("issue-ris", "uncertain_cooked_amount");
+  it("agenten svarer med measuredAs og linjens mengde uendret", async () => {
+    const line = {
+      ingredientId: "ing-ris",
+      name: "Ris",
+      displayQuantity: 474,
+      displayUnit: "ml",
+      optional: false,
+      unspecifiedQuantity: false,
+      sourceLines: ["2 cups day-old rice"],
+    };
+    const context = setup(line, [], [RICE]);
+    await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = context.resolveOne(RICE.issueId);
+    context.claim(task.id);
+    const propose = (fields: object) =>
+      dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", displayUnit: "ml", ...fields },
+          rationale: "Dagen gammel ris til stekt ris er kokt på forhånd.",
+        },
+      });
+    const required = { ok: false, code: "measured_form_required" };
+    expect(await propose({ displayQuantity: 474 })).toMatchObject(required);
+    expect(await propose({ displayQuantity: 500, measuredAs: "cooked" })).toMatchObject(required);
+    expect(await propose({ displayQuantity: 474, measuredAs: "cooked" })).toMatchObject({
+      ok: true,
+    });
+    const check = [...context.tasks.values()].find(({ kind }) => kind === "quality_check");
+    expect(check!.payload).toMatchObject({
+      resolution: { structuredPayload: { displayQuantity: 474, measuredAs: "cooked" } },
+    });
+  });
+});
+
 describe("vekt oppgitt med bein (#868)", () => {
   const BONE = issue("issue-bein", "uncertain_edible_weight");
   const CHICKEN = {
@@ -2509,5 +3043,316 @@ describe("vekt oppgitt med bein (#868)", () => {
     expect(check()).toBeUndefined();
     const withoutWeight = start({ canonicalGrams: undefined });
     expect(await withoutWeight.propose({ allEdible: true })).toMatchObject({ code: "no_weight" });
+  });
+});
+
+describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
+  const CAN = issue("issue-boks", "uncertain_edible_weight");
+  const BEANS = {
+    ingredientId: "ing-mvt-svarte-bonner",
+    name: "Svarte bønner",
+    displayQuantity: 420,
+    displayUnit: "g",
+    canonicalGrams: 420,
+    note: "1 boks, uten væsken",
+    optional: false,
+    unspecifiedQuantity: false,
+    sourceLines: ["1 can (15 oz) black beans, drained"],
+  };
+  const EAN = "7035620045745";
+  const start = (share: DrainedShareLookup | null) => {
+    const context = setup(BEANS, [], [CAN]);
+    context.ports.recipeIssues!.drainedShare = async () => share;
+    const propose = async (fields: object) => {
+      await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(CAN.issueId);
+      context.claim(task.id);
+      return dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_edible_weight", ...fields },
+          rationale: "Kilden oppgir vekten på boksen, og væsken helles av.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { propose, check };
+  };
+  const KNOWN: DrainedShareLookup = {
+    ok: true,
+    fraction: 0.61,
+    basis: "producer",
+    product: { name: "Bønner Sorte 380g", ean: EAN },
+  };
+
+  it("koden leser andelen av butikkvaren, og kontrolløren ser varen og grammene", async () => {
+    const { propose, check } = start(KNOWN);
+    expect(await propose({ lookupKey: EAN })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { fraction: 0.61, productEan: EAN } },
+      // 420 × 0,61 = 256,2
+      edibleWeight: {
+        statedGrams: 420,
+        edibleGrams: 256,
+        ediblePercent: 61,
+        source: expect.stringContaining("Bønner Sorte 380g"),
+      },
+    });
+  });
+
+  it("vekten på boksen kan alt være uten væske", async () => {
+    const { propose, check } = start(null);
+    expect(await propose({ allEdible: true })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({ edibleWeight: { edibleGrams: 420 } });
+  });
+
+  it("uten kjent andel godtas ingenting", async () => {
+    const unknown = start({ ok: false, message: "Andelen uten væske er ukjent." });
+    expect(await unknown.propose({ lookupKey: EAN })).toMatchObject({ code: "invalid_lookup" });
+    expect(await unknown.propose({ lookupKey: "mvt:06.001" })).toMatchObject({
+      code: "invalid_lookup",
+      message: expect.stringContaining("strekkoden"),
+    });
+    expect(unknown.check()).toBeUndefined();
+    expect(await start(null).propose({ lookupKey: EAN })).toMatchObject({ code: "unavailable" });
+  });
+});
+
+describe("panering (#869)", () => {
+  const COATING = {
+    ...issue("issue-panering", "uncertain_coating"),
+    subject: { linePosition: 1, ingredientName: "Hvetemel", stepOrder: null, equipmentName: null },
+  };
+  const lineAt = (position: number, ingredientId: string, name: string, extra: object = {}) => ({
+    position,
+    ingredientId,
+    name,
+    displayQuantity: 100,
+    displayUnit: "g",
+    countedUnit: null,
+    canonicalGrams: 100,
+    note: null,
+    optional: false,
+    unspecifiedQuantity: false,
+    section: null,
+    ...extra,
+  });
+  const INGREDIENTS = [
+    { id: "ing-laks", slug: "laks", canonicalName: "Laks", category: "fisk_skalldyr" },
+    { id: "ing-svin", slug: "svin", canonicalName: "Svinekjøtt", category: "kjøtt" },
+  ];
+  const rule = {
+    id: "de91d7cf-0b93-4d6b-8b90-d6e2e870ae69",
+    status: "decided",
+    title: "Panering av fisk",
+    answer: "Bare det som fester seg.",
+    options: [
+      { label: "Bare det som fester seg", consequence: "Regnes.", grants: ["coating_adherence"] },
+      { label: "Alt", consequence: "Alt teller." },
+    ],
+    chosenOption: 0,
+    scope: { categories: ["fisk_skalldyr"], taskKinds: ["resolve_recipe_issue"] },
+  } as unknown as Clarification;
+  const ROLES = { coated: [8], flour: [1], mixedInFlour: [2], crumbs: [3] };
+  const start = (
+    rules: Clarification[] = [rule],
+    food: object = { ingredientId: "ing-laks", name: "Laks" },
+    flour: object = {},
+  ) => {
+    const context = setup(
+      { ...lineAt(8, "ing-laks", "Laks"), ...food } as never,
+      [
+        lineAt(1, "ing-mel", "Hvetemel", flour),
+        lineAt(2, "ing-salt", "Salt"),
+        lineAt(3, "ing-panko", "Panko"),
+      ] as never,
+      [COATING],
+    );
+    const ports = {
+      ...context.ports,
+      content: { ...context.ports.content, listIngredients: async () => INGREDIENTS as never },
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          rules.filter((item) => statuses.includes(item.status)),
+      } as unknown as ClarificationPort,
+    };
+    const propose = async (fields: object) => {
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(COATING.issueId);
+      context.claim(task.id);
+      return dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_coating", ...fields },
+          rationale: "Laksen vendes i melblandingen og til slutt i pankoen.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { propose, check };
+  };
+
+  it("agenten oppgir bare linjene, og kontrolløren ser andelene og regelen", async () => {
+    expect(agentActionsForIssue(COATING)).toEqual(["set_coating"]);
+    const { propose, check } = start();
+    expect(await propose(ROLES)).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: {
+        structuredPayload: {
+          assignments: [
+            { position: 8, ingredientId: "ing-laks", role: "coated" },
+            { position: 1, ingredientId: "ing-mel", role: "flour" },
+            { position: 2, ingredientId: "ing-salt", role: "flour_mix" },
+            { position: 3, ingredientId: "ing-panko", role: "crumb" },
+          ],
+        },
+      },
+      grantingRule: { id: rule.id },
+      coating: { gramsPer100gFish: { flour: 4.5, crumbs: 18 } },
+    });
+  });
+
+  it("olje og salt blandet i strøet får egen rolle, også uten mengde (#919)", async () => {
+    const { propose, check } = start();
+    expect(await propose({ coated: [8], crumbs: [3], mixedInCrumbs: [2] })).toMatchObject({
+      ok: true,
+    });
+    expect(check()!.payload).toMatchObject({
+      resolution: {
+        structuredPayload: {
+          assignments: [{ role: "coated" }, { role: "crumb" }, { position: 2, role: "crumb_mix" }],
+        },
+      },
+    });
+    const refused = await start().propose({ coated: [8], flour: [1], mixedInCrumbs: [2] });
+    expect(refused).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("strø uten mel har en egen andel", async () => {
+    const { propose, check } = start();
+    expect(await propose({ coated: [8], crumbs: [3] })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({ coating: { gramsPer100gFish: { crumbs: 23 } } });
+  });
+
+  it("fisk krever en avgjort regel som gir lov, og annen mat teller i sin helhet", async () => {
+    expect(await start([]).propose(ROLES)).toMatchObject({ code: "no_rule" });
+    expect(await start([{ ...rule, chosenOption: 1 }]).propose(ROLES)).toMatchObject({
+      code: "no_rule",
+    });
+    const meat = start([], { ingredientId: "ing-svin", name: "Svinekjøtt" });
+    expect(await meat.propose(ROLES)).toMatchObject({ ok: true });
+    expect(meat.check()!.payload).not.toHaveProperty("grantingRule");
+    expect(JSON.stringify(meat.check()!.payload.coating)).toContain("Alt oppskriften oppgir");
+  });
+
+  it("avviser ufullstendige roller, tall fra agenten og linjer uten mengde", async () => {
+    const { propose, check } = start();
+    const refused: Array<[object, string]> = [
+      [{}, "invalid_input"],
+      [{ coated: [8] }, "invalid_input"],
+      [{ flour: [1] }, "invalid_input"],
+      [{ ...ROLES, notCoating: true }, "invalid_input"],
+      [{ ...ROLES, crumbs: [1] }, "invalid_input"],
+      [{ ...ROLES, crumbs: [42] }, "invalid_input"],
+      [{ ...ROLES, fraction: 0.2 }, "invalid_input"],
+    ];
+    for (const [fields, code] of refused) {
+      expect(await propose(fields)).toMatchObject({ ok: false, code });
+    }
+    expect(check()).toBeUndefined();
+    const vague = start([rule], undefined, { unspecifiedQuantity: true });
+    expect(await vague.propose(ROLES)).toMatchObject({ code: "no_weight" });
+    const unknown = start([rule], { ingredientId: "ing-ukjent" });
+    expect(await unknown.propose(ROLES)).toMatchObject({ code: "unknown_ingredient" });
+  });
+
+  it("det kan også avgjøres at oppskriften ikke har panering", async () => {
+    const { propose, check } = start([]);
+    expect(await propose({ notCoating: true })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: {
+        structuredPayload: {
+          assignments: [{ position: 1, ingredientId: "ing-mel", role: "none" }],
+        },
+      },
+    });
+  });
+});
+
+describe("avvik fra kilden (#881)", () => {
+  const WORDS = "use the cooking water and broth half and half, instead of pure broth.";
+  const DEVIATION: RecipeIssueView = {
+    ...issue("issue-avvik", "source_deviation"),
+    context: { sourceText: WORDS },
+  };
+  const BROTH = {
+    ingredientId: "ing-gronnsakskraft",
+    name: "Grønnsakskraft",
+    displayQuantity: 474,
+    displayUnit: "ml",
+    note: null,
+    optional: false,
+    unspecifiedQuantity: false,
+    sourceLines: ["2 cups of vegetable broth"],
+  };
+  const start = (deviation = DEVIATION) => {
+    const context = setup(BROTH, [], [deviation]);
+    const propose = async (fields: object) => {
+      await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(deviation.issueId);
+      context.claim(task.id);
+      return dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "correct_from_source", ...fields },
+          rationale: "Kilden sier at halvparten av væsken skal være kokevann.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { ...context, propose, check };
+  };
+
+  it("kontrolløren ser kildens ord og hvordan mengden følger av dem", async () => {
+    const { propose, check, recorded } = start();
+    expect(agentActionsForIssue(DEVIATION)).toEqual(["correct_from_source"]);
+    // 474 ÷ 2 = 237
+    const correction = {
+      displayQuantity: 237,
+      displayUnit: "ml",
+      steps: ["Spar 2,4 dl kokevann."],
+    };
+    expect(await propose(correction)).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      sourcePassage: WORDS,
+      sourceQuantity: { method: "source_share", words: "half and half", fromQuantity: 474 },
+    });
+    expect(recorded).toEqual([]);
+  });
+
+  it("et tall som ikke følger av kildens ord, avvises", async () => {
+    const { propose, check } = start();
+    const refused: Array<[object, string]> = [
+      [{ displayQuantity: 300, displayUnit: "ml" }, "not_in_source"],
+      [{ note: "og 300 ml kokevann" }, "not_in_source"],
+      [{}, "not_in_source"],
+      // Kildens ord er de som er registrert; agenten kan ikke legge ved sine egne.
+      [{ displayQuantity: 300, displayUnit: "ml", sourceText: "300 ml broth" }, "invalid_input"],
+    ];
+    for (const [fields, code] of refused) {
+      expect(await propose(fields)).toMatchObject({ ok: false, code });
+    }
+    expect(check()).toBeUndefined();
+  });
+
+  it("uten registrerte kildeord kan ingenting foreslås", async () => {
+    const { propose } = start({ ...DEVIATION, context: null });
+    expect(await propose({ note: "og kokevann" })).toMatchObject({ code: "not_in_source" });
   });
 });

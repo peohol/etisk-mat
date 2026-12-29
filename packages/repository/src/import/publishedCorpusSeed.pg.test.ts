@@ -12,6 +12,7 @@ import {
   applyMigrations,
   countRows,
   createPgPool,
+  PG_WRITE_TIMEOUT_MS,
   truncateAll,
   type PgPool,
 } from "../testing/postgres";
@@ -65,7 +66,7 @@ describe.skipIf(!DATABASE_URL)(
 
     it(
       "skriver hele korpuset med FK-grunnlag og leser det tilbake (alle published, med kilde)",
-      { timeout: 60_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         const result = await seedPublishedCorpus(repos, { raw, mapId });
@@ -113,12 +114,21 @@ describe.skipIf(!DATABASE_URL)(
         for (const want of intended) {
           expect(byId.get(want.id)?.servingsRange).toEqual(want.servingsRange);
         }
+        // Linjene er de samme som i filene, så nettstedet regner likt (#924). To felt er bare for pipelinen.
+        expect(intended.some((r) => r.ingredients.some((l) => l.sourceLines))).toBe(true);
+        for (const want of intended) {
+          expect(byId.get(want.id)?.ingredients).toEqual(
+            want.ingredients.map(
+              ({ confirmedIngredientId: _match, gramPerServing: _portion, ...line }) => line,
+            ),
+          );
+        }
       },
     );
 
     it(
       "er idempotent: andre kjøring oppdaterer i stedet for å duplisere",
-      { timeout: 60_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         await seedPublishedCorpus(repos, { raw, mapId });

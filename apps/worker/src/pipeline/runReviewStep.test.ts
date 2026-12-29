@@ -6,7 +6,8 @@ import {
   RecipeCandidate,
   Score,
   EvidenceItem,
-  type ReviewIssue,
+  ReviewIssue,
+  gapDimensionKey,
 } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import { recipeOverallConfidence, runReviewStep, runScoreStep } from "./steps";
@@ -224,6 +225,102 @@ describe("runReviewStep", () => {
     expect(result.data?.decision.blockers.join(" ")).toContain(
       "Kilden oppgir ikke antall porsjoner",
     );
+  });
+
+  it("et registrert avvik fra kilden overlever kjøringen og holder retten tilbake til det er rettet (#881)", async () => {
+    const deviation = ReviewIssue.parse({
+      id: "issue-cand-1-source_deviation-line0",
+      kind: "source_deviation",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+      ingredientId: "ing-x",
+      explanation: "Mengden avviker fra kilden.",
+      detectedAt: TS,
+      context: { sourceText: "use half of it" },
+    });
+    const review = async (status: ReviewIssue["status"]) => {
+      const issues = new Map<string, ReviewIssue[]>([["cand-1", [{ ...deviation, status }]]]);
+      const result = await runReviewStep(
+        candidate(),
+        recipe(),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {}),
+      );
+      const kept = issues.get("cand-1")?.find(({ id }) => id === deviation.id)?.status;
+      return { published: result.data?.published, kept };
+    };
+    expect(await review("open")).toEqual({ published: false, kept: "open" });
+    expect(await review("resolved")).toEqual({ published: true, kept: "resolved" });
+  });
+
+  it("merker et problem som nytt når en annen ingrediens hadde id-en i forrige kjøring (#943)", async () => {
+    const unspecified: Recipe = {
+      ...recipe(),
+      ingredients: [
+        ...recipe().ingredients,
+        { ingredientId: "ing-smor", unspecifiedQuantity: true, optional: false },
+      ],
+    };
+    const id = "issue-cand-1-ill_defined_quantity-line1";
+    const before = ReviewIssue.parse({
+      id,
+      kind: "ill_defined_quantity",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 1,
+      ingredientId: "ing-persille",
+      explanation: "Mengden er uspesifisert.",
+      status: "resolved",
+      detectedAt: TS,
+    });
+    const issues = new Map<string, ReviewIssue[]>([["cand-1", [before]]]);
+    const run = async () => {
+      await runReviewStep(
+        candidate(),
+        unspecified,
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {}),
+      );
+      return issues.get("cand-1")!.find((issue) => issue.id === id)!;
+    };
+    const found = await run();
+    expect(found).toMatchObject({ ingredientId: "ing-smor", status: "open" });
+    expect(found.firstFoundAt).toBe(found.detectedAt);
+    // Neste kjøring finner det samme problemet, og tidspunktet følger med.
+    expect((await run()).firstFoundAt).toBe(found.firstFoundAt);
+  });
+
+  it("et spørsmål som er åpnet på nytt, forsvinner ikke selv om kjøringen ikke finner det (#924)", async () => {
+    const reopened = ReviewIssue.parse({
+      id: "issue-cand-1-uncertain_coating-line0",
+      kind: "uncertain_coating",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+      ingredientId: "ing-x",
+      explanation: "Avgjør paneringen på nytt.",
+      detectedAt: TS,
+      context: { reopenedAt: TS },
+    });
+    const issues = new Map<string, ReviewIssue[]>([["cand-1", [reopened]]]);
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [score(0.8)],
+      explanation,
+      createStubModelClient(() => PASS),
+      storesWithIngredients({ candidates: [] }, issues, {}),
+    );
+    expect(result.data?.published).toBe(false);
+    expect(issues.get("cand-1")?.map(({ id }) => id)).toContain(reopened.id);
   });
 
   it("lav confidence ⇒ PUBLISERES med notat (ADR 0093/0094: «Ikke vurdert» + rangeres sist bærer ærligheten)", async () => {
@@ -552,6 +649,116 @@ describe("runReviewStep", () => {
       published: false,
       asked: false,
       missingWeight: true,
+    });
+  });
+
+  it("holder tilbake ris til det er avgjort om den er målt kokt (#932)", async () => {
+    const review = async (over: object = {}) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const rice = {
+        ...ingredient("ing-x", "Ris"),
+        densityGramPerMl: 0.8,
+        cookedForm: { dryFraction: 0.32, densityGramPerMl: 0.73 },
+      };
+      const line = {
+        ingredientId: "ing-x",
+        displayQuantity: 474,
+        displayUnit: "ml",
+        canonicalQuantity: 474,
+        canonicalUnit: "ml",
+        condition: "kokt",
+        sourceLines: ["2 cups day-old rice"],
+        ...over,
+      };
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({ ...recipe(), ingredients: [line] }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: () => Promise.resolve(rice),
+          },
+        }),
+      );
+      const kinds = (issues.get("cand-1") ?? []).map(({ kind }) => kind);
+      return {
+        published: result.data?.published,
+        asked: kinds.includes("uncertain_cooked_amount"),
+        missingWeight: kinds.includes("missing_weight"),
+      };
+    };
+    // Én sak, ikke også en om manglende vekt.
+    expect(await review()).toEqual({ published: false, asked: true, missingWeight: false });
+    const ready = { published: true, asked: false, missingWeight: false };
+    expect(await review({ measuredAs: "cooked" })).toEqual(ready);
+    expect(await review({ sourceLines: ["2 cups cooked, cooled rice"] })).toEqual(ready);
+  });
+
+  it("holder tilbake panert mat til det er avgjort hvilke linjer som er panering (#869)", async () => {
+    const byId = new Map([
+      ["ing-fisk", { ...ingredient("ing-fisk", "Torsk"), category: "fisk_skalldyr" as const }],
+      ["ing-mel", ingredient("ing-mel", "Hvetemel")],
+    ]);
+    const review = async (roles: readonly string[], fishLine: object = {}) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const lineOf = (ingredientId: string, index: number, quantity: number) => ({
+        ingredientId,
+        displayQuantity: quantity,
+        displayUnit: "g",
+        canonicalQuantity: quantity,
+        canonicalUnit: "g",
+        ...(roles[index] ? { coating: { role: roles[index] } } : {}),
+      });
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({
+          ...recipe(),
+          structuredSteps: undefined,
+          ingredients: [
+            { ...lineOf("ing-fisk", 0, 600), note: "filet uten bein", ...fishLine },
+            lineOf("ing-mel", 1, 200),
+          ],
+          equipment: [],
+          steps: ["Vend torsken i melet, og stek den."],
+        }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: (id: string) => Promise.resolve(byId.get(id)),
+          },
+        }),
+      );
+      const found = (issues.get("cand-1") ?? [])
+        .filter(({ kind }) => kind === "uncertain_coating" || kind === "missing_weight")
+        .map(({ kind, linePosition }) => `${kind} ${linePosition}`);
+      return { published: result.data?.published, found };
+    };
+    expect(await review([])).toEqual({ published: false, found: ["uncertain_coating 1"] });
+    expect(await review(["coated", "flour"])).toEqual({ published: true, found: [] });
+    expect(await review(["", "none"])).toEqual({ published: true, found: [] });
+    // Maten er tatt ut av avgjørelsen: spørsmålet stilles på nytt, og bare én gang.
+    expect(await review(["", "flour"])).toEqual({
+      published: false,
+      found: ["uncertain_coating 1"],
+    });
+    // Mangler fisken vekt, er det den saken som må løses, ikke en til på melet.
+    const withoutWeight = {
+      displayQuantity: 4,
+      displayUnit: "stk",
+      canonicalQuantity: undefined,
+      canonicalUnit: undefined,
+    };
+    expect(await review(["coated", "flour"], withoutWeight)).toEqual({
+      published: false,
+      found: ["missing_weight 0"],
     });
   });
 
@@ -895,6 +1102,87 @@ describe("runReviewStep", () => {
     const client: ModelClient = createStubModelClient(() => PASS);
     await runReviewStep(candidate(), pasta, [score(0.9)], explanation, client, s);
     expect((issues.get("cand-1") ?? []).map((i) => i.kind)).not.toContain("missing_kcal_scaling");
+  });
+
+  it("ingen kcal-advarsel for det som mangler næring når den er «ikke aktuelt» (#884)", async () => {
+    // 80 g av 100 g har kalorier. Under dekningskravet på 90 % til de siste 20 er avklart.
+    const ingredients = new Map([
+      ["ing-mat", ingredient("ing-mat", "Pasta")],
+      ["ing-kulor", ingredient("ing-kulor", "Sukkerkulør")],
+    ]);
+    const grams = (ingredientId: string, quantity: number) => ({
+      ingredientId,
+      displayQuantity: quantity,
+      displayUnit: "g",
+      canonicalQuantity: quantity,
+      canonicalUnit: "g",
+    });
+    const kinds = async (closedGaps?: ReadonlySet<string>) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const s = storesWithIngredients({ candidates: [] }, issues, {
+        closedGaps,
+        ingredients: {
+          listCanonical: () => Promise.resolve([]),
+          saveDraft: () => Promise.resolve(),
+          getById: (id) => Promise.resolve(ingredients.get(id)),
+        },
+        evidence: {
+          nutritionFor: (id) => Promise.resolve(id === "ing-mat" ? [kcalEvidence("ing-mat")] : []),
+          environmentFor: () => Promise.resolve([]),
+          welfareFor: () => Promise.resolve([]),
+        },
+      });
+      const dish = Recipe.parse({
+        ...recipe(),
+        ingredients: [grams("ing-mat", 80), grams("ing-kulor", 20)],
+      });
+      const client: ModelClient = createStubModelClient(() => PASS);
+      await runReviewStep(candidate(), dish, [score(0.9)], explanation, client, s);
+      return (issues.get("cand-1") ?? []).map((issue) => issue.kind);
+    };
+    expect(await kinds()).toContain("missing_kcal_scaling");
+    expect(await kinds(new Set([gapDimensionKey("ing-kulor", "nutrition")]))).not.toContain(
+      "missing_kcal_scaling",
+    );
+  });
+
+  it("en saus over 1 ss mangler næring selv om den er «ikke aktuelt» (#938)", async () => {
+    const sauce = {
+      ...ingredient("ing-x", "Chilisaus"),
+      category: "sauser_smakstilsetninger" as const,
+    };
+    const kinds = async (ml: number) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const s = storesWithIngredients({ candidates: [] }, issues, {
+        closedGaps: new Set([gapDimensionKey("ing-x", "nutrition")]),
+        ingredients: {
+          listCanonical: () => Promise.resolve([]),
+          saveDraft: () => Promise.resolve(),
+          getById: (id) => Promise.resolve(id === "ing-x" ? sauce : ingredient("ing-mat", "Pasta")),
+        },
+        evidence: {
+          nutritionFor: (id) => Promise.resolve(id === "ing-mat" ? [kcalEvidence("ing-mat")] : []),
+          environmentFor: () => Promise.resolve([]),
+          welfareFor: () => Promise.resolve([]),
+        },
+      });
+      const line = (ingredientId: string, quantity: number, unit: string) => ({
+        ingredientId,
+        displayQuantity: quantity,
+        displayUnit: unit,
+        canonicalQuantity: quantity,
+        canonicalUnit: unit,
+      });
+      const dish = Recipe.parse({
+        ...recipe(),
+        ingredients: [line("ing-mat", 300, "g"), line("ing-x", ml, "ml")],
+      });
+      const client: ModelClient = createStubModelClient(() => PASS);
+      await runReviewStep(candidate(), dish, [score(0.9)], explanation, client, s);
+      return (issues.get("cand-1") ?? []).map((issue) => issue.kind);
+    };
+    expect(await kinds(5)).not.toContain("missing_nutrition");
+    expect(await kinds(50)).toContain("missing_nutrition");
   });
 
   it("flagger missing_kcal_scaling når kcal-bevis KUN finnes på en masse-uløst linje (Codex P2)", async () => {

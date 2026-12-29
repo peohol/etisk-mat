@@ -1,0 +1,22 @@
+{
+  "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
+  "issues": [
+    {
+      "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-missing_welfare-line5",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
+      "ingredientId": "ing-torsk",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-12-29T10:35:47.106Z",
+      "context": {
+        "sourceLines": [
+          "1¼–1½ pounds of white fish fillets (e.g. sole, halibut, or cod)"
+        ]
+      }
+    }
+  ]
+}

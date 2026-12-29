@@ -21,18 +21,19 @@ export const nameByIngredientId: ReadonlyMap<string, string> = new Map(
 );
 
 export const editFactsByIngredientId: ReadonlyMap<string, IngredientEditFacts> = new Map(
-  corpusIngredients.map(
-    (ingredient) => [
-      ingredient.id,
-      {
-        ...(ingredient.densityGramPerMl !== undefined
-          ? { densityGramPerMl: ingredient.densityGramPerMl }
-          : {}),
-        ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
-        ...(ingredient.gramPerCountedUnit !== undefined
-          ? { gramPerCountedUnit: ingredient.gramPerCountedUnit }
-          : {}),
-      } satisfies IngredientEditFacts,
-    ],
-  ),
+  corpusIngredients.map((ingredient) => [
+    ingredient.id,
+    {
+      ...(ingredient.densityGramPerMl !== undefined
+        ? { densityGramPerMl: ingredient.densityGramPerMl }
+        : {}),
+      ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
+      ...(ingredient.gramPerPieceBySize !== undefined
+        ? { gramPerPieceBySize: ingredient.gramPerPieceBySize }
+        : {}),
+      ...(ingredient.gramPerCountedUnit !== undefined
+        ? { gramPerCountedUnit: ingredient.gramPerCountedUnit }
+        : {}),
+    } satisfies IngredientEditFacts,
+  ]),
 );

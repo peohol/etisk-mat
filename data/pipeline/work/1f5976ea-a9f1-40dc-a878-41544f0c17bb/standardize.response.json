@@ -1,0 +1,192 @@
+{
+  "id": "recipe-fiskegryte-med-potet-paprika-og-tomat",
+  "title": "Fiskegryte med potet, paprika og tomat",
+  "slug": "fiskegryte-med-potet-paprika-og-tomat",
+  "description": "Hvit fisk kokt i lag med potet, paprika, tomat og fersk koriander.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-potet",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "i skiver",
+      "note": "store bakepoteter",
+      "sourceLines": [
+        "2 large baking potatoes"
+      ]
+    },
+    {
+      "ingredientId": "ing-rod-paprika",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "i båter",
+      "note": "middels store, uten frø",
+      "sourceLines": [
+        "2 medium red bell peppers, cored, seeded, and cut into ½-inch thick wedges"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 5,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "knust",
+      "sourceLines": [
+        "5 garlic cloves, peeled and smashed"
+      ]
+    },
+    {
+      "ingredientId": "ing-jalapeno",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "delt i fire",
+      "note": "liten, uten frø, eller en annen sterk chili",
+      "sourceLines": [
+        "1 small jalapeño or other hot chili pepper, quartered and seeded"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-torsk",
+      "displayQuantity": 681,
+      "displayUnit": "g",
+      "canonicalQuantity": 681,
+      "canonicalUnit": "g",
+      "form": "filet",
+      "note": "eller annen hvit fisk, for eksempel kveite eller tunge",
+      "sourceLines": [
+        "1¼–1½ pounds of white fish fillets (e.g. sole, halibut, or cod)"
+      ]
+    },
+    {
+      "ingredientId": "ing-paprikapulver",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "mildt",
+      "sourceLines": [
+        "1 tablespoon sweet paprika"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "form": "grovhakket",
+      "note": "modne",
+      "sourceLines": [
+        "3 ripe tomatoes, coarsely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-koriander",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "condition": "fersk",
+      "note": "eller fersk persille",
+      "sourceLines": [
+        "1 cup chopped fresh cilantro or parsley"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 cup water"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 79,
+      "displayUnit": "ml",
+      "canonicalQuantity": 79,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "⅓ cup olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "form": "grovt",
+      "note": "etter smak, til å strø over",
+      "sourceLines": [
+        "Coarse salt, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-challah",
+      "unspecifiedQuantity": true,
+      "isGarnish": true,
+      "note": "flettet hvetebrød, til servering",
+      "sourceLines": [
+        "challah"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skjær potetene i skiver.",
+    "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm.",
+    "Skrell og knus hvitløksfeddene.",
+    "Del jalapeñoen i fire, og fjern frøene.",
+    "Grovhakk tomatene, og hakk korianderen."
+  ],
+  "cookingSteps": [
+    "Legg potetskivene i bunnen av en stor gryte som tåler høy varme.",
+    "Fordel paprika, hvitløk og jalapeño over potetene, og strø på salt.",
+    "Legg torsken på toppen, og dryss over paprikapulver og salt.",
+    "Tilsett tomater og koriander.",
+    "Hell vannet i langs kanten av gryten.",
+    "Hell olivenoljen over, og strø på rikelig med grovt salt.",
+    "Legg på lokk, og kok opp på høy varme.",
+    "Skru ned varmen, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt.",
+    "Se til gryten etter 20 minutter. Ta av lokket resten av tiden hvis det er mye væske.",
+    "Server gryten varm eller lunken med challah."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "forrett",
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [
+    "sefardisk"
+  ],
+  "steps": [
+    "Skjær potetene i skiver.",
+    "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm.",
+    "Skrell og knus hvitløksfeddene.",
+    "Del jalapeñoen i fire, og fjern frøene.",
+    "Grovhakk tomatene, og hakk korianderen.",
+    "Legg potetskivene i bunnen av en stor gryte som tåler høy varme.",
+    "Fordel paprika, hvitløk og jalapeño over potetene, og strø på salt.",
+    "Legg torsken på toppen, og dryss over paprikapulver og salt.",
+    "Tilsett tomater og koriander.",
+    "Hell vannet i langs kanten av gryten.",
+    "Hell olivenoljen over, og strø på rikelig med grovt salt.",
+    "Legg på lokk, og kok opp på høy varme.",
+    "Skru ned varmen, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt.",
+    "Se til gryten etter 20 minutter. Ta av lokket resten av tiden hvis det er mye væske.",
+    "Server gryten varm eller lunken med challah."
+  ]
+}

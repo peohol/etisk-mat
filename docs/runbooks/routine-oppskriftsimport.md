@@ -90,7 +90,8 @@ pnpm pipeline refetch-ordered --dry-run   # vis hvilke sider som ville hentes
 pnpm pipeline refetch-ordered             # hent, og sett endrede oppskrifter tilbake til ekstraksjon
 ```
 
-- Bare Wikibooks Cookbook, med crawlerens robots-regler og pauser, høyst ti sider per kjøring.
+- Bare Wikibooks Cookbook, med crawlerens robots-regler og pauser, høyst ti sider per kjøring. Eierens egne
+  oppskrifter leses i stedet fra svarene i `data/pipeline/own-recipes/` ([egne oppskrifter](egne-oppskrifter.md)).
 - Er teksten endret, leses oppskriften på nytt med samme kandidat, id og adresse. Gamle svar, løsninger og
   beslutninger brukes ikke. Oppskriftsfila og resultatene står urørt til den nye versjonen er godkjent i dedup.
 - Er siden uendret, leses den bare på nytt når bestillingen sier det (en feil i koden som leser kilden, er rettet).
@@ -137,6 +138,33 @@ pnpm sync:reference                                 # commit den genererte fila 
 ```
 
 Id-ene og kriteriene står i `packages/domain/src/recipeCategory.ts`. Er noe i fila ugyldig, skrives ingenting.
+
+## Registrere avvik fra kilden
+
+Når en oppskrift avviker fra kilden uten at kjøringen har laget en sak om det, registrerer Dev avviket, og
+agentene retter det ([ADR 20261228-8nc8](../adr/20261228-8nc8-avvik-fra-kilden-registreres-av-dev-og-rettes-gjennom-agentk.md)).
+Kunnskap melder slike avvik i et Issue til Dev.
+
+```json
+[
+  {
+    "candidateId": "<kandidatens id>",
+    "linePosition": 2,
+    "sourceText": "kildens ord, ordrett",
+    "explanation": "hva som avviker, til agenten som skal rette det"
+  }
+]
+```
+
+`linePosition` teller fra 0 og utelates når avviket bare gjelder stegene. `sourceText` må stå på én linje i
+`data/pipeline/work/<id>/source.txt` eller i `extract.json`.
+
+```bash
+pnpm pipeline register-deviations <fil.json> --dry-run   # kontroller sitatene og linjene
+pnpm pipeline register-deviations <fil.json>             # legg sakene til i data/pipeline/issues/
+```
+
+Er noe i fila ugyldig, skrives ingenting. Når PR-en er ute, legger `advance_recipe_flow` sakene i agentkøen.
 
 ## Effektuere vurderinger av needs_review-oppskrifter (ADR 0082/0187)
 
@@ -240,7 +268,9 @@ GJØR DETTE:
    Supabase: `pnpm pipeline apply-recipe-reviews` (overstyrt publisering → published + skårer, forkastet → rejected).
    Web leser publiserte oppskrifter live fra Supabase (ADR 0141–0143) – intet oppskrifts-bundle.
    Kjør så `pnpm pipeline rerun-ordered`. Den setter oppskrifter som er bestilt på nytt etter en rettelse i
-   koden, tilbake til skåring, også ferdige. Ble noen satt tilbake: kjør status-loopen i punkt 4 for dem. Idempotent.
+   koden, tilbake til skåring, også ferdige. Oppskrifter det bare er bestilt nye steg for, settes til `explained` og
+   skåres ikke på nytt; står det «Kan ikke skrive stegene på nytt», tar du med grunnen i PR-en og lar oppskriften stå.
+   Ble noen satt tilbake: kjør status-loopen i punkt 4 for dem. Idempotent.
    Kjør deretter `pnpm --filter @etisk-mat/web sync:reference` og commit den hvis fila endret seg: den
    regenererer referansedataen + ingrediens-katalogens `recipeIngredientIds`-indeks, som også endrer seg
    når en nypublisert oppskrift er den FØRSTE som bruker en eksisterende Matvaretabellen-ingrediens

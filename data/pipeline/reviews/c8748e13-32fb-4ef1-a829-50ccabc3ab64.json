@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "annet",
-        "detail": "Redaksjonens beskjeder er fulgt: salt, pepper og muskat står uten mengde, slik kilden gjør, og stegene sier fortsatt «eventuelt muskatnøtt» og at den kan sløyfes."
+        "detail": "Redaksjonens beskjeder er fulgt: Salt, pepper og muskat står uten mengde, slik kilden gjør, og stegene sier «eventuelt muskatnøtt»."
       },
       {
         "category": "skjult_usikkerhet",

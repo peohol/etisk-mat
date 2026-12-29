@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -74,6 +79,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [6] Honning (eller sukker) ← «1 teaspoon honey or sugar (optional)»
 [7] Salt (etter smak) ← «Salt to taste»
 [8] Koriander (til pynt; eller persille) ← «Fresh cilantro or parsley, chopped, for garnish»
+
+Fremgangsmåten slik leseren ser den:
+1. Skjær tomatene i terninger, og finhakk løken. Bruker du jalapeño, fjerner du frøene og finhakker den. Ha alt i en bolle.
+2. Visp sammen olivenolje, sitronsaft, dijonsennep, eventuelt honning og en klype salt i en liten bolle.
+3. Hell dressingen over tomatblandingen, og vend forsiktig til alt er dekket. Smak til med salt, og eventuelt mer sitronsaft eller honning.
+4. Dekk til bollen, og sett salaten i kjøleskapet i minst 30 minutter.
+5. Hakk korianderen, dryss den over, og server salaten kald.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden (Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad), lest 26.12.2026) sier «Fresh cilantro or parsley, chopped, for garnish», altså ferske blader, ikke korianderfrø. Trinn 6 sier «garnish with freshly chopped cilantro or parsley». Verken ingredienslinjen eller trinnene oppgir mengde. Urten er ikke merket som valgfri i kilden. Regel ca1e3124 gir lov til å publisere fersk koriander uten mengde. Notatet «til pynt; eller persille» beholdes. Linjen regnes ikke med i skårene. Kontroll: Lest i kilden: «Fresh cilantro or parsley, chopped, for garnish», og steget «garnish with freshly chopped cilantro or parsley». Urten er fersk, uten mengde og ikke merket som valgfri, så regel ca1e3124 gjelder. Notatet «til pynt; eller persille» gjengir kilden og beholdes.

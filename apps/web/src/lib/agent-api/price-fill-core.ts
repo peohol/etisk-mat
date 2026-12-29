@@ -7,6 +7,8 @@ import {
   ediblePrice,
   formatPriceLookupKey,
   formatStoreProduct,
+  isDrainedWeight,
+  isReadyStock,
   FRESH_PRICE_WINDOW_DAYS,
   isEan,
   MAX_PRICE_AGE_YEARS,
@@ -24,6 +26,7 @@ import {
 import type { IngredientCurrentPrice, PriceCandidate } from "@etisk-mat/agent-api";
 import { lookupMassFacts } from "./mass-facts";
 import {
+  disputedPackageSizes,
   computePriceBand,
   currentPriceDate,
   currentPriceNok,
@@ -44,6 +47,7 @@ import {
   type PriceAdjustment,
   type PriceExpansion,
   type PricePerKgContext,
+  type ResolvedPackageWeight,
 } from "@etisk-mat/public-data";
 
 /**
@@ -82,6 +86,7 @@ export function priceMassContext(
     ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
     ...(densityAssumed ? { densityAssumed: true as const } : {}),
     ...(options.allowDrainedFraction ? { allowDrainedFraction: true } : {}),
+    ...(isReadyStock(ingredient.canonicalName) ? { readyStock: true } : {}),
   };
 }
 
@@ -113,14 +118,23 @@ export function drainedFractionNote(source: string): string {
   return `Antakelse etter redaksjonens regel: avrent vekt er anslått med minste avrente andel fra ${source}, så prisen per kilo er et øvre anslag.`;
 }
 
+/** Fast merknad på en pris der avrent vekt er regnet fra ingredienslisten (#870). */
+export const DRAINED_SHARE_NOTE =
+  "Vekten er regnet uten væsken, med andelen produsenten oppgir i ingredienslisten. Den gjelder varen slik den ble lagt i pakningen, og er en tilnærming til avrent vekt.";
+
+/** Hva pakningsstørrelsen betyr for en ingrediens som er ferdig kraft (#871). */
+export const READY_STOCK_NOTE =
+  "Prisen gjelder ferdig kraft: pakningsstørrelsen er hvor mye kraft pakningen gir, ikke vekten på terninger eller pulver.";
+
 /** Alle faste antakelsesmerknader, i den rekkefølgen de settes på en begrunnelse. */
 const PRICE_ASSUMPTION_NOTES: readonly string[] = [
   WATER_DENSITY_ASSUMPTION_NOTE,
+  DRAINED_SHARE_NOTE,
   ...new Set(DRAINED_FRACTION_TABLES.map((table) => drainedFractionNote(table.source))),
 ];
 
 /**
- * Antakelsene prisen faktisk bygger på (tetthet som vann, anslått avrent vekt), som faste merknader i fast
+ * Antakelsene prisen faktisk bygger på (tetthet som vann, beregnet avrent vekt), som faste merknader i fast
  * rekkefølge. Tom liste = ingen antakelse.
  */
 export function priceAssumptionNotes(
@@ -130,6 +144,7 @@ export function priceAssumptionNotes(
   const used = new Set<string>();
   if (usesAssumedDensity(counted, ctx)) used.add(WATER_DENSITY_ASSUMPTION_NOTE);
   for (const row of counted) {
+    if (row.weightSource === "drained_share") used.add(DRAINED_SHARE_NOTE);
     if (row.weightSource !== "drained_estimated") continue;
     const fraction = drainedFractionFor(row.productName);
     if (fraction) used.add(drainedFractionNote(fraction.source));
@@ -243,6 +258,15 @@ function lookupCodeOf(product: KassalappProduct): string | null {
   return parseStoreProduct(code) ? code : null;
 }
 
+/** Sier fra når pakningsvekten er noe annet enn det som står på pakningen. */
+function packageWeightNote(
+  { source }: ResolvedPackageWeight,
+  ctx: PricePerKgContext,
+): string | null {
+  if (ctx.readyStock) return READY_STOCK_NOTE;
+  return source === "drained_share" ? DRAINED_SHARE_NOTE : null;
+}
+
 /**
  * Viser én vare slik agenten trenger den: hva den er, butikkene som har den, og kodens kr/kg (eller hvorfor
  * ikke). `offers` er samme strekkode i ulike butikker, eller én butikkvare uten strekkode.
@@ -268,6 +292,7 @@ export function toPriceCandidate(
   const typical = middle ?? priced[0]!;
   const ignored = new Set(outdated.map((offer) => offer.product));
   const { product, price } = typical;
+  const disputed = price.ok ? undefined : disputedPackageSizes(product, ctx);
   const ownCode = product.ean?.trim() || null;
   const ean = ownCode && isEan(ownCode) ? ownCode : null;
   return {
@@ -293,16 +318,16 @@ export function toPriceCandidate(
     packageWeight: price.package?.weight ?? null,
     packageUnit: price.package?.unit ?? null,
     packageSizeFromOtherStore: price.package?.source === "other_store",
-    drainedWeight:
-      price.package?.source === "drained" || price.package?.source === "drained_estimated",
+    drainedWeight: price.package !== undefined && isDrainedWeight(price.package.source),
+    packageWeightNote: price.package ? packageWeightNote(price.package, ctx) : null,
     packagePriceNok: currentPriceNok(product) ?? null,
     nokPerKg: typical.nokPerKg,
     priceDate: typical.priceDate,
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: [
       ...candidateFlags(product),
-      ...(!price.ok && price.reason === "package_size_disputed" && product.disputedSizes
-        ? [`ulik pakningsvekt i butikkene (${product.disputedSizes.map(formatSize).join(" og ")})`]
+      ...(disputed
+        ? [`ulik pakningsvekt i butikkene (${disputed.map(formatSize).join(" og ")})`]
         : []),
       ...(isExpiredPrice(typical.priceDate, retrievedAt)
         ? [EXPIRED_PRICE_FLAG]
@@ -796,6 +821,7 @@ export async function observePrice(
       );
     }
   }
+  if (input.ctx.readyStock) notes.push(READY_STOCK_NOTE);
   const { gap } = ediblePrice(main, input.edibleFraction);
   if (gap) notes.push(EDIBLE_PRICE_GAP_TEXT[gap]);
   return { ok: true, observation: main, notes, counted };
@@ -861,9 +887,11 @@ export function describePriceObservation(
       ? " Regnet ut fra avrent vekt."
       : observation.weightSource === "drained_estimated"
         ? " Regnet ut fra anslått avrent vekt."
-        : observation.weightSource === "other_store"
-          ? " Pakningsstørrelsen er hentet fra andre butikker med samme strekkode."
-          : "";
+        : observation.weightSource === "drained_share"
+          ? " Regnet ut fra vekten uten væske."
+          : observation.weightSource === "other_store"
+            ? " Pakningsstørrelsen er hentet fra andre butikker med samme strekkode."
+            : "";
   const summary = `Pris for «${name}»: ${round2(edible.nokPerKg)} kr per spiselig kilo${band}, fra «${observation.productName}»${
     observation.store ? ` (${observation.store})` : ""
   } i Kassalapp (butikkpris ${observation.nokPerKg} kr/kg${form}${share}).${drained}`;

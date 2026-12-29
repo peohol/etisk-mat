@@ -4,9 +4,12 @@ import { ExtractedRecipe, Recipe } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
   fetchFoodsCatalogue,
+  findPipelineIngredient,
   parseIngredientName,
+  portionWeightsOf,
   resolvePortionMassFacts,
   runNutritionAcquire,
+  slugify,
   type ApiFood,
 } from "@etisk-mat/matvaretabellen";
 import {
@@ -23,7 +26,7 @@ import {
   type KassalappIngredientMapping,
   type PriceAcquireResult,
 } from "@etisk-mat/public-data";
-import { loadCandidate } from "./fileStores";
+import { listIngredientDrafts, loadCandidate } from "./fileStores";
 import { recipeCanonicalizationReferences } from "./steps";
 
 /**
@@ -99,7 +102,14 @@ export interface AcquireGapsOptions {
 interface GapRow {
   recipeIngredientId: string;
   parsedName?: string;
-  outcome: "acquired" | "topped_up" | "partial" | "already_complete" | "review" | "no_name";
+  outcome:
+    | "acquired"
+    | "topped_up"
+    | "partial"
+    | "already_complete"
+    | "already_draft"
+    | "review"
+    | "no_name";
   ingredientId?: string;
   dimensions: string[];
   /** Dimensjoner som IKKE kunne hentes trygt og må vurderes manuelt (no_suggestion / velferd). */
@@ -137,13 +147,14 @@ function priceMassContext(
   if (foodId === undefined) return {};
   const food = foods.find((f) => f.foodId === foodId);
   if (!food) return {};
-  const ctx: { densityGramPerMl?: number; gramPerPiece?: number } = {};
-  for (const fact of resolvePortionMassFacts(food.portions)) {
-    // Prismassekonteksten trenger bare tetthet/hel-vare-vekt; delenhets-vekter (ADR 0123) er ikke relevante her.
-    if (fact.field === "gramPerCountedUnit") continue;
-    ctx[fact.field] = fact.value;
-  }
-  return ctx;
+  // Prisen trenger bare tetthet og standardvekt per hele stykk, ikke vekten av deler eller størrelser.
+  const { densityGramPerMl, gramPerPiece } = portionWeightsOf(
+    resolvePortionMassFacts(food.portions),
+  );
+  return {
+    ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+    ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+  };
 }
 
 export async function handleAcquireGaps(
@@ -171,6 +182,8 @@ export async function handleAcquireGaps(
   );
   const references = recipeCanonicalizationReferences(recipe, extract);
 
+  // Utkastene er også ingredienser: finnes varen der, skal den ikke hentes en gang til med samme navn.
+  const drafts = await listIngredientDrafts(baseDir);
   const foods = opts.foods ?? (await fetchFoodsCatalogue());
   // P&N-SPESIFIKK vakt (ikke det aggregerte miljøkartet): en ingrediens kan ha økotoks/biodiversitet
   // uten P&N-mapping, og da skal P&N-innhentingen fortsatt kjøre (ellers rapporteres miljø som dekket
@@ -222,8 +235,27 @@ export async function handleAcquireGaps(
       (line) => line.ingredientId === ref.recipeIngredientId && line.condition !== undefined,
     )?.condition;
 
+    // En linje med egen tilstand kan være en annen vare (tørket urt), så den vurderes mot katalogen.
+    const draft = condition
+      ? undefined
+      : (drafts.find(({ id }) => id === ref.recipeIngredientId) ??
+        findPipelineIngredient(slugify(parsedName), drafts));
+    if (draft) {
+      rows.push({
+        recipeIngredientId: ref.recipeIngredientId,
+        parsedName,
+        outcome: "already_draft",
+        ingredientId: draft.id,
+        dimensions: [],
+        needsReview: [],
+        detail: `finnes som utkastet ${draft.id} («${draft.canonicalName}») – datahull fylles i agentkøen`,
+      });
+      continue;
+    }
+
     const nutrition = await runNutritionAcquire({
       foods,
+      pipelineIngredients: drafts,
       name: parsedName,
       ...(condition ? { condition } : {}),
       dryRun,
@@ -387,7 +419,9 @@ export async function handleAcquireGaps(
             ? "DELVIS   "
             : r.outcome === "already_complete"
               ? "OK       "
-              : "REVIEW   ";
+              : r.outcome === "already_draft"
+                ? "UTKAST   "
+                : "REVIEW   ";
     return `  [${tag}] ${r.recipeIngredientId}: ${r.detail}`;
   });
   const ecotoxNote = gotData

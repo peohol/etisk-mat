@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RecipeIngredient } from "@etisk-mat/domain";
+import { measuredFormOf, RecipeIngredient } from "@etisk-mat/domain";
 import {
   buildAddedIngredientLine,
   buildEditedIngredientLine,
@@ -123,6 +123,15 @@ describe("buildEditedIngredientLine", () => {
     expect(line.canonicalQuantity).toBe(180);
   });
 
+  it("bruker kildens vekt for store stykker når notatet sier det (#918)", () => {
+    const facts = { gramPerPiece: 55, gramPerPieceBySize: { liten: 30, stor: 100 } };
+    const potatoes = bareStkLine("ing-potet", 2);
+    const edited = (note?: string) =>
+      buildEditedIngredientLine(potatoes, { displayQuantity: 3, displayUnit: "stk", note }, facts);
+    expect(edited("store").canonicalQuantity).toBe(300);
+    expect(edited().canonicalQuantity).toBe(165);
+  });
+
   it("skalerer eksisterende eksplisitt masse proporsjonalt ved stk-endring", () => {
     // feddLine: 2 fedd = 6 g (3 g/fedd implisitt). Uten gramPerCountedUnit-fakta skalerer vi massen.
     const line = buildEditedIngredientLine(feddLine("hvitlok", 2, 6), {
@@ -170,6 +179,23 @@ describe("buildEditedIngredientLine", () => {
     expect(
       buildEditedIngredientLine(original, pieces, { gramPerPiece: 900 }).edibleWeight,
     ).toBeUndefined();
+  });
+
+  it("en ny mengde ris er fortsatt målt kokt eller tørr (#932)", () => {
+    const edited = (source: string) => {
+      const rice = { ...gLine("ing-ris", 200), condition: "kokt", sourceLines: [source] };
+      const quantity = { displayQuantity: 250, displayUnit: "g" as const };
+      return measuredFormOf(buildEditedIngredientLine(rice as RecipeIngredient, quantity));
+    };
+    expect(edited("200 g rice, cooked")).toBe("dry");
+    expect(edited("200 g cooked rice")).toBe("cooked");
+    expect(edited("200 g day-old rice")).toBe("unknown");
+  });
+
+  it("en ny mengde mel er fortsatt panering (#869)", () => {
+    const flour = { ...gLine("ing-mel", 200), coating: { role: "flour" } } as RecipeIngredient;
+    const edited = buildEditedIngredientLine(flour, { displayQuantity: 100, displayUnit: "g" });
+    expect(edited).toMatchObject({ canonicalQuantity: 100, coating: { role: "flour" } });
   });
 
   it("bevarer ikke-mengde-felt (pynt/form)", () => {

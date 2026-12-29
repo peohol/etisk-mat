@@ -1,0 +1,139 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "prep",
+      "text": "Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": []
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "preheat",
+      "text": "Forvarm ovnen til 170 °C over- og undervarme.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "cook",
+      "text": "Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk. Kok opp på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "sil",
+        "målebeger",
+        "kjele med lokk",
+        "sleiv"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Kok risen",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Tilbered ertene som det står på pakken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "potetskreller",
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt",
+        "liten kjele"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "combine",
+      "text": "Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Rør crème fraîche og chilisaus sammen til en jevn saus, og hell den over, så laksen er helt dekket.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "ildfast form",
+        "målebeger",
+        "liten bolle",
+        "skje"
+      ]
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "bake",
+      "text": "Stek laksen i ovnen i 15 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "ildfast form",
+        "ovn"
+      ],
+      "timer": {
+        "durationSeconds": 900,
+        "label": "Stek laksen",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "serve",
+      "text": "Server laksen med ris, gulrøtter og erter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": []
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

@@ -50,3 +50,10 @@ og det dokumenteres her. Utfall på dagens snapshot: avokado 175 g (midtpunkt 13
   trenger en annen standardvekt, kan den overstyres eksplisitt per ingrediens (`gramPerPiece`/
   `canonicalQuantity`) – det er nettopp den typen kuratering admin-utfyllingen skal dekke.
 - Codex P2-invarianten holder: skje-/glass-/fedd-mål blir aldri gram-per-stykk (egne `portionName`).
+
+## Tillegg 28.12.2026: størrelsen oppskriften oppgir (#918)
+
+Sier kildelinjen eller notatet at stykket er stort eller lite, brukes kildens mål for den størrelsen når matvaren har
+det («2 large baking potatoes» = 2 × 100 g). Størrelsene ligger på ingrediensen som `gramPerPieceBySize`, med kilde, og
+velges bare i `gramPerPieceFor`. Uten et slikt ord eller et slikt mål gjelder reglene over. Se
+[recipe-mass@1.4.0](../scoring/recipe-mass-1.4.0.md).

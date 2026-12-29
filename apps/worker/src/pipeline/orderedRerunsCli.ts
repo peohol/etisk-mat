@@ -1,4 +1,9 @@
-import { canRescoreCandidate, refetchOrderId, type RecipeCandidate } from "@etisk-mat/domain";
+import {
+  canRescoreCandidate,
+  refetchOrderId,
+  stepsOrderId,
+  type RecipeCandidate,
+} from "@etisk-mat/domain";
 import { createSupabaseServerClient } from "@etisk-mat/repository";
 import type { CliResult } from "./pipelineCli";
 import {
@@ -8,6 +13,7 @@ import {
   listCandidates,
   resetWorkCopyFromRecipe,
 } from "./fileStores";
+import { rewriteOrderedSteps } from "./orderedSteps";
 import { advanceCandidate, type PipelineStores } from "./steps";
 
 /**
@@ -119,21 +125,33 @@ export async function handleOrderedReruns(
   const orderedAt = await loadLatestOrders(options);
   if (typeof orderedAt === "string") return { ok: false, message: orderedAt };
   // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke. En
-  // bestilling av ny henting låser også oppskriften, men skal ikke skåre den på nytt når siden er uendret.
+  // bestilling av ny henting eller av bare nye steg låser også oppskriften, men skal ikke skåre den på nytt.
   const rerunOrderedAt = (id: string) => {
     const at = orderedAt.get(id) ?? 0;
-    return at > (latestRefetchOrder(orderedAt, id)?.requestedAt ?? 0) ? at : 0;
+    const other = Math.max(
+      latestRefetchOrder(orderedAt, id)?.requestedAt ?? 0,
+      orderedAt.get(stepsOrderId(id)) ?? 0,
+    );
+    return at > other ? at : 0;
   };
-  const waiting = (await listCandidates(baseDir)).filter(
+  const candidates = await listCandidates(baseDir);
+  const stores = createFilePipelineStores(baseDir, { now: options.now });
+  const waiting = candidates.filter(
     (candidate) =>
       canRescoreCandidate(candidate.status) &&
       Date.parse(candidate.statusChangedAt) < rerunOrderedAt(candidate.id),
   );
-  if (waiting.length === 0) {
+  const rewritten = await rewriteOrderedSteps(
+    baseDir,
+    candidates,
+    orderedAt,
+    stores,
+    options.dryRun ?? false,
+  );
+  if (waiting.length + rewritten.length === 0) {
     return { ok: true, message: "Ingen bestilte oppskrifter venter på å bli kjørt på nytt." };
   }
   if (!options.dryRun) {
-    const stores = createFilePipelineStores(baseDir, { now: options.now });
     for (const candidate of waiting) {
       await returnToScoring(baseDir, candidate, stores, { recalculationOnly: true });
     }
@@ -141,9 +159,14 @@ export async function handleOrderedReruns(
   return {
     ok: true,
     message: [
-      `${options.dryRun ? "Ville kjørt" : "Kjøres"} på nytt (→ evidence_gathered): ${waiting.length}`,
-      ...waiting.map((candidate) => `  - ${candidate.recipeId ?? candidate.id} (${candidate.id})`),
-      ...(options.dryRun ? [] : ["  Neste: skåring → forklaring → utstyr → review."]),
+      ...(waiting.length > 0
+        ? [
+            `${options.dryRun ? "Ville kjørt" : "Kjøres"} på nytt (→ evidence_gathered): ${waiting.length}`,
+            ...waiting.map(({ id, recipeId }) => `  - ${recipeId ?? id} (${id})`),
+            ...(options.dryRun ? [] : ["  Neste: skåring → forklaring → utstyr → review."]),
+          ]
+        : []),
+      ...rewritten,
     ].join("\n"),
   };
 }

@@ -1,0 +1,278 @@
+{
+  "candidateId": "4f7cd673-43d4-4b04-b7d7-f771fa93be70",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 120,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 240,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 480,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 11
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kjøkkenvekt",
+          "sil",
+          "kjele med lokk",
+          "målebeger",
+          "kniv",
+          "skjærefjøl",
+          "stekepanne",
+          "måleskjeer",
+          "stekespade",
+          "tallerken",
+          "serveringsbolle",
+          "gaffel",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skyll risen i flere omganger med kaldt vann, og la den renne av.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "kjøkkenvekt",
+          "sil"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "cook",
+        "text": "Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 11
+          }
+        ],
+        "equipment": [
+          "kjele med lokk",
+          "målebeger"
+        ],
+        "timer": {
+          "durationSeconds": 720,
+          "label": "Kok risen (omtrent 12 minutter)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "prep",
+        "text": "Skjær tofuen i terninger, og hakk cashewnøttene mens risen koker.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "kjøkkenvekt"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "cook",
+        "text": "Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "stekepanne",
+          "måleskjeer",
+          "stekespade",
+          "tallerken"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
+        "kind": "cook",
+        "text": "Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stekepanne",
+          "måleskjeer",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "prep",
+        "text": "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "serveringsbolle",
+          "gaffel"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
+        "kind": "serve",
+        "text": "Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "serveringsbolle",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.9,
+    "status": "needs_review"
+  }
+}

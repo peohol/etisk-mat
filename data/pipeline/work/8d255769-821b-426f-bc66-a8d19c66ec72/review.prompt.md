@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -66,11 +71,17 @@ Forbehold: Pepper har ingen mengde i oppskriften og er ikke med i skårene. | Bu
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Hermetiske tomater (1 boks) ← «1 can (14–16 oz) of peeled, diced tomatoes»
-[1] Koriander (vanlig norsk bunt, 34 g spiselig vekt; 1 bunt, hakket) ← «1 bunch of fresh cilantro»
+[1] Koriander (vanlig norsk bunt, 34 g spiselig vekt) ← «1 bunch of fresh cilantro»
 [2] Chilipepper (serrano, etter ønsket styrke, begynn med 3) ← «3–6 fresh serrano chili peppers (start with 3)» [koblingen er kontrollert]
 [3] Løk ← «½ finely chopped onion»
 [4] Salt ← «1 tsp salt»
 [5] Pepper (og/eller hvitløk, etter smak) ← «1 pinch of pepper and/or garlic to taste (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Finhakk løken, og ha den i en blender eller foodprosessor.
+2. Skyll korianderen og chilien. Start med 3 chilier, og bruk flere hvis du vil ha sterkere salsa. Skjær bort bare det nederste av korianderstilkene, hakk alt, og ha det i blenderen. Vask hendene godt etterpå, og ikke ta deg i øynene.
+3. Tilsett tomatene og saltet, og kjør forsiktig til salsaen er blandet, men ikke helt glatt.
+4. Smak eventuelt til med pepper og/eller finhakket hvitløk, og server kald.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Usikker ingrediens-match (linje 3): Kildelinjen sier «3–6 fresh serrano chili peppers (start with 3)». Vi har ingen egen ingrediens for serrano, og Matvaretabellen har den ikke. Vurdert: Jalapeño (dagens kobling) er en annen sort og en større chili, 14 g per stykk (06.125). «Chilipepper» (ing-chili) er den generelle ingrediensen for fersk chili, 7 g per stykk (06.115/06.146), og passer bedre til den lille serranoen. At serrano veier omtrent som vanlig chili, er et skjønn; Matvaretabellen har ikke noe eget tall. Sorten vises med variety «serrano». Mengden (6 stk, høyeste verdi etter cf5bb804) og notatet «begynn med 3» skal stå uendret. Vekten går fra 84 g til 42 g. Kontroll: Lest mot Cookbook:Salsa_(recipe) 26.12.2026: «3–6 fresh serrano chili peppers (the more the spicier; start with 3)». Eget søk ga ingen serrano i korpuset, og Matvaretabellen har den ikke. Chilipepper (ing-chili, fersk chili, 7 g per stykk i 06.115 og 06.146) passer bedre enn jalapeño (14 g, 06.125). Vekten er rimelig: nettsteder som gjengir USDA oppgir ca. 6,1 g per serrano (ikke slått opp hos USDA selv), så 6 stk blir ca. 37 g mot 42 g her. Avviket er lite. Forhåndsvisningen endrer bare denne linjen: 3–6 stk og «begynn med 3» står, og serrano vises først i notatet. Etikk regnet for hånd fra helse 81,2, miljø 77,6 og dyrevelferd 100: 86,0, stemmer.

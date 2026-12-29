@@ -1,0 +1,21 @@
+{
+  "title": "Cookbook:Southwestern Black Beans and Rice",
+  "language": "en",
+  "ingredientLines": [
+    "2 cups cooked rice",
+    "15 ounce can black beans, drained",
+    "10 ounce can tomatoes and green chiles",
+    "½ tsp cumin"
+  ],
+  "steps": [
+    "In medium saucepan, combine beans, tomatoes and green chiles mix, and cumin.",
+    "Heat through.",
+    "Serve over hot rice."
+  ],
+  "servings": 4,
+  "servingsText": "servings=4",
+  "totalTimeMinutes": 20,
+  "totalTimeText": "time=20 minutes",
+  "category": "Bean recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice"
+}

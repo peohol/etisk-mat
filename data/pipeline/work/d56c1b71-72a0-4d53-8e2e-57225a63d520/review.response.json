@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "enhetskonvertering",
+      "detail": "Potetene regnes med 55 g per stykk, 165 g til sammen. Det er lite til fem porsjoner. Er potetene større, er andelen potet i retten for lav i skårene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden sier bare «1 can» for kokosmelk og kikerter. Vektene kommer fra vanlige norske bokser og står på linjene. Kokosmelken betyr mye for det mettede fettet, så helseskåren avhenger av boksens størrelse."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Risen er et anslag på 55 g tørr ris per person, fordi kilden ikke oppgir mengde."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Oljen til steking er et anslag på 5 g etter vedtatt regel. Kilden oppgir ingen mengde, så den virkelige mengden kan være større."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljø har 51 % sikkerhet, lavere enn de andre skårene. Det står i forklaringen."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

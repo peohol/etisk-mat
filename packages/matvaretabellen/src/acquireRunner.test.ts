@@ -45,6 +45,7 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
       category: "krydder_urter",
       dryRun: true,
       fixturesDir,
+      pipelineIngredients: [],
     });
     expect(result.status).toBe("acquired");
     expect(result.ingredientId).toBe("ing-mvt-pepper-cayenne");
@@ -78,6 +79,7 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
       category: "krydder_urter",
       dryRun: true,
       fixturesDir,
+      pipelineIngredients: [],
     });
     expect(result.status).toBe("collision");
   });
@@ -104,6 +106,7 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
       category: "grønnsak",
       dryRun: true,
       fixturesDir,
+      pipelineIngredients: [],
     });
     expect(result.status).toBe("collision");
   });
@@ -127,7 +130,66 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
       foodId: "12.018",
       dryRun: true,
       fixturesDir,
+      pipelineIngredients: [],
     });
     expect(result.status).toBe("collision");
+  });
+
+  it("gir en tørket urt eget navn når den ferske finnes, men ikke andre tørkede varer (#887)", async () => {
+    const existing = [
+      ["06.111", "basilikum", "Basilikum", "krydder_urter"],
+      ["13.001", "aprikos", "Aprikos", "frukt"],
+    ].map(([foodId, slug, canonicalName, category]) => ({
+      foodId,
+      ingredientId: `ing-mvt-${slug}`,
+      slug,
+      canonicalName,
+      category,
+      rationale: "test",
+    }));
+    await writeFile(
+      path.join(fixturesDir, "acquired-selection.json"),
+      `${JSON.stringify(existing)}\n`,
+    );
+    const foods = [
+      food("06.151", "16", "Basilikum, tørket"),
+      food("06.523", "13.2", "Aprikos, tørket"),
+      food("06.522", "13.3", "Aprikos, hermetisk, med sukkerlake"),
+    ];
+    const acquire = (foodId: string) =>
+      runNutritionAcquire({ foods, foodId, dryRun: true, fixturesDir, pipelineIngredients: [] });
+    expect(await acquire("06.151")).toMatchObject({
+      status: "acquired",
+      ingredientId: "ing-mvt-torket-basilikum",
+      category: "krydder_urter",
+    });
+    expect((await acquire("06.523")).status).toBe("collision");
+    // En hermetisk vare er en egen ingrediens uansett kategori (#913).
+    expect(await acquire("06.522")).toMatchObject({
+      status: "acquired",
+      ingredientId: "ing-mvt-hermetisk-aprikos",
+      category: "annet",
+    });
+  });
+
+  it("regner utkastene i fil-pipelinen som opptatte navn, også skrevet i ett ord", async () => {
+    await writeFile(path.join(fixturesDir, "acquired-selection.json"), "[]\n");
+    const acquire = (foodName: string, slugs: string[]) =>
+      runNutritionAcquire({
+        foods: [food("03.205", "3.3", foodName)],
+        foodId: "03.205",
+        dryRun: true,
+        fixturesDir,
+        pipelineIngredients: slugs.map((slug) => ({ id: `ing-${slug}`, slug })),
+      });
+    const filet = "Kylling, filet, uten skinn, rå";
+    expect(await acquire(filet, ["kylling"])).toMatchObject({
+      status: "acquired",
+      ingredientId: "ing-mvt-kylling-filet",
+    });
+    const taken = await acquire(filet, ["kylling", "kyllingfilet"]);
+    expect(taken.status).toBe("collision");
+    expect(taken.message).toContain("utkastet ing-kylling");
+    expect((await acquire("Spinat, rå", ["spinat"])).status).toBe("collision");
   });
 });

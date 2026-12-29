@@ -8,6 +8,8 @@ import {
 } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
+import { LineCoating } from "./coating";
+import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
@@ -130,7 +132,8 @@ export const RecipeIngredient = z
     /**
      * Kildelinjene denne linjen bygger på, ordrett fra uthentingen (`sourceIngredientLines`). Brukes til
      * å oppdage at en mengde kilden oppgir, er falt bort (`lostSourceQuantities`). Utelates for en linje
-     * som ikke står i kildens ingrediensliste. Intern sporbarhet: vises ikke og lagres ikke i databasen.
+     * som ikke står i kildens ingrediensliste. Er mengden rettet etter andre ord i kilden, står de også her
+     * (`withSourceText`, #881). Vises ikke, men lagres, for ordlyden kan avgjøre vekten (#918, #924).
      */
     sourceLines: z.array(z.string().min(1)).min(1).optional(),
     /**
@@ -146,11 +149,22 @@ export const RecipeIngredient = z
      */
     confirmedIngredientId: Id.optional(),
     /**
-     * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein eller skall (#868). Uten
+     * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein, skall (#868) eller væske (#910). Uten
      * feltet gjelder regelen i `lineEdibleWeight`. Settes av beslutningen `set_edible_weight`, aldri av
      * en modell.
      */
     edibleWeight: LineEdibleWeight.optional(),
+    /**
+     * Linjens rolle i en panering (#869): bare det som fester seg, regnes som spist. Settes av beslutningen
+     * `set_coating`, aldri av en modell.
+     */
+    coating: LineCoating.optional(),
+    /**
+     * Om mengden er målt før eller etter koking (#932), når kildens ordlyd ikke avgjør det eller mengden er
+     * redigert. Settes av beslutningen `set_quantity` eller av redigeringen, aldri av en modell. Uten feltet
+     * gjelder regelen i `measuredFormOf`.
+     */
+    measuredAs: MeasuredAs.optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
@@ -385,7 +399,8 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
- *  - `edibleWeight` settes bare av `planReviewResolutions` etter uavhengig kontroll (#868);
+ *  - `edibleWeight`, `coating` og `measuredAs` settes av `planReviewResolutions` etter uavhengig kontroll
+ *    (#868, #869, #932);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
@@ -413,6 +428,8 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
         gramPerServing: _portion,
         confirmedIngredientId: _confirmed,
         edibleWeight: _edibleWeight,
+        coating: _coating,
+        measuredAs: _measuredAs,
         ...kept
       } = line;
       return kept;

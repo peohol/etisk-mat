@@ -174,6 +174,13 @@ describe("suggestPooreNemecekProduct", () => {
     }
   });
 
+  it("tomatsorter skrevet i ett ord er tomat, ikke «Other Vegetables»", () => {
+    for (const tomato of ["cherrytomat", "Cherrytomater", "plommetomat", "bifftomat"]) {
+      expect(suggestPooreNemecekProduct(tomato, "grønnsak"), tomato).toBe("Tomatoes");
+    }
+    expect(suggestPooreNemecekProduct("aubergine", "grønnsak")).toBe("Other Vegetables");
+  });
+
   it("«-most»-juice (eplemost/druemost) klassifiseres ALDRI som ost (ADR 0159)", () => {
     // Kritisk vakt mot den generelle «-ost»-regelen: fruktjuice ender også på «ost». «m»-unntaket i
     // CHEESE_OST_SUFFIX sørger for at «-most» aldri blir «Cheese» – det ville gitt juice ostens
@@ -261,6 +268,17 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
     for (const name of ["Løkpulver", "Hvitløkspulver"]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(false);
       expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
+  });
+
+  it("er sant for tørkede urter, som er en annen vare enn de ferske (#887)", () => {
+    for (const name of ["Tørket basilikum", "torket basilikum", "Tørket rosmarin"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(true);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+      expect(suggestPooreNemecekProduct(name, "grønnsak"), name).toBeUndefined();
+    }
+    for (const name of ["Tørket aprikos", "Tørket tomat", "Tørket sopp og basilikum"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
     }
   });
 

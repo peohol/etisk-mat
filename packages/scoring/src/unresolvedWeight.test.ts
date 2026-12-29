@@ -90,10 +90,10 @@ describe("unresolvedWeightLines (#582)", () => {
       recipe("r", [grams("pasta", 300), ONE_PACK, TO_TASTE, ONE_TEASPOON, BAY_LEAF]),
       { recipesById: new Map(), ingredientsById },
     );
-    expect(lines.map((line) => [line.linePosition, line.reason, line.negligible])).toEqual([
+    expect(lines.map((line) => [line.linePosition, line.reason, line.uncounted])).toEqual([
       [1, "missing_canonical_mass", undefined],
       [3, "missing_density", undefined],
-      [4, "missing_canonical_mass", true],
+      [4, "missing_canonical_mass", "whole_spice"],
     ]);
   });
 
@@ -104,6 +104,49 @@ describe("unresolvedWeightLines (#582)", () => {
       { recipesById: new Map([[sauce.id, sauce]]), ingredientsById },
     );
     expect(lines.map((line) => [line.linePosition, line.ingredientId])).toEqual([[1, "spinat"]]);
+  });
+
+  it("ris med tofu: pepperkorn og kanelstang er hele krydder, malt pepper har vekt som før (#933)", () => {
+    const spices = new Map(
+      [
+        ingredient("pepper", "Pepper", { category: "krydder_urter", densityGramPerMl: 0.6 }),
+        ingredient("kanel", "Kanel", { category: "krydder_urter" }),
+        ingredient("basilikum", "Basilikum", { category: "krydder_urter" }),
+      ].map((item) => [item.id, item] as const),
+    );
+    const line = (ingredientId: string, countedUnit: string, source: string) => ({
+      ingredientId,
+      displayQuantity: 1,
+      displayUnit: "stk",
+      countedUnit,
+      sourceLines: [source],
+    });
+    const lines = [
+      line("pepper", "pepperkorn", "4 peppercorns"),
+      line("kanel", "bit", "1-inch piece cinnamon stick"),
+      line("basilikum", "blad", "8–12 fresh basil leaves"),
+      { ...ONE_TEASPOON, ingredientId: "pepper", displayQuantity: 0.5, canonicalQuantity: 2.5 },
+    ];
+    const context = { recipesById: new Map(), ingredientsById: spices };
+    expect(
+      unresolvedWeightLines(recipe("r", lines), context).map(({ ingredientId, uncounted }) => [
+        ingredientId,
+        uncounted,
+      ]),
+    ).toEqual([
+      ["pepper", "whole_spice"],
+      ["kanel", "whole_spice"],
+      ["basilikum", "herb_leaves"],
+    ]);
+    // Leseren får vite at urtene ikke er regnet med (#957).
+    expect(missingMassCaveats(resolveRecipeMassLines(recipe("r", lines), spices), spices)).toEqual([
+      "Hele krydder som tas ut før servering, er ikke med i skåren: Pepper, Kanel.",
+      "Urter oppgitt i blader er ikke med i skåren: Basilikum.",
+    ]);
+    // ½ ts = 2,5 ml · 0,6 g/ml
+    expect(resolveRecipeMassLines(recipe("r", lines), spices).totalResolvedMassGrams).toBeCloseTo(
+      1.5,
+    );
   });
 
   it("er tom når alle linjer har vekt", () => {

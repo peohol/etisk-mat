@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Basilikum er oppgitt som 12 blader og er med vilje ikke regnet med i skårene. Det står i forbeholdene, og mengden betyr lite for tallene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Risen til servering er et anslag på 55 g tørr ris per person. Kilden oppgir ingen mengde og nevner couscous som alternativ."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Vekten av kikertene uten væske er lest av en norsk boks (60 % av boksens vekt), ikke av kilden."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sjampinjong, brokkoli og basilikum er oppgitt som intervaller i kilden. Skårene bygger på den høyeste mengden etter vedtatt regel."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden sier ikke om estragonen er tørket eller fersk. Vekten er regnet som tørket. Mengden er liten."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

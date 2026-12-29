@@ -83,5 +83,45 @@
     "ingredientId": "ing-mvt-asparges",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-cherrytomat",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-svarte-bonner",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-aubergine",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-sjampinjong",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-brokkoli",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-mandler",
+    "risk": "low",
+    "commodity": "nøtter/frø (temperert)"
+  },
+  {
+    "ingredientId": "ing-mvt-pepperrot",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-sitron",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

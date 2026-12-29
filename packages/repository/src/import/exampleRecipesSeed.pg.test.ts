@@ -11,6 +11,7 @@ import {
   applyMigrations,
   countRows,
   createPgPool,
+  PG_WRITE_TIMEOUT_MS,
   truncateAll,
   type PgPool,
 } from "../testing/postgres";
@@ -52,12 +53,9 @@ describe.skipIf(!DATABASE_URL)(
       await truncateAll(pool);
     });
 
-    // Seeden skriver hele Matvaretabellen-korpuset (nå med mikronæring + tilsatt sukker, ADR 0100),
-    // så raddtallet per ingrediens har vokst kraftig – gi de ekte Postgres-round-trippene romslig
-    // margin (samme grunn som idempotens-testen under og matvaretabellen.pg.test sin 30 s).
     it(
       "skriver oppskriftene med FK-grunnlag og leser dem tilbake",
-      { timeout: 90_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         const result = await seedExampleRecipes(repos, { mapId });
@@ -104,7 +102,7 @@ describe.skipIf(!DATABASE_URL)(
 
     it(
       "lagrer uspesifisert mengde og seksjoner gjennom RPC-en (ADR 0054)",
-      { timeout: 90_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         await seedExampleRecipes(repos, { mapId });
@@ -150,11 +148,9 @@ describe.skipIf(!DATABASE_URL)(
       },
     );
 
-    // To fulle seed-runder mot ephemeral Postgres kan ta >5 s på trege CI-runnere
-    // (flaky timeout observert ved 5,36 s) – gi testen romslig margin.
     it(
       "er idempotent: andre kjøring oppdaterer i stedet for å duplisere",
-      { timeout: 90_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         await seedExampleRecipes(repos, { mapId });

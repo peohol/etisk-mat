@@ -61,18 +61,25 @@ describe("RecipeStepGenerationResult", () => {
     expect(result.success).toBe(false);
   });
 
-  it("krever minst ett gather_equipment-steg (utstyrslista er påkrevd)", () => {
-    const broken = validResult();
-    stepAt(broken, 1).kind = "prep"; // ikke lenger gather_equipment
-    const result = RecipeStepGenerationResult.safeParse(broken);
-    expect(result.success).toBe(false);
+  it("krever ikke «finn frem»-steg, for dem lager koden", () => {
+    const { steps, ...rest } = validResult();
+    const [, , cook] = steps as object[];
+    const withoutGather = (equipment: string[]) => ({
+      ...rest,
+      steps: [{ ...cook, order: 0, equipment }],
+    });
+    expect(RecipeStepGenerationResult.safeParse(withoutGather(["Kjele"])).success).toBe(true);
+    // Uten utstyr på noe steg blir oversikten tom.
+    expect(RecipeStepGenerationResult.safeParse(withoutGather([])).success).toBe(false);
   });
 
-  it("avviser et gather_equipment-steg uten faktisk utstyr (Codex P2)", () => {
-    const broken = validResult();
-    stepAt(broken, 1).equipment = []; // gather_equipment finnes, men uten utstyr ⇒ tom liste
-    const result = RecipeStepGenerationResult.safeParse(broken);
-    expect(result.success).toBe(false);
+  it("avviser tekst som omtaler maten som en beholder, og sier hvordan den skal skrives", () => {
+    const result = validResult();
+    stepAt(result, 2).text = "Ha innholdet i løkbollen i kjelen.";
+    const parsed = recipeStepGenerationSchemaFor(2, undefined, ["Løk", "Vann"]).safeParse(result);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0]?.message).toContain("«innholdet i løkbollen»");
+    expect(parsed.error?.issues[0]?.message).toContain("Tilsett løken");
   });
 
   it("avviser tom steg-liste", () => {
@@ -91,6 +98,16 @@ describe("recipeStepGenerationSchemaFor (bundet til ingredienslinjer)", () => {
     // Resultatet refererer posisjon 0 og 1, men oppskriften har bare 1 linje (gyldig: 0).
     const result = recipeStepGenerationSchemaFor(1).safeParse(validResult());
     expect(result.success).toBe(false);
+  });
+
+  it("krever teksten i et ferdig utkast ordrett", () => {
+    const texts = RecipeStepGenerationResult.parse(validResult()).steps.map(({ text }) => text);
+    const check = (fixed: string[]) =>
+      recipeStepGenerationSchemaFor(2, undefined, undefined, fixed).safeParse(validResult())
+        .success;
+    expect(check(texts)).toBe(true);
+    expect(check([...texts.slice(0, -1), "Server."])).toBe(false);
+    expect(check(texts.slice(0, -1))).toBe(false);
   });
 
   it("avviser tider og nedtellinger oppskriften ikke oppgir (#689)", () => {

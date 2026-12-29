@@ -1,0 +1,128 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "prep",
+      "text": "Hakk løken, finhakk hvitløken, og skjær potetene i biter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "cook",
+      "text": "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "gryte eller kjele med lokk",
+        "sleiv"
+      ],
+      "timer": {
+        "durationSeconds": 300,
+        "label": "Fres løk og hvitløk (omtrent 5 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "cook",
+      "text": "Tilsett karrien, og stek i et par minutter til.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "gryte eller kjele med lokk",
+        "måleskjeer",
+        "sleiv"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "cook",
+      "text": "Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "gryte eller kjele med lokk",
+        "sleiv"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Småkok med lokk (omtrent 20 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "cook",
+      "text": "Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "gryte eller kjele med lokk",
+        "kjele"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Småkok med kikertene (omtrent 20 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "serve",
+      "text": "Server gryten med risen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": []
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

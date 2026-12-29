@@ -16,6 +16,22 @@ tallene står bare i JSON-en.
 | Tzatziki | [tzatziki.json](tzatziki.json) | [tzatziki.md](tzatziki.md) | gram (Dev); næring, klima og pris per linje og porsjon (Kunnskap) |
 | Gresk salat med vannmelon og feta | [gresk-salat-med-vannmelon-og-feta.json](gresk-salat-med-vannmelon-og-feta.json) | [gresk-salat.md](gresk-salat.md) | alt (Kunnskap) |
 | Speilegg | [speilegg.json](speilegg.json) | [speilegg.md](speilegg.md) | alt (Kunnskap) |
+| Frittata med asparges | [frittata-med-asparges.json](frittata-med-asparges.json) | [frittata-med-asparges.md](frittata-med-asparges.md) | alt (Kunnskap) |
+| Italiensk kyllinggryte med tomat og sopp | [italiensk-kyllinggryte-med-tomat-og-sopp.json](italiensk-kyllinggryte-med-tomat-og-sopp.json) | [italiensk-kyllinggryte-med-tomat-og-sopp.md](italiensk-kyllinggryte-med-tomat-og-sopp.md) | alt (Kunnskap) |
+| Kikertgryte med squash og peanøttsmør | [kikertgryte-med-squash-og-peanottsmor.json](kikertgryte-med-squash-og-peanottsmor.json) | [kikertgryte-med-squash-og-peanottsmor.md](kikertgryte-med-squash-og-peanottsmor.md) | alt (Kunnskap) |
+| Sprø ovnsbakt laks med panko | [spro-ovnsbakt-laks-med-panko.json](spro-ovnsbakt-laks-med-panko.json) | [spro-ovnsbakt-laks-med-panko.md](spro-ovnsbakt-laks-med-panko.md) | alt (Kunnskap) |
+| Karrigryte med potet og kikerter | [karrigryte-med-potet-og-kikerter.json](karrigryte-med-potet-og-kikerter.json) | [karrigryte-med-potet-og-kikerter.md](karrigryte-med-potet-og-kikerter.md) | alt (Kunnskap) |
+| Pasta med svarte bønner, mais og tacokrydder | [pasta-med-svarte-bonner-mais-og-tacokrydder.json](pasta-med-svarte-bonner-mais-og-tacokrydder.json) | [pasta-med-svarte-bonner-mais-og-tacokrydder.md](pasta-med-svarte-bonner-mais-og-tacokrydder.md) | alt (Kunnskap) |
+| Fiskegryte med potet, paprika og tomat | [fiskegryte-med-potet-paprika-og-tomat.json](fiskegryte-med-potet-paprika-og-tomat.json) | [fiskegryte-med-potet-paprika-og-tomat.md](fiskegryte-med-potet-paprika-og-tomat.md) | alt (Kunnskap) |
+| Ris med tofu, mandler og cashewnøtter | [ris-med-tofu-mandler-og-cashewnotter.json](ris-med-tofu-mandler-og-cashewnotter.json) | [ris-med-tofu-mandler-og-cashewnotter.md](ris-med-tofu-mandler-og-cashewnotter.md) | alt (Kunnskap) |
+| Koshary med ris, linser, makaroni og tomatsaus | [koshary-med-ris-linser-makaroni-og-tomatsaus.json](koshary-med-ris-linser-makaroni-og-tomatsaus.json) | [koshary-med-ris-linser-makaroni-og-tomatsaus.md](koshary-med-ris-linser-makaroni-og-tomatsaus.md) | alt (Kunnskap) |
+| Spagetti med laks, fløtesaus og dill | [spagetti-med-laks-flotesaus-og-dill.json](spagetti-med-laks-flotesaus-og-dill.json) | [spagetti-med-laks-flotesaus-og-dill.md](spagetti-med-laks-flotesaus-og-dill.md) | alt (Kunnskap) |
+| Frikadeller av kalv og svin | [frikadeller-av-kalv-og-svin.json](frikadeller-av-kalv-og-svin.json) | [frikadeller-av-kalv-og-svin.md](frikadeller-av-kalv-og-svin.md) | alt (Kunnskap) |
+| Ris med svarte bønner, tomat og chili | [ris-med-svarte-bonner-tomat-og-chili.json](ris-med-svarte-bonner-tomat-og-chili.json) | [ris-med-svarte-bonner-tomat-og-chili.md](ris-med-svarte-bonner-tomat-og-chili.md) | alt (Kunnskap) |
+| Ovnsbakt laks med chilisaus, ris og grønnsaker | [ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.json](ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.json) | [ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.md](ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.md) | alt (Kunnskap) |
+| Auberginepanne med kikerter og brokkoli | [auberginepanne-med-kikerter-og-brokkoli.json](auberginepanne-med-kikerter-og-brokkoli.json) | [auberginepanne-med-kikerter-og-brokkoli.md](auberginepanne-med-kikerter-og-brokkoli.md) | alt (Kunnskap) |
+| Kylling i folie med appelsin, spinat og cherrytomater | [kylling-i-folie-med-appelsin-spinat-og-cherrytomater.json](kylling-i-folie-med-appelsin-spinat-og-cherrytomater.json) | [kylling-i-folie-med-appelsin-spinat-og-cherrytomater.md](kylling-i-folie-med-appelsin-spinat-og-cherrytomater.md) | alt (Kunnskap) |
+| Ovnsbakt lysing med urter og pinjekjerner | [ovnsbakt-lysing-med-urter-og-pinjekjerner.json](ovnsbakt-lysing-med-urter-og-pinjekjerner.json) | [ovnsbakt-lysing-med-urter-og-pinjekjerner.md](ovnsbakt-lysing-med-urter-og-pinjekjerner.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
@@ -114,6 +130,7 @@ og alle linjer har pris (#623), sist fornyet 26.12.2026 (#702). Ingen
 | Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026; yoghurt, agurk og egg lagt inn 26.12.2026. Alle linjenes priser er fornyet med prisdato og merket hel eller renset samme dag ([#702](https://github.com/peohol/etisk-mat/issues/702)) | [#623](https://github.com/peohol/etisk-mat/issues/623) |
 | Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Hull-oversikt, ingredientside og agent-API teller bare DB-bevis skåringen bruker; testen regner med eksporterte prisrader | [#628](https://github.com/peohol/etisk-mat/issues/628) |
 | Testen så ikke klimabevisene i databasen; dill sto som «mangler» | Tzatziki | Testen regner med eksporterte klimabevis; klima er fullstendig | [#635](https://github.com/peohol/etisk-mat/issues/635) |
+| Testen så ikke næring, vekt og «ikke aktuelt» fra databasen, og «ikke aktuelt» blåste opp energien | Kyllinggryten | Testen regner med eksportert ingrediensgrunnlag, og «ikke aktuelt» teller som dekket med bidrag 0 | [#884](https://github.com/peohol/etisk-mat/issues/884) |
 | Fasit og test så ikke redaktørendringer (`recipe_overrides`) | Speilegg, gresk salat | Speilegg er regnet på nytt med ¼ ts pepper og ¼ ts havsalt. Salaten står med rødløk, som i kilden; den utdaterte endringen til løk er rettet i databasen. `get_recipe` viser redaktørendringene, og testen feiler når linjene avviker | [#649](https://github.com/peohol/etisk-mat/issues/649) |
 
 `completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
@@ -122,29 +139,32 @@ da raden med †, ikke klimatallet.
 
 ## Grunnlag fra databasen
 
-Live-appen legger to slags data fra databasen foran de committede filene (ADR 0177). Testen gjør det
-samme med committede eksporter, så den ser samme pris og klima som live-appen (#628, #635):
+Live-appen legger data fra databasen foran de committede filene (ADR 0177/0185). Testen gjør det
+samme med committede eksporter, så den regner som live-appen (#628, #635, #884):
 
 | Fil | Innhold | Oppdater |
 |---|---|---|
 | [`grunnlag/prisrader.json`](grunnlag/prisrader.json) | gjeldende prisrader (`ingredient_price_snapshots`) | `pnpm fasit:prisgrunnlag` |
 | [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json) | klimabevisene skåringen bruker (`ingredient_admin_evidence`) | `pnpm fasit:klimagrunnlag` |
+| [`grunnlag/ingredienser.json`](grunnlag/ingredienser.json) | datalån, Matvaretabellen-rader (næring og vekt), godkjente «ikke aktuelt» og slettede ingredienser (`ingredient_data_borrows`, `ingredient_nutrition_snapshots`, `ingredient_gap_not_applicable`, `ingredient_admin_state`) | `pnpm fasit:ingrediensgrunnlag` |
 | [`grunnlag/oppskrifter.json`](grunnlag/oppskrifter.json) | de publiserte oppskriftene med fasit, med redaktørendringer lagt på | `pnpm fasit:oppskriftsgrunnlag` |
 
 - Gamle butikkpriser justeres til dagen prisgrunnlaget ble eksportert (`exportedAt`), så en ny måned i SSBs
   prisindeks ikke endrer fasiten ([ADR 20261226-8ene](../../adr/20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)).
 - Kommandoene leser databasen (krever `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` i miljøet) og
   skriver fila bare når innholdet er endret.
-- `pnpm fasit:sjekk` sier om alle tre fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
-  kjør sjekken før du leverer en fasit, og når en oppskrift, en pris eller et klimatall er endret.
+- `pnpm fasit:sjekk` sier om alle fire fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
+  kjør sjekken før du leverer en fasit, og når en oppskrift, en pris, et klimatall eller et
+  datahull er endret.
 - Er en oppskrift endret på nettstedet: kjør `pnpm fasit:oppskriftsgrunnlag`. Testen feiler da og viser
-  hvilke linjer som avviker. Regn dem ut på nytt for hånd i samme PR. Notat, form, tilstand og seksjon
-  sammenlignes ikke, fordi de ikke inngår i beregningen.
+  hvilke linjer som avviker. Regn dem ut på nytt for hånd i samme PR. Notat, form, tilstand,
+  seksjon, pynt, standardporsjon, kildens ordlyd og merker fra kontrollen sammenlignes ikke. Kildens ordlyd kan likevel
+  avgjøre vekten, så testen krever også at nettstedets egne linjer gir fasitens tall (#924).
 - Med `-- --sjekk` (f.eks. `pnpm fasit:klimagrunnlag -- --sjekk`) sier de bare om eksporten fortsatt er
   gjeldende, og hvilke ingredienser som er nye, endret eller fjernet.
 - Når en pris eller et klimatall en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på
   nytt for hånd fra kilden og oppdater fasiten i samme PR. Prisradene er uforanderlige, så rad-id-en i
   verdiens `source` viser hvilken versjon fasiten bygger på. Klimabevis kan få nytt tall under samme id;
   sjekken sammenligner derfor innholdet.
-- Datalån og næringsrader i databasen (ADR 0130/0185) eksporteres ikke. Per 26.12.2026 gjelder de ingen
-  ingredienser i fasitoppskriftene. Brukes en slik ingrediens i en ny fasit, må testen få dem også.
+- En linje med godkjent «ikke aktuelt» bidrar 0 og gjør ikke summen til en delsum. Den skaleres heller ikke
+  opp i energien (ADR 20261214-0rc7, punkt 10).

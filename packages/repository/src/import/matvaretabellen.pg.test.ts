@@ -19,6 +19,7 @@ import {
   applyMigrations,
   countRows,
   createPgPool,
+  PG_WRITE_TIMEOUT_MS,
   truncateAll,
   type PgPool,
 } from "../testing/postgres";
@@ -42,12 +43,6 @@ const EXPECTED_INGREDIENT_EVIDENCE = matvaretabellenImport.ingredients.reduce(
 );
 const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
 const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
-
-// Skrivetestene gjør EKTE Postgres-round-trips for hele korpuset; idempotens-testen skriver det to
-// ganger. Når korpuset vokser (ADR 0073) nærmer dette seg standardgrensen på 5 s på trege CI-løpere –
-// gi disse integrasjonstestene rikelig margin (migrasjonene har allerede 60 s) uten å la en ekte hang
-// kjøre i det uendelige.
-const PG_WRITE_TIMEOUT_MS = 30_000;
 
 describe.skipIf(!DATABASE_URL)(
   "Matvaretabellen-testimport mot ephemeral Postgres (Supabase-repositoryer)",

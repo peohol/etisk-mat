@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { CoatingRole } from "./coating";
 import { PriceObservation } from "./priceSnapshot";
 import { ReviewResolutionAction } from "./reviewIssue";
 
@@ -78,5 +79,14 @@ describe("ingredient_price_snapshots.weight_source-CHECK", () => {
         ...latestCheckValues("ingredient_price_snapshots_weight_source_check", "weight_source"),
       ].sort(),
     ).toEqual([...PriceObservation.shape.weightSource.options].sort());
+  });
+});
+
+describe("recipe_ingredients.coating_role-CHECK", () => {
+  // En ny rolle i domeneskjemaet uten migrasjon stopper lagringen av hele oppskriften (#919).
+  it("tillater nøyaktig rollene i CoatingRole", () => {
+    expect(
+      [...latestCheckValues("recipe_ingredients_coating_role_check", "coating_role")].sort(),
+    ).toEqual([...CoatingRole.options].sort());
   });
 });

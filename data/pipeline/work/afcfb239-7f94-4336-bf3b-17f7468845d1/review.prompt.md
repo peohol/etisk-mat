@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -70,6 +75,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [2] Salt (til dryssing, etter behov) ← «Kosher salt or sea salt»
 [3] Pepper (til dryssing, etter behov) ← «Freshly-ground black pepper»
 [4] Olivenolje (anslått mengde; til ringling) ← «Extra-virgin olive oil»
+
+Fremgangsmåten slik leseren ser den:
+1. Skjær brødet på skrå i skiver på drøyt 1 cm.
+2. Rist skivene til de er gylne, under grillelementet i ovnen, på grillen eller i en brødrister.
+3. Del hvitløken i to, og gni de varme skivene med snittflaten.
+4. Dryss over salt og pepper, og ringle godt med olivenolje.
+5. Server skivene lune. Topp dem gjerne med for eksempel hakkede tomater med ruccola eller basilikum, hvite bønner eller stekt sopp.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 5): Nytt forslag etter at regel e0431b1b ble avgjort: når olje helles over brød og kilden ikke oppgir mengden, regnes det med 8 g olje per 100 g brød, vist som anslag.

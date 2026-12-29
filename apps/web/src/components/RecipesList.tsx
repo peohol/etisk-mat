@@ -1,7 +1,7 @@
 "use client";
 
 import { ChoiceFields } from "@/components/ChoiceFields";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   NO_RECIPE_CATEGORIES,
@@ -28,6 +28,8 @@ import { priceEstimateLabel } from "@/lib/format-price";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import {
   DEFAULT_FILTERS,
+  DIET_OPTIONS,
+  MIN_SCORE_FILTERS,
   RATIO_CAVEAT,
   SORT_OPTIONS,
   filterRecipes,
@@ -44,6 +46,36 @@ function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; la
   const price = priceEstimateLabel(item, scale);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
+}
+
+/** Alle, vegetar (også vegansk) eller bare vegansk. */
+function DietFilter({
+  value,
+  onChange,
+}: {
+  value: Filters["diet"];
+  onChange: (value: Filters["diet"]) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="emd-rail__group" role="group" aria-labelledby={id}>
+      <div className="em-eyebrow" id={id}>
+        Kosthold
+      </div>
+      <div className="em-seg em-seg--full">
+        {DIET_OPTIONS.map(([option, label]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onChange(option)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /** Glidebryter (visuell analog skala) for en minimums-skår. Bevisst uten tallvisning. */
@@ -249,6 +281,10 @@ function FilterRail({
 
               <hr className="em-divider" />
 
+              <DietFilter value={filters.diet} onChange={(diet) => update({ diet })} />
+
+              <hr className="em-divider" />
+
               <CategoryFilterGroups
                 available={availableCategories}
                 counts={categoryCounts}
@@ -258,21 +294,14 @@ function FilterRail({
 
               <hr className="em-divider" />
 
-              <MinScoreSlider
-                label="Minimum helseskår"
-                value={filters.minHealth}
-                onChange={(value) => update({ minHealth: value })}
-              />
-              <MinScoreSlider
-                label="Minimum miljøskår"
-                value={filters.minEnvironment}
-                onChange={(value) => update({ minEnvironment: value })}
-              />
-              <MinScoreSlider
-                label="Minimum etikkskår"
-                value={filters.minEthics}
-                onChange={(value) => update({ minEthics: value })}
-              />
+              {MIN_SCORE_FILTERS.map(({ key, label }) => (
+                <MinScoreSlider
+                  key={key}
+                  label={label}
+                  value={filters[key]}
+                  onChange={(value) => update({ [key]: value })}
+                />
+              ))}
 
               <hr className="em-divider" />
 
@@ -379,19 +408,21 @@ export function RecipesList({
   } = usePreferences(serverInitial);
   // Memoisert på de primitive feltene, ellers lages et nytt objekt hver render og
   // `results`-memoet under treffer aldri cachen (re-sortering på hvert tastetrykk).
-  const { meals, servingRoles, dishTypes, minHealth, minEnvironment, minEthics } =
+  const { meals, servingRoles, dishTypes, diet, minHealth, minEnvironment, minWelfare, minEthics } =
     prefs.recipeFilters;
   const filters: Filters = useMemo(
     () => ({
       categories: savedCategoryChoices({ meals, servingRoles, dishTypes }),
+      diet,
       minHealth,
       minEnvironment,
+      minWelfare,
       minEthics,
     }),
-    [meals, servingRoles, dishTypes, minHealth, minEnvironment, minEthics],
+    [meals, servingRoles, dishTypes, diet, minHealth, minEnvironment, minWelfare, minEthics],
   );
-  const setFilters = ({ categories, ...minimums }: Filters) =>
-    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...minimums, ...categories } });
+  const setFilters = ({ categories, ...others }: Filters) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...others, ...categories } });
   // Sortering og kcal-mål huskes som de øvrige filtrene (innlogget bruker / localStorage).
   const sortKey = prefs.recipeFilters.sort;
   const setSortKey = (key: SortKey) =>

@@ -237,6 +237,23 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     expect((await stores.ingredients.getById("ing-ny"))?.gramPerPiece).toBe(pieces?.gramPerPiece);
   });
 
+  it("omregningen fra kokt til tørr følger raden (#932)", async () => {
+    const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === "05.016")!;
+    const pasta = { ...snapshot("ing-ny"), foodId: "05.016", row };
+    const stores = withDbOverlay(
+      fileStores({ ingredient: { id: "ing-ny", canonicalName: "Ny" } as Ingredient }),
+      overlayFrom({ ...EMPTY, nutritionSnapshots: [pasta] }),
+    );
+    // Pasta har 133 kcal kokt og 347 tørr. FAO: 0,59 g/ml kokt.
+    const { cookedForm } = (await stores.ingredients.getById("ing-ny"))!;
+    expect(cookedForm?.dryFraction).toBeCloseTo(0.3833, 4);
+    expect(cookedForm?.densityGramPerMl).toBe(0.59);
+    // En rad som bare låner bort vekten, sier ingenting om kaloriene.
+    const lent = { ...pasta, nutritionMatch: "proxy", usedFor: "volume_weight" } as const;
+    const borrowed = overlayFrom({ ...EMPTY, nutritionSnapshots: [lent] });
+    expect(borrowed.snapshotPieceWeightsByIngredientId.size).toBe(0);
+  });
+
   it("en lånt vekt gir vekten som mangler, men aldri næring, og egen rad går foran (#723)", async () => {
     const lent = (foodId: string, usedFor: "volume_weight" | "piece_weight") => {
       const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === foodId)!;

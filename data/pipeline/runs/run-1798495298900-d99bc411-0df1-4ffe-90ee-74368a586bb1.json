@@ -1,0 +1,56 @@
+{
+  "id": "run-1798495298900-d99bc411-0df1-4ffe-90ee-74368a586bb1",
+  "runType": "evidence_review",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-12-28T22:01:38.898Z",
+  "completedAt": "2026-12-28T22:01:38.900Z",
+  "promptVersion": {
+    "promptKey": "skeptic-review",
+    "version": "0.2.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-2fff77cb",
+  "steps": [
+    {
+      "id": "run-1798495298900-9e0e5b19-6184-4f9e-817c-f7f0e7b1f00c",
+      "stepType": "critique",
+      "status": "needs_review",
+      "startedAt": "2026-12-28T22:01:38.898Z",
+      "completedAt": "2026-12-28T22:01:38.900Z",
+      "output": {
+        "schemaName": "SkepticReview",
+        "schemaVersion": "0.2.0",
+        "validated": false,
+        "validationErrors": [
+          "noncriticalFindings.0.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'kildebruk'"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "noncriticalFindings.0.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'kildebruk'"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "SkepticReview",
+      "schemaVersion": "0.2.0",
+      "validated": false,
+      "validationErrors": [
+        "noncriticalFindings.0.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'kildebruk'"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

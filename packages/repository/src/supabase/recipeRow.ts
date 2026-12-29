@@ -66,6 +66,34 @@ export interface RecipeIngredientRow {
   edible_fraction: number | null;
   /** Matvaren i Matvaretabellen andelen er hentet fra. */
   edible_fraction_food_id: string | null;
+  /** Strekkoden til butikkvaren andelen uten væske er hentet fra (#910). */
+  edible_fraction_ean: string | null;
+  /** Linjens rolle i en panering (#869). NULL = ikke panering, eller ikke avgjort. */
+  coating_role: string | null;
+  /** Feltene beregningen leser, men som ikke har egen kolonne (#924). NULL = ingen av dem. */
+  line_details: LineDetails | null;
+}
+
+/**
+ * Feltene på en linje som lagres samlet i `line_details`, så nettstedet regner som oppskriftsfilene (#924):
+ * kildens ordlyd kan si at vekten er med væske, eller at stykkene er store.
+ */
+const LINE_DETAIL_FIELDS = [
+  "condition",
+  "isGarnish",
+  "measuredAs",
+  "sourceLines",
+  "unspecifiedAccepted",
+] as const satisfies readonly (keyof RecipeIngredient)[];
+type LineDetails = Pick<RecipeIngredient, (typeof LINE_DETAIL_FIELDS)[number]>;
+
+/** Bare de kjente feltene, både når linjen lagres og når den leses. */
+function lineDetails(line: LineDetails): LineDetails {
+  return Object.fromEntries(
+    LINE_DETAIL_FIELDS.flatMap((field) =>
+      line[field] === undefined ? [] : [[field, line[field]]],
+    ),
+  );
 }
 
 /** En oppskriftsrad sammen med dens (ordnede) linjer. */
@@ -85,6 +113,7 @@ export interface RecipeRowStore {
 
 /** Mapper en oppskriftsingrediens (domene) til en linjerad. */
 export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngredientRow {
+  const details = lineDetails(ingredient);
   return {
     ingredient_id: ingredient.ingredientId,
     display_quantity: ingredient.displayQuantity ?? null,
@@ -100,6 +129,9 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
     form: ingredient.form ?? null,
     edible_fraction: ingredient.edibleWeight?.fraction ?? null,
     edible_fraction_food_id: ingredient.edibleWeight?.foodId ?? null,
+    edible_fraction_ean: ingredient.edibleWeight?.productEan ?? null,
+    coating_role: ingredient.coating?.role ?? null,
+    line_details: Object.keys(details).length > 0 ? details : null,
   };
 }
 
@@ -159,6 +191,7 @@ export function fromRecipeRow(
       : {}),
     steps: row.steps,
     ingredients: lines.map((line) => ({
+      ...lineDetails(line.line_details ?? {}),
       ingredientId: line.ingredient_id,
       // NULL mengde+enhet i DB betyr uspesifisert mengde (ADR 0054).
       ...(line.display_quantity !== null && line.display_unit !== null
@@ -173,11 +206,13 @@ export function fromRecipeRow(
       subRecipeId: line.sub_recipe_id ?? undefined,
       countedUnit: line.counted_unit ?? undefined,
       form: line.form ?? undefined,
+      ...(line.coating_role != null ? { coating: { role: line.coating_role } } : {}),
       ...(line.edible_fraction != null
         ? {
             edibleWeight: {
               fraction: line.edible_fraction,
               foodId: line.edible_fraction_food_id ?? undefined,
+              productEan: line.edible_fraction_ean ?? undefined,
             },
           }
         : {}),

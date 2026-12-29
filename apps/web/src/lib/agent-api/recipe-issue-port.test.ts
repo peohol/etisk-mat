@@ -6,16 +6,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   detectMissingFryingFatReviewIssues,
   detectMissingServingsReviewIssues,
+  detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
   Recipe,
   RecipeStep,
+  resolutionAppliesToIssue,
   type IngredientDataBorrow,
   type RecipeReviewDecision,
   type ReviewResolution,
 } from "@etisk-mat/domain";
-import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
+import { matvaretabellenTestSnapshot, nutritionSnapshotData } from "@etisk-mat/matvaretabellen";
+import { expandBorrowsFor, type NutritionSnapshotEntry } from "@/data/ingredient-data-borrow";
 
 vi.mock("server-only", () => ({}));
 
@@ -90,13 +93,15 @@ vi.mock("@/lib/supabase/recipe-submission", () => ({
 }));
 /** Datalån en agent har lagret i databasen (tom = bare grunnlaget i filene). */
 const databaseBorrows: IngredientDataBorrow[] = [];
+/** Matvaretabellen-rader en agent har lagret, som en lånt vekt. */
+const databaseRows: NutritionSnapshotEntry[] = [];
 vi.mock("@/lib/supabase/ingredient-data-borrow", async (importOriginal) => {
   const original = await importOriginal<{ loadActiveBorrowExpansion: () => Promise<unknown> }>();
   return {
     ...original,
     loadActiveBorrowExpansion: async () =>
-      databaseBorrows.length > 0
-        ? expandBorrowsFor(databaseBorrows)
+      databaseBorrows.length + databaseRows.length > 0
+        ? expandBorrowsFor(databaseBorrows, databaseRows)
         : original.loadActiveBorrowExpansion(),
   };
 });
@@ -729,6 +734,66 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     }
   });
 
+  it("binder rollene i en panering til ingrediensene på linjene (#869)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const file = JSON.parse(readFileSync(recipeFile, "utf8")) as { recipe: unknown };
+      const recipe = Recipe.parse(file.recipe);
+      const [food, flour] = recipe.ingredients;
+      const changed = Recipe.parse({ ...recipe, steps: ["Vend fisken i melet.", ...recipe.steps] });
+      writeFileSync(recipeFile, JSON.stringify({ ...file, recipe: changed }));
+      const [uncertain] = detectUncertainCoatingReviewIssues(
+        CANDIDATE,
+        changed,
+        new Map([[flour!.ingredientId, { canonicalName: "Hvetemel" }]]),
+        "2026-12-28T10:00:00.000Z",
+      );
+      const issuesFile = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(issuesFile, "utf8")) as { issues: unknown[] };
+      writeFileSync(
+        issuesFile,
+        JSON.stringify({ ...artifact, issues: [uncertain, ...artifact.issues] }),
+      );
+      const port = createWebRecipeIssuePort();
+      const propose = (assignments: unknown) => ({
+        issueId: uncertain!.id,
+        action: "set_coating" as const,
+        structuredPayload: { assignments },
+      });
+      const outside = [{ position: 99, ingredientId: "ing-x", role: "coated" }];
+      expect(await port.preview(propose(outside))).toMatchObject({ ok: false });
+      const proposal = propose([
+        { position: 0, ingredientId: "ing-oppdiktet", role: "coated" },
+        { position: 1, ingredientId: flour!.ingredientId, role: "flour" },
+      ]);
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(JSON.stringify(preview.preview)).toContain("mel til panering");
+      expect(
+        await port.record({
+          ...proposal,
+          fingerprint: preview.fingerprint,
+          notes: "Fisken vendes i melet.",
+          reviewedBy: "Kontroll",
+        }),
+      ).toMatchObject({ ok: true });
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        assignments: [
+          { position: 0, ingredientId: food!.ingredientId, role: "coated" },
+          { position: 1, ingredientId: flour!.ingredientId, role: "flour" },
+        ],
+      });
+      // Avgjørelsen gjelder problemet, så det kommer ikke tilbake i køen.
+      expect(resolutionAppliesToIssue(stored[0]!, uncertain!)).toBe(true);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
   it("legger til en linje kilden har, også når oppskriften er publisert (#769)", async () => {
     const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
     cpSync(FIXTURE_ROOT, copy, { recursive: true });
@@ -780,6 +845,104 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
         await port.record({ ...proposal, fingerprint, notes: "n", reviewedBy: "Kontroll" }),
       ).toEqual({ ok: true });
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("retter et registrert avvik med kildens ord fra problemet, og venter når stegene alt skrives om (#881)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const { recipe } = JSON.parse(readFileSync(recipeFile, "utf8")) as { recipe: Recipe };
+      const words = "use half and half of the peeled and the canned ones";
+      const deviation = (linePosition: number) => ({
+        id: issueId(`source_deviation-line${linePosition}`),
+        kind: "source_deviation",
+        severity: "blocker",
+        subjectType: "recipe_line",
+        candidateId: CANDIDATE,
+        linePosition,
+        ingredientId: recipe.ingredients[linePosition]!.ingredientId,
+        explanation: "Notatet avviker fra kilden.",
+        status: "open",
+        detectedAt: "2026-12-28T06:00:00.000Z",
+        context: { sourceText: words },
+      });
+      const issues = [deviation(4), deviation(5)];
+      writeFileSync(
+        path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`),
+        JSON.stringify({ candidateId: CANDIDATE, issues }),
+      );
+
+      const port = createWebRecipeIssuePort();
+      const proposal = (item: { id: string }) => ({
+        issueId: item.id,
+        action: "correct_from_source" as const,
+        structuredPayload: {
+          note: "halvparten hermetiske",
+          steps: [...recipe.steps, "Server."],
+          sourceText: "noe agenten fant på",
+        },
+      });
+      const first = await port.preview(proposal(issues[0]!));
+      const second = await port.preview(proposal(issues[1]!));
+      if (!first.ok || !second.ok) throw new Error("Forhåndsvisningen feilet");
+      const record = (item: { id: string }, fingerprint: string) =>
+        port.record({ ...proposal(item), fingerprint, notes: "n", reviewedBy: "Kontroll" });
+      expect(await record(issues[0]!, first.fingerprint)).toEqual({ ok: true });
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        note: "halvparten hermetiske",
+        sourceText: words,
+        line: { ingredientId: issues[0]!.ingredientId },
+      });
+      // Den andre skriver også hele fremgangsmåten, så den må vente til den første er tatt i bruk.
+      expect(await record(issues[1]!, second.fingerprint)).toMatchObject({ ok: false });
+      expect(await port.preview(proposal(issues[1]!))).toMatchObject({ ok: false });
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("en id en annen ingrediens hadde før, kan avgjøres på nytt, og avgjørelsen bindes til linjen (#943)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const file = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(file, "utf8")) as {
+        issues: Array<{ id: string; ingredientId?: string }>;
+      };
+      const issues = artifact.issues.map((item) =>
+        item.id === CHILI ? { ...item, firstFoundAt: "2026-12-26T10:30:00.000Z" } : item,
+      );
+      writeFileSync(file, JSON.stringify({ ...artifact, issues }));
+      // Fra før avgjørelsene sa hvilken linje de gjaldt.
+      storeResolution("00000000-0000-4000-8000-0000000000b2", CHILI, "accept_unspecified");
+
+      const port = createWebRecipeIssuePort();
+      const isOpen = async () =>
+        (await port.listOpenIssues()).some((item) => item.issueId === CHILI);
+      expect(await isOpen()).toBe(true);
+      expect(await port.listAwaitingRerun()).toEqual([]);
+      expect(
+        await port.record({
+          ...CHILI_QUANTITY,
+          fingerprint: await fingerprint(),
+          notes: "Kilden: ¼ chili.",
+          reviewedBy: "Kontroll",
+        }),
+      ).toEqual({ ok: true });
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        displayQuantity: 0.25,
+        line: { ingredientId: issues.find((item) => item.id === CHILI)!.ingredientId },
+      });
+      expect(await isOpen()).toBe(false);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
@@ -839,6 +1002,51 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       name: "smør",
     });
     expect(facts?.gramPerBreadSlice).toBe(5);
+  });
+
+  it("oppgir en lånt skivevekt med matvaren den kommer fra, men lar en egen gå foran (#922)", async () => {
+    const facts = async (ingredientId: string, name: string) => {
+      const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === "06.010")!;
+      const lent = {
+        id: "00000000-0000-4000-8000-000000000922",
+        ingredientId,
+        ingredientName: name,
+        foodId: "06.010",
+        row,
+        lookupKey: "mvt:06.010",
+        rationale: "Test.",
+        nutritionMatch: "proxy",
+        usedFor: "slice_weight",
+      } as const;
+      databaseRows.push({ id: lent.id, ingredientId, ...nutritionSnapshotData(lent) });
+      try {
+        return await createWebRecipeIssuePort().portionMassFacts!({ ingredientId, name });
+      } finally {
+        databaseRows.length = 0;
+      }
+    };
+    // Agurk 06.010: 1 skive = 6 g. Loff har 40 g selv.
+    const challah = await facts("ing-challah", "Challah");
+    expect(challah?.gramPerCountedUnit).toEqual({ skive: 6 });
+    expect(challah?.sliceStandIn).toMatch(/^Agurk/);
+    expect(challah).not.toHaveProperty("gramPerPiece");
+    const loaf = await facts("ing-mvt-loff", "Loff");
+    expect(loaf?.gramPerCountedUnit?.skive).toBe(40);
+    expect(loaf).not.toHaveProperty("sliceStandIn");
+  });
+
+  it("oppgir matvarens egen porsjon når den verken har del eller stykke (#900)", async () => {
+    const { servingPortion } = (await createWebRecipeIssuePort().portionMassFacts!({
+      ingredientId: "ing-mvt-bulgurgryn",
+      name: "Bulgur",
+    }))!;
+    expect(servingPortion?.grams).toBe(75);
+    const loaf = await createWebRecipeIssuePort().portionMassFacts!({
+      ingredientId: "ing-mvt-loff",
+      name: "Loff",
+    });
+    expect(loaf).not.toHaveProperty("servingPortion");
+    expect(loaf?.gramPerCountedUnit?.skive).toBe(40);
   });
 
   it("tar med vekten linjen har i gram, men ikke et volum (ADR 0184 pkt. 14 og 16)", () => {

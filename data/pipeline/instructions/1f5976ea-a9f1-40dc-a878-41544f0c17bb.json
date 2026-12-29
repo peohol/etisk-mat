@@ -1,0 +1,12 @@
+{
+  "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
+  "instructions": [
+    {
+      "issueId": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-ill_defined_quantity-line12",
+      "action": "set_quantity",
+      "instruction": "Kilden serverer gryten med challah uten mengde. Regel 797a9a19 gir én standardporsjon per person for tilbehør til servering. Skivevekten er lånt fra «Loff, fint brød, kjøpt» (05.060), 40 g per skive, godkjent i kontroll 28.12.2026. Fire porsjoner (godkjent anslag) × 1 skive × 40 g = 160 g. Challah skjæres ofte tykkere, så mengden kan være litt lav. Kontroll: Kilden sier «Serve hot or warm with challah» uten mengde. Peders regel gir én standardporsjon per person: 4 porsjoner (godkjent anslag) × 1 skive × 40 g (godkjent lånt vekt) = 160 g. Notatet sier at mengden er anslått og at vekten er lånt.",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2026-12-28T21:24:46.725+00:00"
+    }
+  ]
+}

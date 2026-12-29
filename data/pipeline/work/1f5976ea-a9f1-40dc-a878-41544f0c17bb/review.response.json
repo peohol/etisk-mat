@@ -1,0 +1,40 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd for challah bygger på at bare egget teller som animalsk. Andelen egg er anslått fra brioche, ikke fra challah, og er trolig litt for høy. Det kan gjøre dyrevelferd (omtrent 70) og etikk (omtrent 69) litt for lave."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sikkerheten er 11 % for dyrevelferd og 30 % for etikk. De to skårene er bare foreløpige, og det står i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ingen mengde challah. 160 g er anslått til én vanlig porsjon per person, med skivevekt lånt fra loff. Challah skjæres ofte tykkere, så mengden kan være litt lav. Beskjeden fra redaksjonen er fulgt, og notatet på linjen viser anslaget."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et kontrollert anslag."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Fisken er oppgitt som et intervall (1¼–1½ pund). Skårene bygger på den høyeste mengden etter vedtatt regel. Kilden nevner flere hvite fiskeslag, og tallene gjelder torsk."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "De store bakepotetene regnes med 100 g per stykk, det største målet kilden for vekter har. Den virkelige vekten er trolig høyere."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Koriander er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Saltet har ingen mengde, selv om stegene sier at det strøs rikelig over. Saltinnholdet vises derfor for lavt."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

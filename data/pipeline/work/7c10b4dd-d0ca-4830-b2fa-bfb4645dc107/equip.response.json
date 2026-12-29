@@ -1,0 +1,43 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "cook",
+      "text": "Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "middels stor kjele",
+        "måleskjeer",
+        "sleiv"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "serve",
+      "text": "Server over varm, ferdigkokt ris.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "målebeger"
+      ]
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

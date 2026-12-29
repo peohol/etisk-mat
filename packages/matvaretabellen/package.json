@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit",
     "acquire": "tsx src/scripts/acquire.ts",
     "acquire-edible-part": "tsx src/scripts/acquireEdiblePart.ts",
-    "acquire-animal-share": "tsx src/scripts/acquireAnimalShare.ts"
+    "acquire-animal-share": "tsx src/scripts/acquireAnimalShare.ts",
+    "acquire-cooked-form": "tsx src/scripts/acquireCookedForm.ts",
+    "import-usda": "tsx src/scripts/importUsda.ts"
   },
   "dependencies": {
     "@etisk-mat/density": "workspace:*",

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { CookedForm } from "./cookedForm";
+import { GramPerPieceBySize } from "./pieceSize";
 import { Allergen } from "./allergen";
 import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { SourceMetadata } from "./source";
@@ -95,6 +97,11 @@ export const Ingredient = z
      */
     gramPerPiece: z.number().positive().optional(),
     /**
+     * Kildens vekt for små og store stykker (potet: 30 og 100 g), når den har egne mål for størrelsene (#918).
+     * Leses med `gramPerPieceFor`, som velger etter hva oppskriften sier. Valgfritt og additivt.
+     */
+    gramPerPieceBySize: GramPerPieceBySize.optional(),
+    /**
      * Kildebelagte standardvekter per TELT DELENHET (ADR 0099/0123), nøklet på delenhets-etiketten
      * (samme vokabular som `RecipeIngredient.countedUnit`, f.eks. «fedd»/«skive»/«båt»). Verdien er gram
      * per delenhet (f.eks. `{ fedd: 3 }` for hvitløk). Skiller seg fra `gramPerPiece` (hel vare): en
@@ -103,10 +110,16 @@ export const Ingredient = z
      */
     gramPerCountedUnit: z.record(z.string().min(1), z.number().positive()).optional(),
     /**
-     * Spiselig andel av hel vare, i (0, 1] (Matvaretabellens `ediblePart`, issue #645): 0,46 for vannmelon.
-     * Brukes bare til å regne butikkprisen om til pris per spiselig kilo. Utelatt = kilden har den ikke.
+     * Spiselig andel av varen slik den selges hel, i (0, 1] (Matvaretabellens `ediblePart`, issue #645): 0,46
+     * for vannmelon. Er matvaren uten skinn, teller skinnet som avfall (#886): 0,56 for hel kylling.
+     * Regner butikkprisen om til pris per spiselig kilo. Utelatt = kilden har den ikke.
      */
     edibleFraction: z.number().positive().max(1).optional(),
+    /**
+     * Omregningen fra kokt til tørr vare (ris, pasta), når kilden har begge (#932). Tallene ellers på ingrediensen
+     * gjelder den tørre varen. Leses med `cookedFormOfLine`.
+     */
+    cookedForm: CookedForm.optional(),
     description: z.string().optional(),
     /**
      * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens

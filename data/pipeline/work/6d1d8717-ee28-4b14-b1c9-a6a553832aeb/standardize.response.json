@@ -1,0 +1,185 @@
+{
+  "id": "recipe-auberginepanne-med-kikerter-og-brokkoli",
+  "title": "Auberginepanne med kikerter og brokkoli",
+  "slug": "auberginepanne-med-kikerter-og-brokkoli",
+  "description": "Aubergine, sopp, kikerter og brokkoli småkokt i tomat med estragon og fersk basilikum.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "i terninger",
+      "sourceLines": [
+        "1 green bell pepper, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "hakket",
+      "sourceLines": [
+        "2 cloves garlic, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-aubergine",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "delt i fire og skåret i skiver",
+      "note": "liten, eller 2 små italienske auberginer",
+      "sourceLines": [
+        "1 small eggplant (aubergine) or 2 Italian eggplants, quartered and sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-sjampinjong",
+      "displayQuantity": 8,
+      "displayUnit": "stk",
+      "form": "i skiver",
+      "note": "eller annen sopp",
+      "sourceLines": [
+        "6–8 mushrooms, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-hermetiske-tomater",
+      "displayQuantity": 400,
+      "displayUnit": "g",
+      "canonicalQuantity": 400,
+      "canonicalUnit": "g",
+      "form": "i terninger",
+      "condition": "hermetisert",
+      "note": "1 boks, med væsken",
+      "sourceLines": [
+        "1 can (15 oz / 400 g) diced tomatoes"
+      ]
+    },
+    {
+      "ingredientId": "ing-hermetiske-kikerter",
+      "displayQuantity": 400,
+      "displayUnit": "g",
+      "canonicalQuantity": 400,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "note": "1 boks, uten væsken",
+      "sourceLines": [
+        "1 can (15 oz / 400 g) chickpeas, drained"
+      ]
+    },
+    {
+      "ingredientId": "ing-estragon",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp tarragon"
+      ]
+    },
+    {
+      "ingredientId": "ing-brokkoli",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "form": "i små buketter",
+      "sourceLines": [
+        "2–3 cups (200–250 g) broccoli, cut into small florets"
+      ]
+    },
+    {
+      "ingredientId": "ing-basilikum",
+      "displayQuantity": 12,
+      "displayUnit": "stk",
+      "countedUnit": "blad",
+      "condition": "fersk",
+      "note": "gjerne thaibasilikum",
+      "sourceLines": [
+        "8–12 fresh basil leaves (preferably Thai basil)"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "unspecifiedQuantity": true,
+      "form": "nykvernet",
+      "note": "etter smak",
+      "sourceLines": [
+        "freshly ground black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-ris",
+      "unspecifiedQuantity": true,
+      "isGarnish": true,
+      "note": "til servering, eller couscous",
+      "sourceLines": [
+        "rice or couscous"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skjær paprikaen i terninger, og hakk hvitløken.",
+    "Del auberginen i fire på langs, og skjær den i skiver.",
+    "Skjær sjampinjongene i skiver.",
+    "Del brokkolien i små buketter.",
+    "Hell væsken av kikertene."
+  ],
+  "cookingSteps": [
+    "Fres paprika og hvitløk i olivenoljen på middels varme i noen minutter.",
+    "Tilsett sjampinjong og aubergine, og stek videre i 5 minutter. Rør ofte.",
+    "Rør inn de hermetiske tomatene med væsken, kikertene og estragonen.",
+    "Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
+    "Rør inn basilikum og brokkoli.",
+    "La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+    "Smak til med salt og svart pepper.",
+    "Server med ris."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Skjær paprikaen i terninger, og hakk hvitløken.",
+    "Del auberginen i fire på langs, og skjær den i skiver.",
+    "Skjær sjampinjongene i skiver.",
+    "Del brokkolien i små buketter.",
+    "Hell væsken av kikertene.",
+    "Fres paprika og hvitløk i olivenoljen på middels varme i noen minutter.",
+    "Tilsett sjampinjong og aubergine, og stek videre i 5 minutter. Rør ofte.",
+    "Rør inn de hermetiske tomatene med væsken, kikertene og estragonen.",
+    "Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
+    "Rør inn basilikum og brokkoli.",
+    "La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+    "Smak til med salt og svart pepper.",
+    "Server med ris."
+  ]
+}

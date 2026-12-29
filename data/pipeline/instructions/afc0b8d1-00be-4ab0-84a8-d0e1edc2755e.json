@@ -1,0 +1,12 @@
+{
+  "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
+  "instructions": [
+    {
+      "issueId": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-unused_equipment-saks",
+      "action": "dismiss",
+      "instruction": "Falsk alarm. Saksen brukes i steget «Klipp til 4 ark aluminiumsfolie på omtrent 50 cm», men sjekken leter etter ordet «saks». Utstyrslisten og stegene er riktige. Kontroll: Steget «Klipp til 4 ark aluminiumsfolie» krever saks, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.",
+      "context": "Ubrukt utstyr/beholder: Saks",
+      "recordedAt": "2026-12-28T20:49:29.39+00:00"
+    }
+  ]
+}

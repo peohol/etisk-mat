@@ -1,0 +1,12 @@
+{
+  "id": "ing-kyllingfilet",
+  "canonicalName": "Kyllingfilet",
+  "slug": "kyllingfilet",
+  "category": "kjøtt",
+  "description": "Kanoniseringsforbehold: «Kylling» i korpuset (ing-kylling) er hel kylling. Næringen for filet er matvare 03.205.",
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T19:21:32.428Z",
+  "updatedAt": "2026-12-28T19:21:32.428Z"
+}

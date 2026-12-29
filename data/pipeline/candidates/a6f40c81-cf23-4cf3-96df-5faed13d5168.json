@@ -1,0 +1,28 @@
+{
+  "id": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Koshary_(Egyptian_Pasta_Salad_with_Rice_and_Lentils)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:koshary_(egyptian_pasta_salad_with_rice_and_lentils)",
+  "recipeId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
+  "submissionId": "31eb4e4f-1c2b-5782-8d77-6374c7fc949d",
+  "sourceTitle": "Cookbook:Koshary (Egyptian Pasta Salad with Rice and Lentils)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798492560563-b5558744-4e63-4d38-bdd2-6115b1009576",
+    "run-1798492658290-d56c0a98-0604-467e-bd55-608a73ddc410",
+    "run-1798492702559-3dc7ee37-01bf-4ce3-aa70-daf932b1be87",
+    "run-1798492819435-85af4c06-3431-4416-ad51-ed5adde042f2",
+    "24e7bc83-2f0b-449b-8e83-2985031d7611",
+    "ca3d7dc0-ace3-4f29-8ab8-cfaf2a565d84",
+    "run-1798495168113-253d85ed-f882-4831-901c-3ea15f02c7fa",
+    "run-1798495269827-1245f770-d7bb-413a-966e-969cba7b3166",
+    "run-1798495298899-afca2b19-0673-43f1-a633-8754a792510f",
+    "run-1798540395882-210d0f5b-173a-4e01-bd97-d20ec38839a3",
+    "run-1798540561693-577b814f-cb30-4e22-99f8-d1df4c32cde2",
+    "run-1798542445038-23d9562e-5cab-4444-81bf-e1b94325fb0c",
+    "run-1798542469046-e5e52e43-4fe4-4bd2-8166-121161ca2e9d"
+  ],
+  "discoveredAt": "2026-12-28T21:15:13.867Z",
+  "statusChangedAt": "2026-12-29T11:07:49.166Z"
+}

@@ -51,4 +51,17 @@ describe("DB-bevis i skåringen", () => {
       ).map((e) => e.id),
     ).toEqual(["f-avskoging", "db-klima", "db-vann"]);
   });
+
+  it("avskogingsrisikoen fra koden går foran den som ble lagret ved fyllingen (#935)", () => {
+    const risk = (id: string) => item(id, "x", "environment", "biodiversity_risk");
+    const climate = item("db-klima", "x", "environment");
+    const ids = (files: EvidenceItem[], db: EvidenceItem[]) =>
+      preferDbEvidence(files, db).map((e) => e.id);
+    expect(ids([risk("f-avskoging")], [climate, risk("db-avskoging")])).toEqual([
+      "f-avskoging",
+      "db-klima",
+    ]);
+    // Uten et trinn i koden gjelder det lagrede.
+    expect(ids([], [climate, risk("db-avskoging")])).toEqual(["db-klima", "db-avskoging"]);
+  });
 });

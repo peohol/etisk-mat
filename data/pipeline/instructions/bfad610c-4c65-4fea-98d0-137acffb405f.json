@@ -1,0 +1,12 @@
+{
+  "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+  "instructions": [
+    {
+      "issueId": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-source_deviation-line2",
+      "action": "correct_from_source",
+      "instruction": "Kilden sier i merknadene: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, så av de 2 koppene (474 ml) er halvparten kraft, 237 ml, og resten kokevann. Nytt steg 3 ber leseren spare kokevannet, og steg 6 bruker begge deler. Ellers er stegene uendret. Notatet sier hva som gjelder for ferdigkokte kikerter, der kilden bruker bare kraft. Kokevannet er ikke en egen ingrediens: det er vann fra kikertene linjen alt har med. Kontroll: Lest mot kildeteksten: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, og 2 cups = 474 ml, så kraften blir 474 ÷ 2 = 237 ml og kokevannet like mye. Notatet for ferdigkokte kikerter (474 ml ren kraft) følger av samme setning. Stegene er sammenlignet med dagens ti steg: nytt steg 3 står etter kokingen og før hakkingen, steg 6 har fått «og kokevannet», og de andre ni er ordrett uendret. Inndelingen i forberedelser og tilbereding lages på nytt ved neste kjøring, så den må sjekkes da, sammen med at de veiledede stegene sier 237 ml og ber leseren spare kokevannet før kikertene helles av.",
+      "context": "Avviker fra kilden (linje 3)",
+      "recordedAt": "2026-12-28T06:46:50.888+00:00"
+    }
+  ]
+}

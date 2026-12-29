@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB, massValueOf } from "@etisk-mat/domain";
 import type { EvidenceValueUnit, Ingredient, Score } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -20,7 +20,7 @@ import {
 } from "@etisk-mat/ui";
 import type { IconName, SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
-import { edibleFractionOf } from "@/data/ingredient-data-borrow";
+import { edibleFractionOf, nutritionTableNote } from "@/data/ingredient-data-borrow";
 import {
   ingredientEdiblePrice,
   ingredientPriceView,
@@ -169,12 +169,15 @@ function conversionsFor(ingredient: Ingredient): [string, string][] {
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
   }
   if (ingredient.gramPerPiece) rows.push(["1 stk", `${ingredient.gramPerPiece} g (anslått)`]);
+  const gramPerSlice = massValueOf(ingredient, "gramPerCountedUnit.skive");
+  if (gramPerSlice) rows.push(["1 skive", `${fmtQty(gramPerSlice)} g (anslått)`]);
   return rows;
 }
 
 const MASS_FACT_LABEL: Record<MassFactNote["attribute"], string> = {
   densityGramPerMl: "Vekten per volum",
   gramPerPiece: "Vekten per stykk",
+  "gramPerCountedUnit.skive": "Vekten per skive",
 };
 
 /** Kilden til hvert tall på «Volum og vekt»-kortet. En lånt vekt merkes for seg, med hvor den er lånt fra. */
@@ -466,6 +469,7 @@ export default async function IngredientDetailPage({
   // Deklarativt datalån (ADR 0130): «lånt fra X»-forklaring når næring/tetthet er lånt fra en lignende
   // ingrediens (f.eks. limesaft ← sitronsaft). Bygges til menneskelesbare setninger med kildelenke.
   const borrow = corpus?.borrow ?? null;
+  const tableNote = nutritionTableNote(ingredient.canonicalName, borrow);
   const borrowSentences: {
     text: string;
     lender: { name: string; slug: string };
@@ -706,18 +710,12 @@ export default async function IngredientDetailPage({
         />
       ) : null}
 
-      {borrowSentences.length > 0 || borrow?.standInFoodName ? (
+      {borrowSentences.length > 0 || tableNote ? (
         <div
           className="em-card em-card--pad"
           style={{ marginBottom: 22, maxWidth: 760, borderLeft: "3px solid var(--em-clay)" }}
         >
-          {borrow?.standInFoodName ? (
-            <p style={{ margin: 0, fontSize: 14 }}>
-              Matvaretabellen har ikke {ingredient.canonicalName.toLowerCase()}, så vi bruker
-              næringsinnholdet i «{borrow.standInFoodName}», som er det nærmeste vi har funnet.
-              Tallene er derfor mer usikre.
-            </p>
-          ) : null}
+          {tableNote ? <p style={{ margin: 0, fontSize: 14 }}>{tableNote}</p> : null}
           {borrowSentences.map((sentence) => (
             <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14 }}>
               {sentence.text}{" "}
@@ -886,7 +884,7 @@ export default async function IngredientDetailPage({
                 {ediblePrice ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {ediblePrice.kind === "corrected"
-                      ? `Prisen gjelder hel vare. Omtrent ${ediblePrice.ediblePercent} % er spiselig (Matvaretabellen), så oppskriftene regner med ca. ${formatNok(ediblePrice.nokPerKg)} kr per kilo spiselig vare.`
+                      ? `Prisen gjelder hel vare. Omtrent ${ediblePrice.ediblePercent} % er spiselig (regnet fra Matvaretabellen), så oppskriftene regner med ca. ${formatNok(ediblePrice.nokPerKg)} kr per kilo spiselig vare.`
                       : "Vi vet ikke hvor mye av varen som er skall, stein eller lignende. Oppskriftene bruker derfor kiloprisen som den er."}
                   </p>
                 ) : null}

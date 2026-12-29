@@ -1,0 +1,32 @@
+{
+  "id": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwest_Pasta",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:southwest_pasta",
+  "recipeId": "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder",
+  "submissionId": "fd37d473-2c9a-5573-9fe3-3f28f03fd388",
+  "sourceTitle": "Cookbook:Southwest Pasta",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798485393344-e2d4b5ea-06fe-4342-b7b4-0ec2a040077e",
+    "run-1798485495222-c7d6e9c8-0804-4bf7-b49e-399ca90c839e",
+    "run-1798485520157-4f64cfdf-ac0d-4320-afcd-8aa9a292d292",
+    "run-1798485703033-702f3672-d5a5-4977-b135-0975b6aa7dd0",
+    "9cdaffc1-c7ba-40a6-a0a5-06294f158ca5",
+    "254ecdfc-d3fd-4bfd-9644-8f54e4797675",
+    "run-1798489165372-5c7905f4-d2be-45f7-acd5-542f8d88e43a",
+    "run-1798489285611-4359694a-c270-47e9-ad57-f9121501332b",
+    "run-1798489363042-1441e5e9-723f-49af-a9ea-0dbba9fca647",
+    "c700c75c-ae5e-4872-8fda-1ffa3510a82a",
+    "run-1798491261658-436ba916-0f46-43a5-91d3-7be680d10e80",
+    "run-1798491300505-c6ec0efa-f86e-428b-9c9c-48dd70c77cc6",
+    "run-1798491354619-a499e225-b5d0-4b42-a1fa-ffae81a5175a",
+    "run-1798540391815-0ce9d465-aad1-41a3-bcf6-13fdfee4ee0b",
+    "run-1798540554778-a997c18d-d87e-4c34-bf79-ff367820e1f3",
+    "run-1798542447683-5ce45587-a49e-43d1-b9d8-fe0208516429",
+    "run-1798542473326-0b3e3e4c-d6e3-4da6-9f27-d3ab6d37867d"
+  ],
+  "discoveredAt": "2026-12-28T19:15:33.351Z",
+  "statusChangedAt": "2026-12-29T11:07:53.477Z"
+}

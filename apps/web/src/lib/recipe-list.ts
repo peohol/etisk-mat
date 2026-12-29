@@ -1,12 +1,15 @@
 import {
   NO_RECIPE_CATEGORIES,
   countRecipeCategories,
+  dietSatisfies,
   matchesRecipeCategories,
 } from "@etisk-mat/domain";
 import type {
   RecipeAllergens,
   RecipeCategories,
   RecipeCategoryCounts,
+  RecipeDiet,
+  RecipeFilterPreferences,
   RecipeSortDirection,
   RecipeSortKey,
   Score,
@@ -38,9 +41,10 @@ export interface RecipeListItem {
   /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */
   categories?: RecipeCategories;
   scores: Score[];
+  /** Kostmerket når det er sikkert, ellers null. */
+  diet: RecipeDiet | null;
   dietChips: RecipeCardChip[];
   rating?: { average: number; count: number };
-  healthValue: number | null;
   searchText: string;
   /** Distinkte ingrediens-id-er i retten (for «unngå bestemte ingredienser»-filteret). */
   ingredientIds: string[];
@@ -50,24 +54,52 @@ export interface RecipeListItem {
   imageUrl?: string;
 }
 
-/** Filter-delmengde (kategorier/min-skårer). Sortering og kcal-mål huskes separat på recipeFilters. */
-export interface Filters {
+/** Filter-delmengde (kategorier/kosthold/min-skårer). Sortering og kcal-mål huskes separat på recipeFilters. */
+export interface Filters extends Record<MinScoreKey, number> {
   categories: RecipeCategories;
-  minHealth: number;
-  minEnvironment: number;
-  minEthics: number;
+  /** `null` = alle retter. */
+  diet: RecipeDiet | null;
+}
+
+/** Valgene i kostfilteret. «Vegetar» tar med veganske retter. */
+export const DIET_OPTIONS: readonly [RecipeDiet | null, string][] = [
+  [null, "Alle"],
+  ["vegetarisk", "Vegetar"],
+  ["vegansk", "Vegansk"],
+];
+
+/** Minsteskårene det kan filtreres på, i samme rekkefølge som skårene på kortene. */
+export const MIN_SCORE_FILTERS = [
+  { key: "minHealth", dimension: "health", label: "Minimum helseskår" },
+  { key: "minEnvironment", dimension: "environment", label: "Minimum miljøskår" },
+  { key: "minWelfare", dimension: "welfare", label: "Minimum dyrevelferdsskår" },
+  { key: "minEthics", dimension: "ethics", label: "Minimum etikkskår" },
+] as const satisfies readonly {
+  key: keyof RecipeFilterPreferences;
+  dimension: ScoreDimension;
+  label: string;
+}[];
+type MinScoreKey = (typeof MIN_SCORE_FILTERS)[number]["key"];
+
+/** Bare minsteskårene fra lagrede valg eller søkekriterier. 0 = ingen grense. */
+export function minimumScores(
+  from: Partial<Record<MinScoreKey, number>>,
+): Record<MinScoreKey, number> {
+  return Object.fromEntries(MIN_SCORE_FILTERS.map(({ key }) => [key, from[key] ?? 0])) as Record<
+    MinScoreKey,
+    number
+  >;
 }
 
 export const DEFAULT_FILTERS: Filters = {
   categories: NO_RECIPE_CATEGORIES,
-  minHealth: 0,
-  minEnvironment: 0,
-  minEthics: 0,
+  diet: null,
+  ...minimumScores({}),
 };
 
 /**
  * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone («mest mulig
- * helse/miljø/etikk for pengene»). Pris og ratioene bruker det kcal-skalerte kr/porsjon-estimatet,
+ * helse/miljø/dyrevelferd/etikk for pengene»). Pris og ratioene bruker det kcal-skalerte kr/porsjon-estimatet,
  * så de følger kcal-målet i søket.
  */
 export type SortKey = RecipeSortKey;
@@ -79,9 +111,11 @@ export const SORT_OPTIONS: [SortKey, string][] = [
   ["price", "Pris"],
   ["health", "Helseskår"],
   ["environment", "Miljøskår"],
+  ["welfare", "Dyrevelferdsskår"],
   ["ethics", "Etikkskår"],
   ["ratio-health", "Helse per krone"],
   ["ratio-environment", "Miljø per krone"],
+  ["ratio-welfare", "Dyrevelferd per krone"],
   ["ratio-ethics", "Etikk per krone"],
 ];
 
@@ -140,10 +174,12 @@ export function sortMetric(
     }
     case "health":
     case "environment":
+    case "welfare":
     case "ethics":
       return dimensionSortValue(item, key);
     case "ratio-health":
     case "ratio-environment":
+    case "ratio-welfare":
     case "ratio-ethics": {
       // Skår per krone deler to usikre anslag. Vi deler de viste tallene og runder kvotienten grovt
       // (to gjeldende siffer), så bare tydelige forskjeller gir ulik rang (se RATIO_CAVEAT).
@@ -192,19 +228,14 @@ export function sortRecipes(
     .map(({ item }) => item);
 }
 
-function matchesSearchAndScores(item: RecipeListItem, query: string, filters: Filters): boolean {
+function matchesOtherFilters(item: RecipeListItem, query: string, filters: Filters): boolean {
   if (query && !item.searchText.includes(query)) return false;
-  if (filters.minHealth > 0 && (item.healthValue == null || item.healthValue < filters.minHealth))
-    return false;
-  if (filters.minEnvironment > 0) {
-    const env = dimensionValue(item, "environment");
-    if (env == null || env < filters.minEnvironment) return false;
-  }
-  if (filters.minEthics > 0) {
-    const ethics = dimensionValue(item, "ethics");
-    if (ethics == null || ethics < filters.minEthics) return false;
-  }
-  return true;
+  if (filters.diet !== null && !dietSatisfies(item.diet, filters.diet)) return false;
+  return MIN_SCORE_FILTERS.every(({ key, dimension }) => {
+    if (filters[key] <= 0) return true;
+    const value = dimensionValue(item, dimension);
+    return value != null && value >= filters[key];
+  });
 }
 
 /**
@@ -221,7 +252,7 @@ export function filterRecipes(
   }: { query: string; filters: Filters; exclusion: ExclusionPrefs; showExcluded: boolean },
 ): { matching: RecipeListItem[]; counts: RecipeCategoryCounts } {
   const q = query.trim().toLowerCase();
-  const others = items.filter((item) => matchesSearchAndScores(item, q, filters));
+  const others = items.filter((item) => matchesOtherFilters(item, q, filters));
   const counted = showExcluded ? others : partitionByExclusions(others, exclusion).visible;
   return {
     matching: others.filter((item) => matchesRecipeCategories(item.categories, filters.categories)),

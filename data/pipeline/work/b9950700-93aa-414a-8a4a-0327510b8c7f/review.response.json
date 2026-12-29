@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Hvor mye av paneringen som fester seg, er et anslag (omtrent en tredel). Oljen i paneringen regnes nå med i samme andel. Blir mer av blandingen spist, blir det mer fett og energi enn vist."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Oljen som dryppes over fisken, er anslått til 8 g. Salaten er anslått til 100 g per person. Dressingen er ikke regnet med, så fett og energi er trolig noe for lave."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden skriver «2 ea. (200 g) hake fillets». Vekten er tolket som 200 g til sammen, men kan også leses som 200 g per filet. Da ville fiskemengden vært dobbelt så stor."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (omtrent 67) har 8 % sikkerhet, og etikk (omtrent 69) har 28 %. Det står i forbeholdene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Vekten av brødsmulene er lånt fra kavring. Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

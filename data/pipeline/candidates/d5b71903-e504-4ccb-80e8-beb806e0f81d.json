@@ -1,6 +1,6 @@
 {
   "id": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Salmon",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:crispy_salmon",
@@ -17,8 +17,30 @@
     "869d629f-56a6-4678-ae6e-8b14d5b471bc",
     "run-1798434729591-02b63717-fa1b-4f65-b8fa-103eea37e953",
     "run-1798434730926-39abe0d9-cc2c-4969-a7b1-ca8d6509871c",
-    "run-1798434732606-0e798172-01a2-42a0-8bb0-f22d023f7177"
+    "run-1798434732606-0e798172-01a2-42a0-8bb0-f22d023f7177",
+    "a79dd17c-7bcb-46f3-a9a7-579034db1980",
+    "run-1798437099291-4989f09a-5690-444e-8307-8932dcc990fc",
+    "run-1798437120315-a0eb208c-7b9f-402c-b735-f28ee2a3c3f0",
+    "run-1798437168387-9d5d1aff-1711-43b0-9b71-dca3a8dbfa29",
+    "7f99fb5b-6b73-4081-8fbe-1dc2909b1a5f",
+    "run-1798441653641-6539f995-cea5-4128-804c-430863fd5a14",
+    "run-1798441670881-f53df2e2-1d48-48d9-94bc-2fb465c0ec3c",
+    "run-1798441692318-3623907b-9d24-485b-9b61-869f022544a1",
+    "83d3b989-2b31-4308-a8f5-65b3a2c8c8f6",
+    "run-1798453252984-58d2117d-409e-4453-9cde-b7e8f978fa98",
+    "run-1798453258861-bb3cbd81-f210-4a53-a9b4-361756c9564f",
+    "run-1798453270648-b25a1afb-4902-4860-88d4-4ec2a4428c72",
+    "5f89bcdf-a310-4ac6-85c7-0fb62a9f8e99",
+    "run-1798456277746-a0e0cdf3-039c-4663-a1e0-8bd8b0972555",
+    "run-1798456282862-7b1746ac-1849-402b-8453-70284bfbfd64",
+    "run-1798456296363-4ccacab4-03dd-4581-9597-f78b50391959",
+    "a1e3e469-238f-4721-9667-c7d4a336ce3e",
+    "run-1798458085080-065f02f3-c24d-435b-bb19-52b010278a4a",
+    "run-1798458093907-ea67ef8f-8e58-4cb2-8fa1-081aec6765d1",
+    "run-1798458110314-45548380-9ca7-410d-b39f-abd53483d4e1",
+    "run-1798540402907-88597e24-919d-4e54-889c-3f3599ec14bc",
+    "run-1798540573838-c6a3323f-ba73-42a1-b154-e164406971b8"
   ],
   "discoveredAt": "2026-12-28T04:20:02.918Z",
-  "statusChangedAt": "2026-12-28T05:12:12.700Z"
+  "statusChangedAt": "2026-12-29T10:36:14.078Z"
 }

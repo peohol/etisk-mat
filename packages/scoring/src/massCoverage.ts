@@ -37,11 +37,30 @@ export function dataMassCoverage(basis: MassCoverageBasis, coveredMassGrams: num
   return Math.min(1, coveredMassGrams / resolved);
 }
 
-/** Holdes linjen utenfor dekningen? «Etter smak» og hele krydder som tas ut før servering. */
+/** Holdes linjen utenfor dekningen? «Etter smak», hele krydder som tas ut før servering og urter i blader. */
 export function isNegligibleMassLine(
   line: MassCoverageBasis["unresolvedMassLines"][number],
 ): boolean {
-  return line.reason === "unspecified_quantity" || line.negligible === true;
+  return line.reason === "unspecified_quantity" || line.uncounted !== undefined;
+}
+
+/**
+ * Grunnlaget uten linjene som mangler masse, men der området er avgjort «ikke aktuelt» (ADR 0178): de
+ * bidrar 0 uansett vekt, og trekker derfor ikke ned dekningen.
+ */
+export function withoutNotApplicableLines<T extends MassCoverageBasis>(
+  basis: T,
+  notApplicableIngredientIds: ReadonlySet<string>,
+): Pick<T, keyof MassCoverageBasis> {
+  const unresolvedMassLines = basis.unresolvedMassLines.filter(
+    (line) => !notApplicableIngredientIds.has(line.ingredientId),
+  );
+  return {
+    unresolvedMassLines,
+    totalLines: basis.totalLines - (basis.unresolvedMassLines.length - unresolvedMassLines.length),
+    resolvedLines: basis.resolvedLines,
+    totalResolvedMassGrams: basis.totalResolvedMassGrams,
+  };
 }
 
 /** Er rettens masse tilstrekkelig løst (etter vekt der det går, ellers linjebasert)? */

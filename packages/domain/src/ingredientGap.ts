@@ -12,3 +12,19 @@ export type IngredientGapDimension = z.infer<typeof IngredientGapDimension>;
 export function gapDimensionKey(ingredientId: string, dimension: string): string {
   return `${ingredientId}::${dimension}`;
 }
+
+/**
+ * Ingrediensene der et område er avklart «ikke aktuelt», fra et sett av {@link gapDimensionKey}-nøkler
+ * (`closedGaps`, ADR 0178). De bidrar 0 og teller som dekket i energi, klima og pris (#884).
+ */
+export function closedGapIngredientIds(
+  closedGaps: ReadonlySet<string>,
+  dimension: IngredientGapDimension,
+): Set<string> {
+  const suffix = gapDimensionKey("", dimension);
+  return new Set(
+    [...closedGaps]
+      .filter((key) => key.endsWith(suffix))
+      .map((key) => key.slice(0, -suffix.length)),
+  );
+}

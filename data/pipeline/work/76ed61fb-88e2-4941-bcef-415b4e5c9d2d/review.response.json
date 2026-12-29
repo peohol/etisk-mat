@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden lar leseren velge mellom røkt og fersk laks. Skårene bygger på fersk laks. Med røkelaks blir saltinnholdet klart høyere."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Fersk hakket dill og revet pepperrot er oppgitt i skjemål, og løken og sitronskiven i stykk. Vektene er usikre, men mengdene er små i retten."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferdsskåren har bare 26 % sikkerhet, selv om dyreprodukter står for over halvparten av kaloriene. Det står i forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Alkoholen i hvitvinen koker delvis bort. Skårene er regnet fra råvarene og tar ikke hensyn til det."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

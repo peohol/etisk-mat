@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -71,9 +76,15 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [3] Egg ← «Eggs, 2 ea. (100 g)»
 [4] Hvetemel ← «All-purpose flour, 2 cups (250 g)»
 [5] Natron ← «Baking soda, ½ tsp (2.3 g)»
-[6] Kjernemelk (surmelk eller kjernemelk) ← «Sour milk or buttermilk, ⅓ cup (81 g)»
-[7] Salt (¼ ts) ← «Salt, ¼ tsp (1.5 g)»
+[6] Kjernemelk (eller surmelk) ← «Sour milk or buttermilk, ⅓ cup (81 g)»
+[7] Salt ← «Salt, ¼ tsp (1.5 g)»
 [8] Vaniljeekstrakt ← «Vanilla extract, 1 tsp (4.2 g)»
+
+Fremgangsmåten slik leseren ser den:
+1. Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.
+2. Mos bananene i en stor bolle.
+3. Tilsett resten av ingrediensene, og rør godt til en jevn røre.
+4. Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Banana_Bread_I, råteksten lest 26.12.2026) oppgir ikke antall porsjoner: feltet «Servings» i oppskriftsboksen er tomt, og teksten nevner verken skiver eller utbytte. Den bakes i en brødform på 20 × 10 cm.

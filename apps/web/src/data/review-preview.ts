@@ -1,4 +1,5 @@
 import {
+  COATING_ROLE_LABELS_NB,
   planReviewResolutions,
   quantityText,
   SCORE_DIMENSION_LABELS_NB,
@@ -80,6 +81,8 @@ export interface ResolutionPreview {
 const RECIPE_RESCORE_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "set_quantity",
   "set_edible_weight",
+  "set_coating",
+  "correct_from_source",
   "add_ingredient",
   "set_servings",
   "remove",
@@ -112,7 +115,13 @@ export function formatIngredientLine(
   const extras: string[] = [];
   if (line.note) extras.push(line.note);
   if (line.edibleWeight) {
-    extras.push(`${Math.round(line.edibleWeight.fraction * 100)} % av vekten spises`);
+    extras.push(
+      `${Math.round(line.edibleWeight.fraction * 100)} % av vekten ${line.edibleWeight.productEan ? "er uten væske" : "spises"}`,
+    );
+  }
+  if (line.coating) extras.push(COATING_ROLE_LABELS_NB[line.coating.role]);
+  if (line.measuredAs) {
+    extras.push(line.measuredAs === "cooked" ? "målt ferdig kokt" : "målt før koking");
   }
   if (line.optional) extras.push("valgfri");
   if (line.subRecipeId) extras.push(`underoppskrift ${line.subRecipeId}`);

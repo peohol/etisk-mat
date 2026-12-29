@@ -7,6 +7,9 @@
   gate), ADR 0034/0035/0037 (skåringsformler), ADR 0026/0027 (RecipeStep/utstyr), ADR 0051
   (kildepolicy for crawling), `docs/scoring/principles.md`
 
+> Endret 29.12.2026: kravene om merkede beholdere og alle forberedelser først er erstattet av
+> [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md).
+
 ## Kontekst
 
 Repo-eier har beskrevet et sett agenter med klart definerte roller som sekvensielt skal ta en

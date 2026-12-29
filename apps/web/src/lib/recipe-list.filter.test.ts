@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { NO_RECIPE_CATEGORIES, type RecipeCategories, type Score } from "@etisk-mat/domain";
-import { filterRecipes, type Filters, type RecipeListItem } from "./recipe-list";
+import {
+  NO_RECIPE_CATEGORIES,
+  type RecipeCategories,
+  type Score,
+  type ScoreDimension,
+} from "@etisk-mat/domain";
+import { DEFAULT_FILTERS, filterRecipes, type Filters, type RecipeListItem } from "./recipe-list";
 
 /* Kategoriene sammen med søk, minsteskår og allergener. Selve ELLER/OG-regelen testes i domenepakken. */
 
@@ -16,28 +21,39 @@ const item = (
   energyPerServingKcal: null,
   categories: { ...NO_RECIPE_CATEGORIES, ...categories },
   scores: [],
+  diet: null,
   dietChips: [],
-  healthValue: 80,
   searchText: title,
   ingredientIds: [],
   allergens: { certain: [], varying: [], unknown: [] },
   ...rest,
 });
 
-const environment = (value: number) =>
-  [{ dimension: "environment", value, confidence: 0.8 }] as unknown as Score[];
+const scores = (values: Partial<Record<ScoreDimension, number>>) =>
+  Object.entries(values).map(([dimension, value]) => ({
+    dimension,
+    value,
+    confidence: 0.8,
+  })) as unknown as Score[];
 
 const items = [
-  item("linsesuppe", { meals: ["middag"], dishTypes: ["suppe"] }, { scores: environment(90) }),
+  item(
+    "linsesuppe",
+    { meals: ["middag"], dishTypes: ["suppe"] },
+    { scores: scores({ health: 80, environment: 90, welfare: 100 }) },
+  ),
   item(
     "fløtesuppe",
     { meals: ["middag"], dishTypes: ["suppe"] },
-    { allergens: { certain: ["melk"], varying: [], unknown: [] }, scores: environment(40) },
+    {
+      allergens: { certain: ["melk"], varying: [], unknown: [] },
+      scores: scores({ health: 80, environment: 40, welfare: 60 }),
+    },
   ),
   item(
     "linsegryte",
     { meals: ["middag"], dishTypes: ["gryterett"] },
-    { healthValue: 30, ingredientIds: ["ing-koriander"] },
+    { scores: scores({ health: 30 }), ingredientIds: ["ing-koriander"] },
   ),
 ];
 
@@ -53,9 +69,7 @@ const run = (
   const { matching, counts } = filterRecipes(items, {
     query: options.query ?? "",
     filters: {
-      minHealth: 0,
-      minEnvironment: 0,
-      minEthics: 0,
+      ...DEFAULT_FILTERS,
       ...filters,
       categories: { ...NO_RECIPE_CATEGORIES, ...filters.categories },
     },
@@ -81,6 +95,30 @@ describe("filterRecipes", () => {
     const strict = run({ minEnvironment: 60, categories: { meals: ["middag"] } });
     expect(strict.titles).toEqual(["linsesuppe"]);
     expect(strict.counts.dishTypes).toEqual({ suppe: 1 });
+  });
+
+  it("filtrerer på dyrevelferd, og tar ikke med retter uten vurdering når en grense er satt", () => {
+    expect(run().titles).toEqual(["linsesuppe", "fløtesuppe", "linsegryte"]);
+    expect(run({ minWelfare: 60 }).titles).toEqual(["linsesuppe", "fløtesuppe"]);
+    expect(run({ minWelfare: 65 }).titles).toEqual(["linsesuppe"]);
+  });
+
+  it("filtrerer på kosthold: vegetar tar med vegansk, og umerkede retter holdes utenfor", () => {
+    const diets = [
+      item("vegansk", {}, { diet: "vegansk" }),
+      item("vegetarisk", {}, { diet: "vegetarisk" }),
+      item("umerket", {}, { diet: null }),
+    ];
+    const chosen = (diet: Filters["diet"]) =>
+      filterRecipes(diets, {
+        query: "",
+        filters: { ...DEFAULT_FILTERS, diet },
+        exclusion: { excludedAllergens: [], excludedIngredientIds: [] },
+        showExcluded: false,
+      }).matching.map(({ title }) => title);
+    expect(chosen(null)).toEqual(["vegansk", "vegetarisk", "umerket"]);
+    expect(chosen("vegetarisk")).toEqual(["vegansk", "vegetarisk"]);
+    expect(chosen("vegansk")).toEqual(["vegansk"]);
   });
 
   it("teller ikke retter allergen- og ingrediensvalgene skjuler, før de vises likevel", () => {

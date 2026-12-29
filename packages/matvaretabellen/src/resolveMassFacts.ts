@@ -1,4 +1,4 @@
-import { AttributeProvenance, EvidenceItem } from "@etisk-mat/domain";
+import { AttributeProvenance, EvidenceItem, type GramPerPieceBySize } from "@etisk-mat/domain";
 import { bestAutoMatch, type MatchableFood } from "./matchFood";
 import {
   MATVARETABELLEN_FOODS_ENDPOINT,
@@ -9,12 +9,13 @@ import {
 } from "./sourceInfo";
 import {
   NORWEGIAN_TO_FAO,
-  NUTRITION_CONFIDENCE,
   faoSourcedDensityFor,
   massFactDescriptor,
+  portionWeightsOf,
   resolvePortionMassFacts,
   resolveSpoonDensityFact,
 } from "./mapFood";
+import { NUTRITION_CONFIDENCE } from "./nutritionTable";
 import { matvaretabellenTestSnapshot } from "./snapshot";
 
 /**
@@ -36,6 +37,8 @@ import { matvaretabellenTestSnapshot } from "./snapshot";
 export interface ResolvedIngredientMassFacts {
   densityGramPerMl?: number;
   gramPerPiece?: number;
+  /** Kildens vekt for små og store stykker (#918). */
+  gramPerPieceBySize?: GramPerPieceBySize;
   /** Kildebelagte standardvekter per telt delenhet (ADR 0123), nøklet på delenhet-etiketten. */
   gramPerCountedUnit?: Record<string, number>;
   /** Bevis som underbygger faktatallene (holdes utenfor ingrediensens nærings-`evidenceIds`). */
@@ -119,18 +122,7 @@ function fromMatvaretabellen(
   const source = matvaretabellenMassSource(ingredientId, row.raw.foodId, retrievedAt);
   const evidence: EvidenceItem[] = [];
   const attributeProvenance: AttributeProvenance[] = [];
-  const values: {
-    densityGramPerMl?: number;
-    gramPerPiece?: number;
-    gramPerCountedUnit?: Record<string, number>;
-  } = {};
-
   for (const fact of facts) {
-    if (fact.field === "gramPerCountedUnit" && fact.countedUnit !== undefined) {
-      (values.gramPerCountedUnit ??= {})[fact.countedUnit] = fact.value;
-    } else if (fact.field !== "gramPerCountedUnit") {
-      values[fact.field] = fact.value;
-    }
     const desc = massFactDescriptor(fact);
     const evidenceId = `ev-massfact-${idKey(ingredientId)}-${desc.key}`;
     evidence.push(
@@ -164,7 +156,7 @@ function fromMatvaretabellen(
   }
 
   return {
-    ...values,
+    ...portionWeightsOf(facts),
     evidence,
     attributeProvenance,
     source: "matvaretabellen",

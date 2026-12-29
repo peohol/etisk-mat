@@ -46,8 +46,9 @@ export const DEFAULT_RECIPE_FILTERS: RecipeFilterPreferences = {
   dishTypes: [],
   minHealth: 0,
   minEnvironment: 0,
+  minWelfare: 0,
   minEthics: 0,
-  diets: { vegansk: false, vegetarisk: false, glutenfri: false },
+  diet: null,
 };
 
 export const DEFAULT_PREFERENCES: PersistedPreferences = {

@@ -1,12 +1,15 @@
 import { z } from "zod";
 import type { Ingredient } from "./ingredient";
 import { hasPackageWeightNote } from "./packageWeightNote";
+import { gramPerPieceFor } from "./pieceSize";
 import type { RecipeIngredient } from "./recipe";
 
 /**
- * Vekt oppgitt med bein eller skall (issue #868). Næring, klima, dyrevelferd og etikk regnes av det som
- * spises, så en slik vekt ganges med matvarens spiselige andel fra Matvaretabellen. Prisen regnes av
- * vekten man kjøper. Regelen står bare her, og alle beregninger bruker den gjennom massen til linjen.
+ * Vekt oppgitt med bein, skall (issue #868) eller væske i boksen (#910). Næring, klima, dyrevelferd og etikk
+ * regnes av det som spises, så en slik vekt ganges med matvarens spiselige andel fra Matvaretabellen, eller for
+ * hermetikk med andelen av en butikkvare som er uten væske. Prisen regnes av vekten man kjøper, men kiloprisen
+ * for hermetikk er alt uten væske (ADR 20261228-zez8), så der regnes den av det som spises. Regelen står bare
+ * her, og alle beregninger bruker den gjennom massen til linjen.
  */
 
 /**
@@ -18,8 +21,13 @@ export const LineEdibleWeight = z
     fraction: z.number().positive().max(1),
     /** Matvaren i Matvaretabellen andelen er hentet fra. */
     foodId: z.string().min(1).optional(),
+    /** Strekkoden til butikkvaren andelen uten væske er hentet fra (#910). */
+    productEan: z.string().min(1).optional(),
   })
-  .strict();
+  .strict()
+  .refine(({ foodId, productEan }) => foodId === undefined || productEan === undefined, {
+    message: "Andelen kommer fra enten Matvaretabellen eller en butikkvare, ikke begge.",
+  });
 export type LineEdibleWeight = z.infer<typeof LineEdibleWeight>;
 
 /**
@@ -60,14 +68,48 @@ const lineTexts = (line: RecipeIngredient): string[] =>
     (text) => text !== undefined,
   );
 
-type WeightFacts = Pick<Ingredient, "edibleFraction" | "gramPerPiece" | "gramPerCountedUnit">;
+const AMOUNT = "[\\d½¼¾⅓⅔]\\s*-?\\s*(?:oz|ounces?|g|gram|kg|lbs?|pounds?)\\.?(?![\\p{L}])";
+const CONTAINER = "(?<![\\p{L}])(?:cans?|tins?|jars?|boks(?:en|er)?|glass(?:et)?)(?![\\p{L}])";
+/** Komma skiller ledd i kildelinjen, men ikke i et desimaltall. */
+const SAME_PHRASE = "(?:[^,;]|(?<=\\d),(?=\\d))*?";
+/** Boks eller glass med oppgitt vekt: «1 can (15 oz)», «10 oz (280 g) can», «1 boks (400 g)». */
+const SIZED_CONTAINER = new RegExp(
+  `${AMOUNT}${SAME_PHRASE}${CONTAINER}|${CONTAINER}${SAME_PHRASE}${AMOUNT}`,
+  "iu",
+);
+const LIQUID_REMOVED =
+  /(?<!\p{L})(?<!(?:not|ikke)\s+)(?:drained|avrent|avsilt|(?:uten|without)\s+(?:the\s+)?(?:væsken?|laken?|liquid|brine))(?!\p{L})/iu;
+/** Vekten som er oppgitt, er alt vekten uten væske: «10 oz drained weight», «avrent vekt 240 g». */
+const DRAINED_WEIGHT = /(?:drained|avrent|avsilt)\s+(?:weight|wt|vekt)/iu;
+
+/**
+ * Oppgir kilden vekten på en boks, og sier at væsken helles av («1 can (15 oz) black beans, drained»)? Da
+ * gjelder vekten trolig også væsken. Mål av maten selv («2 cups (480 g) chickpeas, drained») gjør det ikke.
+ * Bare kildens egne ord teller, ikke notatet modellen har skrevet.
+ */
+export const statesWeightWithLiquid = (sourceLines: readonly string[] | undefined): boolean =>
+  (sourceLines ?? []).some(
+    (text) => SIZED_CONTAINER.test(text) && LIQUID_REMOVED.test(text) && !DRAINED_WEIGHT.test(text),
+  );
+
+/** Kan vekten på linjen være med væsken i boksen? */
+export const lineWeightIncludesLiquid = (line: RecipeIngredient): boolean =>
+  line.canonicalUnit === "g" &&
+  line.canonicalQuantity !== undefined &&
+  !hasPackageWeightNote(line) &&
+  statesWeightWithLiquid(line.sourceLines);
+
+export type WeightFacts = Pick<
+  Ingredient,
+  "edibleFraction" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
+>;
 
 /** Er grammene regnet ut fra stykkvekten i Matvaretabellen? Den er alltid uten skall og bein. */
 function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefined): boolean {
   if (line.displayUnit !== "stk" || line.canonicalUnit !== "g") return false;
   const perPiece =
     line.countedUnit === undefined
-      ? facts?.gramPerPiece
+      ? gramPerPieceFor(line, facts)
       : facts?.gramPerCountedUnit?.[line.countedUnit];
   const grams = (line.displayQuantity ?? 0) * (perPiece ?? 0);
   return grams > 0 && Math.abs(grams - (line.canonicalQuantity ?? 0)) < 1e-6 * grams;
@@ -76,12 +118,12 @@ function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefine
 /**
  * Hvor mye av den oppgitte vekten som spises:
  * - `edible`: vekten er spiselig vekt, slik oppskriftsmengder ellers er. Ingenting å regne om.
- * - `gross`: vekten er med bein eller skall. `fraction` mangler når ingen kilde har andelen, og da er
+ * - `gross`: vekten er med bein, skall eller væske. `fraction` mangler når ingen kilde har andelen, og da er
  *   vekten ukjent. Den settes aldri til 100 %.
  *
  * Avgjørelsen på linjen går foran. Uten den gjelder ingrediensens andel når oppskriften selv sier at
  * vekten er med bein eller skall. Er ingrediensens andel 100 %, gjelder den en renset vare, og sier
- * ingenting om en linje med bein.
+ * ingenting om en linje med bein. Er vekten med væske, er andelen ukjent til den er avgjort.
  */
 export function lineEdibleWeight(
   line: RecipeIngredient,
@@ -91,24 +133,46 @@ export function lineEdibleWeight(
     const { fraction } = line.edibleWeight;
     return fraction === 1 ? { basis: "edible" } : { basis: "gross", fraction };
   }
+  if (lineWeightIncludesLiquid(line)) return { basis: "gross" };
   if (!lineWeightIncludesInedible(line) || isFromPieceWeight(line, facts))
     return { basis: "edible" };
   const fraction = standInEdibleFraction(facts?.edibleFraction);
   return { basis: "gross", ...(fraction !== undefined ? { fraction } : {}) };
 }
 
-/** Andelen prisen per kilo skal rettes med for linjen (se `ediblePrice`). */
+/**
+ * Notatet slik leseren ser det. Er vekten på linjen med væsken i boksen, er «uten væsken» feil ved siden av den.
+ * Da står det i stedet hva man skal gjøre: «420 g … 1 boks, hell av væsken» (#910).
+ */
+export const lineNoteText = ({
+  note,
+  edibleWeight,
+}: Pick<RecipeIngredient, "note" | "edibleWeight">): string | undefined =>
+  edibleWeight?.productEan === undefined
+    ? note
+    : note?.replace(/(?<!\p{L})uten væsken?(?!\p{L})/u, "hell av væsken");
+
+/**
+ * Andelen prisen per kilo skal rettes med for linjen (se `ediblePrice`): hvor mye av varen, slik den selges,
+ * som spises. Er vekten avgjort med en matvare uten skinn, må man kjøpe mer enn oppskriften oppgir (#886).
+ * `soldFractionByFoodId` er andelene fra Matvaretabellen.
+ */
 export function lineEdibleFraction(
   line: RecipeIngredient,
   facts: WeightFacts | undefined,
+  soldFractionByFoodId: ReadonlyMap<string, number>,
 ): number | undefined {
   const weight = lineEdibleWeight(line, facts);
-  return weight.basis === "gross" ? weight.fraction : facts?.edibleFraction;
+  // Kiloprisen for hermetikk er alt uten væske, så vekten skal ikke rettes en gang til (#910).
+  const isDrained = line.edibleWeight?.productEan !== undefined;
+  if (weight.basis === "edible" || isDrained) return facts?.edibleFraction;
+  const foodId = line.edibleWeight?.foodId;
+  return (foodId && soldFractionByFoodId.get(foodId)) || weight.fraction;
 }
 
 /** Dyr som selges hele, på norsk og engelsk. */
 const ANIMALS =
-  "kylling(?:er)?|høne|høns|and|gås|kalkun|kanin|ørret(?:er)?|makrell(?:er)?|sild|rødspetter?|" +
+  "kylling(?:er)?|høne|høns|gås|kalkun|kanin|ørret(?:er)?|makrell(?:er)?|sild|rødspetter?|" +
   "chickens?|hens?|ducks?|goose|turkeys?|rabbits?|trouts?|mackerels?|herrings?";
 
 /** Stykningsdeler og hele dyr som vanligvis selges med bein eller skall, på norsk og engelsk. */
@@ -149,9 +213,9 @@ const WITHOUT_BONE = new RegExp(
 );
 
 /**
- * Må det avgjøres om vekten på linjen er med bein eller skall? Ja for kjøtt, fisk og skalldyr oppgitt i
- * vekt når ordlyden tyder på bein eller skall («chicken parts»), og for alle varer når oppskriften selv
- * sier det. Koden foreslår bare spørsmålet; svaret krever kildens tekst og uavhengig kontroll.
+ * Må det avgjøres om vekten på linjen er med bein, skall eller væske? Ja for en boks der væsken helles av, for
+ * kjøtt, fisk og skalldyr oppgitt i vekt når ordlyden tyder på bein eller skall («chicken parts»), og for alle
+ * varer når oppskriften selv sier det. Koden foreslår bare spørsmålet; svaret krever kildens tekst og uavhengig kontroll.
  */
 export function needsEdibleWeightDecision(
   line: RecipeIngredient,
@@ -159,6 +223,7 @@ export function needsEdibleWeightDecision(
 ): boolean {
   if (line.edibleWeight !== undefined || line.subRecipeId !== undefined) return false;
   if (line.canonicalUnit !== "g" || hasPackageWeightNote(line)) return false;
+  if (lineWeightIncludesLiquid(line)) return true;
   if (isFromPieceWeight(line, ingredient)) return false;
   if (lineWeightIncludesInedible(line)) return true;
   if (ingredient.category !== "kjøtt" && ingredient.category !== "fisk_skalldyr") return false;

@@ -1,0 +1,152 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "prep",
+      "text": "Skjær paprikaen i terninger, og hakk hvitløken. Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver, og del brokkolien i små buketter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "cook",
+      "text": "Fres paprika og hvitløk i olivenoljen i en stor stekepanne på middels varme i noen minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor stekepanne med lokk",
+        "måleskjeer",
+        "stekespade"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "cook",
+      "text": "Tilsett sjampinjong og aubergine, og stek i 5 minutter. Rør ofte.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "stor stekepanne med lokk",
+        "stekespade"
+      ],
+      "timer": {
+        "durationSeconds": 300,
+        "label": "Stek sjampinjong og aubergine",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "cook",
+      "text": "Hell væsken av kikertene. Rør dem inn sammen med tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk. Kok risen imens.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "stor stekepanne med lokk",
+        "måleskjeer",
+        "stekespade",
+        "kjele"
+      ],
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Småkok med lokk (10–12 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "cook",
+      "text": "Rør inn basilikum og brokkoli, og la det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "stor stekepanne med lokk",
+        "stekespade"
+      ],
+      "timer": {
+        "durationSeconds": 480,
+        "label": "Småkok med brokkoli (8–10 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "serve",
+      "text": "Smak til med salt og pepper, og server med risen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": []
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

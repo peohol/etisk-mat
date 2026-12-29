@@ -141,7 +141,16 @@ export async function measureIngredientGaps(basis?: CatalogueBasis): Promise<{
  * «ikke aktuelt» og godkjent av kontrollen (ADR 0178). Dette er grunnlaget både for admin-oversikten og
  * for om en oppskrift er publiseringsklar.
  */
-export async function computeOpenIngredientGaps(): Promise<IngredientGap[]> {
-  const [gaps, closedKeys] = await Promise.all([computeIngredientGaps(), loadClosedGapKeys()]);
-  return withoutClosedGaps(gaps, closedKeys);
+export async function loadIngredientGapState(): Promise<IngredientGapState> {
+  const [all, closedKeys] = await Promise.all([computeIngredientGaps(), loadClosedGapKeys()]);
+  return { all, closedKeys, open: withoutClosedGaps(all, closedKeys) };
+}
+
+export interface IngredientGapState {
+  /** Alle datahull, også de avklarte. */
+  all: readonly IngredientGap[];
+  /** Hullene som er godkjent som «ikke aktuelt», som `gapDimensionKey`. */
+  closedKeys: ReadonlySet<string>;
+  /** Hullene som fortsatt er arbeid. En avklart saus kan likevel være åpen i én oppskrift (#938). */
+  open: readonly IngredientGap[];
 }

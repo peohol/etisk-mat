@@ -69,10 +69,20 @@ describe("lånt vekt fra en lignende matvare (#723)", () => {
     expect(
       await port.preview({ ingredient: "tomat", measure: "volume", foodId: garlic.raw.foodId }),
     ).toMatchObject({ ok: false, code: "invalid_lookup" });
-    // Agurk har vekt både per stykk og per skive; bare det hele stykket kan lånes.
+    // Agurk har vekt både per stykk og per skive, og hvert lån gir bare den ene.
+    const cucumber = async (measure: "piece" | "slice") => {
+      const found = await port.preview({ ingredient: "vann", measure, foodId: "06.010" });
+      return found.ok ? found.proposal.weights : found;
+    };
+    expect(await cucumber("piece")).toEqual({ gramPerPiece: 325 });
+    expect(await cucumber("slice")).toEqual({ gramPerCountedUnit: { skive: 6 } });
+    // Loff har sin egen skivevekt, og løk har ingen å låne bort.
     expect(
-      await port.preview({ ingredient: "vann", measure: "piece", foodId: "06.010" }),
-    ).toMatchObject({ ok: true, proposal: { weights: { gramPerPiece: 325 } } });
+      await port.preview({ ingredient: "loff", measure: "slice", foodId: "06.010" }),
+    ).toMatchObject({ ok: false, code: "already_covered" });
+    expect(
+      await port.preview({ ingredient: "vann", measure: "slice", foodId: "06.042" }),
+    ).toMatchObject({ ok: false, code: "invalid_lookup" });
     expect(await port.preview({ ...garlicFromOnion, foodId: "99.999" })).toMatchObject({
       code: "invalid_lookup",
     });

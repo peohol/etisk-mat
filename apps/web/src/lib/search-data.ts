@@ -1,6 +1,5 @@
 import { INGREDIENT_CATEGORY_LABELS_NB, recipeCategoryGroups } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
-import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor } from "@/data/ingredients";
@@ -13,7 +12,6 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
 
 /** Gjør en oppskrifts-visningsmodell om til et flatt listeelement med ferdigbygd søketekst. */
 export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
-  const health = scoreState(recipe.scores.find((s) => s.dimension === "health"));
   return {
     id: recipe.id,
     slug: recipe.slug,
@@ -27,11 +25,11 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     energyPerServingKcal: recipe.energyPerServingKcal,
     categories: recipe.categories,
     scores: recipe.scores,
+    diet: recipe.diet,
     dietChips: recipe.dietChips,
     rating: recipe.rating
       ? { average: recipe.rating.average, count: recipe.rating.count }
       : undefined,
-    healthValue: health.value ?? null,
     searchText: [
       recipe.title,
       recipe.description ?? "",

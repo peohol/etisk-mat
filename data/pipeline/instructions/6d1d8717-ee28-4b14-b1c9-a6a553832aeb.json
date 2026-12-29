@@ -1,0 +1,12 @@
+{
+  "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
+  "instructions": [
+    {
+      "issueId": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-missing_weight-line9",
+      "action": "requeue",
+      "instruction": "Kilden oppgir «8–12 fresh basil leaves», og linjen er 12 stk med countedUnit «blad» uten vekt. Regel 806a24f3 (Peder 29.12.2026) sier at urter oppgitt i blader vises med antallet uten å telle i skårene. En ny kjøring lukker problemet, og mengden er uendret. Kontroll: Kilden sier «8–12 fresh basil leaves (preferably Thai basil)». Linjen er 12 stk med countedUnit «blad», etter regelen om høyeste verdi, og kilden oppgir verken gram, volum, bunt eller kvist. Regel 806a24f3 stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026: antallet vises, men teller ikke i skårene. En ny kjøring uten endret mengde er riktig. Etter kjøringen må det kontrolleres at problemet er lukket, at linjen vises som «12 blad», og at leseren får vite at den ikke er regnet med.",
+      "context": "Mangler vekt (linje 10)",
+      "recordedAt": "2026-12-29T09:30:15.796+00:00"
+    }
+  ]
+}

@@ -6,13 +6,23 @@ import {
   FasitPriceBasis,
   FasitRecipeBasis,
   RecipeFasit,
+  canonicalizeDataBorrows,
+  withCoatingRoles,
   type Recipe,
 } from "@etisk-mat/domain";
+import { FasitIngredientBasis } from "@etisk-mat/matvaretabellen";
 import { activePrices } from "@/data/active-prices";
 import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
-import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
+import { expandStoredBorrows } from "@/data/ingredient-data-borrow";
+import {
+  canonicalIngredientId,
+  ingredientIdentity,
+  onCanonicalIngredientId,
+} from "@/data/ingredient-id-bridge";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
+import { closedGapKeys } from "@/lib/supabase/gap-not-applicable";
+import { toNutritionSnapshotEntries } from "@/lib/supabase/ingredient-nutrition-snapshots";
 import {
   compareWithFasit,
   compareWithSiteRecipe,
@@ -27,10 +37,10 @@ import {
  * apps/web leser docs/scoring/fasit/ (`kontrollomfang.leser`), så CI kjører testen når fasiten,
  * beregningen (scoring/domain), mengdedata eller priser endres.
  *
- * Grunnlaget i databasen: live-appen legger de versjonerte prisradene og klimabevisene i databasen foran
- * de committede filene (ADR 0177). Testen gjør det samme med committede eksporter av dem
- * (`grunnlag/prisrader.json` og `grunnlag/klimabevis.json`), så den ser samme pris og klima som
- * live-appen (#628, #635).
+ * Grunnlaget i databasen: live-appen legger prisrader, klimabevis, datalån og Matvaretabellen-rader i
+ * databasen foran de committede filene (ADR 0177/0185) og leser hvilke datahull som er «ikke aktuelt»
+ * (ADR 0178). Testen gjør det samme med committede eksporter (`grunnlag/`), så den regner som live-appen
+ * (#628, #635, #884).
  *
  * Fasitens linjer er låst. For oppskrifter som er publisert på nettstedet, krever testen at de er de samme
  * linjene leseren får, med redaktørendringer (`grunnlag/oppskrifter.json`, #649).
@@ -55,6 +65,15 @@ const prices = activePrices(priceBasis.snapshots, { now: new Date(priceBasis.exp
 const adminEvidence = appAdminEvidenceExpansion(
   FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
 );
+const ingredientBasis = FasitIngredientBasis.parse(readBasis("ingredienser.json"));
+const borrowExpansion = expandStoredBorrows({
+  borrows: canonicalizeDataBorrows(ingredientBasis.dataBorrows, ingredientIdentity),
+  deletedIngredientIds: new Set(ingredientBasis.deletedIngredientIds.map(canonicalIngredientId)),
+  nutritionSnapshots: toNutritionSnapshotEntries(
+    onCanonicalIngredientId(ingredientBasis.nutritionSnapshots, (row) => row.usedFor),
+  ),
+});
+const closedGaps = closedGapKeys(ingredientBasis.notApplicableGaps);
 const siteRecipes = FasitRecipeBasis.parse(readBasis("oppskrifter.json")).recipes;
 
 const corpus = loadFallbackRecipes();
@@ -67,14 +86,21 @@ function viewFor(fasit: RecipeFasit) {
       `Fant ikke den publiserte oppskriften «${fasit.recipeSlug}» i data/pipeline/. Er den avpublisert eller har den fått ny slug? Oppdater eller fjern fasitfila.`,
     );
   }
+  return viewOf(fasitRecipe(base, fasit));
+}
+
+/** Appens beregning med databasegrunnlaget. */
+function viewOf(recipe: Recipe) {
   return pipelineRecipeView(
-    fasitRecipe(base, fasit),
-    undefined,
+    recipe,
+    borrowExpansion,
     recipesById,
     undefined,
     undefined,
     prices,
     adminEvidence,
+    undefined,
+    closedGaps,
   );
 }
 
@@ -114,6 +140,21 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     },
   );
 
+  it.each(siteRecipes.map((site) => [site.slug, site] as const))(
+    "%s gir fasitens tall med linjene slik de er lagret på nettstedet (#924)",
+    (slug, site) => {
+      const fasit = fasitFor(slug)!;
+      const lines = site.ingredients.map((line, i) => ({
+        ...fasit.lines[i]!,
+        line: { ...line, ingredientId: canonicalIngredientId(line.ingredientId) },
+      }));
+      const { deviations } = compareWithFasit(viewFor({ ...fasit, lines }), fasit);
+      if (deviations.length > 0) {
+        throw new Error(formatDeviations(slug, deviations, "Nettstedets linjer gir andre tall"));
+      }
+    },
+  );
+
   it("melder fra om en linje redaktøren har lagt til, fjernet eller byttet, og om porsjonene", () => {
     const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
     const fasit = fasitFor("speilegg")!;
@@ -134,11 +175,16 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     expect(where({ ...fasit, servings: 2 })).toEqual(["Porsjoner"]);
   });
 
-  it("bryr seg ikke om notater, som ikke inngår i beregningen", () => {
+  it("bryr seg ikke om notater og pynt, som ikke inngår i beregningen", () => {
     const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
     const changed = structuredClone(fasitFor("speilegg")!);
     changed.lines[1]!.line.note = "et annet notat";
+    changed.lines[1]!.line.isGarnish = true;
+    changed.lines[1]!.line.sourceLines = ["¼ teaspoon pepper"];
     expect(compareWithSiteRecipe(changed, site, canonicalIngredientId)).toEqual([]);
+    // Mengde og enhet avgjør fortsatt.
+    changed.lines[1]!.line.displayUnit = "ss";
+    expect(compareWithSiteRecipe(changed, site, canonicalIngredientId)).toHaveLength(1);
   });
 });
 
@@ -211,5 +257,119 @@ describe("sammenligningen mot fasit", () => {
     expect(compareWithFasit(view, fixed).deviations[0]!.message).toContain(
       "appen regner nå som fasiten",
     );
+  });
+});
+
+/*
+ * Kunnskaps uavhengige fasit for den panerte laksen, per porsjon (#869). Linjene er låst her. Olivenoljen og
+ * sitronsaften har ingen mengde ennå og er ikke med.
+ */
+describe("panert laks: bare det som fester seg, regnes som spist (#869)", () => {
+  const ml = (ingredientId: string, quantity: number) => ({
+    ingredientId,
+    displayQuantity: quantity,
+    displayUnit: "ml" as const,
+    canonicalQuantity: quantity,
+    canonicalUnit: "ml" as const,
+    optional: false,
+  });
+  const lines: Recipe["ingredients"] = [
+    {
+      ingredientId: "ing-laks",
+      displayQuantity: 672,
+      displayUnit: "g",
+      canonicalQuantity: 672,
+      canonicalUnit: "g",
+      optional: false,
+    },
+    ml("ing-mvt-hvetemel", 237),
+    ml("ing-mvt-salt", 15),
+    ml("ing-mvt-pepper", 15),
+    ml("ing-panko", 237),
+  ];
+  const view = (ingredients: Recipe["ingredients"]) =>
+    viewOf({
+      ...corpus[0]!,
+      id: "panert-laks",
+      slug: "panert-laks",
+      servings: 4,
+      ingredients,
+      structuredSteps: undefined,
+    });
+  const coated = view(
+    withCoatingRoles(lines, [
+      { position: 0, role: "coated" },
+      { position: 1, role: "flour" },
+      { position: 2, role: "flour_mix" },
+      { position: 3, role: "flour_mix" },
+      { position: 4, role: "crumb" },
+    ]),
+  );
+  const everything = view(lines);
+
+  it.each([
+    ["kcal", 548.6, 458.0],
+    ["g_protein", 39.34, 36.13],
+    ["g_fat", 28.59, 28.18],
+    ["g_saturated_fat", 4.109, 4.035],
+    ["g_carbohydrate", 31.94, 14.22],
+    ["g_fiber", 2.933, 1.249],
+    ["g_salt", 5.111, 1.428],
+  ])("%s: %d når alt telles, %d med regelen", (unit, before, after) => {
+    const amount = (from: typeof coated) =>
+      from.nutritionRows?.find((row) => row.sourceUnit === unit)?.amountPerServing;
+    expect(Math.abs(amount(everything)! / before - 1)).toBeLessThan(0.001);
+    expect(Math.abs(amount(coated)! / after - 1)).toBeLessThan(0.001);
+  });
+
+  it("klima følger det som spises, og prisen er den samme", () => {
+    const co2e = (from: typeof coated) =>
+      from.environmentRows?.find((row) => row.unit === "kg_co2e")?.amountPerServing;
+    expect(co2e(everything)).toBeCloseTo(2.364, 2);
+    expect(co2e(coated)).toBeCloseTo(2.325, 2);
+    for (const { pricePerServingNok, priceRangeLowNok, priceRangeHighNok } of [
+      everything,
+      coated,
+    ]) {
+      expect(pricePerServingNok).toBeCloseTo(62.68, 1);
+      expect(priceRangeLowNok).toBeCloseTo(39.61, 1);
+      expect(priceRangeHighNok).toBeCloseTo(69.21, 1);
+    }
+  });
+
+  it("leseren ser oppskriftens mengde, og et anslag for det som fester seg", () => {
+    const [, flour, salt, , panko] = coated.ingredients;
+    expect(flour).toMatchObject({ displayQuantity: 237, coating: { counted: "part" } });
+    // 672 g × 4,5 % = 30,24 g, og 19,5 g salt × 0,23199 = 4,524 g
+    expect(flour!.coating).toMatchObject({ grams: expect.closeTo(30.24, 2) });
+    expect(salt!.coating).toMatchObject({ grams: expect.closeTo(4.524, 2) });
+    expect(panko!.coating).toEqual({ counted: "all" });
+    expect(coated.ingredients[0]!.coating).toBeUndefined();
+    // Prisoppdelingen viser vekten man kjøper: 237 ml mel = 130,35 g
+    expect(coated.ingredientContributions[1]!.grams).toBeCloseTo(130.35, 1);
+  });
+});
+
+describe("en vare som bare finnes i databasen, får dyrevelferd som andre varer", () => {
+  // For hånd (#928): 17,18 % av kaloriene er egg med 62, så brødet får 100·(0,8282 + 0,1718·√0,62)² = 92,83.
+  it("bare egget i challah teller", () => {
+    const view = viewOf({
+      ...corpus[0]!,
+      ingredients: [
+        {
+          ingredientId: "ing-challah",
+          displayQuantity: 160,
+          displayUnit: "g",
+          canonicalQuantity: 160,
+          canonicalUnit: "g",
+        },
+      ],
+    } as Recipe);
+    const welfare = view.scores.find(({ dimension }) => dimension === "welfare");
+    expect(welfare?.value).toBeCloseTo(92.83, 1);
+    expect(welfare?.explanation.notices).toEqual([
+      "Bare egget i challah teller som animalsk. Andelen er anslått fra brioche.",
+    ]);
+    expect(view.welfareGapIngredientIds).toEqual([]);
   });
 });

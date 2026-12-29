@@ -1,0 +1,101 @@
+{
+  "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 474,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 420,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 280,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "dørslag",
+          "middels stor kjele",
+          "måleskjeer",
+          "sleiv",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "cook",
+        "text": "Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "dørslag",
+          "middels stor kjele",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "serve",
+        "text": "Server over varm, ferdigkokt ris.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.9,
+    "status": "needs_review"
+  }
+}

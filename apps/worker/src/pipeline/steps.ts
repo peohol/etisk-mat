@@ -1,4 +1,13 @@
 import {
+  completeGeneratedSteps,
+  deriveRecipeEquipment,
+  instructionSteps,
+  measuredAmount,
+  presentIngredientLine,
+  fractionText,
+  practicalMeasure,
+  quantityText,
+  recipeInstructionTexts,
   Ingredient,
   ProvenanceRun,
   Recipe,
@@ -13,10 +22,12 @@ import {
   withSourceOptional,
   withSourceRange,
   quantitiesNotInSource,
+  temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
   withServingsOrigin,
   withSourceTotalTime,
   withoutEstimatedPieceMass,
+  withStatedEstimate,
   hasServingRole,
   servingsMismatch,
   sourceServings,
@@ -33,14 +44,19 @@ import {
   detectPrepCookInconsistencyReviewIssues,
   detectRemovedIngredientInStepsReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUncertainCoatingReviewIssues,
+  detectUncertainCookedAmountReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
+  undecidedCoatingPosition,
   needsEdibleWeightDecision,
+  needsMeasuredFormDecision,
   detectUncertainIngredientMatchReviewIssues,
   detectSuspectedMismatchReviewIssues,
   detectMissingFryingFatReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
   formatAgentInstructionLines,
+  closedGapIngredientIds,
   gapDimensionKey,
   isWelfareRelevant,
   type CompositeIngredientLine,
@@ -53,6 +69,10 @@ import {
   normalizeTitleKey,
   reviewIssueGateLabel,
   carryOverDismissedWarnings,
+  inheritReopenedAt,
+  trackIssueLines,
+  carryOverRegisteredIssues,
+  carryOverReopenedIssues,
   openBlockerIssues,
   shouldRejectForEthics,
   type AttributeProvenance,
@@ -64,8 +84,9 @@ import {
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
-  type RecipeStep,
+  type RecipeIngredient,
   type RecipeStepGenerationResult,
+  type StepLine,
   type ReviewAgentInstruction,
   type ReviewIssue,
   type Score,
@@ -81,11 +102,13 @@ import {
   unionIngredientDataBorrows,
   unconfirmedLineMatches,
   unionIngredientWelfareSources,
+  ingredientIdForCondition,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
   CanonicalIngredientCandidate,
   GuidedStepGenerationContext,
+  SkepticReviewContext,
   RecipeDedupExistingRecipe,
 } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
@@ -105,7 +128,11 @@ import {
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { INGREDIENT_WELFARE_SOURCES, welfareEvidenceForSource } from "@etisk-mat/impact";
-import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
+import {
+  assessIngredientReadiness,
+  closedGapsInRecipe,
+  describeHeldBack,
+} from "./ingredientReadiness";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
@@ -282,11 +309,14 @@ export interface PipelineStores {
   welfareSources?: WelfareSourceStorePort;
   /**
    * Datahull som er godkjent som «ikke aktuelt» (ADR 0178), som `gapDimensionKey(ingrediens, område)`.
-   * De holder ikke oppskriften tilbake og meldes ikke som mangel. Endrer aldri tall eller dekning.
+   * De holder ikke oppskriften tilbake, meldes ikke som mangel og teller som dekket i energigrunnlaget
+   * (#884). Endrer aldri skårene.
    */
   closedGaps?: ReadonlySet<string>;
   /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
   adminInstructions?: AdminInstructionsStorePort;
+  /** Teksten i utkastet fremgangsmåten sist ble hentet fra (ADR 20261229-st09). Uten utkast skriver agenten den. */
+  usedStepDraft?: (candidateId: string) => Promise<readonly string[] | undefined>;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -491,6 +521,23 @@ function openedAfterRefetch(
   }));
 }
 
+/** Problemene kjøringen fant, og fra forrige liste de registrerte (#881) og de som er åpnet på nytt (#924). */
+async function withRegisteredIssues(
+  candidate: Pick<RecipeCandidate, "id" | "sourceRefetchedAt">,
+  recipe: Pick<Recipe, "ingredients">,
+  detected: readonly ReviewIssue[],
+  reviewIssues: ReviewIssueStorePort,
+): Promise<ReviewIssue[]> {
+  const previous = await reviewIssues.listFor(candidate.id);
+  const { sourceRefetchedAt } = candidate;
+  const tracked = trackIssueLines(detected, previous, recipe.ingredients);
+  return [
+    ...inheritReopenedAt(carryOverDismissedWarnings(tracked, previous), previous),
+    ...carryOverRegisteredIssues(previous, recipe.ingredients, sourceRefetchedAt),
+    ...carryOverReopenedIssues(previous, detected, recipe.ingredients, sourceRefetchedAt),
+  ];
+}
+
 /** Den faste kildebeskrivelsen standardiseringssteget bruker (provenance i utdata). */
 export function standardizeSourceDescription(
   candidate: Pick<RecipeCandidate, "sourceRecordId" | "sourceUrl">,
@@ -645,17 +692,19 @@ function describeSourceLineAccounting(accounting: SourceLineAccounting): string 
     : null;
 }
 
-/** Feilmelding når oppskriften har mengder, tider eller grader kilden ikke oppgir (#689), ellers `null`. */
+/**
+ * Feilmelding når oppskriften har mengder, tider eller grader kilden ikke oppgir (#689), eller grader som
+ * ikke er i celsius, ellers `null`.
+ */
 function describeInventedNumbers(
   recipe: Recipe,
   ingredients: Recipe["ingredients"],
   extract: ExtractedRecipe,
 ): string | null {
   const quantities = [...quantitiesNotInSource(ingredients, extract.steps).values()];
-  const times = timesAndTemperaturesNotIn(
-    [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps],
-    [...extract.steps, ...extract.ingredientLines],
-  );
+  const steps = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
+  const times = timesAndTemperaturesNotIn(steps, [...extract.steps, ...extract.ingredientLines]);
+  const foreignScales = temperaturesNotInCelsius(steps);
   const problems = [
     quantities.length > 0
       ? `${quantities.join(" ")} Bruk kildens mengde og mål (antall som "stk"), eller "unspecifiedQuantity" når kilden ikke oppgir noen.`
@@ -663,8 +712,13 @@ function describeInventedNumbers(
     times.length > 0
       ? `Trinnene oppgir ${[...new Set(times)].map((time) => `«${time}»`).join(", ")}, men det står ikke i kildens trinn. Bruk kildens tid og temperatur, eller skriv trinnet uten tall.`
       : null,
+    foreignScales.length > 0
+      ? `Trinnene oppgir ${[...new Set(foreignScales)].map((text) => `«${text}»`).join(", ")}. Regn om til celsius (gas mark 4 = 350 °F = 180 °C).`
+      : null,
   ].filter((problem) => problem !== null);
-  return problems.length > 0 ? `Tall som ikke står i kilden (#689). ${problems.join(" ")}` : null;
+  return problems.length > 0
+    ? `Tall som ikke stemmer med kilden (#689). ${problems.join(" ")}`
+    : null;
 }
 
 const MISSING_SERVING_ROLE =
@@ -764,7 +818,9 @@ export async function runStandardizeStep(
     withServingsOrigin(
       {
         ...standardization.data,
-        ingredients: ingredients.map((line) => withSourceOptional(withSourceRange(line))),
+        ingredients: ingredients.map((line) =>
+          withStatedEstimate(withSourceOptional(withSourceRange(line))),
+        ),
       },
       extract,
     ),
@@ -1027,6 +1083,9 @@ export async function runCanonicalizeStep(
           ? { densityGramPerMl: massFacts.densityGramPerMl }
           : {}),
         ...(massFacts?.gramPerPiece !== undefined ? { gramPerPiece: massFacts.gramPerPiece } : {}),
+        ...(massFacts?.gramPerPieceBySize !== undefined
+          ? { gramPerPieceBySize: massFacts.gramPerPieceBySize }
+          : {}),
         // Delenhets-standardvekter (ADR 0123) skal også reise med utkastet, ellers lagres bevis/
         // provenance for «1 fedd = 3 g» mens selve verdien droppes – og masse-/visningslaget finner
         // den ikke for pipeline-opprettede ingredienser (Codex P2).
@@ -1051,13 +1110,22 @@ export async function runCanonicalizeStep(
       });
     }
   }
+  // Avgjørelsen gjelder navnet, ikke linjen: «basilikum» er samme urt i en tørket og en fersk linje, men
+  // to ingredienser når begge finnes (#887). Det samme gjelder fersk og hermetisk mais (#913). Tilstanden på
+  // linjen avgjør derfor hvilken av dem den får.
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
       ...artifacts.recipe,
       ingredients: artifacts.recipe.ingredients.map((line) => ({
         ...line,
-        ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+        ingredientId: ingredientIdForCondition(
+          {
+            condition: line.condition,
+            ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+          },
+          candidates,
+        ),
       })),
       updatedAt: timestamp,
     },
@@ -1067,7 +1135,7 @@ export async function runCanonicalizeStep(
   // PER-LINJE match-resultat (ADR 0118), nøklet på POSISJON (ikke kanonisk id) – to kildeingredienser
   // kan matche samme kanoniske ingrediens med ulik confidence, så en id-nøkkel ville skjult den ene
   // (Codex P1). Bygges fra ORIGINALlinjene (før re-nøkling) joinet mot avgjørelsene per kilde-id, i
-  // oppskriftens rekkefølge (re-nøklingen bevarer rekkefølgen). Persisteres av CLI-et for review-steget.
+  // oppskriftens rekkefølge (re-nøklingen bevarer rekkefølgen, så posisjonen er den samme). Persisteres av CLI-et for review-steget.
   const decisionByOriginalId = new Map(
     decisions.map((decision) => [decision.recipeIngredientId, decision]),
   );
@@ -1076,7 +1144,7 @@ export async function runCanonicalizeStep(
       const decision = decisionByOriginalId.get(line.ingredientId);
       return {
         linePosition,
-        ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+        ingredientId: updatedRecipe.ingredients[linePosition]!.ingredientId,
         decision: decision?.decision === "match_existing" ? "match_existing" : "create_new",
         mergeConfidence: decision?.mergeConfidence ?? 1,
         mergeReason: decision?.mergeReason ?? "Ingen begrunnelse registrert.",
@@ -1177,7 +1245,7 @@ export async function recipeBorrowedNutrition(
  */
 export async function runGatherEvidenceStep(
   candidate: RecipeCandidate,
-  recipe: Pick<Recipe, "id" | "ingredients" | "servings" | "servingsNotInSource">,
+  recipe: Recipe,
   stores: PipelineStores,
 ): Promise<StepResult<RecipeEvidenceGatheringResult>> {
   const startedAt = nowOf(stores)().toISOString();
@@ -1189,6 +1257,7 @@ export async function runGatherEvidenceStep(
   // fortsetter retten til skåring; manglende dimensjoner vises senere som «Ikke vurdert».
   const borrowedNutrition = await recipeBorrowedNutrition(recipe, stores);
   const nutritionFromBorrow = new Set(borrowedNutrition.keys());
+  const closedGaps = await closedGapsInRecipe(recipe, stores);
   const readiness = await assessIngredientReadiness(recipe, stores, { nutritionFromBorrow });
 
   // MAL-UTEN-MENGDER-RUTEN (ADR 0163/0164, Fase A-funn #3): en rendyrket «komponer selv»-/teknikk-mal
@@ -1211,7 +1280,10 @@ export async function runGatherEvidenceStep(
       ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
       ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ]);
-    await stores.reviewIssues.save(candidate.id, shapeIssues);
+    await stores.reviewIssues.save(
+      candidate.id,
+      await withRegisteredIssues(candidate, recipe, shapeIssues, stores.reviewIssues),
+    );
     // Ingen `lastError`: dette er en normal ruting til vurdering, ikke et stoppet forsøk – forklaringen
     // ligger i review-issuene admin faktisk løser, ikke i en feiltekst.
     const routed = await advanceCandidate(
@@ -1299,7 +1371,7 @@ export async function runGatherEvidenceStep(
         dimension: "health",
         covered: false,
         evidenceIds: [],
-        note: stores.closedGaps?.has(gapDimensionKey(ingredientId, "nutrition"))
+        note: closedGaps.has(gapDimensionKey(ingredientId, "nutrition"))
           ? "Næring er avklart som ikke aktuelt for ingrediensen (ADR 0178)."
           : "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
       });
@@ -1548,6 +1620,16 @@ async function loadScoringBasis(
   return { recipesById, ingredientsById, evidenceByIngredientId, distinctIds };
 }
 
+/** Skårene slik skåringssteget regner dem, uten å lagre noe. */
+export async function computeRecipeScores(
+  recipe: Recipe,
+  stores: PipelineStores,
+  computedAt: string,
+) {
+  const { distinctIds, ...basis } = await loadScoringBasis(recipe, stores, computedAt);
+  return { distinctIds, result: recipeScoresV2({ recipe, ...basis }, { computedAt }) };
+}
+
 export async function runScoreStep(
   candidate: RecipeCandidate,
   recipe: Recipe,
@@ -1556,13 +1638,7 @@ export async function runScoreStep(
   const startedAt = nowOf(stores)().toISOString();
   const computedAt = startedAt;
 
-  const { recipesById, ingredientsById, evidenceByIngredientId, distinctIds } =
-    await loadScoringBasis(recipe, stores, computedAt);
-
-  const result = recipeScoresV2(
-    { recipe, ingredientsById, evidenceByIngredientId, recipesById },
-    { computedAt },
-  );
+  const { result, distinctIds } = await computeRecipeScores(recipe, stores, computedAt);
   const scores: Score[] = [
     result.health,
     result.environment,
@@ -1709,8 +1785,8 @@ export async function runExplainStep(
 
 /**
  * Bygger konteksten utstyrssteget (guided-step-generation, ADR 0064) gir agenten: rettens tittel,
- * ingredienslinjene med posisjon/navn/kategori/mengde og fritekst-fremgangsmåten. Navn og kategori
- * hentes fra ingredienskorpuset (Matvaretabellen + pipeline-utkast); ukjente faller tilbake på id-en.
+ * ingredienslinjene slik leseren ser dem (`presentIngredientLine`) og fritekst-fremgangsmåten. En mengde
+ * som bare er et beregningsanslag, er ikke med, så agenten aldri ber kokken veie det.
  * Strukturerte forberedelser/tilbereding brukes når de finnes, ellers den flate `steps`-lista.
  * `candidateId` (valgfri) henter i tillegg admin-beskjedene fra forrige vurderingsrunde (ADR 0160)
  * via `stores.adminInstructions`, så de flettes inn i prompten ved re-kjøring.
@@ -1720,35 +1796,60 @@ export async function recipeGuidedStepContext(
     Recipe,
     "title" | "ingredients" | "removedIngredientIds" | "preparationSteps" | "cookingSteps" | "steps"
   >,
-  stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
+  stores: Pick<PipelineStores, "ingredients" | "adminInstructions" | "usedStepDraft">,
   candidateId?: string,
 ): Promise<GuidedStepGenerationContext> {
-  const ingredients: GuidedStepGenerationContext["ingredients"] = [];
-  for (const [position, line] of recipe.ingredients.entries()) {
-    const full = await stores.ingredients.getById(line.ingredientId);
-    ingredients.push({
-      position,
-      name: full?.canonicalName ?? line.ingredientId,
-      ...(line.displayQuantity !== undefined && line.displayUnit !== undefined
-        ? { displayQuantity: line.displayQuantity, displayUnit: line.displayUnit }
-        : {}),
-      ...(full?.category ? { category: full.category } : {}),
-      ...(line.note ? { note: line.note } : {}),
-    });
-  }
+  const ingredients = (await stepLines(recipe.ingredients, stores)).map(
+    ({ line, ingredient }, position) => {
+      const { name, details } = presentIngredientLine(line, ingredient.canonicalName);
+      const { displayQuantity, displayUnit } = measuredAmount(line) ?? {};
+      // Samme mål som leseren får: ½ ts natron, ikke 2,3 g.
+      const measure = practicalMeasure(line, ingredient);
+      const amount = measure
+        ? `${fractionText(measure.quantity) ?? Number(measure.quantity.toFixed(measure.quantity < 10 ? 2 : 0))} ${measure.unit}`
+        : displayQuantity !== undefined &&
+          `${quantityText(displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? displayUnit}`;
+      return {
+        position,
+        name,
+        ...(amount ? { amount } : {}),
+        ...(details !== undefined ? { details } : {}),
+        ...(line.optional ? { optional: true } : {}),
+      };
+    },
+  );
   const freeformSteps =
     recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0
       ? [...recipe.preparationSteps, ...recipe.cookingSteps]
       : recipe.steps;
-  const adminInstructions = await loadAdminInstructionLines(stores, candidateId);
+  // Er fremgangsmåten endret etter utkastet, gjelder ikke utkastet lenger.
+  const drafted = candidateId && (await stores.usedStepDraft?.(candidateId));
+  const isTextFixed = !!drafted && JSON.stringify(drafted) === JSON.stringify(freeformSteps);
+  const adminInstructions = isTextFixed ? [] : await loadAdminInstructionLines(stores, candidateId);
   const removed = await namedIngredients(recipe.removedIngredientIds ?? [], stores);
   return {
     recipeTitle: recipe.title,
     ingredients,
     freeformSteps,
+    ...(isTextFixed ? { isTextFixed } : {}),
     ...(removed.length > 0 ? { removedIngredients: removed.map(({ name }) => name) } : {}),
     ...(adminInstructions.length > 0 ? { adminInstructions } : {}),
   };
+}
+
+/** Ingredienslinjene med ingrediensen de viser til. Ukjente får id-en som navn. */
+async function stepLines(
+  ingredients: readonly RecipeIngredient[],
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<StepLine[]> {
+  return Promise.all(
+    ingredients.map(async (line) => ({
+      line,
+      ingredient: (await stores.ingredients.getById(line.ingredientId)) ?? {
+        canonicalName: line.ingredientId,
+      },
+    })),
+  );
 }
 
 /** Ingrediensene med navn, i samme rekkefølge. */
@@ -1781,29 +1882,10 @@ async function loadAdminInstructionLines(
 }
 
 /**
- * Komplett, deduplisert utstyrsliste utledet DETERMINISTISK av de genererte stegene (rekkefølge
- * bevart). R8 krever at utstyrslista er komplett; vi tar unionen over ALLE steg (ikke bare
- * `gather_equipment`), slik at et beholder som bare nevnes i et forberedelsessteg likevel havner på lista.
- */
-export function deriveRecipeEquipment(steps: readonly RecipeStep[]): string[] {
-  const seen = new Set<string>();
-  const equipment: string[] = [];
-  for (const step of steps) {
-    for (const item of step.equipment) {
-      const trimmed = item.trim();
-      if (trimmed.length === 0 || seen.has(trimmed)) continue;
-      seen.add(trimmed);
-      equipment.push(trimmed);
-    }
-  }
-  return equipment;
-}
-
-/**
  * Steg 13: utstyr/veiledede steg (ADR 0052 / ADR 0064) – explained → equipped. KI-steg
- * (guided-step-generation): agenten gjør rettens fritekst-trinn om til STRUKTURERTE `RecipeStep`,
- * utleder utstyr og mellomlagringsbeholdere (beholder-reglene R1–R11) og refererer ingrediensene på
- * posisjon. Svaret valideres mot `RecipeStepGenerationResult` BUNDET til rettens ingredienslinjer
+ * (guided-step-generation): agenten skriver fremgangsmåten som STRUKTURERTE `RecipeStep` med utstyr og
+ * ingrediensreferanser på posisjon. Koden legger til «finn frem»-stegene og rydder i det som ikke skal med
+ * (`completeGeneratedSteps`). Svaret valideres mot `RecipeStepGenerationResult` BUNDET til rettens ingredienslinjer
  * (posisjoner utenfor området avvises). Ved suksess utledes en komplett utstyrsliste deterministisk
  * fra stegene og skrives tilbake på oppskriften (`recipe.equipment`); de strukturerte stegene lagres
  * som egen artefakt av CLI-en.
@@ -1825,15 +1907,24 @@ export async function runEquipStep(
     return { candidate: halted, run: generation.run, outcome: "halted" };
   }
   const timestamp = nowOf(stores)().toISOString();
+  const result = {
+    ...generation.data,
+    steps: completeGeneratedSteps(
+      context.isTextFixed
+        ? generation.data.steps.map(({ sensoryCue: _cue, ...step }) => step)
+        : generation.data.steps,
+      await stepLines(recipe.ingredients, stores),
+    ),
+  };
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
       ...recipe,
-      equipment: deriveRecipeEquipment(generation.data.steps),
+      equipment: deriveRecipeEquipment(result.steps),
       // Lagre de strukturerte stegene som AUTORITATIV steg-representasjon (ADR 0104): visning +
       // matlagingsmodus viser dem gruppert i faser med utstyr per steg. Tidligere ble de forkastet
       // etter at utstyrslista var utledet.
-      structuredSteps: generation.data.steps,
+      structuredSteps: result.steps,
       updatedAt: timestamp,
     },
     "Recipe",
@@ -1848,7 +1939,7 @@ export async function runEquipStep(
     candidate: advanced,
     run: generation.run,
     outcome: "advanced",
-    data: { recipe: updatedRecipe, result: generation.data },
+    data: { recipe: updatedRecipe, result },
   };
 }
 
@@ -1875,6 +1966,7 @@ export function recipeSkepticEvidenceSummary(
   explanation: Explanation,
   adminInstructions: readonly string[] = [],
   ingredientLines: readonly string[] = [],
+  instructions: readonly string[] = [],
 ): string {
   const lines = [
     `Kilde: ${recipe.source.title}${recipe.source.sourceRecordId ? ` (${recipe.source.sourceRecordId})` : ""}.`,
@@ -1895,6 +1987,13 @@ export function recipeSkepticEvidenceSummary(
       ...ingredientLines,
     );
   }
+  if (instructions.length > 0) {
+    lines.push(
+      "",
+      "Fremgangsmåten slik leseren ser den:",
+      ...instructions.map((text, index) => `${index + 1}. ${text}`),
+    );
+  }
   if (adminInstructions.length > 0) {
     lines.push(
       "",
@@ -1903,6 +2002,28 @@ export function recipeSkepticEvidenceSummary(
     );
   }
   return lines.join("\n");
+}
+
+/** Alt skeptikeren får se. Samme for prompten kjøringen skriver til fil, og for steget som kjører den. */
+export async function recipeSkepticContext(
+  candidateId: string,
+  recipe: Recipe,
+  scores: readonly Score[],
+  explanation: Explanation,
+  stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
+): Promise<SkepticReviewContext> {
+  return {
+    subjectType: "recipe",
+    subjectDescription: recipeSubjectDescription(recipe),
+    evidenceSummary: recipeSkepticEvidenceSummary(
+      recipe,
+      scores,
+      explanation,
+      await loadAdminInstructionLines(stores, candidateId),
+      await skepticIngredientLines(recipe, stores),
+      recipeInstructionTexts(recipe),
+    ),
+  };
 }
 
 /**
@@ -1940,7 +2061,7 @@ export interface ReviewStepData {
 
 /**
  * Linjene skåringen ikke får med fordi mengden ikke kan regnes om til gram (#582). Hele krydder som tas
- * ut før servering, trenger ikke vekt (ADR 0190 pkt. 8). Ukjente ingredienser har sin egen vei
+ * ut før servering, og urter i blader trenger ikke vekt (ADR 0190 pkt. 8, ADR 0184 pkt. 19). Ukjente ingredienser har sin egen vei
  * (ADR 0180), og eksempeldata publiseres aldri.
  */
 function missingWeightLines(
@@ -1948,9 +2069,11 @@ function missingWeightLines(
   { recipesById, ingredientsById }: ScoringBasis,
 ): MissingWeightLine[] {
   if (recipe.isExampleData) return [];
-  return unresolvedWeightLines(recipe, { recipesById, ingredientsById }).flatMap((line) => {
+  const unresolved = unresolvedWeightLines(recipe, { recipesById, ingredientsById });
+  const coatingUndecided = undecidedCoatingPosition(recipe, ingredientsById) !== undefined;
+  return unresolved.flatMap((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
-    if (line.negligible === true || ingredient === undefined) return [];
+    if (line.uncounted !== undefined || ingredient === undefined) return [];
     // Mangler bare spiselig andel, og linjen får saken `uncertain_edible_weight`, trengs ikke én til. En
     // linje i volum eller i en underoppskrift får ikke den saken, så den må meldes her.
     const own = line.subRecipeId === undefined ? recipe.ingredients[line.linePosition] : undefined;
@@ -1958,6 +2081,19 @@ function missingWeightLines(
       line.reason === "missing_edible_fraction" &&
       own !== undefined &&
       needsEdibleWeightDecision(own, ingredient)
+    ) {
+      return [];
+    }
+    // Det samme gjelder ris og pasta som kan være målt før eller etter koking (`uncertain_cooked_amount`, #932).
+    if (own !== undefined && needsMeasuredFormDecision(own, ingredient)) return [];
+    // Panering uten kjent mengde (#869): saken hører til linjen som mangler vekt, eller til paneringen selv.
+    if (
+      line.reason === "missing_coating_amount" &&
+      ((own !== undefined && coatingUndecided) ||
+        unresolved.some(
+          (other) =>
+            other.reason !== "missing_coating_amount" && other.subRecipeId === line.subRecipeId,
+        ))
     ) {
       return [];
     }
@@ -2001,17 +2137,7 @@ export async function runReviewStep(
   stores: PipelineStores,
 ): Promise<StepResult<ReviewStepData>> {
   const skeptic = await runSkepticReview(
-    {
-      subjectType: "recipe",
-      subjectDescription: recipeSubjectDescription(recipe),
-      evidenceSummary: recipeSkepticEvidenceSummary(
-        recipe,
-        scores,
-        explanation,
-        await loadAdminInstructionLines(stores, candidate.id),
-        await skepticIngredientLines(recipe, stores),
-      ),
-    },
+    await recipeSkepticContext(candidate.id, recipe, scores, explanation, stores),
     client,
   );
   if (!skeptic.data) {
@@ -2066,6 +2192,7 @@ export async function runReviewStep(
   // databasen en falsk «mangler velferd» her mens skåren har velferd.
   const resolveWelfare = await activeWelfareResolver(stores);
   const subRecipesById = await resolveSubRecipes(recipe, stores);
+  const closedGaps = await closedGapsInRecipe(recipe, stores);
 
   for (const [linePosition, line] of recipe.ingredients.entries()) {
     // Koblet til en underoppskrift (ADR 0120): skårene bruker råvarene der, ikke plassholderens data.
@@ -2081,7 +2208,7 @@ export async function runReviewStep(
       priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
     ];
     const isOpenGap = (dimension: IngredientGapDimension) =>
-      !stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension));
+      !closedGaps.has(gapDimensionKey(line.ingredientId, dimension));
 
     // Velferd: KUN animalske linjer, og «dekket» = har SKÅRBART velferdsbevis (samme krav som
     // welfareScoreV1) – ellers kunne et ikke-skårbart bevis skjult et hull skåren fortsatt mangler.
@@ -2179,7 +2306,11 @@ export async function runReviewStep(
   // Grunnlaget er det samme som skåringens, med datalån og underoppskrifter. Ellers sier advarselen at
   // en ingrediens mangler kalorier, mens helseskåren har den med (#750).
   const scoringBasis = await loadScoringBasis(recipe, stores, detectedAt);
-  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ...scoringBasis });
+  const nutrients = estimateRecipeNutrientsPerServing({
+    recipe,
+    ...scoringBasis,
+    notApplicableIngredientIds: closedGapIngredientIds(stores.closedGaps ?? new Set(), "nutrition"),
+  });
   const kcalEntry = nutrients.energyPerServing.kcal;
   const hasAnyKcalEvidence =
     !recipeIsExample &&
@@ -2192,20 +2323,18 @@ export async function runReviewStep(
     hasAnyKcalEvidence,
     scalable: energyBaseForScaling(nutrients) !== null,
     contributingLines: kcalEntry?.contributingLines ?? 0,
-    resolvedLines: nutrients.resolvedLines,
-    unresolvedMassLines: nutrients.unresolvedMassLines.filter((line) => !isNegligibleMassLine(line))
-      .length,
+    resolvedLines: nutrients.resolvedLines - (kcalEntry?.notApplicableLines ?? 0),
+    unresolvedMassLines: nutrients.coverageBasis.unresolvedMassLines.filter(
+      (line) => !isNegligibleMassLine(line),
+    ).length,
   };
 
   // Utstyrsdeteksjonen (ADR 0154) skal se TILBEREDINGS-/forberedelsestrinnene: «finn frem»-stegene
   // lister alt utstyr og ville maskert både «ubrukt» og «mangler på lista». Strukturerte steg (ADR
   // 0104) er autoritative når de finnes; ellers den flate steg-lista.
+  const instructions = instructionSteps(recipe.structuredSteps ?? []);
   const equipmentStepTexts =
-    recipe.structuredSteps !== undefined && recipe.structuredSteps.length > 0
-      ? recipe.structuredSteps
-          .filter((step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment")
-          .map((step) => step.text)
-      : recipe.steps;
+    instructions.length > 0 ? instructions.map((step) => step.text) : recipe.steps;
   const uncertainMatches = detectUncertainIngredientMatchReviewIssues(
     candidate.id,
     uncertainMatchLines,
@@ -2229,8 +2358,26 @@ export async function runReviewStep(
       scoringBasis.ingredientsById,
       detectedAt,
     ),
+    ...detectUncertainCookedAmountReviewIssues(
+      candidate.id,
+      recipe,
+      scoringBasis.ingredientsById,
+      detectedAt,
+    ),
+    ...detectUncertainCoatingReviewIssues(
+      candidate.id,
+      recipe,
+      scoringBasis.ingredientsById,
+      detectedAt,
+    ),
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
-    ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
+    ...detectEquipmentReviewIssues(
+      candidate.id,
+      recipe.equipment,
+      equipmentStepTexts,
+      detectedAt,
+      deriveRecipeEquipment(instructions),
+    ),
     ...detectUnusedIngredientReviewIssues(
       candidate.id,
       recipe.ingredients,
@@ -2275,12 +2422,9 @@ export async function runReviewStep(
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ]);
   // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0193) – ellers ville den holdt
-  // oppskriften igjen ved hver kjøring.
+  // oppskriften igjen ved hver kjøring. Avvik Dev har registrert, finner ikke kjøringen selv (#881).
   const reviewIssues = stores.reviewIssues
-    ? carryOverDismissedWarnings(
-        detectedReviewIssues,
-        await stores.reviewIssues.listFor(candidate.id),
-      )
+    ? await withRegisteredIssues(candidate, recipe, detectedReviewIssues, stores.reviewIssues)
     : detectedReviewIssues;
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);

@@ -1,6 +1,7 @@
 // Integrasjonstest for migrasjonen 20261227000000 (#723): en lånt vekt og næringen er hver sin gjeldende rad,
 // og kode fra før migrasjonen lagrer fortsatt næring. Kjøres KUN når DATABASE_URL er satt.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { SnapshotUse } from "@etisk-mat/matvaretabellen";
 import { applyMigrations, createPgPool, type PgPool } from "../testing/postgres";
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -49,6 +50,28 @@ describe.skipIf(!DATABASE_URL)("lånt vekt som egen rad (#723)", () => {
       { used_for: "nutrition", food_id: "06.029" },
       { used_for: "volume_weight", food_id: "06.042" },
     ]);
+  });
+
+  it("tillater nøyaktig brukene i domeneskjemaet, én gjeldende rad for hver (#922)", async () => {
+    for (const usedFor of SnapshotUse.options) {
+      await insert(snapshot("05.060", { usedFor, nutritionMatch: "proxy" }));
+    }
+    expect((await current()).map(({ used_for }) => used_for)).toEqual(
+      [...SnapshotUse.options].sort(),
+    );
+  });
+
+  it("en rad fra USDA kan bare gi næring, og andre kilder avvises (#941)", async () => {
+    const usda = { sourceRecordId: "src-usda-fooddata-central", lookupKey: "fdc:174527" };
+    await insert(snapshot("174527", usda));
+    expect(await current()).toEqual([{ used_for: "nutrition", food_id: "174527" }]);
+    const weight = { usedFor: "volume_weight", nutritionMatch: "proxy" };
+    await expect(insert(snapshot("174527", { ...usda, ...weight }))).rejects.toThrow(
+      /source_vocab/,
+    );
+    await expect(insert(snapshot("1", { sourceRecordId: "src-fineli" }))).rejects.toThrow(
+      /source_vocab/,
+    );
   });
 
   it("en lånt vekt må være merket som stedfortreder", async () => {

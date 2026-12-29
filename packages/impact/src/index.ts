@@ -395,6 +395,14 @@ const BIO_ROWS: BioRow[] = [
   // Vurdert av Kunnskap og kontrollert uavhengig (#805). Banan følger av P&N-produktet i rubrikken.
   { ingredientId: "ing-mvt-avokado", ...ruleFor("avokado") },
   { ingredientId: "ing-brunt-sukker", ...ruleFor("brunt sukker", "Cane Sugar") },
+  // Vurdert av Kunnskap (#935).
+  { ingredientId: "ing-mvt-cashewnotter", ...ruleFor("cashewnøtter") },
+  {
+    ingredientId: "ing-mvt-rosiner",
+    risk: "low",
+    commodity: "druer (temperert)",
+    rationale: "Bare 0,04 % av avskogingen i DeDuCE er knyttet til druer",
+  },
   {
     ingredientId: "ing-mvt-majones",
     risk: "low",
@@ -1211,30 +1219,25 @@ export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evid
   })();
 
 /**
- * Alt kildebelagt DYREVELFERDsbevis per Matvaretabellen-ingrediens-id (melkeku), for pipelinens
- * skåringssteg (ADR 0075; samme mønster som miljø i ADR 0069). Kun `ing-mvt-*`-ids.
- */
-/**
- * Bygger velferdsbevis-kartet (wq_*, per `ing-mvt-*`-ingrediens) fra en liste kildedyr-klassifiseringer
+ * Bygger velferdsbevis-kartet (wq_*, per ingrediens) fra en liste kildedyr-klassifiseringer
  * (ADR 0136). Ren funksjon: hver klassifisering gir velferdsbevis fra den dyrespesifikke rubrikken;
  * ingrediens uten kildedyr → ingen bevis → «Ikke vurdert» (ADR 0135). Eksponert som en SEAM for DB∪seed-
  * laget (ADR 0131-speil): web/worker kan union-e DB-klassifiseringer over seedet (`unionIngredient-
- * WelfareSources`) og bygge et per-forespørsel-kart med samme deterministiske avledning. Kun `ing-mvt-*`
- * (pipeline-korpuset), som det module-nivå-kartet under.
+ * WelfareSources`) og bygge et per-forespørsel-kart med samme deterministiske avledning. Gjelder også
+ * ingredienser utenfor Matvaretabellen, som kjernemelk og challah (#928).
  */
 export function buildPipelineWelfareEvidence(
   sources: readonly IngredientWelfareSource[],
 ): Map<string, EvidenceItem[]> {
   const map = new Map<string, EvidenceItem[]>();
   for (const src of sources) {
-    if (!src.ingredientId.startsWith("ing-mvt-")) continue;
     map.set(src.ingredientId, welfareEvidenceForSource(src.ingredientId, src.sourceAnimal));
   }
   return map;
 }
 
 /**
- * Alt kildebelagt DYREVELFERDsbevis per Matvaretabellen-ingrediens-id, for pipelinens skåringssteg.
+ * Alt kildebelagt DYREVELFERDsbevis per ingrediens-id, for pipelinens skåringssteg.
  * Drevet av KILDEDYR-seedet (ADR 0136) via `buildPipelineWelfareEvidence`. Dekker melkeku (alle
  * kumelkprodukter) og verpehøne (egg). DB-redigerte klassifiseringer (ADR 0131-speil) union-es inn
  * per forespørsel i web/worker-laget (egen slice), ikke her.

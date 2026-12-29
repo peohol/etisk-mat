@@ -1,0 +1,20 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "enhetskonvertering",
+      "detail": "420 g svarte bønner er vekten av boksen med væske, og steg 1 sier at væsken helles av. Skårene regner med omtrent 256 g bønner (61 %), så de er riktige. Notatet i dataene sier fortsatt «uten væsken», som kan misforstås. Kjent fra sak #910."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Risen er oppgitt som 2 kopper ferdigkokt og er regnet om til tørr vekt. Boksene er oppgitt i unse og avrundet. Vektene er omtrentlige."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden bruker en ferdig blanding av tomater og grønn chili på boks. Skårene bygger på vanlige hermetiske tomater. Chilien er ikke regnet for seg, og saltinnholdet i blandingen kan være et annet."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

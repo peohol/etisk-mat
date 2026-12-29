@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Vekten av kyllingfiletene er et anslag på 195 g per filet (780 g til sammen), fordi kilden ikke oppgir vekten. Kylling er den største ingrediensen, så anslaget betyr mye for alle skårene. Det kan være noe høyt."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (omtrent 57) har bare 27 % sikkerhet. Det står i forbeholdene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Vekten av cherrytomatene er lånt fra moreller, og vekten av appelsinskallet er lånt fra revet pepperrot. Tomatene er den største grønnsaksmengden, så usikkerheten der betyr litt for tallene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Dill er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

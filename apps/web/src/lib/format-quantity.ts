@@ -2,7 +2,10 @@
    desimaltall (f.eks. 166,6 g) som er upraktiske å veie og måle. Vi runder derfor visningstallet til
    et fast antall gjeldende siffer (significant figures), så det blir pent og håndterbart. */
 
+import { fractionText, quantityText, type DisplayUnit } from "@etisk-mat/domain";
 import type { EnvironmentUnit } from "@etisk-mat/scoring";
+import type { RecipeIngredientView } from "@/lib/recipe-data";
+import type { LineUnitOption } from "@/lib/recipe-line-units";
 
 /**
  * Runder `value` til `digits` gjeldende siffer. Eksempler (2 siffer): 166,6 → 170, 12,4 → 12,
@@ -26,6 +29,77 @@ export function roundToSignificantDigits(value: number, digits = 2): number {
  */
 export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
+}
+
+/** Enheten en mengde vises i, og om tallet er kildens eget. */
+type ShownIn = Pick<LineUnitOption, "unit" | "isExact">;
+
+/**
+ * Runder en mengde til noe man kan måle opp: to gjeldende siffer, og nærmeste 5 ml når den måles i målebeger. En halv
+ * kopp er 118 ml, og ⅓ kopp er 79 ml, men ingen måler nøyaktigere enn 120 og 80. Oppgir kilden selv «575 ml»
+ * (`isExact`), avrundes også store mengder bare til nærmeste 5. Skjeer og stykker kan være brøker (1⅛ ts).
+ */
+export function roundDisplayQuantity(value: number, { unit, isExact }: ShownIn): number {
+  if (unit !== "g" && unit !== "ml" && fractionText(value) !== undefined) return value;
+  return (unit === "ml" && value >= 20 && value < 100) || (isExact && value >= 100)
+    ? Math.round(value / 5) * 5
+    : roundToSignificantDigits(value);
+}
+
+/** Formatet for mengdene på ingredienslinjene, med brøk for skjeer og stykker og ellers norsk desimalkomma. */
+export const displayQuantityFormat =
+  (shown: ShownIn) =>
+  (value: number): string => {
+    const rounded = roundDisplayQuantity(value, shown);
+    const fraction = shown.unit === "g" || shown.unit === "ml" ? undefined : fractionText(rounded);
+    return fraction ?? String(rounded).replace(".", ",");
+  };
+
+/**
+ * Mengden i løpende tekst: «180 ml», «2 fedd», «2–3 stk». Telt som én sier vi bare «1»: «1 løk», ikke «1 stk løk».
+ */
+export function amountText({
+  quantity,
+  quantityMin,
+  label,
+  ...shown
+}: Pick<LineUnitOption, "quantity" | "quantityMin" | "label"> & ShownIn): string {
+  const amount = quantityText(quantity, quantityMin, displayQuantityFormat(shown));
+  return amount === "1" && label === "stk" ? amount : `${amount} ${label}`;
+}
+
+/**
+ * Vekten tallene er regnet av, når den er en annen enn mengden på linjen: «ca. 260 g uten væske» (#910),
+ * «ca. 1 000 g uten bein» (#868) eller «ca. 110 g tørr» (#932). Null når mengden gjelder som den står.
+ */
+export function countedWeightText(
+  { edible, dryGrams }: Pick<RecipeIngredientView, "edible" | "dryGrams">,
+  scale: number,
+): string | null {
+  if (edible) return `ca. ${fmtQty(edible.grams * scale)} g ${edible.without}`;
+  return dryGrams === undefined ? null : `ca. ${fmtQty(dryGrams * scale)} g tørr`;
+}
+
+/** En anslått mengde: «ca. 220 g». */
+export const approximateAmountText = (quantity: number, unit: DisplayUnit): string =>
+  `ca. ${fmtQty(quantity)} ${unit}`;
+
+/**
+ * Mengden tallene er regnet med når kilden ikke oppgir noen («regnet med ca. 29 g»). Den er et beregningsanslag, ikke
+ * noe man skal måle opp. Null når mengden på linjen er oppskriftens egen.
+ */
+export function estimateText(
+  {
+    estimateBasis,
+    displayQuantity,
+    displayUnit,
+  }: Pick<RecipeIngredientView, "estimateBasis" | "displayQuantity" | "displayUnit">,
+  scale: number,
+): string | null {
+  if (estimateBasis === undefined || displayQuantity === undefined || displayUnit === undefined)
+    return null;
+  const amount = `regnet med ${approximateAmountText(displayQuantity * scale, displayUnit)}`;
+  return estimateBasis === "" ? amount : `${amount}, ${estimateBasis}`;
 }
 
 const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentUnit, string> = {

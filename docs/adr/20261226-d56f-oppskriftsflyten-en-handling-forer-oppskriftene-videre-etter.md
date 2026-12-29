@@ -66,6 +66,8 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
     `cancelled`. Reserverte og blokkerte røres ikke. Kommer hullet tilbake, lages en ny oppgave.
     `enqueue_recipe_issue_tasks` gjør det samme når et oppskriftsproblem er borte, også for blokkerte oppgaver, fordi
     en oppgave om oppskriften selv holder den igjen. Under en kjøring røres ingenting: da er problemlista utdatert.
+    `enqueue_new_ingredient_tasks` avbryter på samme måte ledige og blokkerte oppgaver om nye ingredienser som ingen
+    oppskrift bruker lenger (tillegg 28.12.2026).
     Kan ikke hele grunnlaget for hullista leses, feiler kallet: en halv liste ville sett ut som at hullene er borte.
 
 ## Konsekvenser

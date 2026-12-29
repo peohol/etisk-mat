@@ -6,24 +6,16 @@ import {
   IngredientCategory,
   ML_PER_SS,
   ML_PER_TS,
+  type PieceSize,
+  type ServingPortion,
 } from "@etisk-mat/domain";
 import { resolveSourcedDensity, type SourcedDensity } from "@etisk-mat/density";
-import {
-  NUTRIENT_MAPPING,
-  OPTIONAL_NUTRIENT_MAPPING,
-  attributeUnitText,
-  physicalUnitLabel,
-  type NutrientMappingEntry,
-} from "./nutrientMapping";
-import type { RawFood, RawPortion, Snapshot, SnapshotRow } from "./rawSchema";
-import {
-  MATVARETABELLEN_FOODS_ENDPOINT,
-  MATVARETABELLEN_LICENSE,
-  MATVARETABELLEN_PUBLISHER,
-  MATVARETABELLEN_SOURCE_RECORD_ID,
-  MATVARETABELLEN_TITLE,
-} from "./sourceInfo";
-import { ediblePartFor } from "./ediblePart";
+import { attributeUnitText, physicalUnitLabel } from "./nutrientMapping";
+import { MATVARETABELLEN_TABLE, NUTRITION_CONFIDENCE, type NutritionTable } from "./nutritionTable";
+import type { RawPortion, Snapshot, SnapshotRow } from "./rawSchema";
+import { MATVARETABELLEN_TITLE } from "./sourceInfo";
+import { cookedFormFor } from "./cookedForm";
+import { soldEdibleFractionByFoodId } from "./ediblePart";
 import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
@@ -40,8 +32,6 @@ import acquiredSelectionJson from "./fixtures/acquired-selection.json";
  * finnes ikke i `ScoreDimension`, så det kan ikke settes på `EvidenceItem.dimension`.
  */
 
-/** Høy, men ikke absolutt: offisiell kilde, men mapping og utgave bør reviewes før publisering. */
-export const NUTRITION_CONFIDENCE = 0.85;
 /** ScoreDimension som næringstall bæres som (se modul-doc over). */
 export const NUTRITION_SCORE_DIMENSION = "health" as const;
 
@@ -356,54 +346,6 @@ function unitKey(valueUnit: string): string {
   return valueUnit.toLowerCase().replace(/_/g, "-");
 }
 
-/** Henter rå tallverdi + enhet + Matvaretabellen-kildekode for én mappingoppføring. */
-function resolveRawValue(
-  raw: RawFood,
-  entry: NutrientMappingEntry,
-): { quantity: number; unit: string; mvtSourceId: string } {
-  if (entry.source.kind === "topLevel") {
-    const measured = raw[entry.source.field];
-    return { quantity: measured.quantity, unit: measured.unit, mvtSourceId: measured.sourceId };
-  }
-  const { nutrientId } = entry.source;
-  const constituent = raw.constituents.find((c) => c.nutrientId === nutrientId);
-  if (constituent === undefined) {
-    throw new Error(`Snapshot for matvare ${raw.foodId} mangler konstituent "${nutrientId}".`);
-  }
-  return {
-    quantity: constituent.quantity,
-    unit: constituent.unit,
-    mvtSourceId: constituent.sourceId,
-  };
-}
-
-/** Felles `SourceMetadata` for alle bevis fra samme matvare-snapshot (samme rad/hash). */
-function buildSourceMetadata(
-  row: SnapshotRow,
-  selection: IngredientSelection,
-  key: string,
-): unknown {
-  const { raw } = row;
-  return {
-    id: `srcm-mvt-${key}`,
-    sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,
-    sourceType: "database",
-    title: MATVARETABELLEN_TITLE,
-    url: MATVARETABELLEN_FOODS_ENDPOINT,
-    publisher: MATVARETABELLEN_PUBLISHER,
-    retrievedAt: row.retrievedAt,
-    retrievalMethod: "api",
-    reliabilityTier: "high",
-    sourceVersion: "nb/foods.json (uversjonert API; se snapshotHash)",
-    snapshotHash: row.snapshotHash,
-    license: MATVARETABELLEN_LICENSE,
-    notes:
-      `Matvarekode ${raw.foodId} («${raw.foodName}») → ${selection.ingredientId}. ` +
-      "Kontrollert test-snapshot fra godkjent kilde (kun nutrition); ikke fullimport. " +
-      "Matvaretabellen oppgis som kilde.",
-  };
-}
-
 /** Resultatet av å mappe én snapshot-rad. */
 export interface RowImport {
   selection: IngredientSelection;
@@ -414,10 +356,12 @@ export interface RowImport {
 
 /** Ett utledet masse-faktatall fra en porsjon, med nok kontekst til å bygge AttributeProvenance. */
 export interface DerivedMassFact {
-  field: "densityGramPerMl" | "gramPerPiece" | "gramPerCountedUnit";
+  field: "densityGramPerMl" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit";
   value: number;
   /** Delenhet-etiketten for `gramPerCountedUnit` (fedd/skive/båt). Uutfylt for de andre feltene. */
   countedUnit?: string;
+  /** Størrelsen for `gramPerPieceBySize`. Uutfylt for de andre feltene. */
+  size?: PieceSize;
   /** Fritekst-enhet for AttributeProvenance (g/ml, g/stk, g). */
   attributeUnit: string;
   /** Kildemål porsjonen ga (for sporbar notes-tekst). */
@@ -448,6 +392,27 @@ export function countedUnitKey(label: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Vektene en ingrediens kan få fra porsjonsmålene. */
+export type PortionWeights = Pick<
+  Ingredient,
+  "densityGramPerMl" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
+>;
+
+/** Faktatallene samlet i feltene ingrediensen har for dem. */
+export function portionWeightsOf(facts: readonly DerivedMassFact[]): PortionWeights {
+  const weights: PortionWeights = {};
+  for (const { field, value, countedUnit, size } of facts) {
+    if (field === "gramPerCountedUnit") {
+      if (countedUnit !== undefined) (weights.gramPerCountedUnit ??= {})[countedUnit] = value;
+    } else if (field === "gramPerPieceBySize") {
+      if (size !== undefined) (weights.gramPerPieceBySize ??= {})[size] = value;
+    } else {
+      weights[field] = value;
+    }
+  }
+  return weights;
+}
+
 /** Felt-deskriptor for et masse-faktatall: id-bit, visningsetikett og provenans-attributt. */
 export function massFactDescriptor(fact: DerivedMassFact): {
   key: string;
@@ -459,6 +424,13 @@ export function massFactDescriptor(fact: DerivedMassFact): {
   }
   if (fact.field === "gramPerPiece") {
     return { key: "grampiece", label: "Standardvekt per stykk", attribute: "gramPerPiece" };
+  }
+  if (fact.field === "gramPerPieceBySize") {
+    return {
+      key: `grampiece-${fact.size}`,
+      label: `Vekt per stykk (${fact.size})`,
+      attribute: `gramPerPieceBySize.${fact.size}`,
+    };
   }
   const cu = fact.countedUnit ?? "delenhet";
   return {
@@ -509,6 +481,18 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
       sourceMeasure: `1 stk = ${gramPerPiece} g`,
     });
   }
+  // Små og store stykker, til linjer som sier at stykket er det (#918).
+  for (const size of PIECE_SIZES) {
+    const value = pieceWeightOfSize(wholePieces, size);
+    if (value === undefined) continue;
+    facts.push({
+      field: "gramPerPieceBySize",
+      size,
+      value,
+      attributeUnit: "g/stk",
+      sourceMeasure: `1 stk (${size}) = ${value} g`,
+    });
+  }
 
   // Telte delenheter (ADR 0099/0123): «1 fedd = 3 g» osv. Samme «portionUnit stk + unit g»-grunnlag
   // som hele stykker, men gjenkjent på delenhets-ordet i portionName og nøklet PER delenhet. Flere
@@ -535,6 +519,22 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
     }
   }
   return facts;
+}
+
+/**
+ * Matvarens eget mål «porsjon» (ris: 55 g tørr), til standardporsjonen (ADR 0184 pkt. 8, #900). `undefined` når
+ * raden også har vekt per stykk eller del («skive»): da er det den som er porsjonen.
+ */
+export function servingPortionOf(row: SnapshotRow): ServingPortion | undefined {
+  const weights = resolvePortionMassFacts(row.portions);
+  if (weights.some(({ field }) => field !== "densityGramPerMl")) return undefined;
+  const portions = (row.portions ?? []).filter(
+    ({ portionName, unit, quantity }) =>
+      portionName.trim().toLowerCase() === "porsjon" && unit === "g" && quantity > 0,
+  );
+  return portions.length === 1
+    ? { grams: portions[0]!.quantity, foodName: row.raw.foodName }
+    : undefined;
 }
 
 /**
@@ -598,6 +598,17 @@ export function resolveSpoonDensityFact(
   return undefined;
 }
 
+const PIECE_SIZES: readonly PieceSize[] = ["liten", "stor"];
+
+/** Kildens vekt for hele stykker av størrelsen («stk (stor)»). */
+function pieceWeightOfSize(
+  wholePieces: readonly RawPortion[],
+  size: PieceSize | "middels",
+): number | undefined {
+  return wholePieces.find(({ portionName }) => new RegExp(`\\b${size}\\b`, "i").test(portionName))
+    ?.quantity;
+}
+
 /**
  * Velger ÉN representativ standardvekt for «1 stk» fra Matvaretabellens hele-stykk-porsjoner, som
  * ofte kommer i flere størrelser («stk (liten)», «stk (middels)», «stk (stor)») eller med et ekstra
@@ -610,10 +621,10 @@ export function resolveSpoonDensityFact(
  */
 function representativePieceWeight(wholePieces: readonly RawPortion[]): number | undefined {
   if (wholePieces.length === 0) return undefined;
-  const middels = wholePieces.find((p) => /\bmiddels\b/i.test(p.portionName))?.quantity;
+  const middels = pieceWeightOfSize(wholePieces, "middels");
   if (middels !== undefined) return middels;
-  const liten = wholePieces.find((p) => /\bliten\b/i.test(p.portionName))?.quantity;
-  const stor = wholePieces.find((p) => /\bstor\b/i.test(p.portionName))?.quantity;
+  const liten = pieceWeightOfSize(wholePieces, "liten");
+  const stor = pieceWeightOfSize(wholePieces, "stor");
   if (liten !== undefined && stor !== undefined) {
     return Number(((liten + stor) / 2).toFixed(4));
   }
@@ -631,112 +642,57 @@ function mapRow(row: SnapshotRow): RowImport {
 /**
  * Mapper én snapshot-rad til validerte domeneobjekter for et gitt utvalg (matvare → ingrediens). Samme
  * regler for korpuset i repoet og for versjonerte DB-snapshots (ADR 0185). `key` skiller id-ene når
- * samme matvare brukes for en annen ingrediens (default: matvarekoden).
+ * samme matvare brukes for en annen ingrediens (default: matvarekoden). `table` er næringstabellen raden er
+ * fra: den leser tallene ut av rådataen og sier hva kilden heter.
  */
 export function mapRowWithSelection(
   row: SnapshotRow,
   selection: IngredientSelection,
   key: string = foodKey(row.raw.foodId),
+  table: NutritionTable = MATVARETABELLEN_TABLE,
 ): RowImport {
   const { raw } = row;
-  const source = buildSourceMetadata(row, selection, key);
+  const source = table.sourceMetadata(row, selection.ingredientId, key);
+  const fromMatvaretabellen = table === MATVARETABELLEN_TABLE;
 
   const evidence: EvidenceItem[] = [];
   const attributeProvenance: AttributeProvenance[] = [];
   const evidenceIds: string[] = [];
 
-  for (const entry of NUTRIENT_MAPPING) {
-    const { quantity, unit, mvtSourceId } = resolveRawValue(raw, entry);
-    if (unit !== entry.matvaretabellenUnit) {
-      throw new Error(
-        `Uventet enhet for ${entry.valueUnit} i matvare ${raw.foodId}: fikk "${unit}", ` +
-          `forventet "${entry.matvaretabellenUnit}".`,
-      );
-    }
-
-    const evidenceId = `ev-mvt-${key}-${unitKey(entry.valueUnit)}`;
+  for (const { valueUnit, label, quantity, notes } of table.nutrients(raw)) {
+    const evidenceId = `ev-${table.idPrefix}-${key}-${unitKey(valueUnit)}`;
     evidence.push(
       EvidenceItem.parse({
         id: evidenceId,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
         claim:
-          `${entry.label}: ${quantity} ${physicalUnitLabel(entry.valueUnit)} per 100 g ` +
-          `(${MATVARETABELLEN_TITLE}, matvare ${raw.foodId})`,
+          `${label}: ${quantity} ${physicalUnitLabel(valueUnit)} per 100 g ` +
+          `(${table.title}, matvare ${raw.foodId})`,
         dimension: NUTRITION_SCORE_DIMENSION,
         value: quantity,
-        valueUnit: entry.valueUnit,
+        valueUnit,
         valueBasis: "per_100g",
         source,
-        confidence: NUTRITION_CONFIDENCE,
+        confidence: table.confidence,
         retrievedAt: row.retrievedAt,
-        notes: `Matvaretabellen-kildekode for verdien: ${mvtSourceId}.`,
+        notes,
       }),
     );
     evidenceIds.push(evidenceId);
 
     attributeProvenance.push(
       AttributeProvenance.parse({
-        id: `attr-mvt-${key}-${unitKey(entry.valueUnit)}`,
+        id: `attr-${table.idPrefix}-${key}-${unitKey(valueUnit)}`,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
-        attribute: `nutrition.per100g.${entry.valueUnit}`,
+        attribute: `nutrition.per100g.${valueUnit}`,
         value: quantity,
-        valueUnit: attributeUnitText(entry.valueUnit),
+        valueUnit: attributeUnitText(valueUnit),
         evidenceIds: [evidenceId],
-        confidence: NUTRITION_CONFIDENCE,
+        confidence: table.confidence,
         createdAt: row.retrievedAt,
-        notes: `Importert næringsverdi fra ${MATVARETABELLEN_TITLE} (matvare ${raw.foodId}).`,
-      }),
-    );
-  }
-
-  // VALGFRIE næringsstoffer (tilsatt sukker + mikronæring, ADR 0100): emit KUN når snapshotet faktisk
-  // bærer konstituenten. Manglende valgfri konstituent hoppes over (aldri antatt 0) – `health@1.2.0`
-  // håndterer fraværet med caveat/lavere confidence. Disse inngår i ingrediensens `evidenceIds`.
-  for (const entry of OPTIONAL_NUTRIENT_MAPPING) {
-    if (entry.source.kind !== "constituent") continue;
-    const nutrientId = entry.source.nutrientId;
-    const constituent = raw.constituents.find((c) => c.nutrientId === nutrientId);
-    if (constituent === undefined) continue; // valgfri: ikke i snapshotet for denne matvaren
-    if (constituent.unit !== entry.matvaretabellenUnit) {
-      throw new Error(
-        `Uventet enhet for ${entry.valueUnit} i matvare ${raw.foodId}: fikk "${constituent.unit}", ` +
-          `forventet "${entry.matvaretabellenUnit}".`,
-      );
-    }
-    const evidenceId = `ev-mvt-${key}-${unitKey(entry.valueUnit)}`;
-    evidence.push(
-      EvidenceItem.parse({
-        id: evidenceId,
-        subjectType: "ingredient",
-        subjectId: selection.ingredientId,
-        claim:
-          `${entry.label}: ${constituent.quantity} ${physicalUnitLabel(entry.valueUnit)} per 100 g ` +
-          `(${MATVARETABELLEN_TITLE}, matvare ${raw.foodId})`,
-        dimension: NUTRITION_SCORE_DIMENSION,
-        value: constituent.quantity,
-        valueUnit: entry.valueUnit,
-        valueBasis: "per_100g",
-        source,
-        confidence: NUTRITION_CONFIDENCE,
-        retrievedAt: row.retrievedAt,
-        notes: `Matvaretabellen-kildekode for verdien: ${constituent.sourceId}.`,
-      }),
-    );
-    evidenceIds.push(evidenceId);
-    attributeProvenance.push(
-      AttributeProvenance.parse({
-        id: `attr-mvt-${key}-${unitKey(entry.valueUnit)}`,
-        subjectType: "ingredient",
-        subjectId: selection.ingredientId,
-        attribute: `nutrition.per100g.${entry.valueUnit}`,
-        value: constituent.quantity,
-        valueUnit: attributeUnitText(entry.valueUnit),
-        evidenceIds: [evidenceId],
-        confidence: NUTRITION_CONFIDENCE,
-        createdAt: row.retrievedAt,
-        notes: `Importert næringsverdi fra ${MATVARETABELLEN_TITLE} (matvare ${raw.foodId}).`,
+        notes: `Importert næringsverdi fra ${table.title} (matvare ${raw.foodId}).`,
       }),
     );
   }
@@ -756,17 +712,8 @@ export function mapRowWithSelection(
     const spoon = resolveSpoonDensityFact(row.portions);
     if (spoon) massFacts.push(spoon);
   }
-  const portionMeasures: {
-    densityGramPerMl?: number;
-    gramPerPiece?: number;
-    gramPerCountedUnit?: Record<string, number>;
-  } = {};
+  const portionMeasures = portionWeightsOf(massFacts);
   for (const fact of massFacts) {
-    if (fact.field === "gramPerCountedUnit" && fact.countedUnit !== undefined) {
-      (portionMeasures.gramPerCountedUnit ??= {})[fact.countedUnit] = fact.value;
-    } else if (fact.field !== "gramPerCountedUnit") {
-      portionMeasures[fact.field] = fact.value;
-    }
     const desc = massFactDescriptor(fact);
     const massEvidenceId = `ev-mvt-${key}-${desc.key}`;
     evidence.push(
@@ -821,11 +768,17 @@ export function mapRowWithSelection(
     // Utvalgs-begrunnelsen (`selection.rationale`) er intern og holdes utenfor description;
     // den er fortsatt tilgjengelig via selection-fixturene for admin-/dev-flater.
     description:
-      `Næringsverdier fra ${MATVARETABELLEN_TITLE} (matvarekode ${raw.foodId}: ` +
+      `Næringsverdier fra ${table.title} (matvarekode ${raw.foodId}: ` +
       `«${raw.foodName}»), oppgitt per 100 g.`,
     ...portionMeasures,
-    // Spiselig andel (issue #645). Sporbar til matvaren og kildekoden i den versjonerte tabellen.
-    edibleFraction: ediblePartFor(raw.foodId)?.fraction,
+    // Spiselig andel (issue #645). Sporbar til matvaren og kildekoden i den versjonerte tabellen. Kodene i
+    // disse tabellene er Matvaretabellens.
+    ...(fromMatvaretabellen
+      ? {
+          edibleFraction: soldEdibleFractionByFoodId.get(raw.foodId),
+          cookedForm: cookedFormFor(raw.foodId),
+        }
+      : {}),
     evidenceIds,
     status: "needs_review",
     isExampleData: false,

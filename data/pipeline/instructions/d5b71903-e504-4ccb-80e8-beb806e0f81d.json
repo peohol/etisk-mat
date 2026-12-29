@@ -1,0 +1,12 @@
+{
+  "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
+  "instructions": [
+    {
+      "issueId": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-source_deviation-line0",
+      "action": "correct_from_source",
+      "instruction": "Kilden sier «skinless wild salmon fillets, pin bones removed». Notatet sa bare «villaks», mens ingrediensen er vanlig laks og alle tallene gjelder oppdrettslaks, som er det vanlige i norske butikker. Det nye notatet beholder kildens opplysninger og sier hva tallene gjelder. Mengde og steg er uendret. Kontroll: Lest mot kildelinjen: «4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed». Notatet beholder uten skinn og bein, sier at kilden bruker villaks, og sier riktig at næring, klima og dyrevelferd gjelder oppdrettslaks. Mengde, steg og skårer er uendret i forhåndsvisningen.",
+      "context": "Avviker fra kilden (linje 1)",
+      "recordedAt": "2026-12-28T06:46:52.066+00:00"
+    }
+  ]
+}

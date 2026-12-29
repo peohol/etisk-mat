@@ -1,5 +1,17 @@
-import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
-import { isWholeSpiceRemovedBeforeServing, lineEdibleWeight } from "@etisk-mat/domain";
+import type { Ingredient, MassAttribute, Recipe, RecipeIngredient } from "@etisk-mat/domain";
+import {
+  coatingFractions,
+  cookedFormOfLine,
+  needsMeasuredFormDecision,
+  gramPerPieceFor,
+  isCoatingRole,
+  isFishForCoating,
+  isMassAttribute,
+  uncountedLineKind,
+  type UncountedLineKind,
+  lineEdibleWeight,
+  massValueOf,
+} from "@etisk-mat/domain";
 
 /**
  * Tetthetsbasert masseberegning for oppskriftsingredienser (volum → masse).
@@ -42,8 +54,12 @@ export type MassResolutionReason =
   | "missing_ingredient"
   | "missing_canonical_mass"
   | "unspecified_quantity"
-  /** Vekten er med bein eller skall, og ingen kilde sier hvor mye av den som spises (#868). */
-  | "missing_edible_fraction";
+  /** Vekten er med bein, skall eller væske, og ingen kilde sier hvor mye av den som spises (#868). */
+  | "missing_edible_fraction"
+  /** Ris eller pasta der kilden ikke avgjør om mengden er målt før eller etter koking (#932). */
+  | "undecided_measured_form"
+  /** Linjen er mel eller strø til panering, og det kan ikke regnes ut hvor mye som fester seg (#869). */
+  | "missing_coating_amount";
 
 /**
  * Konservativ ØVRE tetthet (g/ml) for å begrense massen til en uløst VOLUM-linje ovenfra. De aller
@@ -99,10 +115,72 @@ export interface RecipeMassEstimate {
 
 /**
  * Spiselig masse (gram) for én oppskriftslinje. Alle beregninger per 100 g gjelder det som spises, så en
- * vekt oppgitt med bein eller skall regnes om med den spiselige andelen (`lineEdibleWeight`, #868).
- * Mangler andelen, er massen ukjent.
+ * vekt oppgitt med bein, skall eller væske regnes om med den spiselige andelen (`lineEdibleWeight`, #868), og av
+ * mel og strø til panering teller bare det som fester seg (#869). Mangler andelen, er massen ukjent.
+ *
+ * Hvor mye som fester seg, avhenger av de andre linjene, så linjen må komme fra `withCoatingShares`.
  */
 export function resolveIngredientMassGrams(
+  recipeIngredient: RecipeIngredient,
+  ingredient: Ingredient,
+): IngredientMassResult {
+  const whole = resolveEdibleMassGrams(recipeIngredient, ingredient);
+  const { coating } = recipeIngredient;
+  if (!whole.ok || whole.grams === undefined || !isCoatingRole(coating?.role)) return whole;
+  const fraction = coating?.fraction;
+  if (fraction === undefined || fraction === null) {
+    return {
+      ingredientId: whole.ingredientId,
+      ok: false,
+      reason: "missing_coating_amount",
+      assumptions: [
+        ...whole.assumptions,
+        "Linjen er panering, og det kan ikke regnes ut hvor mye som fester seg.",
+      ],
+    };
+  }
+  return {
+    ...whole,
+    grams: whole.grams * fraction,
+    assumptions: [...whole.assumptions, `Panering: ${whole.grams} g × ${fraction} som fester seg.`],
+  };
+}
+
+/**
+ * Oppskriften med andelen som fester seg på hver linje med mel eller strø (#869). Linjer som alt har den
+ * (utflatet fra en underoppskrift), står urørt og regnes ikke med i denne oppskriftens panering. Uten
+ * panering returneres samme objekt.
+ */
+export function withCoatingShares(
+  recipe: Recipe,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): Recipe {
+  const undecided = (line: RecipeIngredient) =>
+    line.coating !== undefined && line.coating.fraction === undefined;
+  if (!recipe.ingredients.some((line) => undecided(line) && isCoatingRole(line.coating?.role))) {
+    return recipe;
+  }
+  const fractions = coatingFractions(
+    recipe.ingredients.map((line) => {
+      const ingredient = ingredientsById.get(line.ingredientId);
+      return {
+        role: undecided(line) ? line.coating!.role : "none",
+        grams: ingredient && resolveEdibleMassGrams(line, ingredient).grams,
+        isFish: ingredient !== undefined && isFishForCoating(ingredient),
+      };
+    }),
+  );
+  return {
+    ...recipe,
+    ingredients: recipe.ingredients.map((line, index) => {
+      const fraction = fractions[index];
+      return fraction === undefined ? line : { ...line, coating: { ...line.coating!, fraction } };
+    }),
+  };
+}
+
+/** Spiselig masse av alt linjen oppgir, også panering som blir igjen i formen. */
+function resolveEdibleMassGrams(
   recipeIngredient: RecipeIngredient,
   ingredient: Ingredient,
 ): IngredientMassResult {
@@ -117,7 +195,7 @@ export function resolveIngredientMassGrams(
       reason: "missing_edible_fraction",
       assumptions: [
         ...stated.assumptions,
-        "Vekten er med bein eller skall, og spiselig andel mangler; kan ikke regnes om til spiselig vekt.",
+        "Vekten er med bein, skall eller væske, og spiselig andel mangler; kan ikke regnes om til spiselig vekt.",
       ],
     };
   }
@@ -126,7 +204,38 @@ export function resolveIngredientMassGrams(
     grams: stated.grams * weight.fraction,
     assumptions: [
       ...stated.assumptions,
-      `Vekten er med bein eller skall: ${stated.grams} g × ${weight.fraction} spiselig andel.`,
+      `Vekten er med ${recipeIngredient.edibleWeight?.productEan ? "væske" : "bein eller skall"}: ${stated.grams} g × ${weight.fraction} spiselig andel.`,
+    ],
+  };
+}
+
+/**
+ * Massen linjen oppgir. Er en tørr vare målt ferdig kokt («2 cups cooked rice»), regnes den om til tørr vekt
+ * (#932), for tallene per 100 g gjelder den tørre varen. Er det ikke avgjort, er massen ukjent.
+ */
+function resolveStatedMassGrams(
+  recipeIngredient: RecipeIngredient,
+  ingredient: Ingredient,
+): IngredientMassResult {
+  if (needsMeasuredFormDecision(recipeIngredient, ingredient)) {
+    return {
+      ingredientId: recipeIngredient.ingredientId,
+      ok: false,
+      reason: "undecided_measured_form",
+      assumptions: ["Det er ikke avgjort om mengden er målt før eller etter koking."],
+    };
+  }
+  const cooked = cookedFormOfLine(recipeIngredient, ingredient);
+  if (cooked === undefined) return resolveWeighedMassGrams(recipeIngredient, ingredient);
+  const { densityGramPerMl, dryFraction } = cooked;
+  const weighed = resolveWeighedMassGrams(recipeIngredient, { ...ingredient, densityGramPerMl });
+  if (weighed.grams === undefined) return weighed;
+  return {
+    ...weighed,
+    grams: weighed.grams * dryFraction,
+    assumptions: [
+      ...weighed.assumptions,
+      `Målt kokt: ${weighed.grams} g × ${dryFraction} tørr vare per gram kokt.`,
     ],
   };
 }
@@ -138,7 +247,7 @@ export function resolveIngredientMassGrams(
  *  - kanonisk enhet `ml` + `densityGramPerMl` → returnerer `canonicalQuantity * densityGramPerMl`.
  *  - kanonisk enhet `ml` uten tetthet → `ok: false`, `reason: "missing_density"` (kaster ikke).
  */
-function resolveStatedMassGrams(
+function resolveWeighedMassGrams(
   recipeIngredient: RecipeIngredient,
   ingredient: Ingredient,
 ): IngredientMassResult {
@@ -150,19 +259,21 @@ function resolveStatedMassGrams(
   // `assessMassProvenanceCoverage` forventer (gramPerPiece er kildebelagt fra porsjonsdata).
   // Gjelder KUN hele stykker: en linje som teller delenheter (`countedUnit`, f.eks. «fedd») hopper
   // over denne grenen, siden gramPerPiece er den hele varen og ville gitt kraftig overestimat (ADR 0099).
+  // Sier oppskriften at stykkene er store eller små, gjelder kildens vekt for størrelsen (#918).
+  const gramPerPiece = gramPerPieceFor(recipeIngredient, ingredient);
   if (
     canonicalQuantity === undefined &&
     displayUnit === "stk" &&
     recipeIngredient.countedUnit === undefined &&
     displayQuantity !== undefined &&
-    ingredient.gramPerPiece !== undefined
+    gramPerPiece !== undefined
   ) {
     return {
       ingredientId,
       ok: true,
-      grams: displayQuantity * ingredient.gramPerPiece,
+      grams: displayQuantity * gramPerPiece,
       assumptions: [
-        `Telt enhet: ${displayQuantity} stk × ${ingredient.gramPerPiece} g/stk (standardvekt).`,
+        `Telt enhet: ${displayQuantity} stk × ${gramPerPiece} g/stk (${gramPerPiece === ingredient.gramPerPiece ? "standardvekt" : "kildens vekt for størrelsen"}).`,
       ],
     };
   }
@@ -249,21 +360,26 @@ function resolveStatedMassGrams(
 
 /**
  * Vektfaktaet om ingrediensen som linjens gram bygger på: tettheten for et volum, standardvekten for hele
- * stykker. `undefined` når linjen har vekten selv, teller deler eller ikke kan løses. En stk-linje der
+ * stykker og skiver. `undefined` når linjen har vekten selv, er målt kokt, teller andre deler eller ikke kan løses. En stk-linje der
  * antallet alt er regnet om til gram med standardvekten, bygger fortsatt på den.
  */
 export function weightFactUsed(
   line: RecipeIngredient,
   ingredient: Ingredient,
-): "densityGramPerMl" | "gramPerPiece" | undefined {
-  const mass = resolveIngredientMassGrams(line, ingredient);
-  if (!mass.ok || mass.grams === undefined) return undefined;
+): MassAttribute | undefined {
+  const mass = resolveEdibleMassGrams(line, ingredient);
+  if (!mass.ok || mass.grams === undefined || cookedFormOfLine(line, ingredient)) return undefined;
   if (line.canonicalUnit === "ml") return "densityGramPerMl";
-  if (line.displayUnit !== "stk" || line.countedUnit !== undefined) return undefined;
-  const byPiece = (line.displayQuantity ?? 0) * (ingredient.gramPerPiece ?? 0);
-  return byPiece > 0 && Math.abs(mass.grams - byPiece) < 1e-6 * byPiece
-    ? "gramPerPiece"
-    : undefined;
+  if (line.displayUnit !== "stk") return undefined;
+  const attribute =
+    line.countedUnit === undefined ? "gramPerPiece" : `gramPerCountedUnit.${line.countedUnit}`;
+  if (!isMassAttribute(attribute)) return undefined;
+  const perUnit =
+    attribute === "gramPerPiece"
+      ? gramPerPieceFor(line, ingredient)
+      : massValueOf(ingredient, attribute);
+  const byCount = (line.displayQuantity ?? 0) * (perUnit ?? 0);
+  return byCount > 0 && Math.abs(mass.grams - byCount) < 1e-6 * byCount ? attribute : undefined;
 }
 
 /**
@@ -275,7 +391,7 @@ export function resolveRecipeIngredientMasses(
   recipe: Recipe,
   ingredientsById: ReadonlyMap<string, Ingredient>,
 ): IngredientMassResult[] {
-  return recipe.ingredients.map((line) => {
+  return withCoatingShares(recipe, ingredientsById).ingredients.map((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     if (ingredient === undefined) {
       return {
@@ -298,10 +414,10 @@ export interface UnresolvedMassLine {
   /** Øvre grense (gram) når linjen kan begrenses ovenfra, ellers `undefined`. */
   upperBoundGrams?: number;
   /**
-   * Telt helt krydder som tas ut før servering (laurbærblad, kanelstang; regel 4ea97974, ADR 0190
-   * pkt. 8). Trenger ikke vekt og er neglisjerbar i dekningssjekker, som «etter smak»-linjer.
+   * Telt linje som kan stå uten vekt: helt krydder som tas ut før servering (regel 4ea97974, ADR 0190 pkt. 8)
+   * eller urter i blader (#957). Neglisjerbar i dekningssjekker, som «etter smak»-linjer.
    */
-  negligible?: boolean;
+  uncounted?: UncountedLineKind;
 }
 
 /** Oppskriftens linjer delt i løste (med gram) og uløste (med årsak), pluss aggregater. */
@@ -345,16 +461,16 @@ export function resolveRecipeMassLines(
       const line = recipe.ingredients[i];
       const reason = result.reason ?? "missing_density";
       const ingredient = ingredientsById.get(result.ingredientId);
-      const negligible =
-        reason === "missing_canonical_mass" &&
-        ingredient !== undefined &&
-        isWholeSpiceRemovedBeforeServing(ingredient.canonicalName, ingredient.slug);
+      const uncounted =
+        reason === "missing_canonical_mass" && ingredient !== undefined && line !== undefined
+          ? uncountedLineKind(ingredient, line)
+          : undefined;
       unresolvedMassLines.push({
         ingredientId: result.ingredientId,
         lineIndex: i,
         reason,
         upperBoundGrams: line ? unresolvedLineUpperBoundGrams(line) : undefined,
-        ...(negligible ? { negligible: true } : {}),
+        ...(uncounted ? { uncounted } : {}),
       });
     }
   });

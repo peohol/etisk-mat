@@ -1,0 +1,129 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "prep",
+      "text": "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele. Hakk løken og paprikaen imens.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "målebeger",
+        "kniv",
+        "skjærefjøl"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "cook",
+      "text": "Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "måleskjeer",
+        "stekespade"
+      ],
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Stek løk og paprika (omtrent 10 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "cook",
+      "text": "Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "kjøkkenvekt",
+        "dørslag"
+      ],
+      "timer": {
+        "durationSeconds": 480,
+        "label": "Kok pastaen (8–10 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "cook",
+      "text": "Hell væsken av maisen, de svarte bønnene og olivenene. Rør dem inn i pannen sammen med tomatene med væsken, salsaen, tacokrydderet, salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "stor stekepanne",
+        "målebeger",
+        "måleskjeer",
+        "stekespade"
+      ],
+      "timer": {
+        "durationSeconds": 300,
+        "label": "Varm blandingen (omtrent 5 minutter)",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "serve",
+      "text": "Vend grønnsakene godt inn i pastaen. Server varm eller kald.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stor kjele",
+        "sleiv"
+      ]
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

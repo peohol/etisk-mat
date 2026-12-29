@@ -5,27 +5,38 @@ import type { RecipeStep } from "@etisk-mat/domain";
 import {
   detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
+  coatingProblem,
+  detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   ExtractedRecipe,
   Ingredient,
+  hasChickenFilletWeight,
   hasEstimatedQuantityNote,
   hasPackageWeightNote,
   inventedStepNumbers,
   isBeforeRecipeImport,
+  isResolvedSourceShare,
   quantitiesNotInSource,
   Recipe,
   RecipeCandidate,
   ReviewIssue,
   sourceServings,
   textsWithNumbersNotInSource,
+  temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
   withoutEstimatedPieceMass,
   withSourceOptional,
 } from "@etisk-mat/domain";
-import { ediblePartFor, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  ediblePartFor,
+  findPipelineIngredient,
+  matvaretabellenImport,
+} from "@etisk-mat/matvaretabellen";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
+import { loadCandidate } from "./fileStores";
+import { listOwnRecipeIds, readOwnRecipeText } from "./ownRecipes";
 
 /*
  * Oppskriftene i køen følger samme regler som nye (#674): et antall porsjoner kilden ikke oppgir er
@@ -35,14 +46,18 @@ const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.m
 
 /**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: en andel av en annen linje (mozzarella), og
- * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128). Standardporsjoner kjennes igjen av koden.
+ * mengder repo-eier har satt selv (tzatziki). Svar som ligger i `own-recipes/`, er en del av kilden. Standardporsjoner kjennes igjen av koden.
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-fersk-mozzarella",
-  "recipe-lasagne-etisk-mat: ing-mvt-miso",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
 ];
+
+/** Matvaretabellens «porsjon» for rå kyllingfilet (03.205). Raden ligger i databasen og ikke i korpuset. */
+const CHICKEN_FILLET_PORTIONS = new Map([
+  ["ing-kyllingfilet", { grams: 195, foodName: "Kylling, filet, uten skinn, rå" }],
+]);
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
 
@@ -96,6 +111,19 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
     };
   });
 
+describe("ingrediensene i filene", () => {
+  // Slugen er unik i databasen, og to rader med samme navn kobles tilfeldig i neste kjøring (PR 909).
+  it("har ingen utkast med samme navn som en ingrediens i Matvaretabellen-korpuset", () => {
+    const corpusIds = new Set(matvaretabellenImport.ingredients.map(({ id }) => id));
+    const drafts = [...ingredientsById.values()].filter(({ id }) => !corpusIds.has(id));
+    const duplicates = matvaretabellenImport.ingredients.flatMap(({ id, slug }) => {
+      const draft = findPipelineIngredient(slug, drafts);
+      return draft ? [`${id} = ${draft.id}`] : [];
+    });
+    expect(duplicates).toEqual([]);
+  });
+});
+
 describe("oppskriftene i køen (#674)", () => {
   it("er merket når kilden ikke oppgir antall porsjoner, og bare da", () => {
     const wrong = committed.filter(
@@ -139,6 +167,7 @@ describe("oppskriftene i køen (#674)", () => {
             ingredientsById,
             detectedAt,
           ),
+          ...detectUncertainCoatingReviewIssues(candidateId, recipe, ingredientsById, detectedAt),
         ]
           .filter(({ id }) => !open.has(id))
           .map(({ kind, linePosition }) => `${recipe.id}: ${kind} ${linePosition ?? ""}`.trim());
@@ -150,7 +179,9 @@ describe("oppskriftene i køen (#674)", () => {
     const wrong = committed.flatMap(({ recipe }) =>
       recipe.ingredients.flatMap(({ ingredientId, edibleWeight }) => {
         if (edibleWeight === undefined) return [];
-        const { foodId, fraction } = edibleWeight;
+        const { foodId, fraction, productEan } = edibleWeight;
+        // Andelen fra en butikkvare (#910) står ikke i en fil, men må være under 1.
+        if (productEan !== undefined) return fraction < 1 ? [] : [`${recipe.id}: ${ingredientId}`];
         const expected = foodId === undefined ? 1 : ediblePartFor(foodId)?.fraction;
         return expected === fraction ? [] : [`${recipe.id}: ${ingredientId}`];
       }),
@@ -158,7 +189,20 @@ describe("oppskriftene i køen (#674)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("viser linjer med mengde som valgfrie når kilden sier det (#769)", () => {
+  it("har bare hele avgjørelser om panering, og aldri en lagret andel (#869)", () => {
+    const wrong = committed.filter(({ recipe }) => {
+      const roles = recipe.ingredients.flatMap(({ coating }, position) =>
+        coating ? [{ position, ...coating }] : [],
+      );
+      return (
+        roles.some(({ fraction }) => fraction !== undefined) ||
+        (roles.length > 0 && coatingProblem(roles) !== null)
+      );
+    });
+    expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
+  });
+
+  it("viser linjer som valgfrie når kilden sier det (#769)", () => {
     const wrong = committed.flatMap(({ recipe }) =>
       recipe.ingredients
         .filter((line) => withSourceOptional(line) !== line)
@@ -170,8 +214,14 @@ describe("oppskriftene i køen (#674)", () => {
   it("har ingen vekt per stykk som modellen har anslått", () => {
     const estimated = committed.flatMap(({ recipe }) =>
       recipe.ingredients
-        // Vekten av en vanlig norsk pakke er hentet fra butikkvaren, og notatet sier det (ADR 0184).
-        .filter((line) => withoutEstimatedPieceMass(line) !== line && !hasPackageWeightNote(line))
+        // Vekten av en vanlig norsk pakke er hentet fra butikkvaren, og av en hel kyllingfilet fra
+        // Matvaretabellen. Notatet sier det (ADR 0184 pkt. 12 og 19).
+        .filter(
+          (line) =>
+            withoutEstimatedPieceMass(line) !== line &&
+            !hasPackageWeightNote(line) &&
+            !hasChickenFilletWeight(line, CHICKEN_FILLET_PORTIONS.get(line.ingredientId)),
+        )
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(estimated).toEqual([]);
@@ -191,8 +241,8 @@ describe("oppskriftene i køen (#674)", () => {
 });
 
 describe("tall i alle importerte oppskrifter (#689)", () => {
-  const imported = committed.flatMap(({ recipe, extract, source }) =>
-    extract === undefined ? [] : [{ recipe, extract, source }],
+  const imported = committed.flatMap(({ candidateId, recipe, extract, source, issues }) =>
+    extract === undefined ? [] : [{ candidateId, recipe, extract, source, issues }],
   );
 
   it("har samlet tid bare når kilden oppgir den", () => {
@@ -211,25 +261,68 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("har bare tider, nedtellinger og grader kildens trinn oppgir", () => {
-    const wrong = imported.flatMap(({ recipe, extract }) => {
+  it("har bare tider, nedtellinger og grader kilden oppgir", () => {
+    const wrong = imported.flatMap(({ recipe, extract, source }) => {
       const written = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
       return [
-        ...timesAndTemperaturesNotIn(written, [...extract.steps, ...extract.ingredientLines]),
+        ...timesAndTemperaturesNotIn(written, [
+          ...extract.steps,
+          ...extract.ingredientLines,
+          source,
+        ]),
         ...inventedStepNumbers(recipe.structuredSteps ?? [], written),
       ].map((problem) => `${recipe.id}: ${problem}`);
     });
     expect(wrong).toEqual([]);
   });
 
-  it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
-    const wrong = imported.flatMap(({ recipe, extract }) =>
+  it("oppgir alle temperaturer i celsius", () => {
+    const wrong = committed.flatMap(({ recipe }) =>
+      temperaturesNotInCelsius([
+        ...recipe.steps,
+        ...recipe.preparationSteps,
+        ...recipe.cookingSteps,
+      ]).map((text) => `${recipe.id}: ${text}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("viser en mengde per person som et anslag (#770)", () => {
+    const wrong = committed.flatMap(({ recipe }) =>
+      recipe.ingredients
+        .filter((line) => line.gramPerServing !== undefined && !hasEstimatedQuantityNote(line))
+        .map((line) => `${recipe.id}: ${line.ingredientId}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("har bare mengder kilden oppgir, utenom dem som er avgjort", async () => {
+    const answered = new Map<string, string[]>();
+    for (const id of await listOwnRecipeIds(PIPELINE_DIR)) {
+      const own = await readOwnRecipeText(PIPELINE_DIR, await loadCandidate(PIPELINE_DIR, id));
+      if (own && "text" in own) answered.set(id, own.text.split("\n"));
+    }
+    /** Linjen slik eieren har skrevet den, når et svar har gitt den en mengde. */
+    const ownerLines = (candidateId: string, sourceLines: readonly string[] = []) =>
+      (answered.get(candidateId) ?? []).filter((text) =>
+        sourceLines.some((line) => text.includes(line)),
+      );
+    const wrong = imported.flatMap(({ candidateId, recipe, extract, issues }) =>
       [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()]
         .map((position) => recipe.ingredients[position]!)
         // Anslått stekefett er regnet ut av koden etter en regel, og notatet sier det (ADR 0184 pkt. 13).
         .filter((line) => !hasEstimatedQuantityNote(line))
         // Bare en godkjent løsning gir en standardporsjon, og skjemaet krever at mengden er porsjonen × antallet.
         .filter((line) => line.gramPerServing === undefined)
+        // «2 cups» og «half and half» gir halvparten, når avviket fra kilden er registrert og løst (#881).
+        .filter((line) => !isResolvedSourceShare(line, issues))
+        .filter(
+          (line) =>
+            quantitiesNotInSource(
+              [{ ...line, sourceLines: ownerLines(candidateId, line.sourceLines) }],
+              [],
+            ).size > 0,
+        )
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());

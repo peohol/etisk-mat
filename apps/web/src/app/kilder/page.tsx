@@ -24,6 +24,8 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
     "Helsedirektoratets offisielle referanseverdier for hvor mye energi og næringsstoffer en voksen trenger per dag. Vi bruker dem til å vise hvor stor andel av anbefalt daglig inntak en porsjon eller 100 g dekker, ved siden av de faktiske tallene.",
   "src-fineli":
     "Finlands offisielle tabell over næringsinnhold i mat. Vi bruker den som reserve når Matvaretabellen ikke har tall for en råvare.",
+  "src-usda-fooddata-central":
+    "Den offisielle amerikanske tabellen over næringsinnhold i mat. Vi bruker den bare når Matvaretabellen ikke har en matvare. Ingredienssiden sier fra når tallene kommer herfra.",
   "src-helsedir-kostrad":
     "Helsedirektoratets offisielle kostråd – myndighetenes anbefalinger om hva som er sunt å spise. Vi bruker dem til å bestemme hvordan vi vurderer helse, ikke som tallkilde.",
   "src-nnr-2023":

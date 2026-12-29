@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -68,13 +73,19 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [0] Avokado ← «4 avocados»
 [1] Pico de gallo ← «2 tablespoons pico de gallo»
 [2] Limesaft (saft av ½ lime) ← «Juice of ½ lime»
-[3] Jalapeño ← «2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper»
+[3] Jalapeño (eller 2 ss knust rød chili eller 1 ss kajennepepper) ← «2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper»
 [4] Salt ← «1 teaspoon salt»
 [5] Olivenolje ← «4 teaspoons olive oil»
 [6] Hvitløk ← «1 ½ teaspoon minced garlic»
 [7] Pepper ← «½ teaspoon of ground black pepper»
-[8] Jalapeño ← «1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)»
+[8] Jalapeño (eller 2 serranochilier; juster etter ønsket styrke) ← «1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)»
 [9] Koriander (til pynt) ← kildelinjen er ikke registrert
+
+Fremgangsmåten slik leseren ser den:
+1. Finhakk hvitløken og jalapeñoene.
+2. Del avokadoene i to, fjern steinene, og skrap kjøttet ut i en bolle. Press limesaften over, og rør så avokadoen dekkes jevnt.
+3. Rør inn pico de gallo, hvitløk, jalapeño, olivenolje, salt og pepper, og mos lett. Det skal være igjen flere store avokadobiter enn mos.
+4. Pynt med koriander, og server.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 10): Kilden (Cookbook:Guacamole_I, råteksten lest 26.12.2026) nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». Den er ikke i ingredienslisten og har ingen vekt. Regel ca1e3124 og 1170f1de lar friske urter til pynt stå uten mengde. Kilden kaller den ikke valgfri, så den skal ikke fjernes. Notatet «til pynt» beholdes. Koriander er ikke en hovedingrediens her. Kontroll: Kilden nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». En kvist til pynt er dekket av 1170f1de, er ikke valgfri i kilden og ikke en hovedingrediens. Riktig å beholde den uten mengde.

@@ -1,6 +1,5 @@
 import "server-only";
-import type {
-  Recipe} from "@etisk-mat/domain";
+import type { Clarification, Recipe } from "@etisk-mat/domain";
 import {
   gapDimensionKey,
   isRecipeHeldBack,
@@ -12,23 +11,25 @@ import {
 } from "@etisk-mat/domain";
 import { ingredientIdsWithSubRecipes } from "@etisk-mat/scoring";
 import {
-  computeOpenIngredientGaps,
+  loadIngredientGapState,
   measureIngredientGaps,
-  type IngredientGap,
+  type IngredientGapState,
 } from "@/data/ingredient-gaps";
 import {
-  recipeOpenDataGaps,
+  recipeDataGapsWithClosed,
   servingsDataGap,
   withoutHandledWelfareGaps,
   type RecipeDataGap,
 } from "@/data/ingredient-gaps-core";
+import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { pipelineRecipesById } from "@/data/pipeline-recipes";
 import { resolveMergedIngredients } from "@/data/published-ingredients";
 import { loadCandidateRecipe } from "@/data/recipe-review";
-import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
+import { ruleAllowsCountedLineWithoutWeight } from "@/lib/agent-api/gap-rules";
 import {
   pipelineRecipeView,
   previewSubRecipeLink,
+  recipeClosedGaps,
   recipeUnresolvedWeightLines,
   type UnresolvedWeightLine,
 } from "@/lib/recipe-data";
@@ -49,24 +50,26 @@ import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review"
  * Det eneste redaktøren da legger til selv, er bildet. Hullene leses levende (samme mål som ingredienssiden), ikke fra de foreldede problemkortene.
  */
 
+/** Hele krydder (laurbærblad) og urter i blader trenger ikke vekt når en avgjort regel sier det. */
+const needsWeightUnder = (rules: readonly Clarification[]) => (line: UnresolvedWeightLine) =>
+  !ruleAllowsCountedLineWithoutWeight(rules, line);
+
 /** Åpne datahull per kandidat. Ukjent kandidat/oppskrift gir ingen oppføring. */
 export async function loadRecipeDataGapsByCandidate(
   candidateIds: readonly string[],
-  openGaps?: readonly IngredientGap[],
+  gapState?: IngredientGapState,
 ): Promise<Map<string, RecipeDataGap[]>> {
   const result = new Map<string, RecipeDataGap[]>();
   if (candidateIds.length === 0) return result;
-  const [gaps, borrowExpansion, rules, displayOverrides] = await Promise.all([
-    openGaps ?? computeOpenIngredientGaps(),
+  const [{ all, closedKeys, open }, borrowExpansion, rules, displayOverrides] = await Promise.all([
+    gapState ?? loadIngredientGapState(),
     loadActiveBorrowExpansion(),
     loadDecidedClarificationRules(),
     loadActiveDisplayOverrides(),
   ]);
-  // Et helt krydder i stykk (laurbærblad) trenger ikke vekt når en avgjort regel sier det (ADR 0190 pkt. 8).
-  const needsWeight = (line: UnresolvedWeightLine) =>
-    !(line.reason === "missing_canonical_mass" && ruleAllowsCountedSpiceWithoutWeight(rules, line));
+  const needsWeight = needsWeightUnder(rules);
   const recipesById = pipelineRecipesById();
-  const gapByIngredientId = new Map(gaps.map((gap) => [gap.ingredientId, gap] as const));
+  const gapByIngredientId = new Map(open.map((gap) => [gap.ingredientId, gap] as const));
   const isLasting = (ingredientId: string) => {
     const gap = gapByIngredientId.get(ingredientId);
     return gap !== undefined && isLastingWelfareGap(gap, rules);
@@ -92,9 +95,11 @@ export async function loadRecipeDataGapsByCandidate(
   for (const candidateId of candidateIds) {
     const recipe = loadCandidateRecipe(candidateId);
     if (!recipe) continue;
-    const dataGaps = recipeOpenDataGaps(
+    const dataGaps = recipeDataGapsWithClosed(
       ingredientIdsWithSubRecipes(recipe, recipesById),
-      gaps,
+      all,
+      closedKeys,
+      recipeClosedGaps(recipe, closedKeys, borrowExpansion, recipesById, displayOverrides),
       recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById, displayOverrides).filter(
         needsWeight,
       ),
@@ -111,25 +116,23 @@ export async function loadRecipeDataGapsByCandidate(
 }
 
 /**
- * Posisjonene til linjene i en kandidat som fortsatt ikke kan regnes om til gram, målt nå med samme
- * regel og data som nettsiden (#582). `null` når oppskriften ikke kan leses.
+ * Posisjonene til linjene i en kandidat som fortsatt mangler vekt de trenger, målt nå med samme regler og data
+ * som nettsiden (#582). `null` når oppskriften ikke kan leses.
  */
 export async function loadUnresolvedWeightPositions(
   candidateId: string,
 ): Promise<ReadonlySet<number> | null> {
   const recipe = loadCandidateRecipe(candidateId);
   if (!recipe) return null;
-  const [borrowExpansion, displayOverrides] = await Promise.all([
+  const [borrowExpansion, displayOverrides, rules] = await Promise.all([
     loadActiveBorrowExpansion(),
     loadActiveDisplayOverrides(),
+    loadDecidedClarificationRules(),
   ]);
   return new Set(
-    recipeUnresolvedWeightLines(
-      recipe,
-      borrowExpansion,
-      pipelineRecipesById(),
-      displayOverrides,
-    ).map((line) => line.linePosition),
+    recipeUnresolvedWeightLines(recipe, borrowExpansion, pipelineRecipesById(), displayOverrides)
+      .filter(needsWeightUnder(rules))
+      .map((line) => line.linePosition),
   );
 }
 
@@ -153,6 +156,45 @@ export async function loadSubRecipeLinkPreview(
   );
 }
 
+/**
+ * Oppskriftene (titler) der et avklart hull likevel står åpent, fordi de bruker mer enn avklaringen dekker (#938),
+ * per `gapDimensionKey`. `gaps` er hullene som finnes nå. Forkastede oppskrifter teller ikke.
+ */
+export async function loadReopenedGaps(
+  gaps: IngredientGapState["all"],
+): Promise<ReadonlyMap<string, string[]>> {
+  const result = new Map<string, string[]>();
+  const closedKeys = await loadClosedGapKeys();
+  const closedGaps = new Set(
+    gaps
+      .flatMap((gap) =>
+        gap.missing.map((dimension) => gapDimensionKey(gap.ingredientId, dimension)),
+      )
+      .filter((key) => closedKeys.has(key)),
+  );
+  if (closedGaps.size === 0) return result;
+  const [borrowExpansion, displayOverrides] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    loadActiveDisplayOverrides(),
+  ]);
+  const recipesById = pipelineRecipesById();
+  for (const candidate of loadPipelineAdminData().candidates) {
+    const recipe = candidate.status === "rejected" ? undefined : loadCandidateRecipe(candidate.id);
+    if (!recipe) continue;
+    const closedHere = recipeClosedGaps(
+      recipe,
+      closedGaps,
+      borrowExpansion,
+      recipesById,
+      displayOverrides,
+    );
+    for (const key of closedGaps) {
+      if (!closedHere.has(key)) result.set(key, [...(result.get(key) ?? []), recipe.title]);
+    }
+  }
+  return result;
+}
+
 /** Åpne datahull for én kandidat (tom liste = publiseringsklar på data). */
 export async function loadRecipeDataGaps(candidateId: string): Promise<RecipeDataGap[]> {
   return (await loadRecipeDataGapsByCandidate([candidateId])).get(candidateId) ?? [];
@@ -164,8 +206,8 @@ export interface MeasuredCoverage {
   measuredIds: ReadonlySet<string>;
   /** Alle datahull, også de avklarte, som `gapDimensionKey`. */
   gapKeys: ReadonlySet<string>;
-  /** Hullene som er godkjent som «ikke aktuelt» (ADR 0178). */
-  closedKeys: ReadonlySet<string>;
+  /** Hullene som er avklart som «ikke aktuelt» i oppskriften (ADR 0178, `recipeClosedGaps`). */
+  closedKeysIn: (recipe: Recipe) => ReadonlySet<string>;
   /** Avgjørelsene om nye ingredienser (ADR 0180). */
   decisions: readonly IngredientReviewDecision[];
 }
@@ -196,6 +238,7 @@ export function resumeStatus(
       ingredientId: resolve(line.ingredientId),
     })),
   };
+  const closedKeys = coverage.closedKeysIn(merged);
   const unresolvedWeightIds = new Set(unresolvedWeight(merged).map((line) => line.ingredientId));
   const substantial = merged.ingredients.filter(isSubstantialLine);
   const lines = substantial.map((line): LineReadiness => {
@@ -215,7 +258,7 @@ export function resumeStatus(
       massResolvable: !unresolvedWeightIds.has(id),
       hasNutrition: has("nutrition"),
       hasEnvironment: has("environment"),
-      nutritionNotNeeded: coverage.closedKeys.has(gapDimensionKey(id, "nutrition")),
+      nutritionNotNeeded: closedKeys.has(gapDimensionKey(id, "nutrition")),
     };
   });
   if (!isRecipeHeldBack(lines)) return { ready: true, missing: [] };
@@ -243,6 +286,7 @@ export async function loadResumeStatus(
     loadActiveBorrowExpansion(),
     loadActiveDisplayOverrides(),
   ]);
+  const recipesById = pipelineRecipesById();
   const coverage: MeasuredCoverage = {
     measuredIds: measured.measuredIds,
     gapKeys: new Set(
@@ -250,10 +294,10 @@ export async function loadResumeStatus(
         gap.missing.map((dimension) => gapDimensionKey(gap.ingredientId, dimension)),
       ),
     ),
-    closedKeys,
+    closedKeysIn: (recipe) =>
+      recipeClosedGaps(recipe, closedKeys, borrowExpansion, recipesById, displayOverrides),
     decisions,
   };
-  const recipesById = pipelineRecipesById();
   for (const candidateId of candidateIds) {
     const recipe = loadCandidateRecipe(candidateId);
     if (!recipe) continue;

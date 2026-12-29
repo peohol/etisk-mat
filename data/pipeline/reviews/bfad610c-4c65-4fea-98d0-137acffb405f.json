@@ -1,42 +1,34 @@
 {
   "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
   "skepticReview": {
-    "status": "fail",
-    "criticalFindings": [
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Squash er en hovedingrediens og står i navnet på retten, men 711 ml er ikke gjort om til gram, og squashen er ikke med i noen av skårene."
-      }
-    ],
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Ris til servering har ingen mengde. Kilden kaller retten et fullt måltid når den serveres med ris, så energien per porsjon er for lav uten den."
+        "category": "annet",
+        "detail": "Redaksjonens beskjeder er fulgt: Linjen har 237 ml grønnsakskraft, og stegene ber leseren ta vare på like mye av kokevannet før resten helles av. Risen er regnet med 330 g tørr vekt, som er én vanlig porsjon per person for 6 personer."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Næringstallene for grønnsakskraft er lånt fra kjøttbuljong. De er små utenom salt, så saltinnholdet er det eneste som kan bli merkbart feil."
+        "detail": "Mengden ris er et anslag, ikke kildens tall. Risen er med i alle skårene, og en annen porsjonsstørrelse flytter særlig miljøskåren. At mengden er anslått, står både i notatet og i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
         "detail": "Løk, squash, tomat og hvitløk er oppgitt som intervaller i kilden. Skårene bygger på den høyeste mengden etter vedtatt regel."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Squashen er oppgitt i volum, og vekten er lånt fra en annen matvare. Den avhenger også av hvor fint squashen er hakket."
       }
     ],
-    "requiredActions": [
-      "Fastsett vekten av hakket squash per volum fra en godkjent kilde, og regn skårene på nytt."
-    ],
-    "publishBlockers": [
-      "Hovedingrediensen squash mangler vekt og er ikke med i skårene."
-    ]
+    "requiredActions": [],
+    "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Skeptiker-agenten ga status 'fail'.",
-      "Skeptiker-agenten har åpne publiseringsblokkere.",
-      "Mangler vekt (linje 4)",
-      "Uklar/uspesifisert mengde (linje 17)"
-    ],
-    "notes": []
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
   }
 }

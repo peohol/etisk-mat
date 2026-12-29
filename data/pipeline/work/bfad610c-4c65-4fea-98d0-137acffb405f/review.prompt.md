@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -40,34 +45,34 @@ Kikertgryte med squash og peanøttsmør (6 porsjoner, 17 ulike ingredienser).
 Kilde: Cookbook:Chickpea Stew (src-wikibooks-cookbook).
 
 Skårer:
-### health = 82.9/100 (confidence 72 %, health-recipe@1.3.0)
+### health = 82.4/100 (confidence 82 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 28.3, vekt 35 %); Uheldig næringsbelastning (bidrag 31.6, vekt 35 %); Makroprofil/forholdstall (bidrag 15.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.8, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Squash. | Uten mengde i oppskriften, og derfor ikke med i skåren: Ris. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 25.0, vekt 35 %); Uheldig næringsbelastning (bidrag 32.5, vekt 35 %); Makroprofil/forholdstall (bidrag 17.0, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.9, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 75.8/100 (confidence 67 %, environment-recipe@1.1.0)
+### environment = 72.6/100 (confidence 68 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 21.2, vekt 28 %); Arealbeslag (bidrag 12.6, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.9, vekt 11 %); Vannbruk (bidrag 5.7, vekt 11 %); Biodiversitet og avskoging (bidrag 17.7, vekt 22 %); Eutrofiering og forsuring (bidrag 9.6, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Squash. | Uten mengde i oppskriften, og derfor ikke med i skåren: Ris. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Delskårer: Klimagassutslipp (bidrag 20.0, vekt 28 %); Arealbeslag (bidrag 12.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.5, vekt 11 %); Vannbruk (bidrag 4.4, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 100.0/100 (confidence 88 %, welfare-recipe@2.1.0)
+### welfare = 100.0/100 (confidence 100 %, welfare-recipe@2.1.0)
   Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.
   Delskårer: Plantebasert rett (bidrag 100.0, vekt 100 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Squash. | Uten mengde i oppskriften, og derfor ikke med i skåren: Ris. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 85.8/100 (confidence 76 %, ethics-recipe@2.0.0)
+### ethics = 84.4/100 (confidence 82 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 82.9, vekt 30 %); Miljø (rett) (bidrag 75.8, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Squash. | Uten mengde i oppskriften, og derfor ikke med i skåren: Ris. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
+  Delskårer: Helse (rett) (bidrag 82.4, vekt 30 %); Miljø (rett) (bidrag 72.6, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
-Forklaring (kort): Retten kommer godt ut på helse, miljø og etikk, og får full skår på dyrevelferd fordi den er helt plantebasert. Squashen og risen er ikke regnet med ennå, så skårene er foreløpige.
-Forklaring (teknisk): Helse omtrent 83 av 100 (sikkerhet 72 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 76 av 100 (sikkerhet 67 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd er 100 av 100 (sikkerhet 88 %, welfare-recipe@2.1.0) fordi retten ikke har animalske ingredienser. Etikk omtrent 86 av 100 (sikkerhet 76 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
-Forbehold: Squash er ikke med i skårene fordi vekten mangler. | Ris til servering har ingen mengde i oppskriften og er ikke med i skårene. | Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.
+Forklaring (kort): Retten er helt plantebasert og får full skår for dyrevelferd. Den kommer også godt ut på helse, miljø og etikk. Risen er regnet med som en vanlig porsjon per person, fordi kilden ikke sier hvor mye det skal være.
+Forklaring (teknisk): Helse omtrent 82 av 100 (sikkerhet 82 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 73 av 100 (sikkerhet 68 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 100 %, welfare-recipe@2.1.0) er en faktisk vurdert 100, fordi retten er helt plantebasert. Etikk omtrent 84 av 100 (sikkerhet 82 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forbehold: Mengden ris er et anslag på én vanlig porsjon per person. Kilden oppgir ingen mengde. | Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Kikerter (eller 500 g kokte kikerter) ← «150 g of dry or 500 g of cooked chickpeas»
 [1] Løk (middels store) ← «2–3 ea. (2–3 cups) chopped medium onions»
-[2] Grønnsakskraft ← «2 cups of vegetable broth»
+[2] Grønnsakskraft (sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du dobbelt så mye kraft og ikke kokevann) ← «2 cups of vegetable broth», «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.»
 [3] Squash ← «2–3 cups chopped zucchini»
 [4] Tomat (middels store, eller hermetiserte tomater) ← «6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes»
 [5] Paprika, grønn ← «1 green bell pepper, chopped»
@@ -81,4 +86,17 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [13] Pepper ← «½ tsp black pepper»
 [14] Soyasaus (eller salt) ← «1 tsp soy sauce (optional, can use salt)»
 [15] Koriander (til pynt) ← «2 Tbsp cilantro sprig, finely chopped (optional, for garnish)»
-[16] Ris (til servering) ← «rice»
+[16] Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «rice»
+
+Fremgangsmåten slik leseren ser den:
+1. Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, begynner du med å hakke grønnsakene.
+2. Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Ta vare på like mye kokevann som du skal bruke av kraften, og hell av resten.
+3. Hakk løken, squashen, tomatene og paprikaen, og finhakk chilien og hvitløken.
+4. Kok løken myk i grønnsakskraften og eventuelt kokevannet i en stor gryte.
+5. Sett risen til koking.
+6. Tilsett squash, tomater, paprika, chili og hvitløk, og kok i 10–15 minutter, til paprikaen og squashen er myke.
+7. Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.
+8. Dryss over fersk koriander om du vil, og server med risen.
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Avviker fra kilden (linje 3): Kilden sier i merknadene: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, så av de 2 koppene (474 ml) er halvparten kraft, 237 ml, og resten kokevann. Nytt steg 3 ber leseren spare kokevannet, og steg 6 bruker begge deler. Ellers er stegene uendret. Notatet sier hva som gjelder for ferdigkokte kikerter, der kilden bruker bare kraft. Kokevannet er ikke en egen ingrediens: det er vann fra kikertene linjen alt har med. Kontroll: Lest mot kildeteksten: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, og 2 cups = 474 ml, så kraften blir 474 ÷ 2 = 237 ml og kokevannet like mye. Notatet for ferdigkokte kikerter (474 ml ren kraft) følger av samme setning. Stegene er sammenlignet med dagens ti steg: nytt steg 3 står etter kokingen og før hakkingen, steg 6 har fått «og kokevannet», og de andre ni er ordrett uendret. Inndelingen i forberedelser og tilbereding lages på nytt ved neste kjøring, så den må sjekkes da, sammen med at de veiledede stegene sier 237 ml og ber leseren spare kokevannet før kikertene helles av.

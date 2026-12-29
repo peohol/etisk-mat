@@ -3,10 +3,10 @@
   "result": {
     "steps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: løk, nepe, potet, gulrot, stangselleri, vann, en skive loff og smør.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -31,8 +31,7 @@
           {
             "recipeIngredientPosition": 4,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "helt hode"
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 5,
@@ -42,14 +41,10 @@
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "skive"
+            "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 7,
-            "displayQuantity": 5,
-            "displayUnit": "g",
-            "note": "anslått mengde"
+            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [],
@@ -58,130 +53,62 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: stor kjele, målebeger, kniv, skjærefjøl, potetskreller, brødrister, en stor grønnsaksbolle og en suppebolle til servering.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Stor kjele",
-          "Målebeger",
-          "Kniv",
-          "Skjærefjøl",
-          "Potetskreller",
-          "Brødrister",
-          "Grønnsaksbolle",
-          "Suppebolle"
+          "potetskreller",
+          "kniv",
+          "skjærefjøl",
+          "stor kjele",
+          "målebeger",
+          "brødrister",
+          "smørekniv",
+          "suppebolle",
+          "øse"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Skrell poteten, og rens løk, nepe, gulrot og stangselleri. Ha alt i grønnsaksbollen.",
+        "text": "Skrell poteten, og rens løken, nepen, gulroten og stangsellerien. Del grønnsakene i biter.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 2
           },
           {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 3
           },
           {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "helt hode"
+            "recipeIngredientPosition": 4
           }
         ],
         "equipment": [
-          "Potetskreller",
-          "Kniv",
-          "Skjærefjøl",
-          "Grønnsaksbolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "gronnsaksbolle",
-            "label": "grønnsaksbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-3",
-        "order": 3,
-        "kind": "prep",
-        "text": "Rist brødskiven i brødristeren, og smør den med smør. Legg den i suppebollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "skive"
-          },
-          {
-            "recipeIngredientPosition": 7,
-            "displayQuantity": 5,
-            "displayUnit": "g",
-            "note": "anslått mengde"
-          }
-        ],
-        "equipment": [
-          "Brødrister",
-          "Suppebolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "suppebolle",
-            "label": "suppebolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-4",
-        "order": 4,
-        "kind": "measure",
-        "text": "Mål opp vannet i målebegeret, og hell det i den store kjelen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 1420,
-            "displayUnit": "ml"
-          }
-        ],
-        "equipment": [
-          "Målebeger",
-          "Stor kjele"
+          "potetskreller",
+          "kniv",
+          "skjærefjøl"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 5,
+        "id": "s-1",
+        "order": 3,
         "kind": "cook",
-        "text": "Ha grønnsakene fra grønnsaksbollen i kjelen, og kok dem i vannet til de er møre.",
+        "text": "Kok grønnsakene møre i vannet i en stor kjele.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -203,43 +130,51 @@
           }
         ],
         "equipment": [
-          "Stor kjele"
+          "stor kjele",
+          "målebeger"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
-          "gronnsaksbolle"
-        ],
-        "dependsOn": [
-          "s-2",
-          "s-4"
-        ],
-        "sensoryCue": "til grønnsakene er møre"
+        "usesContainerIds": [],
+        "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 6,
-        "kind": "serve",
-        "text": "Hell suppen fra kjelen over brødskiven i suppebollen.",
+        "id": "s-2",
+        "order": 4,
+        "kind": "prep",
+        "text": "Rist brødskiven, smør den, og legg den i en suppebolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [
-          "Stor kjele",
-          "Suppebolle"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
+          "brødrister",
+          "smørekniv",
           "suppebolle"
         ],
-        "dependsOn": [
-          "s-3",
-          "s-5"
-        ]
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "serve",
+        "text": "Hell suppen over brødet, og server.",
+        "ingredientRefs": [],
+        "equipment": [
+          "øse",
+          "suppebolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
       }
     ],
-    "confidence": 0.88,
+    "confidence": 0.9,
     "status": "needs_review"
   }
 }

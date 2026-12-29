@@ -118,6 +118,7 @@ export {
   type RecipeIssueRecipe,
   type RecipeIssueView,
   type RecipeResolutionRejection,
+  type DrainedShareLookup,
   type PackageWeightLookup,
   type PackageWeightRequest,
   type RecipeServingsBasis,

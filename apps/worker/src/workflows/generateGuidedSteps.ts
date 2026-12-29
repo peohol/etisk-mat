@@ -10,9 +10,9 @@ import type { PlannedWorkflow } from "./types";
 /**
  * Veiledet steg-generering (frakoblet, ADR 0027/0064).
  *
- * Gjør en oppskrifts fritekst-fremgangsmåte om til STRUKTURERTE `RecipeStep` (ADR 0026): mise en
- * place, utledet utstyr og mellomlagringsbeholdere (beholder-reglene R1–R11) og ingrediensreferanser
- * på posisjon. Samme frakoblede mønster som de øvrige workflowene: prompten bygges av
+ * Gjør en oppskrifts fritekst-fremgangsmåte om til STRUKTURERTE `RecipeStep` (ADR 0026) med utstyr og
+ * ingrediensreferanser på posisjon (ADR 20261229-st09). «Finn frem»-stegene legger koden til etterpå
+ * (`completeGeneratedSteps`). Samme frakoblede mønster som de øvrige workflowene: prompten bygges av
  * `@etisk-mat/prompts`, kjøres gjennom `runAgent` (`@etisk-mat/agents`) med en INJISERT `ModelClient`,
  * og output valideres mot `RecipeStepGenerationResult` – bundet til oppskriftens ingredienslinjer, så
  * posisjonsreferanser utenfor området avvises. Gjør ingen nettverkskall selv og lagrer ingenting.
@@ -57,12 +57,18 @@ export function generateGuidedSteps(
     promptVersion,
     prompt: guidedStepGenerationPrompt(input),
     // Bundet til oppskriftens ingredienslinjer: et steg som refererer en posisjon utenfor området avvises.
-    // Tider og grader skal stå i oppskriften, så en nedtelling aldri viser et anslag (#689).
-    schema: recipeStepGenerationSchemaFor(input.ingredients.length, [
-      ...input.freeformSteps,
-      ...input.ingredients.flatMap((line) => line.note ?? []),
-      ...(input.adminInstructions ?? []),
-    ]),
+    // Tider og grader skal stå i oppskriften, så en nedtelling aldri viser et anslag (#689). Tekst som omtaler
+    // maten som en beholder («løkbollen»), avvises også.
+    schema: recipeStepGenerationSchemaFor(
+      input.ingredients.length,
+      [
+        ...input.freeformSteps,
+        ...input.ingredients.flatMap((line) => line.details ?? []),
+        ...(input.adminInstructions ?? []),
+      ],
+      input.ingredients.map(({ name }) => name),
+      input.isTextFixed ? input.freeformSteps : undefined,
+    ),
     schemaName: "RecipeStepGenerationResult",
     schemaVersion: promptVersion.version,
     client,
@@ -76,8 +82,8 @@ export function generateGuidedSteps(
 export const generateGuidedStepsWorkflow: PlannedWorkflow = {
   name: "generate-guided-steps",
   description:
-    "Gjør en oppskrift om til strukturerte, veiledede steg (RecipeStep[]) med utledet utstyr og " +
-    "mellomlagringsbeholdere (beholder-reglene R1–R11). Validerer mot RecipeStepGenerationResult.",
+    "Gjør en oppskrift om til strukturerte, veiledede steg (RecipeStep[]) med utledet utstyr. " +
+    "Validerer mot RecipeStepGenerationResult.",
   run: async () => {
     throw new Error(
       "Inngest-trigger ikke koblet på. Kall generateGuidedSteps(input, client) direkte med en ModelClient " +

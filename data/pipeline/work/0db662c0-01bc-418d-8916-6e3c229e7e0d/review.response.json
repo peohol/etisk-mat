@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren har bare 39 % sikkerhet og dyrevelferdsskåren 36 %. Det står i forbeholdene, og skårene bør leses som grove anslag."
+    },
+    {
+      "category": "kildevalg",
+      "detail": "Næringstallene for sterk chilisaus er fra USDA og gjelder en amerikansk vare. Sauser i norske butikker kan ha et annet saltinnhold, og sausen gir det meste av saltet i retten."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Ris, crème fraîche og chilisaus er oppgitt i ml, så vekten bygger på omregning fra volum."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden tiner laksen i 40 °C varmt vann. Stegene sier kjøleskap eller kaldt, rennende vann, som er tryggere for fisk. Kilden tiner bare ertene i vann, mens stegene følger pakken. Begge avvikene er til det bedre, og skårene påvirkes ikke."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

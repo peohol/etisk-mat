@@ -1,0 +1,272 @@
+{
+  "candidateId": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 118.5,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 168,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "2 boller",
+          "målebeger",
+          "3 kjeler",
+          "dørslag",
+          "stor boks",
+          "kniv",
+          "skjærefjøl",
+          "stekepanne",
+          "måleskjeer",
+          "stekespade",
+          "kjele",
+          "kjøkkenvekt",
+          "sleiv",
+          "stavmikser",
+          "skåler"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "wait",
+        "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "2 boller",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "cook",
+        "text": "Kok kikertene, linsene og risen møre hver for seg, og kok makaronien al dente. Begynn med kikertene, for de tar lengst tid. Hell av vannet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "3 kjeler",
+          "målebeger",
+          "dørslag"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "combine",
+        "text": "Legg ris, linser og makaroni lagvis i en stor boks, med kikertene øverst.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "stor boks"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "cook",
+        "text": "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stekepanne",
+          "måleskjeer",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
+        "kind": "cook",
+        "text": "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "kjøkkenvekt",
+          "målebeger",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "cook",
+        "text": "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kjele",
+          "målebeger",
+          "stavmikser"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
+        "kind": "serve",
+        "text": "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 9
+          }
+        ],
+        "equipment": [
+          "skåler",
+          "målebeger",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.9,
+    "status": "needs_review"
+  }
+}

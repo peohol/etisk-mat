@@ -63,6 +63,12 @@ kobling følger gruppen for kategorien sin.
   bredere gruppe da ble vurdert, men ga ikke bedre treff mot ferske priser.
 - **1.1.0 (26.12.2026):** fersk mozzarella har fått egen kobling, «Ost og osteprodukter», som mozzarella (#802). Ingen
   andre koblinger er endret.
+- **1.2.0 (28.12.2026):** kalvekjøtt har fått egen kobling, «Storfe- og kalvekjøtt», som oksekjøtt (#951). 414 kr/kg fra
+  september 2025 blir 419,63 kr/kg, ikke 445,97. Ingen andre koblinger er endret.
+- **1.3.0 (29.12.2026):** 42 varer som fulgte gruppen for kategorien sin, har fått egen kobling, valgt av Kunnskap
+  (#951). I dag endrer det bare hvitvin, som følger «Vin fra druer»: 186,53 kr/kg fra mai blir 186,35 kr/kg, ikke
+  190,00. Vinen vår er alkoholfri. At den hører til den gruppen, er en tolkning som ikke er bekreftet hos SSB.
+  Kokosmelk og sukkerkulør følger fortsatt kategorien, for ingen gruppe passer tydelig.
 
 ## Versjoner
 

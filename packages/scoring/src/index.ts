@@ -84,6 +84,7 @@ export type { EthicsScoreV1Input, EthicsScoreV1Options, EthicsScoreV1Result } fr
 // Tetthetsbasert masseberegning (volum → masse). Forklarbart hjelpelag, ingen skåring.
 export {
   resolveIngredientMassGrams,
+  withCoatingShares,
   resolveRecipeIngredientMasses,
   resolveRecipeMassLines,
   estimateRecipeTotalMassGrams,
@@ -146,6 +147,7 @@ export {
 
 // Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
 export {
+  closedGapsForRecipe,
   estimateRecipeNutrientsPerServing,
   findNutrientValue,
   NUTRIENT_UNITS,

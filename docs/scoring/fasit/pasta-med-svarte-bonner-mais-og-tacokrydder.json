@@ -1,0 +1,917 @@
+{
+  "recipeSlug": "pasta-med-svarte-bonner-mais-og-tacokrydder",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026",
+  "sources": [
+    "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 06.202, 10.134",
+    "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
+    "Klima der AGRIBALYSE er oppgitt: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
+    "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt, for hermetikk uten væske",
+    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 921)"
+  ],
+  "servings": 4,
+  "tolerance": {
+    "relative": 0.001
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-pasta",
+        "displayQuantity": 336,
+        "displayUnit": "g",
+        "canonicalQuantity": 336,
+        "canonicalUnit": "g",
+        "note": "skjellpasta eller annen pasta",
+        "optional": false,
+        "sourceLines": ["12 oz seashell (or other) pasta"]
+      },
+      "grams": {
+        "value": 336.0,
+        "source": "Oppskriftslinjen: 336 g (kilden: 12 oz)",
+        "calculation": "336 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 1165.92,
+          "source": "Matvaretabellen 05.016: 347 kcal per 100 g",
+          "calculation": "336 g × 347 ÷ 100 = 1165,92 kcal"
+        },
+        "g_protein": {
+          "value": 39.984,
+          "source": "Matvaretabellen 05.016: 11,9 g per 100 g",
+          "calculation": "336 g × 11,9 ÷ 100 = 39,984 g"
+        },
+        "g_fat": {
+          "value": 4.368,
+          "source": "Matvaretabellen 05.016: 1,3 g per 100 g",
+          "calculation": "336 g × 1,3 ÷ 100 = 4,368 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.336,
+          "source": "Matvaretabellen 05.016: 0,1 g per 100 g",
+          "calculation": "336 g × 0,1 ÷ 100 = 0,336 g"
+        },
+        "g_carbohydrate": {
+          "value": 234.528,
+          "source": "Matvaretabellen 05.016: 69,8 g per 100 g",
+          "calculation": "336 g × 69,8 ÷ 100 = 234,528 g"
+        },
+        "g_sugar": {
+          "value": 1.68,
+          "source": "Matvaretabellen 05.016: 0,5 g per 100 g",
+          "calculation": "336 g × 0,5 ÷ 100 = 1,68 g"
+        },
+        "g_fiber": {
+          "value": 13.44,
+          "source": "Matvaretabellen 05.016: 4 g per 100 g",
+          "calculation": "336 g × 4 ÷ 100 = 13,44 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 05.016: 0 g per 100 g",
+          "calculation": "336 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.52752,
+          "source": "Poore & Nemecek (2018) Wheat & Rye (Bread): 1,57 kg CO2e per kg",
+          "calculation": "336 g × 1,57 ÷ 1000 = 0,52752 kg CO2e"
+        },
+        "nok": {
+          "value": 15.3888,
+          "source": "DB-prisrad (ingredient_price_snapshots a164b9ed, Kassalapp 26.12.2026): «Pasta Penne 500g Eldorado», Meny, 22,9 kr (45,8 kr/kg)",
+          "calculation": "336 g × 45,8 kr/kg ÷ 1000 = 15,3888 kr"
+        },
+        "nok_low": {
+          "value": 10.0464,
+          "source": "DB-prisrad (ingredient_price_snapshots a164b9ed, Kassalapp 26.12.2026): nedre spenn i prisraden (29,9 kr/kg)",
+          "calculation": "336 g × 29,9 kr/kg ÷ 1000 = 10,0464 kr"
+        },
+        "nok_high": {
+          "value": 30.1728,
+          "source": "DB-prisrad (ingredient_price_snapshots a164b9ed, Kassalapp 26.12.2026): øvre spenn i prisraden (89,8 kr/kg)",
+          "calculation": "336 g × 89,8 kr/kg ÷ 1000 = 30,1728 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": ["2 tbsp olive oil"]
+      },
+      "grams": {
+        "value": 27.0,
+        "source": "Matvaretabellen 08.019 «Olivenolje»: 1 dl = 90 g",
+        "calculation": "2 ss = 30 ml; 30 ml × 90 g ÷ 100 ml = 27 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 240.84,
+          "source": "Matvaretabellen 08.019: 892 kcal per 100 g",
+          "calculation": "27 g × 892 ÷ 100 = 240,84 kcal"
+        },
+        "g_protein": {
+          "value": 0.054,
+          "source": "Matvaretabellen 08.019: 0,2 g per 100 g",
+          "calculation": "27 g × 0,2 ÷ 100 = 0,054 g"
+        },
+        "g_fat": {
+          "value": 26.73,
+          "source": "Matvaretabellen 08.019: 99 g per 100 g",
+          "calculation": "27 g × 99 ÷ 100 = 26,73 g"
+        },
+        "g_saturated_fat": {
+          "value": 3.78,
+          "source": "Matvaretabellen 08.019: 14 g per 100 g",
+          "calculation": "27 g × 14 ÷ 100 = 3,78 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.14634,
+          "source": "Poore & Nemecek (2018) Olive Oil: 5,42 kg CO2e per kg",
+          "calculation": "27 g × 5,42 ÷ 1000 = 0,14634 kg CO2e"
+        },
+        "nok": {
+          "value": 2.697,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,9 kr (99,8889 kr/kg)",
+          "calculation": "27 g × 99,8889 kr/kg ÷ 1000 = 2,697 kr"
+        },
+        "nok_low": {
+          "value": 2.697,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,9 kr (99,8889 kr/kg)",
+          "calculation": "27 g × 99,8889 kr/kg ÷ 1000 = 2,697 kr"
+        },
+        "nok_high": {
+          "value": 5.994,
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): øvre spenn i prisraden (222 kr/kg)",
+          "calculation": "27 g × 222 kr/kg ÷ 1000 = 5,994 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["1 onion, chopped"]
+      },
+      "grams": {
+        "value": 160.0,
+        "source": "Matvaretabellen 06.042 «Løk, gul, norsk, rå»: 1 stk = 160 g",
+        "calculation": "1 stk × 160 g = 160 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 48.0,
+          "source": "Matvaretabellen 06.042: 30 kcal per 100 g",
+          "calculation": "160 g × 30 ÷ 100 = 48 kcal"
+        },
+        "g_protein": {
+          "value": 1.6,
+          "source": "Matvaretabellen 06.042: 1 g per 100 g",
+          "calculation": "160 g × 1 ÷ 100 = 1,6 g"
+        },
+        "g_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "160 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "160 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 7.04,
+          "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
+          "calculation": "160 g × 4,4 ÷ 100 = 7,04 g"
+        },
+        "g_sugar": {
+          "value": 7.04,
+          "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
+          "calculation": "160 g × 4,4 ÷ 100 = 7,04 g"
+        },
+        "g_fiber": {
+          "value": 6.4,
+          "source": "Matvaretabellen 06.042: 4 g per 100 g",
+          "calculation": "160 g × 4 ÷ 100 = 6,4 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "160 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.08,
+          "source": "Poore & Nemecek (2018) Onions & Leeks: 0,5 kg CO2e per kg",
+          "calculation": "160 g × 0,5 ÷ 1000 = 0,08 kg CO2e"
+        },
+        "nok": {
+          "value": 5.94121864,
+          "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): «Løk Gul 4stk 700g Strømpe», Meny, 25,9 kr (34,5333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
+          "calculation": "160 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 5,941219 kr"
+        },
+        "nok_low": {
+          "value": 5.94121864,
+          "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): «Løk Gul 4stk 700g Strømpe», Meny, 25,9 kr (34,5333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
+          "calculation": "160 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 5,941219 kr"
+        },
+        "nok_high": {
+          "value": 8.37333333,
+          "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): øvre spenn i prisraden (48,67 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
+          "calculation": "160 g ÷ 0,93 × 48,67 kr/kg ÷ 1000 = 8,373333 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-paprika-gronn",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["1 green bell pepper, chopped"]
+      },
+      "grams": {
+        "value": 145.0,
+        "source": "Matvaretabellen 06.047 «Paprika, grønn, rå»: 1 stk = 145 g",
+        "calculation": "1 stk × 145 g = 145 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 30.45,
+          "source": "Matvaretabellen 06.047: 21 kcal per 100 g",
+          "calculation": "145 g × 21 ÷ 100 = 30,45 kcal"
+        },
+        "g_protein": {
+          "value": 1.16,
+          "source": "Matvaretabellen 06.047: 0,8 g per 100 g",
+          "calculation": "145 g × 0,8 ÷ 100 = 1,16 g"
+        },
+        "g_fat": {
+          "value": 0.435,
+          "source": "Matvaretabellen 06.047: 0,3 g per 100 g",
+          "calculation": "145 g × 0,3 ÷ 100 = 0,435 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.145,
+          "source": "Matvaretabellen 06.047: 0,1 g per 100 g",
+          "calculation": "145 g × 0,1 ÷ 100 = 0,145 g"
+        },
+        "g_carbohydrate": {
+          "value": 4.06,
+          "source": "Matvaretabellen 06.047: 2,8 g per 100 g",
+          "calculation": "145 g × 2,8 ÷ 100 = 4,06 g"
+        },
+        "g_sugar": {
+          "value": 3.915,
+          "source": "Matvaretabellen 06.047: 2,7 g per 100 g",
+          "calculation": "145 g × 2,7 ÷ 100 = 3,915 g"
+        },
+        "g_fiber": {
+          "value": 2.9,
+          "source": "Matvaretabellen 06.047: 2 g per 100 g",
+          "calculation": "145 g × 2 ÷ 100 = 2,9 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.047: 0 g per 100 g",
+          "calculation": "145 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.07685,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "145 g × 0,53 ÷ 1000 = 0,07685 kg CO2e"
+        },
+        "nok": {
+          "value": 20.3,
+          "source": "DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): «Paprika Grønn», Meny, 23,8 kr (119 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.047)",
+          "calculation": "145 g ÷ 0,85 × 119 kr/kg ÷ 1000 = 20,3 kr"
+        },
+        "nok_low": {
+          "value": 19.49652941,
+          "source": "DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): nedre spenn i prisraden (114,29 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.047)",
+          "calculation": "145 g ÷ 0,85 × 114,29 kr/kg ÷ 1000 = 19,496529 kr"
+        },
+        "nok_high": {
+          "value": 20.3,
+          "source": "DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): «Paprika Grønn», Meny, 23,8 kr (119 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.047)",
+          "calculation": "145 g ÷ 0,85 × 119 kr/kg ÷ 1000 = 20,3 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hermetisk-mais",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "1 boks, uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": ["1 can (15 oz) sweet corn kernels, drained"],
+        "edibleWeight": {
+          "fraction": 0.63,
+          "productEan": "7311041048290"
+        }
+      },
+      "grams": {
+        "value": 264.6,
+        "source": "Oppskriftslinjen: 420 g med væsken; 63 % er igjen når væsken er helt av (Eldorado 7311041048290)",
+        "calculation": "420 g × 0,63 = 264,6 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 232.848,
+          "source": "Matvaretabellen 06.736: 88 kcal per 100 g",
+          "calculation": "264,6 g × 88 ÷ 100 = 232,848 kcal"
+        },
+        "g_protein": {
+          "value": 6.8796,
+          "source": "Matvaretabellen 06.736: 2,6 g per 100 g",
+          "calculation": "264,6 g × 2,6 ÷ 100 = 6,8796 g"
+        },
+        "g_fat": {
+          "value": 2.9106,
+          "source": "Matvaretabellen 06.736: 1,1 g per 100 g",
+          "calculation": "264,6 g × 1,1 ÷ 100 = 2,9106 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.5292,
+          "source": "Matvaretabellen 06.736: 0,2 g per 100 g",
+          "calculation": "264,6 g × 0,2 ÷ 100 = 0,5292 g"
+        },
+        "g_carbohydrate": {
+          "value": 40.7484,
+          "source": "Matvaretabellen 06.736: 15,4 g per 100 g",
+          "calculation": "264,6 g × 15,4 ÷ 100 = 40,7484 g"
+        },
+        "g_sugar": {
+          "value": 21.6972,
+          "source": "Matvaretabellen 06.736: 8,2 g per 100 g",
+          "calculation": "264,6 g × 8,2 ÷ 100 = 21,6972 g"
+        },
+        "g_fiber": {
+          "value": 7.938,
+          "source": "Matvaretabellen 06.736: 3 g per 100 g",
+          "calculation": "264,6 g × 3 ÷ 100 = 7,938 g"
+        },
+        "g_salt": {
+          "value": 1.0584,
+          "source": "Matvaretabellen 06.736: 0,4 g per 100 g",
+          "calculation": "264,6 g × 0,4 ÷ 100 = 1,0584 g"
+        },
+        "kg_co2e": {
+          "value": 0.140238,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "264,6 g × 0,53 ÷ 1000 = 0,140238 kg CO2e"
+        },
+        "nok": {
+          "value": 9.17205882,
+          "source": "DB-prisrad (ingredient_price_snapshots 92740ac8, Kassalapp 28.12.2026): «Maiskorn 340g First Price», Meny, 9,9 kr (34,6639 kr/kg)",
+          "calculation": "264,6 g × 34,6639 kr/kg ÷ 1000 = 9,172059 kr"
+        },
+        "nok_low": {
+          "value": 9.17205882,
+          "source": "DB-prisrad (ingredient_price_snapshots 92740ac8, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 92740ac8, Kassalapp 28.12.2026): «Maiskorn 340g First Price», Meny, 9,9 kr (34,6639 kr/kg)",
+          "calculation": "264,6 g × 34,6639 kr/kg ÷ 1000 = 9,172059 kr"
+        },
+        "nok_high": {
+          "value": 20.87694,
+          "source": "DB-prisrad (ingredient_price_snapshots 92740ac8, Kassalapp 28.12.2026): øvre spenn i prisraden (78,9 kr/kg)",
+          "calculation": "264,6 g × 78,9 kr/kg ÷ 1000 = 20,87694 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-svarte-bonner",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "1 boks, uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": ["1 can (15 oz) black beans, drained"],
+        "edibleWeight": {
+          "fraction": 0.61,
+          "productEan": "7035620045745"
+        }
+      },
+      "grams": {
+        "value": 256.2,
+        "source": "Oppskriftslinjen: 420 g med væsken; 61 % er igjen når væsken er helt av (Vilje 7035620045745)",
+        "calculation": "420 g × 0,61 = 256,2 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 179.34,
+          "source": "Matvaretabellen 06.132: 70 kcal per 100 g",
+          "calculation": "256,2 g × 70 ÷ 100 = 179,34 kcal"
+        },
+        "g_protein": {
+          "value": 16.9092,
+          "source": "Matvaretabellen 06.132: 6,6 g per 100 g",
+          "calculation": "256,2 g × 6,6 ÷ 100 = 16,9092 g"
+        },
+        "g_fat": {
+          "value": 2.562,
+          "source": "Matvaretabellen 06.132: 1 g per 100 g",
+          "calculation": "256,2 g × 1 ÷ 100 = 2,562 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.5124,
+          "source": "Matvaretabellen 06.132: 0,2 g per 100 g",
+          "calculation": "256,2 g × 0,2 ÷ 100 = 0,5124 g"
+        },
+        "g_carbohydrate": {
+          "value": 11.0166,
+          "source": "Matvaretabellen 06.132: 4,3 g per 100 g",
+          "calculation": "256,2 g × 4,3 ÷ 100 = 11,0166 g"
+        },
+        "g_sugar": {
+          "value": 2.3058,
+          "source": "Matvaretabellen 06.132: 0,9 g per 100 g",
+          "calculation": "256,2 g × 0,9 ÷ 100 = 2,3058 g"
+        },
+        "g_fiber": {
+          "value": 23.058,
+          "source": "Matvaretabellen 06.132: 9 g per 100 g",
+          "calculation": "256,2 g × 9 ÷ 100 = 23,058 g"
+        },
+        "g_salt": {
+          "value": 1.0248,
+          "source": "Matvaretabellen 06.132: 0,4 g per 100 g",
+          "calculation": "256,2 g × 0,4 ÷ 100 = 1,0248 g"
+        },
+        "kg_co2e": {
+          "value": 0.37149,
+          "source": "AGRIBALYSE 3.2 «Haricot rouge, appertisé, égoutté»: 1,45 kg CO2e per kg",
+          "calculation": "256,2 g × 1,45 ÷ 1000 = 0,37149 kg CO2e"
+        },
+        "nok": {
+          "value": 18.23684211,
+          "source": "DB-prisrad (ingredient_price_snapshots 2adb3a7e, Kassalapp 28.12.2026): «Bønner Sorte Økologisk 380g Vilje», Meny, 16,5 kr (71,1821 kr/kg)",
+          "calculation": "256,2 g × 71,1821 kr/kg ÷ 1000 = 18,236842 kr"
+        },
+        "nok_low": {
+          "value": 17.711106,
+          "source": "DB-prisrad (ingredient_price_snapshots 2adb3a7e, Kassalapp 28.12.2026): nedre spenn i prisraden (69,13 kr/kg)",
+          "calculation": "256,2 g × 69,13 kr/kg ÷ 1000 = 17,711106 kr"
+        },
+        "nok_high": {
+          "value": 18.23684211,
+          "source": "DB-prisrad (ingredient_price_snapshots 2adb3a7e, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 2adb3a7e, Kassalapp 28.12.2026): «Bønner Sorte Økologisk 380g Vilje», Meny, 16,5 kr (71,1821 kr/kg)",
+          "calculation": "256,2 g × 71,1821 kr/kg ÷ 1000 = 18,236842 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hermetiske-tomater",
+        "displayQuantity": 406,
+        "displayUnit": "g",
+        "canonicalQuantity": 406,
+        "canonicalUnit": "g",
+        "note": "1 boks, med væsken",
+        "optional": false,
+        "form": "i terninger",
+        "condition": "hermetisert",
+        "sourceLines": ["1 can (14.5 oz) peeled and diced tomatoes with juice"]
+      },
+      "grams": {
+        "value": 406.0,
+        "source": "Oppskriftslinjen: 1 boks på 406 g, med væsken (kilden: 14,5 oz)",
+        "calculation": "406 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 85.26,
+          "source": "Matvaretabellen 06.070: 21 kcal per 100 g",
+          "calculation": "406 g × 21 ÷ 100 = 85,26 kcal"
+        },
+        "g_protein": {
+          "value": 3.248,
+          "source": "Matvaretabellen 06.070: 0,8 g per 100 g",
+          "calculation": "406 g × 0,8 ÷ 100 = 3,248 g"
+        },
+        "g_fat": {
+          "value": 0.812,
+          "source": "Matvaretabellen 06.070: 0,2 g per 100 g",
+          "calculation": "406 g × 0,2 ÷ 100 = 0,812 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.070: 0 g per 100 g",
+          "calculation": "406 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 13.398,
+          "source": "Matvaretabellen 06.070: 3,3 g per 100 g",
+          "calculation": "406 g × 3,3 ÷ 100 = 13,398 g"
+        },
+        "g_sugar": {
+          "value": 13.398,
+          "source": "Matvaretabellen 06.070: 3,3 g per 100 g",
+          "calculation": "406 g × 3,3 ÷ 100 = 13,398 g"
+        },
+        "g_fiber": {
+          "value": 4.06,
+          "source": "Matvaretabellen 06.070: 1 g per 100 g",
+          "calculation": "406 g × 1 ÷ 100 = 4,06 g"
+        },
+        "g_salt": {
+          "value": 0.406,
+          "source": "Matvaretabellen 06.070: 0,1 g per 100 g",
+          "calculation": "406 g × 0,1 ÷ 100 = 0,406 g"
+        },
+        "kg_co2e": {
+          "value": 0.84854,
+          "source": "Poore & Nemecek (2018) Tomatoes: 2,09 kg CO2e per kg",
+          "calculation": "406 g × 2,09 ÷ 1000 = 0,84854 kg CO2e"
+        },
+        "nok": {
+          "value": 16.55230769,
+          "source": "DB-prisrad (ingredient_price_snapshots d4bc7379, Kassalapp 26.12.2026): «Tomater Hakkede Naturell 390g Eldorado», Meny, 15,9 kr (40,7692 kr/kg)",
+          "calculation": "406 g × 40,7692 kr/kg ÷ 1000 = 16,552308 kr"
+        },
+        "nok_low": {
+          "value": 8.22556,
+          "source": "DB-prisrad (ingredient_price_snapshots d4bc7379, Kassalapp 26.12.2026): nedre spenn i prisraden (20,26 kr/kg)",
+          "calculation": "406 g × 20,26 kr/kg ÷ 1000 = 8,22556 kr"
+        },
+        "nok_high": {
+          "value": 26.2885,
+          "source": "DB-prisrad (ingredient_price_snapshots d4bc7379, Kassalapp 26.12.2026): øvre spenn i prisraden (64,75 kr/kg)",
+          "calculation": "406 g × 64,75 kr/kg ÷ 1000 = 26,2885 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-salsa",
+        "displayQuantity": 59,
+        "displayUnit": "ml",
+        "canonicalQuantity": 59,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": ["¼ cup salsa"]
+      },
+      "grams": {
+        "value": 61.95,
+        "source": "Matvaretabellen 06.149 «Tacosaus»: 1 dl = 105 g (lånt vekt)",
+        "calculation": "59 ml × 105 g ÷ 100 ml = 61,95 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 15.4875,
+          "source": "Matvaretabellen 06.202: 25 kcal per 100 g",
+          "calculation": "61,95 g × 25 ÷ 100 = 15,4875 kcal"
+        },
+        "g_protein": {
+          "value": 0.3717,
+          "source": "Matvaretabellen 06.202: 0,6 g per 100 g",
+          "calculation": "61,95 g × 0,6 ÷ 100 = 0,3717 g"
+        },
+        "g_fat": {
+          "value": 0.55755,
+          "source": "Matvaretabellen 06.202: 0,9 g per 100 g",
+          "calculation": "61,95 g × 0,9 ÷ 100 = 0,55755 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.06195,
+          "source": "Matvaretabellen 06.202: 0,1 g per 100 g",
+          "calculation": "61,95 g × 0,1 ÷ 100 = 0,06195 g"
+        },
+        "g_carbohydrate": {
+          "value": 1.6107,
+          "source": "Matvaretabellen 06.202: 2,6 g per 100 g",
+          "calculation": "61,95 g × 2,6 ÷ 100 = 1,6107 g"
+        },
+        "g_sugar": {
+          "value": 1.54875,
+          "source": "Matvaretabellen 06.202: 2,5 g per 100 g",
+          "calculation": "61,95 g × 2,5 ÷ 100 = 1,54875 g"
+        },
+        "g_fiber": {
+          "value": 1.239,
+          "source": "Matvaretabellen 06.202: 2 g per 100 g",
+          "calculation": "61,95 g × 2 ÷ 100 = 1,239 g"
+        },
+        "g_salt": {
+          "value": 0.18585,
+          "source": "Matvaretabellen 06.202: 0,3 g per 100 g",
+          "calculation": "61,95 g × 0,3 ÷ 100 = 0,18585 g"
+        },
+        "kg_co2e": {
+          "value": 0.1294755,
+          "source": "Poore & Nemecek (2018) Tomatoes: 2,09 kg CO2e per kg",
+          "calculation": "61,95 g × 2,09 ÷ 1000 = 0,129476 kg CO2e"
+        },
+        "nok": {
+          "value": 7.09957965,
+          "source": "DB-prisrad (ingredient_price_snapshots 8014e9b0, Kassalapp 28.12.2026): «Taco Salsa Medium 226g Old El Paso», Meny, 25,9 kr (114,6018 kr/kg)",
+          "calculation": "61,95 g × 114,6018 kr/kg ÷ 1000 = 7,09958 kr"
+        },
+        "nok_low": {
+          "value": 4.1624205,
+          "source": "DB-prisrad (ingredient_price_snapshots 8014e9b0, Kassalapp 28.12.2026): nedre spenn i prisraden (67,19 kr/kg)",
+          "calculation": "61,95 g × 67,19 kr/kg ÷ 1000 = 4,16242 kr"
+        },
+        "nok_high": {
+          "value": 8.0535,
+          "source": "DB-prisrad (ingredient_price_snapshots 8014e9b0, Kassalapp 28.12.2026): øvre spenn i prisraden (130 kr/kg)",
+          "calculation": "61,95 g × 130 kr/kg ÷ 1000 = 8,0535 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-oliven",
+        "displayQuantity": 59,
+        "displayUnit": "ml",
+        "canonicalQuantity": 59,
+        "canonicalUnit": "ml",
+        "note": "svarte, uten væsken",
+        "optional": false,
+        "form": "i skiver",
+        "sourceLines": ["¼ cup sliced black olives, drained"]
+      },
+      "grams": {
+        "value": 29.5,
+        "source": "Matvaretabellen 06.556 «Oliven, grønne, pickles»: 1 dl = 50 g",
+        "calculation": "59 ml × 50 g ÷ 100 ml = 29,5 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 44.545,
+          "source": "Matvaretabellen 06.556: 151 kcal per 100 g",
+          "calculation": "29,5 g × 151 ÷ 100 = 44,545 kcal"
+        },
+        "g_protein": {
+          "value": 0.295,
+          "source": "Matvaretabellen 06.556: 1 g per 100 g",
+          "calculation": "29,5 g × 1 ÷ 100 = 0,295 g"
+        },
+        "g_fat": {
+          "value": 4.5135,
+          "source": "Matvaretabellen 06.556: 15,3 g per 100 g",
+          "calculation": "29,5 g × 15,3 ÷ 100 = 4,5135 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.59,
+          "source": "Matvaretabellen 06.556: 2 g per 100 g",
+          "calculation": "29,5 g × 2 ÷ 100 = 0,59 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.1475,
+          "source": "Matvaretabellen 06.556: 0,5 g per 100 g",
+          "calculation": "29,5 g × 0,5 ÷ 100 = 0,1475 g"
+        },
+        "g_sugar": {
+          "value": 0.1475,
+          "source": "Matvaretabellen 06.556: 0,5 g per 100 g",
+          "calculation": "29,5 g × 0,5 ÷ 100 = 0,1475 g"
+        },
+        "g_fiber": {
+          "value": 0.885,
+          "source": "Matvaretabellen 06.556: 3 g per 100 g",
+          "calculation": "29,5 g × 3 ÷ 100 = 0,885 g"
+        },
+        "g_salt": {
+          "value": 1.1505,
+          "source": "Matvaretabellen 06.556: 3,9 g per 100 g",
+          "calculation": "29,5 g × 3,9 ÷ 100 = 1,1505 g"
+        },
+        "kg_co2e": {
+          "value": 0.034515,
+          "source": "AGRIBALYSE 3.2 «Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)»: 1,17 kg CO2e per kg",
+          "calculation": "29,5 g × 1,17 ÷ 1000 = 0,034515 kg CO2e"
+        },
+        "nok": {
+          "value": 7.11606772,
+          "source": "DB-prisrad (ingredient_price_snapshots e9992373, Kassalapp 26.12.2026): «Oliven Grønn u/sten 335g Eldorado», SPAR, 31,9 kr (241,2226 kr/kg)",
+          "calculation": "29,5 g × 241,2226 kr/kg ÷ 1000 = 7,116068 kr"
+        },
+        "nok_low": {
+          "value": 6.35194,
+          "source": "DB-prisrad (ingredient_price_snapshots e9992373, Kassalapp 26.12.2026): nedre spenn i prisraden (215,32 kr/kg)",
+          "calculation": "29,5 g × 215,32 kr/kg ÷ 1000 = 6,35194 kr"
+        },
+        "nok_high": {
+          "value": 12.49797,
+          "source": "DB-prisrad (ingredient_price_snapshots e9992373, Kassalapp 26.12.2026): øvre spenn i prisraden (423,66 kr/kg)",
+          "calculation": "29,5 g × 423,66 kr/kg ÷ 1000 = 12,49797 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-tacokrydder",
+        "displayQuantity": 1.5,
+        "displayUnit": "ss",
+        "canonicalQuantity": 22.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": ["1 ½ tbsp taco seasoning mix"]
+      },
+      "grams": {
+        "value": 12.0,
+        "source": "Matvaretabellen 10.134 «Tacokrydder, kjøpt»: 1 ss = 8 g",
+        "calculation": "1,5 ss × 8 g = 12 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 27.12,
+          "source": "Matvaretabellen 10.134: 226 kcal per 100 g",
+          "calculation": "12 g × 226 ÷ 100 = 27,12 kcal"
+        },
+        "g_protein": {
+          "value": 0.708,
+          "source": "Matvaretabellen 10.134: 5,9 g per 100 g",
+          "calculation": "12 g × 5,9 ÷ 100 = 0,708 g"
+        },
+        "g_fat": {
+          "value": 0.42,
+          "source": "Matvaretabellen 10.134: 3,5 g per 100 g",
+          "calculation": "12 g × 3,5 ÷ 100 = 0,42 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.048,
+          "source": "Matvaretabellen 10.134: 0,4 g per 100 g",
+          "calculation": "12 g × 0,4 ÷ 100 = 0,048 g"
+        },
+        "g_carbohydrate": {
+          "value": 4.404,
+          "source": "Matvaretabellen 10.134: 36,7 g per 100 g",
+          "calculation": "12 g × 36,7 ÷ 100 = 4,404 g"
+        },
+        "g_sugar": {
+          "value": 2.856,
+          "source": "Matvaretabellen 10.134: 23,8 g per 100 g",
+          "calculation": "12 g × 23,8 ÷ 100 = 2,856 g"
+        },
+        "g_fiber": {
+          "value": 1.44,
+          "source": "Matvaretabellen 10.134: 12 g per 100 g",
+          "calculation": "12 g × 12 ÷ 100 = 1,44 g"
+        },
+        "g_salt": {
+          "value": 2.436,
+          "source": "Matvaretabellen 10.134: 20,3 g per 100 g",
+          "calculation": "12 g × 20,3 ÷ 100 = 2,436 g"
+        },
+        "kg_co2e": {
+          "value": 0.0768,
+          "source": "AGRIBALYSE 3.2 «Quatre épices»: 6,4 kg CO2e per kg",
+          "calculation": "12 g × 6,4 ÷ 1000 = 0,0768 kg CO2e"
+        },
+        "nok": {
+          "value": 5.52857143,
+          "source": "DB-prisrad (ingredient_price_snapshots 33b8155e, Kassalapp 28.12.2026): «TACO KRYDDERMIX 28 g Santa Maria», Bunnpris, 12,9 kr (460,7143 kr/kg)",
+          "calculation": "12 g × 460,7143 kr/kg ÷ 1000 = 5,528571 kr"
+        },
+        "nok_low": {
+          "value": 3.96,
+          "source": "DB-prisrad (ingredient_price_snapshots 33b8155e, Kassalapp 28.12.2026): nedre spenn i prisraden (330 kr/kg)",
+          "calculation": "12 g × 330 kr/kg ÷ 1000 = 3,96 kr"
+        },
+        "nok_high": {
+          "value": 5.52857143,
+          "source": "DB-prisrad (ingredient_price_snapshots 33b8155e, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 33b8155e, Kassalapp 28.12.2026): «TACO KRYDDERMIX 28 g Santa Maria», Bunnpris, 12,9 kr (460,7143 kr/kg)",
+          "calculation": "12 g × 460,7143 kr/kg ÷ 1000 = 5,528571 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": ["Salt, to taste"]
+      },
+      "grams": {
+        "missing": true,
+        "reason": "Etter smak, uten mengde i kilden"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": ["Pepper, to taste"]
+      },
+      "grams": {
+        "missing": true,
+        "reason": "Etter smak, uten mengde i kilden"
+      }
+    }
+  ],
+  "perServing": {
+    "kcal": {
+      "value": 517.452625,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(1165,92 + 240,84 + 48 + 30,45 + 232,848 + 179,34 + 85,26 + 15,4875 + 44,545 + 27,12) ÷ 4 porsjoner = 517,452625 kcal"
+    },
+    "g_protein": {
+      "value": 17.802375,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(39,984 + 0,054 + 1,6 + 1,16 + 6,8796 + 16,9092 + 3,248 + 0,3717 + 0,295 + 0,708) ÷ 4 porsjoner = 17,802375 g"
+    },
+    "g_fat": {
+      "value": 10.8271625,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(4,368 + 26,73 + 0 + 0,435 + 2,9106 + 2,562 + 0,812 + 0,55755 + 4,5135 + 0,42) ÷ 4 porsjoner = 10,827162 g"
+    },
+    "g_saturated_fat": {
+      "value": 1.5006375,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,336 + 3,78 + 0 + 0,145 + 0,5292 + 0,5124 + 0 + 0,06195 + 0,59 + 0,048) ÷ 4 porsjoner = 1,500638 g"
+    },
+    "g_carbohydrate": {
+      "value": 79.2383,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(234,528 + 0 + 7,04 + 4,06 + 40,7484 + 11,0166 + 13,398 + 1,6107 + 0,1475 + 4,404) ÷ 4 porsjoner = 79,2383 g"
+    },
+    "g_sugar": {
+      "value": 13.6470625,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(1,68 + 0 + 7,04 + 3,915 + 21,6972 + 2,3058 + 13,398 + 1,54875 + 0,1475 + 2,856) ÷ 4 porsjoner = 13,647062 g"
+    },
+    "g_fiber": {
+      "value": 15.34,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(13,44 + 0 + 6,4 + 2,9 + 7,938 + 23,058 + 4,06 + 1,239 + 0,885 + 1,44) ÷ 4 porsjoner = 15,34 g"
+    },
+    "g_salt": {
+      "value": 1.5653875,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0 + 0 + 0 + 0 + 1,0584 + 1,0248 + 0,406 + 0,18585 + 1,1505 + 2,436) ÷ 4 porsjoner = 1,565388 g"
+    },
+    "kg_co2e": {
+      "value": 0.60794212,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,52752 + 0,14634 + 0,08 + 0,07685 + 0,140238 + 0,37149 + 0,84854 + 0,129476 + 0,034515 + 0,0768) ÷ 4 porsjoner = 0,607942 kg CO2e"
+    },
+    "nok": {
+      "value": 27.00811151,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(15,3888 + 2,697 + 5,941219 + 20,3 + 9,172059 + 18,236842 + 16,552308 + 7,09958 + 7,116068 + 5,528571) ÷ 4 porsjoner = 27,008112 kr"
+    },
+    "nok_low": {
+      "value": 21.94105834,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(10,0464 + 2,697 + 5,941219 + 19,496529 + 9,172059 + 17,711106 + 8,22556 + 4,16242 + 6,35194 + 3,96) ÷ 4 porsjoner = 21,941058 kr"
+    },
+    "nok_high": {
+      "value": 39.08061422,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(30,1728 + 5,994 + 8,373333 + 20,3 + 20,87694 + 18,236842 + 26,2885 + 8,0535 + 12,49797 + 5,528571) ÷ 4 porsjoner = 39,080614 kr"
+    }
+  },
+  "completeness": {
+    "nutrition": false,
+    "environment": true,
+    "price": false
+  },
+  "notes": [
+    "Masse per porsjon: 424,6 g råvarer, med tørr ris eller pasta og uten kokevann.",
+    "Salt og pepper «etter smak» har ingen mengde og er ikke med (regel 6b54d4c1), så næring og pris er delsummer. Saltet i kokevannet er heller ikke med.",
+    "Mais og bønner: kilden oppgir vekten av hele boksen. Bare det som er igjen når væsken er helt av, regnes med.",
+    "Prisen på hermetikk er per kg uten væske, så den regnes av samme vekt.",
+    "Salsa: Matvaretabellens «Tomatsalsa» mangler vekt per dl, så den er lånt fra «Tacosaus». Næringen er for tomatsalsa.",
+    "Oliven: oppskriften sier svarte, men Matvaretabellen og prisen gjelder grønne.",
+    "Klimatallet for bønner er for røde bønner på boks, og tallet for tacokrydder er for en krydderblanding. Begge er de nærmeste i AGRIBALYSE."
+  ]
+}

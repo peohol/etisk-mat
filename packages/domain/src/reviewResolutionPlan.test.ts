@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { Recipe, type RecipeIngredient } from "./recipe";
 import {
+  bindPayloadToLine,
   matchChoicePayload,
+  pendingReviewIssues,
   ReviewIssue,
   ReviewResolution,
+  trackIssueLines,
   type ReviewResolutionAction,
 } from "./reviewIssue";
 import {
@@ -42,6 +45,15 @@ function makeRecipe(ingredients: RecipeIngredient[]): Recipe {
 function line(partial: Partial<RecipeIngredient> & { ingredientId: string }): RecipeIngredient {
   return { optional: false, ...partial } as RecipeIngredient;
 }
+
+const grams = (ingredientId: string, quantity: number) =>
+  line({
+    ingredientId,
+    displayQuantity: quantity,
+    displayUnit: "g",
+    canonicalQuantity: quantity,
+    canonicalUnit: "g",
+  });
 
 function resolution(
   issueId: string,
@@ -126,6 +138,32 @@ describe("planReviewResolutions", () => {
     );
     expect(set.outcomes[0]?.applied).toBe(true);
     expect(detectRecipeShapeReviewIssues("cand-1", set.recipe.ingredients, TS)).toEqual([]);
+  });
+
+  it("en standardporsjon får notatet som viser leseren at den er et anslag (#770)", () => {
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-pitabrod",
+        unspecifiedQuantity: true,
+        note: "til servering",
+        sourceLines: ["Pita bread"],
+      }),
+    ]);
+    const issue = shapeIssue("ill_defined_quantity", 0, "ing-pitabrod");
+    const quantity = { displayQuantity: 75 * recipe.servings, displayUnit: "g" };
+    const plan = (structuredPayload: Record<string, unknown>) =>
+      planReviewResolutions(
+        recipe,
+        [issue],
+        [resolution(issue.id, "set_quantity", { structuredPayload })],
+        NOW,
+      ).recipe.ingredients[0];
+    expect(plan({ ...quantity, gramPerServing: 75 })).toMatchObject({
+      ...quantity,
+      gramPerServing: 75,
+      note: "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+    });
+    expect(plan(quantity)).toMatchObject({ note: "til servering" });
   });
 
   it("set_quantity setter enheten på en stk-linje som mangler den, men bytter den aldri (ADR 0184)", () => {
@@ -260,7 +298,7 @@ describe("planReviewResolutions", () => {
       unspecifiedAccepted: true,
     });
 
-    // Valgfritt krydder med alternativ i notatet (caprese): blir ikke-valgfritt, alternativet beholdes.
+    // Valgfritt krydder med alternativ i notatet (caprese): er fortsatt valgfritt, og alternativet beholdes.
     const herbs = makeRecipe([
       line({
         ingredientId: "ing-italiensk-krydder",
@@ -283,7 +321,7 @@ describe("planReviewResolutions", () => {
     );
     expect(accepted.recipe.ingredients[0]).toMatchObject({
       note: "etter smak, eller oregano og pepper",
-      optional: false,
+      optional: true,
       unspecifiedAccepted: true,
     });
     expect(detectRecipeShapeReviewIssues("cand-1", accepted.recipe.ingredients, TS)).toEqual([]);
@@ -836,17 +874,7 @@ describe("planReviewResolutions", () => {
     });
   }
 
-  function recipeWithStorfe() {
-    return makeRecipe([
-      line({
-        ingredientId: "ing-storfe",
-        displayQuantity: 100,
-        displayUnit: "g",
-        canonicalQuantity: 100,
-        canonicalUnit: "g",
-      }),
-    ]);
-  }
+  const recipeWithStorfe = () => makeRecipe([grams("ing-storfe", 100)]);
 
   it("enter_data bygger et kildebelagt bevis (cross-check matchet ⇒ ingen advarsel), uten å endre oppskriften", () => {
     const recipe = recipeWithStorfe();
@@ -1002,7 +1030,7 @@ describe("planReviewResolutions", () => {
   }
 
   it("borrow_data ber om næringslån fra kilde-ingrediensen (freeText), løser issuet og ber om re-skåring", () => {
-    const recipe = recipeWithStorfe();
+    const recipe = makeRecipe([grams("ing-bog", 100)]);
     const issue = missingNutritionIssue();
     const plan = planReviewResolutions(
       recipe,
@@ -1019,7 +1047,7 @@ describe("planReviewResolutions", () => {
   });
 
   it("borrow_data kan ikke låne fra ingrediensen selv", () => {
-    const recipe = recipeWithStorfe();
+    const recipe = makeRecipe([grams("ing-bog", 100)]);
     const issue = missingNutritionIssue();
     const plan = planReviewResolutions(
       recipe,
@@ -1352,6 +1380,119 @@ describe("planReviewResolutions", () => {
     expect(plan.recipe).toBe(recipe);
     expect(plan.resolvedIssueIds).toEqual([]);
     expect(plan.outcomes[0]?.reason).toContain("vurderes på nytt");
+  });
+
+  describe("en avgjørelse gjelder bare ingrediensen den ble tatt for (#943)", () => {
+    const LATER = "2026-06-27T12:00:00.000Z";
+    const unspecified = (name: string, optional = false) =>
+      line({
+        ingredientId: `ing-${name}`,
+        unspecifiedQuantity: true,
+        optional,
+        sourceLines: [name],
+      });
+    // Som frikadellene: hvitløken fjernes, persillen godtas, og smøret rykker opp på persillens plass.
+    const BEFORE = makeRecipe([
+      grams("ing-kjott", 500),
+      unspecified("hvitlok", true),
+      unspecified("persille"),
+      unspecified("smor"),
+    ]);
+    const FOUND = detectRecipeShapeReviewIssues("cand-1", BEFORE.ingredients, TS);
+    const DECIDED = [
+      resolution(FOUND[0]!.id, "remove"),
+      resolution(FOUND[1]!.id, "accept_unspecified", {
+        structuredPayload: { note: "etter smak" },
+      }),
+    ];
+    const first = planReviewResolutions(BEFORE, FOUND, DECIDED, NOW);
+    const resolved = new Set(first.resolvedIssueIds);
+    const previous = FOUND.map((issue) =>
+      resolved.has(issue.id) ? { ...issue, status: "resolved" as const } : issue,
+    );
+    const rerun = (before: ReviewIssue[], at: string) =>
+      trackIssueLines(
+        detectRecipeShapeReviewIssues("cand-1", first.recipe.ingredients, at),
+        before,
+        first.recipe.ingredients,
+      );
+
+    it("persillens avgjørelse brukes ikke på smøret som har overtatt linjen", () => {
+      expect(first.recipe.ingredients.map(({ ingredientId }) => ingredientId)).toEqual([
+        "ing-kjott",
+        "ing-persille",
+        "ing-smor",
+      ]);
+      const again = rerun(previous, NOW);
+      expect(again).toHaveLength(1);
+      expect(again[0]).toMatchObject({ id: FOUND[1]!.id, ingredientId: "ing-smor" });
+
+      const second = planReviewResolutions(first.recipe, again, DECIDED, LATER);
+      expect(second.recipe).toBe(first.recipe);
+      expect(second.resolvedIssueIds).toEqual([]);
+      expect(pendingReviewIssues(again, DECIDED)).toEqual(again);
+      // Også når kjøringen i mellomtiden ikke fant noe på linjen.
+      expect(pendingReviewIssues(rerun([], NOW), DECIDED)).toHaveLength(1);
+      // Og i kjøringene etterpå, til smøret selv er avgjort.
+      const third = rerun(again, LATER);
+      expect(pendingReviewIssues(third, DECIDED)).toEqual(third);
+    });
+
+    it("smøret kan avgjøres med den samme id-en", () => {
+      const again = rerun(previous, NOW);
+      const own = resolution(again[0]!.id, "set_quantity", {
+        structuredPayload: bindPayloadToLine(
+          { displayQuantity: 20, displayUnit: "g" },
+          first.recipe.ingredients[2]!,
+        ),
+        updatedAt: LATER,
+      });
+      expect(pendingReviewIssues(rerun(again, "2026-06-28T12:00:00.000Z"), [own])).toEqual([]);
+      const plan = planReviewResolutions(first.recipe, again, [own], LATER);
+      expect(plan.resolvedIssueIds).toEqual([again[0]!.id]);
+      expect(plan.recipe.ingredients[2]).toMatchObject({ displayQuantity: 20 });
+    });
+
+    it("en avgjørelse som venter, følger med når linjen er den samme", () => {
+      const waiting = resolution(FOUND[0]!.id, "remove");
+      const again = trackIssueLines(
+        detectRecipeShapeReviewIssues("cand-1", BEFORE.ingredients, NOW),
+        FOUND,
+        BEFORE.ingredients,
+      );
+      expect(again[0]?.firstFoundAt).toBeUndefined();
+      expect(pendingReviewIssues(again, [waiting])).not.toContain(again[0]);
+    });
+
+    it("skiller to linjer med samme ingrediens på kildelinjen", () => {
+      const lines = [
+        { ...unspecified("smor"), sourceLines: ["butter for the dough"] },
+        { ...unspecified("smor"), sourceLines: ["butter for frying"] },
+      ];
+      const detect = (ingredients: RecipeIngredient[], before: ReviewIssue[], at: string) =>
+        trackIssueLines(
+          detectRecipeShapeReviewIssues("cand-1", ingredients, at),
+          before,
+          ingredients,
+        );
+      const both = detect(lines, [], TS);
+      const old = resolution(both[0]!.id, "accept_unspecified");
+      expect(pendingReviewIssues(both, [old])).toEqual([both[1]]);
+      const [left] = detect([lines[1]!], both, NOW);
+      expect(left).toMatchObject({ id: both[0]!.id, firstFoundAt: NOW });
+      expect(pendingReviewIssues([left!], [old])).toEqual([left]);
+    });
+
+    it("er problemlista eldre enn oppskriften, endres ikke linjen som står der nå", () => {
+      const plan = planReviewResolutions(
+        first.recipe,
+        [FOUND[1]!],
+        [resolution(FOUND[1]!.id, "remove")],
+        NOW,
+      );
+      expect(plan.recipe).toBe(first.recipe);
+      expect(plan.outcomes[0]?.applied).toBe(false);
+    });
   });
 
   it("hopper over beslutning på ukjent issue", () => {

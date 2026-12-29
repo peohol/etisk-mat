@@ -1,0 +1,22 @@
+{
+  "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+  "issues": [
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-missing_welfare-line6",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-lysing",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-12-29T10:36:05.111Z",
+      "context": {
+        "sourceLines": [
+          "2 ea. (200 g) hake fillets"
+        ]
+      }
+    }
+  ]
+}

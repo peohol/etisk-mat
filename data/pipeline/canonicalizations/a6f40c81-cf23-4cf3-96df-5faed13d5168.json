@@ -1,0 +1,93 @@
+{
+  "candidateId": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-kokt-ris",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Basmati er en rissort. Kandidaten «Ris» gjelder tørr, hvit ris, og linjen er også veid tørr.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-brune-linser",
+      "decision": "create_new",
+      "mergeConfidence": 0.92,
+      "mergeReason": "En annen linsesort enn «Røde linser», som er delt og avskallet. Finnes ikke blant kandidatene.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-pasta",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Makaroni er en pastaform og treffer «Pasta».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-kikerter",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Tørkede kikerter treffer «Kikerter», ikke «Hermetiske kikerter».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-tomatpure",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-mvt-spisskummen",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Svart pepper treffer «Pepper».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-vineddik",
+      "decision": "match_existing",
+      "mergeConfidence": 0.94,
+      "mergeReason": "Hvitvinseddik er en vineddik og treffer «Vineddik».",
+      "reviewFlags": []
+    }
+  ]
+}

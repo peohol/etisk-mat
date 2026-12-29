@@ -52,6 +52,8 @@ function nutrients(opts: {
     resolvedLines,
     totalLines,
     unresolvedMassLines,
+    coverageBasis: { unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams },
+    massComplete: unresolvedMassLines.length === 0,
     nutrientsPerServing: {},
     energyPerServing: omitKcal
       ? {}
@@ -59,6 +61,7 @@ function nutrients(opts: {
           kcal: {
             amountPerServing: kcalPerServing,
             contributingLines: 2,
+            notApplicableLines: 0,
             complete,
             coveredMassGrams,
           },

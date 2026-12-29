@@ -1,0 +1,12 @@
+{
+  "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+  "instructions": [
+    {
+      "issueId": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-ill_defined_quantity-line8",
+      "action": "set_quantity",
+      "instruction": "Kilden skriver bare «Butter», og steget sier at kakene stekes i rikelig med smør i stekepanne. Ingen mengde er oppgitt. Regel ede46865 gjelder: 3 g fett per 100 g mat som stekes i panne. Hele farsen ligger i kontakt med smøret: kalv 250 g, svin 250 g, egg, løk og brødsmuler (linje 0–4), 786 g. 786 × 3 ÷ 100 = 23,6 g fett, delt på 82 % fett i smør = 28,8 g, rundet til 29 g. Salt, pepper og persille har ikke mengde og teller ikke. Det er ikke annet fett i pannen, og det er ikke frityr. «Rikelig» gjelder det som er i pannen; regelen anslår det som blir med i maten. Kontroll: Kilden sier bare «Butter» og «Fry in hot skillet with lots of butter», uten mengde. Alt i farsen (linje 0–4) blandes og ligger i kontakt med smøret, og det er ikke annet fett i pannen. Ikke frityr. Regnet etter: 250 + 250 + 55 + 160 + 71 = 786 g; 786 × 3 ÷ 100 ÷ 0,82 = 28,8 g, rundet til 29 g, etter regel ede46865.",
+      "context": "Uklar/uspesifisert mengde (linje 9)",
+      "recordedAt": "2026-12-28T22:56:34.148+00:00"
+    }
+  ]
+}

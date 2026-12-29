@@ -1,0 +1,286 @@
+{
+  "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 125,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 11,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "rivjern",
+          "måleskjeer",
+          "kjøkkenvekt",
+          "stor kjele",
+          "dørslag",
+          "stor stekepanne",
+          "stekespade",
+          "målebeger",
+          "sleiv",
+          "tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "prep",
+        "text": "Hakk løken og dillen, og riv pepperroten. Skjær laksen i biter til slutt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "rivjern",
+          "måleskjeer",
+          "kjøkkenvekt"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "cook",
+        "text": "Kok spagettien, og hell av vannet. Lag sausen imens.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "dørslag",
+          "kjøkkenvekt"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "cook",
+        "text": "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "måleskjeer",
+          "stekespade"
+        ],
+        "timer": {
+          "durationSeconds": 120,
+          "label": "Fres løken (omtrent 2 minutter)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "cook",
+        "text": "Tilsett laksen, og stek i 3 minutter til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "stekespade"
+        ],
+        "timer": {
+          "durationSeconds": 180,
+          "label": "Stek laksen",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
+        "kind": "cook",
+        "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "målebeger",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 60,
+          "label": "Vent etter at hvitvinen er i (omtrent 1 minutt)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "cook",
+        "text": "La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
+        "kind": "serve",
+        "text": "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.9,
+    "status": "needs_review"
+  }
+}

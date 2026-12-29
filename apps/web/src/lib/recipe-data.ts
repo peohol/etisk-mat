@@ -8,19 +8,33 @@ import type {
   Score,
   SourceType,
   IngredientDisplayOverride,
+  PracticalMeasure,
   RecipeAllergens,
   RecipeCategories,
   RecipeDiet,
+  UncountedLineKind,
 } from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
+  closedGapIngredientIds,
+  cookedFormOfLine,
   currentRecipeReviewDecisions,
+  gramPerPieceFor,
   hasServingRole,
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
+  recipeInstructionTexts,
+  isCoatingRole,
+  isFishForCoating,
   lineEdibleWeight,
+  isEstimatedPortion,
+  presentIngredientLine,
+  purchaseName,
+  isMetricInSource,
+  practicalMeasure,
+  withoutCoating,
 } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
@@ -37,7 +51,9 @@ import {
   type RecipePriceLineItem,
   recipeScoresV2,
   resolveIngredientMassGrams,
+  withCoatingShares,
   buildEffectiveRecipe,
+  closedGapsForRecipe,
   unresolvedWeightLines,
   weightFactsUsed,
   checkSubRecipeLink,
@@ -53,7 +69,7 @@ import type {
   RecipeNutrientsPerServing,
   RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
-import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
+import { matvaretabellenImport, soldEdibleFractionByFoodId } from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
   KASSALAPP_LICENSE,
@@ -63,6 +79,10 @@ import {
 import { scoreState } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
+import {
+  distinctNutritionSourceTags,
+  isNutrientEvidence,
+} from "@/data/published-ingredient-detail";
 import { pipelineWelfareEvidenceByIngredientId } from "@/data/sourced-impact";
 import {
   loadPublishedPipelineData,
@@ -72,6 +92,7 @@ import {
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import {
@@ -277,7 +298,7 @@ export function buildNutritionRows(
     });
   }
   if (rows.length === 0) return null;
-  return { rows, complete: nutrients.unresolvedMassLines.length === 0 && displayedComplete };
+  return { rows, complete: nutrients.massComplete && displayedComplete };
 }
 
 /** Rekkefølge + norske etiketter for miljøindikatorene per porsjon. */
@@ -288,13 +309,15 @@ const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string }[] = [
 ];
 
 /**
- * Ingrediensene der miljø er «ikke aktuelt» (salt, vann og tørket krydder, regel a76136bb; ADR
- * 20261214-0rc7). De bidrar 0 og gjør ikke klimasummen til et minstemål.
+ * Ingrediensene der miljø er «ikke aktuelt»: de godkjente merkene i databasen (ADR 0178, #884) og
+ * navneregelen for salt, vann og tørket krydder (regel a76136bb; ADR 20261214-0rc7). De bidrar 0 og gjør
+ * ikke klimasummen til et minstemål.
  */
 function environmentNotApplicableIds(
   ingredientsById: ReadonlyMap<string, Ingredient>,
+  closedGaps: ReadonlySet<string>,
 ): Set<string> {
-  const ids = new Set<string>();
+  const ids = closedGapIngredientIds(closedGaps, "environment");
   for (const [id, ingredient] of ingredientsById) {
     if (isEnvironmentNotApplicable(ingredient.canonicalName)) ids.add(id);
   }
@@ -334,7 +357,7 @@ function buildEnvironmentRows(
 export interface IngredientContribution {
   ingredientId: string;
   name: string;
-  /** Linjens kanoniske masse (gram) ved oppskriftens base (for visning i prisoppdelingen). */
+  /** Vekten man kjøper (gram) ved oppskriftens base (for visning i prisoppdelingen). */
   grams?: number;
   /** Base-bidrag per nærings-/energi-/mikronæringsenhet (gram el. mg/µg, hele oppskriften). */
   nutrients: Partial<Record<NutrientUnit | EnergyUnit | MicronutrientUnit, number>>;
@@ -350,16 +373,33 @@ export interface IngredientContribution {
   priceEstimatedFrom?: string;
 }
 
-/** Det som spises av en linje med vekt oppgitt med bein eller skall (#868). Tom for alle andre linjer. */
+/**
+ * Det som regnes med av linjen, når det er mindre enn oppskriften oppgir: panering som fester seg (#869), vekt
+ * med bein, skall (#868) eller væske (#910), og den tørre vekten av noe målt kokt (#932). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
+ */
 function edibleView(
   line: RecipeIngredient,
   ingredient: Ingredient | undefined,
-): Pick<RecipeIngredientView, "edible"> {
-  if (ingredient === undefined || lineEdibleWeight(line, ingredient).basis === "edible") return {};
+  coatingIsSourced: boolean,
+): Pick<RecipeIngredientView, "edible" | "coating" | "dryGrams"> {
+  if (ingredient === undefined) return {};
+  if (cookedFormOfLine(line, ingredient)) {
+    return { dryGrams: resolveIngredientMassGrams(line, ingredient).grams };
+  }
+  if (line.coating !== undefined && isCoatingRole(line.coating.role)) {
+    const { grams } = resolveIngredientMassGrams(line, ingredient);
+    if (grams === undefined) return {};
+    if (!coatingIsSourced) return { coating: { counted: "all_unsourced" } };
+    return {
+      coating: line.coating.fraction === 1 ? { counted: "all" } : { counted: "part", grams },
+    };
+  }
+  if (lineEdibleWeight(line, ingredient).basis === "edible") return {};
   const { grams } = resolveIngredientMassGrams(line, ingredient);
   if (grams === undefined) return {};
-  const without =
-    ingredient.category === "kjøtt"
+  const without = line.edibleWeight?.productEan
+    ? "uten væske"
+    : ingredient.category === "kjøtt"
       ? "uten bein"
       : ingredient.category === "fisk_skalldyr"
         ? "uten bein og skall"
@@ -387,27 +427,31 @@ function contributionForLine(
     environment: {},
   };
   if (!ingredient) return contribution;
-  const mass = resolveIngredientMassGrams(line, ingredient);
-  if (!mass.ok || mass.grams === undefined) return contribution;
-  const grams = mass.grams;
-  contribution.grams = grams;
+  // Vekten i prisoppdelingen er det man kjøper. Av panering spises bare det som fester seg (#869).
+  const bought = resolveIngredientMassGrams(withoutCoating(line), ingredient).grams;
+  if (bought === undefined) return contribution;
+  contribution.grams = bought;
+  const eaten = resolveIngredientMassGrams(line, ingredient).grams;
   for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
     const value = findNutrientValue(evidence, line.ingredientId, unit);
-    if (value === undefined) continue;
-    const contrib = (grams / 100) * value;
+    if (value === undefined || eaten === undefined) continue;
+    const contrib = (eaten / 100) * value;
     // Bare kcal oppjusteres (samme faktor som energiraden/skaleringsgrunnlaget); øvrige stoff er rå.
     contribution.nutrients[unit] = unit === "kcal" ? contrib * energyKcalFactor : contrib;
   }
   for (const unit of ENVIRONMENT_UNITS) {
     const perGram = findEnvironmentPerGram(evidence, line.ingredientId, unit);
-    if (perGram !== undefined) contribution.environment[unit] = grams * perGram;
+    if (perGram !== undefined && eaten !== undefined) {
+      contribution.environment[unit] = eaten * perGram;
+    }
   }
   const price = estimateLinePrice({
     line,
-    grams,
+    grams: bought,
     ingredient,
     evidence,
     price: prices.observationByIngredientId.get(line.ingredientId),
+    soldFractionByFoodId: soldEdibleFractionByFoodId,
   });
   if (price !== undefined) {
     contribution.priceCentralNok = price.centralNok;
@@ -493,9 +537,24 @@ export interface RecipeIngredientView {
   section?: string;
   /** Telt delenhet for en stk-linje, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
   countedUnit?: string;
+  /** Tilleggsopplysninger etter navnet på linjen: «eller margarin eller matolje». */
   note?: string;
   optional: boolean;
   name: string;
+  /** Det som står på linjen: «kvernet kalvekjøtt», «smør til steking» (`presentIngredientLine`). */
+  lineName: string;
+  /** Navnet på handlelisten: ingrediensen med egenskapene ved varen, «kvernet kalvekjøtt». */
+  purchaseName: string;
+  /** Satt når mengden er et beregningsanslag, ikke noe man skal måle opp. Teksten sier hva det bygger på. */
+  estimateBasis?: string;
+  /** Det notatet sier om hvordan tallene er regnet ut. Vises under lista, ikke på linjen. */
+  calculationNote?: string;
+  /** Anslaget er en porsjon noen skal spise, så det sier også omtrent hvor mye man trenger å kjøpe. */
+  estimatedPortion?: true;
+  /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det. */
+  practicalMeasure?: PracticalMeasure;
+  /** Mengden er kildens egen, i metriske mål, og avrundes ikke slik en omregnet mengde gjør. */
+  isMetricInSource?: true;
   slug?: string;
   gramPerPiece?: number;
   /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123) – delenhet↔g-veksling. */
@@ -516,10 +575,18 @@ export interface RecipeIngredientView {
   canonicalMl?: number;
   category: IngredientCategory;
   /**
-   * Satt når vekten på linjen er med bein eller skall (#868): det som spises, i gram ved oppskriftens base,
+   * Satt når vekten på linjen er med bein, skall (#868) eller væske (#910): det som spises, i gram ved oppskriftens base,
    * og hva som er trukket fra. Næring og klima er regnet av dette.
    */
   edible?: { grams: number; without: string };
+  /** Satt når varen er målt ferdig kokt (#932): vekten tørr, i gram ved oppskriftens base. Tallene er regnet av den. */
+  dryGrams?: number;
+  /**
+   * Satt på mel, strø og det som er blandet i melet, når maten paneres (#869). `part`: bare `grams` (ved
+   * oppskriftens base) fester seg. `all`: alt fester seg. `all_unsourced`: vi har ingen kilde for denne maten,
+   * så alt er regnet med, også det som blir igjen. Prisen gjelder alltid alt.
+   */
+  coating?: { counted: "part"; grams: number } | { counted: "all" | "all_unsourced" };
   /**
    * Underoppskrift-sammensetning (ADR 0120): satt når linjen egentlig er en sammensatt rett
    * (`subRecipeId`). Viser at retten «inneholder underoppskrift X» og hvilke råvarer den flater ut til
@@ -604,6 +671,8 @@ export interface RecipeView extends ServingsInfo {
   preparationSteps: string[];
   cookingSteps: string[];
   steps: string[];
+  /** Fremgangsmåten som ren tekst, fra de veiledede stegene når de finnes (`recipeInstructionTexts`). */
+  instructions: string[];
   source: SourceLike;
   /** Kildene bak prisen. Tom når retten ikke har pris. */
   priceSources: SourceLike[];
@@ -620,7 +689,8 @@ export interface RecipeView extends ServingsInfo {
   scores: Score[];
   /** Faktabaserte per-porsjon-næringsrader med rå mengder (kun der vi har kildebelagte tall). */
   nutritionRows: NutritionAmountRow[] | null;
-  nutritionSource: SourceLike | null;
+  /** Kildene til næringstallene i ingrediensene som er regnet med. */
+  nutritionSources: SourceLike[];
   /** True når alle masse-løste linjer hadde komplette kjerne-næringstall (ellers delsum). */
   nutritionComplete: boolean;
   /** Faktabaserte per-porsjon-miljørader med rå mengder (kun der vi har kildebelagte tall). */
@@ -636,6 +706,8 @@ export interface RecipeView extends ServingsInfo {
   environmentSources: SourceLike[];
   /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
   weightMissingIngredients: string[];
+  /** Navn på urtene som er oppgitt i blader og derfor ikke er med i skårene (#957). */
+  herbLeafIngredients: string[];
   /** Ingrediensene der vekten i oppskriften er lånt fra en lignende matvare (regel 64783367, #723). */
   weightStandIns: { name: string; from: string }[];
   /** Ingrediensene uten velferdsdata som skåren er regnet uten eller har lånt skår for (#756). */
@@ -759,6 +831,9 @@ function ingredientsWithBorrowedMass(expansion: BorrowExpansion): ReadonlyMap<st
 export type DisplayOverrides = ReadonlyMap<string, IngredientDisplayOverride>;
 const NO_DISPLAY_OVERRIDES: DisplayOverrides = new Map();
 
+/** Ingen datahull er avklart som «ikke aktuelt». */
+const NO_CLOSED_GAPS: ReadonlySet<string> = new Set();
+
 /**
  * Ingrediensene oppskriftene skåres og vises med: korpuset og utkastene med lånt masse, og redaktørens
  * navn og kategori oppå (samme kategori som hullene, agent-API-et og ingredienssiden bruker).
@@ -856,9 +931,25 @@ export function recipeUnresolvedWeightLines(
         slug: ingredient?.slug ?? line.ingredientId,
         category: ingredient?.category ?? "annet",
         reason: line.reason,
+        ...(line.uncounted ? { uncounted: line.uncounted } : {}),
       };
     },
   );
+}
+
+/**
+ * De avklarte datahullene som gjelder i oppskriften (`closedGapsForRecipe`, #938), målt med samme ingrediensdata
+ * og kategorier som skåringen.
+ */
+export function recipeClosedGaps(
+  recipe: Recipe,
+  closedGaps: ReadonlySet<string>,
+  borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+  recipesById: ReadonlyMap<string, Recipe> = NO_RECIPES,
+  displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
+): ReadonlySet<string> {
+  const ingredientsById = ingredientByIdFor(borrowExpansion, displayOverrides);
+  return closedGapsForRecipe(recipe, closedGaps, { recipesById, ingredientsById });
 }
 
 /** Det koblingen til en underoppskrift gir: linjens vekt og råvarene den byttes ut med i skårene. */
@@ -935,6 +1026,8 @@ export interface UnresolvedWeightLine {
   category: string;
   /** `missing_canonical_mass` = telt vare uten kjent vekt per stykk; `missing_density` = volum uten tetthet. */
   reason: string;
+  /** Telt linje som kan stå uten vekt når en regel gir lov: helt krydder eller urter i blader. */
+  uncounted?: UncountedLineKind;
 }
 
 /**
@@ -973,6 +1066,9 @@ export function pipelineRecipeView(
   // Redaktørens navn og kategori (#608). Default = ingen; `publishedRecipeViews()` sender dem inn per
   // forespørsel.
   displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
+  // Datahullene som er godkjent som «ikke aktuelt» i databasen (ADR 0178), som `gapDimensionKey`. Linjene
+  // bidrar 0 og teller som dekket i energi, klima og pris (#884). Skårene påvirkes ikke.
+  closedGaps: ReadonlySet<string> = NO_CLOSED_GAPS,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion, displayOverrides);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
@@ -1012,11 +1108,11 @@ export function pipelineRecipeView(
     evidenceByIngredientId,
     recipesById,
   });
-  // Hele krydder som tas ut før servering, trenger ikke vekt (ADR 0190 pkt. 8).
-  const weightMissingIngredients = [
+  const unresolvedLines = unresolvedWeightLines(recipe, { recipesById, ingredientsById });
+  const unresolvedNames = (uncounted: UncountedLineKind | undefined) => [
     ...new Set(
-      unresolvedWeightLines(recipe, { recipesById, ingredientsById })
-        .filter((line) => line.negligible !== true)
+      unresolvedLines
+        .filter((line) => line.uncounted === uncounted)
         .map(
           (line) =>
             ingredientsById.get(line.ingredientId)?.canonicalName ??
@@ -1024,6 +1120,9 @@ export function pipelineRecipeView(
         ),
     ),
   ];
+  // Hele krydder som tas ut før servering, og urter i blader trenger ikke vekt.
+  const weightMissingIngredients = unresolvedNames(undefined);
+  const herbLeafIngredients = unresolvedNames("herb_leaves");
   const weightStandIns = weightFactsUsed(recipe, { recipesById, ingredientsById }).flatMap(
     ({ ingredientId, fact }) => {
       const own = mvtIngredientById.get(ingredientId);
@@ -1034,13 +1133,14 @@ export function pipelineRecipeView(
     },
   );
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
-  // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
+  // all masse løst OG kcal-bevis (eller «ikke aktuelt») for alle linjer – så den trygt kan brukes til kcal-skalering av
   // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
   const nutrients = estimateRecipeNutrientsPerServing({
     recipe,
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
+    notApplicableIngredientIds: closedGapIngredientIds(closedGaps, "nutrition"),
   });
   // Energigrunnlag for kcal-skalering (Fase 8): tillat skalering ved tilstrekkelig (≥ 90 %) dekning,
   // ikke bare 100 %. Ved delsum justeres basen opp for å unngå å overdrive skaleringen, og tallet
@@ -1062,21 +1162,23 @@ export function pipelineRecipeView(
   // når minst ett kildebelagt tall finnes – ellers viser kortene «mangler».
   const nutrition = buildNutritionRows(nutrients, energyKcalDisplayFactor);
   const nutritionRows = nutrition?.rows ?? null;
-  const nutritionSource: SourceLike | null = nutritionRows
-    ? {
-        id: "src-matvaretabellen",
-        title: MATVARETABELLEN_TITLE,
-        sourceType: "database",
-        approvalStatus: "approved",
-        allowedForDimensions: ["nutrition"],
-      }
-    : null;
+  const nutritionSources = nutritionRows
+    ? distinctNutritionSourceTags(
+        effectiveRecipe.ingredients.flatMap((line) => {
+          const ingredient = ingredientsById.get(line.ingredientId);
+          // En linje uten vekt («etter smak») bidrar ikke, så kilden hennes er ikke brukt.
+          return ingredient && resolveIngredientMassGrams(line, ingredient).grams !== undefined
+            ? (evidenceByIngredientId.get(line.ingredientId) ?? []).filter(isNutrientEvidence)
+            : [];
+        }),
+      )
+    : [];
   const environment = estimateRecipeEnvironmentPerServing({
     recipe,
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
-    notApplicableIngredientIds: environmentNotApplicableIds(ingredientsById),
+    notApplicableIngredientIds: environmentNotApplicableIds(ingredientsById, closedGaps),
   });
   const environmentResult = buildEnvironmentRows(environment);
   const environmentRows = environmentResult?.rows ?? null;
@@ -1088,7 +1190,11 @@ export function pipelineRecipeView(
     evidenceByIngredientId,
     recipesById,
     priceByIngredientId: prices.observationByIngredientId,
-    notApplicableIngredientIds: KASSALAPP_PRICE_DENYLIST,
+    soldFractionByFoodId: soldEdibleFractionByFoodId,
+    notApplicableIngredientIds: new Set([
+      ...KASSALAPP_PRICE_DENYLIST,
+      ...closedGapIngredientIds(closedGaps, "price"),
+    ]),
   });
   // Under dekningsgaten (ADR 20261214-0rc7) gir scoring ingen kr/porsjon; da sier vi hva som mangler.
   const hasPrice = priceResult.price !== undefined;
@@ -1183,9 +1289,18 @@ export function pipelineRecipeView(
     (ingredientId) => mvtIngredientById.get(ingredientId)?.canonicalName ?? ingredientId,
   );
 
+  const { ingredients: linesWithCoating } = withCoatingShares(recipe, ingredientsById);
+  const coatingIsSourced = recipe.ingredients.every((line) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    return line.coating?.role !== "coated" || (ingredient && isFishForCoating(ingredient));
+  });
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     const substitutions = lineSubstitutions.get(index);
+    const cooked = cookedFormOfLine(line, ingredient);
+    const name = ingredient?.canonicalName ?? line.ingredientId;
+    const presented = presentIngredientLine(line, name);
+    const measure = ingredient && practicalMeasure(line, ingredient);
     const subRecipe =
       line.subRecipeId !== undefined
         ? {
@@ -1202,17 +1317,26 @@ export function pipelineRecipeView(
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,
       countedUnit: line.countedUnit,
-      note: line.note,
+      note: presented.details,
       optional: line.optional,
-      name: ingredient?.canonicalName ?? line.ingredientId,
+      name,
+      lineName: presented.name,
+      purchaseName: purchaseName(line, name),
+      ...(presented.estimateBasis !== undefined ? { estimateBasis: presented.estimateBasis } : {}),
+      ...(presented.calculationNote !== undefined
+        ? { calculationNote: presented.calculationNote }
+        : {}),
+      ...(isEstimatedPortion(line) ? { estimatedPortion: true as const } : {}),
+      ...(measure !== undefined ? { practicalMeasure: measure } : {}),
+      ...(isMetricInSource(line) ? { isMetricInSource: true as const } : {}),
       slug: ingredient?.slug,
-      gramPerPiece: ingredient?.gramPerPiece,
+      gramPerPiece: gramPerPieceFor(line, ingredient),
       gramPerCountedUnit: ingredient?.gramPerCountedUnit,
-      densityGramPerMl: ingredient?.densityGramPerMl,
+      densityGramPerMl: (cooked ?? ingredient)?.densityGramPerMl,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
-      ...edibleView(line, ingredient),
+      ...edibleView(linesWithCoating[index] ?? line, ingredient, coatingIsSourced),
       ...(subRecipe !== undefined ? { subRecipe } : {}),
       ...(substitutions !== undefined ? { substitutions } : {}),
     };
@@ -1273,6 +1397,7 @@ export function pipelineRecipeView(
     preparationSteps: recipe.preparationSteps,
     cookingSteps: recipe.cookingSteps,
     steps: recipe.steps,
+    instructions: recipeInstructionTexts(recipe),
     source: toSourceLike(recipe.source),
     priceSources,
     dietChips,
@@ -1293,13 +1418,14 @@ export function pipelineRecipeView(
     rating: undefined,
     scores,
     nutritionRows,
-    nutritionSource,
+    nutritionSources,
     nutritionComplete: nutrition?.complete ?? false,
     environmentRows,
     environmentComplete: environmentResult?.complete ?? false,
     climateMissingIngredients: environment.missingClimateIngredientIds.map(nameOf),
     environmentSources,
     weightMissingIngredients,
+    herbLeafIngredients,
     weightStandIns,
     welfareGapIngredientIds: recipeResult.welfare.assessed
       ? (recipeResult.welfare.gap?.ingredientIds ?? [])
@@ -1456,17 +1582,21 @@ interface LiveRecipeData {
   prices: PriceExpansion;
   adminEvidence: AdminEvidenceExpansion;
   displayOverrides: DisplayOverrides;
+  closedGaps: ReadonlySet<string>;
 }
 
 async function loadLiveRecipeData(): Promise<LiveRecipeData> {
-  const [borrows, welfare, prices, adminEvidence, displayOverrides] = await Promise.all([
-    loadActiveBorrowExpansion(),
-    loadActiveWelfareExpansion(),
-    loadActivePriceExpansion(),
-    loadActiveAdminEvidenceExpansion(),
-    loadActiveDisplayOverrides(),
-  ]);
-  return { borrows, welfare, prices, adminEvidence, displayOverrides };
+  const [borrows, welfare, prices, adminEvidence, displayOverrides, closedGaps] = await Promise.all(
+    [
+      loadActiveBorrowExpansion(),
+      loadActiveWelfareExpansion(),
+      loadActivePriceExpansion(),
+      loadActiveAdminEvidenceExpansion(),
+      loadActiveDisplayOverrides(),
+      loadClosedGapKeys(),
+    ],
+  );
+  return { borrows, welfare, prices, adminEvidence, displayOverrides, closedGaps };
 }
 
 /** Regner ut visningen av én oppskrift. `extraEvidence` er bevis som bare gjelder denne utregningen. */
@@ -1489,6 +1619,7 @@ function recipeViewerWith(
       live.prices,
       live.adminEvidence,
       live.displayOverrides,
+      live.closedGaps,
     );
 }
 
@@ -1508,7 +1639,7 @@ function activeBorrowViews(
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${live.borrows.signature}#${live.welfare.signature}#${live.prices.signature}#${live.adminEvidence.signature}#${displayOverridesSignature(live.displayOverrides)}#${recipesContentSignature(
+  const key = `${live.borrows.signature}#${live.welfare.signature}#${live.prices.signature}#${live.adminEvidence.signature}#${displayOverridesSignature(live.displayOverrides)}#${[...live.closedGaps].sort().join()}#${recipesContentSignature(
     data.recipes,
   )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);

@@ -62,6 +62,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
       krever at linjene er de leseren får (`pnpm fasit:sjekk`,
       [#649](https://github.com/peohol/etisk-mat/issues/649)). Kunnskap har prøvd testen og lukket saken.
+      Testen bruker også næring, vekt og «ikke aktuelt» fra databasen (`pnpm fasit:ingrediensgrunnlag`), og
+      «ikke aktuelt» teller som dekket med bidrag 0 i energi, næring, klima og pris
+      ([#884](https://github.com/peohol/etisk-mat/issues/884)).
 - [x] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
@@ -81,6 +84,72 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
+- [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`).
+      Nettsiden og brukernes KI-agenter sier det samme om vekten.
+- [x] Gamle priser på kalvekjøtt, hvitvin og 41 andre varer justeres med varegruppen Kunnskap har valgt
+      ([#951](https://github.com/peohol/etisk-mat/issues/951)).
+- [x] Av panering på fisk regnes bare det som fester seg, og prisen av alt
+      ([#869](https://github.com/peohol/etisk-mat/issues/869),
+      [ADR 20261228-v9z5](docs/adr/20261228-v9z5-av-panering-regnes-bare-det-som-fester-seg.md)). For kjøtt og
+      annen mat mangler en kilde, så der teller alt.
+- [x] Ris og annet tilbehør «til servering» får kildens porsjon per person, og olje på mat i ovnen regnes ut etter
+      egen tillatelse ([#900](https://github.com/peohol/etisk-mat/issues/900), ADR 0184 pkt. 8 og 18). Leseren ser
+      at en standardporsjon er et anslag ([#770](https://github.com/peohol/etisk-mat/issues/770)).
+- [x] Avvik fra kilden registreres av Dev og rettes av agentene med uavhengig kontroll
+      ([#881](https://github.com/peohol/etisk-mat/issues/881),
+      [ADR 20261228-8nc8](docs/adr/20261228-8nc8-avvik-fra-kilden-registreres-av-dev-og-rettes-gjennom-agentk.md)).
+      Laksen og kikertgryten er registrert. Kontrollen av ferdige oppskrifter godtar andelen koden har regnet ut.
+- [x] Kylling uten skinn prises etter varen man kjøper, med skinn
+      ([#886](https://github.com/peohol/etisk-mat/issues/886), `recipe-price@1.4.0`).
+- [x] Næring «ikke aktuelt» for sauser og smakstilsetninger gjelder bare opptil 1 ss per oppskrift
+      ([#890](https://github.com/peohol/etisk-mat/issues/890)). Sjekken for publiseringsklar bruker samme grense
+      ([#938](https://github.com/peohol/etisk-mat/issues/938)). Laks med chilisaus holdes tilbake til sausen har
+      næring ([#941](https://github.com/peohol/etisk-mat/issues/941)).
+- [x] Næring kan hentes fra USDA når Matvaretabellen mangler matvaren
+      ([ADR 20261229-364k](docs/adr/20261229-364k-naering-fra-usda-nar-matvaretabellen-mangler-matvaren.md)).
+- [x] USDAs tabell (SR Legacy, 5099 matvarer) er lagt inn.
+- [x] Hele kyllingfileter, salat som tilbehør og urter i blader kan regnes eller vises uten vekt i kilden
+      (ADR 0184 pkt. 19, [#957](https://github.com/peohol/etisk-mat/issues/957)). Kunnskap registrerer reglene og
+      løser de tre linjene.
+- [x] Mengder repo-eier oppgir til egne oppskrifter, retter kildeteksten
+      ([#978](https://github.com/peohol/etisk-mat/issues/978),
+      [ADR 20261229-tgz1](docs/adr/20261229-tgz1-svar-fra-eieren-retter-teksten-til-egne-oppskrifter.md)).
+- [ ] Lasagnen kjøres på nytt med svarene når vekten på lasagneplatene er avklart
+      ([#978](https://github.com/peohol/etisk-mat/issues/978)).
+- [ ] Kunnskap fyller sterk chilisaus med `fdc:174527`
+      ([#941](https://github.com/peohol/etisk-mat/issues/941)).
+- [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
+      ([#887](https://github.com/peohol/etisk-mat/issues/887)).
+- [x] Databasetestene går ikke lenger ut på tid når GitHub-maskinen er treg: importen skriver uavhengige rader
+      samtidig ([#783](https://github.com/peohol/etisk-mat/issues/783)).
+- [x] Store og små stykker får kildens vekt for størrelsen når oppskriften oppgir den
+      ([#918](https://github.com/peohol/etisk-mat/issues/918), `recipe-mass@1.4.0`). Fiskegryten må kjøres på nytt.
+- [x] Olje og annet som er blandet i strøet, teller med samme andel som strøet
+      ([#919](https://github.com/peohol/etisk-mat/issues/919), `recipe-mass@1.5.0`).
+- [x] Brød uten egen skivevekt (challah) kan låne den fra et lignende brød, merket som lånt
+      ([#922](https://github.com/peohol/etisk-mat/issues/922)).
+- [x] Databasen har de samme linjefeltene som oppskriftsfilene, og et spørsmål som er åpnet på nytt, forsvinner ikke i
+      neste kjøring ([#924](https://github.com/peohol/etisk-mat/issues/924)).
+- [x] Bare egget i challah teller i dyrevelferden, og leseren får vite det når en sammensatt vare teller som helt
+      animalsk ([#928](https://github.com/peohol/etisk-mat/issues/928)).
+- [x] Pepperkorn, kanelstang og kardemommekapsler i stykk kjennes igjen på linjen og trenger ikke vekt
+      ([#933](https://github.com/peohol/etisk-mat/issues/933)). Risen med tofu må kjøres på nytt.
+- [x] Kokt ris: «2 cups cooked rice» regnes om til tørr vekt i koden, så retten får 384 kcal fra risen og ikke 1 300
+      ([#932](https://github.com/peohol/etisk-mat/issues/932), `recipe-mass@1.6.0`). «Kokt ris» slås sammen med «Ris»,
+      og ris med svarte bønner er kjørt på nytt. Andre kokte kornvarer og belgvekster legges til når en rett
+      trenger dem.
+- [x] En avgjørelse gjelder bare ingrediensen den ble tatt for, også når linjer er fjernet eller lagt til
+      ([#943](https://github.com/peohol/etisk-mat/issues/943), ADR 0117). Frikadellene er kjørt på nytt.
+- [x] Brukernes egne KI-agenter får de veiledede stegene, så de ikke nevner en ingrediens som er tatt ut
+      ([#773](https://github.com/peohol/etisk-mat/issues/773)). Den eldre stegteksten i admin rettes for seg.
+- [x] Cashewnøtter har forhøyet avskogingsrisiko, og rosiner lav
+      ([#935](https://github.com/peohol/etisk-mat/issues/935)).
+- [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
+      når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
+- [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med
+      samme navn som et utkast, britisk gassmerke regnes om til celsius, cherrytomat får klimatallet for tomat,
+      og fiskeslag som lysing gir allergenet fisk (ukjente fiskeslag får «ukjent innhold»).
 - [x] Koordinatoren sender inn lenker til oppskrifter repo-eier har bestilt, bare fra godkjente kilder
       ([ADR 20261228-mpzw](docs/adr/20261228-mpzw-agenter-sender-inn-oppskriftslenker-repo-eier-har-bestilt.md)).
 - [x] Agentkøen for nye ingredienser etter pilot B
@@ -184,6 +253,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       uenige om vekten, avvises ([#807](https://github.com/peohol/etisk-mat/issues/807),
       [#810](https://github.com/peohol/etisk-mat/issues/810), ADR 0191 pkt. 6–8). Prissøket viser samme kilopris
       som lagringen.
+- [x] Hermetikk i væske prises uten væsken, og ferdig kraft etter hvor mye kraft pakningen gir
+      ([#870](https://github.com/peohol/etisk-mat/issues/870),
+      [#871](https://github.com/peohol/etisk-mat/issues/871), ADR 20261228-zez8).
+- [x] Retter med parmesan og andre oster med animalsk løpe får forbehold i stedet for «Vegetarisk»
+      ([#880](https://github.com/peohol/etisk-mat/issues/880), ADR 20261226-s80c pkt. 8).
+- [x] Flyten avbryter oppgaver om nye ingredienser som ingen oppskrift bruker lenger (ADR 20261226-d56f pkt. 10).
 - [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
       ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
       kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.
@@ -224,6 +299,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       er regnet på nytt (49,45) (#760, ADR 20261226-rch8).
 - [x] Et allergen eller et annet valg går ikke lenger tapt når leseren går videre med en gang: det skrives på
       enheten straks og ligger der til kontoen har det (#737).
+- [x] Oppskriftskortene viser også dyrevelferd: de samme fire skårene som oppskriftssiden. Lista kan
+      sorteres og filtreres på dyrevelferd og på kosthold (Alle, Vegetar, Vegansk), også i søket til brukerens
+      egen KI-agent.
 - [ ] Slår leseren av «Husk» og går videre før kontoen har svart, kan de lagrede valgene bli liggende på kontoen.
 - [x] Svarer ikke databasen, sier siden fra i stedet for å vise oppskrifter som ikke er gjort synlige (#721,
       ADR 20261226-h56t).
@@ -246,6 +324,14 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#825](https://github.com/peohol/etisk-mat/issues/825), ADR 20261226-j4cn).
 - [x] Alt som publiseres, må ha serveringsrolle, også ved overstyring i admin
       ([#825](https://github.com/peohol/etisk-mat/issues/825)).
+- [ ] Revisjon av fremgangsmåte, utstyr og ingredienslinjer
+      ([#959](https://github.com/peohol/etisk-mat/issues/959), ADR 20261229-st09):
+  - [x] Visningen: bare nyttig utstyr og nye ferdighetstegn, én «Tilbereding», egenskaper ved varen på linjen, og
+        beregningsanslag som ikke ser ut som mengder å måle opp.
+  - [x] Nye regler for agentene som skriver og kontrollerer stegene, og filformat for ferdige utkast.
+  - [x] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
+  - [x] Kildens skjemål og brøker, gresk salat i nytt format, og én knapp for nye versjoner av synlige oppskrifter.
+  - [ ] De eksisterende oppskriftene kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
@@ -256,6 +342,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
 - [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
+- [ ] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
+      ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
+      Stegene er på plass (#971), og tre er finpusset etterpå. Gjenstår: frittata kjøres på nytt, og Kunnskap kontrollerer visningen.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.
 
@@ -271,8 +360,14 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
-  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager er bestilt
-  ([#857](https://github.com/peohol/etisk-mat/issues/857)).
+  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
+  ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
+  ([fasit](docs/scoring/fasit/README.md)) og [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#10-målt-i-prøvepartiet).
+  [Menyopplysninger](docs/product/menyopplysninger-provepartiet.json) er kontrollert, men ikke tatt i bruk.
+  De 12 neste middagene er bestilt og i arbeid ([#908](https://github.com/peohol/etisk-mat/issues/908)); alle er regnet
+  for hånd ([fasit](docs/scoring/fasit/README.md)). Partiet er
+  [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#11-målt-i-partiet-på-tolv). Fire venter på nye steg ([#959](https://github.com/peohol/etisk-mat/issues/959)).
+  [Menyopplysningene](docs/product/menyopplysninger-tolv-middager.json) for alle tolv er skrevet, men ikke tatt i bruk.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.

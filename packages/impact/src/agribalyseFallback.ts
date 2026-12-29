@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EvidenceItem, foldDiacritics } from "@etisk-mat/domain";
+import { EvidenceItem, nameSearchIndex } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
 import acquiredAgribalyseFallbackJson from "./fixtures/acquired-agribalyse-fallback.json";
 import snapshotJson from "./fixtures/agribalyse-lca-fallback.json";
@@ -91,45 +91,15 @@ export function agribalyseProductForLookupKey(lookupKey: string): AgribalyseLcaP
     : undefined;
 }
 
-function searchWords(text: string): string[] {
-  return foldDiacritics(text.toLowerCase().normalize("NFC").replaceAll("œ", "oe"))
-    .split(/[^a-z0-9]+/)
-    .filter((word) => word.length > 0);
-}
+const SEARCH_INDEX = nameSearchIndex(
+  SNAPSHOT.products,
+  (product) => [product.product, product.productEn],
+  (product) => product.code,
+);
 
-const SEARCH_INDEX = SNAPSHOT.products.map((product) => ({
-  product,
-  // Hovedleddet står før første komma («Honey, …»); treff der veier tyngst.
-  heads: [product.product, product.productEn].map((name) => searchWords(name.split(",")[0] ?? "")),
-  words: searchWords(`${product.product} ${product.productEn}`),
-}));
-
-/**
- * Søk i AGRIBALYSE-radene på franske og engelske navn. Alle søkeordene må finnes i navnet (som starten på
- * et ord). Rangert: navn som er nettopp søkeordene først, så hele ord, så korte navn. Bare et
- * søkeresultat; om raden passer ingrediensen, er en faglig vurdering.
- */
+/** Søk i AGRIBALYSE-radene på franske og engelske navn. */
 export function searchAgribalyseProducts(query: string, limit = 20): AgribalyseLcaProduct[] {
-  const wanted = searchWords(query);
-  if (wanted.length === 0) return [];
-  return SEARCH_INDEX.filter(({ words }) =>
-    wanted.every((word) => words.some((candidate) => candidate.startsWith(word))),
-  )
-    .map(({ product, heads, words }) => ({
-      product,
-      exactHead: heads.some((head) => head.join(" ") === wanted.join(" ")) ? 1 : 0,
-      wholeWords: wanted.filter((word) => words.includes(word)).length,
-      length: words.length,
-    }))
-    .sort(
-      (a, b) =>
-        b.exactHead - a.exactHead ||
-        b.wholeWords - a.wholeWords ||
-        a.length - b.length ||
-        a.product.code.localeCompare(b.product.code),
-    )
-    .slice(0, limit)
-    .map(({ product }) => product);
+  return SEARCH_INDEX.search(query, limit);
 }
 
 /** Felles kildemetadata for AGRIBALYSE-fallback (peker på den godkjente SourceRecord-en). */

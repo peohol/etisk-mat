@@ -4,7 +4,10 @@
  * - `klima`: klimabevisene skåringen bruker (`ingredient_admin_evidence`, issue #635)
  * - `oppskrifter`: de publiserte oppskriftene med redaktørendringer lagt på (`recipes` og
  *   `recipe_overrides`, issue #649)
- * Fasittesten legger pris og klima foran de committede filene, slik live-appen gjør, og sammenligner
+ * - `ingredienser`: datalån, Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser
+ *   (`ingredient_data_borrows`, `ingredient_nutrition_snapshots`, `ingredient_gap_not_applicable` og
+ *   `ingredient_admin_state`, issue #884)
+ * Fasittesten legger pris, klima og ingrediensdata foran de committede filene, slik live-appen gjør, og sammenligner
  * fasitens linjer med oppskriftene. Én fil per slag, så de kan oppdateres hver for seg.
  *
  * KUN LESING mot databasen; skriver bare fila i repoet, og bare når innholdet er endret.
@@ -12,8 +15,9 @@
  *   pnpm fasit:prisgrunnlag             # oppdater prisene
  *   pnpm fasit:klimagrunnlag            # oppdater klimabevisene
  *   pnpm fasit:oppskriftsgrunnlag       # oppdater oppskriftene
+ *   pnpm fasit:ingrediensgrunnlag       # oppdater ingrediensdataene
  *   pnpm fasit:klimagrunnlag -- --sjekk # bare sjekk; avslutter med feil hvis fila er utdatert
- *   pnpm fasit:sjekk                    # sjekk alle tre
+ *   pnpm fasit:sjekk                    # sjekk alle
  *
  * Krever SUPABASE_URL og SUPABASE_SERVICE_ROLE_KEY i miljøet (logges aldri).
  */
@@ -25,6 +29,7 @@ import {
   FasitRecipeBasis,
   buildFasitClimateBasis,
   buildFasitPriceBasis,
+  deletedIngredientKeys,
   diffFasitClimateBasis,
   diffFasitPriceBasis,
   diffFasitRecipeBasis,
@@ -32,10 +37,20 @@ import {
   relevantDbAdminEvidence,
   type FasitBasisDiff,
 } from "@etisk-mat/domain";
+import {
+  FasitIngredientBasis,
+  SnapshotUse,
+  buildFasitIngredientBasis,
+  diffFasitIngredientBasis,
+} from "@etisk-mat/matvaretabellen";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createFixtureIdToUuidMapper } from "../import/idMapping";
 import { createSupabaseServerClient } from "../supabase/client";
 import { SupabaseIngredientAdminEvidenceRepository } from "../supabase/ingredientAdminEvidenceRepository";
+import { SupabaseIngredientAdminStateRepository } from "../supabase/ingredientAdminStateRepository";
+import { SupabaseIngredientDataBorrowRepository } from "../supabase/ingredientDataBorrowRepository";
+import { listApprovedNotApplicableGaps } from "../supabase/ingredientGapNotApplicable";
+import { SupabaseIngredientNutritionSnapshotRepository } from "../supabase/ingredientNutritionSnapshotRepository";
 import { SupabaseIngredientPriceSnapshotRepository } from "../supabase/ingredientPriceSnapshotRepository";
 import { SupabaseRecipeOverrideRepository } from "../supabase/recipeOverrideRepository";
 import { SupabaseRecipeRepository } from "../supabase/recipeRepository";
@@ -107,6 +122,40 @@ const KINDS: Record<string, BasisKind> = {
             current,
             exportedAt,
             "Klimabevisene skåringen bruker fra ingredient_admin_evidence (DEV-databasen), eksportert med pnpm fasit:klimagrunnlag",
+          ),
+      };
+    },
+  },
+  ingredienser: {
+    file: "ingredienser.json",
+    name: "Ingrediensgrunnlaget",
+    command: "pnpm fasit:ingrediensgrunnlag",
+    async load(client, committed) {
+      const [dataBorrows, nutritionSnapshots, notApplicableGaps, adminStates] = await Promise.all([
+        SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client).list(),
+        SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(
+          SnapshotUse.options,
+        ),
+        listApprovedNotApplicableGaps(client),
+        SupabaseIngredientAdminStateRepository.fromSupabaseClient(client).list(),
+      ]);
+      const current = {
+        dataBorrows,
+        nutritionSnapshots,
+        notApplicableGaps,
+        deletedIngredientIds: [...deletedIngredientKeys(adminStates)],
+      };
+      return {
+        diff: diffFasitIngredientBasis(
+          committed === undefined ? undefined : FasitIngredientBasis.parse(committed),
+          current,
+        ),
+        count: Object.values(current).reduce((sum, rows) => sum + rows.length, 0),
+        build: (exportedAt) =>
+          buildFasitIngredientBasis(
+            current,
+            exportedAt,
+            "Datalån, gjeldende Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser (DEV-databasen), eksportert med pnpm fasit:ingrediensgrunnlag",
           ),
       };
     },

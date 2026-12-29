@@ -152,15 +152,17 @@ export function lostSourceQuantityExplanation(sourceLine: string): string {
 const OPTIONAL_IN_SOURCE =
   /(?<!\p{L})(?:optional|if desired|valgfri(?:tt)?|om ønskelig)(?!\p{L})/iu;
 
+/** Kaller kilden selv ingrediensen valgfri? Leses av kildelinjen, så det ikke avhenger av modellen. */
+export function isOptionalInSource({
+  sourceLines = [],
+}: Pick<RecipeIngredient, "sourceLines">): boolean {
+  return sourceLines.length > 0 && sourceLines.every((text) => OPTIONAL_IN_SOURCE.test(text));
+}
+
 /**
- * Merker en linje med mengde som valgfri når kilden sier det («¼ chile pepper (optional)», #769). Koden
- * leser det av kildelinjen, så det ikke avhenger av modellen. Bare visning: linjen teller likt i skårene
- * (ADR 0173). Linjer uten mengde følger redaksjonens regler og røres ikke. Ren funksjon.
+ * Merker en linje som valgfri når kilden sier det («¼ chile pepper (optional)», #769). Bare visning: en linje med
+ * mengde teller likt i skårene (ADR 0173), og en uten mengde («garlic (optional)») regnes ikke med. Ren funksjon.
  */
 export function withSourceOptional(line: RecipeIngredient): RecipeIngredient {
-  const sourceLines = line.sourceLines ?? [];
-  if (line.optional || line.unspecifiedQuantity || sourceLines.length === 0) return line;
-  return sourceLines.every((text) => OPTIONAL_IN_SOURCE.test(text))
-    ? { ...line, optional: true }
-    : line;
+  return !line.optional && isOptionalInSource(line) ? { ...line, optional: true } : line;
 }

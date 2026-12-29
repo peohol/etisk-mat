@@ -60,6 +60,17 @@ regnes med i skårene.
    Kontrolløren får regelen og utregningen (`derivedQuantity`) i kontrolloppgaven. Regel de91d7cf, som
    var avgjort med fritekst uten valgt svar, fikk valgt svar 1 og tillatelsen med migrasjon
    20261209985000.
+
+   **Ris og annet uten del eller stykke (tillegg 2026-12-28, #900).** Repo-eier valgte det samme for ris og
+   annet tilbehør «til servering». Har varen verken del eller stykke, bruker koden matvarens eget mål
+   «porsjon» (ris 55 g tørr). Målet leses bare fra raden ingrediensen selv bruker, aldri fra en
+   stedfortreder eller en rad som er lånt for vekten. Har varen del eller stykke, er valget som før.
+
+   **Leseren ser at det er et anslag (tillegg 2026-12-28, #770).** Linjen får notatet «anslått mengde (kilden
+   oppgir ingen), én vanlig porsjon per person» (`standardPortionNote`), så mengden vises med «ca.» på
+   oppskriftssiden, i matlagingsmodus og til brukerens egen KI-agent. Linjene som fantes, er rettet i filene
+   og med migrasjon 20261228140000. Er porsjonen hentet fra en tørr vare (ris, pasta, linser), sier notatet
+   «veid tørr», for kokt ris veier omtrent tre ganger så mye.
 9. **Relative mengder (tillegg 2026-12-10).** Svaret «La systemet regne ut» på regel 52df4004 gir
    `grants: ["relative_quantity"]` (migrasjon 20261210010000). Agenten foreslår `set_quantity` i gram med
    `relativeToPosition` (linjen mengden er regnet fra; lagres ikke på linjen). Koden leser selv både
@@ -73,7 +84,9 @@ regnes med i skårene.
    mellomrom gir ingen andel. Har referanselinjen selv et åpent mengde- eller koblingsproblem, eller en
    vedtatt løsning som ikke er innført ennå, avvises forslaget med `reference_unsettled`, og kontrollen
    sjekker det samme på nytt før godkjenning (ellers blir forslaget utdatert og legges i kø igjen).
-10. **Godtatt linje er ikke valgfri (tillegg 2026-12-10).** Kontrollen avviste caprese-forslaget for
+10. **Godtatt linje er ikke valgfri (tillegg 2026-12-10; endret 2026-12-29: en linje kilden selv kaller valgfri,
+    forblir valgfri, [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md)
+    pkt. 9).** Kontrollen avviste caprese-forslaget for
     «italiensk krydder (eller oregano og pepper)», fordi linjen ble stående som valgfri og uten
     «etter smak». `accept_unspecified` betyr at linjen hører til oppskriften, så den settes nå til
     ikke-valgfri. Et eksisterende notat overskrives fortsatt aldri. Den faste formuleringen erstatter et
@@ -144,8 +157,8 @@ regnes med i skårene.
     eller er valgfritt, eller når en annen linje også er fett til steking (tallet gjelder alt fettet
     samlet). Annet fett regelen gjelder for, men der linjen ikke sier hva det brukes til, navngis i
     forslaget (`otherFats`): agenten og kontrolløren leser stegene og stopper hvis det går i samme panne.
-    Steking i ovn og fett til å smøre en form er ikke med i regelen; det må agenten og kontrolløren lese av
-    stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
+    Steking i ovn har egen regel (pkt. 18), og fett til å smøre en form er ikke med; det må agenten og
+    kontrolløren lese av stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
     med åpent spørsmål om ingredienskoblingen kan brukes når det lagrede svaret bare bekrefter den
     ingrediensen linjen har (ADR 0117), fordi linjen da ikke endres.
 
@@ -181,8 +194,12 @@ regnes med i skårene.
     - Oppskriften sier det også: under ingredienslista står hvilke vekter som er lånt, og hvorfra. Det gjelder
       alle lånte vekter (også datalån, pkt. 7) og råvarer i underoppskrifter, men bare når mengden på linjen
       faktisk er regnet om med den lånte vekten (`weightFactsUsed`).
-    - Bare vekt per volum og per helt stykk kan lånes. Vekten av en del («skive», «fedd») vises ikke med egen
-      kilde, så et slikt lån ville vært usynlig for leseren.
+    - Vekt per volum, per helt stykk og per skive kan lånes. En skive er et stykke med samme form og oppdeling, så
+      den følger av regelen (tillegg 2026-12-28, #922). Et helt stykke gir aldri en skivevekt, eller omvendt.
+      Vekten av andre deler («fedd») vises ikke med egen kilde, så et slikt lån ville vært usynlig for leseren.
+    - Bygger en standardporsjon (pkt. 8) på en lånt skivevekt, sier notatet på linjen hvilken matvare den er lånt
+      fra, og kontrolløren ser det i `derivedQuantity.borrowedWeight`. Challah låner fra loff: 4 porsjoner × 40 g =
+      160 g.
 16. **Olje som helles over brød (tillegg 2026-12-26).** Repo-eier valgte «8 g per 100 g brød (anslag)» for olje
     som helles over brød når kilden ikke oppgir mengden (regel e0431b1b, for alle oljer). Tallet er utledet av
     Matvaretabellens bruschetta (05.504): stivelsen viser at den er 30 % brød, og fettet som ikke kommer fra
@@ -207,6 +224,42 @@ regnes med i skårene.
       uten mengde, og det samme kan olje «etter smak».
     - Caprese var publisert med oljen uten mengde. Problemet er åpnet på nytt (`context.reopenedAt`), så linjen
       får vanlig oppgave, kontroll og ny kjøring.
+
+18. **Olje og smør på mat som stekes i ovnen (tillegg 2026-12-28, #900).** Repo-eier valgte 3 g per 100 g mat,
+    det samme som for stekepanne (pkt. 13). Tallet er målt i panne og er mer usikkert for ovn, og det står i
+    forslaget. Regelen får en egen tillatelse, `grants: ["oven_fat_estimate"]`, og agenten bruker
+    `use: "oven_baking"` med maten i `positions`. Uten tillatelsen avvises forslaget med `no_rule`; regelen for
+    stekepanne gir ikke lov. Den gjelder fett som smøres på eller blandes med maten, ikke fett til å smøre en
+    form, og ikke olje over en ferdig rett (pkt. 17). Resten er som i pkt. 13. Nytt for begge:
+    - Er maten panert, må melet, det som er blandet i det, og strøet være med, og bare det som fester seg,
+      teller (#869, ADR 20261228-v9z5), som i næringen. Er andelen ukjent, er fettet ukjent. Er det ikke
+      avgjort hva som er panering, venter forslaget (`reference_unsettled`).
+    - Fett som er blandet i melet eller strøet, er en del av paneringen og ikke stekefett. Det teller med i vekten av
+      maten, og fettet utenpå regnes i tillegg (#919).
+    - En linje som er godkjent uten mengde (sitronsaft), holdes utenfor og vises i `notCounted`. En linje
+      uten mengde som ikke er godkjent, gir fortsatt ingen mengde.
+
+    Eksempel: 672 g laks med 96 g mel, salt, pepper og panko som fester seg, er 768 g. 768 × 3 % / 0,99 = 23 g
+    olivenolje.
+
+19. **Kyllingfilet i stykk, salat som tilbehør og urter i blader (tillegg 2026-12-29, #957).** Repo-eier valgte
+    «Ja, alle tre» på et kort i prosjektet Kunnskap 29.12.2026 kl. 08:22 UTC. Hver har sin egen tillatelse, og uten
+    en avgjort regel med den stopper linjen som før. Oppgir kilden en vekt, brukes den.
+    - **Hel kyllingfilet, `chicken_fillet_weight`:** Matvaretabellens «porsjon» for rå filet uten skinn (03.205,
+      195 g). Agenten foreslår linjens mengde uendret, og koden leser vekten av raden ingrediensen selv bruker.
+      4 fileter er 780 g. Kildens ord avgjør om antallet teller hele fileter (`countsWholeChickenFillets`): små
+      fileter, halve og doble fileter, strimler, biter, lårfilet, fileter med skinn eller bein og andre fugler gjør
+      det ikke. En amerikansk «whole chicken breast» er ofte to fileter og avvises. Oppgir kilden vekten («4
+      kyllingfileter à 150 g»), avvises forslaget med `source_states_quantity`, som for pakker (pkt. 12). Notatet sier «anslått vekt», ikke «anslått mengde», for
+      antallet er kildens.
+    - **Salat som tilbehør, `side_salad_portion`:** 100 g per person, porsjonen Helsedirektoratet oppgir for «en
+      liten bolle med salat». Matvaretabellen har bare vekten av en desiliter. Mengden følger antallet porsjoner
+      (`gramPerServing`). Gjelder grønn salat, ikke salat til pynt. Dressing uten mengde er ikke med, og notatet
+      sier det. Regelen for standardporsjon (pkt. 8) gir ikke lov, for den viser til Matvaretabellen.
+    - **Urter i blader, `herb_leaves_without_weight`:** «12 blad basilikum» vises med antallet og teller ikke i
+      skårene. Leseren får vite det under vurderingene. Gjelder krydder og urter der `countedUnit` er blad, ikke
+      gram, ss, bunt eller kvist, og ikke bladgrønnsaker. Virker som hele krydder (ADR 0190 pkt. 8), med samme
+      kode: `uncountedLineKind`.
 
 ## Konsekvenser
 

@@ -29,8 +29,9 @@
         "canonicalQuantity": 34,
         "canonicalUnit": "g",
         "countedUnit": "bunt",
-        "note": "vanlig norsk bunt, 34 g spiselig vekt; 1 bunt, hakket",
+        "note": "vanlig norsk bunt, 34 g spiselig vekt",
         "optional": false,
+        "form": "hakket",
         "sourceLines": [
           "1 bunch of fresh cilantro"
         ]
@@ -74,60 +75,49 @@
         "unspecifiedQuantity": true,
         "unspecifiedAccepted": true,
         "note": "og/eller hvitløk, etter smak",
-        "optional": false,
+        "optional": true,
         "sourceLines": [
           "1 pinch of pepper and/or garlic to taste (optional)"
         ]
       }
     ],
     "equipment": [
-      "Blender",
-      "Kniv",
-      "Skjærefjøl",
-      "Måleskjeer",
-      "Middels bolle"
+      "kniv",
+      "skjærefjøl",
+      "blender eller foodprosessor",
+      "dørslag",
+      "måleskjeer",
+      "skje"
     ],
-    "preparationSteps": [
-      "Skyll og hakk koriander og chili."
-    ],
-    "cookingSteps": [
-      "Ha løk i blenderen.",
-      "Tilsett koriander og chili.",
-      "Tilsett de hermetiske tomatene og saltet.",
-      "Kjør forsiktig så ingrediensene blandes, men ikke helt glatt.",
-      "Server kald."
-    ],
+    "preparationSteps": [],
+    "cookingSteps": [],
     "steps": [
-      "Ha løk i blenderen.",
-      "Skyll og hakk koriander og chili, og tilsett dem i blenderen.",
-      "Tilsett de hermetiske tomatene og saltet.",
-      "Kjør forsiktig så ingrediensene blandes, men ikke helt glatt, og smak til med pepper.",
-      "Server kald."
+      "Finhakk løken, og ha den i en blender eller foodprosessor.",
+      "Skyll korianderen og chilien. Start med 3 chilier, og bruk flere hvis du vil ha sterkere salsa. Skjær bort bare det nederste av korianderstilkene, hakk alt, og ha det i blenderen. Vask hendene godt etterpå, og ikke ta deg i øynene.",
+      "Tilsett tomatene og saltet, og kjør forsiktig til salsaen er blandet, men ikke helt glatt.",
+      "Smak eventuelt til med pepper og/eller finhakket hvitløk, og server kald."
     ],
     "structuredSteps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: hermetiske tomater, koriander, serranochili, løk, salt og pepper. Du kan bruke hvitløk i tillegg til eller i stedet for pepperen.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 454,
-            "displayUnit": "g",
-            "note": "1 boks"
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 1,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "1 bunt"
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 2,
             "displayQuantity": 6,
-            "displayUnit": "stk",
-            "note": "serrano, etter ønsket styrke, begynn med 3"
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 3,
@@ -140,8 +130,7 @@
             "displayUnit": "ts"
           },
           {
-            "recipeIngredientPosition": 5,
-            "note": "og/eller hvitløk, etter smak"
+            "recipeIngredientPosition": 5
           }
         ],
         "equipment": [],
@@ -150,98 +139,47 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: blender, kniv, skjærefjøl, måleskjeer og en middels bolle til koriander og chili.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Blender",
-          "Kniv",
-          "Skjærefjøl",
-          "Måleskjeer",
-          "Middels bolle"
+          "kniv",
+          "skjærefjøl",
+          "blender eller foodprosessor",
+          "dørslag",
+          "måleskjeer",
+          "skje"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Skyll og hakk korianderen, og ha den i den middels store bollen.",
+        "text": "Finhakk løken, og ha den i en blender eller foodprosessor.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "1 bunt, hakket"
+            "recipeIngredientPosition": 3
           }
         ],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Middels bolle"
+          "kniv",
+          "skjærefjøl",
+          "blender eller foodprosessor"
         ],
-        "introducesContainers": [
-          {
-            "id": "urtebolle",
-            "label": "middels bolle"
-          }
-        ],
+        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-3",
+        "id": "s-1",
         "order": 3,
         "kind": "prep",
-        "text": "Skyll og hakk chilien, og ha den i den middels store bollen sammen med korianderen. Begynn med 3 chilier hvis du er usikker på styrken. Vask hendene godt etterpå.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 6,
-            "displayUnit": "stk",
-            "note": "serrano, etter ønsket styrke, begynn med 3"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Middels bolle"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-4",
-        "order": 4,
-        "kind": "prep",
-        "text": "Finhakk løken og ha den i blenderen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 0.5,
-            "displayUnit": "stk",
-            "note": "finhakket"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Blender"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "combine",
-        "text": "Tilsett koriander og chili fra den middels store bollen i blenderen.",
+        "text": "Skyll korianderen og chilien. Start med 3 chilier, og bruk flere hvis du vil ha sterkere salsa. Skjær bort bare det nederste av korianderstilkene, hakk alt, og ha det i blenderen. Vask hendene godt etterpå, og ikke ta deg i øynene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -251,80 +189,54 @@
           }
         ],
         "equipment": [
-          "Blender",
-          "Middels bolle"
+          "dørslag",
+          "kniv",
+          "skjærefjøl",
+          "blender eller foodprosessor"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
-          "urtebolle"
-        ],
-        "dependsOn": [
-          "s-2",
-          "s-3",
-          "s-4"
-        ]
+        "usesContainerIds": [],
+        "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 6,
+        "id": "s-2",
+        "order": 4,
         "kind": "combine",
-        "text": "Tilsett de hermetiske tomatene og saltet i blenderen.",
+        "text": "Tilsett tomatene og saltet, og kjør forsiktig til salsaen er blandet, men ikke helt glatt.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 454,
-            "displayUnit": "g",
-            "note": "1 boks"
+            "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 1,
-            "displayUnit": "ts"
+            "recipeIngredientPosition": 4
           }
         ],
         "equipment": [
-          "Blender",
-          "Måleskjeer"
+          "blender eller foodprosessor",
+          "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "s-5"
-        ]
+        "dependsOn": []
       },
       {
-        "id": "s-7",
-        "order": 7,
-        "kind": "combine",
-        "text": "Kjør blenderen forsiktig til ingrediensene er blandet, men ikke helt glatte. Smak til med pepper og/eller hvitløk.",
+        "id": "s-3",
+        "order": 5,
+        "kind": "serve",
+        "text": "Smak eventuelt til med pepper og/eller finhakket hvitløk, og server kald.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 5,
-            "note": "og/eller hvitløk, etter smak"
+            "recipeIngredientPosition": 5
           }
         ],
         "equipment": [
-          "Blender"
+          "kniv",
+          "skjærefjøl",
+          "skje"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "s-6"
-        ],
-        "sensoryCue": "til salsaen er blandet, men fortsatt har biter"
-      },
-      {
-        "id": "s-8",
-        "order": 8,
-        "kind": "serve",
-        "text": "Server salsaen kald.",
-        "ingredientRefs": [],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [
-          "s-7"
-        ]
+        "dependsOn": []
       }
     ],
     "source": {
@@ -873,7 +785,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T09:11:51.961Z",
-    "updatedAt": "2026-12-26T16:54:11.042Z"
+    "updatedAt": "2026-12-29T10:35:58.605Z"
   },
   "sourceIngredientLines": [
     "1 can (14–16 oz) of peeled, diced tomatoes",

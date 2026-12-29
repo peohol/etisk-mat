@@ -1,0 +1,255 @@
+{
+  "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 5,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 681,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 79,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor gryte med lokk",
+          "målebeger",
+          "kjøkkenvekt",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skjær potetene i skiver, og legg dem i bunnen av en stor gryte som tåler høy varme.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor gryte med lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "prep",
+        "text": "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm. Skrell og knus hvitløken. Del jalapeñoen i fire, og fjern frøene. Fordel alt over potetene, og strø på litt salt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor gryte med lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "prep",
+        "text": "Grovhakk tomatene, og hakk korianderen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "combine",
+        "text": "Legg torsken i gryten, og dryss over paprikapulver og litt salt. Fordel tomatene og korianderen over.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "stor gryte med lokk",
+          "kjøkkenvekt",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
+        "kind": "combine",
+        "text": "Hell vannet i langs kanten av gryten. Hell olivenoljen over, og strø på rikelig med grovt salt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          }
+        ],
+        "equipment": [
+          "stor gryte med lokk",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "cook",
+        "text": "Legg på lokk, og kok opp på høy varme. Skru ned, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt. Se til den etter 20 minutter, og ta av lokket resten av tiden hvis det er mye væske.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor gryte med lokk"
+        ],
+        "timer": {
+          "durationSeconds": 1500,
+          "label": "Småkok gryten (25–30 minutter, se til den etter 20)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
+        "kind": "serve",
+        "text": "Server gryten varm eller lunken med challah.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.9,
+    "status": "needs_review"
+  }
+}

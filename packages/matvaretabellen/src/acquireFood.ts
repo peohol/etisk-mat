@@ -1,4 +1,9 @@
-import type { IngredientCategory } from "@etisk-mat/domain";
+import {
+  ingredientFormOf,
+  ingredientNameInForm,
+  type Ingredient,
+  type IngredientCategory,
+} from "@etisk-mat/domain";
 import { computeSnapshotHash } from "./snapshotHash";
 import { OPTIONAL_CONSTITUENT_IDS, REQUIRED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { RawFood, SnapshotRow, type RawConstituent, type RawPortion } from "./rawSchema";
@@ -219,6 +224,24 @@ export interface ProposeSelectionOptions {
    * hentes som egen ingrediens i stedet for å avvises.
    */
   disambiguate?: boolean;
+  /** Bruk dette navnet i stedet for basisnavnet, f.eks. «Tørket basilikum» (`nameInOwnForm`). */
+  canonicalName?: string;
+}
+
+/**
+ * Navnet på en tørket urt eller en hermetisk vare når råvaren alt er en egen ingrediens: «Basilikum, tørket» →
+ * «Tørket basilikum» (#887), «Mais, hermetisk» → «Hermetisk mais» (#913). «Tørket» gjelder bare urter og
+ * krydder: for andre varer er det en tilstand som skal vurderes.
+ */
+export function nameInOwnForm(
+  food: Pick<ApiFood, "foodName">,
+  category: IngredientCategory,
+): string | undefined {
+  const [base, state] = food.foodName.split(",").map((segment) => segment.trim());
+  const form = ingredientFormOf(state);
+  if (!base || form === undefined) return undefined;
+  if (form === "dried" && category !== "krydder_urter") return undefined;
+  return ingredientNameInForm(base, form);
 }
 
 /**
@@ -240,6 +263,20 @@ export function findSelectionCollision(
   );
 }
 
+/** En ingrediens som finnes utenfor Matvaretabellen-korpuset: et utkast i fil-pipelinen. */
+export type PipelineIngredient = Pick<Ingredient, "id" | "slug">;
+
+/** Slugen uten skille mellom ordene, så «kylling-filet» og «kyllingfilet» er samme navn. */
+const compactSlug = (slug: string): string => slug.replaceAll("-", "");
+
+/** Pipeline-utkastet som alt har dette navnet, eller `undefined`. Slugen er unik i databasen. */
+export function findPipelineIngredient<T extends PipelineIngredient>(
+  slug: string,
+  ingredients: readonly T[],
+): T | undefined {
+  return ingredients.find((ingredient) => compactSlug(ingredient.slug) === compactSlug(slug));
+}
+
 /**
  * Foreslår en ingrediens-mapping fra en API-matvare. Bruker BASISNAVNET (delen før komma, f.eks.
  * «Gulrot» fra «Gulrot, norsk, rå»). Mappingen er kvalitetsgaten – derfor merkes rationale med at
@@ -253,9 +290,11 @@ export function proposeSelection(
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  const baseName = options.disambiguate
-    ? segments.slice(0, 2).join(", ")
-    : (segments[0] ?? food.foodName.trim());
+  const baseName =
+    options.canonicalName ??
+    (options.disambiguate
+      ? segments.slice(0, 2).join(", ")
+      : (segments[0] ?? food.foodName.trim()));
   const slug = slugify(baseName);
   if (slug.length === 0) {
     throw new Error(`Kan ikke utlede slug fra matvarenavn «${food.foodName}».`);

@@ -97,77 +97,60 @@
       }
     ],
     "equipment": [
-      "Liten slippbelagt stekepanne",
-      "Stekespade",
-      "Visp",
-      "Rivjern",
-      "Målebeger",
-      "Kniv",
-      "Skjærefjøl",
-      "Eggebolle",
-      "Osteskål"
+      "bolle",
+      "visp",
+      "rivjern",
+      "målebeger",
+      "kniv",
+      "skjærefjøl",
+      "liten, slippbelagt stekepanne",
+      "stekespade"
     ],
-    "preparationSteps": [
-      "Visp sammen eggene i en bolle.",
-      "Riv osten og ha den i en skål."
-    ],
-    "cookingSteps": [
-      "Smelt smøret i en liten slippbelagt stekepanne på middels høy varme til det bobler når du svinger det rundt.",
-      "Hell eggene i pannen, dryss over salt, og stek til undersiden er fint brunet.",
-      "Strø osten over den halvstekte siden, brett omeletten i to, og stek til osten er smeltet og gjennomvarm. Server."
-    ],
+    "preparationSteps": [],
+    "cookingSteps": [],
     "steps": [
-      "Visp sammen eggene i en bolle, og riv osten i en skål.",
-      "Smelt smøret i en liten slippbelagt stekepanne på middels høy varme til det bobler når du svinger det rundt.",
-      "Hell eggene i pannen, dryss over salt, og stek til undersiden er fint brunet.",
-      "Strø osten over den halvstekte siden, brett omeletten i to, og stek til osten er smeltet og gjennomvarm. Server."
+      "Visp eggene i en bolle. Riv Monterey Jack, mozzarella og cheddar, og skjær Pepper Jack i svært små terninger.",
+      "Smelt smøret i en liten, slippbelagt stekepanne på middels høy varme til det bobler når du svinger pannen.",
+      "Hell i eggene, dryss over en klype salt, og stek til undersiden er fint brunet.",
+      "Strø osten over den ene halvdelen, og brett omeletten i to. Stek til osten er smeltet og gjennomvarm, og server."
     ],
     "structuredSteps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: egg, salt, Monterey Jack, mozzarella, mild cheddar, Pepper Jack og smør. Egg og ost skal være romtempererte.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 2,
-            "displayUnit": "stk",
-            "note": "romtemperert"
+            "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 1,
-            "note": "en klype, finkornet"
+            "recipeIngredientPosition": 1
           },
           {
             "recipeIngredientPosition": 2,
             "displayQuantity": 237,
-            "displayUnit": "ml",
-            "note": "Monterey Jack, revet"
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 118,
-            "displayUnit": "ml",
-            "note": "revet"
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 4,
             "displayQuantity": 59,
-            "displayUnit": "ml",
-            "note": "mild cheddar, revet"
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 5,
             "displayQuantity": 2.5,
-            "displayUnit": "stk",
-            "note": "Pepper Jack, skiver"
+            "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 4,
-            "displayUnit": "g",
-            "note": "anslått mengde, til steking"
+            "recipeIngredientPosition": 6
           }
         ],
         "equipment": [],
@@ -176,21 +159,71 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: liten slippbelagt stekepanne, stekespade, visp, rivjern, målebeger, kniv, skjærefjøl, en eggebolle og en osteskål.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Liten slippbelagt stekepanne",
-          "Stekespade",
-          "Visp",
-          "Rivjern",
-          "Målebeger",
-          "Kniv",
-          "Skjærefjøl",
-          "Eggebolle",
-          "Osteskål"
+          "bolle",
+          "visp",
+          "rivjern",
+          "målebeger",
+          "kniv",
+          "skjærefjøl",
+          "liten, slippbelagt stekepanne",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-0",
+        "order": 2,
+        "kind": "prep",
+        "text": "Visp eggene i en bolle. Riv Monterey Jack, mozzarella og cheddar, og skjær Pepper Jack i svært små terninger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "bolle",
+          "visp",
+          "rivjern",
+          "målebeger",
+          "kniv",
+          "skjærefjøl"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "cook",
+        "text": "Smelt smøret i en liten, slippbelagt stekepanne på middels høy varme til det bobler når du svinger pannen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "liten, slippbelagt stekepanne"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -198,129 +231,29 @@
       },
       {
         "id": "s-2",
-        "order": 2,
-        "kind": "prep",
-        "text": "Knekk eggene i eggebollen, og visp dem sammen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 2,
-            "displayUnit": "stk"
-          }
-        ],
-        "equipment": [
-          "Eggebolle",
-          "Visp"
-        ],
-        "introducesContainers": [
-          {
-            "id": "eggebolle",
-            "label": "eggebolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-3",
-        "order": 3,
-        "kind": "prep",
-        "text": "Riv Monterey Jack, mozzarella og cheddar, og mål dem opp i målebegeret. Skjær Pepper Jack-skivene i svært små terninger. Ha all osten i osteskålen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 237,
-            "displayUnit": "ml",
-            "note": "Monterey Jack, revet"
-          },
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 118,
-            "displayUnit": "ml",
-            "note": "revet"
-          },
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 59,
-            "displayUnit": "ml",
-            "note": "mild cheddar, revet"
-          },
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 2.5,
-            "displayUnit": "stk",
-            "note": "Pepper Jack, i svært små terninger"
-          }
-        ],
-        "equipment": [
-          "Rivjern",
-          "Målebeger",
-          "Kniv",
-          "Skjærefjøl",
-          "Osteskål"
-        ],
-        "introducesContainers": [
-          {
-            "id": "osteskal",
-            "label": "osteskål"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-4",
         "order": 4,
         "kind": "cook",
-        "text": "Smelt smøret i stekepannen på middels høy varme til det bobler når du svinger det rundt.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 4,
-            "displayUnit": "g",
-            "note": "anslått mengde"
-          }
-        ],
-        "equipment": [
-          "Liten slippbelagt stekepanne"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [],
-        "sensoryCue": "til smøret bobler når du svinger pannen"
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "cook",
-        "text": "Hell eggene fra eggebollen i stekepannen, dryss over en klype salt, og stek til undersiden er fint brunet.",
+        "text": "Hell i eggene, dryss over en klype salt, og stek til undersiden er fint brunet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 1,
-            "note": "en klype"
+            "recipeIngredientPosition": 1
           }
         ],
         "equipment": [
-          "Liten slippbelagt stekepanne"
+          "liten, slippbelagt stekepanne"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
-          "eggebolle"
-        ],
-        "dependsOn": [
-          "s-2",
-          "s-4"
-        ],
-        "sensoryCue": "til undersiden er fint brunet"
+        "usesContainerIds": [],
+        "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 6,
+        "id": "s-3",
+        "order": 5,
         "kind": "cook",
-        "text": "Strø osten fra osteskålen over den ene halvdelen av omeletten. Brett omeletten i to, og stek til osten er smeltet og gjennomvarm.",
+        "text": "Strø osten over den ene halvdelen, og brett omeletten i to. Stek til osten er smeltet og gjennomvarm, og server.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
@@ -336,33 +269,12 @@
           }
         ],
         "equipment": [
-          "Liten slippbelagt stekepanne",
-          "Stekespade"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "osteskal"
-        ],
-        "dependsOn": [
-          "s-3",
-          "s-5"
-        ],
-        "sensoryCue": "til osten er smeltet og gjennomvarm"
-      },
-      {
-        "id": "s-7",
-        "order": 7,
-        "kind": "serve",
-        "text": "Server omeletten.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Stekespade"
+          "liten, slippbelagt stekepanne",
+          "stekespade"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "s-6"
-        ]
+        "dependsOn": []
       }
     ],
     "source": {
@@ -1023,7 +935,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-26T11:53:26.292Z",
-    "updatedAt": "2026-12-26T17:45:01.456Z"
+    "updatedAt": "2026-12-29T10:36:14.576Z"
   },
   "sourceIngredientLines": [
     "2 eggs, room temperature and beaten",

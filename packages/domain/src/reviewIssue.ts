@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { Id, IsoDateTime, foldDiacritics } from "./common";
+import { coatingContextLines, coatingDecisionApplies } from "./coating";
 import type { LineEdibleWeight } from "./edibleWeight";
+import type { SourceCorrection } from "./sourceCorrection";
 
 /**
  * Generalisert review-modell (ADR 0102).
@@ -44,7 +46,10 @@ export const ReviewIssueKind = z.enum([
   "missing_weight", // linjen har mengde, men den kan ikke regnes om til gram («1 pakke spinat»)
   "missing_servings", // kilden oppgir ikke antall porsjoner, så tallet er et anslag
   "missing_ingredient", // kilden eller et steg bruker en ingrediens som ikke står på listen (#769)
-  "uncertain_edible_weight", // vekten kan være med bein eller skall, som ikke spises (#868)
+  "uncertain_edible_weight", // vekten kan være med bein, skall eller væske, som ikke spises (#868, #910)
+  "uncertain_coating", // maten vendes i mel eller strø, og bare noe av det fester seg (#869)
+  "uncertain_cooked_amount", // mengden ris eller pasta kan være målt før eller etter koking (#932)
+  "source_deviation", // oppskriften avviker fra kilden; registreres av Dev, ikke av kjøringen (#881)
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
 
@@ -126,6 +131,8 @@ export const ReviewIssue = z
     context: z.record(z.unknown()).optional(),
     status: ReviewIssueStatus.default("open"),
     detectedAt: IsoDateTime,
+    /** Når problemet først ble funnet på denne linjen. Eldre avgjørelser med samme id gjaldt en annen (#943). */
+    firstFoundAt: IsoDateTime.optional(),
   })
   .superRefine((issue, ctx) => {
     const requireField = (present: boolean, path: string, message: string) => {
@@ -259,6 +266,9 @@ const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<Review
   "missing_ingredient",
   "uncertain_ingredient_match",
   "uncertain_edible_weight",
+  "uncertain_coating",
+  "uncertain_cooked_amount",
+  "source_deviation",
 ]);
 
 /**
@@ -266,7 +276,8 @@ const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<Review
  * vurdering. Noen problemer kan også avgjøres for en oppskrift som ble ferdig før regelen kom: manglende
  * porsjoner (holdes ute av katalogen til anslaget er godkjent, `hasUndecidedServings`, #674), en linje
  * uten mengde (stekefett, #728), en linje uten vekt («1 bunt persille», #582), en vekt som kan være med
- * bein (#868), og en feil ingrediens eller manglende linje som oppdages etterpå (#769, #787). Ren funksjon.
+ * bein (#868), panering der noe blir igjen (#869), og en feil ingrediens, manglende linje eller et annet avvik fra kilden som oppdages etterpå
+ * (#769, #787, #881). Ren funksjon.
  */
 export function acceptsReviewDecision(
   candidateStatus: string | undefined,
@@ -290,6 +301,8 @@ export const ReviewResolutionAction = z.enum([
   "link_subrecipe", // admin koblet linjen til en publisert underoppskrift (composite_ingredient, ADR 0121)
   "edit_steps", // admin rettet steg/utstyr (unused_equipment, prep_cook_inconsistency)
   "set_edible_weight", // avgjør hvor mye av den oppgitte vekten som spises (uncertain_edible_weight, #868)
+  "set_coating", // avgjør hvilke linjer som er panering (uncertain_coating, #869)
+  "correct_from_source", // rett notat, mengde og/eller steg etter kildens ord (source_deviation, #881)
   "add_ingredient", // legg til en linje kilden har, men som mangler (missing_ingredient, #769)
   "set_servings", // sett et anslått antall porsjoner når kilden ikke oppgir det (missing_servings, #674)
   "remove", // fjern den aktuelle linjen/ingrediensen
@@ -340,6 +353,8 @@ function refineResolutionPayload(
     "choose_match",
     "set_quantity",
     "set_edible_weight",
+    "set_coating",
+    "correct_from_source",
     "add_ingredient",
     "set_servings",
     "edit_steps",
@@ -373,7 +388,10 @@ function refineResolutionPayload(
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
  *  - porsjoner som ikke står i kilden: sett et anslag, kjør på nytt;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
- *  - vekt som kan være med bein eller skall: avgjør hvor mye av den som spises;
+ *  - vekt som kan være med bein, skall eller væske: avgjør hvor mye av den som spises;
+ *  - panering: avgjør hvilke linjer som er maten, melet og strøet;
+ *  - ris eller pasta som kan være målt før eller etter koking: samme mengde, med svaret (`measuredAs`);
+ *  - avvik fra kilden: rett notat, mengde og/eller steg etter kildens ord;
  *  - manglende ingrediens: legg til linjen, rett steg, avvis, kjør på nytt;
  *  - usikker ingrediens-match: velg en annen ingrediens, eller bekreft den linjen har;
  *  - alt annet: kun avvis / kjør på nytt inntil deres egne
@@ -427,6 +445,15 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "uncertain_edible_weight":
       // En blokker: spises alt, sier avgjørelsen det (andel 1), så neste kjøring ikke spør igjen.
       return ["set_edible_weight"];
+    case "uncertain_coating":
+      // En blokker: er det ikke panering, sier avgjørelsen det, så neste kjøring ikke spør igjen.
+      return ["set_coating"];
+    case "uncertain_cooked_amount":
+      // En blokker: svaret (`measuredAs`) følger mengden, så neste kjøring ikke spør igjen.
+      return ["set_quantity"];
+    case "source_deviation":
+      // En blokker: Dev har funnet avviket i kilden. Er det registrert feil, tas det ut igjen i en PR.
+      return ["correct_from_source"];
     case "missing_servings":
       // En blokker: den kan ikke avvises. Et anslag settes med uavhengig kontroll og vises merket.
       return ["set_servings", "requeue"];
@@ -558,21 +585,77 @@ export function matchChoicePayload(
 
 /** `structuredPayload` for `set_edible_weight`: avgjørelsen, bundet til linjen den ble tatt for. */
 export function edibleWeightPayload(
-  { fraction, foodId }: LineEdibleWeight,
+  { fraction, foodId, productEan }: LineEdibleWeight,
   { ingredientId, sourceLines }: MatchChoiceLine,
 ): Record<string, unknown> {
   return {
     fraction,
     ...(foodId !== undefined ? { foodId } : {}),
+    ...(productEan !== undefined ? { productEan } : {}),
     line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) },
   };
 }
 
-/** Beslutninger som bare gjelder linjen de ble tatt for. */
-const LINE_BOUND_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
-  "choose_match",
-  "set_edible_weight",
-]);
+/** `structuredPayload` for `correct_from_source`: rettelsen og kildens ord, bundet til linjen når det er en. */
+export function sourceCorrectionPayload(
+  correction: SourceCorrection,
+  sourceText: string,
+  line: MatchChoiceLine | undefined,
+): Record<string, unknown> {
+  return {
+    ...correction,
+    sourceText,
+    ...(line
+      ? {
+          line: {
+            ingredientId: line.ingredientId,
+            ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+/**
+ * Binder en avgjørelse til linjen den ble tatt for (#943). Alle handlinger på en ingredienslinje bindes, også
+ * de uten egne verdier (`remove`, `dismiss`), for id-en til problemet er bare et linjenummer.
+ */
+export function bindPayloadToLine(
+  payload: Record<string, unknown> | undefined,
+  { ingredientId, sourceLines }: MatchChoiceLine,
+): Record<string, unknown> {
+  return { ...payload, line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) } };
+}
+
+/** Linjen problemet gjelder, slik det ble funnet. */
+function issueLine(issue: Pick<ReviewIssue, "ingredientId" | "context">): MatchChoiceLine {
+  const context = MatchChoiceLine.safeParse(issue.context);
+  return {
+    ingredientId: issue.ingredientId,
+    sourceLines: context.success ? context.data.sourceLines : undefined,
+  };
+}
+
+/** Samme ingrediens, og samme kildelinjer når begge har dem. */
+function isSameLine(a: MatchChoiceLine, b: MatchChoiceLine): boolean {
+  return (
+    a.ingredientId === b.ingredientId &&
+    (a.sourceLines === undefined ||
+      b.sourceLines === undefined ||
+      sameLines(a.sourceLines, b.sourceLines))
+  );
+}
+
+/** Skriver beslutningen hele fremgangsmåten på nytt? To slike på samme oppskrift overskriver hverandre. */
+export function rewritesSteps(
+  resolution: Pick<ReviewResolution, "action" | "structuredPayload">,
+): boolean {
+  return (
+    resolution.action === "edit_steps" ||
+    (resolution.action === "correct_from_source" &&
+      resolution.structuredPayload?.["steps"] !== undefined)
+  );
+}
 
 /**
  * Gjelder valget denne linjen? Issue-id-er bygger på linjens posisjon, så en fjernet linje
@@ -585,13 +668,7 @@ export function matchChoiceAppliesTo(
 ): boolean {
   if (payload?.["line"] === undefined) return true;
   const chosenFor = MatchChoiceLine.safeParse(payload["line"]);
-  if (!chosenFor.success || chosenFor.data.ingredientId !== line.ingredientId) return false;
-  const before = chosenFor.data.sourceLines;
-  return (
-    before === undefined ||
-    line.sourceLines === undefined ||
-    JSON.stringify(before) === JSON.stringify(line.sourceLines)
-  );
+  return chosenFor.success && isSameLine(chosenFor.data, line);
 }
 
 /**
@@ -608,12 +685,13 @@ export function decidedBeforeReopening(
 
 /**
  * Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje eller vraket?
+ * Id-en til et problem på en ingredienslinje er et linjenummer, som en annen ingrediens kan ha overtatt (#943).
  * Et manglende fett har samme id i hver kjøring. Finnes det på nytt etter at en beslutning er tatt i bruk,
  * mangler det noe annet, så en eldre beslutning gjelder ikke (#769).
  */
 export function resolutionAppliesToIssue(
   resolution: Pick<ReviewResolution, "action" | "structuredPayload" | "updatedAt">,
-  issue: Pick<ReviewIssue, "kind" | "ingredientId" | "context" | "detectedAt">,
+  issue: Pick<ReviewIssue, "kind" | "ingredientId" | "context" | "detectedAt" | "firstFoundAt">,
 ): boolean {
   if (decidedBeforeReopening(resolution, issue)) return false;
   if (
@@ -622,12 +700,18 @@ export function resolutionAppliesToIssue(
   ) {
     return false;
   }
-  if (!LINE_BOUND_ACTIONS.has(resolution.action)) return true;
-  const context = MatchChoiceLine.safeParse(issue.context);
-  return matchChoiceAppliesTo(resolution.structuredPayload, {
-    ingredientId: issue.ingredientId,
-    sourceLines: context.success ? context.data.sourceLines : undefined,
-  });
+  // Rollene i en panering gjelder flere linjer, så alle må være de samme, ikke bare den problemet står på.
+  if (resolution.action === "set_coating") {
+    return coatingDecisionApplies(resolution.structuredPayload, issue.context);
+  }
+  // Avgjørelser fra før #943 sier ikke hvilken linje de gjelder. De er da for problemet som hadde id-en før.
+  if (resolution.structuredPayload?.["line"] === undefined) {
+    return (
+      issue.firstFoundAt === undefined ||
+      Date.parse(resolution.updatedAt) >= Date.parse(issue.firstFoundAt)
+    );
+  }
+  return matchChoiceAppliesTo(resolution.structuredPayload, issueLine(issue));
 }
 
 /**
@@ -705,16 +789,194 @@ export function carryOverDismissedWarnings(
   detected: readonly ReviewIssue[],
   previous: readonly ReviewIssue[],
 ): ReviewIssue[] {
-  const dismissed = new Set(
+  const dismissed = new Map(
     previous
       .filter((issue) => issue.status === "dismissed" && issue.severity === "warning")
-      .map(reviewIssueSubjectKey),
+      .map((issue) => [reviewIssueSubjectKey(issue), issue]),
   );
-  return detected.map((issue) =>
-    issue.severity === "warning" &&
-    issue.status === "open" &&
-    dismissed.has(reviewIssueSubjectKey(issue))
+  return detected.map((issue) => {
+    if (issue.severity !== "warning" || issue.status !== "open") return issue;
+    const before = dismissed.get(reviewIssueSubjectKey(issue));
+    return before && isSameLine(issueLine(before), issueLine(issue))
       ? { ...issue, status: "dismissed" }
-      : issue,
-  );
+      : issue;
+  });
+}
+
+/**
+ * Gir problemene på ingredienslinjer det som trengs for å kjenne dem igjen i neste kjøring (#943): kildelinjene
+ * bak linjen, og når problemet først ble funnet på den. Sto samme problem på samme linje i forrige kjøring,
+ * følger tidspunktet med. Sto det en annen ingrediens der, eller ingenting, er problemet nytt, og en eldre
+ * avgjørelse med samme id gjelder ikke (`resolutionAppliesToIssue`). Ren funksjon.
+ */
+export function trackIssueLines(
+  detected: readonly ReviewIssue[],
+  previous: readonly ReviewIssue[],
+  ingredients: readonly SourcedLine[],
+): ReviewIssue[] {
+  const previousById = new Map(previous.map((issue) => [issue.id, issue]));
+  return detected.map((found) => {
+    if (found.linePosition === undefined) return found;
+    const sourceLines = ingredients[found.linePosition]?.sourceLines;
+    const issue: ReviewIssue = sourceLines
+      ? { ...found, context: { ...found.context, sourceLines: [...sourceLines] } }
+      : found;
+    const before = previousById.get(issue.id);
+    const firstFoundAt =
+      before && isSameLine(issueLine(before), issueLine(issue))
+        ? before.firstFoundAt
+        : issue.detectedAt;
+    return firstFoundAt === undefined ? issue : { ...issue, firstFoundAt };
+  });
+}
+
+/**
+ * Finner kjøringen selv et spørsmål som er åpnet på nytt, arver funnet tidspunktet. Ellers ville den gamle,
+ * vrakede avgjørelsen blitt gyldig igjen (`decidedBeforeReopening`). Det seneste tidspunktet gjelder. Har en
+ * annen linje overtatt id-en, er det ikke det samme spørsmålet, og ingenting arves.
+ */
+export function inheritReopenedAt(
+  detected: readonly ReviewIssue[],
+  previous: readonly ReviewIssue[],
+): ReviewIssue[] {
+  const reopenedAtOf = (issue: ReviewIssue) =>
+    IsoDateTime.safeParse(issue.context?.["reopenedAt"]).data;
+  const previousById = new Map(previous.map((issue) => [issue.id, issue]));
+  return detected.map((issue) => {
+    const earlier = previousById.get(issue.id);
+    if (!earlier || !isSameLine(issueLine(earlier), issueLine(issue))) return issue;
+    const before = reopenedAtOf(earlier);
+    const own = reopenedAtOf(issue);
+    if (before === undefined || (own && Date.parse(own) >= Date.parse(before))) return issue;
+    return { ...issue, context: { ...issue.context, reopenedAt: before } };
+  });
+}
+
+/** Problemer som registreres for hånd. Kjøringen finner dem ikke, så de må bæres videre. */
+const REGISTERED_ISSUE_KINDS: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssueKind>([
+  "source_deviation",
+]);
+
+const sameLines = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+interface SourcedLine {
+  ingredientId: string;
+  sourceLines?: readonly string[] | undefined;
+}
+
+/**
+ * Linjen et registrert problem gjelder: den med samme ingrediens og kildelinjer, ellers den med samme
+ * kildelinjer, ellers den med samme ingrediens. `undefined` når ingen linje passer, eller når flere passer like
+ * godt. Linjenummeret alene er ikke nok: en annen linje kan ha overtatt plassen. Ren funksjon.
+ */
+export function registeredIssuePosition(
+  issue: Pick<ReviewIssue, "ingredientId" | "context">,
+  ingredients: readonly SourcedLine[],
+): number | undefined {
+  const sourceLines = issue.context?.["sourceLines"];
+  const byIngredient = (line: SourcedLine) => line.ingredientId === issue.ingredientId;
+  const bySource = (line: SourcedLine) =>
+    sourceLines !== undefined && sameLines(line.sourceLines, sourceLines);
+  for (const matches of [
+    (line: SourcedLine) => byIngredient(line) && bySource(line),
+    bySource,
+    byIngredient,
+  ]) {
+    const found = ingredients.flatMap((line, position) => (matches(line) ? [position] : []));
+    if (found.length === 1) return found[0];
+  }
+  return undefined;
+}
+
+/**
+ * Registrerte problemer fra forrige kjøring, som den nye problemlista må ha med (#881). Et løst problem
+ * beholdes også: da følger begrunnelsen med til kontrollene i senere kjøringer. Er kilden lest på nytt siden
+ * (`sourceRefetchedAt`), er rettelsen borte, så problemet åpnes igjen. Et åpent problem følger linjen sin
+ * hvis linjenummeret er endret. Finnes ikke linjen, eller er det tvetydig hvilken det er, blir problemet
+ * stående og holder oppskriften igjen, men ingen rettelse godtas for linjen som står der nå.
+ * Ren funksjon.
+ */
+export function carryOverRegisteredIssues(
+  previous: readonly ReviewIssue[],
+  ingredients: readonly SourcedLine[],
+  sourceRefetchedAt: string | undefined,
+): ReviewIssue[] {
+  return previous
+    .filter((issue) => REGISTERED_ISSUE_KINDS.has(issue.kind))
+    .map((issue) => {
+      const reopenedAt = IsoDateTime.safeParse(issue.context?.["reopenedAt"]);
+      const seenAt = Math.max(
+        Date.parse(issue.detectedAt),
+        reopenedAt.success ? Date.parse(reopenedAt.data) : 0,
+      );
+      const reread = sourceRefetchedAt !== undefined && Date.parse(sourceRefetchedAt) > seenAt;
+      if (issue.status !== "open" && !reread) return issue;
+      const current: ReviewIssue = {
+        ...issue,
+        status: "open",
+        ...(reread ? { context: { ...issue.context, reopenedAt: sourceRefetchedAt } } : {}),
+      };
+      if (current.linePosition === undefined) return current;
+      const linePosition = registeredIssuePosition(current, ingredients);
+      const line = linePosition === undefined ? undefined : ingredients[linePosition];
+      if (line === undefined) return current;
+      return {
+        ...current,
+        linePosition,
+        ingredientId: line.ingredientId,
+        context: {
+          ...current.context,
+          ...(line.sourceLines ? { sourceLines: [...line.sourceLines] } : {}),
+        },
+      };
+    });
+}
+
+/**
+ * Spørsmål som er åpnet på nytt for hånd og fortsatt venter på svar. Kjøringen finner dem ikke selv, fordi den
+ * gamle avgjørelsen alt står på linjene (en panering der alle har en rolle, #919). De bæres derfor videre til
+ * de er besvart. Er kilden lest på nytt etterpå, er avgjørelsen borte fra linjene, og kjøringen finner det
+ * som fortsatt er uavklart. Finnes ikke linjen, blir spørsmålet stående og holder oppskriften igjen.
+ * Ren funksjon.
+ */
+export function carryOverReopenedIssues(
+  previous: readonly ReviewIssue[],
+  detected: readonly ReviewIssue[],
+  ingredients: readonly SourcedLine[],
+  sourceRefetchedAt: string | undefined,
+): ReviewIssue[] {
+  const alreadyFound = (issue: ReviewIssue) =>
+    detected.some(
+      ({ id, kind, linePosition }) =>
+        id === issue.id ||
+        (kind === issue.kind && linePosition !== undefined && linePosition === issue.linePosition),
+    );
+  return previous
+    .filter((issue) => {
+      const reopenedAt = IsoDateTime.safeParse(issue.context?.["reopenedAt"]);
+      return (
+        issue.status === "open" &&
+        !REGISTERED_ISSUE_KINDS.has(issue.kind) &&
+        reopenedAt.success &&
+        (sourceRefetchedAt === undefined ||
+          Date.parse(reopenedAt.data) > Date.parse(sourceRefetchedAt))
+      );
+    })
+    .map((issue) => {
+      // Et svar bindes til linjene slik de er nå, så de følger med på nytt (`coatingDecisionApplies`).
+      const lines =
+        issue.context?.["lines"] === undefined ? undefined : coatingContextLines(ingredients);
+      const own = issue.linePosition === undefined ? undefined : ingredients[issue.linePosition];
+      if (issue.linePosition === undefined || own?.ingredientId === issue.ingredientId) {
+        return lines ? { ...issue, context: { ...issue.context, lines } } : issue;
+      }
+      const linePosition = registeredIssuePosition(issue, ingredients);
+      if (linePosition === undefined) return issue;
+      return {
+        ...issue,
+        linePosition,
+        ...(lines ? { context: { ...issue.context, lines } } : {}),
+      };
+    })
+    .filter((issue) => !alreadyFound(issue));
 }

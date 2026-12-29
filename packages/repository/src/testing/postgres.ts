@@ -45,10 +45,19 @@ function configureTypeParsers(): void {
   typeParsersConfigured = true;
 }
 
-/** Oppretter en Pool mot den oppgitte connection-stringen (DATABASE_URL i CI). */
+/**
+ * Tidsgrense for testene som skriver hele korpuset (#783). Romslig med vilje: den skal bare stoppe en test
+ * som henger, ikke en som går sakte fordi CI-maskinen er treg eller korpuset har vokst.
+ */
+export const PG_WRITE_TIMEOUT_MS = 90_000;
+
+/**
+ * Oppretter en Pool mot den oppgitte connection-stringen (DATABASE_URL i CI). Basen kastes etter testen,
+ * så en skriving venter ikke på at disken er ferdig (`synchronous_commit`), som er tregest på CI.
+ */
 export function createPgPool(connectionString: string): PgPool {
   configureTypeParsers();
-  return new Pool({ connectionString, max: 4 });
+  return new Pool({ connectionString, max: 4, options: "-c synchronous_commit=off" });
 }
 
 /**

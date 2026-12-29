@@ -112,6 +112,22 @@ describe("samme miljøbevis i oppskriftene og på ingredienssiden (#764)", () =>
     expect(onIngredientPage(smor, "ing-mvt-smor")).toEqual(inRecipes(smor, "ing-mvt-smor"));
   });
 
+  it("cashew har det rettede avskogingstrinnet, selv om databasen har det gamle (#935)", () => {
+    const db = [
+      {
+        ...item("db-risk", "ing-mvt-cashewnotter", "environment", 80),
+        valueUnit: "biodiversity_risk",
+      },
+    ] as EvidenceItem[];
+    const risks = inRecipes(db, "ing-mvt-cashewnotter").filter(
+      (e) => e.valueUnit === "biodiversity_risk",
+    );
+    expect(risks.map((e) => e.value)).toEqual([40]);
+    expect(onIngredientPage(db, "ing-mvt-cashewnotter")).toEqual(
+      inRecipes(db, "ing-mvt-cashewnotter"),
+    );
+  });
+
   it("et klimatall i databasen erstatter filenes, så det aldri telles to ganger", () => {
     const db = [item("db-klima", "ing-mvt-gulrot", "environment", 0.9)];
     const evidence = inRecipes(db, "ing-mvt-gulrot");

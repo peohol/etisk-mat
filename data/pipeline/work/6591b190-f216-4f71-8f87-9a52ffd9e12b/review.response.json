@@ -1,0 +1,32 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Vekten av mais og svarte bønner uten væske er lest av norske bokser (63 % og 61 % av boksens vekt), ikke av kilden. Andelen kan være litt annerledes i originalen."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Vekten av salsa er lånt fra tacosaus, og olivenene er oppgitt i volum og i skiver. Begge mengdene er små."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Salt og pepper har ingen mengde i kilden og er ikke med. Tacokrydder og salsa kan inneholde salt, så saltinnholdet er usikkert."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd er 100 med 83 % sikkerhet fordi noen linjer ikke er løst fullt ut. Det står i forbeholdene."
+    },
+    {
+      "category": "annet",
+      "detail": "Pastaen koker nå mens løken og paprikaen steker, og kan stå ferdig de siste fem minuttene mens resten varmes. Det gjør ingen skade."
+    },
+    {
+      "category": "annet",
+      "detail": "1 liter vann er lite til 336 g pasta, men det er mengden kilden oppgir."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

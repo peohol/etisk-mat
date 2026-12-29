@@ -11,6 +11,9 @@ import {
   matchChoicePayload,
   openBlockerIssues,
   carryOverDismissedWarnings,
+  decidedBeforeReopening,
+  inheritReopenedAt,
+  carryOverReopenedIssues,
   holdsPublication,
   openReviewIssues,
   pendingReviewIssues,
@@ -651,5 +654,73 @@ describe("et ingrediensvalg gjelder bare linjen det ble tatt for (#713)", () => 
   it("et valg lagret før linjen ble tatt med, gjelder som før", () => {
     const old = { ...confirmed, structuredPayload: { matchedIngredientId: "ing-loff" } };
     expect(pending(issue("ing-smor"), old)).toBe(false);
+  });
+});
+
+describe("carryOverReopenedIssues (#919, #924)", () => {
+  const REOPENED = "2026-12-28T21:00:00.000Z";
+  const crumbs = { ingredientId: "ing-brodsmuler", sourceLines: ["1 cup breadcrumbs"] };
+  const oil = { ingredientId: "ing-olje", sourceLines: ["2 tablespoons oil"] };
+  const issue = (status: "open" | "resolved", context: Record<string, unknown>) =>
+    ReviewIssue.parse({
+      ...baseIssue,
+      kind: "uncertain_coating",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+      ingredientId: crumbs.ingredientId,
+      status,
+      context: { lines: [crumbs, oil], ...context },
+    });
+  const reopened = issue("open", { reopenedAt: REOPENED });
+  const carry = (
+    previous: ReviewIssue,
+    {
+      detected = [],
+      lines = [crumbs, oil],
+      refetched,
+    }: Partial<{
+      detected: ReviewIssue[];
+      lines: (typeof crumbs)[];
+      refetched: string;
+    }> = {},
+  ) => carryOverReopenedIssues([previous], detected, lines, refetched);
+
+  it("bærer spørsmålet videre til det er besvart", () => {
+    expect(carry(reopened)).toEqual([reopened]);
+    expect(carry(issue("resolved", { reopenedAt: REOPENED }))).toEqual([]);
+    // Et vanlig spørsmål som kjøringen ikke finner lenger, er løst av seg selv.
+    expect(carry(issue("open", {}))).toEqual([]);
+  });
+
+  it("dobler ikke et spørsmål kjøringen finner selv, og gjelder ikke etter ny lesing av kilden", () => {
+    expect(carry(reopened, { detected: [reopened] })).toEqual([]);
+    expect(carry(reopened, { detected: [{ ...reopened, id: "issue-2" }] })).toEqual([]);
+    expect(carry(reopened, { refetched: "2026-12-29T00:00:00.000Z" })).toEqual([]);
+    expect(carry(reopened, { refetched: "2026-12-27T00:00:00.000Z" })).toEqual([reopened]);
+  });
+
+  it("finner kjøringen spørsmålet selv, er den gamle avgjørelsen fortsatt vraket", () => {
+    const EARLIER = "2026-12-28T20:00:00.000Z";
+    const LATER = "2026-12-28T22:00:00.000Z";
+    const found = (context: Record<string, unknown> = {}) =>
+      inheritReopenedAt([issue("open", context)], [reopened])[0]!;
+    expect(decidedBeforeReopening({ updatedAt: EARLIER }, found())).toBe(true);
+    expect(decidedBeforeReopening({ updatedAt: LATER }, found())).toBe(false);
+    // Det seneste tidspunktet gjelder, og et annet spørsmål arver ingenting.
+    expect(found({ reopenedAt: LATER }).context?.["reopenedAt"]).toBe(LATER);
+    expect(found({ reopenedAt: EARLIER }).context?.["reopenedAt"]).toBe(REOPENED);
+    const other = { ...issue("open", {}), id: "issue-2" };
+    expect(inheritReopenedAt([other], [reopened])).toEqual([other]);
+    // Samme id, men en annen ingrediens har overtatt linjen (#943).
+    const moved = { ...issue("open", {}), ingredientId: oil.ingredientId };
+    expect(inheritReopenedAt([moved], [reopened])).toEqual([moved]);
+  });
+
+  it("følger linjen når den er flyttet, og blir stående når den er borte", () => {
+    expect(carry(reopened, { lines: [oil, crumbs] })).toMatchObject([
+      { linePosition: 1, context: { lines: [oil, crumbs] } },
+    ]);
+    expect(carry(reopened, { lines: [oil] })).toEqual([reopened]);
   });
 });

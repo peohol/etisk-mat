@@ -115,49 +115,33 @@
     }
   ],
   "equipment": [
-    "Kjele",
-    "Stekepanne",
-    "Dørslag",
-    "Kniv",
-    "Skjærefjøl",
-    "Kjøkkenvekt",
-    "Målebeger",
-    "Måleskjeer",
-    "Sleiv",
-    "Pastabolle",
-    "Hvitløksskål",
-    "Løkbolle",
-    "Nøtteskål",
-    "Fetaskål"
+    "kniv",
+    "skjærefjøl",
+    "kjele",
+    "kjøkkenvekt",
+    "dørslag",
+    "stekepanne",
+    "måleskjeer",
+    "stekespade",
+    "målebeger"
   ],
-  "preparationSteps": [
-    "Hakk hvitløken, og skjær løken i skiver."
-  ],
-  "cookingSteps": [
-    "Kok opp en kjele med vann, og kok pastaen al dente. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
-    "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
-    "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
-    "Tilsett pekannøttene, og stek dem i 2 minutter.",
-    "Tilsett spinaten, og stek til den er gjennomvarm.",
-    "Smak til med salt.",
-    "Ha sausen over pastaen, og server med fetaost om du ønsker."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
     "Hakk hvitløken, og skjær løken i skiver.",
-    "Kok opp en kjele med vann, og kok pastaen al dente. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
+    "Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
     "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
     "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
-    "Tilsett pekannøttene, og stek dem i 2 minutter.",
-    "Tilsett spinaten, og stek til den er gjennomvarm.",
-    "Smak til med salt.",
-    "Ha sausen over pastaen, og server med fetaost om du ønsker."
+    "Tilsett pekannøttene, og stek i 2 minutter.",
+    "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
+    "Ha sausen over pastaen, og server med feta om du vil."
   ],
   "structuredSteps": [
     {
-      "id": "s-0",
+      "id": "gather-ingredients",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: pasta, hvitløk, løk, spinat, pekannøtter, olivenolje, chiliflak og salt, og feta hvis du vil ha det til.",
+      "text": "Finn frem ingrediensene.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -165,10 +149,14 @@
           "displayUnit": "g"
         },
         {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 3,
+          "displayUnit": "ss"
+        },
+        {
           "recipeIngredientPosition": 2,
           "displayQuantity": 2,
-          "displayUnit": "stk",
-          "note": "store fedd"
+          "displayUnit": "stk"
         },
         {
           "recipeIngredientPosition": 3,
@@ -176,34 +164,25 @@
           "displayUnit": "stk"
         },
         {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "1 pakke frossen spinat, 450 g"
-        },
-        {
           "recipeIngredientPosition": 4,
           "displayQuantity": 178,
           "displayUnit": "ml"
         },
         {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 3,
-          "displayUnit": "ss"
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
         },
         {
-          "recipeIngredientPosition": 6,
-          "note": "etter smak"
+          "recipeIngredientPosition": 6
         },
         {
-          "recipeIngredientPosition": 7,
-          "note": "etter smak"
+          "recipeIngredientPosition": 7
         },
         {
           "recipeIngredientPosition": 8,
           "displayQuantity": 237,
-          "displayUnit": "ml",
-          "note": "valgfritt"
+          "displayUnit": "ml"
         }
       ],
       "equipment": [],
@@ -212,26 +191,61 @@
       "dependsOn": []
     },
     {
-      "id": "s-1",
+      "id": "gather-equipment",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyr: kjele, stekepanne, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en stor bolle til pastaen, en liten skål til hvitløken, en bolle til løken, en skål til nøttene og en skål til fetaen.",
+      "text": "Finn frem utstyret.",
       "ingredientRefs": [],
       "equipment": [
-        "Kjele",
-        "Stekepanne",
-        "Dørslag",
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt",
-        "Målebeger",
-        "Måleskjeer",
-        "Sleiv",
-        "Pastabolle",
-        "Hvitløksskål",
-        "Løkbolle",
-        "Nøtteskål",
-        "Fetaskål"
+        "kniv",
+        "skjærefjøl",
+        "kjele",
+        "kjøkkenvekt",
+        "dørslag",
+        "stekepanne",
+        "måleskjeer",
+        "stekespade",
+        "målebeger"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-0",
+      "order": 2,
+      "kind": "prep",
+      "text": "Hakk hvitløken, og skjær løken i skiver.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 3,
+      "kind": "cook",
+      "text": "Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "kjøkkenvekt",
+        "dørslag"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -239,336 +253,107 @@
     },
     {
       "id": "s-2",
-      "order": 2,
-      "kind": "prep",
-      "text": "Hakk hvitløken og ha den i hvitløksskålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 2,
-          "displayUnit": "stk",
-          "note": "hakket"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Hvitløksskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "hvitloksskal",
-          "label": "hvitløksskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Skjær løken i skiver og ha dem i løkbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "i skiver"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Løkbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "lokbolle",
-          "label": "løkbolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-4",
       "order": 4,
-      "kind": "measure",
-      "text": "Mål opp pekannøttene og ha dem i nøtteskålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 178,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Nøtteskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "notteskal",
-          "label": "nøtteskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "measure",
-      "text": "Mål opp fetaen og ha den i fetaskålen, hvis du vil ha feta til.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 8,
-          "displayQuantity": 237,
-          "displayUnit": "ml",
-          "note": "valgfritt"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Fetaskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "fetaskal",
-          "label": "fetaskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "measure",
-      "text": "Vei opp pastaen i pastabollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 500,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Kjøkkenvekt",
-        "Pastabolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "pastabolle",
-          "label": "pastabolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-7",
-      "order": 7,
       "kind": "cook",
-      "text": "Kok opp rikelig med vann i kjelen.",
-      "ingredientRefs": [],
-      "equipment": [
-        "Kjele"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": [],
-      "sensoryCue": "til vannet fosskoker"
-    },
-    {
-      "id": "s-8",
-      "order": 8,
-      "kind": "cook",
-      "text": "Hell pastaen fra pastabollen i kjelen og kok den al dente. Smak på den omtrent 2 minutter før tiden på pakken. Lag sausen i stekepannen mens pastaen koker.",
+      "text": "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Kjele"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "pastabolle"
-      ],
-      "dependsOn": [
-        "s-7"
-      ],
-      "sensoryCue": "til pastaen er mør, men fortsatt har litt motstand"
-    },
-    {
-      "id": "s-9",
-      "order": 9,
-      "kind": "cook",
-      "text": "Ha olivenoljen, chiliflak etter smak og hvitløken fra hvitløksskålen i en kald stekepanne. Sett stekepannen på middels varme.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 3,
-          "displayUnit": "ss"
+          "recipeIngredientPosition": 1
         },
         {
-          "recipeIngredientPosition": 6,
-          "note": "etter smak"
+          "recipeIngredientPosition": 6
         },
         {
           "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
-        "Stekepanne",
-        "Måleskjeer"
+        "stekepanne",
+        "måleskjeer"
       ],
       "introducesContainers": [],
-      "usesContainerIds": [
-        "hvitloksskal"
-      ],
+      "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-10",
-      "order": 10,
+      "id": "s-3",
+      "order": 5,
       "kind": "cook",
-      "text": "Tilsett løken fra løkbollen etter kort tid, og stek den til den er lett brunet.",
+      "text": "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
         }
       ],
       "equipment": [
-        "Stekepanne",
-        "Sleiv"
+        "stekepanne",
+        "stekespade"
       ],
       "introducesContainers": [],
-      "usesContainerIds": [
-        "lokbolle"
-      ],
-      "dependsOn": [
-        "s-9"
-      ],
-      "sensoryCue": "til løken er lett brunet"
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
-      "id": "s-11",
-      "order": 11,
+      "id": "s-4",
+      "order": 6,
       "kind": "cook",
-      "text": "Tilsett pekannøttene fra nøtteskålen, og stek dem i 2 minutter.",
+      "text": "Tilsett pekannøttene, og stek i 2 minutter.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
-        "Stekepanne",
-        "Sleiv"
+        "stekepanne",
+        "målebeger",
+        "stekespade"
       ],
       "timer": {
         "durationSeconds": 120,
         "label": "Stek pekannøttene",
-        "optional": false
+        "optional": true
       },
       "introducesContainers": [],
-      "usesContainerIds": [
-        "notteskal"
-      ],
-      "dependsOn": [
-        "s-10"
-      ]
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
-      "id": "s-12",
-      "order": 12,
+      "id": "s-5",
+      "order": 7,
       "kind": "cook",
-      "text": "Tilsett spinaten rett fra pakken, og stek til den er gjennomvarm.",
+      "text": "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "1 pakke"
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 7
         }
       ],
       "equipment": [
-        "Stekepanne",
-        "Sleiv"
+        "stekepanne",
+        "stekespade"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-11"
-      ],
-      "sensoryCue": "til spinaten er gjennomvarm"
+      "dependsOn": []
     },
     {
-      "id": "s-13",
-      "order": 13,
-      "kind": "cook",
-      "text": "Smak til sausen i stekepannen med salt.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 7,
-          "note": "etter smak"
-        }
-      ],
-      "equipment": [
-        "Stekepanne"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": [
-        "s-12"
-      ]
-    },
-    {
-      "id": "s-14",
-      "order": 14,
-      "kind": "cook",
-      "text": "Hell av pastavannet i dørslaget når pastaen er al dente, og ha pastaen tilbake i kjelen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Dørslag",
-        "Kjele"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": [
-        "s-8"
-      ]
-    },
-    {
-      "id": "s-15",
-      "order": 15,
+      "id": "s-6",
+      "order": 8,
       "kind": "serve",
-      "text": "Ha sausen fra stekepannen over pastaen, og server. Dryss over fetaen fra fetaskålen om du ønsker.",
+      "text": "Ha sausen over pastaen, og server med feta om du vil.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 8,
-          "note": "valgfritt"
+          "recipeIngredientPosition": 8
         }
       ],
       "equipment": [
-        "Kjele",
-        "Stekepanne"
+        "målebeger"
       ],
       "introducesContainers": [],
-      "usesContainerIds": [
-        "fetaskal"
-      ],
-      "dependsOn": [
-        "s-13",
-        "s-14"
-      ]
+      "usesContainerIds": [],
+      "dependsOn": []
     }
   ],
   "source": {
@@ -1280,5 +1065,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:58.687Z",
-  "updatedAt": "2026-12-26T17:47:47.594Z"
+  "updatedAt": "2026-12-29T10:36:00.803Z"
 }

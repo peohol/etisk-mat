@@ -46,3 +46,10 @@ så bevisene og medianen regnes av samme tall.
 - «Vegansk» følger fortsatt ingrediensene, aldri skåren.
 - Storfe til kjøtt fikk egen rubrikk samme dag (ADR 20261226-rch8), og medianen for kjøtt gikk fra 47,975 til
   49,45.
+
+## Tillegg 28.12.2026: brød med egg (#928)
+
+Hele challahen talte som animalsk, fordi protein ikke kan være sporstoff i en vare med mye mel. Beslutning 1 gjelder
+nå også slike varer: kolesterol kan være sporstoff, og en vare tabellen mangler, kan låne andelen fra den nærmeste
+(`standIn`), med lavere sikkerhet og en merknad som sier det. Er andelen ukjent, sier merknaden at alt teller som
+animalsk. Kildedyr i koden gjelder også ingredienser utenfor Matvaretabellen, likt på nettstedet og i pipelinen.

@@ -1,0 +1,1037 @@
+{
+  "id": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+  "title": "Ovnsbakt laks med chilisaus, ris og grønnsaker",
+  "slug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+  "description": "Laks bakt i ovnen under en saus av crème fraîche og chili, med jasminris, gulrot og erter.",
+  "servings": 3,
+  "ingredients": [
+    {
+      "ingredientId": "ing-laks",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "note": "fersk eller tint",
+      "optional": false,
+      "form": "filet",
+      "sourceLines": [
+        "250 g Atlantic salmon fillet (fresh or thawed)"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokt-ris",
+      "displayQuantity": 300,
+      "displayUnit": "ml",
+      "canonicalQuantity": 300,
+      "canonicalUnit": "ml",
+      "note": "jasminris",
+      "optional": false,
+      "condition": "tørr",
+      "sourceLines": [
+        "3 dl (300 ml) uncooked jasmine rice"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-vann",
+      "displayQuantity": 575,
+      "displayUnit": "ml",
+      "canonicalQuantity": 575,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "5.75 dl (575 ml) water"
+      ]
+    },
+    {
+      "ingredientId": "ing-creme-fraiche",
+      "displayQuantity": 100,
+      "displayUnit": "ml",
+      "canonicalQuantity": 100,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 dl (100 ml) crème fraîche"
+      ]
+    },
+    {
+      "ingredientId": "ing-sterk-chilisaus",
+      "displayQuantity": 50,
+      "displayUnit": "ml",
+      "canonicalQuantity": 50,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "0.5 dl (50 ml) hot sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "displayQuantity": 100,
+      "displayUnit": "g",
+      "canonicalQuantity": 100,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "i staver",
+      "sourceLines": [
+        "100 g carrots"
+      ]
+    },
+    {
+      "ingredientId": "ing-frosne-erter",
+      "displayQuantity": 100,
+      "displayUnit": "g",
+      "canonicalQuantity": 100,
+      "canonicalUnit": "g",
+      "optional": false,
+      "condition": "frossen",
+      "sourceLines": [
+        "100 g frozen peas"
+      ]
+    }
+  ],
+  "equipment": [
+    "ovn",
+    "sil",
+    "målebeger",
+    "kjele med lokk",
+    "sleiv",
+    "potetskreller",
+    "kniv",
+    "skjærefjøl",
+    "kjøkkenvekt",
+    "liten kjele",
+    "ildfast form",
+    "liten bolle",
+    "skje"
+  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
+  "steps": [
+    "Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.",
+    "Forvarm ovnen til 170 °C over- og undervarme.",
+    "Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk. Kok opp på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.",
+    "Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Tilbered ertene som det står på pakken.",
+    "Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Rør crème fraîche og chilisaus sammen til en jevn saus, og hell den over, så laksen er helt dekket.",
+    "Stek laksen i ovnen i 15 minutter.",
+    "Server laksen med ris, gulrøtter og erter."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 250,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 300,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 575,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 100,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 50,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 100,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 100,
+          "displayUnit": "g"
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn",
+        "sil",
+        "målebeger",
+        "kjele med lokk",
+        "sleiv",
+        "potetskreller",
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt",
+        "liten kjele",
+        "ildfast form",
+        "liten bolle",
+        "skje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-0",
+      "order": 2,
+      "kind": "prep",
+      "text": "Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 3,
+      "kind": "preheat",
+      "text": "Forvarm ovnen til 170 °C over- og undervarme.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-2",
+      "order": 4,
+      "kind": "cook",
+      "text": "Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk. Kok opp på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "sil",
+        "målebeger",
+        "kjele med lokk",
+        "sleiv"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Kok risen",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-3",
+      "order": 5,
+      "kind": "prep",
+      "text": "Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Tilbered ertene som det står på pakken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "potetskreller",
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt",
+        "liten kjele"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-4",
+      "order": 6,
+      "kind": "combine",
+      "text": "Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Rør crème fraîche og chilisaus sammen til en jevn saus, og hell den over, så laksen er helt dekket.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "ildfast form",
+        "målebeger",
+        "liten bolle",
+        "skje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-5",
+      "order": 7,
+      "kind": "bake",
+      "text": "Stek laksen i ovnen i 15 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "ildfast form",
+        "ovn"
+      ],
+      "timer": {
+        "durationSeconds": 900,
+        "label": "Stek laksen",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-6",
+      "order": 8,
+      "kind": "serve",
+      "text": "Server laksen med ris, gulrøtter og erter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    }
+  ],
+  "source": {
+    "id": "srcmeta-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Salmon with Rice and Sauce",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T21:26:57.513Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 66.37918106715962,
+      "confidence": 0.8223817572717771,
+      "formulaVersion": "health-recipe@1.3.0",
+      "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+      "computedAt": "2026-12-29T09:08:20.191Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Gunstig næringstetthet",
+            "contribution": 16.423117006907418,
+            "value": 46.92319144830691,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-db-a0ecf047182b-g-fiber",
+              "ev-mvt-db-c1fbf16009bd-g-fiber",
+              "ev-mvt-13-033-g-fiber",
+              "ev-mvt-db-d463b64dc45e-g-fiber",
+              "ev-fdc-db-fe2dc654c27f-g-fiber",
+              "ev-mvt-06-036-g-fiber",
+              "ev-mvt-db-fc4c3d59e6db-g-fiber",
+              "ev-mvt-db-a0ecf047182b-kcal",
+              "ev-mvt-db-c1fbf16009bd-kcal",
+              "ev-mvt-13-033-kcal",
+              "ev-mvt-db-d463b64dc45e-kcal",
+              "ev-fdc-db-fe2dc654c27f-kcal",
+              "ev-mvt-06-036-kcal",
+              "ev-mvt-db-fc4c3d59e6db-kcal",
+              "ev-mvt-db-a0ecf047182b-g-protein",
+              "ev-mvt-db-c1fbf16009bd-g-protein",
+              "ev-mvt-13-033-g-protein",
+              "ev-mvt-db-d463b64dc45e-g-protein",
+              "ev-fdc-db-fe2dc654c27f-g-protein",
+              "ev-mvt-06-036-g-protein",
+              "ev-mvt-db-fc4c3d59e6db-g-protein",
+              "ev-mvt-db-a0ecf047182b-mg-iron",
+              "ev-mvt-db-c1fbf16009bd-mg-iron",
+              "ev-mvt-13-033-mg-iron",
+              "ev-mvt-db-d463b64dc45e-mg-iron",
+              "ev-fdc-db-fe2dc654c27f-mg-iron",
+              "ev-mvt-06-036-mg-iron",
+              "ev-mvt-db-fc4c3d59e6db-mg-iron",
+              "ev-mvt-db-a0ecf047182b-mg-zinc",
+              "ev-mvt-db-c1fbf16009bd-mg-zinc",
+              "ev-mvt-13-033-mg-zinc",
+              "ev-mvt-db-d463b64dc45e-mg-zinc",
+              "ev-fdc-db-fe2dc654c27f-mg-zinc",
+              "ev-mvt-06-036-mg-zinc",
+              "ev-mvt-db-fc4c3d59e6db-mg-zinc",
+              "ev-mvt-db-a0ecf047182b-mg-calcium",
+              "ev-mvt-db-c1fbf16009bd-mg-calcium",
+              "ev-mvt-13-033-mg-calcium",
+              "ev-mvt-db-d463b64dc45e-mg-calcium",
+              "ev-fdc-db-fe2dc654c27f-mg-calcium",
+              "ev-mvt-06-036-mg-calcium",
+              "ev-mvt-db-fc4c3d59e6db-mg-calcium",
+              "ev-mvt-db-a0ecf047182b-mg-magnesium",
+              "ev-mvt-db-c1fbf16009bd-mg-magnesium",
+              "ev-mvt-13-033-mg-magnesium",
+              "ev-mvt-db-d463b64dc45e-mg-magnesium",
+              "ev-fdc-db-fe2dc654c27f-mg-magnesium",
+              "ev-mvt-06-036-mg-magnesium",
+              "ev-mvt-db-fc4c3d59e6db-mg-magnesium",
+              "ev-mvt-db-a0ecf047182b-mg-potassium",
+              "ev-mvt-db-c1fbf16009bd-mg-potassium",
+              "ev-mvt-13-033-mg-potassium",
+              "ev-mvt-db-d463b64dc45e-mg-potassium",
+              "ev-fdc-db-fe2dc654c27f-mg-potassium",
+              "ev-mvt-06-036-mg-potassium",
+              "ev-mvt-db-fc4c3d59e6db-mg-potassium",
+              "ev-mvt-db-a0ecf047182b-µg-folate",
+              "ev-mvt-db-c1fbf16009bd-µg-folate",
+              "ev-mvt-13-033-µg-folate",
+              "ev-mvt-db-d463b64dc45e-µg-folate",
+              "ev-fdc-db-fe2dc654c27f-µg-folate",
+              "ev-mvt-06-036-µg-folate",
+              "ev-mvt-db-fc4c3d59e6db-µg-folate",
+              "ev-mvt-db-a0ecf047182b-µg-b12",
+              "ev-mvt-db-c1fbf16009bd-µg-b12",
+              "ev-mvt-13-033-µg-b12",
+              "ev-mvt-db-d463b64dc45e-µg-b12",
+              "ev-fdc-db-fe2dc654c27f-µg-b12",
+              "ev-mvt-06-036-µg-b12",
+              "ev-mvt-db-fc4c3d59e6db-µg-b12",
+              "ev-mvt-db-a0ecf047182b-µg-vitamin-d",
+              "ev-mvt-db-c1fbf16009bd-µg-vitamin-d",
+              "ev-mvt-13-033-µg-vitamin-d",
+              "ev-mvt-db-d463b64dc45e-µg-vitamin-d",
+              "ev-mvt-06-036-µg-vitamin-d",
+              "ev-mvt-db-fc4c3d59e6db-µg-vitamin-d",
+              "ev-mvt-db-a0ecf047182b-mg-vitamin-c",
+              "ev-mvt-13-033-mg-vitamin-c",
+              "ev-mvt-db-d463b64dc45e-mg-vitamin-c",
+              "ev-fdc-db-fe2dc654c27f-mg-vitamin-c",
+              "ev-mvt-06-036-mg-vitamin-c",
+              "ev-mvt-db-fc4c3d59e6db-mg-vitamin-c",
+              "ev-mvt-db-a0ecf047182b-mg-vitamin-e",
+              "ev-mvt-db-c1fbf16009bd-mg-vitamin-e",
+              "ev-mvt-13-033-mg-vitamin-e",
+              "ev-mvt-db-d463b64dc45e-mg-vitamin-e",
+              "ev-fdc-db-fe2dc654c27f-mg-vitamin-e",
+              "ev-mvt-06-036-mg-vitamin-e",
+              "ev-mvt-db-fc4c3d59e6db-mg-vitamin-e",
+              "ev-mvt-db-a0ecf047182b-µg-vitamin-a-rae",
+              "ev-mvt-db-c1fbf16009bd-µg-vitamin-a-rae",
+              "ev-mvt-13-033-µg-vitamin-a-rae",
+              "ev-mvt-db-d463b64dc45e-µg-vitamin-a-rae",
+              "ev-fdc-db-fe2dc654c27f-µg-vitamin-a-rae",
+              "ev-mvt-06-036-µg-vitamin-a-rae",
+              "ev-mvt-db-fc4c3d59e6db-µg-vitamin-a-rae",
+              "ev-mvt-db-a0ecf047182b-µg-iodine",
+              "ev-mvt-db-c1fbf16009bd-µg-iodine",
+              "ev-mvt-13-033-µg-iodine",
+              "ev-mvt-db-d463b64dc45e-µg-iodine",
+              "ev-mvt-06-036-µg-iodine",
+              "ev-mvt-db-fc4c3d59e6db-µg-iodine",
+              "ev-mvt-db-a0ecf047182b-µg-selenium",
+              "ev-mvt-db-c1fbf16009bd-µg-selenium",
+              "ev-mvt-13-033-µg-selenium",
+              "ev-mvt-db-d463b64dc45e-µg-selenium",
+              "ev-fdc-db-fe2dc654c27f-µg-selenium",
+              "ev-mvt-06-036-µg-selenium",
+              "ev-mvt-db-fc4c3d59e6db-µg-selenium"
+            ],
+            "note": "Delskår 46.9/100 (rettens profil per 100 g: fiber 0.9575971731448764 g/100 g → 16.0/100; fiber 0.75 g/100 kcal → 24.9/100; protein 4.18 g/100 kcal → 83.5/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 63.3/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Uheldig næringsbelastning",
+            "contribution": 31.092591651943458,
+            "value": 88.83597614840988,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-db-a0ecf047182b-g-salt",
+              "ev-mvt-db-c1fbf16009bd-g-salt",
+              "ev-mvt-13-033-g-salt",
+              "ev-mvt-db-d463b64dc45e-g-salt",
+              "ev-fdc-db-fe2dc654c27f-g-salt",
+              "ev-mvt-06-036-g-salt",
+              "ev-mvt-db-fc4c3d59e6db-g-salt",
+              "ev-mvt-db-a0ecf047182b-g-saturated-fat",
+              "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+              "ev-mvt-13-033-g-saturated-fat",
+              "ev-mvt-db-d463b64dc45e-g-saturated-fat",
+              "ev-fdc-db-fe2dc654c27f-g-saturated-fat",
+              "ev-mvt-06-036-g-saturated-fat",
+              "ev-mvt-db-fc4c3d59e6db-g-saturated-fat",
+              "ev-mvt-db-a0ecf047182b-g-added-sugar",
+              "ev-mvt-db-c1fbf16009bd-g-added-sugar",
+              "ev-mvt-13-033-g-added-sugar",
+              "ev-mvt-db-d463b64dc45e-g-added-sugar",
+              "ev-mvt-06-036-g-added-sugar",
+              "ev-mvt-db-fc4c3d59e6db-g-added-sugar",
+              "ev-mvt-db-a0ecf047182b-kcal",
+              "ev-mvt-db-c1fbf16009bd-kcal",
+              "ev-mvt-13-033-kcal",
+              "ev-mvt-db-d463b64dc45e-kcal",
+              "ev-fdc-db-fe2dc654c27f-kcal",
+              "ev-mvt-06-036-kcal",
+              "ev-mvt-db-fc4c3d59e6db-kcal"
+            ],
+            "note": "Delskår 88.8/100 (rettens profil per 100 g: salt 0.2582155477031802 g/100 g → −7.7, salt 1.22 g/porsjon → −36.5; mettet fett 2.00113074204947 g/100 g → −20.0; tilsatt sukker 0 g/100 g → −0.0; energitetthet 127.99999999999999 kcal/100 g → 99.5/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Makroprofil/forholdstall",
+            "contribution": 12.70799537650663,
+            "value": 63.53997688253315,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-mvt-db-a0ecf047182b-g-carbohydrate",
+              "ev-mvt-db-c1fbf16009bd-g-carbohydrate",
+              "ev-mvt-13-033-g-carbohydrate",
+              "ev-mvt-db-d463b64dc45e-g-carbohydrate",
+              "ev-fdc-db-fe2dc654c27f-g-carbohydrate",
+              "ev-mvt-06-036-g-carbohydrate",
+              "ev-mvt-db-fc4c3d59e6db-g-carbohydrate",
+              "ev-mvt-db-a0ecf047182b-g-fiber",
+              "ev-mvt-db-c1fbf16009bd-g-fiber",
+              "ev-mvt-13-033-g-fiber",
+              "ev-mvt-db-d463b64dc45e-g-fiber",
+              "ev-fdc-db-fe2dc654c27f-g-fiber",
+              "ev-mvt-06-036-g-fiber",
+              "ev-mvt-db-fc4c3d59e6db-g-fiber",
+              "ev-mvt-db-a0ecf047182b-g-total-sugar",
+              "ev-mvt-db-c1fbf16009bd-g-total-sugar",
+              "ev-mvt-13-033-g-total-sugar",
+              "ev-mvt-db-d463b64dc45e-g-total-sugar",
+              "ev-fdc-db-fe2dc654c27f-g-total-sugar",
+              "ev-mvt-06-036-g-total-sugar",
+              "ev-mvt-db-fc4c3d59e6db-g-total-sugar",
+              "ev-mvt-db-a0ecf047182b-g-fat",
+              "ev-mvt-db-c1fbf16009bd-g-fat",
+              "ev-mvt-13-033-g-fat",
+              "ev-mvt-db-d463b64dc45e-g-fat",
+              "ev-fdc-db-fe2dc654c27f-g-fat",
+              "ev-mvt-06-036-g-fat",
+              "ev-mvt-db-fc4c3d59e6db-g-fat",
+              "ev-mvt-db-a0ecf047182b-g-saturated-fat",
+              "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+              "ev-mvt-13-033-g-saturated-fat",
+              "ev-mvt-db-d463b64dc45e-g-saturated-fat",
+              "ev-fdc-db-fe2dc654c27f-g-saturated-fat",
+              "ev-mvt-06-036-g-saturated-fat",
+              "ev-mvt-db-fc4c3d59e6db-g-saturated-fat"
+            ],
+            "note": "Delskår 63.5/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 6.9 % → 34.4; sukker/karbo 6.7 % → 93.3); fettkvalitet (mettet/totalt fett 36.8 % → 63.2/100)); renormalisert andel 20 %"
+          },
+          {
+            "label": "Kostråd-samsvar (matgruppe)",
+            "contribution": 6.15547703180212,
+            "value": 61.5547703180212,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Delskår 61.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 61.6/100 (massedekning 100 %)); renormalisert andel 10 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-db-a0ecf047182b-g-fiber",
+          "ev-mvt-db-c1fbf16009bd-g-fiber",
+          "ev-mvt-13-033-g-fiber",
+          "ev-mvt-db-d463b64dc45e-g-fiber",
+          "ev-fdc-db-fe2dc654c27f-g-fiber",
+          "ev-mvt-06-036-g-fiber",
+          "ev-mvt-db-fc4c3d59e6db-g-fiber",
+          "ev-mvt-db-a0ecf047182b-kcal",
+          "ev-mvt-db-c1fbf16009bd-kcal",
+          "ev-mvt-13-033-kcal",
+          "ev-mvt-db-d463b64dc45e-kcal",
+          "ev-fdc-db-fe2dc654c27f-kcal",
+          "ev-mvt-06-036-kcal",
+          "ev-mvt-db-fc4c3d59e6db-kcal",
+          "ev-mvt-db-a0ecf047182b-g-protein",
+          "ev-mvt-db-c1fbf16009bd-g-protein",
+          "ev-mvt-13-033-g-protein",
+          "ev-mvt-db-d463b64dc45e-g-protein",
+          "ev-fdc-db-fe2dc654c27f-g-protein",
+          "ev-mvt-06-036-g-protein",
+          "ev-mvt-db-fc4c3d59e6db-g-protein",
+          "ev-mvt-db-a0ecf047182b-mg-iron",
+          "ev-mvt-db-c1fbf16009bd-mg-iron",
+          "ev-mvt-13-033-mg-iron",
+          "ev-mvt-db-d463b64dc45e-mg-iron",
+          "ev-fdc-db-fe2dc654c27f-mg-iron",
+          "ev-mvt-06-036-mg-iron",
+          "ev-mvt-db-fc4c3d59e6db-mg-iron",
+          "ev-mvt-db-a0ecf047182b-mg-zinc",
+          "ev-mvt-db-c1fbf16009bd-mg-zinc",
+          "ev-mvt-13-033-mg-zinc",
+          "ev-mvt-db-d463b64dc45e-mg-zinc",
+          "ev-fdc-db-fe2dc654c27f-mg-zinc",
+          "ev-mvt-06-036-mg-zinc",
+          "ev-mvt-db-fc4c3d59e6db-mg-zinc",
+          "ev-mvt-db-a0ecf047182b-mg-calcium",
+          "ev-mvt-db-c1fbf16009bd-mg-calcium",
+          "ev-mvt-13-033-mg-calcium",
+          "ev-mvt-db-d463b64dc45e-mg-calcium",
+          "ev-fdc-db-fe2dc654c27f-mg-calcium",
+          "ev-mvt-06-036-mg-calcium",
+          "ev-mvt-db-fc4c3d59e6db-mg-calcium",
+          "ev-mvt-db-a0ecf047182b-mg-magnesium",
+          "ev-mvt-db-c1fbf16009bd-mg-magnesium",
+          "ev-mvt-13-033-mg-magnesium",
+          "ev-mvt-db-d463b64dc45e-mg-magnesium",
+          "ev-fdc-db-fe2dc654c27f-mg-magnesium",
+          "ev-mvt-06-036-mg-magnesium",
+          "ev-mvt-db-fc4c3d59e6db-mg-magnesium",
+          "ev-mvt-db-a0ecf047182b-mg-potassium",
+          "ev-mvt-db-c1fbf16009bd-mg-potassium",
+          "ev-mvt-13-033-mg-potassium",
+          "ev-mvt-db-d463b64dc45e-mg-potassium",
+          "ev-fdc-db-fe2dc654c27f-mg-potassium",
+          "ev-mvt-06-036-mg-potassium",
+          "ev-mvt-db-fc4c3d59e6db-mg-potassium",
+          "ev-mvt-db-a0ecf047182b-µg-folate",
+          "ev-mvt-db-c1fbf16009bd-µg-folate",
+          "ev-mvt-13-033-µg-folate",
+          "ev-mvt-db-d463b64dc45e-µg-folate",
+          "ev-fdc-db-fe2dc654c27f-µg-folate",
+          "ev-mvt-06-036-µg-folate",
+          "ev-mvt-db-fc4c3d59e6db-µg-folate",
+          "ev-mvt-db-a0ecf047182b-µg-b12",
+          "ev-mvt-db-c1fbf16009bd-µg-b12",
+          "ev-mvt-13-033-µg-b12",
+          "ev-mvt-db-d463b64dc45e-µg-b12",
+          "ev-fdc-db-fe2dc654c27f-µg-b12",
+          "ev-mvt-06-036-µg-b12",
+          "ev-mvt-db-fc4c3d59e6db-µg-b12",
+          "ev-mvt-db-a0ecf047182b-µg-vitamin-d",
+          "ev-mvt-db-c1fbf16009bd-µg-vitamin-d",
+          "ev-mvt-13-033-µg-vitamin-d",
+          "ev-mvt-db-d463b64dc45e-µg-vitamin-d",
+          "ev-mvt-06-036-µg-vitamin-d",
+          "ev-mvt-db-fc4c3d59e6db-µg-vitamin-d",
+          "ev-mvt-db-a0ecf047182b-mg-vitamin-c",
+          "ev-mvt-13-033-mg-vitamin-c",
+          "ev-mvt-db-d463b64dc45e-mg-vitamin-c",
+          "ev-fdc-db-fe2dc654c27f-mg-vitamin-c",
+          "ev-mvt-06-036-mg-vitamin-c",
+          "ev-mvt-db-fc4c3d59e6db-mg-vitamin-c",
+          "ev-mvt-db-a0ecf047182b-mg-vitamin-e",
+          "ev-mvt-db-c1fbf16009bd-mg-vitamin-e",
+          "ev-mvt-13-033-mg-vitamin-e",
+          "ev-mvt-db-d463b64dc45e-mg-vitamin-e",
+          "ev-fdc-db-fe2dc654c27f-mg-vitamin-e",
+          "ev-mvt-06-036-mg-vitamin-e",
+          "ev-mvt-db-fc4c3d59e6db-mg-vitamin-e",
+          "ev-mvt-db-a0ecf047182b-µg-vitamin-a-rae",
+          "ev-mvt-db-c1fbf16009bd-µg-vitamin-a-rae",
+          "ev-mvt-13-033-µg-vitamin-a-rae",
+          "ev-mvt-db-d463b64dc45e-µg-vitamin-a-rae",
+          "ev-fdc-db-fe2dc654c27f-µg-vitamin-a-rae",
+          "ev-mvt-06-036-µg-vitamin-a-rae",
+          "ev-mvt-db-fc4c3d59e6db-µg-vitamin-a-rae",
+          "ev-mvt-db-a0ecf047182b-µg-iodine",
+          "ev-mvt-db-c1fbf16009bd-µg-iodine",
+          "ev-mvt-13-033-µg-iodine",
+          "ev-mvt-db-d463b64dc45e-µg-iodine",
+          "ev-mvt-06-036-µg-iodine",
+          "ev-mvt-db-fc4c3d59e6db-µg-iodine",
+          "ev-mvt-db-a0ecf047182b-µg-selenium",
+          "ev-mvt-db-c1fbf16009bd-µg-selenium",
+          "ev-mvt-13-033-µg-selenium",
+          "ev-mvt-db-d463b64dc45e-µg-selenium",
+          "ev-fdc-db-fe2dc654c27f-µg-selenium",
+          "ev-mvt-06-036-µg-selenium",
+          "ev-mvt-db-fc4c3d59e6db-µg-selenium",
+          "ev-mvt-db-a0ecf047182b-g-salt",
+          "ev-mvt-db-c1fbf16009bd-g-salt",
+          "ev-mvt-13-033-g-salt",
+          "ev-mvt-db-d463b64dc45e-g-salt",
+          "ev-fdc-db-fe2dc654c27f-g-salt",
+          "ev-mvt-06-036-g-salt",
+          "ev-mvt-db-fc4c3d59e6db-g-salt",
+          "ev-mvt-db-a0ecf047182b-g-saturated-fat",
+          "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+          "ev-mvt-13-033-g-saturated-fat",
+          "ev-mvt-db-d463b64dc45e-g-saturated-fat",
+          "ev-fdc-db-fe2dc654c27f-g-saturated-fat",
+          "ev-mvt-06-036-g-saturated-fat",
+          "ev-mvt-db-fc4c3d59e6db-g-saturated-fat",
+          "ev-mvt-db-a0ecf047182b-g-added-sugar",
+          "ev-mvt-db-c1fbf16009bd-g-added-sugar",
+          "ev-mvt-13-033-g-added-sugar",
+          "ev-mvt-db-d463b64dc45e-g-added-sugar",
+          "ev-mvt-06-036-g-added-sugar",
+          "ev-mvt-db-fc4c3d59e6db-g-added-sugar",
+          "ev-mvt-db-a0ecf047182b-kcal",
+          "ev-mvt-db-c1fbf16009bd-kcal",
+          "ev-mvt-13-033-kcal",
+          "ev-mvt-db-d463b64dc45e-kcal",
+          "ev-fdc-db-fe2dc654c27f-kcal",
+          "ev-mvt-06-036-kcal",
+          "ev-mvt-db-fc4c3d59e6db-kcal",
+          "ev-mvt-db-a0ecf047182b-g-carbohydrate",
+          "ev-mvt-db-c1fbf16009bd-g-carbohydrate",
+          "ev-mvt-13-033-g-carbohydrate",
+          "ev-mvt-db-d463b64dc45e-g-carbohydrate",
+          "ev-fdc-db-fe2dc654c27f-g-carbohydrate",
+          "ev-mvt-06-036-g-carbohydrate",
+          "ev-mvt-db-fc4c3d59e6db-g-carbohydrate",
+          "ev-mvt-db-a0ecf047182b-g-fiber",
+          "ev-mvt-db-c1fbf16009bd-g-fiber",
+          "ev-mvt-13-033-g-fiber",
+          "ev-mvt-db-d463b64dc45e-g-fiber",
+          "ev-fdc-db-fe2dc654c27f-g-fiber",
+          "ev-mvt-06-036-g-fiber",
+          "ev-mvt-db-fc4c3d59e6db-g-fiber",
+          "ev-mvt-db-a0ecf047182b-g-total-sugar",
+          "ev-mvt-db-c1fbf16009bd-g-total-sugar",
+          "ev-mvt-13-033-g-total-sugar",
+          "ev-mvt-db-d463b64dc45e-g-total-sugar",
+          "ev-fdc-db-fe2dc654c27f-g-total-sugar",
+          "ev-mvt-06-036-g-total-sugar",
+          "ev-mvt-db-fc4c3d59e6db-g-total-sugar",
+          "ev-mvt-db-a0ecf047182b-g-fat",
+          "ev-mvt-db-c1fbf16009bd-g-fat",
+          "ev-mvt-13-033-g-fat",
+          "ev-mvt-db-d463b64dc45e-g-fat",
+          "ev-fdc-db-fe2dc654c27f-g-fat",
+          "ev-mvt-06-036-g-fat",
+          "ev-mvt-db-fc4c3d59e6db-g-fat",
+          "ev-mvt-db-a0ecf047182b-g-saturated-fat",
+          "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+          "ev-mvt-13-033-g-saturated-fat",
+          "ev-mvt-db-d463b64dc45e-g-saturated-fat",
+          "ev-fdc-db-fe2dc654c27f-g-saturated-fat",
+          "ev-mvt-06-036-g-saturated-fat",
+          "ev-mvt-db-fc4c3d59e6db-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+          "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+          "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 52.84313020169005,
+      "confidence": 0.3879073419709464,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-12-29T09:08:20.191Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 12.298761747041256,
+            "value": 44.27554228934852,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-laks",
+              "ev-pn-co2e-ing-kokt-ris",
+              "ev-pn-co2e-ing-creme-fraiche",
+              "ev-agb-fb-co2e-ing-sterk-chilisaus",
+              "ev-pn-co2e-ing-mvt-gulrot",
+              "ev-pn-co2e-ing-frosne-erter"
+            ],
+            "note": "Delskår 44.3/100 (rettens massevektede intensitet: 5.898214 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 9.947344829064022,
+            "value": 59.68406897438413,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-laks",
+              "ev-pn-land-ing-kokt-ris",
+              "ev-pn-land-ing-creme-fraiche",
+              "ev-pn-land-ing-mvt-gulrot",
+              "ev-pn-land-ing-frosne-erter"
+            ],
+            "note": "Delskår 59.7/100 (rettens massevektede intensitet: 4.73481 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 6.196311728218052,
+            "value": 55.76680555396247,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-fb-ecotox-ing-laks",
+              "ev-agb-fb-ecotox-ing-kokt-ris",
+              "ev-agb-fb-ecotox-ing-creme-fraiche",
+              "ev-agb-fb-ecotox-ing-sterk-chilisaus",
+              "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-fb-ecotox-ing-frosne-erter"
+            ],
+            "note": "Delskår 55.8/100 (rettens massevektede intensitet: 57.954762 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 2.305862957061306,
+            "value": 20.752766613551756,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-laks",
+              "ev-pn-watersc-ing-kokt-ris",
+              "ev-pn-watersc-ing-creme-fraiche",
+              "ev-agb-fb-watersc-ing-sterk-chilisaus",
+              "ev-pn-watersc-ing-mvt-gulrot",
+              "ev-pn-watersc-ing-frosne-erter"
+            ],
+            "note": "Delskår 20.8/100 (rettens massevektede intensitet: 29973.27619 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 15.462962962962964,
+            "value": 69.58333333333334,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-laks",
+              "ev-deduce-bio-ing-kokt-ris",
+              "ev-deduce-bio-ing-creme-fraiche",
+              "ev-deduce-bio-ing-sterk-chilisaus",
+              "ev-deduce-bio-ing-mvt-gulrot",
+              "ev-deduce-bio-ing-frosne-erter"
+            ],
+            "note": "Delskår 69.6/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 69.6/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 6.631885977342457,
+            "value": 59.68697379608212,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-laks",
+              "ev-pn-so2e-ing-kokt-ris",
+              "ev-pn-so2e-ing-creme-fraiche",
+              "ev-pn-so2e-ing-mvt-gulrot",
+              "ev-pn-so2e-ing-frosne-erter",
+              "ev-pn-po4e-ing-laks",
+              "ev-pn-po4e-ing-kokt-ris",
+              "ev-pn-po4e-ing-creme-fraiche",
+              "ev-pn-po4e-ing-mvt-gulrot",
+              "ev-pn-po4e-ing-frosne-erter"
+            ],
+            "note": "Delskår 59.7/100 (rettens massevektede intensitet: snitt av 32.829241 g SO2e/kg → 100 − 15·log2(1 + v/10) og 86.898481 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-laks",
+          "ev-pn-co2e-ing-kokt-ris",
+          "ev-pn-co2e-ing-creme-fraiche",
+          "ev-agb-fb-co2e-ing-sterk-chilisaus",
+          "ev-pn-co2e-ing-mvt-gulrot",
+          "ev-pn-co2e-ing-frosne-erter",
+          "ev-pn-land-ing-laks",
+          "ev-pn-land-ing-kokt-ris",
+          "ev-pn-land-ing-creme-fraiche",
+          "ev-pn-land-ing-mvt-gulrot",
+          "ev-pn-land-ing-frosne-erter",
+          "ev-agb-fb-ecotox-ing-laks",
+          "ev-agb-fb-ecotox-ing-kokt-ris",
+          "ev-agb-fb-ecotox-ing-creme-fraiche",
+          "ev-agb-fb-ecotox-ing-sterk-chilisaus",
+          "ev-agb-ecotox-ing-mvt-gulrot",
+          "ev-agb-fb-ecotox-ing-frosne-erter",
+          "ev-pn-watersc-ing-laks",
+          "ev-pn-watersc-ing-kokt-ris",
+          "ev-pn-watersc-ing-creme-fraiche",
+          "ev-agb-fb-watersc-ing-sterk-chilisaus",
+          "ev-pn-watersc-ing-mvt-gulrot",
+          "ev-pn-watersc-ing-frosne-erter",
+          "ev-deduce-bio-ing-laks",
+          "ev-deduce-bio-ing-kokt-ris",
+          "ev-deduce-bio-ing-creme-fraiche",
+          "ev-deduce-bio-ing-sterk-chilisaus",
+          "ev-deduce-bio-ing-mvt-gulrot",
+          "ev-deduce-bio-ing-frosne-erter",
+          "ev-pn-so2e-ing-laks",
+          "ev-pn-so2e-ing-kokt-ris",
+          "ev-pn-so2e-ing-creme-fraiche",
+          "ev-pn-so2e-ing-mvt-gulrot",
+          "ev-pn-so2e-ing-frosne-erter",
+          "ev-pn-po4e-ing-laks",
+          "ev-pn-po4e-ing-kokt-ris",
+          "ev-pn-po4e-ing-creme-fraiche",
+          "ev-pn-po4e-ing-mvt-gulrot",
+          "ev-pn-po4e-ing-frosne-erter"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 70.49115815389358,
+      "confidence": 0.36246498599439775,
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-29T09:08:20.191Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 49.3 % av kaloriene og trekker skåren til 70.5/100.",
+        "factors": [
+          {
+            "label": "Plantebaserte ingredienser",
+            "contribution": 0.5072327738515902,
+            "value": 100,
+            "weight": 0.507233,
+            "evidenceIds": [],
+            "note": "kaloriandel 50.7 % × velferdsverdi 1,0 (plantebasert)"
+          },
+          {
+            "label": "Laks",
+            "contribution": 0.19088996668607247,
+            "value": 38.46,
+            "weight": 0.307807,
+            "evidenceIds": [],
+            "note": "kaloriandel 30.8 % × √(velferd 38.5/100) = 0.1909 (welfare@1.0.0, confidence 0.40)"
+          },
+          {
+            "label": "Crème fraîche",
+            "contribution": 0.1414673865713546,
+            "value": 58.5,
+            "weight": 0.18496,
+            "evidenceIds": [],
+            "note": "kaloriandel 18.5 % × √(velferd 58.5/100) = 0.1415 (welfare@1.0.0, confidence 0.30)"
+          }
+        ],
+        "evidenceIds": [
+          "ev-fhr-ing-laks-wq_feeding",
+          "ev-fhr-ing-laks-wq_environment",
+          "ev-fhr-ing-laks-wq_health",
+          "ev-fhr-ing-laks-wq_behaviour",
+          "ev-fhr-ing-laks-wq_slaughter",
+          "ev-animalia-cattle-ing-creme-fraiche-wq_feeding",
+          "ev-animalia-cattle-ing-creme-fraiche-wq_environment",
+          "ev-animalia-cattle-ing-creme-fraiche-wq_health",
+          "ev-animalia-cattle-ing-creme-fraiche-wq_behaviour",
+          "ev-animalia-cattle-ing-creme-fraiche-wq_slaughter"
+        ],
+        "caveats": [
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 62.589672705833074,
+      "confidence": 0.47459150615982076,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2026-12-29T09:08:20.191Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 66.37918106715962,
+            "value": 66.37918106715962,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "66.4/100 (health-recipe@1.3.0), eksponent 0.3"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 52.84313020169005,
+            "value": 52.84313020169005,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "52.8/100 (environment-recipe@1.1.0), eksponent 0.35"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 70.49115815389358,
+            "value": 70.49115815389358,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "70.5/100 (welfare-recipe@2.1.0), eksponent 0.35"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+        ]
+      },
+      "isExampleData": false
+    }
+  ],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "status": "published",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T21:27:18.411Z",
+  "updatedAt": "2026-12-29T10:35:47.524Z"
+}

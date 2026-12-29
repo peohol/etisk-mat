@@ -241,8 +241,23 @@ export function compareWithFasit(view: RecipeView, fasit: RecipeFasit): FasitCom
   return result;
 }
 
-/** Beskrivende felt på en linje. De inngår ikke i beregningen, og databasen lagrer ikke alle. */
-const DESCRIPTIVE_LINE_FIELDS = ["note", "form", "condition", "section"] as const;
+/**
+ * Felt på en linje som ikke er selve mengden eller varen: beskrivelser, og hva pipelinen vet om linjen.
+ * Databasen lagrer ikke alle, og en oppskrift som ble gjort synlig før et felt ble lagret, mangler det til den
+ * lagres på nytt (#924). Noen av dem kan likevel avgjøre vekten, så fasittesten regner også på nettstedets
+ * egne linjer.
+ */
+const DESCRIPTIVE_LINE_FIELDS = [
+  "note",
+  "form",
+  "condition",
+  "section",
+  "isGarnish",
+  "gramPerServing",
+  "sourceLines",
+  "unspecifiedAccepted",
+  "confirmedIngredientId",
+] as const;
 
 /** Linjen slik beregningen ser den. */
 function calculationLine(line: RecipeIngredient): string {

@@ -36,6 +36,9 @@ oppskriftskjøring og agentkøen:
 5. **Hull i tilbakeholdte oppskrifter teller.** `pendingIngredientIds` i referansedataen
    (`sync:reference`) har ingrediensene i oppskrifter til vurdering og i tilbakeholdte. Et utkast teller
    fortsatt først når det er godkjent som ny ingrediens.
+6. **Utkast og Matvaretabellen-korpuset har ett felles navnerom** (28.12.2026, PR 909). Slugen er unik i
+   databasen. `acquire-gaps` og `acquire` henter derfor ikke en vare som alt er et utkast, og en variant får
+   eget navn («Kylling, filet») når basisnavnet er brukt. En test stopper like navn i filene.
 
 ## Konsekvenser
 

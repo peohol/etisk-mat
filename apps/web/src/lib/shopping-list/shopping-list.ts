@@ -13,6 +13,7 @@ import {
 } from "@etisk-mat/domain";
 import { SupabaseShoppingListRepository } from "@etisk-mat/repository";
 import type { RecipeView } from "@/lib/recipe-data";
+import { ingredientNameList, upperFirst } from "@/lib/text";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import {
@@ -23,16 +24,27 @@ import {
 } from "./aggregate";
 
 /**
- * Navn og kategori per ingrediens-id, fra linjene i de planlagte rettene (samme navn og kategori som på
- * oppskriftssiden, og aldri en ingrediens uten navn).
+ * Navn og kategori per ingrediens-id, fra linjene i de planlagte rettene (aldri en ingrediens uten navn). Navnet har
+ * med egenskapene man må vite i butikken: «Kvernet kalvekjøtt». Trenger rettene ulike varianter, nevnes alle.
  */
 export function ingredientMeta(
   views: readonly Pick<RecipeView, "ingredients">[],
 ): ReadonlyMap<string, ShoppingIngredientMeta> {
+  const variants = new Map<string, { names: Set<string>; category: IngredientCategory }>();
+  for (const line of views.flatMap((view) => view.ingredients)) {
+    const known = variants.get(line.ingredientId);
+    if (known) known.names.add(line.purchaseName);
+    else
+      variants.set(line.ingredientId, {
+        names: new Set([line.purchaseName]),
+        category: line.category,
+      });
+  }
   return new Map(
-    views
-      .flatMap((view) => view.ingredients)
-      .map((line) => [line.ingredientId, { name: line.name, category: line.category }]),
+    [...variants].map(([id, { names, category }]) => [
+      id,
+      { name: upperFirst(ingredientNameList([...names])), category },
+    ]),
   );
 }
 
@@ -50,27 +62,37 @@ export interface MyShoppingListData {
   list: ShoppingListView;
 }
 
+/** Rettens linjer til handlelista, med masse og pris for hele oppskriften. */
+export const viewContributions = (
+  view: Pick<RecipeView, "ingredientContributions" | "ingredients">,
+): ShoppingContribution[] =>
+  view.ingredientContributions.map((contribution, index) => {
+    const line = view.ingredients[index];
+    return {
+      ingredientId: contribution.ingredientId,
+      grams: contribution.grams,
+      ...(line?.estimateBasis !== undefined
+        ? { estimate: line.estimatedPortion ? ("portion" as const) : ("calculation" as const) }
+        : {}),
+      priceCentralNok: contribution.priceCentralNok,
+      priceLowNok: contribution.priceLowNok,
+      priceHighNok: contribution.priceHighNok,
+      priceUncorrected: contribution.priceUncorrected,
+      priceEstimatedFrom: contribution.priceEstimatedFrom,
+    };
+  });
+
 /**
- * Rettens bidrag til handlelista: masse og pris for linjene med ingrediensene brukeren mangler. En
- * ingrediens uten masse er med uten mengde og pris.
+ * Bidragene for ingrediensene brukeren mangler. En ingrediens uten masse er med uten mengde og pris.
  */
 export function shoppingContributions(
-  view: Pick<RecipeView, "ingredientContributions">,
+  view: Pick<RecipeView, "ingredientContributions" | "ingredients">,
   missingIngredientIds: readonly string[],
 ): ShoppingContribution[] {
+  const all = viewContributions(view);
   return missingIngredientIds.flatMap((ingredientId): ShoppingContribution[] => {
-    const lines = view.ingredientContributions.filter((line) => line.ingredientId === ingredientId);
-    return lines.length > 0
-      ? lines.map((line) => ({
-          ingredientId,
-          grams: line.grams,
-          priceCentralNok: line.priceCentralNok,
-          priceLowNok: line.priceLowNok,
-          priceHighNok: line.priceHighNok,
-          priceUncorrected: line.priceUncorrected,
-          priceEstimatedFrom: line.priceEstimatedFrom,
-        }))
-      : [{ ingredientId }];
+    const lines = all.filter((line) => line.ingredientId === ingredientId);
+    return lines.length > 0 ? lines : [{ ingredientId }];
   });
 }
 

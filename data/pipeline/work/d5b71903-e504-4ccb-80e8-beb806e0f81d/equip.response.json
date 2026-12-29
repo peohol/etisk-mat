@@ -3,158 +3,19 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: laksefileter uten skinn og bein, panko, hvetemel, salt, nykvernet pepper, olivenolje og nypresset sitronsaft.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 4,
-          "displayUnit": "stk",
-          "note": "fileter"
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 237,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "note": "til å dekke laksen med"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 237,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 6,
-          "note": "til å vende laksen i"
-        }
+      "kind": "preheat",
+      "text": "Sett ovnen på 190 °C.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn"
       ]
     },
     {
       "id": "s-1",
       "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyr: stekebrett, ovn, målebeger, måleskjeer, sleiv, grytekluter, en vid melform, en pankoform og en stor sitronsaftbolle.",
-      "equipment": [
-        "Stekebrett",
-        "Ovn",
-        "Målebeger",
-        "Måleskjeer",
-        "Sleiv",
-        "2 grytekluter",
-        "Melform",
-        "Pankoform",
-        "Sitronsaftbolle"
-      ]
-    },
-    {
-      "id": "s-2",
-      "order": 2,
       "kind": "prep",
-      "text": "Mål opp hvetemel, salt og pepper, og bland dem i melformen.",
+      "text": "Bland hvetemel, salt og pepper i en vid form. Ha pankoen i en annen form og sitronsaften i en stor bolle.",
       "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 237,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Måleskjeer",
-        "Sleiv",
-        "Melform"
-      ],
-      "introducesContainers": [
-        {
-          "id": "melform",
-          "label": "melform"
-        }
-      ]
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "measure",
-      "text": "Mål opp pankoen, og ha den i pankoformen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 237,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Pankoform"
-      ],
-      "introducesContainers": [
-        {
-          "id": "pankoform",
-          "label": "pankoform"
-        }
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "prep",
-      "text": "Ha sitronsaften i sitronsaftbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 6
-        }
-      ],
-      "equipment": [
-        "Sitronsaftbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "sitronsaftbolle",
-          "label": "sitronsaftbolle"
-        }
-      ]
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "preheat",
-      "text": "Sett ovnen på 190 °C.",
-      "equipment": [
-        "Ovn"
-      ]
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "combine",
-      "text": "Vend laksen først i melblandingen i melformen, så i sitronsaften i sitronsaftbollen og til slutt i pankoen i pankoformen. Bruk én hånd til det tørre og én til det våte.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        },
         {
           "recipeIngredientPosition": 3
         },
@@ -165,33 +26,42 @@
           "recipeIngredientPosition": 5
         },
         {
-          "recipeIngredientPosition": 6
+          "recipeIngredientPosition": 1
         },
         {
-          "recipeIngredientPosition": 1
+          "recipeIngredientPosition": 6
         }
       ],
       "equipment": [
-        "Melform",
-        "Sitronsaftbolle",
-        "Pankoform"
-      ],
-      "usesContainerIds": [
-        "melform",
-        "sitronsaftbolle",
-        "pankoform"
-      ],
-      "dependsOn": [
-        "s-2",
-        "s-3",
-        "s-4"
+        "vid form til melblandingen",
+        "vid form til pankoen",
+        "stor bolle",
+        "målebeger",
+        "måleskjeer",
+        "gaffel"
       ]
     },
     {
-      "id": "s-7",
-      "order": 7,
+      "id": "s-2",
+      "order": 2,
       "kind": "combine",
-      "text": "Dekk laksen med olivenolje, og legg den på stekebrettet.",
+      "text": "Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "vid form til melblandingen",
+        "vid form til pankoen",
+        "stor bolle"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Dekk laksen med olivenolje, og legg den på et stekebrett.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -201,15 +71,12 @@
         }
       ],
       "equipment": [
-        "Stekebrett"
-      ],
-      "dependsOn": [
-        "s-6"
+        "stekebrett"
       ]
     },
     {
-      "id": "s-8",
-      "order": 8,
+      "id": "s-4",
+      "order": 4,
       "kind": "bake",
       "text": "Stek laksen midt i ovnen i 27 minutter, eller til den er nesten gjennomstekt.",
       "ingredientRefs": [
@@ -218,71 +85,40 @@
         }
       ],
       "equipment": [
-        "Stekebrett",
-        "Ovn"
+        "stekebrett",
+        "ovn"
       ],
       "timer": {
         "durationSeconds": 1620,
-        "label": "Stek laksen"
-      },
-      "sensoryCue": "til laksen er nesten gjennomstekt",
-      "dependsOn": [
-        "s-5",
-        "s-7"
-      ]
+        "label": "Stek laksen",
+        "optional": true
+      }
     },
     {
-      "id": "s-9",
-      "order": 9,
+      "id": "s-5",
+      "order": 5,
       "kind": "bake",
-      "text": "Ta stekebrettet ut av ovnen med grytekluter, og slå på grillelementet i ovnen.",
-      "equipment": [
-        "Stekebrett",
-        "Ovn",
-        "2 grytekluter"
-      ],
-      "dependsOn": [
-        "s-8"
-      ]
-    },
-    {
-      "id": "s-10",
-      "order": 10,
-      "kind": "bake",
-      "text": "Sett stekebrettet under grillelementet i ovnen, og stek til laksen er godt brunet.",
+      "text": "Ta laksen ut, slå på grillelementet, og la det bli varmt. Sett laksen inn igjen under grillen til den er godt brunet.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
         }
       ],
       "equipment": [
-        "Stekebrett",
-        "Ovn"
-      ],
-      "sensoryCue": "til laksen er godt brunet",
-      "dependsOn": [
-        "s-9"
+        "stekebrett",
+        "ovn",
+        "2 grytekluter"
       ]
     },
     {
-      "id": "s-11",
-      "order": 11,
+      "id": "s-6",
+      "order": 6,
       "kind": "serve",
-      "text": "Ta stekebrettet ut av ovnen med grytekluter, og server laksen med en gang.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Stekebrett",
-        "2 grytekluter"
-      ],
-      "dependsOn": [
-        "s-10"
-      ]
+      "text": "Server med en gang.",
+      "ingredientRefs": [],
+      "equipment": []
     }
   ],
-  "confidence": 0.88,
+  "confidence": 0.9,
   "status": "needs_review"
 }

@@ -1,4 +1,5 @@
 import { ediblePriceFactor } from "./ediblePrice";
+import { isDrainedWeight } from "./priceSnapshot";
 import type { PackageWeightKind } from "./packageWeightNote";
 import type { PriceObservation } from "./priceSnapshot";
 import { lookupUnit } from "./quantityNotation";
@@ -88,8 +89,7 @@ function shareOfItem(
   return Math.abs(total.quantity - count * contents) <= total.quantity * 0.02 ? 1 / count : null;
 }
 
-const isDrained = ({ weightSource }: PackageItem): boolean =>
-  weightSource === "drained" || weightSource === "drained_estimated";
+const isDrained = ({ weightSource }: PackageItem): boolean => isDrainedWeight(weightSource);
 
 /** Spiselig vekt av én beholder (`countedUnit`) av butikkvaren, i hele gram. Ren funksjon. */
 export function packageWeight(

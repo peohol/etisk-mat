@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { estimateRecipeNutrientsPerServing } from "./index";
+import {
+  closedGapsForRecipe,
+  energyBaseForScaling,
+  estimateRecipeNutrientsPerServing,
+} from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -13,12 +17,15 @@ const SOURCE = {
   reliabilityTier: "unknown",
 };
 
-function ing(id: string, opts: { density?: number } = {}): Ingredient {
+function ing(
+  id: string,
+  opts: { density?: number; category?: Ingredient["category"] } = {},
+): Ingredient {
   return Ingredient.parse({
     id,
     canonicalName: id,
     slug: id,
-    category: "annet",
+    category: opts.category ?? "annet",
     ...(opts.density !== undefined ? { densityGramPerMl: opts.density } : {}),
     evidenceIds: [],
     isExampleData: true,
@@ -78,6 +85,7 @@ function run(
   ingredients: Ingredient[],
   evidence: EvidenceItem[],
   servings = 2,
+  notApplicableIngredientIds?: ReadonlySet<string>,
 ) {
   const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -91,6 +99,7 @@ function run(
     recipe: recipeOf(lines, servings),
     ingredientsById,
     evidenceByIngredientId,
+    notApplicableIngredientIds,
   });
 }
 
@@ -322,5 +331,131 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.nutrientsPerServing.g_salt).toBeUndefined();
     expect(r.complete).toBe(false);
     expect(r.caveats.some((c) => c.toLowerCase().includes("ingen linjer fikk masse"))).toBe(true);
+  });
+});
+
+describe("næring «ikke aktuelt» (#884)", () => {
+  // 100 g × 200 kcal/100 g = 200 kcal. Sukkerkuløren (2,875 g) har ingen næringstall.
+  const lines = [line("mat", "g", 100), line("sukkerkulor", "g", 2.875)];
+  const ingredients = [ing("mat"), ing("sukkerkulor")];
+  const evidence = [nut("mat", "kcal", 200), nut("mat", "g_salt", 1)];
+  const notApplicable = new Set(["sukkerkulor"]);
+
+  it("teller som dekket med bidrag 0, så energien i de andre linjene ikke skaleres opp", () => {
+    const r = run(lines, ingredients, evidence, 1, notApplicable);
+    expect(r.energyPerServing.kcal).toMatchObject({
+      amountPerServing: 200,
+      contributingLines: 1,
+      notApplicableLines: 1,
+      complete: true,
+    });
+    expect(r.nutrientsPerServing.g_salt).toMatchObject({ gramsPerServing: 1, complete: true });
+    expect(energyBaseForScaling(r)).toEqual({ baseKcalPerServing: 200, isEstimate: false });
+  });
+
+  it("uten avgjørelsen er linjen fortsatt «mangler», og grunnlaget er et anslag", () => {
+    const r = run(lines, ingredients, evidence, 1);
+    expect(r.energyPerServing.kcal?.complete).toBe(false);
+    // 200 ÷ (100 ÷ 102,875) = 205,75.
+    const base = energyBaseForScaling(r);
+    expect(base?.baseKcalPerServing).toBeCloseTo(205.75, 6);
+    expect(base?.isEstimate).toBe(true);
+  });
+
+  it("skjuler ikke at en annen linje mangler næringstall", () => {
+    const r = run(
+      [...lines, line("ukjent", "g", 5)],
+      [...ingredients, ing("ukjent")],
+      evidence,
+      1,
+      notApplicable,
+    );
+    expect(r.energyPerServing.kcal?.complete).toBe(false);
+    // Bare de 5 grammene mangler: 200 ÷ (102,875 ÷ 107,875) = 209,7205…
+    expect(energyBaseForScaling(r)?.baseKcalPerServing).toBeCloseTo(209.720535, 5);
+    expect(energyBaseForScaling(r)?.isEstimate).toBe(true);
+  });
+
+  it("en linje uten masse hindrer ikke et fullt grunnlag når næring er «ikke aktuelt»", () => {
+    const unweighed = [line("mat", "g", 100), line("sukkerkulor", "ml", 500)];
+    const without = run(unweighed, ingredients, evidence, 1);
+    expect(without.massComplete).toBe(false);
+    expect(energyBaseForScaling(without)).toBeNull();
+    const r = run(unweighed, ingredients, evidence, 1, notApplicable);
+    expect(r.massComplete).toBe(true);
+    expect(energyBaseForScaling(r)).toEqual({ baseKcalPerServing: 200, isEstimate: false });
+  });
+});
+
+describe("«ikke aktuelt» for sauser og smakstilsetninger gjelder bare smaksmengder (#890)", () => {
+  const evidence = [nut("mat", "kcal", 200), nut("mat", "g_salt", 1)];
+  const notApplicable = new Set(["sennep"]);
+  /** 100 g mat og sennep: 1 ts = 5 ml, 1 ss = 15 ml. */
+  const dish = (
+    sennep: Record<string, unknown>[],
+    opts: Parameters<typeof ing>[1] = { density: 1.05, category: "sauser_smakstilsetninger" },
+  ) =>
+    run(
+      [line("mat", "g", 100), ...sennep],
+      [ing("mat"), ing("sennep", opts)],
+      evidence,
+      1,
+      notApplicable,
+    );
+  const isComplete = (r: ReturnType<typeof run>) =>
+    r.massComplete &&
+    r.energyPerServing.kcal?.complete === true &&
+    r.nutrientsPerServing.g_salt?.complete === true;
+
+  it("teller som 0 til og med 1 ss, og som manglende over", () => {
+    expect(isComplete(dish([line("sennep", "ml", 5)]))).toBe(true);
+    expect(isComplete(dish([line("sennep", "ml", 15)]))).toBe(true);
+    expect(isComplete(dish([line("sennep", "g", 15)]))).toBe(true);
+    expect(isComplete(dish([line("sennep", "ml", 30)]))).toBe(false);
+    expect(isComplete(dish([line("sennep", "g", 16)]))).toBe(false);
+  });
+
+  it("summerer linjene med samme ingrediens", () => {
+    expect(isComplete(dish([line("sennep", "ml", 10), line("sennep", "ml", 10)]))).toBe(false);
+  });
+
+  it("uten tetthet gjelder samme grense, så 2 ss uten vekt blir ikke skjult", () => {
+    const noDensity = { category: "sauser_smakstilsetninger" } as const;
+    expect(isComplete(dish([line("sennep", "ml", 5)], noDensity))).toBe(true);
+    expect(isComplete(dish([line("sennep", "ml", 30)], noDensity))).toBe(false);
+  });
+
+  it("en linje uten mengde er uendret", () => {
+    const toTaste = { ingredientId: "sennep", unspecifiedQuantity: true, optional: false };
+    expect(isComplete(dish([toTaste]))).toBe(true);
+    expect(isComplete(dish([toTaste, line("sennep", "ml", 30)]))).toBe(false);
+  });
+
+  it("hullet er avklart i oppskriften etter samme grense, også gjennom en underoppskrift (#938)", () => {
+    const keys = new Set(["sennep::nutrition", "sennep::price", "mat::environment"]);
+    const sauce = ing("sennep", { density: 1.05, category: "sauser_smakstilsetninger" });
+    const ingredientsById = new Map([sauce, ing("mat", { density: 1 })].map((i) => [i.id, i]));
+    const closed = (lines: Record<string, unknown>[], sub?: Recipe) =>
+      closedGapsForRecipe(recipeOf(lines, 1), keys, {
+        recipesById: new Map(sub ? [[sub.id, sub]] : []),
+        ingredientsById,
+      });
+    const toTaste = { ingredientId: "sennep", unspecifiedQuantity: true, optional: false };
+    expect(closed([line("sennep", "ml", 5)])).toEqual(keys);
+    expect(closed([toTaste])).toEqual(keys);
+    // 50 ml er mer enn 1 ss: næringen er åpen, men klima og pris er uendret.
+    const open = new Set(["sennep::price", "mat::environment"]);
+    expect(closed([line("sennep", "ml", 50)])).toEqual(open);
+    // 200 g av en underoppskrift som er 40 g sennep av 200 g.
+    const dressing = {
+      ...recipeOf([line("sennep", "g", 40), line("mat", "g", 160)], 1),
+      id: "dressing",
+    };
+    const linked = { ...line("mat", "g", 200), subRecipeId: "dressing" };
+    expect(closed([linked], dressing)).toEqual(open);
+  });
+
+  it("andre kategorier er uendret", () => {
+    expect(isComplete(dish([line("sennep", "ml", 30)], { density: 1.05 }))).toBe(true);
   });
 });

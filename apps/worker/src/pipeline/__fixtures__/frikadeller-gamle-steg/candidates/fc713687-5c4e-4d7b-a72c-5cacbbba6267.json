@@ -1,0 +1,32 @@
+{
+  "id": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:frikadeller_(danish_meatballs)",
+  "recipeId": "recipe-frikadeller-av-kalv-og-svin",
+  "submissionId": "f3d54d09-d010-58ab-9d90-97ab798ef0af",
+  "sourceTitle": "Cookbook:Frikadeller (Danish Meatballs)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798492560768-787a1363-5a15-47a1-bd70-e9331ab1ad28",
+    "run-1798492658313-7209d546-d654-43ca-9f1f-a78089314ce9",
+    "run-1798492672147-f05c9b5b-bdce-4c9a-88f7-cb1e786a7f98",
+    "run-1798492824695-632c7a9f-2656-487b-8dfe-d84a0641ddc1",
+    "da20a59c-6333-49c4-be32-8cad695db7af",
+    "3557c312-d15c-4a45-b33c-1afd1d3526ad",
+    "run-1798495352629-bd55eed5-e069-4f03-a79c-af1b51641826",
+    "run-1798495354422-0b55ccde-9101-45f8-80e2-950723ebdb79",
+    "run-1798495357170-518e7125-62c9-421e-be96-ab77d201c3a7",
+    "0838accc-6b6a-4e33-9414-d239fd13ec93",
+    "run-1798497833679-b9a00bcb-3735-41af-bd84-8750b57c6fbe",
+    "run-1798497876200-be0ae9bb-2654-49ad-9aba-c15c336aa89e",
+    "run-1798497890869-57f4bf55-d70b-4447-b375-a13727a35719",
+    "d36ea335-18ce-4856-86b0-08d18e68734a",
+    "run-1798498733928-d3dc7093-651d-49b8-9c22-06175ee14e75",
+    "run-1798498746139-7629f78a-9c92-4b34-adf6-1a421ba23bc5",
+    "run-1798498778575-06817881-a6a1-4c7e-a73e-f8493efc3c8c"
+  ],
+  "discoveredAt": "2026-12-28T21:15:13.750Z",
+  "statusChangedAt": "2026-12-28T22:59:38.731Z"
+}

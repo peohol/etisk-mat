@@ -9,6 +9,7 @@ import {
   unresolvedLineUpperBoundGrams,
   MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML,
 } from "./index";
+import { weightFactUsed } from "./mass";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -139,6 +140,32 @@ describe("resolveIngredientMassGrams", () => {
     expect(result.grams).toBe(320);
   });
 
+  it("store og små stykker får kildens vekt for størrelsen, ellers standardvekten (#918)", () => {
+    // Matvaretabellen 06.004: stor 100 g, liten 30 g, middels 55 g.
+    const potato: Ingredient = {
+      ...makeIngredient("ing-potet", undefined, 55),
+      gramPerPieceBySize: { liten: 30, stor: 100 },
+    };
+    const line = (overrides: Partial<RecipeIngredient>): RecipeIngredient => ({
+      ingredientId: "ing-potet",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      optional: false,
+      ...overrides,
+    });
+    const grams = (overrides: Partial<RecipeIngredient>) =>
+      resolveIngredientMassGrams(line(overrides), potato).grams;
+
+    expect(grams({ note: "store bakepoteter", sourceLines: ["2 large baking potatoes"] })).toBe(
+      200,
+    );
+    expect(grams({ sourceLines: ["2 small potatoes"] })).toBe(60);
+    expect(grams({ displayQuantity: 3, sourceLines: ["3 potatoes"] })).toBe(165);
+    expect(grams({ note: "middels store" })).toBe(110);
+    // Vekten oppskriften selv oppgir, gjelder alltid.
+    expect(grams({ note: "store", canonicalQuantity: 500, canonicalUnit: "g" })).toBe(500);
+  });
+
   it("telt delenhet (countedUnit) uten eksplisitt masse → missing_canonical_mass, IKKE gramPerPiece (ADR 0099)", () => {
     // «2 fedd» hvitløk: gramPerPiece er den hele løken (45 g) og må ikke brukes for fedd.
     const cloveLine: RecipeIngredient = {
@@ -230,6 +257,49 @@ describe("resolveIngredientMassGrams", () => {
     const result = resolveIngredientMassGrams(cloveLine, garlic);
     expect(result.ok).toBe(false);
     expect(result.reason).toBe("missing_canonical_mass");
+  });
+});
+
+describe("ris målt ferdig kokt (#932)", () => {
+  // Matvaretabellen: ris 343 kcal tørr og 111 kokt. FAO: kokt ris 0,73 g/ml. Tørr ris 0,8 g/ml.
+  const rice: Ingredient = {
+    ...makeIngredient("ris", 0.8),
+    cookedForm: { dryFraction: 111 / 343, densityGramPerMl: 0.73 },
+  };
+  const cooked = {
+    ...makeLine("ris", "ml", 474),
+    condition: "kokt",
+    sourceLines: ["2 cups cooked rice"],
+  };
+
+  it("«2 cups cooked rice» er 112 g tørr ris og 384 kcal", () => {
+    // 474 × 0,73 = 346 g kokt. 346 × 111 ÷ 343 = 112 g tørr. 112 × 3,43 = 384 kcal.
+    const { grams, assumptions } = resolveIngredientMassGrams(cooked, rice);
+    expect(grams).toBeCloseTo(111.98, 2);
+    expect(((grams ?? 0) / 100) * 343).toBeCloseTo(384.1, 1);
+    expect(assumptions.join(" ")).toContain("Målt kokt");
+    // Linjen bygger ikke på tettheten til den tørre risen, så den skal ikke meldes som brukt.
+    expect(weightFactUsed(cooked, rice)).toBeUndefined();
+  });
+
+  it("300 g kokt ris er 97 g tørr", () => {
+    const line = { ...cooked, ...makeLine("ris", "g", 300) };
+    expect(resolveIngredientMassGrams(line, rice).grams).toBeCloseTo(97.08, 2);
+  });
+
+  it("er det ikke avgjort om risen er målt kokt, er vekten ukjent", () => {
+    const line = { ...cooked, sourceLines: ["2 cups day-old rice"] };
+    const undecided = { ok: false, reason: "undecided_measured_form" };
+    expect(resolveIngredientMassGrams(line, rice)).toMatchObject(undecided);
+    const decided = { ...line, measuredAs: "cooked" as const };
+    expect(resolveIngredientMassGrams(decided, rice).grams).toBeCloseTo(111.98, 2);
+  });
+
+  it("tørr ris er uendret", () => {
+    expect(resolveIngredientMassGrams(makeLine("ris", "ml", 237), rice).grams).toBeCloseTo(189.6);
+    const dry = { ...cooked, condition: "tørr", sourceLines: ["2 cups uncooked rice"] };
+    expect(resolveIngredientMassGrams(dry, rice).grams).toBeCloseTo(379.2);
+    expect(weightFactUsed(dry, rice)).toBe("densityGramPerMl");
   });
 });
 

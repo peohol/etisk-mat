@@ -1,6 +1,6 @@
 {
   "id": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_cacciatore",
@@ -17,8 +17,22 @@
     "7bef06b5-9748-4f2b-abfa-cf11ab6c7804",
     "run-1798434816866-1a1431f4-1555-4b84-8c8d-a99c9b26fd4e",
     "run-1798434818125-27fc73f5-1be5-437d-aa80-ffb17ce31bc7",
-    "run-1798434819827-3a2220d7-44d2-4b51-86f2-e7071bff1d86"
+    "run-1798434819827-3a2220d7-44d2-4b51-86f2-e7071bff1d86",
+    "5b46d0fb-bd86-43ed-80a0-f7b73261dced",
+    "run-1798436433511-fdd97bbe-49ac-4e86-8b7b-b9051d3f4402",
+    "run-1798436438612-148656d5-817d-4e6e-9dff-eaec42a73904",
+    "run-1798436450956-9b358ce7-3ae5-40db-bada-3ba4b804b806",
+    "3e57c964-8530-4a48-a4cc-e435f1997dfb",
+    "run-1798437095454-ae461196-eac5-4db5-864d-6fbfd1761fb1",
+    "run-1798437116325-1e28c76b-800d-40a1-a551-2ddca318a9c2",
+    "run-1798437162969-72c3e681-ad7a-4070-a619-7c431ea9d581",
+    "2b7ae5b1-7a05-4894-bf2c-fe125a4c20c3",
+    "run-1798441713303-07265482-3959-40f6-9816-f69caddc1904",
+    "run-1798441720158-36eec340-e184-4ce9-85aa-a0157ea75688",
+    "run-1798441722388-d31ca83e-3029-4be0-84b6-33a81b541d24",
+    "run-1798540395871-8aa19883-bfb2-4d4b-80aa-f3de144d0c7f",
+    "run-1798540561375-082369de-78b8-452c-94de-d1df4d56b17d"
   ],
   "discoveredAt": "2026-12-28T04:20:00.052Z",
-  "statusChangedAt": "2026-12-28T05:13:39.948Z"
+  "statusChangedAt": "2026-12-29T10:36:01.788Z"
 }

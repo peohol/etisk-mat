@@ -52,6 +52,19 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
    pynt, stekefett og smakssetting, som kjennes på merkingen som garnityr eller notatet («til dryssing»,
    «etter smak»). Egg uten mengde i stekt ris ga før dyrevelferd 100.
 
+8. **Ost med animalsk løpe gir forbehold på kostmerket** (tillegg 28.12.2026,
+   [#880](https://github.com/peohol/etisk-mat/issues/880)). Løpe fra kalve- eller lammemage er et produkt av et
+   slaktet dyr, som gelatin i pkt. 1. Retter med parmesan, Grana Padano, Gorgonzola eller Pecorino Romano får
+   derfor «Vegetarisk hvis parmesan er uten animalsk løpe» i stedet for «Vegetarisk», og kommer ikke med i søk etter
+   vegetariske retter. Opphavet er fortsatt `vegetarian`, så dyrevelferd og etikk er uendret. Lista har bare oster der
+   produktforskriften krever slik løpe:
+   [Parmigiano Reggiano](https://backend.parmigianoreggiano.com/uploads/disciplinare_PR_EN_clean_02072025_55f8b10686.pdf)
+   (art. 3), [Grana Padano](https://eur-lex.europa.eu/eli/reg_impl/2011/584/oj/eng),
+   [Pecorino Romano](https://eur-lex.europa.eu/eli/C/2026/4125/oj) og
+   [Gorgonzola](https://www.gob.mx/cms/uploads/attachment/file/245701/IT_Gorgonzola.pdf). For andre oster varierer løpen mellom
+   produsentene, og de får ikke noe forbehold uten at det er undersøkt. Forskriftene for de tre siste er bare lest som
+   utdrag i søk, fordi sidene er sperret i miljøet agentene kjører i.
+
 ## Konsekvenser
 
 - I dagens katalog endres opphavet for honning, majones, loff og krydder til stekt ris. Coleslaw og timatim
@@ -63,3 +76,6 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
   innebygde katalogen som ikke er rene planteråvarer.
 - Et velferdshull for honning eller majones kan ikke fylles med dagens kilder. Etter ADR 0190 kan slike retter
   ikke gjøres synlige før repo-eier har avgjort om «Ikke vurdert» er godt nok da.
+- Tillegg 28.12.2026: vanlige fiskeslag uten «fisk» i navnet (lysing, kveite, uer) gir allergenet fisk, og en
+  vare i kategorien fisk og skalldyr som navnet ikke kjennes igjen på, får «ukjent innhold». Sjekkliste er
+  Matvaretabellens fiskegrupper. Challah gir egg og er dermed vegetarisk, ikke vegansk.

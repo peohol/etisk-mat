@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   INGREDIENT_CATEGORY_LABELS_NB,
-  hasEstimatedQuantityNote,
-  quantityText,
+  isEstimatedPortion,
+  portionWeighing,
+  isMetricInSource,
+  practicalMeasure,
+  presentIngredientLine,
+  withPresentedDetails,
 } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe, RecipeStep } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
@@ -19,13 +23,12 @@ import {
   type GlobalSubstitutionView,
 } from "@/lib/preferences/global-substitutions";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import { fmtQty } from "@/lib/format-quantity";
+import { amountText, approximateAmountText } from "@/lib/format-quantity";
 import { portionCount } from "@/lib/format-servings";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { buildLineUnitCycle } from "@/lib/recipe-line-units";
-import { lowerFirst } from "@/lib/text";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
-import { containerLabelsById, recipeEquipmentGroups } from "@/lib/step-containers";
+import { recipeEquipmentGroups } from "@/lib/step-containers";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
@@ -49,25 +52,40 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
   ...published.ingredientDrafts.map((ingredient) => [ingredient.id, ingredient] as const),
 ]);
 
-/** Mengden slik den skal veies og måles. Bare et valgt antall porsjoner avrunder tallene i oppskriften. */
-function lineAmount(line: Recipe["ingredients"][number], scale: number): string | undefined {
-  if (scale !== 1) {
-    const option = buildLineUnitCycle(line, scale)[0];
-    return option && `${quantityText(option.quantity, option.quantityMin, fmtQty)} ${option.label}`;
+/**
+ * Mengden som på oppskriftssiden. En anslått porsjon («ca. 220 g» ris) sier hvor mye man trenger. Et annet
+ * beregningsanslag er ikke noe man skal måle opp (ADR 0054).
+ */
+function lineAmount(
+  line: Recipe["ingredients"][number],
+  ingredient: Ingredient | undefined,
+  isEstimate: boolean,
+  scale: number,
+): string | undefined {
+  if (isEstimate) {
+    return isEstimatedPortion(line) && line.displayQuantity !== undefined && line.displayUnit
+      ? approximateAmountText(line.displayQuantity * scale, line.displayUnit)
+      : undefined;
   }
-  return line.displayQuantity !== undefined && line.displayUnit !== undefined
-    ? `${quantityText(line.displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? line.displayUnit}`
-    : undefined;
+  const measure = ingredient && practicalMeasure(line, ingredient);
+  const [option] = buildLineUnitCycle(
+    { ...line, practicalMeasure: measure, isMetricInSource: isMetricInSource(line) },
+    scale,
+  );
+  return option && amountText(option);
 }
 
-/** «Finn frem»-steget med mengdene for det valgte antallet porsjoner, så opplesingen sier det samme som lista. */
-const withAmounts = (steps: readonly RecipeStep[], groups: readonly GatherGroup[]): RecipeStep[] =>
+/** «Finn frem»-steget med innholdet i lista, så opplesingen sier det samme som skjermen viser. */
+const withGatherList = (
+  steps: readonly RecipeStep[],
+  groups: readonly GatherGroup[],
+): RecipeStep[] =>
   steps.map((step) => {
     if (step.kind !== "gather_ingredients") return step;
     const items = groups
       .flatMap((group) => group.items)
-      .map(({ quantity, name }) =>
-        quantity ? `${quantity} ${lowerFirst(name)}` : lowerFirst(name),
+      .map(({ quantity, name, optional }) =>
+        [quantity, name, optional ? "(valgfritt)" : undefined].filter(Boolean).join(" "),
       );
     return { ...step, text: `Finn frem følgende: ${items.join(", ")}.` };
   });
@@ -87,18 +105,17 @@ function buildGatherGroups(
     const ingredient = ingredientsById.get(line.ingredientId);
     const category: IngredientCategory = ingredient?.category ?? "annet";
     const name = ingredient?.canonicalName ?? line.ingredientId;
-    // Uspesifisert mengde (ADR 0054): linjen vises uten mengde. Telt delenhet (ADR 0099): vis
-    // «fedd»/«skive» i stedet for «stk».
-    const amount = lineAmount(line, scale);
-    const quantity = amount && `${hasEstimatedQuantityNote(line) ? "ca. " : ""}${amount}`;
+    const presented = presentIngredientLine(line, name);
+    const quantity = lineAmount(line, ingredient, presented.estimateBasis !== undefined, scale);
     const substitutions = lineSubstitutions.get(position);
     const globalSubstitution = globalSubstitutions.get(position);
     const items = byCategory.get(category) ?? [];
     items.push({
       position,
-      name,
+      name: presented.name,
       quantity,
-      note: line.note,
+      note: [presented.details, portionWeighing(line)].filter(Boolean).join(", ") || undefined,
+      optional: line.optional,
       ...(substitutions !== undefined ? { substitutions } : {}),
       ...(globalSubstitution !== undefined ? { globalSubstitution } : {}),
     });
@@ -176,7 +193,7 @@ export default async function CookPage({
     <CookingMode
       recipeSlug={recipe.slug}
       recipeTitle={recipe.title}
-      steps={servings === recipe.servings ? steps : withAmounts(steps, gatherGroups)}
+      steps={withGatherList(withPresentedDetails(steps), gatherGroups)}
       portionsNote={
         servings === recipe.servings
           ? undefined
@@ -184,7 +201,6 @@ export default async function CookPage({
       }
       gatherGroups={gatherGroups}
       equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}
-      containerLabelsById={containerLabelsById(steps)}
       planned={
         plannedDish && {
           dishId: plannedDish.id,

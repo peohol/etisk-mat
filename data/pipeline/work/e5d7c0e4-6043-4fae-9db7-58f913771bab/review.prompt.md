@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -73,6 +78,12 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Agurk (små) ← «2 small cucumbers, diced»
 [6] Salt (etter smak) ← «Salt»
 [7] Pepper (etter smak) ← «White pepper, to taste (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. La yoghurten renne av i en sil eller et klede over en bolle i kjøleskapet i omtrent 3 timer.
+2. Finhakk hvitløken. Rør den sammen med yoghurten, olivenoljen og eventuelt sitronsaft i en bolle. Dekk til, og sett kaldt i minst 1 time.
+3. Skjær agurkene i terninger mens yoghurtblandingen står kaldt. Dryss over litt av saltet, og la dem renne av i et dørslag.
+4. Hakk dillen. Vend den inn sammen med agurken, og visp blandingen jevn. Smak til med resten av saltet og eventuelt pepper.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Mangler dyrevelferdsdata (linje 1): Bruk dyrevelferdsdata for melkeku.

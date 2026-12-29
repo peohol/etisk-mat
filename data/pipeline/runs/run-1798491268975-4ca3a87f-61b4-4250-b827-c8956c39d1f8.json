@@ -1,0 +1,51 @@
+{
+  "id": "run-1798491268975-4ca3a87f-61b4-4250-b827-c8956c39d1f8",
+  "runType": "explanation_generation",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-12-28T20:54:28.974Z",
+  "completedAt": "2026-12-28T20:54:28.975Z",
+  "promptVersion": {
+    "promptKey": "explanation-generation",
+    "version": "0.1.1"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-e90edc6a",
+  "outputHash": "fnv1a-ec876374",
+  "steps": [
+    {
+      "id": "run-1798491268975-ecd029ce-4e9a-45e6-a812-5d9475815367",
+      "stepType": "translation",
+      "status": "succeeded",
+      "startedAt": "2026-12-28T20:54:28.974Z",
+      "completedAt": "2026-12-28T20:54:28.975Z",
+      "output": {
+        "schemaName": "Explanation",
+        "schemaVersion": "0.1.1",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-ec876374",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "Explanation",
+      "schemaVersion": "0.1.1",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-ec876374",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,19 @@
+{
+  "recipeId": "recipe-falafel",
+  "steps": [
+    "Kvelden før: Legg kikertene i en bolle, og dekk dem godt med vann. De sveller mye, så vannet bør stå minst 5 cm over.",
+    "Hell av vannet, og skyll og tørk kikertene.",
+    "Skjær hvitløken i skiver, del løken i biter og hakk persillen.",
+    "Kjør kikertene til en puré i en foodprosessor eller blender. Tilsett hvitløk, løk, persille, korianderfrø, spisskummen, kajennepepper, bakepulver og hvetemel, og kjør til alt er godt blandet.",
+    "Form massen til baller på omtrent 1 ss hver.",
+    "Varm oljen i en middels stor stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
+    "La falafelen renne av seg på kjøkkenpapir, og server med pitabrød."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-kikerter",
+      "condition": "tørket",
+      "note": "bløtlagt over natten"
+    }
+  ]
+}

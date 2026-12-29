@@ -10,8 +10,11 @@
 import {
   RecipeIngredient,
   displayToCanonical,
+  gramPerPieceFor,
+  measuredFormToKeep,
   minimumOfRange,
   type DisplayUnit,
+  type GramPerPieceBySize,
 } from "@etisk-mat/domain";
 
 /** Alle visningsenheter, i fast rekkefølge. */
@@ -23,6 +26,8 @@ export interface IngredientEditFacts {
   densityGramPerMl?: number;
   /** Standardvekt per hel stk (g). */
   gramPerPiece?: number;
+  /** Kildens vekt for små og store stykker (#918). */
+  gramPerPieceBySize?: GramPerPieceBySize;
   /** Kildebelagte delenhet-vekter (g per fedd/skive/båt, ADR 0099/0123), nøklet på delenhet. */
   gramPerCountedUnit?: Record<string, number>;
 }
@@ -127,6 +132,7 @@ export function buildAddedIngredientLine(
 ): RecipeIngredient {
   let canonicalQuantity: number | undefined;
   let canonicalUnit: "g" | "ml" | undefined;
+  const gramPerPiece = gramPerPieceFor(add, facts);
 
   if (add.displayUnit !== "stk") {
     const canonical = displayToCanonical(add.displayQuantity, add.displayUnit);
@@ -138,8 +144,8 @@ export function buildAddedIngredientLine(
       canonicalQuantity = add.displayQuantity * perCountedUnit;
       canonicalUnit = "g";
     }
-  } else if (facts.gramPerPiece !== undefined) {
-    canonicalQuantity = add.displayQuantity * facts.gramPerPiece;
+  } else if (gramPerPiece !== undefined) {
+    canonicalQuantity = add.displayQuantity * gramPerPiece;
     canonicalUnit = "g";
   }
 
@@ -185,6 +191,7 @@ export function buildEditedIngredientLine(
   let canonicalQuantity: number | undefined;
   let canonicalUnit: "g" | "ml" | undefined;
   let countedUnit: string | undefined;
+  const gramPerPiece = gramPerPieceFor({ ...original, ...edit, note: edit.note }, facts);
   // Er vekten med bein eller skall (#868), gjelder det også den nye vekten, men ikke en vekt regnet ut fra
   // Matvaretabellens stykkvekt.
   let keepsEdibleWeight = edit.displayUnit === "g";
@@ -206,8 +213,8 @@ export function buildEditedIngredientLine(
       canonicalUnit = original.canonicalUnit;
       keepsEdibleWeight = canonicalUnit === "g";
     }
-  } else if (facts.gramPerPiece !== undefined) {
-    canonicalQuantity = edit.displayQuantity * facts.gramPerPiece;
+  } else if (gramPerPiece !== undefined) {
+    canonicalQuantity = edit.displayQuantity * gramPerPiece;
     canonicalUnit = "g";
   } else if (hasScalableExplicitMass(original)) {
     canonicalQuantity =
@@ -254,6 +261,10 @@ export function buildEditedIngredientLine(
     ...(original.isGarnish !== undefined ? { isGarnish: original.isGarnish } : {}),
     ...(original.section !== undefined ? { section: original.section } : {}),
     ...(original.subRecipeId !== undefined ? { subRecipeId: original.subRecipeId } : {}),
+    // Rollen i paneringen (#869) følger linjen. Hvor mye som fester seg, regnes ut på nytt av den nye mengden.
+    ...(original.coating !== undefined ? { coating: original.coating } : {}),
+    // Kildens ordlyd gjelder den gamle mengden og følger ikke med. Var den målt kokt eller tørr, er den nye det også.
+    ...measuredFormToKeep(original),
     ...(keepsEdibleWeight && original.edibleWeight !== undefined
       ? { edibleWeight: original.edibleWeight }
       : {}),

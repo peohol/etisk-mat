@@ -1,6 +1,6 @@
 import "server-only";
 import type { DisplayUnit, Recipe } from "@etisk-mat/domain";
-import { planOverrideUndo } from "@etisk-mat/domain";
+import { lineFoodName, planOverrideUndo } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
@@ -128,7 +128,7 @@ export async function buildRecipeAdminData(
       return {
         position,
         ingredientId: line.ingredientId,
-        name: nameByIngredientId.get(line.ingredientId) ?? line.ingredientId,
+        name: lineFoodName(line, nameByIngredientId.get(line.ingredientId) ?? line.ingredientId),
         ...(line.displayQuantity !== undefined ? { displayQuantity: line.displayQuantity } : {}),
         ...(line.displayUnit !== undefined ? { displayUnit: line.displayUnit } : {}),
         ...(line.countedUnit !== undefined ? { countedUnit: line.countedUnit } : {}),

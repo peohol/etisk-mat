@@ -1,0 +1,12 @@
+{
+  "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+  "instructions": [
+    {
+      "issueId": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line10",
+      "action": "set_quantity",
+      "instruction": "Kilden serverer fisken med salat uten å oppgi mengde. Regel ae2fcaee (Peder 29.12.2026) gir 100 g per person, porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Oppskriften er til 2 porsjoner, så 2 × 100 g = 200 g. Dressingen har ingen mengde i kilden og er ikke med. Kontroll: Kilden sier «Serve with a dressed salad» uten mengde, altså salat som tilbehør og ikke pynt. Oppskriften er til 2 («servings = 2 persons»), så 2 × 100 g = 200 g. Regel ae2fcaee stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og 100 g er porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Næringen er bladsalat (06.058), som passer med grønn salat. Notatet sier at mengden er anslått og at dressingen ikke er regnet med, så energi og fett er noe for lave. Endringen i helse (73 til 79) og miljø (53 til 63) er rimelig når 200 g salat kommer til.",
+      "context": "Uklar/uspesifisert mengde (linje 11)",
+      "recordedAt": "2026-12-29T09:30:14.379+00:00"
+    }
+  ]
+}

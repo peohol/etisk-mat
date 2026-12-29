@@ -5,14 +5,22 @@ import {
   canRefetchCandidate,
   canRescoreCandidate,
   currentRecipeReviewDecisions,
+  bindPayloadToLine,
   edibleWeightPayload,
+  LineEdibleWeight,
   matchChoicePayload,
   pendingReviewIssues,
   resolutionAppliesToIssue,
+  rewritesSteps,
+  SourceCorrection,
+  sourceCorrectionPayload,
   type Recipe,
   type RecipeReviewDecision,
   type ReviewIssue,
   type ReviewResolution,
+  bindCoatingRoles,
+  CoatingAssignment,
+  lineIsMeasuredCooked,
 } from "@etisk-mat/domain";
 import type {
   ProposedRecipeResolution,
@@ -20,7 +28,11 @@ import type {
   RecipeIssueRecipe,
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
-import { ediblePartFor } from "@etisk-mat/matvaretabellen";
+import {
+  applySnapshotPieceWeights,
+  ediblePartFor,
+  type SnapshotPieceWeights,
+} from "@etisk-mat/matvaretabellen";
 import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
 import {
   candidateById,
@@ -38,7 +50,9 @@ import {
 } from "@/data/review-issue";
 import { buildResolutionPreview, recipeServingsBasis } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
+import { knownIngredient } from "@/data/ingredient-catalogue";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
+import { hasOwnerAnswers } from "@/data/own-recipes";
 import {
   loadResumeStatus,
   loadSubRecipeLinkPreview,
@@ -51,7 +65,7 @@ import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 import { loadRecipeViewer } from "@/lib/recipe-data";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
-import { loadPackageWeight } from "./gap-fill-price";
+import { loadDrainedShare, loadPackageWeight } from "./gap-fill-price";
 import { lookupGramPerBreadSlice, lookupMassFacts } from "./mass-facts";
 import { recipeRunHistory, requestPipelineRun, rerunsInProgress } from "./pipeline-run";
 
@@ -112,23 +126,27 @@ function candidateResolutions(
 /**
  * Hva i oppskriften et problem (og dermed løsningen på det) berører: antall porsjoner, én ingredienslinje,
  * eller stegene og utstyret. Løsninger på ulike linjer påvirker ikke hverandre; å fjerne en linje flytter derimot
- * posisjonene til alle linjene etter den.
+ * posisjonene til alle linjene etter den. Et avvik fra kilden kan rettes både på linjen og i stegene (#881).
  */
-function issueScope(issue: ReviewIssue | undefined): string {
-  if (issue?.kind === "missing_servings") return "servings";
-  return issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
-    ? `line:${issue.linePosition}`
-    : "steps";
+function issueScopes(issue: ReviewIssue | undefined): string[] {
+  if (issue?.kind === "missing_servings") return ["servings"];
+  const line =
+    issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
+      ? `line:${issue.linePosition}`
+      : undefined;
+  if (line === undefined) return ["steps"];
+  return issue?.kind === "source_deviation" ? [line, "steps"] : [line];
 }
 
 function conflicts(
   stored: ReviewResolution,
   storedIssue: ReviewIssue | undefined,
-  scope: string,
+  scopes: readonly string[],
 ): boolean {
-  const storedScope = issueScope(storedIssue);
-  if (storedScope === scope) return true;
-  return storedScope.startsWith("line:") && scope.startsWith("line:") && stored.action === "remove";
+  const storedScopes = issueScopes(storedIssue);
+  if (storedScopes.some((scope) => scopes.includes(scope))) return true;
+  const onLine = (scope: string) => scope.startsWith("line:");
+  return stored.action === "remove" && storedScopes.some(onLine) && scopes.some(onLine);
 }
 
 /**
@@ -146,9 +164,9 @@ function baselineFingerprint(
   const issuesById = new Map(
     loadReviewIssuesForCandidate(candidateId).map((item) => [item.id, item] as const),
   );
-  const scope = issueScope(issue);
+  const scopes = issueScopes(issue);
   const stored = candidateResolutions(candidateId, resolutions)
-    .filter((resolution) => conflicts(resolution, issuesById.get(resolution.issueId), scope))
+    .filter((resolution) => conflicts(resolution, issuesById.get(resolution.issueId), scopes))
     .map((resolution) => resolution.id)
     .sort();
   return createHash("sha256")
@@ -202,9 +220,12 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       ...(line.canonicalUnit === "g" && line.canonicalQuantity !== undefined
         ? { canonicalGrams: line.canonicalQuantity * (line.edibleWeight?.fraction ?? 1) }
         : {}),
+      ...(lineIsMeasuredCooked(line) ? { measuredCooked: true as const } : {}),
       note: line.note ?? null,
       optional: line.optional,
       unspecifiedQuantity: line.unspecifiedQuantity === true,
+      ...(line.unspecifiedAccepted ? { unspecifiedAccepted: true as const } : {}),
+      ...(line.coating ? { coating: line.coating.role } : {}),
       section: line.section ?? null,
       ...(line.gramPerServing ? { gramPerServing: line.gramPerServing } : {}),
       ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
@@ -238,6 +259,7 @@ async function findOpen(issueId: string) {
  * Ingrediensen i `choose_match` og `add_ingredient` løses mot korpuset, så linjen aldri får en ukjent id.
  * Linjens egen ingrediens kan alltid velges: da bekreftes koblingen (#713). Valget bindes til linjen.
  * Andelen i `set_edible_weight` leses på nytt fra Matvaretabellen, og bindes til linjen på samme måte (#868).
+ * Er den hentet fra en butikkvare (#910), gjelder andelen koden leste da løsningen ble foreslått.
  */
 function normalize(
   proposal: ProposedRecipeResolution,
@@ -254,19 +276,40 @@ function normalize(
   const line =
     issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
   if (proposal.action === "set_edible_weight") {
-    const foodId = proposal.structuredPayload?.foodId;
-    const fraction = typeof foodId === "string" ? ediblePartFor(foodId)?.fraction : 1;
-    return line && fraction !== undefined
+    const { foodId, productEan, fraction } = proposal.structuredPayload ?? {};
+    const weight = LineEdibleWeight.safeParse(
+      typeof productEan === "string"
+        ? { fraction, productEan }
+        : typeof foodId === "string"
+          ? { fraction: ediblePartFor(foodId)?.fraction, foodId }
+          : { fraction: 1 },
+    );
+    return line && weight.success
+      ? { ...proposal, structuredPayload: edibleWeightPayload(weight.data, line) }
+      : null;
+  }
+  if (proposal.action === "set_coating") {
+    // Rollene bindes til linjene slik de er nå (#869).
+    const roles = CoatingAssignment.array().safeParse(proposal.structuredPayload?.assignments);
+    const assignments = roles.success ? bindCoatingRoles(recipe.ingredients, roles.data) : null;
+    return assignments ? { ...proposal, structuredPayload: { assignments } } : null;
+  }
+  if (proposal.action === "correct_from_source") {
+    // Kildens ord kommer alltid fra det registrerte problemet, aldri fra forslaget.
+    const sourceText = issue.context?.sourceText;
+    const correction = SourceCorrection.safeParse(proposal.structuredPayload);
+    return typeof sourceText === "string" && correction.success
       ? {
           ...proposal,
-          structuredPayload: edibleWeightPayload(
-            { fraction, ...(typeof foodId === "string" ? { foodId } : {}) },
-            line,
-          ),
+          structuredPayload: sourceCorrectionPayload(correction.data, sourceText, line),
         }
       : null;
   }
-  if (proposal.action !== "choose_match") return proposal;
+  if (proposal.action !== "choose_match") {
+    return line
+      ? { ...proposal, structuredPayload: bindPayloadToLine(proposal.structuredPayload, line) }
+      : proposal;
+  }
   const raw = proposal.structuredPayload?.matchedIngredientId;
   if (typeof raw !== "string" || !line) return null;
   const chosen = raw.trim();
@@ -459,7 +502,9 @@ function refetchProblem(
   decidedIds: ReadonlySet<string>,
 ): string | null {
   if (!candidate) return "ukjent oppskrift.";
-  if (!crawlableRecipePage(candidate.sourceUrl)) return "kilden kan ikke hentes automatisk.";
+  if (!crawlableRecipePage(candidate.sourceUrl) && !hasOwnerAnswers(candidate.id)) {
+    return "kilden kan ikke hentes automatisk, og det ligger ingen svar fra eieren i data/pipeline/own-recipes/.";
+  }
   if (!canRefetchCandidate(candidate.status)) return `oppskriften har status ${candidate.status}.`;
   if (candidate.recipeId && editedRecipeIds.has(candidate.recipeId)) {
     return "en redaktør har endret ingrediensene. Endringen må fjernes først.";
@@ -546,9 +591,13 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       // To fulle steglister på samme oppskrift ville overskrevet hverandre: vent til den lagrede er
       // tatt i bruk av en ny kjøring.
       if (
-        normalized.action === "edit_steps" &&
+        rewritesSteps(normalized) &&
         candidateResolutions(found.candidateId, found.resolutions).some(
-          (resolution) => resolution.action === "edit_steps",
+          (resolution) =>
+            rewritesSteps(resolution) &&
+            loadReviewIssuesForCandidate(found.candidateId).some(
+              (issue) => issue.id === resolution.issueId && issue.status === "open",
+            ),
         )
       ) {
         return {
@@ -660,27 +709,51 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
       // Mangler ingrediensen egen tetthet, brukes et godkjent datalån (ADR 0130/0131), som i visningen.
       const facts = lookupMassFacts(line.ingredientId, line.name);
+      const expansion = await loadActiveBorrowExpansion();
+      const { borrowedDensityByIngredientId, servingPortionByIngredientId } = expansion;
       const borrowed =
         facts?.densityGramPerMl === undefined
-          ? (await loadActiveBorrowExpansion()).borrowedDensityByIngredientId.get(line.ingredientId)
+          ? borrowedDensityByIngredientId.get(line.ingredientId)
           : undefined;
+      const servingPortion = servingPortionByIngredientId.get(line.ingredientId);
       const gramPerPiece = facts?.gramPerPiece;
-      const gramPerCountedUnit = facts?.gramPerCountedUnit;
-      const densityGramPerMl = facts?.densityGramPerMl ?? borrowed?.value;
+      // Ingrediensens egne delvekter går foran dem fra en lagret rad, som i skåringen (#922).
+      const cookedForm = knownIngredient(line.ingredientId)?.cookedForm;
+      const { gramPerCountedUnit, cookedForm: cooked } =
+        applySnapshotPieceWeights<SnapshotPieceWeights>(
+          {
+            ...(facts?.gramPerCountedUnit ? { gramPerCountedUnit: facts.gramPerCountedUnit } : {}),
+            ...(cookedForm ? { cookedForm } : {}),
+          },
+          expansion.snapshotPieceWeightsByIngredientId.get(line.ingredientId),
+        );
+      const sliceStandIn = expansion.weightStandInFor(
+        { id: line.ingredientId, gramPerCountedUnit: facts?.gramPerCountedUnit },
+        "gramPerCountedUnit.skive",
+      );
+      // Et volum målt ferdig kokt har vekten til den kokte varen.
+      const densityGramPerMl =
+        (line.measuredCooked ? cooked?.densityGramPerMl : undefined) ??
+        facts?.densityGramPerMl ??
+        borrowed?.value;
       const gramPerBreadSlice = lookupGramPerBreadSlice(line.name);
       if (
         gramPerPiece === undefined &&
         !gramPerCountedUnit &&
         densityGramPerMl === undefined &&
-        gramPerBreadSlice === undefined
+        gramPerBreadSlice === undefined &&
+        servingPortion === undefined
       ) {
         return null;
       }
       return {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+        ...(facts?.gramPerPieceBySize ? { gramPerPieceBySize: facts.gramPerPieceBySize } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
+        ...(sliceStandIn !== undefined ? { sliceStandIn } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
         ...(gramPerBreadSlice !== undefined ? { gramPerBreadSlice } : {}),
+        ...(servingPortion ? { servingPortion } : {}),
         sourceFoodName:
           facts?.matchedFoodName ?? (borrowed ? `tetthet lånt fra ${borrowed.fromId}` : line.name),
       };
@@ -691,6 +764,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     },
 
     packageWeight: loadPackageWeight,
+
+    drainedShare: loadDrainedShare,
 
     async openLineIssues(candidateId) {
       // Åpne linjeproblemer for oppskriften, med en eventuell lagret (ikke innført) beslutning.
@@ -724,8 +799,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }));
     },
 
-    requestRerun: (candidateIds, reason, refetch) =>
-      requestPipelineRun({ candidateIds, ...refetch }, reason, "Agentkøen (request_recipe_reruns)"),
+    requestRerun: (candidateIds, reason, orders) =>
+      requestPipelineRun({ candidateIds, ...orders }, reason, "Agentkøen (request_recipe_reruns)"),
 
     async checkCodeFix(candidateIds) {
       const edited = await editedRecipeIds();

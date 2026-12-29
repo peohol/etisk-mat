@@ -7,9 +7,16 @@ import {
   type Ingredient,
   type Recipe,
   type RecipeIngredient,
+  type WeightFacts,
+  withoutCoating,
 } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
-import { dataMassCoverage, meetsMassDataCoverage, normalizeMinCoverage } from "./massCoverage";
+import {
+  dataMassCoverage,
+  meetsMassDataCoverage,
+  normalizeMinCoverage,
+  withoutNotApplicableLines,
+} from "./massCoverage";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
 /**
@@ -30,7 +37,9 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * for en hel butikkvare deles på matvarens spiselige andel (`ediblePrice` i domenet). Kan prisen ikke
  * rettes fordi andelen eller merket på varen mangler, brukes den som den er, og ingrediensen står i
  * `uncorrectedPriceIngredientIds`. Er vekten i oppskriften oppgitt med bein eller skall, prises vekten man
- * kjøper (issue #868, `recipe-price@1.3.0`).
+ * kjøper (issue #868, `recipe-price@1.3.0`), med skinnet når oppskriften bruker kjøttet uten (issue #886,
+ * `recipe-price@1.4.0`). Panering prises i sin helhet, også det som ikke fester seg (issue #869,
+ * `recipe-price@1.5.0`).
  *
  * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
  * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er
@@ -52,6 +61,8 @@ export interface RecipePriceInput {
    * uten observasjon prises fra prisbeviset alene, og da er det ukjent om varen er hel.
    */
   priceByIngredientId?: ReadonlyMap<string, EdiblePriceInput>;
+  /** Spiselig andel av varen slik den selges, per matvarekode (`soldEdibleFractionByFoodId`). */
+  soldFractionByFoodId: ReadonlyMap<string, number>;
   /** Laveste dekning (masse og pris etter masse) for å gi kr/porsjon. Standard 0,9. */
   minCoverage?: number;
   /**
@@ -73,7 +84,7 @@ export interface PricePerServing {
 /** Per-ingrediens-bidrag til kr/porsjon-estimatet, for en forklarbar oppdeling i visningen. */
 export interface RecipePriceLineItem {
   ingredientId: string;
-  /** Løst masse for linjen (gram) brukt i beregningen. */
+  /** Løst masse for linjen (gram) brukt i beregningen. For panering: alt, også det som ikke spises. */
   grams: number;
   /** Ingrediensens pris per spiselig kilo (NOK/kg). */
   nokPerKg: number;
@@ -154,25 +165,26 @@ export interface LinePrice {
 
 /**
  * Prisen for én oppskriftslinje med løst masse, eller undefined uten prisbevis. Den eneste veien fra
- * kilopris til kroner for en linje; oppskriftssummen og nettsidens oppdeling bruker den samme.
+ * kilopris til kroner for en linje; oppskriftssummen og nettsidens oppdeling bruker den samme. `grams` er
+ * massen av `withoutCoating(line)`, så prisen gjelder all paneringen man kjøper (#869).
  */
 export function estimateLinePrice(input: {
   line: RecipeIngredient;
   grams: number;
-  ingredient:
-    Pick<Ingredient, "edibleFraction" | "gramPerPiece" | "gramPerCountedUnit"> | undefined;
+  ingredient: WeightFacts | undefined;
   evidence: EvidenceItem[];
   price?: EdiblePriceInput;
+  soldFractionByFoodId: ReadonlyMap<string, number>;
 }): LinePrice | undefined {
   const { line, grams } = input;
   const perGram = findPricePerGram(input.evidence, line.ingredientId);
   if (perGram === undefined) return undefined;
   const price: EdiblePriceInput = input.price ?? { nokPerKg: perGram * 1000, basis: "weight" };
-  // `grams` er spiselig vekt. Oppgir linjen vekten med bein, er den regnet om med linjens andel, og med
-  // samme andel i kiloprisen blir en hel vare priset etter vekten man kjøper (#868).
+  // `grams` er spiselig vekt. Delt på andelen av varen som spises, blir en hel vare priset etter vekten man
+  // kjøper, også når oppskriften oppgir vekten med bein (#868, #886).
   const { nokPerKg, nokPerKgLow, nokPerKgHigh, gap } = ediblePrice(
     price,
-    lineEdibleFraction(line, input.ingredient),
+    lineEdibleFraction(line, input.ingredient, input.soldFractionByFoodId),
   );
   const kg = grams / 1000;
   return {
@@ -197,7 +209,9 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   const flattened = input.recipesById
     ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
     : null;
-  const recipe = flattened?.effectiveRecipe ?? input.recipe;
+  const eaten = flattened?.effectiveRecipe ?? input.recipe;
+  // Man kjøper også panering som blir igjen i formen, så prisen regnes av alt oppskriften oppgir (#869).
+  const recipe = { ...eaten, ingredients: eaten.ingredients.map(withoutCoating) };
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
@@ -226,6 +240,7 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       ingredient: ingredientsById.get(l.ingredientId),
       evidence: evidenceByIngredientId.get(l.ingredientId) ?? [],
       price: input.priceByIngredientId?.get(l.ingredientId),
+      soldFractionByFoodId: input.soldFractionByFoodId,
     });
     if (linePrice === undefined) {
       if (notApplicable.has(l.ingredientId)) {
@@ -254,14 +269,9 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       ...(linePrice.gap ? { gap: linePrice.gap } : {}),
     });
   }
-  const blockingUnresolved = unresolvedMassLines.filter((u) => !notApplicable.has(u.ingredientId));
+  const coverageBasis = withoutNotApplicableLines(massLines, notApplicable);
+  const blockingUnresolved = coverageBasis.unresolvedMassLines;
   for (const u of blockingUnresolved) missing.add(u.ingredientId);
-  // Linjer uten masse der pris er «ikke aktuelt», trekker ikke ned massedekningen.
-  const coverageBasis = {
-    ...massLines,
-    unresolvedMassLines: blockingUnresolved,
-    totalLines: totalLines - (unresolvedMassLines.length - blockingUnresolved.length),
-  };
   const priceMassCoverage = dataMassCoverage(coverageBasis, pricedMassGrams);
   const sufficientCoverage =
     contributingLines > 0 && meetsMassDataCoverage(coverageBasis, pricedMassGrams, minCoverage);

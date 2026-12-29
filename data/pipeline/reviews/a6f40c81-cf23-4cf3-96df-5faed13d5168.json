@@ -1,0 +1,34 @@
+{
+  "candidateId": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden sier ikke om linsene og kikertene måles tørre eller ferdig kokte. Oppskriften regner dem som tørre, fordi første steg bløtlegger tørre belgfrukter. Er de hermetiske, blir vekten av belgfrukter mindre."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Ris, linser, makaroni og kikerter er oppgitt i kopper, så vekten bygger på omregning fra volum."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Overflødig olje kan helles av etter stekingen, men hele oljemengden er regnet med i skårene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke salt, så saltinnholdet gjelder bare det som finnes i råvarene."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { foldDiacritics } from "./common";
 import type { EquipmentCategoryId } from "./equipmentCategory";
 
 /**
@@ -51,6 +52,11 @@ export interface CanonicalEquipment {
    * entydige substantiv (kokekar, beholdere, ovn) for å unngå falske positive.
    */
   requireListed?: boolean;
+  /**
+   * Finnes i ethvert kjøkken og følger av det man gjør («hakk løken», «kok pastaen»). Slikt utstyr står i den
+   * samlede oversikten, men gjentas ikke under hvert steg (`presentSteps`). Alt annet vises der det brukes.
+   */
+  everyday?: true;
 }
 
 /**
@@ -91,6 +97,7 @@ const MEASURE_UP_PHRASE = String.raw`(?<![\p{L}])mål(?:e|er|te)?\s+opp(?!\s*\d)
 export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   {
     id: "kniv",
+    everyday: true,
     label: "kniv",
     kind: "tool",
     category: "cutting",
@@ -99,6 +106,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "skjaerefjol",
+    everyday: true,
     label: "skjærefjøl",
     kind: "tool",
     category: "cutting",
@@ -107,6 +115,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "kjele",
+    everyday: true,
     label: "kjele",
     kind: "cookware",
     category: "pots",
@@ -116,6 +125,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "gryte",
+    everyday: true,
     label: "gryte",
     kind: "cookware",
     category: "pots",
@@ -125,6 +135,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "stekepanne",
+    everyday: true,
     label: "stekepanne",
     kind: "cookware",
     category: "pots",
@@ -142,6 +153,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "stekebrett",
+    everyday: true,
     label: "stekebrett",
     kind: "cookware",
     category: "bakeware",
@@ -166,6 +178,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "bolle",
+    everyday: true,
     label: "bolle",
     kind: "container",
     category: "bowls",
@@ -174,6 +187,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "skal",
+    everyday: true,
     label: "skål",
     kind: "container",
     category: "bowls",
@@ -182,6 +196,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "malebeger",
+    everyday: true,
     label: "målebeger",
     kind: "container",
     category: "measuring",
@@ -196,6 +211,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "maleskjeer",
+    everyday: true,
     label: "måleskjeer",
     kind: "tool",
     category: "measuring",
@@ -212,6 +228,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "kjokkenvekt",
+    everyday: true,
     label: "kjøkkenvekt",
     kind: "tool",
     category: "measuring",
@@ -221,6 +238,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "dorslag",
+    everyday: true,
     label: "dørslag",
     kind: "tool",
     category: "tools",
@@ -230,6 +248,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "sil",
+    everyday: true,
     label: "sil",
     kind: "tool",
     category: "tools",
@@ -238,6 +257,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "rivjern",
+    everyday: true,
     label: "rivjern",
     kind: "tool",
     category: "cutting",
@@ -246,6 +266,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "visp",
+    everyday: true,
     label: "visp",
     kind: "tool",
     category: "tools",
@@ -254,6 +275,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "sleiv",
+    everyday: true,
     label: "sleiv",
     kind: "tool",
     category: "tools",
@@ -262,6 +284,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "slikkepott",
+    everyday: true,
     label: "slikkepott",
     kind: "tool",
     category: "tools",
@@ -270,6 +293,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "stekespade",
+    everyday: true,
     label: "stekespade",
     kind: "tool",
     category: "tools",
@@ -278,6 +302,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "stamper",
+    everyday: true,
     label: "stamper",
     kind: "tool",
     category: "tools",
@@ -286,6 +311,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "ovn",
+    everyday: true,
     label: "ovn",
     kind: "appliance",
     category: "appliances",
@@ -322,6 +348,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "serveringsfat",
+    everyday: true,
     label: "serveringsfat",
     kind: "container",
     category: "bowls",
@@ -330,13 +357,28 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "tallerken",
+    everyday: true,
     label: "tallerken",
     kind: "container",
     category: "bowls",
     stems: ["tallerken"],
   },
-  { id: "glass", label: "glass", kind: "container", category: "bowls", stems: ["glass"] },
-  { id: "boks", label: "boks", kind: "container", category: "bowls", stems: ["boks"] },
+  {
+    id: "glass",
+    everyday: true,
+    label: "glass",
+    kind: "container",
+    category: "bowls",
+    stems: ["glass"],
+  },
+  {
+    id: "boks",
+    everyday: true,
+    label: "boks",
+    kind: "container",
+    category: "bowls",
+    stems: ["boks"],
+  },
   { id: "bakepapir", label: "bakepapir", kind: "tool", category: "other", stems: ["bakepapir"] },
   {
     id: "folie",
@@ -347,6 +389,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "skreller",
+    everyday: true,
     label: "potetskreller",
     kind: "tool",
     category: "cutting",
@@ -355,15 +398,30 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "hvitlokspresse",
+    everyday: true,
     label: "hvitløkspresse",
     kind: "tool",
     category: "tools",
     stems: ["hvitløkspresse"],
     impliedByActions: /(?<![\p{L}])press/iu,
   },
-  { id: "ose", label: "øse", kind: "tool", category: "tools", stems: ["øse", "ause", "suppeøse"] },
-  { id: "gaffel", label: "gaffel", kind: "tool", category: "tools", stems: ["gaffel", "gafler"] },
-  { id: "lokk", label: "lokk", kind: "tool", category: "pots", stems: ["lokk"] },
+  {
+    id: "ose",
+    everyday: true,
+    label: "øse",
+    kind: "tool",
+    category: "tools",
+    stems: ["øse", "ause", "suppeøse"],
+  },
+  {
+    id: "gaffel",
+    everyday: true,
+    label: "gaffel",
+    kind: "tool",
+    category: "tools",
+    stems: ["gaffel", "gafler"],
+  },
+  { id: "lokk", everyday: true, label: "lokk", kind: "tool", category: "pots", stems: ["lokk"] },
   {
     id: "steketermometer",
     label: "steketermometer",
@@ -374,6 +432,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   // Utstyr under er bare med for kategoriseringen: ingen krav til liste eller stegtekst.
   {
     id: "saks",
+    everyday: true,
     label: "kjøkkensaks",
     kind: "tool",
     category: "cutting",
@@ -381,6 +440,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "ostehovel",
+    everyday: true,
     label: "ostehøvel",
     kind: "tool",
     category: "cutting",
@@ -388,6 +448,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "skje",
+    everyday: true,
     label: "skje",
     kind: "tool",
     category: "tools",
@@ -395,6 +456,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "presse",
+    everyday: true,
     label: "presse",
     kind: "tool",
     category: "tools",
@@ -434,6 +496,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "apner",
+    everyday: true,
     label: "boksåpner",
     kind: "tool",
     category: "tools",
@@ -450,6 +513,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   { id: "spyd", label: "grillspyd", kind: "tool", category: "tools", stems: ["spyd", "grillspyd"] },
   {
     id: "klokke",
+    everyday: true,
     label: "stoppeklokke",
     kind: "tool",
     category: "measuring",
@@ -457,6 +521,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   },
   {
     id: "kopp",
+    everyday: true,
     label: "kopp",
     kind: "container",
     category: "bowls",
@@ -652,6 +717,17 @@ export function canonicalizeEquipmentName(name: string): CanonicalEquipment | un
   return best?.entry;
 }
 
+/** Typene en utstyrsliste dekker. «Salatbolle» dekker også «bollen» i teksten. */
+export function coveredEquipmentIds(names: readonly string[]): Set<string> {
+  return new Set(
+    names.flatMap((name) =>
+      [canonicalizeEquipmentName(name)?.id, equipmentTypeOf(name)?.entry.id].filter(
+        (id) => id !== undefined,
+      ),
+    ),
+  );
+}
+
 /**
  * Vokabular-oppføringer hvis stammer omtales i teksten (unicode-ordgrense, bøyningstolerant).
  * Brukes av review-detektoren til å finne utstyr som BRUKES i tilberedingstrinn.
@@ -667,4 +743,33 @@ export function equipmentMentionedInText(text: string): CanonicalEquipment[] {
 export function isEquipmentMentioned(entry: CanonicalEquipment, text: string): boolean {
   const compiled = VOCABULARY_PATTERNS.find((candidate) => candidate.entry.id === entry.id);
   return compiled !== undefined && compiled.pattern.test(text.toLowerCase().normalize("NFC"));
+}
+
+/**
+ * Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller GJENSTANDS-frasens hovedord
+ * (formålshale «… til krydder» strippet først – ellers ble «gulrøtter» hovedordet i «bolle til
+ * gulrøtter»). Substring (ikke ordgrense): «bolle» skal matche «bollen»/«krydderbollen». For ord
+ * utenfor vokabularet prøves i tillegg en enkel entall/flertall-stammetrim (-er/-ene), så
+ * «suppeboller» på lista matcher «suppebolle» i steget (Fase B-funn 3).
+ */
+export function isEquipmentNameInText(equipmentName: string, text: string): boolean {
+  const foldedStepsText = foldDiacritics(text.toLowerCase());
+  const folded = foldDiacritics(equipmentName.toLowerCase()).trim();
+  if (folded.length === 0) return true; // tomt navn – ikke flagg
+  if (foldedStepsText.includes(folded)) return true;
+  const headPhrase = foldDiacritics(equipmentHeadPhrase(equipmentName));
+  const words = headPhrase.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
+  const headNoun = words[words.length - 1];
+  if (headNoun === undefined) return false;
+  if (foldedStepsText.includes(headNoun)) return true;
+  // Entall/flertall-gap: «suppeboller»/«suppebollene» ↔ «suppebolle». Trim kun de to vanlige
+  // flertallsendelsene, og krev en stamme på minst 5 tegn: korte stammer kolliderer med verb
+  // («former» → «form deigen», «rister» → «rist brødet») og ville skjult ekte ubrukt utstyr;
+  // ordene utenfor vokabularet er i praksis sammensetninger og godt lengre.
+  for (const suffix of ["ene", "er"]) {
+    if (!headNoun.endsWith(suffix)) continue;
+    const stem = headNoun.slice(0, -suffix.length);
+    if (stem.length >= 5 && foldedStepsText.includes(stem)) return true;
+  }
+  return false;
 }

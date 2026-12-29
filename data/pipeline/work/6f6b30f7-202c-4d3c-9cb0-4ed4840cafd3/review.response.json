@@ -16,7 +16,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Brødet i suppen og chilien er valgfrie i kilden, men er regnet med. Det står ikke i forklaringen."
+      "detail": "Brødet i suppen og chilien er valgfrie, men er regnet med. Det står ikke i forklaringen. Skårene endrer seg litt hvis de sløyfes."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Koriander er satt inn som valgfri ingrediens uten mengde, slik kilden har den. Den er ikke med i skårene, og forklaringen nevner bare salt og pepper."
     }
   ],
   "requiredActions": [],

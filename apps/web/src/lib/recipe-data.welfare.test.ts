@@ -121,6 +121,15 @@ describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
     expect(JSON.stringify(view.scores)).not.toMatch(/helt plantebasert rett(?! får)/i);
   });
 
+  it("parmesan gir forbehold om løpe i stedet for merket, og dyrevelferden regnes som for annen ost (#880)", () => {
+    const view = viewWith("ing-mvt-parmesan");
+    expect(labels(view)).toEqual([]);
+    expect(view.diet).toBeNull();
+    expect(view.dietCondition).toBe("Vegetarisk hvis parmesan er uten animalsk løpe");
+    expect(view.scores.find((score) => score.dimension === "welfare")?.value).toBeLessThan(100);
+    expect(labels(viewWith("ing-mvt-gulost"))).toEqual(["Vegetarisk"]);
+  });
+
   it("bare planter gir vegansk uten forbehold", () => {
     const view = viewWith("ing-mvt-gulrot");
     expect(labels(view)).toEqual(["Vegansk"]);

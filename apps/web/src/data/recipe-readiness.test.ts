@@ -1,9 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
 import { gapDimensionKey, IngredientReviewDecision, Recipe } from "@etisk-mat/domain";
+import type { IngredientGap } from "./ingredient-gaps";
 
 vi.mock("server-only", () => ({}));
 
-const { resumeStatus } = await import("./recipe-readiness");
+let candidateRecipe: Recipe | undefined;
+const closedKeys = new Set(["ing-sterk-chilisaus::nutrition", "ing-sterk-chilisaus::environment"]);
+vi.mock("@/data/recipe-review", async (original) => ({
+  ...(await original<object>()),
+  loadCandidateRecipe: () => candidateRecipe,
+}));
+vi.mock("@/data/pipeline-admin", async (original) => ({
+  ...(await original<object>()),
+  loadPipelineAdminData: () => ({ candidates: [{ id: "kandidat", status: "published" }] }),
+}));
+vi.mock("@/lib/supabase/gap-not-applicable", () => ({ loadClosedGapKeys: async () => closedKeys }));
+
+const { loadRecipeDataGapsByCandidate, loadReopenedGaps, resumeStatus } =
+  await import("./recipe-readiness");
 const isReadyToResume = (...args: Parameters<typeof resumeStatus>) => resumeStatus(...args).ready;
 
 const TS = "2026-12-26T06:30:00.000Z";
@@ -33,7 +47,7 @@ const recipe = Recipe.parse({
 const coverage = (extra: Partial<Parameters<typeof isReadyToResume>[2]> = {}) => ({
   measuredIds: new Set(["ing-melk", "ing-lonnesirup"]),
   gapKeys: new Set<string>(),
-  closedKeys: new Set<string>(),
+  closedKeysIn: () => new Set<string>(),
   decisions: [],
   ...extra,
 });
@@ -56,7 +70,7 @@ describe("isReadyToResume", () => {
       isReadyToResume(
         recipe,
         allWeighed,
-        coverage({ gapKeys: nutritionGap, closedKeys: nutritionGap }),
+        coverage({ gapKeys: nutritionGap, closedKeysIn: () => nutritionGap }),
       ),
     ).toBe(true);
   });
@@ -113,5 +127,55 @@ describe("isReadyToResume", () => {
       ready: true,
       missing: [],
     });
+  });
+});
+
+describe("en saus der næring er «ikke aktuelt» i smaksmengder (#938)", () => {
+  const id = "ing-sterk-chilisaus";
+  const gap: IngredientGap = {
+    ingredientId: id,
+    slug: "sterk-chilisaus",
+    name: "Sterk chilisaus",
+    category: "sauser_smakstilsetninger",
+    missing: ["nutrition", "environment"],
+  };
+  const withSauce = (over: object) =>
+    Recipe.parse({
+      ...recipe,
+      ingredients: [line("ing-melk", 200), { ingredientId: id, ...over }],
+    });
+  const ml = (quantity: number) => ({
+    displayQuantity: quantity,
+    displayUnit: "ml",
+    canonicalQuantity: quantity,
+    canonicalUnit: "ml",
+  });
+  const gapsFor = async (over: object) => {
+    candidateRecipe = withSauce(over);
+    const state = { all: [gap], closedKeys, open: [] };
+    return (await loadRecipeDataGapsByCandidate(["kandidat"], state)).get("kandidat");
+  };
+
+  it("5 ml og «etter smak» er avklart, men 50 ml er et åpent næringshull", async () => {
+    const sauceGaps = async (over: object) =>
+      (await gapsFor(over))!.filter(({ dimension }) => dimension !== "weight");
+    expect(await sauceGaps(ml(5))).toEqual([]);
+    expect(await sauceGaps({ unspecifiedQuantity: true, unspecifiedAccepted: true })).toEqual([]);
+    expect(await sauceGaps(ml(50))).toEqual([
+      {
+        ingredientId: id,
+        name: "Sterk chilisaus (mer enn 1 ss i oppskriften)",
+        dimension: "nutrition",
+      },
+    ]);
+  });
+
+  it("agentene får vite hvilke oppskrifter som trenger næringen", async () => {
+    candidateRecipe = withSauce(ml(5));
+    expect([...(await loadReopenedGaps([gap]))]).toEqual([]);
+    candidateRecipe = withSauce(ml(50));
+    expect([...(await loadReopenedGaps([gap]))]).toEqual([[`${id}::nutrition`, ["Test"]]]);
+    // Er næringen fylt, finnes ikke hullet lenger.
+    expect([...(await loadReopenedGaps([{ ...gap, missing: ["environment"] }]))]).toEqual([]);
   });
 });

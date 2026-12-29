@@ -135,6 +135,66 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(restored.ingredients[0]!.edibleWeight).toBeUndefined();
   });
 
+  it("bevarer butikkvaren andelen uten væske er hentet fra (#910)", () => {
+    const recipe = buildRecipe();
+    const edibleWeight = { fraction: 0.61, productEan: "7035620045745" };
+    const row = toRecipeIngredientRow({
+      ...recipe.ingredients[0]!,
+      displayUnit: "g",
+      displayQuantity: 420,
+      canonicalQuantity: 420,
+      canonicalUnit: "g",
+      countedUnit: undefined,
+      edibleWeight,
+    });
+    expect(row).toMatchObject({
+      edible_fraction_food_id: null,
+      edible_fraction_ean: "7035620045745",
+    });
+    const restored = fromRecipeRow(toRecipeRow(recipe), [row], SOURCE).ingredients[0]!;
+    expect(restored.edibleWeight).toEqual(edibleWeight);
+  });
+
+  it("lagrer rollen i en panering, men aldri en utregnet andel (#869)", () => {
+    const recipe = buildRecipe();
+    const [line] = recipe.ingredients;
+    const row = toRecipeIngredientRow({ ...line!, coating: { role: "flour", fraction: 0.2 } });
+    expect(row.coating_role).toBe("flour");
+    const [restored] = fromRecipeRow(toRecipeRow(recipe), [row], SOURCE).ingredients;
+    expect(restored!.coating).toEqual({ role: "flour" });
+    const { coating_role: _role, ...older } = row;
+    const [before] = fromRecipeRow(toRecipeRow(recipe), [older as typeof row], SOURCE).ingredients;
+    expect(before!.coating).toBeUndefined();
+  });
+
+  it("lagrer kildens ordlyd og de andre feltene beregningen leser (#924)", () => {
+    const recipe = buildRecipe();
+    const details = {
+      condition: "hermetisert",
+      isGarnish: false,
+      measuredAs: "dry" as const,
+      sourceLines: ["2 large potatoes"],
+    };
+    const line = { ...recipe.ingredients[0]!, ...details };
+    // Koblingen og standardporsjonen er bare for pipelinen.
+    const row = toRecipeIngredientRow({ ...line, confirmedIngredientId: "x", gramPerServing: 55 });
+    expect(row.line_details).toEqual(details);
+    const restore = (stored: typeof row) =>
+      fromRecipeRow(toRecipeRow(recipe), [stored], SOURCE).ingredients[0]!;
+    expect(restore(row)).toEqual(line);
+    const accepted = {
+      ingredientId: line.ingredientId,
+      optional: false,
+      unspecifiedQuantity: true as const,
+      unspecifiedAccepted: true as const,
+    };
+    expect(restore(toRecipeIngredientRow(accepted))).toEqual(accepted);
+    // Eldre rader, og rader fra en database uten kolonnen, har ingen av feltene.
+    const { line_details: _details, ...older } = row;
+    expect(restore(older as typeof row)).not.toHaveProperty("sourceLines");
+    expect(toRecipeIngredientRow(recipe.ingredients[0]!).line_details).toBeNull();
+  });
+
   it("round-trip bevarer alle visningsfelter", () => {
     const recipe = buildRecipe();
     const row = toRecipeRow(recipe);

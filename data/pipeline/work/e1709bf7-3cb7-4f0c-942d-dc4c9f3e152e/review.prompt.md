@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -72,6 +77,12 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [4] Gulost (mild cheddar) ← «¼ cup grated mild Cheddar cheese, room temperature»
 [5] Gulost (Pepper Jack) ← «2 ½ slices pepper jack cheese, diced extremely fine and at room temperature»
 [6] Smør (anslått mengde; til steking) ← «Butter»
+
+Fremgangsmåten slik leseren ser den:
+1. Visp eggene i en bolle. Riv Monterey Jack, mozzarella og cheddar, og skjær Pepper Jack i svært små terninger.
+2. Smelt smøret i en liten, slippbelagt stekepanne på middels høy varme til det bobler når du svinger pannen.
+3. Hell i eggene, dryss over en klype salt, og stek til undersiden er fint brunet.
+4. Strø osten over den ene halvdelen, og brett omeletten i to. Stek til osten er smeltet og gjennomvarm, og server.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Cheese_Omelette, råteksten lest 26.12.2026) oppgir verken porsjoner, utbytte eller intervall. Den er merket som frokostrett.

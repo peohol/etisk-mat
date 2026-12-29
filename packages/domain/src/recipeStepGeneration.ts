@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Confidence, LifecycleStatus } from "./common";
+import { foodNamedContainers } from "./generatedSteps";
 import { RecipeStep } from "./recipeStep";
 import { isStatedDuration, timesAndTemperaturesNotIn } from "./timeAndTemperature";
 
@@ -10,9 +11,9 @@ import { isStatedDuration, timesAndTemperaturesNotIn } from "./timeAndTemperatur
  *
  * `confidence` og `status` hører til KONVOLUTTEN (kjøringen), ikke det enkelte steget. Statusen er en
  * agent-vurdering – ikke kildefakta – og kan ALDRI være `published` direkte. Stegenes `order` skal
- * være 0-basert og fortløpende (en permutasjon av 0..n-1), slik at duplikater og hull fanges. Det MÅ
- * finnes minst ett `gather_equipment`-steg: en komplett utstyrsliste er hele poenget med steget
- * (beholder-regel R8, ADR 0052).
+ * være 0-basert og fortløpende (en permutasjon av 0..n-1), slik at duplikater og hull fanges. Stegene må
+ * bruke minst ett utstyr, for den samlede utstyrslisten bygges av dem. «Finn frem»-stegene legger koden til
+ * (`completeGeneratedSteps`).
  */
 export const RecipeStepGenerationResult = z
   .object({
@@ -39,24 +40,12 @@ export const RecipeStepGenerationResult = z
         });
       }
     });
-    if (!result.steps.some((step) => step.kind === "gather_equipment")) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["steps"],
-        message:
-          "Mangler et 'gather_equipment'-steg (en komplett utstyrsliste er påkrevd, R8/ADR 0052).",
-      });
-    }
-    // Et gather_equipment-steg uten faktisk utstyr (RecipeStep.equipment defaulter til []) ville
-    // gitt en TOM utstyrsliste på retten – stikk i strid med hele hensikten (R8). Krev derfor at
-    // unionen av utstyr over alle steg (det `deriveRecipeEquipment` skriver på `recipe.equipment`)
-    // er ikke-tom. (Codex P2, PR #158.)
     if (result.steps.every((step) => step.equipment.length === 0)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["steps"],
         message:
-          "Stegene må liste minst ett utstyr (en tom utstyrsliste er ikke en komplett liste, R8/ADR 0052).",
+          "Stegene må liste minst ett utstyr. Den samlede utstyrslisten bygges av `equipment` på stegene.",
       });
     }
   });
@@ -79,18 +68,58 @@ export function inventedStepNumbers(
   ]);
 }
 
+/** Feilmeldinger for steg som omtaler maten som en beholder («løkbollen») i stedet for det som er i den. */
+export function stepsNamingContainers(
+  steps: readonly Pick<RecipeStep, "id" | "text" | "sensoryCue">[],
+  ingredientNames: readonly string[],
+): string[] {
+  return steps.flatMap(({ id, text, sensoryCue }) =>
+    foodNamedContainers([text, sensoryCue ?? ""], ingredientNames).map(
+      (container) =>
+        `Steg '${id}' omtaler «${container}». Skriv hva som brukes («Tilsett løken»), ikke hva det ligger i. Trengs en beholder, holder «en liten bolle».`,
+    ),
+  );
+}
+
+/** Feilmeldinger når stegene ikke gjengir den ferdige teksten ordrett, i samme rekkefølge. */
+function changedTexts(
+  steps: readonly Pick<RecipeStep, "order" | "text">[],
+  fixedTexts: readonly string[],
+): string[] {
+  if (steps.length !== fixedTexts.length) {
+    return [
+      `Teksten har ${fixedTexts.length} steg, men svaret har ${steps.length}. Ett steg per tekst.`,
+    ];
+  }
+  const texts = [...steps].sort((a, b) => a.order - b.order).map(({ text }) => text.trim());
+  return fixedTexts.flatMap((text, index) =>
+    texts[index] === text.trim() ? [] : [`Steg ${index} skal ha teksten ordrett: «${text}»`],
+  );
+}
+
 /**
  * Bygger et `RecipeStepGenerationResult`-skjema bundet til oppskriftens ANTALL ingredienslinjer: hver
  * `ingredientRefs[].recipeIngredientPosition` må peke på en gyldig linje (0..count-1), slik at et steg
  * aldri refererer en ingrediens som ikke finnes. Håndheves på validering, ikke bare i prompten (samme
  * mønster som `explanationSchemaFor`). Med `recipeTexts` (fremgangsmåten og notatene) må også tider,
- * nedtellinger og grader stå i oppskriften (#689).
+ * nedtellinger og grader stå i oppskriften (#689). Med `ingredientNames` avvises tekst som viser til beholdere med
+ * navn etter maten. Med `fixedTexts` er teksten ferdig skrevet, og hvert steg må gjengi den ordrett.
  */
 export function recipeStepGenerationSchemaFor(
   recipeIngredientCount: number,
   recipeTexts?: readonly string[],
+  ingredientNames?: readonly string[],
+  fixedTexts?: readonly string[],
 ) {
   return RecipeStepGenerationResult.superRefine((result, ctx) => {
+    for (const message of fixedTexts ? changedTexts(result.steps, fixedTexts) : []) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
+    }
+    for (const message of ingredientNames
+      ? stepsNamingContainers(result.steps, ingredientNames)
+      : []) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
+    }
     if (recipeTexts !== undefined) {
       for (const message of inventedStepNumbers(result.steps, recipeTexts)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });

@@ -14,8 +14,13 @@ import { listAllTasks } from "./taskHold";
  * «Ikke aktuelt» for datahull (ADR 0178). Et hull agenter ikke kan fylle (ærlig hull, ikke-kvalifisert
  * ingrediens eller en dimensjon agenter ikke fyller ennå) kan merkes som «ikke aktuelt» med begrunnelse.
  * Merkingen venter på uavhengig kontroll (`review_not_applicable`), og `list_gaps` skiller den fra hull
- * som fortsatt venter. Den endrer aldri tall eller skårer.
+ * som fortsatt venter. Godkjent teller den som dekket med bidrag 0 i summene for energi, næring, klima og pris
+ * (ADR 20261214-0rc7, #884). Den endrer aldri skårene.
  */
+
+/** Hva merkingen betyr og når den kan brukes: samme ord til den som merker og den som kontrollerer. */
+const NOT_APPLICABLE_RULE =
+  "Når merkingen er godkjent, teller ingrediensen som bidrag 0 i energi, næring, klima og pris, og summen vises som fullstendig. Næring for sauser og smakstilsetninger teller bare slik opptil 1 ss per oppskrift; over det vises næringen som ufullstendig. Merkingen kan derfor bare brukes når bidraget er null eller ubetydelig i ALLE oppskrifter ingrediensen brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.";
 
 export type NotApplicableChangeOutcome =
   | { ok: true; mark: GapNotApplicableMark | null }
@@ -69,6 +74,7 @@ export function gapKey(ingredientId: string, dimension: string): string {
 
 export async function loadMarksByGap(
   ports: AgentApiPorts,
+  gaps: readonly OpenGap[],
 ): Promise<Map<string, GapNotApplicableMark>> {
   let marks: GapNotApplicableMark[] = [];
   try {
@@ -77,7 +83,17 @@ export async function loadMarksByGap(
     // Merkingene er tilleggsinformasjon: kan de ikke leses (f.eks. før migrasjonen er kjørt), vises
     // hullene som før i stedet for at hele oversikten feiler. Merkede hull er aldri fyllbare uansett.
   }
-  return new Map(marks.map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark]));
+  // En godkjent merking lukker ikke hullet når en oppskrift bruker mer enn den dekker (#938).
+  const reopened = new Set(
+    gaps
+      .filter((gap) => gap.openInRecipes !== undefined)
+      .map((gap) => gapKey(gap.ingredientId, gap.dimension)),
+  );
+  return new Map(
+    marks
+      .map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark] as const)
+      .filter(([key, mark]) => mark.status !== "approved" || !reopened.has(key)),
+  );
 }
 
 /**
@@ -217,8 +233,7 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
 
   const mark: ActionDefinition<typeof markInput> = {
     name: "mark_not_applicable",
-    description:
-      "Merk et åpent hull som «ikke aktuelt» når dataen aldri vil finnes eller ikke betyr noe (f.eks. dyrevelferd for vann, klima for salt i spormengder). Bare for hull med agentCanFill=false, eller når en avgjort regel i rules sier at slike hull er «ikke aktuelt» (følg regelens vilkår); kan hullet fylles og ingen regel gjelder, fyll det i stedet. reason: not_relevant (dimensjonen gjelder ikke) eller negligible (brukes bare i ubetydelige mengder). Begrunn konkret. Merkingen endrer ingen tall; en uavhengig kontrollør godkjenner eller forkaster den.",
+    description: `Merk et åpent hull som «ikke aktuelt» (f.eks. dyrevelferd for vann, klima for salt i spormengder). ${NOT_APPLICABLE_RULE} Bare for hull med agentCanFill=false, eller når en avgjort regel i rules sier at slike hull er «ikke aktuelt» (følg regelens vilkår); kan hullet fylles og ingen regel gjelder, fyll det i stedet. reason: not_relevant (dimensjonen gjelder ikke) eller negligible (brukes bare i ubetydelige mengder). Begrunn konkret hvorfor bidraget er null eller ubetydelig. En uavhengig kontrollør godkjenner eller forkaster merkingen.`,
     roles: ["kunnskap", "koordinator"],
     input: markInput,
     handler: async (ports, caller, input) => {
@@ -240,6 +255,12 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
         return fail(
           "fillable",
           "Dette hullet kan fylles av agenter. Fyll det med fill_gap i stedet for å merke det som ikke aktuelt.",
+        );
+      }
+      if (gap.openInRecipes !== undefined) {
+        return fail(
+          "above_taste_amount",
+          `Merkingen er alt godkjent, men dekker bare opptil 1 ss per oppskrift, og ${gap.openInRecipes.map((title) => `«${title}»`).join(", ")} bruker mer. Der må næringen fylles med fill_gap.`,
         );
       }
       const { created, mark: stored } = await ports.notApplicable.mark({
@@ -275,8 +296,7 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
 
   const review: ActionDefinition<typeof reviewInput> = {
     name: "review_not_applicable",
-    description:
-      "Uavhengig kontroll av en «ikke aktuelt»-merking (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_not_applicable). approve godkjenner, så hullet ikke lenger regnes som ventende arbeid. reject fjerner merkingen, så hullet står åpent igjen. Begrunn i reason. Leverer kontrolloppgaven.",
+    description: `Uavhengig kontroll av en «ikke aktuelt»-merking (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_not_applicable). ${NOT_APPLICABLE_RULE} Forkast merkingen når vilkåret ikke er oppfylt. approve godkjenner, så hullet ikke lenger regnes som ventende arbeid. reject fjerner merkingen, så hullet står åpent igjen. Begrunn i reason. Leverer kontrolloppgaven.`,
     roles: ["kontroll"],
     input: reviewInput,
     handler: async (ports, caller, input) => {

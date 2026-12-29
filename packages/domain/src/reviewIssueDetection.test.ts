@@ -159,6 +159,22 @@ describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
     expect(issues[0]?.explanation).toContain(sourceLine);
   });
 
+  it("en linje kilden selv kaller valgfri, trenger ikke mengde", () => {
+    const garlic = (sourceLine: string) =>
+      line({
+        ingredientId: "ing-mvt-hvitlok",
+        unspecifiedQuantity: true,
+        optional: true,
+        sourceLines: [sourceLine],
+      });
+    const issues = (sourceLine: string) =>
+      detectRecipeShapeReviewIssues("cand-1", [garlic(sourceLine)], TS);
+    expect(issues("Garlic (optional)")).toEqual([]);
+    // Bare kilden kan gjøre linjen valgfri, og oppgir den en mengde, skal den med.
+    expect(issues("Garlic")).toHaveLength(1);
+    expect(issues("2 cloves garlic (optional)")).toHaveLength(1);
+  });
+
   it("er deterministisk for samme inndata", () => {
     const lines = [line({ ingredientId: "ing-salt", unspecifiedQuantity: true })];
     expect(detectRecipeShapeReviewIssues("cand-1", lines, TS)).toEqual(
@@ -200,6 +216,13 @@ describe("detectEquipmentReviewIssues", () => {
     expect(issue?.severity).toBe("warning");
     expect(issue?.subjectType).toBe("equipment");
     expect(issue?.id).toBe("issue-cand-1-unused_equipment-vaffeljern");
+  });
+
+  it("utstyr et steg er koblet til, er i bruk selv om teksten ikke nevner det", () => {
+    const unused = (usedInSteps: string[]) =>
+      detectEquipmentReviewIssues("cand-1", ["Vaffeljern"], ["Stek vaflene."], TS, usedInSteps);
+    expect(unused(["vaffeljern"])).toEqual([]);
+    expect(unused(["Kjele"])).toHaveLength(1);
   });
 
   it("tom utstyrsliste gir ingen issues", () => {
@@ -334,22 +357,44 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
     };
   }
 
-  it("flagger et forberedelsessteg som står etter at tilberedingen har begynt", () => {
+  it("lar noe klargjøres mens noe annet står på komfyren", () => {
     const steps = [
-      step(0, "prep", "Hakk løken."),
-      step(1, "cook", "Stek løken."),
-      step(2, "prep", "Riv osten."), // forberedelse etter tilbereding → feilplassert
-      step(3, "serve", "Server."),
+      step(0, "cook", "Sett risen til koking."),
+      step(1, "prep", "Hakk grønnsakene."),
+      step(2, "cook", "Stek grønnsakene."),
+      step(3, "measure", "Mål opp buljongen."),
+      step(4, "serve", "Server."),
+    ];
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
+  });
+
+  it("flagger matlaging som står etter servering", () => {
+    const steps = [
+      step(0, "cook", "Stek kakene."),
+      step(1, "serve", "Server med poteter."),
+      step(2, "cook", "Kok potetene."),
+      step(3, "note", "Restene holder seg i to dager."),
     ];
     const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
     expect(issues).toHaveLength(1);
-    expect(issues[0]?.kind).toBe("prep_cook_inconsistency");
-    expect(issues[0]?.severity).toBe("warning");
-    expect(issues[0]?.subjectType).toBe("recipe_step");
-    expect(issues[0]?.stepOrder).toBe(2);
-    expect(issues[0]?.id).toBe("issue-cand-1-prep_cook_inconsistency-step2");
-    expect(issues[0]?.explanation).toContain("Forberedelser");
-    expect(issues[0]?.explanation).toContain("Tilbereding");
+    expect(issues[0]).toMatchObject({
+      id: "issue-cand-1-prep_cook_inconsistency-step2",
+      kind: "prep_cook_inconsistency",
+      severity: "warning",
+      subjectType: "recipe_step",
+      stepOrder: 2,
+    });
+    expect(issues[0]?.explanation).toContain("etter serveringen");
+  });
+
+  it("flagger forvarming ingen senere steg har bruk for", () => {
+    const steps = [
+      step(0, "bake", "Stek i ovnen."),
+      step(1, "preheat", "Sett ovnen på 200 °C."),
+      step(2, "serve", "Server."),
+    ];
+    const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues.map((issue) => issue.stepOrder)).toEqual([1]);
   });
 
   it("gir ingen issues når fasene kommer i riktig rekkefølge", () => {
@@ -384,21 +429,9 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
   });
 
   it("sorterer på order før den vurderer rekkefølgen", () => {
-    // Samme sekvens som første test, men gitt i tilfeldig rekkefølge.
-    const steps = [step(3, "serve"), step(1, "cook"), step(2, "prep"), step(0, "prep")];
+    const steps = [step(3, "cook"), step(1, "cook"), step(2, "serve"), step(0, "prep")];
     const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
-    expect(issues).toHaveLength(1);
-    expect(issues[0]?.stepOrder).toBe(2);
-  });
-
-  it("flagger hvert feilplassert steg, men beholder den passerte fasen som referanse", () => {
-    const steps = [
-      step(0, "cook", "Stek."),
-      step(1, "prep", "Hakk persille."), // feil
-      step(2, "measure", "Mål opp buljong."), // også feil (measure = Forberedelser)
-    ];
-    const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
-    expect(issues.map((i) => i.stepOrder)).toEqual([1, 2]);
+    expect(issues.map((issue) => issue.stepOrder)).toEqual([3]);
   });
 
   it("gir ingen issues uten strukturerte steg", () => {
@@ -406,71 +439,40 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
     expect(detectPrepCookInconsistencyReviewIssues("cand-1", [], TS)).toEqual([]);
   });
 
-  it("unntar eksplisitte parallellsteg («… mens suppen koker», Fase B-funn 1)", () => {
-    const steps = [
-      step(0, "cook", "Kok suppen."),
-      step(1, "prep", "Rist brødet mens suppen koker."), // bevisst parallelt – ikke feilplassert
-      step(2, "serve", "Server."),
-    ];
-    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
-    // Kontroll: «mens» uten en pågående handling er ingen parallellmarkør – steget flagges fortsatt.
-    const nonParallel = [
-      step(0, "cook", "Kok suppen."),
-      step(1, "prep", "Skjær agurken mens den fortsatt er kald."),
-    ];
-    const flagged = detectPrepCookInconsistencyReviewIssues("cand-1", nonParallel, TS);
-    expect(flagged.map((i) => i.stepOrder)).toEqual([1]);
+  it("unntar steg som sier at de gjøres samtidig med noe annet", () => {
+    const after = (text: string) => [step(0, "serve", "Server suppen."), step(1, "prep", text)];
+    const orders = (text: string) =>
+      detectPrepCookInconsistencyReviewIssues("cand-1", after(text), TS).map((i) => i.stepOrder);
+    expect(orders("Rist brødet mens suppen koker.")).toEqual([]);
+    // «mens» uten en pågående handling sier ikke at noe skjer samtidig.
+    expect(orders("Skjær agurken mens den fortsatt er kald.")).toEqual([1]);
   });
 
-  it("unntar garnityr-steg (alle ingredientRefs peker på isGarnish-linjer, Fase B-funn 1)", () => {
+  it("unntar pynt som ikke skal stekes", () => {
     const ingredients = [
       line({ ingredientId: "ing-tomat" }),
       line({ ingredientId: "ing-persille", isGarnish: true }),
     ];
-    const garnishStep: RecipeStep = {
-      ...step(1, "prep", "Hakk persillen til pynt."),
-      ingredientRefs: [{ recipeIngredientPosition: 1 }],
-    };
-    const steps = [step(0, "cook", "Kjør suppen i blenderen."), garnishStep];
-    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS, ingredients)).toEqual([]);
-    // Kontroll 1: peker steget på en IKKE-garnityr-linje, flagges det fortsatt.
-    const nonGarnishStep: RecipeStep = {
-      ...step(1, "prep", "Hakk tomaten."),
-      ingredientRefs: [{ recipeIngredientPosition: 0 }],
-    };
-    const flagged = detectPrepCookInconsistencyReviewIssues(
-      "cand-1",
-      [step(0, "cook", "Kjør suppen i blenderen."), nonGarnishStep],
-      TS,
-      ingredients,
-    );
-    expect(flagged.map((i) => i.stepOrder)).toEqual([1]);
-    // Kontroll 2: uten ingredienser (kalleren sendte ikke lista) gjelder ikke garnityr-unntaket.
-    const withoutIngredients = detectPrepCookInconsistencyReviewIssues(
-      "cand-1",
-      [step(0, "cook", "Kjør suppen i blenderen."), garnishStep],
-      TS,
-    );
-    expect(withoutIngredients.map((i) => i.stepOrder)).toEqual([1]);
-    // Kontroll 3: unntaket gjelder KUN forberedelses-steg – et tilberedingssteg etter servering er
-    // feilplassert også når det bare gjelder garnityr.
-    const cookAfterServe: RecipeStep = {
-      ...step(2, "cook", "Stek baconbitene til pynt."),
-      ingredientRefs: [{ recipeIngredientPosition: 1 }],
-    };
-    const lateCook = detectPrepCookInconsistencyReviewIssues(
-      "cand-1",
-      [step(0, "cook", "Kok suppen."), step(1, "serve", "Server suppen."), cookAfterServe],
-      TS,
-      ingredients,
-    );
-    expect(lateCook.map((i) => i.stepOrder)).toEqual([2]);
+    const orders = (kind: StepKind, recipeIngredientPosition: number) =>
+      detectPrepCookInconsistencyReviewIssues(
+        "cand-1",
+        [
+          step(0, "serve", "Server suppen."),
+          { ...step(1, kind), ingredientRefs: [{ recipeIngredientPosition }] },
+        ],
+        TS,
+        ingredients,
+      ).map((issue) => issue.stepOrder);
+    expect(orders("prep", 1)).toEqual([]);
+    expect(orders("prep", 0)).toEqual([1]);
+    expect(orders("cook", 1)).toEqual([1]);
   });
 
   it("er deterministisk (id uavhengig av detectedAt)", () => {
-    const steps = [step(0, "cook"), step(1, "prep")];
+    const steps = [step(0, "serve"), step(1, "cook")];
     const a = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
     const b = detectPrepCookInconsistencyReviewIssues("cand-1", steps, "2026-07-01T00:00:00.000Z");
+    expect(a[0]?.id).toBeDefined();
     expect(a[0]?.id).toBe(b[0]?.id);
   });
 });
@@ -535,25 +537,6 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     expect(new Set(issues.map((i) => i.id)).size).toBe(2);
   });
 
-  it("gir distinkte id-er når samme beholder/steg gir to ULIKE delfeil", () => {
-    // Ett steg innfører «bolle» to ganger og beholderen brukes aldri → duplicate_introduction OG
-    // unused_container på samme (steg, beholder). Uten delfeil-diskriminant ville de kollidert.
-    const steps = [
-      step({
-        order: 0,
-        kind: "prep",
-        introducesContainers: [
-          { id: "bolle", label: "bolle A" },
-          { id: "bolle", label: "bolle B" },
-        ],
-      }),
-    ];
-    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
-    const kinds = issues.map((i) => (i.context as { problemKind: string }).problemKind).sort();
-    expect(kinds).toEqual(["duplicate_introduction", "unused_container"]);
-    expect(new Set(issues.map((i) => i.id)).size).toBe(2);
-  });
-
   it("deduplikerer identiske delfeil (samme beholder listet flere ganger på ett steg)", () => {
     const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["saus", "saus"] })];
     const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
@@ -564,19 +547,14 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     });
   });
 
-  it("flagger en ubrukt beholder", () => {
+  it("gjenbruk av en bolle, og en bolle ingen steg henter fra, er ikke feil i oppskriften", () => {
+    const introducesContainers = [{ id: "bolle", label: "bolle" }];
     const steps = [
-      step({
-        order: 0,
-        kind: "prep",
-        introducesContainers: [{ id: "krydderskal", label: "krydderskål" }],
-      }),
-      step({ order: 1, kind: "cook", text: "Stek." }),
+      step({ order: 0, introducesContainers }),
+      step({ order: 1, introducesContainers }),
+      step({ order: 2, kind: "cook", text: "Stek." }),
     ];
-    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
-    expect(issues).toHaveLength(1);
-    expect(issues[0]?.context).toMatchObject({ problemKind: "unused_container" });
-    expect(issues[0]?.explanation).toContain("krydderskål");
+    expect(detectContainerInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
   });
 
   it("gir ingen issues uten strukturerte steg", () => {
@@ -1094,6 +1072,24 @@ describe("detectRemovedIngredientInStepsReviewIssues", () => {
       "dismiss",
       "requeue",
     ]);
+  });
+
+  it("melder ikke et serveringstips, men fortsatt en ingrediens som brukes", () => {
+    const tip = "Del frittataen i trekanter, og server med en gang med brød og gjerne frisk frukt.";
+    const fruit = [{ ingredientId: "ing-frukt", name: "Frukt" }];
+    expect(detect([tip], fruit)).toEqual([]);
+    expect(detect(["Topp salaten med f.eks. oliven eller ruccola."])).toEqual([]);
+    expect(detect(["Server gjerne med brød og oliven."])).toEqual([]);
+    expect(detect(["Server gjerne med brød, og topp gjerne med oliven."])).toEqual([]);
+    for (const used of [
+      "Server salaten med oliven.",
+      "Tilsett gjerne oliven.",
+      "Bland inn olivenene, og server gjerne med brød.",
+      "Server gjerne med ris. Dryss over oliven.",
+      "Server gjerne med brød, og topp salaten med oliven.",
+      "Server gjerne med brød og dryss over oliven.",
+    ])
+      expect(detect([used]), used).toHaveLength(1);
   });
 
   it("melder ikke et annet ord som begynner likt, eller en ingrediens som fortsatt er med", () => {

@@ -114,25 +114,54 @@ function collectSchemaErrors(
   }
 }
 
+/**
+ * Så mange rader skrives samtidig i faser der radene er uavhengige av hverandre. Importen har flere tusen
+ * bevis med flere databasekall hver, så ventetiden på ett og ett kall dominerte (#783).
+ */
+const INDEPENDENT_ROW_CONCURRENCY = 4;
+
+export interface PersistPhaseOptions {
+  /**
+   * Antall rader som skrives samtidig. Standard 1: i rekkefølge, som oppskrifter trenger fordi en
+   * underoppskrift må finnes før oppskriften som bruker den.
+   */
+  concurrency?: number;
+}
+
 export async function persistPhase<T extends { id: string }, K extends string>(
   entity: K,
   items: readonly T[],
   repository: Repository<T>,
   writeEnabled: boolean,
+  { concurrency = 1 }: PersistPhaseOptions = {},
 ): Promise<SeedPhaseResult<K>> {
   if (!writeEnabled) {
     return { entity, total: items.length, created: 0, updated: 0, skipped: items.length };
   }
   let created = 0;
   let updated = 0;
-  for (const item of items) {
-    // `upsert` gjør operasjonen idempotent (ny kjøring → updated, ikke duplikatfeil). `findById`
-    // skiller bare created fra updated for rapportering. Feiler en repo-operasjon, kastes feilen.
-    const existing = await repository.findById(item.id);
-    await repository.upsert(item);
-    if (existing === null) created += 1;
-    else updated += 1;
-  }
+  const failures: unknown[] = [];
+  // Alle skriverne tar neste rad fra samme iterator, så hver rad skrives nøyaktig én gang.
+  const queue = items.values();
+  const writeFromQueue = async (): Promise<void> => {
+    for (const item of queue) {
+      try {
+        // `upsert` gjør operasjonen idempotent (ny kjøring → updated, ikke duplikatfeil). `findById`
+        // skiller bare created fra updated for rapportering.
+        const existing = await repository.findById(item.id);
+        await repository.upsert(item);
+        if (existing === null) created += 1;
+        else updated += 1;
+      } catch (error) {
+        failures.push(error);
+      }
+      if (failures.length > 0) return;
+    }
+  };
+  // Feiler en repo-operasjon, begynner ingen på en ny rad, og feilen kastes først når de påbegynte er
+  // ferdige. Da skrives ingenting videre etter at kalleren har fått feilen.
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, writeFromQueue));
+  if (failures.length > 0) throw failures[0];
   return { entity, total: items.length, created, updated, skipped: 0 };
 }
 
@@ -266,16 +295,28 @@ export async function persistMatvaretabellenImport(
       await persistPhase("provenanceRun", [provenanceRun], repositories.provenanceRuns, wrote),
     );
   }
-  phases.push(await persistPhase("evidence", data.evidence, repositories.evidence, wrote));
+  const independentRows: PersistPhaseOptions = { concurrency: INDEPENDENT_ROW_CONCURRENCY };
+  phases.push(
+    await persistPhase("evidence", data.evidence, repositories.evidence, wrote, independentRows),
+  );
   phases.push(
     await persistPhase(
       "attributeProvenance",
       data.attributeProvenance,
       repositories.attributeProvenance,
       wrote,
+      independentRows,
     ),
   );
-  phases.push(await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote));
+  phases.push(
+    await persistPhase(
+      "ingredient",
+      data.ingredients,
+      repositories.ingredients,
+      wrote,
+      independentRows,
+    ),
+  );
 
   if (errors.length > 0) {
     caveats.push("Validering/referansesjekk feilet – ingenting ble skrevet.");

@@ -30,11 +30,23 @@ export const EdiblePartTable = z
     /** Matvarekode → prosent og kildekode. */
     foods: z.record(
       z.string().min(1),
-      z.object({ percent: z.number().positive().max(100), sourceId: z.string().min(1) }),
+      z.object({
+        percent: z.number().positive().max(100),
+        sourceId: z.string().min(1),
+        /** Samme vare med skinnet på, når denne raden er uten skinn. Butikken selger varen med skinn. */
+        withSkinFoodId: z.string().min(1).optional(),
+      }),
     ),
   })
   .superRefine((table, ctx) => {
-    for (const [foodId, { sourceId }] of Object.entries(table.foods)) {
+    for (const [foodId, { percent, sourceId, withSkinFoodId }] of Object.entries(table.foods)) {
+      const withSkin = withSkinFoodId === undefined ? undefined : table.foods[withSkinFoodId];
+      if (withSkinFoodId !== undefined && !isWithSkin(percent, withSkin?.percent)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Matvare ${foodId} viser til «${withSkinFoodId}», som ikke er samme vare med skinn.`,
+        });
+      }
       if (table._meta.sourceCodes[sourceId] === undefined) {
         ctx.addIssue({
           code: "custom",
@@ -45,9 +57,19 @@ export const EdiblePartTable = z
   });
 export type EdiblePartTable = z.infer<typeof EdiblePartTable>;
 
+/**
+ * Kan prosentene gjelde samme vare uten og med skinn? Skinnet regnes som spiselig på raden med skinn, så
+ * andelen er høyere der, og begge har noe som ikke spises (bein).
+ */
+const isWithSkin = (withoutSkin: number, withSkin: number | undefined): boolean =>
+  withSkin !== undefined && withoutSkin < withSkin && withSkin < 100;
+
+/** «Kylling, hel, uten skinn, rå» og «Kylling, hel, med skinn, rå» er samme vare. */
+const WITHOUT_SKIN = /(?<!\p{L})uten skinn(?!\p{L})/iu;
+
 /** Bygger tabellen fra API-svaret. Kaster når en kildekode mangler beskrivelse. */
 export function buildEdiblePartTable(
-  foods: readonly Pick<ApiFood, "foodId" | "ediblePart">[],
+  foods: readonly Pick<ApiFood, "foodId" | "foodName" | "ediblePart">[],
   sourceDescriptions: ReadonlyMap<string, string>,
   retrievedAt: string,
 ): EdiblePartTable {
@@ -55,12 +77,24 @@ export function buildEdiblePartTable(
   const parts: EdiblePartTable["foods"] = {};
   const foodsWithoutValue: string[] = [];
   const sourceIds = new Set<string>();
-  for (const { foodId, ediblePart } of sorted) {
+  const byName = new Map(foods.map((food) => [food.foodName.toLowerCase(), food] as const));
+  for (const { foodId, foodName, ediblePart } of sorted) {
     if (ediblePart?.percent === undefined || ediblePart.sourceId === undefined) {
       foodsWithoutValue.push(foodId);
       continue;
     }
-    parts[foodId] = { percent: ediblePart.percent, sourceId: ediblePart.sourceId };
+    const { percent, sourceId } = ediblePart;
+    const withSkin = WITHOUT_SKIN.test(foodName)
+      ? byName.get(foodName.toLowerCase().replace(WITHOUT_SKIN, "med skinn"))
+      : undefined;
+    parts[foodId] = {
+      percent,
+      sourceId,
+      ...(withSkin?.ediblePart?.sourceId !== undefined &&
+      isWithSkin(percent, withSkin.ediblePart.percent)
+        ? { withSkinFoodId: withSkin.foodId }
+        : {}),
+    };
     sourceIds.add(ediblePart.sourceId);
   }
   return EdiblePartTable.parse({
@@ -97,3 +131,22 @@ export function ediblePartFor(foodId: string): EdiblePart | undefined {
     sourceDescription: ediblePartTable._meta.sourceCodes[part.sourceId]!,
   };
 }
+
+/**
+ * Hvor mye av varen, slik den selges, som er denne matvaren. Er matvaren uten skinn, men med bein, selges den
+ * med skinnet på (#886). Beinet veier det samme på begge, så andelen følger av de to prosentene. Hel kylling:
+ * 0,66 × (1 − 0,71) ÷ (1 − 0,66) = 56 %. For alle andre matvarer er det den spiselige andelen.
+ */
+function soldEdibleFraction(foodId: string): number | undefined {
+  const food = ediblePartTable.foods[foodId];
+  if (food === undefined) return undefined;
+  const fraction = food.percent / 100;
+  const withSkin = food.withSkinFoodId && ediblePartTable.foods[food.withSkinFoodId];
+  if (!withSkin) return fraction;
+  return (fraction * (1 - withSkin.percent / 100)) / (1 - fraction);
+}
+
+/** {@link soldEdibleFraction} for alle matvarene, til prisberegningen. */
+export const soldEdibleFractionByFoodId: ReadonlyMap<string, number> = new Map(
+  Object.keys(ediblePartTable.foods).map((foodId) => [foodId, soldEdibleFraction(foodId)!]),
+);
