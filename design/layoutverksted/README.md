@@ -15,7 +15,8 @@ Peder har valgt, og verkstedet skal ikke til `main`.
 
 Verkstedet viser de ekte sidene i appen i rammer. En layout er et sett verdier (`settings.ts`), og hver retning er et slikt
 sett (`presets.ts`). Verdiene settes som `data-lx-*` på `<html>` og CSS-variabler på `<body>`, og `variants.css` leser dem.
-Uten verdier gjelder ingen av reglene, så «I dag» er nøyaktig det som er i drift (kontrollert piksel for piksel mot `main`).
+Uten verdier gjelder ingen av reglene, så «I dag» er det som er i drift (29. desember: samme
+plassering og størrelse på alle elementer som `main` på de tre sidene som er målt, og høyst én piksels avrunding ellers).
 
 - **Grupper:** hver innstilling hører til én gruppe (forside, kort, ingredienser osv.). «Kombiner» henter hele gruppa fra en
   retning. Form, flater og avstand er felles og holder blandingen sammen.
