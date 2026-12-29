@@ -5,7 +5,6 @@ import {
   ExtractedRecipe,
   MIN_MERGE_CONFIDENCE,
   Recipe,
-  formatAgentInstructionLines,
   normalizeTitleKey,
   unknownEquipmentNames,
   type EvidenceItem,
@@ -32,7 +31,6 @@ import {
   listCandidates,
   loadCandidate,
   explanationArtifactExists,
-  loadAdminInstructions,
   loadExplanation,
   loadScores,
   scoresArtifactExists,
@@ -53,8 +51,7 @@ import {
   recipeImportPolicyViolation,
   runCanonicalizeStep,
   recipeAssessmentSummary,
-  recipeSkepticEvidenceSummary,
-  skepticIngredientLines,
+  recipeSkepticContext,
   recipeSubjectDescription,
   runDedupStep,
   runEquipStep,
@@ -284,23 +281,15 @@ async function writeReviewPrompt(
   baseDir: string,
   candidateId: string,
   recipe: Recipe,
-  scores: Parameters<typeof recipeSkepticEvidenceSummary>[1],
-  explanation: Parameters<typeof recipeSkepticEvidenceSummary>[2],
-  stores: Pick<PipelineStores, "ingredients">,
+  scores: Parameters<typeof recipeSkepticContext>[2],
+  explanation: Parameters<typeof recipeSkepticContext>[3],
+  stores: PipelineStores,
 ): Promise<void> {
   await writeText(
     workPath(baseDir, candidateId, "review.prompt.md"),
-    skepticReviewPrompt({
-      subjectType: "recipe",
-      subjectDescription: recipeSubjectDescription(recipe),
-      evidenceSummary: recipeSkepticEvidenceSummary(
-        recipe,
-        scores,
-        explanation,
-        formatAgentInstructionLines(await loadAdminInstructions(baseDir, candidateId)),
-        await skepticIngredientLines(recipe, stores),
-      ),
-    }),
+    skepticReviewPrompt(
+      await recipeSkepticContext(candidateId, recipe, scores, explanation, stores),
+    ),
   );
 }
 

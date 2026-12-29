@@ -39,13 +39,28 @@ mulig boller» er heller ikke et mål i seg selv.
    (`presentIngredientLine`, `purchaseName`).
 7. **Et beregningsanslag er aldri noe man skal måle opp.** Linjen viser det kilden sier («Rikelig med smør til steking»),
    og ved siden av, dempet, hva tallene er regnet med. I handlelisten gir et beregningsanslag pris, men ikke mengde. En
-   anslått porsjon (ris til servering) vises med «ca.» der og i matlagingsmodusen, for den sier hvor mye man trenger. Anslaget, notatet og sporet i dataene er uendret.
+   anslått porsjon (ris til servering) vises med «ca.» der og i matlagingsmodusen, for den sier hvor mye man trenger.
+   Agenten som skriver stegene, får ikke anslagene, og kontrollen av tapte tall ser bort fra dem. Anslaget, notatet og
+   sporet i dataene er uendret.
 8. **Mål som er lette å bruke:** oppgir kilden «½ tsp (2.3 g)», vises ½ ts. Væske vises i ml når kilden oppgir volumet.
    Volum under 1 dl rundes til nærmeste 5 ml. Vekten på linjen, som alt regnes med, er uendret. Målet brukes bare når
    kildelinjen har ett eneste mål, og det passer med vekten.
-9. **Valgfrie ingredienser uten mengde vises**, merket «valgfritt», og regnes ikke med. Visningen er klar. At
-   standardiseringen og sakene i køen beholder dem, kommer i del 2. Til da gjelder regel ca1e3124 («valgfrie urter uten
-   mengde fjernes») som før.
+9. **Valgfrie ingredienser uten mengde beholdes**, vises med «valgfritt» og regnes ikke med. Koden leser av kildelinjen
+   om de er valgfrie, og de er ikke lenger en sak i køen. Dette erstatter ADR 0184 pkt. 10 for valgfrie linjer, og regel
+   ca1e3124 («valgfrie urter uten mengde fjernes»).
+10. **Agenten skriver bare hvordan maten lages.** Alt som følger av oppskriften, legger koden til etterpå
+    (`completeGeneratedSteps`): «finn frem»-stegene, mengder, kjøkkenvekt bare når noe veies, og utstyr teksten nevner.
+    Teksten navngir maten («Tilsett løken»), ikke beholderen. En beholder oppkalt etter maten («løkbollen»)
+    avvises med beskjed om hva som er galt (`foodNamedContainers`).
+11. **Kontrollene leser hva som er nyttig, ikke at interne felter samsvarer med teksten.** Krav om at beholdere og
+    vanlig redskap står i teksten, er fjernet. Det samme er kravet om at alt klargjøres før første tilberedingssteg.
+    Funn som fortsatt gir sak, er varme til noe som aldri stekes, matlaging etter servering og utstyr ingen bruker.
+12. **Avsluttende vurdering.** Både agenten som skriver, og den uavhengige kontrollen svarer på samme spørsmål
+    (`HOME_COOK_QUESTION`): ville en erfaren hjemmekokk som vil lage retten så enkelt og effektivt som mulig, faktisk
+    ha fulgt fremgangsmåten slik den er beskrevet?
+13. **Ferdige utkast.** En oppskrift kan få stegene sine fra en fil i `data/pipeline/step-drafts/`
+    ([veiledning](../runbooks/stegutkast.md)). Teksten brukes ordrett. Utkastet kan også rette form, tilstand og notat på
+    en linje, og sette inn igjen en valgfri ingrediens uten mengde. Det kan ikke endre noe skårene regnes av.
 
 ## Konsekvenser
 

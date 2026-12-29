@@ -201,6 +201,8 @@ export interface PresentedIngredient {
 const CALCULATION_NOTE =
   /^(?:anslått vekt|porsjonen er|vekten er lånt)|(?<!\p{L})er regnet(?!\p{L})/u;
 
+export const isCalculationNote = (segment: string): boolean => CALCULATION_NOTE.test(segment);
+
 /** Linjen slik kokken trenger den. `name` er ingrediensens eget navn. */
 export function presentIngredientLine(line: RecipeIngredient, name: string): PresentedIngredient {
   const estimate = splitEstimatedNote(line);
@@ -209,12 +211,10 @@ export function presentIngredientLine(line: RecipeIngredient, name: string): Pre
   const segments = ((estimate ? estimate.note : lineNoteText(line)) ?? "")
     .split("; ")
     // «Uten skinn og bein. Kilden bruker villaks, men næring … er regnet for oppdrettslaks»
-    .flatMap((part) => (CALCULATION_NOTE.test(part) ? part.split(/\. (?=\p{Lu})/u) : [part]));
-  const calculationNote = [loan, ...segments.filter((segment) => CALCULATION_NOTE.test(segment))]
-    .filter(Boolean)
-    .join("; ");
+    .flatMap((part) => (isCalculationNote(part) ? part.split(/\. (?=\p{Lu})/u) : [part]));
+  const calculationNote = [loan, ...segments.filter(isCalculationNote)].filter(Boolean).join("; ");
   let details = segments
-    .filter((segment) => !CALCULATION_NOTE.test(segment) && !repeatsLine(segment, line))
+    .filter((segment) => !isCalculationNote(segment) && !repeatsLine(segment, line))
     .join("; ");
 
   let text = withProperties(

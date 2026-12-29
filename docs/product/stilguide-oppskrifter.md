@@ -6,11 +6,14 @@ Standardiseringsagenten (ADR 0052 steg 5) omskriver alle oppskrifter til denne s
 Endringer gjøres i konstanten og skal alltid følges av versjonsbump på
 `recipe-standardization` i `packages/prompts/src/versions.ts`.
 
-## Reglene (v0.6.0 – uendret regelsett; 0.6.0 gjelder deterministisk provenance, ADR 0055)
+## Reglene
 
 1. **Norsk bokmål, du-form med imperativ.** «Hakk løken», ikke «Løken hakkes». Konsistent
    tiltaleform gjør trinnene korte og entydige – og lette å lese opp i matlagingsmodusen.
-2. **Ett trinn = én handling** (maks to nært beslektede). Korte, konkrete setninger uten fyllord.
+2. **Ett trinn = en naturlig arbeidsøkt** på én til tre korte setninger. Det som gjøres i ett, slås sammen, og
+   trinnet deles når det skifter hva man holder på med. Ingen egne trinn for å måle opp eller finne frem.
+   **Omtal maten, ikke det den ligger i:** «Tilsett løken», ikke «tilsett innholdet i skålen». En beholder nevnes når det
+   hjelper kokken ([ADR 20261229-st09](../adr/20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md)).
 3. **Alt omskrives med egne ord.** Kildens formuleringer, anekdoter, historier og markedsføring
    gjenbrukes aldri – det er både stilkravet og det opphavsrettslige kravet (ADR 0051).
 4. **Ingen kulturelle markører eller personlige referanser.** «Slik bestemor lagde den» og

@@ -71,7 +71,7 @@
         "unspecifiedQuantity": true,
         "unspecifiedAccepted": true,
         "note": "etter smak, eller oregano og pepper",
-        "optional": false,
+        "optional": true,
         "sourceLines": [
           "Italian seasoning or oregano and pepper (optional)"
         ]

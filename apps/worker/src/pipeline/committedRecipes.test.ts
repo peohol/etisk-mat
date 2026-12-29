@@ -201,7 +201,7 @@ describe("oppskriftene i køen (#674)", () => {
     expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
   });
 
-  it("viser linjer med mengde som valgfrie når kilden sier det (#769)", () => {
+  it("viser linjer som valgfrie når kilden sier det (#769)", () => {
     const wrong = committed.flatMap(({ recipe }) =>
       recipe.ingredients
         .filter((line) => withSourceOptional(line) !== line)
@@ -260,11 +260,15 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("har bare tider, nedtellinger og grader kildens trinn oppgir", () => {
-    const wrong = imported.flatMap(({ recipe, extract }) => {
+  it("har bare tider, nedtellinger og grader kilden oppgir", () => {
+    const wrong = imported.flatMap(({ recipe, extract, source }) => {
       const written = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
       return [
-        ...timesAndTemperaturesNotIn(written, [...extract.steps, ...extract.ingredientLines]),
+        ...timesAndTemperaturesNotIn(written, [
+          ...extract.steps,
+          ...extract.ingredientLines,
+          source,
+        ]),
         ...inventedStepNumbers(recipe.structuredSteps ?? [], written),
       ].map((problem) => `${recipe.id}: ${problem}`);
     });
