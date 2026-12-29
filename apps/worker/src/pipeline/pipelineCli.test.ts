@@ -2,11 +2,17 @@ import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Recipe, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
+import { Recipe, recipeInstructionTexts, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
 import { handleOrderedReruns } from "./orderedRerunsCli";
-import { listCandidates, loadCandidate, loadReviewIssues, saveReviewIssues } from "./fileStores";
+import {
+  listCandidates,
+  listImportedRecipes,
+  loadCandidate,
+  loadReviewIssues,
+  saveReviewIssues,
+} from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
 
@@ -723,6 +729,9 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     );
     expect(prompt).toContain("Evidenspakke");
     expect(prompt).toContain("Linsegryte med gulrot");
+    const { recipe } = (await listImportedRecipes(baseDir))[0]!;
+    const steps = recipeInstructionTexts(recipe).map((text, index) => `${index + 1}. ${text}`);
+    expect(prompt).toContain(["Fremgangsmåten slik leseren ser den:", ...steps].join("\n"));
 
     await putResponse(candidateId, "review", {
       status: "pass_with_warnings",

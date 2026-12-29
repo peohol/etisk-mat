@@ -190,11 +190,16 @@ describe("fremgangsmåtene Kunnskap har godkjent som fasit på nivået (#959)", 
 });
 
 describe("foodNamedContainers", () => {
-  const names = ["Løk", "Hvitløk", "Kikerter", "Egg", "Salat", "Vann"];
+  const names = [
+    ...["Løk", "Hvitløk", "Kikerter", "Egg", "Salat", "Vann"],
+    ...["Kvernet kjøtt", "Fisk", "Kylling", "Potet", "Kanel", "Hvetemel", "Soyasaus"],
+  ];
   it.each([
     ["Hakk løken, og ha den i løkbollen.", "løkbollen"],
     ["Tilsett innholdet i hvitløksskålen.", "innholdet i hvitløksskålen"],
     ["Hell kikertbollen i gryten.", "kikertbollen"],
+    ["Ta brødsmulene fra den lille løkbollen.", "løkbollen"],
+    ["Rør inn løkbollen.", "løkbollen"],
     ["Visp i en eggebolle.", "eggebolle"],
     ["Rør inn krydderskålen.", "krydderskålen"],
     ["Hell innholdet i den lille skålen over.", "innholdet i den lille skålen"],
@@ -208,6 +213,14 @@ describe("foodNamedContainers", () => {
     "Server i suppeskåler, med salatbollen ved siden av.",
     "Mål opp vannet i et målebeger, og hell det i vannglass.",
     "Hell sausen tilbake i kjelen.",
+    "Rør sammen dressingen i sauseskålen.",
+    // Mat som heter «-boller».
+    "Stek kjøttbollene i smør.",
+    "Form fiskebollene, og legg dem i sausen.",
+    "Ha kyllingbollene i gryten, og kok potetbollene.",
+    "Pensle kanelbollene, og sett hver kanelbolle på brettet.",
+    "Stek hvetebollene i 10 minutter, og ha skinke i hvetebollen.",
+    "Del kjøttbollen i to.",
     "Bruk et eggeglass til å ta tiden.",
   ])("godtar «%s»", (text) => {
     expect(foodNamedContainers([text], names)).toEqual([]);

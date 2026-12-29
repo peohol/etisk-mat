@@ -260,11 +260,15 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("har bare tider, nedtellinger og grader kildens trinn oppgir", () => {
-    const wrong = imported.flatMap(({ recipe, extract }) => {
+  it("har bare tider, nedtellinger og grader kilden oppgir", () => {
+    const wrong = imported.flatMap(({ recipe, extract, source }) => {
       const written = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
       return [
-        ...timesAndTemperaturesNotIn(written, [...extract.steps, ...extract.ingredientLines]),
+        ...timesAndTemperaturesNotIn(written, [
+          ...extract.steps,
+          ...extract.ingredientLines,
+          source,
+        ]),
         ...inventedStepNumbers(recipe.structuredSteps ?? [], written),
       ].map((problem) => `${recipe.id}: ${problem}`);
     });

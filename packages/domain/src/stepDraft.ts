@@ -61,7 +61,7 @@ export type StepDraft = z.infer<typeof StepDraft>;
 export interface StepDraftContext {
   /** Råkilden, slik den ble hentet. */
   source: string;
-  /** Trinnene og ingredienslinjene uthentingen leste av kilden. Uten dem gjelder oppskriftens egne tekster. */
+  /** Trinnene og ingredienslinjene uthentingen leste av kilden, ved siden av kilden selv. */
   extractedTexts?: readonly string[];
   /** Navnet på ingrediensen, eller `undefined` når den ikke finnes. */
   ingredientName: (ingredientId: string) => string | undefined;
@@ -105,7 +105,7 @@ const withField = <K extends "form" | "condition" | "note">(
 export function applyStepDraft(
   recipe: Recipe,
   draft: StepDraft,
-  { source, extractedTexts, ingredientName }: StepDraftContext,
+  { source, extractedTexts = [], ingredientName }: StepDraftContext,
 ): { recipe: Recipe; problems: [] } | { problems: string[] } {
   const problems: string[] = [];
   if (draft.recipeId !== recipe.id) {
@@ -180,14 +180,9 @@ export function applyStepDraft(
     ingredients.push(line);
   }
 
-  const allowedTexts = extractedTexts ?? [
-    ...recipe.steps,
-    ...recipe.preparationSteps,
-    ...recipe.cookingSteps,
-  ];
   const names = ingredients.map(({ ingredientId }) => ingredientName(ingredientId) ?? ingredientId);
   problems.push(
-    ...timesAndTemperaturesNotIn(draft.steps, allowedTexts).map(
+    ...timesAndTemperaturesNotIn(draft.steps, [plainSource, ...extractedTexts]).map(
       (stated) => `Stegene oppgir «${stated}», men det står ikke i kilden.`,
     ),
     ...temperaturesNotInCelsius(draft.steps).map((text) => `«${text}» er ikke i celsius.`),

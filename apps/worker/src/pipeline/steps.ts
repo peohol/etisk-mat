@@ -4,6 +4,7 @@ import {
   instructionSteps,
   measuredAmount,
   presentIngredientLine,
+  practicalMeasure,
   quantityText,
   recipeInstructionTexts,
   Ingredient,
@@ -105,6 +106,7 @@ import { validateOrThrow } from "@etisk-mat/validation";
 import type {
   CanonicalIngredientCandidate,
   GuidedStepGenerationContext,
+  SkepticReviewContext,
   RecipeDedupExistingRecipe,
 } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
@@ -1795,14 +1797,16 @@ export async function recipeGuidedStepContext(
     ({ line, ingredient }, position) => {
       const { name, details } = presentIngredientLine(line, ingredient.canonicalName);
       const { displayQuantity, displayUnit } = measuredAmount(line) ?? {};
+      // Samme mål som leseren får: ½ ts natron, ikke 2,3 g.
+      const measure = practicalMeasure(line, ingredient);
+      const amount = measure
+        ? `${Number(measure.quantity.toFixed(measure.unit === "ml" ? 0 : 2))} ${measure.unit}`
+        : displayQuantity !== undefined &&
+          `${quantityText(displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? displayUnit}`;
       return {
         position,
         name,
-        ...(displayQuantity !== undefined
-          ? {
-              amount: `${quantityText(displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? displayUnit}`,
-            }
-          : {}),
+        ...(amount ? { amount } : {}),
         ...(details !== undefined ? { details } : {}),
         ...(line.optional ? { optional: true } : {}),
       };
@@ -1988,6 +1992,28 @@ export function recipeSkepticEvidenceSummary(
   return lines.join("\n");
 }
 
+/** Alt skeptikeren får se. Samme for prompten kjøringen skriver til fil, og for steget som kjører den. */
+export async function recipeSkepticContext(
+  candidateId: string,
+  recipe: Recipe,
+  scores: readonly Score[],
+  explanation: Explanation,
+  stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
+): Promise<SkepticReviewContext> {
+  return {
+    subjectType: "recipe",
+    subjectDescription: recipeSubjectDescription(recipe),
+    evidenceSummary: recipeSkepticEvidenceSummary(
+      recipe,
+      scores,
+      explanation,
+      await loadAdminInstructionLines(stores, candidateId),
+      await skepticIngredientLines(recipe, stores),
+      recipeInstructionTexts(recipe),
+    ),
+  };
+}
+
 /**
  * Linjene slik skeptikeren trenger dem for å se om en ingrediens er feil (#787): posisjonen, navnet linjen
  * er koblet til, og kildens egne ord. Koblinger en uavhengig kontroll har bekreftet, er merket.
@@ -2099,18 +2125,7 @@ export async function runReviewStep(
   stores: PipelineStores,
 ): Promise<StepResult<ReviewStepData>> {
   const skeptic = await runSkepticReview(
-    {
-      subjectType: "recipe",
-      subjectDescription: recipeSubjectDescription(recipe),
-      evidenceSummary: recipeSkepticEvidenceSummary(
-        recipe,
-        scores,
-        explanation,
-        await loadAdminInstructionLines(stores, candidate.id),
-        await skepticIngredientLines(recipe, stores),
-        recipeInstructionTexts(recipe),
-      ),
-    },
+    await recipeSkepticContext(candidate.id, recipe, scores, explanation, stores),
     client,
   );
   if (!skeptic.data) {

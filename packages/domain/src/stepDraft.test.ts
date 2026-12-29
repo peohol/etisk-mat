@@ -55,7 +55,8 @@ const apply = (draft: object) =>
     recipe,
     StepDraft.parse({ recipeId: recipe.id, steps: ["Finhakk løken."], ...draft }),
     {
-      source: "* 1 [[Cookbook:Onion|onion]]\n* [[Cookbook:Garlic|garlic]] (optional)\n* 2 leeks",
+      source:
+        "* 1 [[Cookbook:Onion|onion]]\n* [[Cookbook:Garlic|garlic]] (optional)\n* 2 leeks\n# Drop the onions in boiling water for 20 seconds.",
       ingredientName: (id) => NAMES[id],
     },
   );
@@ -64,12 +65,12 @@ const problemsOf = (draft: object) => apply(draft).problems.join("\n");
 
 describe("applyStepDraft", () => {
   it("bruker teksten ordrett, og lar resten av oppskriften stå", () => {
-    const result = apply({ steps: ["Finhakk løken.", "Stek kakene i 5 minutter."] });
+    const result = apply({ steps: ["Finhakk løken.", "Stek kakene til de er brune."] });
     expect(result).toEqual({
       problems: [],
       recipe: {
         ...recipe,
-        steps: ["Finhakk løken.", "Stek kakene i 5 minutter."],
+        steps: ["Finhakk løken.", "Stek kakene til de er brune."],
         preparationSteps: [],
         cookingSteps: [],
       },
@@ -125,6 +126,10 @@ describe("applyStepDraft", () => {
     expect(problemsOf({ lines: [{ ingredientId: "ing-egg", form: "pisket" }] })).toContain(
       "linje 2 og 3. Oppgi position",
     );
+  });
+
+  it("godtar en tid som står i kilden, også når uthentingen ikke har den", () => {
+    expect(apply({ steps: ["Legg løken i kokende vann i 20 sekunder."] }).problems).toEqual([]);
   });
 
   it("avviser tall, tider og grader som ikke står i kilden", () => {

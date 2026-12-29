@@ -242,6 +242,27 @@ describe("recipeGuidedStepContext – admin-beskjeder (ADR 0160)", () => {
     ]);
   });
 
+  it("oppgir skjemålet leseren ser, ikke vekten det er regnet om til", async () => {
+    const context = await recipeGuidedStepContext(
+      {
+        ...recipe(),
+        ingredients: [
+          {
+            ingredientId: "ing-natron",
+            displayQuantity: 2.3,
+            displayUnit: "g",
+            canonicalQuantity: 2.3,
+            canonicalUnit: "g",
+            sourceLines: ["½ teaspoon baking soda"],
+            optional: false,
+          },
+        ],
+      },
+      stores({ candidates: [] }),
+    );
+    expect(context.ingredients[0]?.amount).toBe("0.5 ts");
+  });
+
   it("sender med navnet på ingredienser som er tatt ut av oppskriften", async () => {
     const context = await recipeGuidedStepContext(
       { ...recipe(), removedIngredientIds: ["ing-oliven"] },

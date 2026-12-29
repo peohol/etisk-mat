@@ -127,11 +127,19 @@ export function completeGeneratedSteps(
 
 /** Forledd som gjør beholderen til en vanlig type, selv om de også kan være navnet på mat. */
 const KNOWN_TYPES =
-  /^(?:suppe|salat|mikse|røre|bake|servering|glass|stål|plast|porselen|dessert|frokost|vann|(?:hvit|rød)?vin)$/u;
+  /^(?:suppe|sause?|salat|mikse|røre|bake|servering|glass|stål|plast|porselen|dessert|frokost|vann|(?:hvit|rød)?vin)$/u;
 /** Felles navn på ingredienser, som ikke er navnet på noen av dem. */
 const FOOD_GROUPS = ["krydder", "grønnsak", "urter", "kjøtt", "farse"];
 const FOOD_CONTAINER =
-  /(?<!\p{L})(?!eggeglass)(\p{L}{2,}?)(?:bolle|skål|beger|glass)(?:en|n|a|et|er|ene|ne)?(?!\p{L})/giu;
+  /(?<!\p{L})(?!eggeglass)(\p{L}{2,}?)(?:bollen?|(?:skål|beger|glass)(?:en|a|et|er|ene|ne)?)(?!\p{L})/giu;
+/** Gjærbakst som er boller, ikke noe man har mat i. */
+const BAKED_BUN = /^(?:hvete|kanel|rosin|kardemomme|sjokolade|grov|rug|havre)$/iu;
+/**
+ * «I løkbollen», «hell løkbollen», «i den lille løkbollen». En bolle uten slike ord foran er mat: «stek kjøttbollen».
+ * I flertall er det alltid mat («form fiskebollene»), for ingen oppskrift har flere løkboller.
+ */
+const BEFORE_BOWL =
+  /(?<!\p{L})(?:i|fra|av|til|ha|hell|tøm|skrap|tilsett|rør(?: inn)?|vend(?: inn)?)\s+(?:(?:den|en)\s+(?:\p{L}+\s+)?)?$/iu;
 const CONTENTS =
   /(?<!\p{L})innhold(?:et)?\s+(?:i|fra|av)\s+(?:\p{L}+\s+){0,2}?\p{L}*(?:bolle|skål|beger|glass)\p{L}*/giu;
 
@@ -161,7 +169,12 @@ export function foodNamedContainers(
   const found = texts.flatMap((text) => [
     ...[...text.matchAll(CONTENTS)].map(([match]) => match),
     ...[...text.matchAll(FOOD_CONTAINER)]
-      .filter(([, container = ""]) => namesFood(container, foods))
+      .filter(
+        ({ 0: match, 1: name = "", index }) =>
+          namesFood(name, foods) &&
+          (!/bollen?$/iu.test(match) ||
+            (!BAKED_BUN.test(name) && BEFORE_BOWL.test(text.slice(0, index)))),
+      )
       .map(([match]) => match),
   ]);
   return [...new Set(found)];
