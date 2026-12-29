@@ -867,19 +867,19 @@
           "calculation": "60 g × 1,79 ÷ 1000 = 0,1074 kg CO2e"
         },
         "nok": {
-          "value": 11.4,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Matvarer» (tabell 14700): 186,5333 × 104,1 ÷ 102,2 = 190 kr/kg",
-          "calculation": "60 g × 190 kr/kg ÷ 1000 = 11,4 kr"
+          "value": 11.181,
+          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Vin fra druer» (tabell 14700): 186,5333 × 101,6 ÷ 101,7 = 186,35 kr/kg",
+          "calculation": "60 g × 186,35 kr/kg ÷ 1000 = 11,181 kr"
         },
         "nok_low": {
-          "value": 6.3198,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): nedre spenn i prisraden (105,33 kr/kg)",
-          "calculation": "60 g × 105,33 kr/kg ÷ 1000 = 6,3198 kr"
+          "value": 6.3138,
+          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): nedre spenn i prisraden (105,33 kr/kg), justert som hovedprisen fordi det gir videst spenn: 105,33 × 101,6 ÷ 101,7 = 105,23 kr/kg",
+          "calculation": "60 g × 105,23 kr/kg ÷ 1000 = 6,3138 kr"
         },
         "nok_high": {
-          "value": 11.4,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Matvarer» (tabell 14700): 186,5333 × 104,1 ÷ 102,2 = 190 kr/kg",
-          "calculation": "60 g × 190 kr/kg ÷ 1000 = 11,4 kr"
+          "value": 11.181,
+          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Vin fra druer» (tabell 14700): 186,5333 × 101,6 ÷ 101,7 = 186,35 kr/kg",
+          "calculation": "60 g × 186,35 kr/kg ÷ 1000 = 11,181 kr"
         }
       }
     },
@@ -1048,19 +1048,19 @@
       "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,1074 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,846037 kg CO2e"
     },
     "nok": {
-      "value": 62.29228586,
+      "value": 62.23753586,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 1,35357 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 62,292286 kr"
+      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 1,35357 + 11,181 + 1,019028 + 0,17055) ÷ 4 porsjoner = 62,237536 kr"
     },
     "nok_low": {
-      "value": 57.26525576,
+      "value": 57.26375576,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,598 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,265256 kr"
+      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,598 + 6,3138 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,263756 kr"
     },
     "nok_high": {
-      "value": 85.74281228,
+      "value": 85.68806228,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 1,35357 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,742812 kr"
+      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 1,35357 + 11,181 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,688062 kr"
     }
   },
   "completeness": {

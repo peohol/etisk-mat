@@ -8,7 +8,7 @@ Utregning til [`spagetti-med-laks-flotesaus-og-dill.json`](spagetti-med-laks-flo
 | olivenolje | 13,5 | 120,4 | 0,03 | 0,000 | 0,0732 | 1,35 |
 | lok | 160,0 | 48,0 | 1,60 | 0,000 | 0,0800 | 5,94 |
 | laks | 250,0 | 557,5 | 49,75 | 0,250 | 3,4075 | 84,50 |
-| hvitvin | 125,0 | 86,2 | 0,12 | 0,000 | 0,2238 | 23,75 |
+| hvitvin | 125,0 | 86,2 | 0,12 | 0,000 | 0,2238 | 23,29 |
 | kremflote | 250,0 | 882,5 | 5,00 | 0,250 | 0,7875 | 25,42 |
 | creme-fraiche | 15,0 | 50,2 | 0,30 | 0,015 | 0,0473 | 1,70 |
 | dill | 1,8 | 0,9 | 0,06 | 0,002 | 0,0010 | 1,75 |
@@ -18,9 +18,9 @@ Utregning til [`spagetti-med-laks-flotesaus-og-dill.json`](spagetti-med-laks-flo
 | pasta | 250,0 | 867,5 | 29,75 | 0,000 | 0,3925 | 11,45 |
 | sitron | 15,0 | 3,5 | 0,17 | 0,000 | 0,0059 | 1,69 |
 | dill | uten mengde | – | – | – | – | – |
-| **Per porsjon** | 540,8 | 1309,0 | 43,44 | 0,258 | 2,5095 | 79,58 |
+| **Per porsjon** | 540,8 | 1309,0 | 43,44 | 0,258 | 2,5095 | 79,35 |
 
-Prisspenn per porsjon: 53,30–89,49 kr.
+Prisspenn per porsjon: 53,29–89,26 kr.
 
 ## Merknader
 

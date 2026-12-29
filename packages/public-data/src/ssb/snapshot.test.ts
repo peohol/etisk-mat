@@ -62,16 +62,18 @@ describe("koblingen mellom ingrediens og SSB-gruppe", () => {
       version: SSB_GROUP_MAPPING_VERSION,
       hash: computeSnapshotHash({ SSB_GROUP_BY_INGREDIENT, SSB_GROUP_BY_CATEGORY }),
     }).toEqual({
-      version: "1.2.0",
-      hash: "sha256:1819228afad4831f96b346a5b5fecc66b25dbe4a8f3ac7e6615119710adbc0d9",
+      version: "1.3.0",
+      hash: "sha256:2e4e53f704cbb995b0e13be4be804f51fbdeacd7b501334f1270aff563f795c9",
     });
   });
 
-  it("går oppover i SSBs inndeling og stopper på matvarer eller drikkevarer", () => {
+  it("går oppover i SSBs inndeling og stopper på matvarer, drikkevarer eller alkohol", () => {
     expect(parentSsbGroup("01.1.7.2_2")).toBe("01.1.7.2");
     expect(parentSsbGroup("01.1.7.2")).toBe("01.1.7");
     expect(parentSsbGroup("01.1.7")).toBe("01.1");
     expect(parentSsbGroup("01.1")).toBeNull();
     expect(parentSsbGroup("01.2")).toBeNull();
+    expect(parentSsbGroup("02.1.2.1")).toBe("02.1.2");
+    expect(parentSsbGroup("02.1")).toBeNull();
   });
 });
