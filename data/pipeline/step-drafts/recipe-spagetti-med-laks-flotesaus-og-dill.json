@@ -8,5 +8,20 @@
     "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
     "La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
     "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "note": "en klype, etter smak"
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "note": "en klype, etter smak"
+    },
+    {
+      "ingredientId": "ing-mvt-dill",
+      "position": 12,
+      "note": "noen blader, til pynt"
+    }
   ]
 }

@@ -10,6 +10,10 @@
     {
       "ingredientId": "ing-mvt-muskatnott",
       "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-potet",
+      "note": "melne, omtrentlig mengde"
     }
   ]
 }

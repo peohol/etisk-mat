@@ -10,6 +10,11 @@
     {
       "ingredientId": "ing-brodsmuler",
       "note": null
+    },
+    {
+      "ingredientId": "ing-mvt-persille",
+      "form": null,
+      "condition": "tørket"
     }
   ],
   "restore": [

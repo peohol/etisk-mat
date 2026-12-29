@@ -9,6 +9,20 @@
     "Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha brødterningene og grønnsakene i hver sin lille skål.",
     "Server suppen kald, og la hver enkelt strø over garnityr."
   ],
+  "lines": [
+    {
+      "ingredientId": "ing-chili",
+      "note": null
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "note": "etter smak, havsalt"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "note": "etter smak, sort"
+    }
+  ],
   "restore": [
     {
       "ingredientId": "ing-mvt-koriander",

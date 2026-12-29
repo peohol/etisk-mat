@@ -24,6 +24,10 @@
     {
       "ingredientId": "ing-mvt-muskatnott",
       "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-tomat",
+      "note": "modne, uten frø"
     }
   ],
   "restore": [

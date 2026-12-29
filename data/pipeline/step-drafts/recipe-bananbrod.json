@@ -10,6 +10,10 @@
     {
       "ingredientId": "ing-mvt-salt",
       "note": null
+    },
+    {
+      "ingredientId": "ing-kjernemelk",
+      "note": "eller surmelk"
     }
   ]
 }

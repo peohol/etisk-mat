@@ -9,5 +9,11 @@
     "Tilsett squash, tomater, paprika, chili og hvitløk, og kok i 10–15 minutter, til paprikaen og squashen er myke.",
     "Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.",
     "Dryss over fersk koriander om du vil, og server med risen."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-gronnsakskraft",
+      "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du dobbelt så mye kraft og ikke kokevann"
+    }
   ]
 }
