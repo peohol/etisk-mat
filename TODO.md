@@ -335,7 +335,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
 - [ ] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
       ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
-      Gjenstår: steg-løpet kobler dem på, og Kunnskap kontrollerer visningen.
+      Stegene er på plass (#971), og tre er finpusset etterpå. Gjenstår: frittata kjøres på nytt, og Kunnskap kontrollerer visningen.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.
 

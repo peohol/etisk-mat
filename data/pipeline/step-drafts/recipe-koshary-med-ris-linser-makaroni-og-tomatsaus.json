@@ -1,0 +1,18 @@
+{
+  "recipeId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
+  "steps": [
+    "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
+    "Kok kikertene, linsene og risen møre hver for seg, og kok makaronien al dente. Begynn med kikertene, for de tar lengst tid. Hell av vannet.",
+    "Legg ris, linser og makaroni lagvis i en stor boks, med kikertene øverst.",
+    "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
+    "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
+    "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
+    "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-vineddik",
+      "note": "hvitvinseddik; mer etter smak"
+    }
+  ]
+}
