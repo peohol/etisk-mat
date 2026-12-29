@@ -1027,7 +1027,7 @@ export function RecipeDetail({
                         : "mangler"
                     }
                   />
-                  <Notes label="Om tallene">
+                  <Notes label={hasPartialNutritionRow ? "Delsummer: om tallene" : "Om tallene"}>
                     {nutritionMode === "perServing" ? servingsCaveat : null}
                     {baseKcalIsEstimate ? (
                       <p className="em-faint">

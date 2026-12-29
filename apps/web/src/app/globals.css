@@ -2332,9 +2332,6 @@ a.em-srctag:hover {
   color: var(--em-ink-3);
   font-weight: var(--em-weight-meta);
 }
-.emd-category {
-  scroll-margin-top: 80px;
-}
 @media (max-width: 860px) {
   /* Én linje som skyves sidelengs. */
   .emd-jumplist {
@@ -2369,6 +2366,11 @@ a.em-srctag:hover {
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+/* Hopp til en seksjon stopper under den faste toppmenyen. */
+.emd-category,
+.emd-section {
+  scroll-margin-top: 80px;
 }
 .emd-section {
   display: flex;

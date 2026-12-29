@@ -13,6 +13,25 @@ import { Icon } from "./Icon";
 /** Vinduene som er åpne, med det øverste sist. Bare det øverste svarer på tastaturet. */
 const openSheets: HTMLElement[] = [];
 
+let scrollLocks = 0;
+let unlockScroll = () => {};
+
+/**
+ * Låser rullingen av siden bak. Låsen er felles for alle åpne vinduer og slippes når det siste lukkes, så rekkefølgen
+ * de lukkes i, ikke har noe å si (et vindu kan åpnes fra et annet, og begge kan forsvinne samtidig).
+ */
+function lockPageScroll(): () => void {
+  if (scrollLocks++ === 0) {
+    const roots = [document.documentElement, document.body];
+    const previous = roots.map(({ style }) => style.overflow);
+    roots.forEach(({ style }) => (style.overflow = "hidden"));
+    unlockScroll = () => roots.forEach(({ style }, i) => (style.overflow = previous[i] ?? ""));
+  }
+  return () => {
+    if (--scrollLocks === 0) unlockScroll();
+  };
+}
+
 export function Sheet({
   title,
   subtitle,
@@ -44,19 +63,10 @@ export function Sheet({
   onCloseRef.current = onClose;
 
   // Lås scroll på bakgrunnen mens sheeten er åpen, så innholdet bak ikke kan rulles (særlig på
-  // mobil der bunn-sheeten dekker mindre av skjermen). Vi setter `overflow: hidden` på <html> og
-  // <body> og legger tilbake forrige verdi ved lukking, slik at vi ikke overskriver annen styling.
+  // mobil der bunn-sheeten dekker mindre av skjermen).
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const { documentElement, body } = document;
-    const prevHtml = documentElement.style.overflow;
-    const prevBody = body.style.overflow;
-    documentElement.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      documentElement.style.overflow = prevHtml;
-      body.style.overflow = prevBody;
-    };
+    return lockPageScroll();
   }, []);
 
   // Fokushåndtering for modalen. Siden overlayet portaleres til <body> (se nederst) ligger det ikke

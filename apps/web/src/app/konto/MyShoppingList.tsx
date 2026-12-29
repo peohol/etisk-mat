@@ -205,7 +205,11 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
             </div>
           ))}
 
-          <Notes label="Om mengdene og prisen">
+          <Notes
+            label={
+              list.hasUnpricedItems ? "Minstemål: om mengdene og prisen" : "Om mengdene og prisen"
+            }
+          >
             <p className="em-faint">
               Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert
               på tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;

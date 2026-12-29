@@ -8,14 +8,7 @@ import {
   countRecipeCategories,
   savedCategoryChoices,
 } from "@etisk-mat/domain";
-import {
-  ALLERGEN_LABELS_NB,
-  RECIPE_CATEGORY_DIMENSIONS,
-  type Allergen,
-  type RecipeCategories,
-  type RecipeCategoryCounts,
-  type RecipeSortDirection,
-} from "@etisk-mat/domain";
+import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
 import { EmptyState, Icon, Sheet, Tooltip, scaleColor } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
@@ -24,6 +17,7 @@ import { useRoomBelow, useScrollHints } from "@/components/scroll-panel";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
+import { activeFilters, type FilterState } from "@/lib/active-filters";
 import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
 import { energyScaleFactor } from "@/lib/energy-scaling";
@@ -339,70 +333,6 @@ function FilterWindow({
   );
 }
 
-interface ActiveFilter {
-  key: string;
-  label: string;
-  remove: () => void;
-}
-
-const MINIMUM_LABELS = {
-  minHealth: "Helse",
-  minEnvironment: "Miljø",
-  minEthics: "Etikk",
-} as const satisfies Partial<Record<keyof Filters, string>>;
-
-/** Filtrene som er på, så de kan vises og fjernes uten å åpne filterpanelet. */
-function activeFilters({
-  filters,
-  setFilters,
-  targetKcal,
-  setTargetKcal,
-  excludedAllergens,
-  toggleAllergen,
-}: {
-  filters: Filters;
-  setFilters: (filters: Filters) => void;
-  targetKcal: number | null;
-  setTargetKcal: (value: number | null) => void;
-  excludedAllergens: readonly Allergen[];
-  toggleAllergen: (allergen: Allergen) => void;
-}): ActiveFilter[] {
-  const categories = RECIPE_CATEGORY_DIMENSIONS.flatMap(({ key, categories }) => {
-    const chosen: readonly string[] = filters.categories[key];
-    return categories
-      .filter(({ id }) => chosen.includes(id))
-      .map(({ id, label }) => ({
-        key: `${key}-${id}`,
-        label,
-        remove: () =>
-          setFilters({
-            ...filters,
-            categories: {
-              ...filters.categories,
-              [key]: chosen.filter((other) => other !== id),
-            } as RecipeCategories,
-          }),
-      }));
-  });
-  const minimums = Object.entries(MINIMUM_LABELS).flatMap(([field, label]) =>
-    filters[field as keyof typeof MINIMUM_LABELS] > 0
-      ? [{ key: field, label, remove: () => setFilters({ ...filters, [field]: 0 }) }]
-      : [],
-  );
-  return [
-    ...categories,
-    ...minimums,
-    ...(targetKcal === null
-      ? []
-      : [{ key: "kcal", label: `${targetKcal} kcal`, remove: () => setTargetKcal(null) }]),
-    ...excludedAllergens.map((allergen) => ({
-      key: `allergen-${allergen}`,
-      label: `Uten ${ALLERGEN_LABELS_NB[allergen].toLowerCase()}`,
-      remove: () => toggleAllergen(allergen),
-    })),
-  ];
-}
-
 export function RecipesList({
   items,
   initialQuery,
@@ -506,14 +436,20 @@ export function RecipesList({
     });
 
   const [filterOpen, setFilterOpen] = useState(false);
-  const active = activeFilters({
-    filters,
-    setFilters,
-    targetKcal,
-    setTargetKcal,
-    excludedAllergens: exclusion.excludedAllergens,
-    toggleAllergen,
-  });
+  const ingredientNames = useMemo(
+    () => new Map(ingredients.map(({ id, name }) => [id, name])),
+    [ingredients],
+  );
+  const active = activeFilters({ filters, targetKcal, ...exclusion }, ingredientNames);
+  const removeFilter = ({
+    filters: rest,
+    targetKcal: kcal,
+    ...exclusions
+  }: Partial<FilterState>) => {
+    if (rest) setFilters(rest);
+    else if (kcal !== undefined) setTargetKcal(kcal);
+    else setIngredientPrefs(exclusions);
+  };
 
   const resetFilters = () => setFilters(DEFAULT_FILTERS);
   const resultCount = `${results.length} ${results.length === 1 ? "oppskrift" : "oppskrifter"}`;
@@ -601,13 +537,13 @@ export function RecipesList({
           </button>
           {active.length > 0 ? (
             <div className="em-filterbar__chips">
-              {active.map(({ key, label, remove }) => (
+              {active.map(({ key, label, removal }) => (
                 <button
                   key={key}
                   type="button"
                   className="em-filterchip"
                   aria-label={`Fjern filteret ${label}`}
-                  onClick={remove}
+                  onClick={() => removeFilter(removal)}
                 >
                   {label}
                   <Icon name="close" size={11} />
