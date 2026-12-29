@@ -80,7 +80,7 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [7] Vann ← «1 cup water»
 [8] Spisskummen ← «2 teaspoons cumin»
 [9] Pepper (mer etter smak) ← «1 teaspoon ground black pepper, more to taste»
-[10] Vineddik (mer etter smak) ← «1 teaspoon white wine vinegar, more to taste»
+[10] Vineddik (hvitvinseddik; mer etter smak) ← «1 teaspoon white wine vinegar, more to taste»
 
 Fremgangsmåten slik leseren ser den:
 1. Legg kikertene og linsene i vann over natten, i hver sin bolle.

@@ -159,19 +159,19 @@
       "målebeger",
       "kniv",
       "skjærefjøl",
-      "kjøkkenvekt",
-      "dørslag",
       "stor stekepanne",
       "måleskjeer",
       "stekespade",
+      "kjøkkenvekt",
+      "dørslag",
       "sleiv"
     ],
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
       "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele. Hakk løken og paprikaen imens.",
-      "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
-      "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+      "Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+      "Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.",
       "Hell væsken av maisen, de svarte bønnene og olivenene. Rør dem inn i pannen sammen med tomatene med væsken, salsaen, tacokrydderet, salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.",
       "Vend grønnsakene godt inn i pastaen. Server varm eller kald."
     ],
@@ -255,11 +255,11 @@
           "målebeger",
           "kniv",
           "skjærefjøl",
-          "kjøkkenvekt",
-          "dørslag",
           "stor stekepanne",
           "måleskjeer",
           "stekespade",
+          "kjøkkenvekt",
+          "dørslag",
           "sleiv"
         ],
         "introducesContainers": [],
@@ -293,31 +293,7 @@
         "id": "s-1",
         "order": 3,
         "kind": "cook",
-        "text": "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0
-          }
-        ],
-        "equipment": [
-          "stor kjele",
-          "kjøkkenvekt",
-          "dørslag"
-        ],
-        "timer": {
-          "durationSeconds": 480,
-          "label": "Kok pastaen (8–10 minutter)",
-          "optional": true
-        },
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-2",
-        "order": 4,
-        "kind": "cook",
-        "text": "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+        "text": "Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -337,6 +313,30 @@
         "timer": {
           "durationSeconds": 600,
           "label": "Stek løk og paprika (omtrent 10 minutter)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "cook",
+        "text": "Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "kjøkkenvekt",
+          "dørslag"
+        ],
+        "timer": {
+          "durationSeconds": 480,
+          "label": "Kok pastaen (8–10 minutter)",
           "optional": true
         },
         "introducesContainers": [],
@@ -1281,7 +1281,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T19:18:15.221Z",
-    "updatedAt": "2026-12-29T10:35:55.081Z"
+    "updatedAt": "2026-12-29T11:07:53.477Z"
   },
   "sourceIngredientLines": [
     "12 oz seashell (or other) pasta",

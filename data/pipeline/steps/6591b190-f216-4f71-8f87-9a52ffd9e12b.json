@@ -81,11 +81,11 @@
           "målebeger",
           "kniv",
           "skjærefjøl",
-          "kjøkkenvekt",
-          "dørslag",
           "stor stekepanne",
           "måleskjeer",
           "stekespade",
+          "kjøkkenvekt",
+          "dørslag",
           "sleiv"
         ],
         "introducesContainers": [],
@@ -119,31 +119,7 @@
         "id": "s-1",
         "order": 3,
         "kind": "cook",
-        "text": "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0
-          }
-        ],
-        "equipment": [
-          "stor kjele",
-          "kjøkkenvekt",
-          "dørslag"
-        ],
-        "timer": {
-          "durationSeconds": 480,
-          "label": "Kok pastaen (8–10 minutter)",
-          "optional": true
-        },
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-2",
-        "order": 4,
-        "kind": "cook",
-        "text": "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+        "text": "Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -163,6 +139,30 @@
         "timer": {
           "durationSeconds": 600,
           "label": "Stek løk og paprika (omtrent 10 minutter)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "cook",
+        "text": "Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "kjøkkenvekt",
+          "dørslag"
+        ],
+        "timer": {
+          "durationSeconds": 480,
+          "label": "Kok pastaen (8–10 minutter)",
           "optional": true
         },
         "introducesContainers": [],

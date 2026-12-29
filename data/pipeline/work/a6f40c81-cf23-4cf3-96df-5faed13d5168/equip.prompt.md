@@ -65,7 +65,7 @@ Ingredienser (posisjon i klammer):
   [7] 237 ml vann
   [8] 2 ts spisskummen
   [9] 1 ts malt pepper (mer etter smak)
-  [10] 1 ts vineddik (mer etter smak)
+  [10] 1 ts vineddik (hvitvinseddik; mer etter smak)
 
 Fremgangsmåte (ferdig tekst):
   1. Legg kikertene og linsene i vann over natten, i hver sin bolle.

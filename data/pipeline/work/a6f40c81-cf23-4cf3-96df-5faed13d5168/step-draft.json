@@ -8,5 +8,11 @@
     "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
     "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
     "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-vineddik",
+      "note": "hvitvinseddik; mer etter smak"
+    }
   ]
 }

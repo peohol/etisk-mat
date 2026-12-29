@@ -70,7 +70,7 @@ Ingredienser (posisjon i klammer):
 
 Fremgangsmåte (ferdig tekst):
   1. Kok opp omtrent 1 liter lettsaltet vann i en stor kjele. Hakk løken og paprikaen imens.
-  2. Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.
-  3. Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.
+  2. Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.
+  3. Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.
   4. Hell væsken av maisen, de svarte bønnene og olivenene. Rør dem inn i pannen sammen med tomatene med væsken, salsaen, tacokrydderet, salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.
   5. Vend grønnsakene godt inn i pastaen. Server varm eller kald.
