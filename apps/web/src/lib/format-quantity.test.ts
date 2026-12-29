@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  amountText,
+  estimateText,
+  roundDisplayQuantity,
   APPROXIMATE_NUTRITION_DISCLAIMER,
   fmtQty,
   formatEnvironmentValue,
@@ -87,5 +90,30 @@ describe("formatEnvironmentValue", () => {
     expect(formatEnvironmentValue("l_water", 1234)).toBe("1\u00a0200 l");
     expect(formatEnvironmentValue("l_water", 87.6)).toBe("88 l");
     expect(formatEnvironmentValue("m2_land", 0.0456)).toBe("0,046 m²");
+  });
+});
+
+describe("mengder man kan måle opp", () => {
+  it("runder små volum til nærmeste 5 ml og resten til to gjeldende siffer", () => {
+    // ⅓, ¾ og 1 amerikansk kopp er 79, 178 og 237 ml.
+    expect([79, 178, 237, 5].map((ml) => roundDisplayQuantity(ml, "ml"))).toEqual([
+      80, 180, 240, 5,
+    ]);
+    expect(roundDisplayQuantity(81, "g")).toBe(81);
+  });
+
+  it("skriver «1 løk», ikke «1 stk løk»", () => {
+    expect(amountText({ quantity: 1, unit: "stk", label: "stk" })).toBe("1");
+    expect(amountText({ quantity: 3, quantityMin: 2, unit: "stk", label: "stk" })).toBe("2–3 stk");
+    expect(amountText({ quantity: 1, unit: "stk", label: "fedd" })).toBe("1 fedd");
+  });
+
+  it("sier hva tallene er regnet med bare når mengden er et anslag", () => {
+    const line = { displayQuantity: 110, displayUnit: "g" } as const;
+    expect(estimateText(line, 2)).toBeNull();
+    expect(estimateText({ ...line, estimateBasis: "" }, 2)).toBe("regnet med ca. 220 g");
+    expect(estimateText({ ...line, estimateBasis: "én vanlig porsjon per person" }, 1)).toBe(
+      "regnet med ca. 110 g, én vanlig porsjon per person",
+    );
   });
 });

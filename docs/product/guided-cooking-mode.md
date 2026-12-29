@@ -5,6 +5,10 @@
 - Relatert: `docs/product/natural-and-count-quantities.md`, ADR 0004 (pipeline-provenance),
   prinsippene i `CLAUDE.md` (validering, versjonering, confidence, provenance)
 
+> **Oppdatert 29.12.2026 ([ADR 20261229-st09](../adr/20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md)):**
+> modusen er i drift. Kravene under om å klargjøre alt på forhånd, merke småskåler og ha fire faste seksjoner er
+> erstattet av situasjonsvurderinger. Notatet står igjen som bakgrunn.
+
 ## Mål
 
 Brukeren skal kunne se en oppskrift i sin helhet **eller** starte en interaktiv, fortløpende

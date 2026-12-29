@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RecipeStep } from "@etisk-mat/domain";
 import type { RecipeStepContainer } from "@etisk-mat/domain";
-import {
-  containerLabelsById,
-  distinctContainerLabels,
-  recipeEquipmentGroups,
-  stepEquipmentWithoutContainers,
-} from "./step-containers";
+import { distinctContainerLabels, recipeEquipmentGroups } from "./step-containers";
 
 function step(partial: {
   order: number;
@@ -34,20 +29,6 @@ const steps = [
   step({ order: 2, kind: "cook", usesContainerIds: ["lokbolle", "krydder"] }),
 ];
 
-describe("containerLabelsById", () => {
-  it("slår opp etikett per innført beholder-id", () => {
-    expect(containerLabelsById(steps)).toEqual({ lokbolle: "løkbolle", krydder: "krydderskål" });
-  });
-
-  it("beholder FØRSTE etikett ved dobbelt-innføring", () => {
-    const dup = [
-      step({ order: 0, introducesContainers: [{ id: "b", label: "bolle A" }] }),
-      step({ order: 1, introducesContainers: [{ id: "b", label: "bolle B" }] }),
-    ];
-    expect(containerLabelsById(dup)).toEqual({ b: "bolle A" });
-  });
-});
-
 describe("distinctContainerLabels", () => {
   it("gir distinkte etiketter i innførings-rekkefølge", () => {
     expect(distinctContainerLabels(steps)).toEqual(["løkbolle", "krydderskål"]);
@@ -69,20 +50,5 @@ describe("recipeEquipmentGroups", () => {
 
   it("er tom uten utstyr og beholdere", () => {
     expect(recipeEquipmentGroups([], [step({ order: 0, kind: "cook" })])).toEqual([]);
-  });
-});
-
-describe("stepEquipmentWithoutContainers", () => {
-  it("nevner ikke beholderen to ganger i samme steg", () => {
-    const prep = {
-      ...step({ order: 0, introducesContainers: [{ id: "lokbolle", label: "løkbolle" }] }),
-      equipment: ["Kniv", "Liten bolle til løk"],
-    };
-    expect(stepEquipmentWithoutContainers(prep, {})).toEqual(["Kniv"]);
-    const cook = {
-      ...step({ order: 1, usesContainerIds: ["lokbolle"] }),
-      equipment: ["Kjele", "Løkbolle"],
-    };
-    expect(stepEquipmentWithoutContainers(cook, { lokbolle: "løkbolle" })).toEqual(["Kjele"]);
   });
 });

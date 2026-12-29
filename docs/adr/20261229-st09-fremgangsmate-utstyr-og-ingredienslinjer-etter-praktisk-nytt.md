@@ -1,0 +1,55 @@
+# ADR 20261229-st09: Fremgangsmåte, utstyr og ingredienslinjer etter praktisk nytte
+
+- Status: Akseptert (repo-eiers bestilling 29.12.2026)
+- Dato: 2026-12-29
+- Endrer: ADR 0052 (veiledede steg), 0104 (strukturerte steg), 0145 (navngitte beholdere), 0154 (utstyr per steg) og
+  visningen i 0184 pkt. 10–19. Metoden for skåring er uendret.
+
+## Kontekst
+
+Repo-eier leste frikadellene slik en hjemmekokk ville gjort: «ha den i løkbollen», «innholdet i smulebollen», «kakene
+fra fatet», kjøkkenvekt ved steking i smør og ferdighetstegn som gjentok steget. Tekstene fulgte reglene våre. Reglene
+krevde merkede beholdere for hver ingrediens, alle forberedelser først og utstyr på hvert steg, og kontrollene krevde
+at det samme sto i teksten. Kunnskap fant mønsteret i 34 av 37 oppskrifter ([#959](https://github.com/peohol/etisk-mat/issues/959)).
+
+Samtidig sto beregningsanslag som mengder man skulle måle opp («29 g smør»), og «kvernet» manglet på kjøttet.
+
+## Beslutning
+
+**Målet er minst mulig samlet unødvendig arbeid for den som lager maten**: oppvask, redskap, lesing og ting å huske på.
+Presisjon, pedagogikk, matsikkerhet og kilden ivaretas. Avgjørelsene er skjønn, ikke nye absolutte krav, og «færrest
+mulig boller» er heller ikke et mål i seg selv.
+
+1. **Det strukturerte steget er for systemet, det viste steget er for kokken.** `RecipeStep` beholder utstyr,
+   beholdere, avhengigheter og typer. Hva leseren ser, velges ett sted (`presentSteps`, `stepSections` i
+   `packages/domain`), likt på oppskriftssiden og i matlagingsmodusen.
+2. **Beholdere** vises bare når teksten nevner dem. Teksten nevner dem når de forenkler, hindrer feil, ivaretar
+   hygiene eller gjør tidskritisk arbeid mulig (wok, panering, sauser).
+3. **Utstyr** har tre nivåer: hele oversikten, det som er nyttig ved et bestemt steg, og det bare systemet trenger.
+   Vanlig redskap er merket `everyday` i utstyrsregisteret og vises ikke under steget. Spesialutstyr og avgjørende
+   størrelser og egenskaper vises første gang de trengs, hvis teksten ikke nevner dem.
+4. **Én del, «Tilbereding»**, er det vanlige. «Forberedelser» får egen del når minst tre ting skal gjøres klart før
+   matlagingen begynner. Stegene bytter aldri plass i visningen, så klargjøring mens noe koker, blir stående der den hører
+   hjemme. Dette erstatter de faste seksjonene i ADR 0104.
+5. **Ferdighetstegn** vises bare når de sier noe mer enn steget. `isRedundantSensoryCue` sammenligner innholdet, ikke
+   bare ordrette gjentakelser.
+6. **Egenskaper ved varen er en del av navnet** (kvernet, tørket, hermetisk, frossen, malt eller hel), bøyd på norsk.
+   Det man gjør selv («finhakket»), står i fremgangsmåten, unntatt når mengden er målt etterpå («360 ml hakket løk»).
+   Regelen er felles for oppskriftssiden, matlagingsmodusen, handlelisten og brukernes KI-agenter
+   (`presentIngredientLine`, `purchaseName`).
+7. **Et beregningsanslag er aldri noe man skal måle opp.** Linjen viser det kilden sier («Rikelig med smør til steking»),
+   og ved siden av, dempet, hva tallene er regnet med. I handlelisten gir et beregningsanslag pris, men ikke mengde. En
+   anslått porsjon (ris til servering) vises med «ca.» der og i matlagingsmodusen, for den sier hvor mye man trenger. Anslaget, notatet og sporet i dataene er uendret.
+8. **Mål som er lette å bruke:** oppgir kilden «½ tsp (2.3 g)», vises ½ ts. Væske vises i ml når kilden oppgir volumet.
+   Volum under 1 dl rundes til nærmeste 5 ml. Vekten på linjen, som alt regnes med, er uendret. Målet brukes bare når
+   kildelinjen har ett eneste mål, og det passer med vekten.
+9. **Valgfrie ingredienser uten mengde vises**, merket «valgfritt», og regnes ikke med. Visningen er klar. At
+   standardiseringen og sakene i køen beholder dem, kommer i del 2. Til da gjelder regel ca1e3124 («valgfrie urter uten
+   mengde fjernes») som før.
+
+## Konsekvenser
+
+- Eldre oppskrifter blir ryddigere med en gang, uten ny kjøring. Teksten i stegene blir først god når de skrives på nytt.
+- Nye ord for egenskaper eller redskap legges i tabellene i `ingredientLinePresentation.ts` og `equipment.ts`.
+- Per-porsjon-tallene på oppskriftssiden regnes fortsatt av de avrundede mengdene leseren ser. For små volum kan de
+  derfor flytte seg litt.

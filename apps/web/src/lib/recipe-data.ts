@@ -8,6 +8,7 @@ import type {
   Score,
   SourceType,
   IngredientDisplayOverride,
+  PracticalMeasure,
   RecipeAllergens,
   RecipeCategories,
   RecipeDiet,
@@ -28,8 +29,10 @@ import {
   isCoatingRole,
   isFishForCoating,
   lineEdibleWeight,
-  lineFoodName,
-  lineNoteText,
+  isEstimatedPortion,
+  presentIngredientLine,
+  purchaseName,
+  practicalMeasure,
   withoutCoating,
 } from "@etisk-mat/domain";
 import {
@@ -533,11 +536,22 @@ export interface RecipeIngredientView {
   section?: string;
   /** Telt delenhet for en stk-linje, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
   countedUnit?: string;
+  /** Tilleggsopplysninger etter navnet på linjen: «eller margarin eller matolje». */
   note?: string;
   optional: boolean;
   name: string;
-  /** Navnet på linjen når det ikke er ingrediensens eget: «Ris (kokt)» (#932). */
-  lineName?: string;
+  /** Det som står på linjen: «kvernet kalvekjøtt», «smør til steking» (`presentIngredientLine`). */
+  lineName: string;
+  /** Navnet på handlelisten: ingrediensen med egenskapene ved varen, «kvernet kalvekjøtt». */
+  purchaseName: string;
+  /** Satt når mengden er et beregningsanslag, ikke noe man skal måle opp. Teksten sier hva det bygger på. */
+  estimateBasis?: string;
+  /** Det notatet sier om hvordan tallene er regnet ut. Vises under lista, ikke på linjen. */
+  calculationNote?: string;
+  /** Anslaget er en porsjon noen skal spise, så det sier også omtrent hvor mye man trenger å kjøpe. */
+  estimatedPortion?: true;
+  /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det. */
+  practicalMeasure?: PracticalMeasure;
   slug?: string;
   gramPerPiece?: number;
   /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123) – delenhet↔g-veksling. */
@@ -1282,7 +1296,8 @@ export function pipelineRecipeView(
     const substitutions = lineSubstitutions.get(index);
     const cooked = cookedFormOfLine(line, ingredient);
     const name = ingredient?.canonicalName ?? line.ingredientId;
-    const lineName = lineFoodName(line, name);
+    const presented = presentIngredientLine(line, name);
+    const measure = ingredient && practicalMeasure(line, ingredient);
     const subRecipe =
       line.subRecipeId !== undefined
         ? {
@@ -1299,10 +1314,17 @@ export function pipelineRecipeView(
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,
       countedUnit: line.countedUnit,
-      note: lineNoteText(line),
+      note: presented.details,
       optional: line.optional,
       name,
-      ...(lineName !== name ? { lineName } : {}),
+      lineName: presented.name,
+      purchaseName: purchaseName(line, name),
+      ...(presented.estimateBasis !== undefined ? { estimateBasis: presented.estimateBasis } : {}),
+      ...(presented.calculationNote !== undefined
+        ? { calculationNote: presented.calculationNote }
+        : {}),
+      ...(isEstimatedPortion(line) ? { estimatedPortion: true as const } : {}),
+      ...(measure !== undefined ? { practicalMeasure: measure } : {}),
       slug: ingredient?.slug,
       gramPerPiece: gramPerPieceFor(line, ingredient),
       gramPerCountedUnit: ingredient?.gramPerCountedUnit,

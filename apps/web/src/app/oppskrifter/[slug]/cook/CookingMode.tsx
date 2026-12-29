@@ -7,7 +7,6 @@ import type { EquipmentGroup, RecipeStep, StepKind } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { BreathingLogo } from "@/components/BreathingLogo";
 import { EquipmentGroups } from "@/components/EquipmentGroups";
-import { stepEquipmentWithoutContainers } from "@/lib/step-containers";
 import { commaList, lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
@@ -21,7 +20,7 @@ const KIND_LABELS_NB: Record<StepKind, string> = {
   prep: "Klargjøring",
   measure: "Oppmåling",
   combine: "Blanding",
-  cook: "Steking",
+  cook: "Tilbereding",
   bake: "Steking i ovn",
   wait: "Venting",
   rest: "Hviling",
@@ -49,8 +48,9 @@ export interface GatherItem {
   /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
   position: number;
   name: string;
-  /** Mengde, f.eks. «200 g». Utelatt for linjer med uspesifisert mengde (ADR 0054). */
+  /** Mengde, f.eks. «200 g». Utelatt når det ikke er noen mengde å måle opp (ADR 0054). */
   quantity?: string;
+  optional: boolean;
   /** Tilleggsopplysning, f.eks. «i terninger» – vises etter ingrediensnavnet. */
   note?: string;
   /** Linjenivå-substitusjoner (ADR 0124): vises som «↔ kan byttes med …» under ingrediensen. */
@@ -96,7 +96,8 @@ function stepPreview(step: RecipeStep | undefined): string {
 /**
  * Teksten som skal LESES OPP for et steg. For utstyrssteget speiler vi utstyrsoversikten
  * (`equipmentGroups`) i stedet for `step.text`: den kan inneholde navngitte mellomlagringsbeholdere
- * som ikke står i stegteksten (ADR 0145), så håndfri-modus skal høre nøyaktig det samme som vises. Alle andre steg leses ordrett (beholderbruken står allerede i teksten, R11).
+ * som ikke står i stegteksten (ADR 0145), så håndfri-modus skal høre nøyaktig det samme som vises.
+ * Alle andre steg leses ordrett.
  */
 function spokenTextForStep(step: RecipeStep, equipmentGroups: readonly EquipmentGroup[]): string {
   if (step.kind === "gather_equipment" && equipmentGroups.length > 0) {
@@ -180,18 +181,16 @@ export function CookingMode({
   steps,
   gatherGroups,
   equipmentGroups = NO_EQUIPMENT,
-  containerLabelsById = {},
   portionsNote,
   planned: plannedAtStart = null,
 }: {
   recipeSlug: string;
   recipeTitle: string;
+  /** Stegene med bare det utstyret og de ferdighetstegnene som skal vises (`withPresentedDetails`). */
   steps: RecipeStep[];
   gatherGroups: GatherGroup[];
   /** Utstyrsoversikten som kan krysses av i utstyrs-steget, gruppert som på oppskriftssiden. */
   equipmentGroups?: readonly EquipmentGroup[];
-  /** id→etikett for navngitte mellomlagringsbeholdere (ADR 0145), til «hent fra …»-oppslag per steg. */
-  containerLabelsById?: Readonly<Record<string, string>>;
   /** Satt når retten lages i et annet antall porsjoner enn oppskriften oppgir. */
   portionsNote?: string;
   /** Satt når retten er planlagt i kalenderen. Da registreres den som laget når den er ferdig. */
@@ -544,7 +543,6 @@ export function CookingMode({
   const progress = Math.round(((current + 1) / steps.length) * 100);
   const runningTimer = timers.find((timer) => !timer.done);
   const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
-  const stepEquipment = stepEquipmentWithoutContainers(step, containerLabelsById);
   const showEquipmentChecklist = step.kind === "gather_equipment" && equipmentItems.length > 0;
 
   return (
@@ -645,7 +643,10 @@ export function CookingMode({
                                     <span className="emd-gather__qty">{item.quantity}</span>{" "}
                                   </>
                                 ) : null}
-                                {lowerFirst(item.name)}
+                                {item.name}
+                                {item.optional ? (
+                                  <span className="em-faint"> (valgfritt)</span>
+                                ) : null}
                                 {item.note ? (
                                   <span className="em-faint"> · {item.note}</span>
                                 ) : null}
@@ -734,22 +735,10 @@ export function CookingMode({
               <p className="emd-cook__steptext em-display">{step.text}</p>
             )}
 
-            {stepEquipment.length > 0 && !showEquipmentChecklist ? (
+            {step.equipment.length > 0 && !showEquipmentChecklist ? (
               <p className="emd-cook__meta">
                 <Icon name="utensils" size={16} /> Utstyr:{" "}
-                {stepEquipment.map(lowerFirst).join(", ")}
-              </p>
-            ) : null}
-            {step.introducesContainers.length > 0 ? (
-              <p className="emd-cook__meta">
-                <Icon name="bowl" size={16} /> Ha klart i:{" "}
-                {step.introducesContainers.map((container) => container.label).join(", ")}
-              </p>
-            ) : null}
-            {step.usesContainerIds.length > 0 ? (
-              <p className="emd-cook__meta">
-                <Icon name="bowl" size={16} /> Hent fra:{" "}
-                {step.usesContainerIds.map((id) => containerLabelsById[id] ?? id).join(", ")}
+                {step.equipment.map(lowerFirst).join(", ")}
               </p>
             ) : null}
             {step.sensoryCue ? (

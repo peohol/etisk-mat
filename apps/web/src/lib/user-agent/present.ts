@@ -1,14 +1,16 @@
-import {
-  ALLERGEN_LABELS_NB,
-  hasEstimatedQuantityNote,
-  quantityText,
-  type RecipeAllergens,
-} from "@etisk-mat/domain";
+import { ALLERGEN_LABELS_NB, type RecipeAllergens } from "@etisk-mat/domain";
 import { DETAIL_DIMENSIONS, displayedScoreValue, scoreState } from "@etisk-mat/ui";
 import { priceEstimateLabel } from "@/lib/format-price";
-import { countedWeightText, fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
+import {
+  amountText,
+  countedWeightText,
+  estimateText,
+  fmtQty,
+  formatEnvironmentValue,
+} from "@/lib/format-quantity";
 import { servingsLabel } from "@/lib/format-servings";
 import type { RecipeIngredientView, RecipeView } from "@/lib/recipe-data";
+import { buildLineUnitCycle } from "@/lib/recipe-line-units";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 /* Oppskriftene slik agenten får dem: korte, avrundet som på nettstedet og med forbeholdene i selve verdien, så de
@@ -97,23 +99,20 @@ export function recipeSummary(view: RecipeView) {
 }
 
 /**
- * «400 g Spinat (fersk)» eller «420 g Svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)», skalert til
- * antall porsjoner og med samme ord som på nettsiden.
+ * «400 g fersk spinat», «smør til steking (regnet med ca. 9 g)» eller «420 g svarte bønner (1 boks, hell av væsken; ca.
+ * 260 g uten væske)», skalert til antall porsjoner og med samme ord som på nettsiden.
  */
 export function ingredientLine(line: RecipeIngredientView, scale: number): string {
-  const quantity =
-    line.displayQuantity === undefined
-      ? null
-      : `${hasEstimatedQuantityNote(line) ? "ca. " : ""}${quantityText(
-          line.displayQuantity * scale,
-          line.displayQuantityMin === undefined ? undefined : line.displayQuantityMin * scale,
-          fmtQty,
-        )} ${line.countedUnit ?? line.displayUnit ?? ""}`.trim();
-  const details = [line.note, countedWeightText(line, scale)].filter(Boolean).join("; ");
+  const estimate = estimateText(line, scale);
+  const [option] = estimate === null ? buildLineUnitCycle(line, scale) : [];
+  const quantity = option && amountText(option);
+  const details = [line.note, estimate, countedWeightText(line, scale), line.calculationNote]
+    .filter(Boolean)
+    .join("; ");
   return [
-    ...(quantity === null ? [] : [quantity]),
-    line.lineName ?? line.name,
+    ...(quantity ? [quantity] : []),
+    line.lineName,
     ...(details ? [`(${details})`] : []),
-    ...(line.optional ? ["(kan sløyfes)"] : []),
+    ...(line.optional ? ["(valgfritt, kan sløyfes)"] : []),
   ].join(" ");
 }

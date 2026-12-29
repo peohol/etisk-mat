@@ -7,6 +7,9 @@
   (deterministiske review-issues). `docs/product/guided-cooking-mode.md`. CLAUDE.md-prinsipp 3
   (Zod-validering).
 
+> Endret 29.12.2026: beholderne vises ikke lenger under steget, bare når teksten nevner dem, se
+> [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md).
+
 ## Kontekst
 
 Siste punkt i Fase 8 (`TODO.md`) er «full konsistens forberedelser/tilbereding/utstyr/cook

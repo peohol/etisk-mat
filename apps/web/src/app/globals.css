@@ -1135,6 +1135,8 @@
   border: 1px solid var(--em-line-strong);
   border-radius: 6px;
   padding: 1px 6px;
+  display: inline-flex;
+  align-items: center;
 }
 /* Seksjonsoverskrift i ingredienslisten (ADR 0054), f.eks. «Tomatsaus» / «Hvit saus». */
 .em-ingsection {

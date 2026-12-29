@@ -18,6 +18,7 @@ import {
   type CanonicalQuantity,
   type DisplayUnit,
   type DisplayUnitOption,
+  type PracticalMeasure,
 } from "@etisk-mat/domain";
 
 /** Minimal linjeform veksleren trenger (strukturell delmengde av `RecipeIngredientView`). */
@@ -38,6 +39,8 @@ export interface CycleLine {
   gramPerCountedUnit?: Record<string, number>;
   /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-veksling. */
   densityGramPerMl?: number;
+  /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det (`practicalMeasure`). Vises først. */
+  practicalMeasure?: PracticalMeasure;
 }
 
 /** Grov enhetstype, brukt til å finne det komplementære målet (masse↔volum). */
@@ -184,7 +187,14 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
     gramPerPiece: line.gramPerPiece,
     gramPerCountedUnit: line.gramPerCountedUnit,
   });
-  return authoredFirst(options, authoredUnit).map(toOption);
+  const cycle = authoredFirst(options, authoredUnit).map(toOption);
+  const practical = line.practicalMeasure;
+  if (practical === undefined) return cycle;
+  const quantity = practical.quantity * scale;
+  return [
+    toOption({ unit: practical.unit, quantity, derived: false, primary: true }),
+    ...cycle.filter((option) => option.unit !== practical.unit),
+  ];
 }
 
 /**
