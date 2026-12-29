@@ -88,7 +88,7 @@ Hvit saus
 * 3 ss hvetemel
 * 6 dl melk
 * 5 ss revet parmesan
-* 1/2 ts salt
+* 1 ts salt
 * 0.5 ts pepper
 * 0.5 ts muskattnøtt
 

@@ -102,11 +102,6 @@ Returner ETT JSON-objekt (ikke en bar liste):
 Les stegene som om du sto på kjøkkenet, og spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Er svaret nei, skriv om. Kontroller
 samtidig at ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
-## Beskjeder fra redaksjonen (FØLG DISSE)
-Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
-kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Mangler vekt (linje 9): Kildelinjen er «1 bunt basilikum», uten vekt. Regel 4e665527 (hele salgsenheter) gir da vekten av den vanlige norske butikkvaren prisen bygger på, og bare den spiselige delen. Mengden foreslås uendret, og koden henter vekten. Prisvaren er «Fersk basilikum i Pose, Etiopia/Kenya, 20 g» (29080@ODA_NO), fersk skåret basilikum med stilk, altså samme type vare som en bunt. Vurderte andre: basilikum i potte (Meny/SPAR, 417 g) gjelder planten med jord og potte, Viking Urt 20 g har samme vekt, men prisen er fra 2023, og tørket og fryst basilikum er feil type. Søk på «basilikum bunt» ga ingen varer. Usikkerhet: eieren skrev opprinnelig «Masse basilikum», så bunten hans kan være større. Basilikum gir så lite energi (23 kcal per 100 g) at det påvirker næringen lite. Kontroll: Godkjent etter regel 4e665527. Kilden sier «1 bunt basilikum» uten vekt, og linjen er merket fersk. Varen (Oda, 20 g, fersk skåret basilikum med stilk) er samme type vare som en bunt og er den gjeldende prisvaren. Egne søk fant ingen basilikum solgt som «bunt». De ferske, skårne pakkene jeg fant, er på 20 g: Oda og Viking Urt (Meny, gammel pris). Foodora viser også basilikum på 20 g. Potteplanter, tørket og fryst er andre varer. Spiselig andel er 64 % (Matvaretabellen 06.111), altså 20 × 0,64 = 12,8, avrundet til 13 g. Kjent usikkerhet: eieren skrev først «Masse basilikum», så bunten hans kan være større. Næringen endres svært lite av det, men prisen blir noe for lav hvis bunten er større. Oppgir eieren en vekt, gjelder den.
-
 ## Oppskrift: Lasagne
 Ingredienser (posisjon i klammer):
   [0] 300 g plantebasert middagsdeig
@@ -125,7 +120,7 @@ Ingredienser (posisjon i klammer):
   [13] 3 ss hvetemel
   [14] 600 ml melk
   [15] 5 ss revet parmesan
-  [16] 0.5 ts salt
+  [16] 1 ts salt
   [17] 0.5 ts malt pepper
   [18] 0.5 ts revet muskatnøtt
   [19] 16 stk lasagneplater
