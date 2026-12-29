@@ -110,7 +110,7 @@ Ingredienser (posisjon i klammer):
   [3] 1 stk gulrot
   [4] 400 g hermetiske tomater
   [5] 2 ss tomatpuré
-  [6] 4 ss miso
+  [6] 70 g miso (4 ss)
   [7] 200 ml vann
   [8] 1 bunt fersk basilikum
   [9] 0.5 ts salt

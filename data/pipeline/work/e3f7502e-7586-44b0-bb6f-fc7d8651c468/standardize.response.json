@@ -71,14 +71,15 @@
     },
     {
       "ingredientId": "ing-misopaste",
-      "displayQuantity": 4,
-      "displayUnit": "ss",
-      "canonicalQuantity": 60,
-      "canonicalUnit": "ml",
+      "displayQuantity": 70,
+      "displayUnit": "g",
+      "canonicalQuantity": 70,
+      "canonicalUnit": "g",
       "section": "Tomatsaus",
       "sourceLines": [
         "4 ss misopaste (70 g)"
-      ]
+      ],
+      "note": "4 ss"
     },
     {
       "ingredientId": "ing-vann",
