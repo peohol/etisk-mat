@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refetchOrderId, type Clarification } from "@etisk-mat/domain";
+import { refetchOrderId, stepsOrderId, type Clarification } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ClarificationPort } from "./clarification";
 import { dispatch } from "./dispatch";
@@ -159,6 +159,7 @@ function setup(
       reruns.push([
         ...candidateIds,
         ...(refetch?.refetchIds ?? []).map((id) => refetchOrderId(id, refetch?.rereadUnchanged)),
+        ...(refetch?.stepsOnlyIds ?? []).map(stepsOrderId),
       ]);
       return { outcome: "sent" };
     },
@@ -233,6 +234,46 @@ describe("ny kjøring etter en koderettelse", () => {
       ok: false,
       code: "not_rerunnable",
       message: expect.stringContaining("ukjent oppskrift"),
+    });
+    expect(reruns).toEqual([]);
+  });
+});
+
+describe("bare nye steg (ADR 20261229-st09)", () => {
+  const order = (ports: Parameters<typeof dispatch>[0], key: string, input: object) =>
+    dispatch(ports, key, { action: "request_recipe_reruns", input });
+  const stepsOnly = { candidateIds: [CANDIDATE] };
+
+  it("bestilles bare av koordinatoren, og ikke mens oppskriften kjøres", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.kunnskap, { stepsOnly })).toMatchObject({
+      code: "forbidden",
+    });
+    expect(await order(ports, KEY_FOR.koordinator, { stepsOnly })).toMatchObject({
+      ok: true,
+      data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, stepsOnly: true }] },
+    });
+    expect(await order(ports, KEY_FOR.koordinator, { stepsOnly })).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
+    });
+    expect(reruns).toEqual([[stepsOrderId(CANDIDATE)]]);
+  });
+
+  it("bestiller ingenting når en oppskrift er ukjent, eller også skal skåres på nytt", async () => {
+    const { ports, reruns } = setup();
+    expect(
+      await order(ports, KEY_FOR.koordinator, { stepsOnly: { candidateIds: ["ukjent"] } }),
+    ).toMatchObject({ ok: false, code: "not_rerunnable" });
+    expect(
+      await order(ports, KEY_FOR.koordinator, {
+        stepsOnly,
+        codeFix: { ...stepsOnly, pullRequest: 720 },
+      }),
+    ).toMatchObject({
+      ok: false,
+      code: "not_rerunnable",
+      message: expect.stringContaining("både codeFix og stepsOnly"),
     });
     expect(reruns).toEqual([]);
   });

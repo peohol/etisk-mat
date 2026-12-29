@@ -1114,6 +1114,11 @@
   min-width: 38px;
   text-align: right;
 }
+/* Brøkene er for små til å skilles i skriften med fast bredde. */
+.em-ingline__q--fraction {
+  font-family: inherit;
+  font-size: 1.2em;
+}
 .em-ingline__n {
   flex: 1;
 }

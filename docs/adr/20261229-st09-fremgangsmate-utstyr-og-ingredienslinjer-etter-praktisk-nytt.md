@@ -44,7 +44,9 @@ mulig boller» er heller ikke et mål i seg selv.
    sporet i dataene er uendret.
 8. **Mål som er lette å bruke:** oppgir kilden «½ tsp (2.3 g)», vises ½ ts. Væske vises i ml når kilden oppgir volumet.
    Volum under 1 dl rundes til nærmeste 5 ml. Vekten på linjen, som alt regnes med, er uendret. Målet brukes bare når
-   kildelinjen har ett eneste mål, og det passer med vekten.
+   kildelinjen har ett eneste mål, og det passer med vekten. Skjemål i kilden («4 ss») blir stående ved kildens
+   porsjonstall og mindre, og skjeer og stykk vises med ⅛, ¼, ⅓, ½, ⅔ og ¾. Et metrisk mål kilden selv oppgir («125 g»),
+   avrundes ikke grovere enn til nærmeste 5.
 9. **Valgfrie ingredienser uten mengde beholdes**, vises med «valgfritt» og regnes ikke med. Koden leser av kildelinjen
    om de er valgfrie, og de er ikke lenger en sak i køen. Dette erstatter ADR 0184 pkt. 10 for valgfrie linjer, og regel
    ca1e3124 («valgfrie urter uten mengde fjernes»).
@@ -61,6 +63,16 @@ mulig boller» er heller ikke et mål i seg selv.
 13. **Ferdige utkast.** En oppskrift kan få stegene sine fra en fil i `data/pipeline/step-drafts/`
     ([veiledning](../runbooks/stegutkast.md)). Teksten brukes ordrett. Utkastet kan også rette form, tilstand og notat på
     en linje, og sette inn igjen en valgfri ingrediens uten mengde. Det kan ikke endre noe skårene regnes av.
+14. **Bare stegene på nytt.** `stepsOnly` i `request_recipe_reruns` setter en ferdig oppskrift, eller en til vurdering,
+    tilbake til rett før stegene lages (`published`/`needs_review` → `explained`). Skårene, forklaringen, id-en og plassen
+    i katalogen er de samme. Ligger det et utkast, legges det inn og agenten setter bare koblinger, utstyr og nedtellinger
+    på teksten; koden avviser et svar som endrer den. Ellers skriver agenten stegene etter reglene her. Kontrollen og
+    publiseringsgaten gjelder som ellers. Bestillingen er en rad ved siden av oppskriftens lås (`steps:<id>`), som for ny
+    henting, og kan ikke kombineres med `codeFix` for samme oppskrift.
+15. **Nye versjoner av synlige oppskrifter vises med ett klikk.** En kjøring endrer aldri det leserne ser. «Oppskrifter
+    og data» i admin lister oppskriftene der versjonen på nettstedet er eldre enn den ferdige, og én knapp viser alle.
+    Samme vakter som «Gjør synlig» (ADR 0172), og ingen nye oppskrifter blir synlige av den. Gresk salat har en
+    redaktørendring kjøringer ikke rører, så stegene der ble byttet i en egen migrasjon.
 
 ## Konsekvenser
 

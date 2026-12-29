@@ -4,6 +4,7 @@ import {
   INGREDIENT_CATEGORY_LABELS_NB,
   isEstimatedPortion,
   portionWeighing,
+  isMetricInSource,
   practicalMeasure,
   presentIngredientLine,
   withPresentedDetails,
@@ -67,7 +68,10 @@ function lineAmount(
       : undefined;
   }
   const measure = ingredient && practicalMeasure(line, ingredient);
-  const [option] = buildLineUnitCycle({ ...line, practicalMeasure: measure }, scale);
+  const [option] = buildLineUnitCycle(
+    { ...line, practicalMeasure: measure, isMetricInSource: isMetricInSource(line) },
+    scale,
+  );
   return option && amountText(option);
 }
 

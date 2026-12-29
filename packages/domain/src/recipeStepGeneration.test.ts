@@ -100,6 +100,16 @@ describe("recipeStepGenerationSchemaFor (bundet til ingredienslinjer)", () => {
     expect(result.success).toBe(false);
   });
 
+  it("krever teksten i et ferdig utkast ordrett", () => {
+    const texts = RecipeStepGenerationResult.parse(validResult()).steps.map(({ text }) => text);
+    const check = (fixed: string[]) =>
+      recipeStepGenerationSchemaFor(2, undefined, undefined, fixed).safeParse(validResult())
+        .success;
+    expect(check(texts)).toBe(true);
+    expect(check([...texts.slice(0, -1), "Server."])).toBe(false);
+    expect(check(texts.slice(0, -1))).toBe(false);
+  });
+
   it("avviser tider og nedtellinger oppskriften ikke oppgir (#689)", () => {
     const timed = (durationSeconds: number) => {
       const result = validResult();

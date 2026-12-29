@@ -1,5 +1,5 @@
 import { splitEstimatedNote } from "./cookingFat";
-import { canonicalizeEquipmentName, equipmentMentionedInText, equipmentTypeOf } from "./equipment";
+import { coveredEquipmentIds, equipmentMentionedInText, equipmentTypeOf } from "./equipment";
 import { practicalMeasure } from "./ingredientLinePresentation";
 import type { RecipeIngredient } from "./recipe";
 import { RecipeStep, type StepIngredientRef } from "./recipeStep";
@@ -76,9 +76,7 @@ function cleaned(step: RecipeStep, lines: readonly StepLine[]): RecipeStep {
 
 /** Kjerneutstyr teksten nevner, men som ingen steg har på utstyret sitt, så den samlede oversikten er komplett. */
 function withMentionedEquipment(steps: readonly RecipeStep[]): RecipeStep[] {
-  const listed = new Set(
-    steps.flatMap(({ equipment }) => equipment.map((name) => canonicalizeEquipmentName(name)?.id)),
-  );
+  const listed = coveredEquipmentIds(steps.flatMap(({ equipment }) => equipment));
   return steps.map((step) => {
     const missing = equipmentMentionedInText(step.text).filter(
       ({ id, requireListed }) => requireListed && !listed.has(id),

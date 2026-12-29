@@ -15,9 +15,10 @@ import {
   ReviewIssue,
   Score,
   SkepticReview,
+  StepDraft,
   AttributeProvenance,
   EvidenceItem,
-  type ProvenanceRun,
+  ProvenanceRun,
   type ScoreDimension,
   type SourceRecord,
 } from "@etisk-mat/domain";
@@ -128,6 +129,15 @@ export async function listCandidates(baseDir: string): Promise<RecipeCandidate[]
     candidates.push(validateOrThrow(RecipeCandidate, await readJson(file), "RecipeCandidate"));
   }
   return candidates;
+}
+
+/** Sporet av ett modellsteg, eller `undefined` når det ikke er lagret (de eldste kjøringene). */
+export async function loadRun(baseDir: string, id: string): Promise<ProvenanceRun | undefined> {
+  assertSafePathSegment(id, "runId");
+  const file = path.join(baseDir, "runs", `${id}.json`);
+  return existsSync(file)
+    ? validateOrThrow(ProvenanceRun, await readJson(file), "ProvenanceRun")
+    : undefined;
 }
 
 export async function saveRun(baseDir: string, run: ProvenanceRun): Promise<void> {
@@ -474,6 +484,12 @@ export async function resetWorkCopyFromRecipe(baseDir: string, candidateId: stri
   if (imported) await saveWorkRecipe(baseDir, candidateId, imported.recipe);
 }
 
+/** Utkastet fremgangsmåten sist ble hentet fra. Det flyttes hit når kjøringen har brukt det. */
+export const usedStepDraftPath = (baseDir: string, candidateId: string): string => {
+  assertSafePathSegment(candidateId, "candidateId");
+  return path.join(baseDir, "work", candidateId, "step-draft.json");
+};
+
 /** Kandidatens arbeidskopi av oppskriften (`work/<id>/recipe.json`), eller `undefined` uten fil. */
 export async function loadWorkRecipe(
   baseDir: string,
@@ -577,9 +593,10 @@ const DOWNSTREAM_RESPONSE_STEPS = ["explain", "equip", "review"] as const;
 export async function clearDownstreamResponses(
   baseDir: string,
   candidateId: string,
+  steps: readonly (typeof DOWNSTREAM_RESPONSE_STEPS)[number][] = DOWNSTREAM_RESPONSE_STEPS,
 ): Promise<string[]> {
   const cleared: string[] = [];
-  for (const step of DOWNSTREAM_RESPONSE_STEPS) {
+  for (const step of steps) {
     const file = path.join(baseDir, "work", candidateId, `${step}.response.json`);
     if (existsSync(file)) {
       await rm(file);
@@ -860,6 +877,12 @@ export function createFilePipelineStores(
     },
     adminInstructions: {
       listFor: async (candidateId) => loadAdminInstructions(baseDir, candidateId),
+    },
+    usedStepDraft: async (candidateId) => {
+      const file = usedStepDraftPath(baseDir, candidateId);
+      return existsSync(file)
+        ? validateOrThrow(StepDraft, await readJson(file), "StepDraft").steps
+        : undefined;
     },
     canonicalizations: {
       listFor: async (candidateId) => loadCanonicalizations(baseDir, candidateId),

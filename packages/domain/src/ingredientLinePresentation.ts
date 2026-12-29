@@ -1,7 +1,7 @@
 import { lineFoodName } from "./cookedForm";
 import { splitEstimatedNote } from "./cookingFat";
 import { lineNoteText } from "./edibleWeight";
-import { normalizeQuantityText, readLeadingNumber } from "./quantityNotation";
+import { lookupUnit, normalizeQuantityText, readLeadingNumber } from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
 
 /**
@@ -283,6 +283,37 @@ function sourceMeasure(source: string): (PracticalMeasure & { ml: number }) | un
     }
   }
   return undefined;
+}
+
+const METRIC_AMOUNT = new RegExp(
+  String.raw`(?<![\p{L}\d.,])(${NUMBER})\s*(ml|cl|dl|l|liter|litre|g|gram|grams|kg)(?!\p{L})`,
+  "giu",
+);
+
+/**
+ * Er mengden på linjen den kilden selv oppgir i metriske mål («575 ml water»), og ikke regnet om fra kopper eller pund?
+ * Da skal den ikke avrundes som en omregnet mengde.
+ */
+export function isMetricInSource({
+  displayQuantity,
+  displayUnit,
+  sourceLines = [],
+}: Pick<RecipeIngredient, "displayQuantity" | "displayUnit" | "sourceLines">): boolean {
+  return (
+    displayQuantity !== undefined &&
+    sourceLines.some((source) =>
+      [...source.matchAll(METRIC_AMOUNT)].some(([, text = "", word = ""]) => {
+        const number = readLeadingNumber(normalizeQuantityText(text));
+        const unit = lookupUnit(word);
+        return (
+          number?.rest.trim() === "" &&
+          unit !== undefined &&
+          unit.unit === displayUnit &&
+          Math.abs(number.value * unit.factor - displayQuantity) < 1e-6
+        );
+      }),
+    )
+  );
 }
 
 /** Så lite veier ingen på en kjøkkenvekt. */

@@ -260,7 +260,7 @@ describe("recipeGuidedStepContext – admin-beskjeder (ADR 0160)", () => {
       },
       stores({ candidates: [] }),
     );
-    expect(context.ingredients[0]?.amount).toBe("0.5 ts");
+    expect(context.ingredients[0]?.amount).toBe("½ ts");
   });
 
   it("sender med navnet på ingredienser som er tatt ut av oppskriften", async () => {

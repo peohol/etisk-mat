@@ -8,6 +8,7 @@ import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 import { handleOrderedReruns } from "../pipeline/orderedRerunsCli";
+import { listOutdatedSteps } from "../pipeline/orderedSteps";
 import { handleOrderedRefetches } from "../pipeline/orderedRefetchesCli";
 import { handleResumeHeldBack } from "../pipeline/resumeHeldBackCli";
 import {
@@ -39,7 +40,8 @@ import { handleSetCategories } from "../pipeline/setCategoriesCli";
  *   pnpm pipeline apply-review-issues [--resolutions-file <sti>] [--dry-run]
  *       (effektuer admins review-resolusjoner: rett mengde/fjern linje osv.; Supabase eller lokal JSON-fil, ADR 0102/0103)
  *   pnpm pipeline refetch-ordered [--dry-run]   (hent kildesiden på nytt for bestilte oppskrifter; før apply-review-issues, ADR 20261226-n31x)
- *   pnpm pipeline rerun-ordered [--dry-run]   (kjør bestilte oppskrifter på nytt når bare koden er rettet; etter apply-recipe-reviews)
+ *   pnpm pipeline rerun-ordered [--dry-run]   (kjør bestilte oppskrifter på nytt når bare koden er rettet, eller bare stegene; etter apply-recipe-reviews)
+ *   pnpm pipeline outdated-steps              (oppskrifter der stegene er skrevet etter de gamle reglene, ADR 20261229-st09)
  *   pnpm pipeline intake-submissions [--dry-run]   (broer admin-innboksen recipe_submissions → fil-pipelinen, ADR 0116)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
@@ -190,6 +192,12 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "outdated-steps") {
+    const outdated = await listOutdatedSteps(baseDir);
+    console.log([`Steg etter de gamle reglene: ${outdated.length}`, ...outdated].join("\n  "));
+    return 0;
+  }
+
   if (command === "refetch-ordered") {
     const result = await handleOrderedRefetches(baseDir, {
       dryRun: process.argv.includes("--dry-run"),
@@ -328,7 +336,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|intake-submissions|reassess|fill-in|set-categories|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

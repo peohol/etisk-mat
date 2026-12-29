@@ -79,6 +79,27 @@ describe("buildLineUnitCycle", () => {
     expect(units({ displayUnit: "ss", displayQuantity: 1 }, 3)).toEqual(["ss", "ml", "ts"]);
   });
 
+  it("lar kildens «4 ss» stå til mengden skaleres opp", () => {
+    const dill: CycleLine = { displayUnit: "ss", displayQuantity: 4 };
+    expect(units(dill, 1)).toEqual(["ss", "ml"]);
+    expect(buildLineUnitCycle(dill, 1)[0]?.quantity).toBe(4);
+    expect(units(dill, 0.5)).toEqual(["ss", "ml", "ts"]);
+    expect(units(dill, 2)).toEqual(["ml"]);
+  });
+
+  it("merker kildens eget metriske mål, ikke det som er regnet om fra det", () => {
+    const water: CycleLine = {
+      displayUnit: "ml",
+      displayQuantity: 575,
+      densityGramPerMl: 1,
+      isMetricInSource: true,
+    };
+    expect(buildLineUnitCycle(water, 2).map(({ unit, isExact }) => [unit, isExact])).toEqual([
+      ["ml", true],
+      ["g", undefined],
+    ]);
+  });
+
   it("intervall: begge ender skaleres med porsjonene og følger med i alle enheter (#616)", () => {
     // 2–3 skiver à 40 g = 80–120 g. Dobbel porsjon: 4–6 skiver, 160–240 g.
     const bread: CycleLine = {

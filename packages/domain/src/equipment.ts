@@ -717,6 +717,17 @@ export function canonicalizeEquipmentName(name: string): CanonicalEquipment | un
   return best?.entry;
 }
 
+/** Typene en utstyrsliste dekker. «Salatbolle» dekker også «bollen» i teksten. */
+export function coveredEquipmentIds(names: readonly string[]): Set<string> {
+  return new Set(
+    names.flatMap((name) =>
+      [canonicalizeEquipmentName(name)?.id, equipmentTypeOf(name)?.entry.id].filter(
+        (id) => id !== undefined,
+      ),
+    ),
+  );
+}
+
 /**
  * Vokabular-oppføringer hvis stammer omtales i teksten (unicode-ordgrense, bøyningstolerant).
  * Brukes av review-detektoren til å finne utstyr som BRUKES i tilberedingstrinn.

@@ -464,6 +464,9 @@ og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgj
 ingenting, med mindre `codeFixPullRequest` er oppgitt i `refetchSource`: PR-en som rettet en feil i koden som leser
 kilden (#862). Da leses oppskriften på nytt uansett. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
 
+**Bare nye steg (ADR 20261229-st09).** `stepsOnly: { candidateIds }` i `request_recipe_reruns` skriver fremgangsmåten og
+utstyret på nytt uten ny skåring, gjerne fra et ferdig utkast. Slik gjøres det: [stegutkast](stegutkast.md).
+
 ## Oppskrifter til vurdering (trinn D)
 
 ADR 0187. Gjelder oppskrifter i `needs_review` og tilbakeholdte (`blocked_on_ingredients`).

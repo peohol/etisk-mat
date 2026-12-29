@@ -482,7 +482,20 @@ export default async function AdminRecipeReviewPage({
                   ? "Oppskriften er nå synlig i katalogen."
                   : "Oppskriften er synlig i katalogen."}
               </p>
-              <p className="mt-1">Besøkende finner den blant oppskriftene på nettstedet.</p>
+              <p className="mt-1">
+                {!catalogVisibility.hasNewVersion ? (
+                  "Besøkende finner den blant oppskriftene på nettstedet."
+                ) : dataGaps.length > 0 ? (
+                  "En nyere versjon kan vises når systemet har fylt opplysningene som mangler om ingrediensene."
+                ) : (
+                  <>
+                    En nyere versjon er klar, men vises ikke ennå.{" "}
+                    <Link href="/admin/gaps" className="font-medium underline">
+                      Vis den under «Oppskrifter og data» →
+                    </Link>
+                  </>
+                )}
+              </p>
               {fileRecipe ? (
                 <Link
                   href={`/oppskrifter/${fileRecipe.slug}`}

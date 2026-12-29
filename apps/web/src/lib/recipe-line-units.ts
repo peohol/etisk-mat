@@ -41,6 +41,8 @@ export interface CycleLine {
   densityGramPerMl?: number;
   /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det (`practicalMeasure`). Vises først. */
   practicalMeasure?: PracticalMeasure;
+  /** Mengden er kildens egen, i metriske mål (`isMetricInSource`). */
+  isMetricInSource?: boolean;
 }
 
 /** Grov enhetstype, brukt til å finne det komplementære målet (masse↔volum). */
@@ -65,6 +67,8 @@ export interface LineUnitOption {
   quantityMin?: number;
   /** Avhenger av ingrediensdata (tetthet/standardvekt) ⇒ vises som anslag («~»). */
   derived: boolean;
+  /** Kildens eget metriske mål, som ikke avrundes slik en omregnet mengde gjør. */
+  isExact?: true;
   kind: UnitKind;
 }
 
@@ -134,7 +138,8 @@ function authoredFirst(options: DisplayUnitOption[], authored: DisplayUnit): Dis
  * neste i lista (`nextLineUnit`); lengde 1 ⇒ ingen veksling.
  *
  * Reglene følger domenets `displayUnitOptions` (ADR 0119): masse↔volum ved tetthet, ts/ss kun for små
- * volum (< 60 ml ved gjeldende skala – så «1 ss» × 4 = «60 ml», ikke «4 ss»), stk↔g ved standardvekt.
+ * volum (< 60 ml ved gjeldende skala – så «1 ss» × 4 = «60 ml», ikke «4 ss»), stk↔g ved standardvekt. Skriver kilden
+ * selv «4 ss», blir det stående til mengden skaleres opp.
  * `stk`-linjer beholder sin egen telling/delenhet-etikett først (vi sender derfor IKKE `gramPerPiece`
  * til domenet for dem – det ville gitt en konkurrerende stk-opsjon med feil delenhet, ADR 0099).
  *
@@ -187,7 +192,19 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
     gramPerPiece: line.gramPerPiece,
     gramPerCountedUnit: line.gramPerCountedUnit,
   });
-  const cycle = authoredFirst(options, authoredUnit).map(toOption);
+  const isSourceSpoon =
+    (authoredUnit === "ts" || authoredUnit === "ss") &&
+    scale <= 1 &&
+    !options.some((option) => option.unit === authoredUnit);
+  const cycle = [
+    ...(isSourceSpoon
+      ? [{ unit: authoredUnit, quantity: scaledQuantity, primary: false, derived: false }]
+      : []),
+    ...authoredFirst(options, authoredUnit),
+  ].map((option): LineUnitOption => ({
+    ...toOption(option),
+    ...(line.isMetricInSource && option.unit === authoredUnit ? { isExact: true } : {}),
+  }));
   const practical = line.practicalMeasure;
   if (practical === undefined) return cycle;
   const quantity = practical.quantity * scale;

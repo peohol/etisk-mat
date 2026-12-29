@@ -146,6 +146,8 @@ function catalogGate(raw: RawPipelineCorpus, allowlist?: ReadonlySet<string>): C
 export interface CatalogReadinessLookup {
   readinessOf: (recipeId: string) => CatalogReadiness;
   titleOf: (recipeId: string) => string;
+  /** Når versjonen i køen sist ble endret. */
+  updatedAtOf: (recipeId: string) => string | undefined;
 }
 
 export function loadCatalogReadiness(
@@ -155,6 +157,7 @@ export function loadCatalogReadiness(
   return {
     readinessOf: (recipeId) => catalogReadiness(recipeId, gate),
     titleOf: (recipeId) => gate.recipesById.get(recipeId)?.title ?? recipeId,
+    updatedAtOf: (recipeId) => gate.recipesById.get(recipeId)?.updatedAt,
   };
 }
 

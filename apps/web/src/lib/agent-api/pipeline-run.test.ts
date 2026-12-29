@@ -117,6 +117,19 @@ describe("én vei til en ny pipelinekjøring", () => {
     });
   });
 
+  it("bestiller bare nye steg med ett mål per oppskrift, uten å hente kilden (ADR 20261229-st09)", async () => {
+    expect(await requestPipelineRun({ stepsOnlyIds: [CANDIDATE] }, "Test.", "t")).toEqual({
+      outcome: "sent",
+    });
+    expect(locks.map((lock) => lock.candidateId)).toEqual([CANDIDATE, `steps:${CANDIDATE}`]);
+    expect(triggers[0]).toContain("rerun-ordered");
+    expect(triggers[0]).not.toContain("refetch-ordered");
+    expect([...(await rerunsInProgress()).keys()]).toEqual([CANDIDATE]);
+    expect((await createWebPipelineRunPort().listInProgress()).map(({ id }) => id)).toEqual([
+      CANDIDATE,
+    ]);
+  });
+
   it("slipper bare én av en vanlig kjøring og en ny henting som bestilles samtidig (#786)", async () => {
     for (const [refetchFirst, rereadUnchanged] of [
       [true, false],

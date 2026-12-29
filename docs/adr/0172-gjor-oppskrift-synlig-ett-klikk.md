@@ -143,3 +143,10 @@ Matvaretabellen-rader – bare selve oppskriften + dens utkast/kilde – og proj
 delte invariantsjekken validerer mot ingrediensene som finnes ETTER grunnlegging (eksisterende ∪
 nyskrevne), så en linje som peker på en ingrediens som verken finnes eller lot seg grunnlegge fortsatt
 fanges (ingen villedende «prøv igjen»).
+
+## Tillegg 29.12.2026: nye versjoner av synlige oppskrifter
+
+«Gjør synlig» forsvant når oppskriften var synlig, så en rettet oppskrift kunne ikke nå leserne. Admin sammenligner nå
+`updatedAt` i køen med versjonen på nettstedet og viser alle nyere med én knapp (`showNewVersions`). Skrivingen er den
+samme som før, én oppskrift om gangen (`openLiveProjector`), og stopper etter 40 sekunder, så resten tas med neste klikk.
+Se [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md) pkt. 15.

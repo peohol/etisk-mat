@@ -7,6 +7,7 @@ import {
 } from "./sourceQuantity";
 import {
   canonicalizeEquipmentName,
+  coveredEquipmentIds,
   isEquipmentNameInText,
   equipmentMentionedInText,
   isEquipmentMentioned,
@@ -391,11 +392,7 @@ export function detectEquipmentReviewIssues(
   const issues: ReviewIssue[] = [];
 
   // Kanoniske id-er som ER dekket av utstyrslista (for retning 2).
-  const listedCanonicalIds = new Set<string>();
-  for (const equipmentName of equipment) {
-    const canonical = canonicalizeEquipmentName(equipmentName);
-    if (canonical) listedCanonicalIds.add(canonical.id);
-  }
+  const listedCanonicalIds = coveredEquipmentIds(equipment);
 
   // Retning 1: oppført, men ikke brukt/implisert.
   for (const equipmentName of equipment) {

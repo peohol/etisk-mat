@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogReadinessLookup } from "@etisk-mat/repository";
-import { selectPublishedNotLive } from "./live-catalog-status";
+import { selectNewVersions, selectPublishedNotLive } from "./live-catalog-status";
 import type { PipelineCandidateView } from "./pipeline-admin";
 
 function candidate(overrides: Partial<PipelineCandidateView>): PipelineCandidateView {
@@ -22,6 +22,7 @@ describe("selectPublishedNotLive", () => {
         : id === "recipe-3"
           ? { status: "waiting_for_sub_recipe", waitingFor: ["recipe-4"] }
           : { status: "not_allowlisted" },
+    updatedAtOf: () => undefined,
     titleOf: (id) => (id === "recipe-4" ? "Pico de gallo" : id === "recipe-1" ? "Rett 1" : id),
   };
   const liveRecipeIds = new Set(["recipe-2"]);
@@ -71,5 +72,31 @@ describe("selectPublishedNotLive", () => {
       liveRecipeIds,
     );
     expect(waiting?.waitingFor).toEqual(["Pico de gallo"]);
+  });
+});
+
+describe("selectNewVersions", () => {
+  const catalog: CatalogReadinessLookup = {
+    readinessOf: (id) =>
+      id === "recipe-holdt" ? { status: "not_allowlisted" } : { status: "ready", recipeIds: [id] },
+    titleOf: (id) => id,
+    updatedAtOf: () => "2026-12-29T10:00:00.000Z",
+  };
+  const pick = (recipeId: string, live: string | undefined, status = "published") =>
+    selectNewVersions(
+      [candidate({ recipeId, status: status as PipelineCandidateView["status"] })],
+      catalog,
+      new Map(live === undefined ? [] : [[recipeId, live]]),
+    ).map((recipe) => recipe.recipeId);
+
+  it("finner en synlig oppskrift som er eldre enn den ferdige versjonen", () => {
+    expect(pick("recipe-1", "2026-12-26 08:51:40.775+00")).toEqual(["recipe-1"]);
+  });
+
+  it("utelater den som er lik, ikke er synlig, ikke er ferdig eller ikke hører til katalogen", () => {
+    expect(pick("recipe-1", "2026-12-29T10:00:00+00:00")).toEqual([]);
+    expect(pick("recipe-1", undefined)).toEqual([]);
+    expect(pick("recipe-1", "2026-12-26T08:00:00Z", "explained")).toEqual([]);
+    expect(pick("recipe-holdt", "2026-12-26T08:00:00Z")).toEqual([]);
   });
 });
