@@ -97,6 +97,44 @@ describe("crossCheckIngredientQuantities", () => {
     expect(crossCheckIngredientQuantities(lines, [])).toEqual([]);
   });
 
+  describe("en linje med både volum og vekt (#978)", () => {
+    const missing = (lines: string[], ...drafted: [number, "g" | "ml"][]) =>
+      crossCheckIngredientQuantities(
+        lines,
+        drafted.map(([canonicalQuantity, canonicalUnit]) =>
+          ingredient({ canonicalQuantity, canonicalUnit }),
+        ),
+      ).map(({ line }) => line);
+
+    it.each<[string, number, "g" | "ml"]>([
+      ["4 ss misopaste (70 g)", 70, "g"],
+      ["4 ss misopaste (70 g)", 60, "ml"], // 4 × 15 ml
+      ["1 dl/60 g hvetemel", 60, "g"],
+      ["1 ts salt (5 ml / 6 g)", 6, "g"],
+      ["2 tbsp butter (about 1 oz)", 28, "g"],
+      ["4 ss misopaste (70 g, anslått vekt)", 70, "g"],
+    ])("«%s» godtar %d %s", (line, quantity, unit) => {
+      expect(missing([line], [quantity, unit])).toEqual([]);
+    });
+
+    it.each<[string, number, "g" | "ml"]>([
+      ["4 ss misopaste (70 g)", 80, "g"],
+      ["4 ss misopaste (70 g)", 70, "ml"],
+      ["4 ss misopaste", 70, "g"],
+      ["1 dl fløte (35 g fett)", 35, "g"],
+      ["200 g smør (2 dl)", 200, "ml"],
+    ])("«%s» godtar ikke %d %s", (line, quantity, unit) => {
+      expect(missing([line], [quantity, unit])).toEqual([line]);
+    });
+
+    it("lar ikke en linje med to mål ta mengden en annen linje trenger", () => {
+      const lines = ["4 ss misopaste (70 g)", "4 ss olje"];
+      expect(missing(lines, [60, "ml"], [70, "g"])).toEqual([]);
+      expect(missing([...lines].reverse(), [60, "ml"], [70, "g"])).toEqual([]);
+      expect(missing(["4 ss miso (70 g)", "70 g smør"], [70, "g"])).toHaveLength(1);
+    });
+  });
+
   it("flagger ikke gruppert tusenskille som avvik (1,000 g → 1000 g er gyldig)", () => {
     const lines = ["1,000 g flour"];
     const ingredients = [ingredient({ canonicalQuantity: 1000, canonicalUnit: "g" })];

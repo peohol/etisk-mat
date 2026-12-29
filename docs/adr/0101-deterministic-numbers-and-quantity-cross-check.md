@@ -141,3 +141,11 @@ oppgir både et intervall og en tilleggsmengde («1–2 tbsp, plus 1 tbsp»).
   Re-parseren er TypeScript i `packages/domain` (samme som resten av domenelogikken). De eksisterende
   engangs-Python-scriptene (`packages/impact|density/scripts/`) brukes kun til å pakke ut rå
   kildefiler til committede snapshots, ikke i runtime.
+
+## Tillegg 2026-12-29: linjer med både volum og vekt ([#978](https://github.com/peohol/etisk-mat/issues/978))
+
+Kontrollen leste bare det første målet i linjen. «4 ss misopaste (70 g)» ble derfor lest som 60 ml, og 70 g ble avvist,
+selv om standardiseringen er bedt om å bruke gramtallet når kilden oppgir det. Nå godtas volumet eller vekten når
+kilden oppgir begge: vekten må stå rett etter volumet («1 dl/60 g mel») eller i en parentes som bare gir mengden.
+«(35 g fett)» er ikke varens vekt. Et tall som ikke står i linjen, avvises som før. Hver mengde i utkastet dekker
+fortsatt bare én kildelinje, og linjene fordeles samlet, så rekkefølgen ikke avgjør resultatet.
