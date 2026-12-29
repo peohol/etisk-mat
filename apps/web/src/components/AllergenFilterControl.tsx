@@ -97,22 +97,24 @@ export function AllergenFilterControl({
           centered
           onClose={() => setOpen(false)}
         >
-          <AllergenExclusionFields
-            ingredients={ingredients}
-            excludedAllergens={excludedAllergens}
-            excludedIngredientIds={excludedIngredientIds}
-            onToggleAllergen={onToggleAllergen}
-            onAddIngredient={onAddIngredient}
-            onRemoveIngredient={onRemoveIngredient}
-          />
-          <label className="em-checkrow" style={{ fontSize: 13 }}>
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(event) => setRemember(event.target.checked)}
+          <div className="lx-contents lx-avoid">
+            <AllergenExclusionFields
+              ingredients={ingredients}
+              excludedAllergens={excludedAllergens}
+              excludedIngredientIds={excludedIngredientIds}
+              onToggleAllergen={onToggleAllergen}
+              onAddIngredient={onAddIngredient}
+              onRemoveIngredient={onRemoveIngredient}
             />
-            Husk mine preferanser
-          </label>
+            <label className="em-checkrow" style={{ fontSize: 13 }}>
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+              />
+              Husk mine preferanser
+            </label>
+          </div>
         </Sheet>
       ) : null}
     </div>

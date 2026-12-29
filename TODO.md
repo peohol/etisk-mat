@@ -48,7 +48,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
 - [x] Ny typografi: Naturhåndbok (Literata og Source Sans 3), valgt av Peder, er innført i hele appen
       ([regler](design/typografi.md)).
-- [ ] Ny layout: verkstedet er klart ([prototype](design/layoutverksted/README.md)). Venter på Peders valg før noe innføres.
+- [ ] Ny layout: Peders tilbakemeldinger er bygget som «Din blanding» i verkstedet
+      ([prototype](design/layoutverksted/README.md)). Venter på at han prøver og godkjenner før noe innføres.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og

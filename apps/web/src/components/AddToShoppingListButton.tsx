@@ -58,7 +58,18 @@ export function AddToShoppingListButton({
         aria-pressed={planned}
         style={planned ? { color: "var(--em-accent)" } : undefined}
       >
-        <Icon name={planned ? "check" : "plus"} size={14} />
+        {planned ? (
+          <Icon name="check" size={14} />
+        ) : (
+          <>
+            <span className="lx-classic lx-addicon">
+              <Icon name="plus" size={14} />
+            </span>
+            <span className="lx-only lx-carticon">
+              <Icon name="cart" size={18} />
+            </span>
+          </>
+        )}
         {planned ? "I handlelista" : "Legg til i handleliste"}
       </button>
       {error ? (

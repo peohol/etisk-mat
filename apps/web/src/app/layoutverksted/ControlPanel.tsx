@@ -1,16 +1,17 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   isChanged,
   matchingPreset,
   presetName,
   presetSetup,
-  PRESET_IDS,
   PRESETS,
   setupName,
+  SHOWN_PRESETS,
   type Setup,
 } from "./presets";
+import { DECISION_KINDS, DECISIONS, type Decision } from "./decisions";
 import { Library } from "./Library";
 import {
   formatValue,
@@ -31,7 +32,12 @@ import {
 import type { Favorites } from "./store";
 import styles from "./workshop.module.css";
 
-const TABS = { mix: "Kombiner", adjust: "Juster", keep: "Lagre og del" } as const;
+const TABS = {
+  review: "Valgene",
+  mix: "Kombiner",
+  adjust: "Juster",
+  keep: "Lagre og del",
+} as const;
 type Tab = keyof typeof TABS;
 
 /** Hva panelet kan gjøre med oppsettet som er valgt. */
@@ -42,6 +48,8 @@ interface Editing {
   onHighlight: (group: GroupId) => void;
   /** Går til en side der gruppa synes. `null` når den alt er synlig. */
   goToGroup: (group: GroupId) => (() => void) | null;
+  onShow: (decision: Decision) => void;
+  lastShown: string | undefined;
 }
 
 export function ControlPanel({
@@ -56,8 +64,11 @@ export function ControlPanel({
   onCompare: (setup: Setup) => void;
   onClose: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("mix");
+  const [chosenTab, setTab] = useState<Tab>("review");
   const { setup, onChange } = editing;
+  // Gjennomgangen gjelder bare blandingen som er laget av tilbakemeldingene.
+  const tabs = (Object.keys(TABS) as Tab[]).filter((id) => id !== "review" || setup.base === "own");
+  const tab = tabs.includes(chosenTab) ? chosenTab : "mix";
   const changed = isChanged(setup);
 
   return (
@@ -84,18 +95,80 @@ export function ControlPanel({
         ) : null}
       </p>
       <div className={styles.tabs} role="group" aria-label="Hva vil du gjøre?">
-        {(Object.keys(TABS) as Tab[]).map((id) => (
+        {tabs.map((id) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
             {TABS[id]}
           </button>
         ))}
       </div>
+      {tab === "review" ? <Review {...editing} /> : null}
       {tab === "mix" ? <Mix {...editing} /> : null}
       {tab === "adjust" ? <Adjust {...editing} /> : null}
       {tab === "keep" ? (
         <Library setup={setup} favorites={favorites} onChange={onChange} onCompare={onCompare} />
       ) : null}
     </aside>
+  );
+}
+
+/** Hva blandingen består av, og hvem som har valgt hva. */
+function Review({ setup, onChange, onShow, lastShown }: Editing) {
+  const last = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    last.current?.scrollIntoView({ block: "center" });
+  }, []);
+  return DECISIONS.map(({ heading, items }) => (
+    <section key={heading} className={styles.block}>
+      <h3>{heading}</h3>
+      <ul className={styles.decisions}>
+        {items.map((decision) => {
+          const { kind, title, text, toggle } = decision;
+          return (
+            <li key={title} ref={title === lastShown ? last : undefined}>
+              <span className={styles.kind} data-kind={kind}>
+                {DECISION_KINDS[kind]}
+              </span>
+              <strong>{title}</strong>
+              <p>{text}</p>
+              <div className={styles.decisionActions}>
+                <button
+                  type="button"
+                  className={styles.inlineButton}
+                  aria-label={`Vis: ${title}`}
+                  onClick={() => onShow(decision)}
+                >
+                  Vis
+                </button>
+                {toggle ? <Try {...toggle} setup={setup} onChange={onChange} /> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ));
+}
+
+/** Bytter mellom forslaget og alternativet til det. */
+function Try({
+  id,
+  other,
+  otherLabel,
+  setup,
+  onChange,
+}: NonNullable<Decision["toggle"]> & Pick<Editing, "setup" | "onChange">) {
+  const proposed = PRESETS[setup.base].config[id];
+  const isOther = setup.config[id] === other;
+  const set = (value: Value) =>
+    onChange({ ...setup, config: withSetting(setup.config, id, value as never) });
+  return (
+    <button
+      type="button"
+      className={styles.inlineButton}
+      onClick={() => set(isOther ? proposed : other)}
+    >
+      {isOther ? "Tilbake til forslaget" : `Prøv: ${otherLabel.toLowerCase()}`}
+    </button>
   );
 }
 
@@ -110,7 +183,7 @@ function Mix({ setup, onChange, onHighlight }: Editing) {
           {current ? null : <small> justert</small>}
         </span>
         <div>
-          {PRESET_IDS.map((id) => (
+          {SHOWN_PRESETS.map((id) => (
             <button
               key={id}
               type="button"
@@ -125,7 +198,7 @@ function Mix({ setup, onChange, onHighlight }: Editing) {
                 onHighlight(group);
               }}
             >
-              {id === "today" ? "0" : id === "best" ? "★" : PRESETS[id].mark}
+              {id === "today" ? "0" : id === "own" ? "★" : PRESETS[id].mark}
             </button>
           ))}
         </div>
@@ -135,7 +208,7 @@ function Mix({ setup, onChange, onHighlight }: Editing) {
   return (
     <>
       <p className={styles.hint}>
-        Velg retning for hver del. 0 er dagens design, ★ er Claudes anbefaling.
+        Velg retning for hver del. 0 er dagens design, ★ er blandingen fra tilbakemeldingene dine.
       </p>
       <section className={styles.block}>
         <h3>Deler av appen</h3>

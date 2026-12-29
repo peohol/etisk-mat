@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { matchingPreset, presetSetup, PRESET_IDS, PRESETS, type Setup } from "./presets";
+import {
+  matchingPreset,
+  presetSetup,
+  PRESET_IDS,
+  PRESETS,
+  SHOWN_PRESETS,
+  type Setup,
+} from "./presets";
 import {
   GROUP_IDS,
   isSameConfig,
@@ -42,7 +49,7 @@ describe("retningene", () => {
 
   it("er forskjellige i alle deler av appen", () => {
     for (const group of GROUP_IDS) {
-      const kinds = PRESET_IDS.filter((id) => id !== "best").filter(
+      const kinds = SHOWN_PRESETS.filter((id) => id !== "own").filter(
         (id, index, all) =>
           all.findIndex((other) =>
             isSameConfig(PRESETS[id].config, PRESETS[other].config, [group]),

@@ -35,12 +35,13 @@ export function AllergenExclusionFields({
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="lx-avoid__fields" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
         <div className="em-eyebrow" style={{ marginBottom: 8 }}>
           De 14 allergenene
         </div>
         <div
+          className="lx-avoid__grid"
           style={{
             display: "grid",
             gridTemplateColumns: withDescriptions

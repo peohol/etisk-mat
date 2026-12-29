@@ -481,7 +481,7 @@
   top: -0.75rem;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
   gap: 0.375rem;
   margin: 0 -1rem;
   padding: 0.5rem 1rem;
@@ -549,5 +549,37 @@
   }
   .panel :is(.links button, .asToday.asToday) {
     min-height: 2.75rem;
+  }
+}
+
+/* Gjennomgangen av hva blandingen består av. */
+.decisions {
+  display: grid;
+  gap: 0.875rem;
+  list-style: none;
+}
+.decisions p {
+  color: var(--w-soft);
+}
+.kind {
+  display: block;
+  color: var(--w-soft);
+  font-size: 0.8125rem;
+}
+.kind[data-kind="proposal"],
+.kind[data-kind="answer"] {
+  color: var(--w-chosen);
+}
+.decisionActions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+@media (max-width: 860px) {
+  .panel .decisionActions .inlineButton.inlineButton {
+    justify-content: flex-start;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-align: left;
   }
 }

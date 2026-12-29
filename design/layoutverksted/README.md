@@ -4,6 +4,9 @@ Prototype til å velge ny layout for Etisk mat, bestilt av Peder 28. desember 20
 [designplanen](../../docs/plans/ikonverksted-og-visuell-identitet.md)). **Ingenting her er vedtatt.** PR-en holdes åpen til
 Peder har valgt, og verkstedet skal ikke til `main`.
 
+**Status 29. desember:** Peder har prøvd verkstedet og gitt tilbakemelding. Den er bygget som «Din blanding» (`own` i
+`presets.ts`), som er det verkstedet åpner på. Neste steg er at han prøver og godkjenner den.
+
 - Åpnes på `/layoutverksted` i forhåndsvisningen eller lokalt. I produksjon gir adressen 404.
 - Koden ligger i `apps/web/src/app/layoutverksted/`. Ingen nye avhengigheter, ingen endringer i databasen.
 - Logo, ikoner, typografi, palett, foto og skårruter er like i alle retningene.
@@ -21,6 +24,21 @@ Uten verdier gjelder ingen av reglene, så «I dag» er nøyaktig det som er i d
   ingenting lagres derfra. Favoritter, handleliste, kalender og de krevende tilfellene er laget for verkstedet.
 - **Klassene `lx-*`** i komponentene er kroker for stilene. De endrer ingenting alene.
 
+## Din blanding
+
+Raffinert som grunnlag, med dagens menymarkering, tette ingrediensliste og oppskriftstopp i ny form, og stegene fra Kokebok.
+Fanen «Valgene» viser hvert punkt med «Ditt valg», «Du lurte på» eller «Mitt forslag», og teksten ligger i `decisions.ts`.
+
+| Peder lurte på | Valgt løsning | Hvorfor |
+| --- | --- | --- |
+| Filteret som eget vindu på mobil | Ja, hele skjermen med «Vis N oppskrifter» fast nederst | Lista blir stående der man var, og man ser hva valget gir før man lukker |
+| Sektordiagram for dekningen | Ja, med prosenten ved siden av | Diagrammet er lett å sammenligne, men for lite til å leses alene |
+| Fjerne rettstype og måltid i oppskriften | Ja | Linjen hjelper til å finne en rett, ikke å lage den. Filteret bruker den fortsatt |
+
+Forslag der tilbakemeldingen ikke sier noe: logoen ved overskriften bare på mobil, samme topp på ingredienssidene, panelet i
+«Hva kan jeg lage?» holder seg i vinduet, kalender, handleliste og favoritter som i Raffinert, og «Neste» fast nederst i
+matlagingen. Allergenvinduet får plass uten rulling ned til 375 × 667 og 360 × 740. Admin krever innlogging og er ikke prøvd.
+
 ## Retningene, vurdert
 
 | | Best til | Svakest på |
@@ -31,7 +49,7 @@ Uten verdier gjelder ingen av reglene, så «I dag» er nøyaktig det som er i d
 | **C Naturhåndbok** | Data med mange tall. Ingredienslinjer, næring og seksjoner med ikon er lettest å slå opp i. | Rammer rundt bilder demper maten, og mange linjer blir urolige på mobil. |
 | **D Kompakt** | Å finne fram. Fem oppskrifter på mobilskjermen, og kortest vei til ingrediensene. | Maten blir små frimerker. Lite som frister den som ikke vet hva de vil ha. |
 
-**Anbefalt** er en blanding: forside, kort, oppskriftsside, fremgangsmåte og matlaging fra B, ingredienslinjer, seksjoner og
+**Anbefalt** (før tilbakemeldingen, nå bare i gamle lenker) er en blanding: forside, kort, oppskriftsside, fremgangsmåte og matlaging fra B, ingredienslinjer, seksjoner og
 tall fra C, ingrediensoversikt og egne lister fra D, og form, avstand, meny, filter og knapper fra A. Vurderingene vises
 øverst i oppskriften, og «Neste» står fast nederst i matlagingen.
 

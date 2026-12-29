@@ -34,8 +34,9 @@ html[data-lx~="control-radius"]
     .em-btn,
     .em-search,
     .em-input,
-    .emd-rail input[type="number"],
-    .emd-rail select,
+    :is(.emd-rail, .lx-filterwindow) :is(input[type="number"], select),
+    .em-seg,
+    .em-seg button,
     .lx-kcal input,
     .emd-cook__ctrl,
     .emd-cook__timerbtn,
@@ -368,6 +369,19 @@ html[data-lx-nav="slim"] .emd-topbar .em-search {
   }
 }
 
+/* Uten toppmenyen på mobil står logoen ved overskriften på forsiden, og innholdet starter øverst. */
+@media (max-width: 860px) {
+  html[data-lx-mobile-top="none"] .em-mtopbar {
+    display: none;
+  }
+  html[data-lx-mobile-top="none"] .em-main {
+    padding-top: env(safe-area-inset-top);
+  }
+  html[data-lx-mobile-top="none"] .em-app {
+    --jump-top: 0px;
+  }
+}
+
 /* ── Forside ──────────────────────────────────────────────────────────────── */
 html[data-lx-home] .lx-intro {
   padding: 0;
@@ -379,6 +393,24 @@ html[data-lx-home] .lx-page--home {
 html[data-lx-home] :is(.lx-why h2, .lx-top .emd-listbar h2) {
   font-size: 24px !important;
   margin-top: 0 !important;
+}
+html[data-lx-home-title="brand"] .emd-hero__title .lx-classic {
+  display: none;
+}
+html[data-lx-home-title="brand"] .lx-brandtitle {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.lx-brandtitle__mark {
+  display: none;
+}
+@media (max-width: 860px) {
+  .lx-brandtitle__mark {
+    display: flex;
+    margin-left: -6px;
+    color: var(--em-accent);
+  }
 }
 html[data-lx-home] .emd-hero__lede {
   text-wrap: pretty;
@@ -1061,14 +1093,14 @@ html[data-lx-filter] .lx-filter .emd-rail__card {
   border-radius: 0;
   padding: 0 !important;
 }
-html[data-lx-filter] .lx-filter .em-eyebrow {
+html[data-lx-filter] :is(.lx-filter, .lx-filterwindow) .em-eyebrow {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   color: var(--em-ink);
 }
-html[data-lx-filter] .lx-filter .em-checkrow {
+html[data-lx-filter] :is(.lx-filter, .lx-filterwindow) .em-checkrow {
   padding-inline: 0 !important;
 }
 html[data-lx-filter="drawer"] .emd-list:has(.lx-filter) {
@@ -1144,15 +1176,17 @@ html[data-lx-filter-mobile="button"] .lx-filter[data-open="true"] .lx-filter__do
   }
 }
 @media (max-width: 860px) {
-  html[data-lx-filter-mobile="button"] .lx-searchrow {
+  html:is([data-lx-filter-mobile="button"], [data-lx-filter-mobile="window"]) .lx-searchrow {
     display: flex;
     flex-wrap: wrap;
   }
-  html[data-lx-filter-mobile="button"] .lx-searchrow .em-search {
+  html:is([data-lx-filter-mobile="button"], [data-lx-filter-mobile="window"])
+    .lx-searchrow
+    .em-search {
     flex: 1 1 180px;
     width: auto;
   }
-  html[data-lx-filter-mobile="button"] .lx-toolbar {
+  html:is([data-lx-filter-mobile="button"], [data-lx-filter-mobile="window"]) .lx-toolbar {
     display: contents !important;
   }
   .lx-toolbar__more {
@@ -1169,10 +1203,12 @@ html[data-lx-filter-mobile="button"] .lx-filter[data-open="true"] .lx-filter__do
   .lx-toolbar__chips > * {
     flex-shrink: 0;
   }
-  html[data-lx-filter-mobile="button"] .lx-filter:not([data-open="true"]) {
+  html[data-lx-filter-mobile="button"] .lx-filter:not([data-open="true"]),
+  html[data-lx-filter-mobile="window"] .lx-filter {
     display: none;
   }
-  html[data-lx-filter-mobile="button"] .emd-list:has(.lx-filter) {
+  html:is([data-lx-filter-mobile="button"], [data-lx-filter-mobile="window"])
+    .emd-list:has(> .lx-filter) {
     display: block;
   }
   html[data-lx-filter-mobile="button"] .lx-filter {
@@ -1189,6 +1225,82 @@ html[data-lx-filter-mobile="button"] .lx-filter[data-open="true"] .lx-filter__do
     bottom: 76px;
     width: 100%;
   }
+}
+
+/* På PC slutter panelet alltid over bunnen av vinduet, og tones ut der det er mer å se. */
+@media (min-width: 861px) {
+  html[data-lx-filter-rail="fit"]:not([data-lx-filter="drawer"]) .lx-filter .emd-rail__card,
+  html[data-lx-filter-rail="fit"] .lx-pantry__card {
+    max-height: max(260px, var(--room-below, calc(100vh - 110px)));
+  }
+  html[data-lx-filter-rail="fit"] .lx-pantry__card {
+    overflow-y: auto;
+  }
+  html[data-lx-filter-rail="fit"] :is(.lx-pantry__card, .lx-pantry__card > fieldset) > * {
+    flex-shrink: 0;
+  }
+  html[data-lx-filter-rail="fit"] .lx-pantry__list {
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: none !important;
+  }
+}
+html[data-lx-filter-rail="fit"] .lx-scrollhints {
+  --above: 0px;
+  --below: 0px;
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--above),
+    #000 calc(100% - var(--below)),
+    transparent
+  );
+}
+html[data-lx-filter-rail="fit"] .lx-scrollhints[data-more-above] {
+  --above: 36px;
+}
+html[data-lx-filter-rail="fit"] .lx-scrollhints[data-more-below] {
+  --below: 36px;
+}
+
+/* Filteret som eget vindu. */
+.lx-filterwindow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.lx-filterwindow__reset {
+  min-height: 44px;
+  padding-inline: 6px;
+}
+
+/* Allergenvinduet: alt synlig med en gang. */
+html[data-lx-avoid] .em-overlay:has(.lx-avoid) {
+  padding: 12px;
+}
+html[data-lx-avoid] .em-overlay:has(.lx-avoid) .em-sheet {
+  max-height: 100%;
+}
+html[data-lx-avoid] .em-sheet__body:has(.lx-avoid) {
+  gap: 10px;
+  padding: 12px 18px 14px;
+}
+html[data-lx-avoid] .lx-avoid__fields {
+  gap: 12px !important;
+}
+html[data-lx-avoid] .lx-avoid__fields .em-eyebrow {
+  margin-bottom: 4px !important;
+}
+html[data-lx-avoid] .lx-avoid__grid {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+  gap: 0 10px !important;
+}
+html[data-lx-avoid] .em-app .lx-avoid .em-checkrow {
+  min-height: 34px;
+  padding: 4px 0 !important;
+  line-height: 1.2;
 }
 
 html[data-lx-filter-style] .em-app .em-filterchip .count {
@@ -1321,6 +1433,86 @@ html[data-lx-hero] .lx-hero__desc {
 }
 html[data-lx-hero] .lx-hero > :is(.lx-hero__scores, .lx-actions) {
   order: 4;
+}
+
+/* Dagens topp med tittelen over bildet, og hver opplysning i sin egen etikett nederst på bildet. */
+html[data-lx-hero="above"] .lx-hero {
+  max-width: none !important;
+}
+/* Bildet er like bredt som hovedspalten under. */
+@media (min-width: 861px) {
+  html[data-lx-hero="above"] .lx-hero {
+    padding-right: 384px;
+  }
+}
+html[data-lx-hero="above"] .lx-hero:not(.lx-hero--plain) {
+  .emd-photo__overlay--top {
+    grid-row: 1;
+  }
+  .emd-photo__img {
+    grid-row: 2;
+    grid-column: 1;
+    margin-top: 8px;
+    max-height: 62vh;
+  }
+  .emd-photo__overlay--bottom {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+    justify-self: start;
+    position: relative;
+    display: flex;
+    flex-flow: row wrap;
+    gap: 6px;
+    padding: 12px;
+  }
+}
+html[data-lx-hero="above"] .lx-hero :is(.lx-hero__meta, .lx-hero__chips) {
+  display: contents !important;
+}
+html[data-lx-hero="above"] .lx-hero__facts {
+  flex-flow: row wrap !important;
+  gap: 6px !important;
+}
+html[data-lx-hero="above"]
+  .em-app
+  .lx-hero
+  :is(
+    .lx-hero__meta > span,
+    .lx-hero__chips > :is(.em-chip, button),
+    .lx-hero__chips ~ span[aria-label]
+  ) {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  height: auto;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--lx-chip-radius, 8px);
+  background: rgba(255, 254, 250, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--em-ink);
+  font-size: 13.5px !important;
+  font-weight: 500;
+}
+html[data-lx-categories="hide"] .lx-hero .em-categoryline {
+  display: none;
+}
+@media (max-width: 700px) {
+  html[data-lx-hero="above"] .lx-hero:not(.lx-hero--plain) .emd-photo__overlay--bottom {
+    padding: 8px;
+    gap: 5px;
+  }
+  html[data-lx-hero="above"]
+    .em-app
+    .lx-hero
+    :is(.lx-hero__meta > span, .lx-hero__chips > .em-chip) {
+    min-height: 27px;
+    padding: 2px 8px;
+    font-size: 13px !important;
+  }
 }
 
 /* Side om side: teksten til venstre, bildet stort til høyre. */
@@ -2413,7 +2605,8 @@ html[data-lx-lists] :is(.lx-row__title a:hover) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-html[data-lx-lists] .em-app :is(.lx-row, .lx-match) .em-btn--ghost {
+html[data-lx-lists] .em-app .lx-row .em-btn--ghost,
+html[data-lx-lists]:not([data-lx-matches]) .em-app .lx-match .em-btn--ghost {
   padding-inline: 8px;
   border-color: transparent;
   background: none;
@@ -2444,7 +2637,11 @@ html[data-lx-lists="tight"] .lx-shopping > section:has(.lx-shopping__sum) {
 html[data-lx-lists] .emd-week .emd-dish__actions {
   gap: 4px 8px;
 }
-html[data-lx-lists]:is([data-lx-lists="line"], [data-lx-lists="register"], [data-lx-lists="tight"])
+html:not([data-lx-matches]):is(
+    [data-lx-lists="line"],
+    [data-lx-lists="register"],
+    [data-lx-lists="tight"]
+  )
   .lx-match {
   padding: calc(14px * var(--d)) 0;
   border: 0;
@@ -2456,12 +2653,83 @@ html[data-lx-lists]:is([data-lx-lists="line"], [data-lx-lists="register"], [data
 html[data-lx-lists] .emd-listmain > ul {
   gap: calc(10px * var(--d)) !important;
 }
-html[data-lx-lists]:is([data-lx-lists="line"], [data-lx-lists="register"], [data-lx-lists="tight"])
+html:not([data-lx-matches]):is(
+    [data-lx-lists="line"],
+    [data-lx-lists="register"],
+    [data-lx-lists="tight"]
+  )
   .emd-listmain
   > ul {
   gap: 0 !important;
 }
-html[data-lx-lists="line"] .lx-shopping .lx-checkrow {
+/* Forslag som kort: opplysningene rett under tittelen, og dekning og handleliste i en egen kolonne. */
+html[data-lx-matches="card"] .lx-match {
+  padding: 14px 16px;
+}
+html[data-lx-matches="card"] .lx-match .lx-thumb {
+  width: 64px !important;
+  height: 64px !important;
+}
+html[data-lx-matches="card"] .lx-match__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  gap: 3px 20px;
+}
+html[data-lx-matches="card"] .lx-match__head {
+  display: contents !important;
+}
+html[data-lx-matches="card"] .lx-match__main > p {
+  grid-column: 1;
+  margin: 0 !important;
+}
+html[data-lx-matches="card"] .lx-match__side {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+}
+html[data-lx-matches="card"] .em-app .lx-match__coverage {
+  gap: 7px;
+  color: var(--em-ink);
+}
+html[data-lx-matches="card"] .lx-dial {
+  display: block !important;
+  flex-shrink: 0;
+}
+.lx-dial__plate {
+  fill: var(--em-surface-sunken);
+  stroke: var(--em-line-strong);
+}
+.lx-dial__share {
+  fill: none;
+  stroke: var(--em-accent);
+  stroke-width: 8;
+}
+html[data-lx-matches="card"] .lx-addicon {
+  display: none;
+}
+html[data-lx-matches="card"] .lx-carticon {
+  display: inline-flex !important;
+}
+@media (max-width: 600px) {
+  html[data-lx-matches="card"] .lx-match__side {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  html[data-lx-matches="card"] .em-app .lx-match .em-btn--ghost {
+    min-height: 44px;
+  }
+}
+/* Ingrediensene du har, like tett som i dag. */
+html[data-lx-pantry="tight"] .em-app .lx-pantry__list .em-checkrow {
+  padding-block: 5px !important;
+}
+html[data-lx-lists="line"] .em-app .lx-shopping .lx-checkrow {
+  border-radius: 0 !important;
   border-bottom: 1px solid var(--lx-rule-color, var(--em-line));
 }
 html[data-lx-lists="photos"] .lx-row .lx-thumb {

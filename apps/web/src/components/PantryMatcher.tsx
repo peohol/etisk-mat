@@ -1,7 +1,8 @@
 "use client";
 
 import { ChoiceFields } from "@/components/ChoiceFields";
-import { useMemo, useState } from "react";
+import { CoverageDial } from "@/components/CoverageDial";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   matchRecipesByPantry,
@@ -20,6 +21,7 @@ import type { IngredientSearchItem } from "@/lib/search-data";
 import { AddToShoppingListButton } from "@/components/AddToShoppingListButton";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
+import { useRoomBelow, useScrollHints } from "@/components/scroll-panel";
 
 export interface PantryIngredient {
   id: string;
@@ -61,6 +63,10 @@ export function PantryMatcher({
   // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
   const { prefs, update, remember, setRemember, ready } = usePreferences(serverInitial);
   const [query, setQuery] = useState("");
+  const card = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useRoomBelow(card);
+  useScrollHints(list);
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
   const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
     cat !== undefined && MEAT_FISH.includes(cat);
@@ -191,6 +197,7 @@ export function PantryMatcher({
     <div className="emd-list">
       <aside className="emd-rail lx-pantry">
         <section
+          ref={card}
           aria-labelledby="kurv-tittel"
           className="em-card em-card--pad lx-pantry__card"
           style={{ display: "flex", flexDirection: "column", gap: 12 }}
@@ -236,7 +243,8 @@ export function PantryMatcher({
               Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
             </label>
             <div
-              className="lx-pantry__list"
+              ref={list}
+              className="lx-pantry__list lx-scrollhints"
               style={{
                 maxHeight: 420,
                 overflowY: "auto",
@@ -351,7 +359,7 @@ export function PantryMatcher({
                         size={44}
                         radius={8}
                       />
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="lx-match__main" style={{ flex: 1, minWidth: 0 }}>
                         <div
                           className="lx-match__head"
                           style={{
@@ -374,6 +382,7 @@ export function PantryMatcher({
                             {recipe.title}
                           </Link>
                           <div
+                            className="lx-match__side"
                             style={{
                               display: "flex",
                               flexDirection: "column",
@@ -383,8 +392,9 @@ export function PantryMatcher({
                             }}
                           >
                             <span
-                              className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}
+                              className={`em-chip lx-match__coverage ${complete ? "em-chip--good" : "em-chip--neutral"}`}
                             >
+                              <CoverageDial share={match.coverage} />
                               {pct} % dekket
                             </span>
                             {isLoggedIn ? (

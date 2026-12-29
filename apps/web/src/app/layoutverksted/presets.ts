@@ -8,8 +8,11 @@ import {
 
 /* Layoutretningene. Hver av dem er bare et sett verdier over dagens design, så alt kan blandes og justeres. */
 
-export const PRESET_IDS = ["today", "a", "b", "c", "d", "best"] as const;
+export const PRESET_IDS = ["today", "a", "b", "c", "d", "own", "best"] as const;
 export type PresetId = (typeof PRESET_IDS)[number];
+
+/** Det første forslaget er erstattet, men beholdes så gamle lenker og favoritter virker. */
+export const SHOWN_PRESETS = PRESET_IDS.filter((id) => id !== "best");
 
 export interface Preset {
   mark: string;
@@ -256,6 +259,27 @@ const best = mix(
   { heroScores: "yes", jump: "yes", cookBar: "bar" },
 );
 
+/** Repo-eiers tilbakemeldinger 29.12.2026: Raffinert, det beste fra dagens design, og stegene fra Kokebok. */
+const own = mix(
+  {
+    ...Object.fromEntries(GROUP_IDS.map((group) => [group, refined])),
+    nav: { mobileTop: "none" },
+    steps: cookbook,
+  },
+  {
+    homeTitle: "brand",
+    filterMobile: "window",
+    filterRail: "fit",
+    avoid: "compact",
+    hero: "above",
+    heroRatio: "3 / 2",
+    categories: "hide",
+    matches: "card",
+    pantry: "tight",
+    cookBar: "bar",
+  },
+);
+
 export const PRESETS: Record<PresetId, Preset> = {
   today: {
     mark: "I dag",
@@ -287,10 +311,16 @@ export const PRESETS: Record<PresetId, Preset> = {
     idea: "Mest mulig på skjermen: rader, tette lister og handlingene nær tommelen.",
     config: compact,
   },
+  own: {
+    mark: "Din blanding",
+    label: "Din blanding",
+    idea: "Raffinert med det du ville beholde fra i dag, og stegene fra Kokebok.",
+    config: own,
+  },
   best: {
-    mark: "Anbefalt",
-    label: "Anbefalt",
-    idea: "Claudes blanding: matlyst der du velger, orden der du lager mat, tetthet der du leter.",
+    mark: "Første forslag",
+    label: "Første forslag",
+    idea: "Claudes blanding før tilbakemeldingene dine.",
     config: best,
   },
 };

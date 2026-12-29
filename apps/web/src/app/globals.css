@@ -985,6 +985,22 @@
   flex-shrink: 0;
 }
 
+/* Hele skjermen, som et eget vindu. */
+.em-overlay--full .em-sheet {
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+.em-overlay--full .em-sheet__head {
+  align-items: center;
+  padding-top: calc(env(safe-area-inset-top) + 12px);
+}
+.em-sheet__foot {
+  flex-shrink: 0;
+  padding: 12px 18px calc(env(safe-area-inset-bottom) + 12px);
+  border-top: 1px solid var(--em-line);
+}
+
 /* Sentrert modal-variant (desktop «Hvorfor?») */
 .em-overlay--centered {
   justify-content: center;

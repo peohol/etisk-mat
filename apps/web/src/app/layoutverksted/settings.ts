@@ -147,6 +147,7 @@ export const SETTINGS = {
     index: "Registerfaner",
     slim: "Lave",
   }),
+  mobileTop: choice("nav", "Toppmenyen på mobil", { none: "Fjernet" }),
 
   // Forside
   home: choice("home", "Oppbygging", {
@@ -155,6 +156,7 @@ export const SETTINGS = {
     plate: "Plansje og innholdsliste",
     tool: "Søk og snarveier først",
   }),
+  homeTitle: choice("home", "Overskrift", { brand: "«Etisk mat», med logoen på mobil" }),
 
   // Oppskriftskort
   card: choice("card", "Oppsett", {
@@ -200,7 +202,13 @@ export const SETTINGS = {
     side: "Ved siden av lista",
     drawer: "Bak en knapp",
   }),
-  filterMobile: choice("filter", "På mobil", { open: "Alltid åpent", button: "Bak en knapp" }),
+  filterMobile: choice("filter", "På mobil", {
+    open: "Alltid åpent",
+    button: "Bak en knapp",
+    window: "I et eget vindu",
+  }),
+  filterRail: choice("filter", "Panelet på PC", { fit: "Aldri under kanten, toner ut" }),
+  avoid: choice("filter", "Allergenvinduet", { compact: "Alt synlig uten rulling" }),
   filterStyle: choice("filter", "Valgene", {
     box: "Rute med strek",
     text: "Tekst med hake",
@@ -213,6 +221,7 @@ export const SETTINGS = {
     side: "Tekst og bilde side om side",
     plate: "Innrammet plansje",
     compact: "Lite bilde ved tittelen",
+    above: "Tittel over bildet, etiketter på bildet",
   }),
   heroRatio: choice("recipe", "Bildeformat", {
     "4 / 5": "Stående 4:5",
@@ -231,6 +240,7 @@ export const SETTINGS = {
     bar: "Fast nederst",
   }),
   jump: choice("recipe", "Hoppmeny", YES_NO),
+  categories: choice("recipe", "Rettstype og måltid", { hide: "Skjul" }),
   heroScores: choice("recipe", "Skårer i toppen", YES_NO),
   notes: choice("recipe", "Forklaringer", { open: "Alltid synlige", folded: "Bak en knapp" }),
 
@@ -306,6 +316,8 @@ export const SETTINGS = {
     register: "Register med prikker",
     tight: "Tett",
   }),
+  matches: choice("lists", "Forslag til retter", { card: "Kort med sektordiagram" }),
+  pantry: choice("lists", "Ingrediensene du har", { tight: "Tett" }),
 
   // Knapper og etiketter
   button: choice("controls", "Knapper", {

@@ -44,18 +44,37 @@ function scrollToTop(doc: Document): boolean {
   return true;
 }
 
-function click(doc: Document, text: string): void {
-  const button = [...doc.querySelectorAll("button")].find((element) =>
-    element.textContent?.includes(text),
-  );
-  button?.click();
-}
+const findButton = (doc: Document, text: string) =>
+  [...doc.querySelectorAll("button")].find((element) => element.textContent?.includes(text));
+
+const click = (doc: Document, text: string) => findButton(doc, text)?.click();
 
 function openExplanation(doc: Document): boolean {
   if (doc.querySelector(".em-sheet")) return true;
   scrollToHeading(doc, "Vurderinger");
   click(doc, "Hvorfor?");
   return false;
+}
+
+function openAllergens(doc: Document): boolean {
+  if (doc.querySelector(".lx-avoid")) return true;
+  // På mobil kan kontrollen ligge i filteret, som må åpnes først.
+  const control = findButton(doc, "Legg til allergen");
+  if (control && control.getClientRects().length > 0) control.click();
+  else doc.querySelector<HTMLElement>(".lx-toolbar__open")?.click();
+  return false;
+}
+
+/** Bare mobil har et filter som åpnes. */
+function openFilter(doc: Document): boolean {
+  const toggle = doc.querySelector<HTMLElement>(".lx-toolbar__open");
+  if (
+    toggle &&
+    toggle.getClientRects().length > 0 &&
+    toggle.getAttribute("aria-expanded") !== "true"
+  )
+    toggle.click();
+  return Boolean(toggle);
 }
 
 /** Tilbake til «Finn frem». Matlagingsmodus husker ellers hvor man var. */
@@ -172,6 +191,20 @@ export const SCREENS: readonly Screen[] = [
   { id: "handleliste", label: "Handleliste", section: "mine", path: example("handleliste") },
   { id: "kalender", label: "Kalender", section: "mine", path: example("kalender") },
 
+  {
+    id: "allergener",
+    label: "Allergenvinduet",
+    section: "pages",
+    path: example("filtre"),
+    prepare: openAllergens,
+  },
+  {
+    id: "filtervindu",
+    label: "Filteret, åpnet på mobil",
+    section: "pages",
+    path: example("filtre"),
+    prepare: openFilter,
+  },
   { id: "filtre", label: "Mange aktive filtre", section: "demanding", path: example("filtre") },
   {
     id: "krevende-kort",

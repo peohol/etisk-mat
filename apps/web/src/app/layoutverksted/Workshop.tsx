@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ControlPanel } from "./ControlPanel";
 import type { FrameLayout } from "./frame";
 import { PreviewFrame, type FrameSize } from "./PreviewFrame";
-import { presetName, presetSetup, PRESET_IDS, PRESETS, setupName, type Setup } from "./presets";
+import { presetName, presetSetup, PRESETS, setupName, SHOWN_PRESETS, type Setup } from "./presets";
 import { SCREEN_SECTIONS, SCREENS, SCREENS_FOR, type Recipe, type Screen } from "./screens";
 import { isSameConfig, type GroupId } from "./settings";
 import { useFavorites, useSession, WIDTHS, ZOOMS, type Favorites, type Session } from "./store";
@@ -51,6 +51,8 @@ export function Workshop({ recipes }: { recipes: readonly Recipe[] }) {
   const [session, update] = useSession();
   const favorites = useFavorites();
   const [panelOpen, setPanelOpen] = useState(false);
+  /** Punktet i gjennomgangen man sist så på, så panelet åpner der igjen. */
+  const [lastShown, setLastShown] = useState<string>();
   const [hidden, setHidden] = useState(false);
   const [visit, setVisit] = useState(0);
   /** Siden brukeren har gått til ved å trykke på lenker inne i appen. */
@@ -280,6 +282,13 @@ export function Workshop({ recipes }: { recipes: readonly Recipe[] }) {
           onChange={({ base, name, config }) => changeSetup({ base, name, config })}
           onHighlight={highlight}
           goToGroup={goToGroup}
+          lastShown={lastShown}
+          onShow={({ screen: id, title }) => {
+            goTo({ screen: id });
+            setLastShown(title);
+            // På mobil dekker panelet det man vil se.
+            if (matchMedia("(max-width: 860px)").matches) setPanelOpen(false);
+          }}
           onCompare={compare}
           onClose={() => setPanelOpen(false)}
         />
@@ -309,7 +318,7 @@ function Choices({
 }) {
   return (
     <div className={styles.choices} role="group" aria-label="Alternativer">
-      {PRESET_IDS.map((id) => (
+      {SHOWN_PRESETS.map((id) => (
         <button
           key={id}
           type="button"

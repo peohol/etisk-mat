@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { IsoDate } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { BreathingLogo } from "@/components/BreathingLogo";
 import { CalendarNotices } from "@/components/calendar/CalendarNotices";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
@@ -71,7 +72,15 @@ export function HomeView({
       ) : null}
       <section className="emd-hero emd-hero--single lx-intro" style={{ display: "block" }}>
         <div className="lx-lead">
-          <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
+          <h1 className="emd-hero__title">
+            <span className="lx-classic">Sunn, god og etisk mat</span>
+            <span className="lx-only lx-brandtitle">
+              <span className="lx-brandtitle__mark">
+                <BreathingLogo size={52} tone="clay" calm respectReducedMotion />
+              </span>
+              Etisk mat
+            </span>
+          </h1>
           <p className="emd-hero__lede" style={{ maxWidth: 640 }}>
             Helse, miljø, dyrevelferd — i en hektisk hverdag kan det være vanskelig å velge riktig
             mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
