@@ -3,6 +3,7 @@ import {
   chickenFilletNote,
   chickenFilletPortion,
   countsWholeChickenFillets,
+  hasChickenFilletWeight,
 } from "./chickenFillet";
 import { needsEdibleWeightDecision } from "./edibleWeight";
 import { RecipeIngredient } from "./recipe";
@@ -68,6 +69,30 @@ describe("hele kyllingfileter uten oppgitt vekt (#957)", () => {
     expect(portion("Kylling, filet, stekt uten fett")).toBeUndefined();
     expect(portion("Kalkun, bryst, filet, uten skinn, rå")).toBeUndefined();
     expect(chickenFilletPortion(undefined)).toBeUndefined();
+  });
+
+  it("kjenner igjen vekten regelen gir, og bare den", () => {
+    const portion = { grams: 195, foodName: "Kylling, filet, uten skinn, rå" };
+    const line: RecipeIngredient = {
+      ingredientId: "ing-kyllingfilet",
+      displayQuantity: 4,
+      displayUnit: "stk",
+      canonicalQuantity: 780,
+      canonicalUnit: "g",
+      optional: false,
+      note: "anslått vekt, 195 g per filet; uten skinn",
+      sourceLines: ["4 chicken breasts"],
+    };
+    expect(hasChickenFilletWeight(line, portion)).toBe(true);
+    // En gjettet vekt slår ut, også med et notat som ligner.
+    expect(hasChickenFilletWeight({ ...line, canonicalQuantity: 600 }, portion)).toBe(false);
+    const guessed = { canonicalQuantity: 600, note: "anslått vekt, 150 g per filet" };
+    expect(hasChickenFilletWeight({ ...line, ...guessed }, portion)).toBe(false);
+    expect(hasChickenFilletWeight({ ...line, note: "uten skinn" }, portion)).toBe(false);
+    for (const source of ["4 small chicken breasts", "4 kyllingfileter à 150 g"]) {
+      expect(hasChickenFilletWeight({ ...line, sourceLines: [source] }, portion)).toBe(false);
+    }
+    expect(hasChickenFilletWeight(line, undefined)).toBe(false);
   });
 
   it("linjen spør ikke etterpå om vekten er med bein", () => {
