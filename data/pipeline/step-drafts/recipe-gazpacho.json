@@ -1,0 +1,19 @@
+{
+  "recipeId": "recipe-gazpacho",
+  "steps": [
+    "Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Klem det tørt.",
+    "Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Del tomatene til suppen i båter. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene.",
+    "Ha brødet, grønnsakene til suppen, hvitløk, vineddik, olivenolje og iskaldt vann i en blender, og eventuelt chili og koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.",
+    "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
+    "Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret.",
+    "Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha brødterningene og grønnsakene i hver sin lille skål.",
+    "Server suppen kald, og la hver enkelt strø over garnityr."
+  ],
+  "restore": [
+    {
+      "ingredientId": "ing-mvt-koriander",
+      "sourceLine": "Cilantro (optional)",
+      "note": "fersk"
+    }
+  ]
+}

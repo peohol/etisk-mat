@@ -1,0 +1,15 @@
+{
+  "recipeId": "recipe-potetmos",
+  "steps": [
+    "Skrell potetene, og skjær dem i terninger på 2–3 cm.",
+    "Ha potetene i en kjele med omtrent 1,5 liter vann og 1 ss salt. Kok dem møre i 15–20 minutter, og hell av vannet.",
+    "Press potetene gjennom en potetpresse, og rør inn smør og melk. Uten potetpresse tilsetter du smør og melk først og moser alt med en potetstapper.",
+    "Smak til med salt, pepper og eventuelt muskatnøtt, og server varm."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-muskatnott",
+      "optional": true
+    }
+  ]
+}

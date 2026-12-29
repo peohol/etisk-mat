@@ -1,0 +1,36 @@
+{
+  "recipeId": "recipe-tabbouleh",
+  "steps": [
+    "Dekk bulguren med kokende vann i en stor bolle, og la den stå i 5 minutter. Hell av vannet.",
+    "Rør inn sitronsaft, olivenolje, salt og pepper, og sett bollen kaldt mens du hakker grønnsakene.",
+    "Fjern de groveste stilkene fra persillen, og finhakk den. Bruker du paprika, fjerner du kjernehuset og finhakker den.",
+    "Vil du skrelle tomatene, legger du dem i kokende vann i 20 sekunder og skyller dem i kaldt vann, så løsner skallet. Fjern frøene, og finhakk tomatene.",
+    "Bland grønnsakene inn i bulguren, og eventuelt oliven og muskatnøtt.",
+    "Sett salaten kaldt i minst 4 timer."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "note": null
+    },
+    {
+      "ingredientId": "ing-mvt-sitronsaft",
+      "note": null
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "note": "etter smak"
+    },
+    {
+      "ingredientId": "ing-mvt-muskatnott",
+      "optional": true
+    }
+  ],
+  "restore": [
+    {
+      "ingredientId": "ing-mvt-oliven",
+      "sourceLine": "Sliced ripe olives (optional)",
+      "note": "i skiver"
+    }
+  ]
+}
