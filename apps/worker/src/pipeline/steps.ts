@@ -1996,7 +1996,7 @@ export interface ReviewStepData {
 
 /**
  * Linjene skåringen ikke får med fordi mengden ikke kan regnes om til gram (#582). Hele krydder som tas
- * ut før servering, trenger ikke vekt (ADR 0190 pkt. 8). Ukjente ingredienser har sin egen vei
+ * ut før servering, og urter i blader trenger ikke vekt (ADR 0190 pkt. 8, ADR 0184 pkt. 19). Ukjente ingredienser har sin egen vei
  * (ADR 0180), og eksempeldata publiseres aldri.
  */
 function missingWeightLines(
@@ -2008,7 +2008,7 @@ function missingWeightLines(
   const coatingUndecided = undecidedCoatingPosition(recipe, ingredientsById) !== undefined;
   return unresolved.flatMap((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
-    if (line.negligible === true || ingredient === undefined) return [];
+    if (line.uncounted !== undefined || ingredient === undefined) return [];
     // Mangler bare spiselig andel, og linjen får saken `uncertain_edible_weight`, trengs ikke én til. En
     // linje i volum eller i en underoppskrift får ikke den saken, så den må meldes her.
     const own = line.subRecipeId === undefined ? recipe.ingredients[line.linePosition] : undefined;

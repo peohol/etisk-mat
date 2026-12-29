@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { lineGrams, standardServingPortion } from "./standardPortion";
+import {
+  isGreenSalad,
+  lineGrams,
+  mentionsDecoration,
+  sideSaladNote,
+  standardServingPortion,
+} from "./standardPortion";
 import { relativeQuantityReference } from "./quantityCrossCheck";
 
 describe("standardporsjon for tilbehør til servering", () => {
@@ -112,5 +118,30 @@ describe("relative mengder (ADR 0184 pkt. 9)", () => {
     const loaf = { displayQuantity: 1, displayUnit: "stk", countedUnit: "brød" };
     expect(lineGrams({ ...loaf, canonicalGrams: 250 }, null)).toBe(250);
     expect(lineGrams(loaf, { gramPerCountedUnit: { skive: 40 } })).toBeNull();
+  });
+});
+
+describe("salat som tilbehør (#957)", () => {
+  it("gjelder grønn salat, ikke retter som heter salat", () => {
+    for (const name of ["Salat", "Grønn salat", "Bladsalat, norsk, rå", "Isbergsalat"]) {
+      expect(isGreenSalad(name)).toBe(true);
+    }
+    for (const name of ["Potetsalat", "Gresk salat", "Salatdressing", "Salat nicoise", "Spinat"]) {
+      expect(isGreenSalad(name)).toBe(false);
+    }
+    expect(mentionsDecoration(["Lettuce, to garnish"])).toBe(true);
+    expect(mentionsDecoration(["til servering"])).toBe(false);
+  });
+
+  it("notatet sier at mengden er anslått, og bare at dressingen mangler når det er en", () => {
+    const portion = "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person";
+    expect(sideSaladNote("til servering")).toBe(
+      `${portion}; til servering; porsjonen er fra Helsedirektoratet`,
+    );
+    const dressed = sideSaladNote("med dressing");
+    expect(dressed).toBe(
+      `${portion}; med dressing; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med`,
+    );
+    expect(sideSaladNote(dressed)).toBe(dressed);
   });
 });

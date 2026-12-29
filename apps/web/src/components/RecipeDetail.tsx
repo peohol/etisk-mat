@@ -1059,6 +1059,12 @@ export function RecipeDetail({
                 vekten mangler.
               </p>
             ) : null}
+            {!allUnscored && recipe.herbLeafIngredients.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
+                Vurderingene er uten {ingredientNameList(recipe.herbLeafIngredients)}, fordi mengden
+                er oppgitt i blader.
+              </p>
+            ) : null}
             <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
               <BandLegend />
             </div>

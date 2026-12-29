@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Clarification, ClarificationGrant, ClarificationScope } from "@etisk-mat/domain";
 import {
-  ruleAllowsCountedSpiceWithoutWeight,
+  ruleAllowsCountedLineWithoutWeight,
   ruleAllowsDrainedFraction,
   ruleAllowsEnvironmentHole,
   ruleAllowsForeignDairyProxy,
@@ -147,27 +147,42 @@ describe("regler om hele krydder og «ikke aktuelt» (ADR 0190 pkt. 8–9)", () 
 
   it("helt krydder i stykk slipper vekt bare i kategorien regelen gjelder", () => {
     const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
-    const spice = { ...BAY, wholeSpice: true };
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], spice)).toBe(true);
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], { ...DILL, wholeSpice: true })).toBe(false);
+    const spice = { ...BAY, uncounted: "whole_spice" as const };
+    expect(ruleAllowsCountedLineWithoutWeight([rule], spice)).toBe(true);
+    expect(
+      ruleAllowsCountedLineWithoutWeight([rule], { ...DILL, uncounted: "whole_spice" as const }),
+    ).toBe(false);
     // Telte ferske urter i samme kategori spises og skal fortsatt ha vekt.
     const basil = {
       ingredientId: "ing-mvt-basilikum",
       slug: "basilikum",
       category: "krydder_urter",
     };
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], { ...basil, wholeSpice: false })).toBe(
-      false,
-    );
+    expect(ruleAllowsCountedLineWithoutWeight([rule], { ...basil })).toBe(false);
     expect(
-      ruleAllowsCountedSpiceWithoutWeight([herbRule({ categories: ["krydder_urter"] })], spice),
+      ruleAllowsCountedLineWithoutWeight([herbRule({ categories: ["krydder_urter"] })], spice),
     ).toBe(false);
+  });
+
+  it("urter i blader slipper vekt bare med sin egen tillatelse (#957)", () => {
+    const leaves = {
+      ingredientId: "ing-mvt-basilikum",
+      slug: "basilikum",
+      category: "krydder_urter",
+      uncounted: "herb_leaves" as const,
+    };
+    const scope = { categories: ["krydder_urter" as const] };
+    const allows = (grant: ClarificationGrant) =>
+      ruleAllowsCountedLineWithoutWeight([herbRule(scope, [grant])], leaves);
+    expect(allows("herb_leaves_without_weight")).toBe(true);
+    expect(allows("counted_spice_without_weight")).toBe(false);
+    expect(ruleAllowsCountedLineWithoutWeight([], leaves)).toBe(false);
   });
 
   it("«1 stk dill» trenger fortsatt vekt når dill er krydder og urter (#608, regel 4ea97974)", () => {
     const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
-    const dill = { ...DILL, category: "krydder_urter", wholeSpice: false };
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], dill)).toBe(false);
+    const dill = { ...DILL, category: "krydder_urter" };
+    expect(ruleAllowsCountedLineWithoutWeight([rule], dill)).toBe(false);
   });
 
   it("ferske urter får klimatall, ikke «ikke aktuelt», også som krydder og urter (regel 2ee2b97e og a76136bb)", () => {

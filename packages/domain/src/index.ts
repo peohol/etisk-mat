@@ -100,6 +100,8 @@ export * from "./attributeProvenance";
 export * from "./agentTask";
 export * from "./agentClarification";
 export * from "./wholeSpice";
+export * from "./uncountedLine";
+export * from "./chickenFillet";
 export * from "./pieceSize";
 export * from "./massAttribute";
 export * from "./standardPortion";
