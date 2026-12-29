@@ -55,6 +55,8 @@ function frameSize(
   return { width: Math.round(device / zoom), height: Math.ceil(room.height / scale), scale };
 }
 
+const SPLIT_MIN_WIDTH = 640;
+
 export function Workshop({ recipes }: { recipes: readonly Recipe[] }) {
   const [session, update] = useSession();
   const favorites = useFavorites();
@@ -92,16 +94,18 @@ export function Workshop({ recipes }: { recipes: readonly Recipe[] }) {
   const screen = SCREENS.find(({ id }) => id === session?.screen) ?? SCREENS[0]!;
   const path = wanderedTo ?? screen.path(recipe);
 
+  // To sider ved siden av hverandre blir for smalt på en mobil.
+  const split = Boolean(session?.split) && stage.width >= SPLIT_MIN_WIDTH;
   const size = useMemo(() => {
     if (!session) return null;
-    const width = session.split ? (stage.width - 12) / 2 : stage.width;
-    const height = session.split ? stage.height - 44 : stage.height;
+    const width = split ? (stage.width - 12) / 2 : stage.width;
+    const height = split ? stage.height - 44 : stage.height;
     return width > 0 && height > 0 ? frameSize({ width, height }, session) : null;
-  }, [session, stage]);
+  }, [session, stage, split]);
 
   if (!session) return <div className={styles.root} />;
 
-  const { setups, active, split } = session;
+  const { setups, active } = session;
   const setup = setups[active];
 
   const changeSetup = (next: Setup, side: Side = active) =>

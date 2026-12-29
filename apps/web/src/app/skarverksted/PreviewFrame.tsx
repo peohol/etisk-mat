@@ -12,7 +12,7 @@ import styles from "./workshop.module.css";
 const POLL_MS = 120;
 const PREPARE_TRIES = 80;
 const HYDRATION_MS = 250;
-const PATIENCE_MS = 4000;
+const PATIENCE_MS = 900;
 
 export interface FrameSize {
   width: number;
@@ -111,8 +111,11 @@ export function PreviewFrame({
       if (controlRef.current?.doc !== doc) attach(doc);
 
       // Siden er skjult til React har tatt over, så man ikke ser dagens design blinke forbi.
-      // På et tregt nett venter vi ikke på alle bildene.
-      const slow = view.performance.now() > PATIENCE_MS;
+      // Den venter ikke på alle bildene.
+      const [visitTiming] = view.performance.getEntriesByType("navigation");
+      const parsedAt =
+        (visitTiming as PerformanceNavigationTiming | undefined)?.domInteractive ?? 0;
+      const slow = parsedAt > 0 && view.performance.now() - parsedAt > PATIENCE_MS;
       if ((doc.readyState === "complete" || slow) && !controlRef.current?.shown) {
         controlRef.current!.shown = true;
         window.setTimeout(() => setReady(true), HYDRATION_MS);
