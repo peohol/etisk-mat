@@ -1079,11 +1079,15 @@ describe("detectRemovedIngredientInStepsReviewIssues", () => {
     const fruit = [{ ingredientId: "ing-frukt", name: "Frukt" }];
     expect(detect([tip], fruit)).toEqual([]);
     expect(detect(["Topp salaten med f.eks. oliven eller ruccola."])).toEqual([]);
+    expect(detect(["Server gjerne med brød og oliven."])).toEqual([]);
+    expect(detect(["Server gjerne med brød, og topp gjerne med oliven."])).toEqual([]);
     for (const used of [
       "Server salaten med oliven.",
       "Tilsett gjerne oliven.",
       "Bland inn olivenene, og server gjerne med brød.",
       "Server gjerne med ris. Dryss over oliven.",
+      "Server gjerne med brød, og topp salaten med oliven.",
+      "Server gjerne med brød og dryss over oliven.",
     ])
       expect(detect([used]), used).toHaveLength(1);
   });

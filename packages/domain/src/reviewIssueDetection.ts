@@ -508,6 +508,13 @@ export function detectUnusedIngredientReviewIssues(
 const SERVING_TIP =
   /(?<![a-z])(?:server|topp|pynt)(?:es)?(?![a-z]).*?(?<![a-z])(?:gjerne|for eksempel)(?![a-z])/;
 
+/**
+ * Der tipset slutter og en ny instruks begynner: «…, og topp salaten med oliven», «… og dryss over oliven». Et komma foran
+ * «og» regnes alltid som ny instruks, så tvil gir en sak og ikke en oversett ingrediens.
+ */
+const NEXT_INSTRUCTION =
+  /[;,] (?:og|sa) | og (?=(?:bland|bruk|dryss|dryp|drypp|fordel|gi|ha|hakk|hell|kok|legg|pynt|riv|ror|server|skjaer|smak|spe|sett|stek|stro|ta|tilsett|topp|varm|vend)(?![a-z]))/;
+
 /** Bruker teksten ingrediensen, utover å foreslå den som tilbehør? Et forslag krever ikke at den står på lista. */
 function usesIngredient(foldedText: string, pattern: RegExp): boolean {
   return foldedText
@@ -515,7 +522,14 @@ function usesIngredient(foldedText: string, pattern: RegExp): boolean {
     .split(/(?<=[.!?])\s+/)
     .some((sentence) => {
       const tip = SERVING_TIP.exec(sentence);
-      return pattern.test(tip ? sentence.slice(0, tip.index + tip[0].length) : sentence);
+      if (!tip) return pattern.test(sentence);
+      const tipStart = tip.index + tip[0].length;
+      const rest = sentence.slice(tipStart);
+      const next = rest.search(NEXT_INSTRUCTION);
+      return (
+        pattern.test(sentence.slice(0, tipStart)) ||
+        (next !== -1 && usesIngredient(rest.slice(next + 1), pattern))
+      );
     });
 }
 
