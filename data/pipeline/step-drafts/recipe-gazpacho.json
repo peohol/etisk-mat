@@ -13,7 +13,8 @@
     {
       "ingredientId": "ing-mvt-koriander",
       "sourceLine": "Cilantro (optional)",
-      "note": "fersk"
+      "section": "Suppe",
+      "condition": "fersk"
     }
   ]
 }
