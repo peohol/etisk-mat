@@ -77,10 +77,11 @@
     },
     {
       "ingredientId": "ing-mvt-miso",
-      "displayQuantity": 4,
-      "displayUnit": "ss",
-      "canonicalQuantity": 60,
-      "canonicalUnit": "ml",
+      "displayQuantity": 70,
+      "displayUnit": "g",
+      "canonicalQuantity": 70,
+      "canonicalUnit": "g",
+      "note": "4 ss",
       "section": "Tomatsaus",
       "optional": false,
       "sourceLines": [
@@ -333,8 +334,8 @@
         },
         {
           "recipeIngredientPosition": 6,
-          "displayQuantity": 4,
-          "displayUnit": "ss"
+          "displayQuantity": 70,
+          "displayUnit": "g"
         },
         {
           "recipeIngredientPosition": 7,
@@ -741,7 +742,7 @@
     "title": "Lasagne",
     "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
     "publisher": "Etisk Mat (repo-eier)",
-    "retrievedAt": "2026-12-29T19:16:31.561Z",
+    "retrievedAt": "2026-12-29T19:42:08.918Z",
     "retrievalMethod": "manual",
     "reliabilityTier": "high",
     "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
@@ -763,5 +764,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-06-12T19:34:26.178Z",
-  "updatedAt": "2026-12-29T19:19:18.668Z"
+  "updatedAt": "2026-12-29T19:43:31.610Z"
 }

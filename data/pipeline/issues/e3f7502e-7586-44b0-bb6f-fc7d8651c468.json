@@ -2,26 +2,6 @@
   "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
   "issues": [
     {
-      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-missing_weight-line6",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
-      "ingredientId": "ing-mvt-miso",
-      "linePosition": 6,
-      "explanation": "«Miso» er ikke med i skårene: mengden er «4 ss», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "4 ss misopaste (70 g)",
-        "reopenedAt": "2026-12-29T19:16:31.561Z",
-        "sourceLines": [
-          "4 ss misopaste (70 g)"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-29T19:19:38.774Z",
-      "firstFoundAt": "2026-12-29T19:19:38.774Z"
-    },
-    {
       "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-missing_weight-line8",
       "kind": "missing_weight",
       "severity": "blocker",
@@ -32,14 +12,14 @@
       "explanation": "«Basilikum» er ikke med i skårene: mengden er «1 bunt», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
       "context": {
         "sourceLine": "1 bunt basilikum",
-        "reopenedAt": "2026-12-29T19:16:31.561Z",
+        "reopenedAt": "2026-12-29T19:42:08.918Z",
         "sourceLines": [
           "1 bunt basilikum"
         ]
       },
       "status": "open",
-      "detectedAt": "2026-12-29T19:19:38.774Z",
-      "firstFoundAt": "2026-12-29T19:19:38.774Z"
+      "detectedAt": "2026-12-29T19:44:04.996Z",
+      "firstFoundAt": "2026-12-29T19:44:04.996Z"
     }
   ]
 }

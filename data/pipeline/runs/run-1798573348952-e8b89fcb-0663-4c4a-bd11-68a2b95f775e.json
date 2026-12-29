@@ -1,0 +1,56 @@
+{
+  "id": "run-1798573348952-e8b89fcb-0663-4c4a-bd11-68a2b95f775e",
+  "runType": "recipe_standardization",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-12-29T19:42:28.951Z",
+  "completedAt": "2026-12-29T19:42:28.952Z",
+  "promptVersion": {
+    "promptKey": "recipe-standardization",
+    "version": "0.14.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-73edc135",
+  "steps": [
+    {
+      "id": "run-1798573348952-b4eadb6b-d563-42db-bfcf-4a2001e51719",
+      "stepType": "extraction",
+      "status": "needs_review",
+      "startedAt": "2026-12-29T19:42:28.951Z",
+      "completedAt": "2026-12-29T19:42:28.952Z",
+      "output": {
+        "schemaName": "Recipe",
+        "schemaVersion": "0.14.0",
+        "validated": false,
+        "validationErrors": [
+          "ingredients.6.canonicalUnit: Forventet kanonisk enhet \"ml\" for visningsenhet \"ss\".; ingredients.6.canonicalQuantity: Kanonisk mengde 70 stemmer ikke med forventet 60 (4 ss)."
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "ingredients.6.canonicalUnit: Forventet kanonisk enhet \"ml\" for visningsenhet \"ss\".; ingredients.6.canonicalQuantity: Kanonisk mengde 70 stemmer ikke med forventet 60 (4 ss)."
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "Recipe",
+      "schemaVersion": "0.14.0",
+      "validated": false,
+      "validationErrors": [
+        "ingredients.6.canonicalUnit: Forventet kanonisk enhet \"ml\" for visningsenhet \"ss\".; ingredients.6.canonicalQuantity: Kanonisk mengde 70 stemmer ikke med forventet 60 (4 ss)."
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

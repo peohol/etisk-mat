@@ -5,12 +5,12 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "enhetskonvertering",
-        "detail": "Kilden oppgir at 4 ss miso veier 70 g, men linjen har bare volumet, og vekten mangler i skårene. Miso er svært salt, så helseskåren er trolig for høy til vekten er lagt inn."
-      },
-      {
         "category": "skjult_usikkerhet",
         "detail": "Vekten av bunten med basilikum mangler, så basilikum er ikke med i skårene. Forklaringen sier dette."
+      },
+      {
+        "category": "annet",
+        "detail": "Retten har omtrent 5 g salt per porsjon når misoen er regnet med, omtrent like mye som det anbefalte høyeste inntaket for en hel dag. Salt per porsjon ga alt fullt trekk uten misoen, så helseskåren endrer seg lite, og forklaringen nevner ikke saltet."
       },
       {
         "category": "skjult_usikkerhet",
@@ -18,22 +18,21 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (84) har bare 27 % sikkerhet. Forklaringen sier at den er usikker."
+        "detail": "Dyrevelferd (85) har bare 29 % sikkerhet. Forklaringen sier at den er usikker."
       }
     ],
     "requiredActions": [
-      "Legg inn vekten på miso (70 g i kilden) og på bunten med basilikum."
+      "Legg inn vekten på bunten med basilikum."
     ],
     "publishBlockers": []
   },
   "decision": {
     "status": "hold",
     "blockers": [
-      "Mangler vekt (linje 7)",
       "Mangler vekt (linje 9)"
     ],
     "notes": [
-      "Lav samlet confidence (0.2714285714285714 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2857142857142857 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
