@@ -1,0 +1,385 @@
+{
+  "preparedBy": "Kunnskap (tolv middager, #908), 29.12.2026. Tidsanslagene er sammenlignet med stegene i revisjonen (#959).",
+  "isExampleData": false,
+  "use": "Leses ikke av appen ennå. Tid og vanskelighet er anslag og skal ikke vises før repo-eier har sagt ja til merkede anslag.",
+  "timeMethod": {
+    "method": "estimated",
+    "confidence": 0.5,
+    "rule": "Skjønn steg for steg fra to uavhengige agenter, ikke målt. Ventetid kommer fra kilden. Å stå ved komfyren er aktiv tid. Å finne frem varer og utstyr er ikke med. Krav prøves mot øvre grense."
+  },
+  "leftoverSource": "docs/product/holdbarhet-og-oppbevaring.md",
+  "recipes": [
+    {
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "slug": "pasta-med-svarte-bonner-mais-og-tacokrydder",
+      "meals": ["lunsj", "middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": true,
+      "completeMealReason": "Pasta, belgvekster og grønnsaker (løk, paprika, mais og tomat). 517 kcal og 18 g protein per porsjon.",
+      "mainIngredientIds": ["ing-mvt-svarte-bonner", "ing-pasta"],
+      "activeMinutes": {
+        "low": 22,
+        "high": 26
+      },
+      "totalMinutes": {
+        "low": 22,
+        "high": 28
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "I rekkefølge: hakke løk og paprika 4–6, varme olje 1–2, steke 10 (kilden), varme alt 5 (kilden), blande og servere 2–3. Vannet kokes opp (5–8) og pastaen kokes (8–10, kilden) samtidig, og boksene åpnes mens grønnsakene steker. Øvre grense for samlet tid har 2 minutter ekstra hvis vannet koker sent. Kilden sier 15 minutter, men stegene i kilden tar minst 15 minutter uten hakking.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "To ting går samtidig, men pastaen kan vente, og retten tåler små feil. Den kan også spises kald.",
+        "sourceLevel": 1
+      },
+      "leftover": {
+        "suitable": null,
+        "freezable": null,
+        "basis": "Retten har kokt pasta, som har egne vilkår i vedtatt regel for rester («Kokt ris og pasta»). Appen foreslår ikke å koke ekstra for å få rester. Har noen likevel en rest, gjelder dag 2 og dag 3–4 bare når de bekrefter at den ble kjølt raskt og satt i kjøleskap. «Sjekk maten først» er ikke nok, for giften kan ikke luktes eller smakes. At kilden sier varm eller kald, sier ikke noe om lagring."
+      },
+      "sideDish": "Trengs ikke.",
+      "note": "Regnes som rask: øvre grense er under 30 minutter både for aktiv og samlet tid. Vegansk-merket regnes ut av appen."
+    },
+    {
+      "candidateId": "d56c1b71-72a0-4d53-8e2e-57225a63d520",
+      "slug": "karrigryte-med-potet-og-kikerter",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Lite protein: bare ca. 46 g kikerter og 10 g protein per porsjon. Har også lite grønnsaker (ca. 33 g løk og hvitløk).",
+      "mainIngredientIds": ["ing-hermetiske-kikerter", "ing-mvt-potet"],
+      "activeMinutes": {
+        "low": 20,
+        "high": 32
+      },
+      "totalMinutes": {
+        "low": 58,
+        "high": 68
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: hakke løk og hvitløk 3–5, skrelle og kutte poteter 4–6, frese 5 (kilden), steke karri 2 (kilden), tilsette kokosmelk og poteter 1–2, helle av og tilsette kikerter 1–2, ris 2–4, røre 1–3, servere 1–3. Samlet: det som er før kokingen 15–20, oppkok 2–5, småkoking 40 (kilden: 20 + 20), servere 1–3. Risen kokes samtidig. Kilden sier 55 minutter.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Én gryte som passer seg selv. Risen har god tid til å bli ferdig mens gryten koker.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": true,
+        "basis": "Gjelder gryten, ikke risen, som kokes ny. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Kan fryses. Rådet gjelder all mat og sier ikke noe om kvaliteten på denne retten."
+      },
+      "sideDish": "Ris er med, 55 g tørr ris per porsjon (regel 797a9a19). Trenger en tydeligere proteinkilde og grønnsaker eller salat.",
+      "note": "Regnes ikke som rask: over 30 minutter samlet tid, og øvre grense for aktiv tid er 32 minutter."
+    },
+    {
+      "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
+      "slug": "fiskegryte-med-potet-paprika-og-tomat",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": true,
+      "completeMealReason": "Fisk, poteter, brød og grønnsaker (ca. 70 g paprika og 70 g tomat). 475 kcal og 36 g protein per porsjon.",
+      "mainIngredientIds": ["ing-torsk", "ing-mvt-paprika"],
+      "activeMinutes": {
+        "low": 18,
+        "high": 26
+      },
+      "totalMinutes": {
+        "low": 47,
+        "high": 63
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: skive poteter 2–3, paprika i båter 3–4, hvitløk og jalapeño 3–4, tomater 2–3, koriander 2–3, legge lagvis og helle på 3–4, koke opp og se til 2–3, servere 1–2. Samlet: det som er før kokingen 15–21, oppkok 6–10, småkoking 25–30 (kilden), servere 1–2. Kilden oppgir ingen samlet tid.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Alt legges lagvis i én gryte, som passer seg selv. Fisken må kjennes etter så den ikke blir overkokt.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Frysing er ikke vurdert: kokt potet og fisk kan få dårligere konsistens."
+      },
+      "sideDish": "Challah er med, 40 g per person (én standardporsjon). Annet lyst brød kan brukes.",
+      "note": "Regnes ikke som rask på samlet tid, men aktiv tid er under 30 minutter."
+    },
+    {
+      "candidateId": "4f7cd673-43d4-4b04-b7d7-f771fa93be70",
+      "slug": "ris-med-tofu-mandler-og-cashewnotter",
+      "meals": ["lunsj", "middag"],
+      "servingRoles": ["hovedrett", "tilbehor"],
+      "completeMeal": false,
+      "completeMealReason": "Ris, tofu og nøtter, men ingen grønnsaker. 1216 kcal og 49 g protein per porsjon, altså en svært stor porsjon.",
+      "mainIngredientIds": ["ing-mvt-tofu", "ing-kokt-ris"],
+      "activeMinutes": {
+        "low": 18,
+        "high": 28
+      },
+      "totalMinutes": {
+        "low": 24,
+        "high": 34
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: skylle ris 2–3, skjære tofu og hakke nøtter 3–5, sette på risen 2–3, steke tofu 6–8, steke nøtter og rosiner 2–4, ta ut krydder, vende sammen og servere 3–5. Samlet: skylle og sette på 4–6, oppkok 4–6, koke 12 (kilden), ferdigstille 4–10. Tofuen stekes mens risen koker. Kilden oppgir ingen samlet tid.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "To ting går samtidig, men risen passer seg selv.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": null,
+        "freezable": null,
+        "basis": "Retten har kokt ris blandet inn, som har egne vilkår i vedtatt regel for rester («Kokt ris og pasta»). Appen foreslår ikke å koke ekstra for å få rester. Har noen likevel en rest, gjelder dag 2 og dag 3–4 bare når de bekrefter at den ble kjølt raskt og satt i kjøleskap."
+      },
+      "sideDish": "Trenger grønnsaker eller salat.",
+      "note": "Regnes som rask på aktiv tid. Øvre grense for samlet tid er over 30 minutter."
+    },
+    {
+      "candidateId": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+      "slug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
+      "meals": ["lunsj", "middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Ris, linser, kikerter og pasta, men lite grønnsaker (tomatpuré og ca. 11 g løk). 309 kcal og 13 g protein per porsjon, som er lite til middag.",
+      "mainIngredientIds": ["ing-brune-linser", "ing-kokt-ris"],
+      "activeMinutes": {
+        "low": 32,
+        "high": 48
+      },
+      "totalMinutes": {
+        "low": 60,
+        "high": 95
+      },
+      "unattendedAdvanceMinutes": 480,
+      "timeBasis": "Aktiv: legge i bløt 2, skjære løk 2–3, sette på og helle av ris, linser, kikerter og pasta 8–12, steke løken sprø 8–12, lage og spe sausen 8–12, legge opp 4–7. Samlet styres av kikertene, som trenger 45–75 minutter etter bløtlegging (anslag, kilden oppgir ingen tid). Bløtlegging over natten er ikke med i samlet tid.",
+      "difficulty": {
+        "level": "middels",
+        "reason": "Fire ting kokes med ulik koketid, og løk og saus lages ved siden av.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": null,
+        "freezable": null,
+        "basis": "Retten har kokt ris og pasta blandet inn, som har egne vilkår i vedtatt regel for rester («Kokt ris og pasta»). Appen foreslår ikke å koke ekstra for å få rester. Har noen likevel en rest, gjelder dag 2 og dag 3–4 bare når de bekrefter at den ble kjølt raskt og satt i kjøleskap."
+      },
+      "sideDish": "Trenger salat eller grønnsaker.",
+      "note": "Regnes ikke som rask. Må planlegges kvelden før."
+    },
+    {
+      "candidateId": "0db662c0-01bc-418d-8916-6e3c229e7e0d",
+      "slug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": true,
+      "completeMealReason": "Laks, ris, gulrøtter og erter. 604 kcal og 25 g protein per porsjon. Bare ca. 67 g grønnsaker per porsjon.",
+      "mainIngredientIds": ["ing-laks", "ing-kokt-ris"],
+      "activeMinutes": {
+        "low": 14,
+        "high": 21
+      },
+      "totalMinutes": {
+        "low": 30,
+        "high": 37
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: skylle og sette på ris 3–4, skrelle og dele gulrøtter 4–6, tine erter 1–2, legge laksen i form og røre saus 3–4, ha ut og inn av ovnen 1–2, servere 2–3. Samlet: forberede og oppkok 8–14, risen koker 20 (kilden), servere 2–3; laksen stekes 15 (kilden) samtidig. Ovnen varmes opp imens. Tining av frossen laks er ikke med.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Alt passer seg selv i ovn og kjele.",
+        "sourceLevel": 3
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Gjelder laksen og grønnsakene, ikke risen. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Frysing er ikke vurdert."
+      },
+      "sideDish": "Trengs ikke. Litt mer grønnsaker gjør måltidet bedre.",
+      "note": "Under 30 minutter aktiv tid."
+    },
+    {
+      "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
+      "slug": "spagetti-med-laks-flotesaus-og-dill",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Pasta og laks, men nesten ingen grønnsaker (en liten løk til to). 1309 kcal og 43 g protein per porsjon, altså en stor porsjon.",
+      "mainIngredientIds": ["ing-laks", "ing-pasta"],
+      "activeMinutes": {
+        "low": 20,
+        "high": 29
+      },
+      "totalMinutes": {
+        "low": 24,
+        "high": 34
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: hakke løk 2–3, skjære laks 2–3, hakke dill og rive pepperrot 2–4, frese løk 2 (kilden), steke laks 3 (kilden), vin 1 (kilden), småkoke og røre saus 5–8, spagetti på og av 2–3, servere 1–2. Vannet kokes opp og spagettien kokes samtidig. Kilden sier 30 minutter.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Én panne og én kjele. Laksen må ikke stekes for lenge.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": null,
+        "freezable": null,
+        "basis": "Retten har kokt pasta blandet inn, som har egne vilkår i vedtatt regel for rester («Kokt ris og pasta»). Appen foreslår ikke å koke ekstra for å få rester. Har noen likevel en rest, gjelder dag 2 og dag 3–4 bare når de bekrefter at den ble kjølt raskt og satt i kjøleskap."
+      },
+      "sideDish": "Trenger salat eller grønnsaker.",
+      "note": "Regnes som rask på aktiv tid. Har hvitvin, som kan ha betydning for barn."
+    },
+    {
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "slug": "frikadeller-av-kalv-og-svin",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Bare kjøttkakene, uten grønnsaker eller tilbehør. 378 kcal og 29 g protein per porsjon. Kilden serverer dem med kokte poteter, brun saus og rødkål.",
+      "mainIngredientIds": ["ing-svinekjott", "ing-kalvekjott"],
+      "activeMinutes": {
+        "low": 21,
+        "high": 33
+      },
+      "totalMinutes": {
+        "low": 22,
+        "high": 35
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: finhakke løk 2–3, blande farsen 3–4, forme små kaker 5–8, steke i én til to omganger 10–16, servere 1–2. Kilden oppgir ingen tid. Tilbehøret er ikke med.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Farse som blandes, formes og stekes. Kakene må være gjennomstekt.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": true,
+        "basis": "Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Kilden sier at de kan fryses og varmes opp igjen."
+      },
+      "sideDish": "Kokte poteter, brun saus og rødkål, som i kilden.",
+      "note": "Øvre grense for aktiv tid er over 30 minutter, så den regnes ikke som rask."
+    },
+    {
+      "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
+      "slug": "ris-med-svarte-bonner-tomat-og-chili",
+      "meals": ["lunsj", "middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Ris, bønner og tomat, men svært lite mat: 157 kcal og 7 g protein per porsjon. Kilden regner fire små porsjoner.",
+      "mainIngredientIds": ["ing-mvt-svarte-bonner", "ing-kokt-ris"],
+      "activeMinutes": {
+        "low": 9,
+        "high": 16
+      },
+      "totalMinutes": {
+        "low": 10,
+        "high": 25
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: åpne bokser og helle av 2–3, blande og varme 4–7, ris 2–4, servere 1–2. Nedre grense for samlet tid forutsetter at risen er ferdig kokt. Kokes den samtidig, er samlet tid 20–25. Kilden sier 20 minutter.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Alt varmes i én kjele.",
+        "sourceLevel": 1
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Gjelder bønneblandingen, ikke risen. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Frysing er ikke vurdert."
+      },
+      "sideDish": "Trenger grønnsaker eller salat, og gjerne en større porsjon.",
+      "note": "Regnes som rask."
+    },
+    {
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "slug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Fisk og salat, men lite som metter: bare ca. 18 g brødsmuler fester seg per porsjon. 301 kcal og 26 g protein per porsjon.",
+      "mainIngredientIds": ["ing-lysing", "ing-brodsmuler"],
+      "activeMinutes": {
+        "low": 12,
+        "high": 19
+      },
+      "totalMinutes": {
+        "low": 34,
+        "high": 45
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: hakke persille 2–3, piske egg 1, kjøre paneringen 3–5, panere to fileter 2–4, legge i form og dryppe 1–2, servere med salat 3–4. Samlet: forberede 9–15, steke 20 (kilden), servere 3–4, og 2–6 ekstra hvis ovnen ikke er varm. Kilden sier 25 minutter.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Panering uten steking i panne.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Paneringen blir myk. Frysing er ikke vurdert."
+      },
+      "sideDish": "Salat er med, 100 g per person (regel ae2fcaee). Trenger poteter, ris eller brød.",
+      "note": "Under 30 minutter aktiv tid."
+    },
+    {
+      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
+      "slug": "auberginepanne-med-kikerter-og-brokkoli",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Mye grønnsaker (ca. 310 g) og ris, men lite mat til middag: 347 kcal og 13 g protein per porsjon. Bare ca. 60 g kikerter per porsjon.",
+      "mainIngredientIds": ["ing-hermetiske-kikerter", "ing-mvt-aubergine"],
+      "activeMinutes": {
+        "low": 27,
+        "high": 40
+      },
+      "totalMinutes": {
+        "low": 40,
+        "high": 55
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: skjære paprika, hvitløk, aubergine, sopp og brokkoli 10–14, helle av kikerter 1, frese 3–4, steke 5 (kilden, rør ofte), røre inn 1–2, se til gryten 3–6, ris 2–4, servere 2–4. Samlet: forberede 11–15, steke 8–9, småkoke 18–22 (kilden: 10–12 + 8–10), oppkok og servere 3–9. Risen kokes samtidig. Kilden oppgir ingen samlet tid.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Mye å skjære, men én panne og rolig koking.",
+        "sourceLevel": 3
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Gjelder gryten, ikke risen, som kokes ny. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Frysing er ikke vurdert."
+      },
+      "sideDish": "Ris er med, 55 g tørr ris per porsjon (regel 797a9a19). Trenger en tydeligere proteinkilde, for eksempel flere kikerter, og gjerne brød eller mer ris.",
+      "note": "Øvre grense for aktiv tid er over 30 minutter, så den regnes ikke som rask."
+    },
+    {
+      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
+      "slug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Kylling og ca. 200 g spinat og tomat, men ingen poteter, ris eller brød. 284 kcal og 48 g protein per porsjon.",
+      "mainIngredientIds": ["ing-kyllingfilet", "ing-mvt-cherrytomat"],
+      "activeMinutes": {
+        "low": 25,
+        "high": 38
+      },
+      "totalMinutes": {
+        "low": 45,
+        "high": 58
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Aktiv: finhakke dill og hvitløk 3–5, rive appelsinskall 3–4, dele tomater 5–7, skjære kylling 4–6, rive spinat 1–2, klippe folie 1–2, blande 3–4, pakke 4–6, servere 1–2. Samlet: forberede 25–36, steke 15 (kilden), hvile 5 (kilden). Ovnen varmes opp imens. Kilden sier 5 + 20 minutter, men det er lite trolig med så mye skjæring.",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Mye å skjære, men pakkene passer seg selv i ovnen.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Regelen gjelder all mat og sier ikke noe om kvaliteten på denne retten. Frysing er ikke vurdert."
+      },
+      "sideDish": "Trenger poteter, ris eller brød.",
+      "note": "Øvre grense for aktiv tid er over 30 minutter, så den regnes ikke som rask."
+    }
+  ]
+}

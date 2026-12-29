@@ -29,6 +29,9 @@ tallene står bare i JSON-en.
 | Frikadeller av kalv og svin | [frikadeller-av-kalv-og-svin.json](frikadeller-av-kalv-og-svin.json) | [frikadeller-av-kalv-og-svin.md](frikadeller-av-kalv-og-svin.md) | alt (Kunnskap) |
 | Ris med svarte bønner, tomat og chili | [ris-med-svarte-bonner-tomat-og-chili.json](ris-med-svarte-bonner-tomat-og-chili.json) | [ris-med-svarte-bonner-tomat-og-chili.md](ris-med-svarte-bonner-tomat-og-chili.md) | alt (Kunnskap) |
 | Ovnsbakt laks med chilisaus, ris og grønnsaker | [ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.json](ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.json) | [ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.md](ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker.md) | alt (Kunnskap) |
+| Auberginepanne med kikerter og brokkoli | [auberginepanne-med-kikerter-og-brokkoli.json](auberginepanne-med-kikerter-og-brokkoli.json) | [auberginepanne-med-kikerter-og-brokkoli.md](auberginepanne-med-kikerter-og-brokkoli.md) | alt (Kunnskap) |
+| Kylling i folie med appelsin, spinat og cherrytomater | [kylling-i-folie-med-appelsin-spinat-og-cherrytomater.json](kylling-i-folie-med-appelsin-spinat-og-cherrytomater.json) | [kylling-i-folie-med-appelsin-spinat-og-cherrytomater.md](kylling-i-folie-med-appelsin-spinat-og-cherrytomater.md) | alt (Kunnskap) |
+| Ovnsbakt lysing med urter og pinjekjerner | [ovnsbakt-lysing-med-urter-og-pinjekjerner.json](ovnsbakt-lysing-med-urter-og-pinjekjerner.json) | [ovnsbakt-lysing-med-urter-og-pinjekjerner.md](ovnsbakt-lysing-med-urter-og-pinjekjerner.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
