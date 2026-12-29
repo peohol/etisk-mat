@@ -114,6 +114,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Mengder repo-eier oppgir til egne oppskrifter, retter kildeteksten
       ([#978](https://github.com/peohol/etisk-mat/issues/978),
       [ADR 20261229-tgz1](docs/adr/20261229-tgz1-svar-fra-eieren-retter-teksten-til-egne-oppskrifter.md)).
+- [x] Kontrollen av kildens mengder godtar vekten når linjen har både volum og vekt («4 ss misopaste (70 g)»,
+      ADR 0101, tillegg, [#978](https://github.com/peohol/etisk-mat/issues/978)).
 - [ ] Lasagnen kjøres på nytt med svarene, også 300 g (anslag) for de 16 lasagneplatene
       ([#978](https://github.com/peohol/etisk-mat/issues/978)).
 - [ ] Kunnskap fyller sterk chilisaus med `fdc:174527`

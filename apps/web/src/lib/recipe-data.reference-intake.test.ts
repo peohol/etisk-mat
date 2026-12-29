@@ -4,7 +4,7 @@ import {
   formatReferencePercent,
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
-import { recipeViewBySlug } from "./recipe-data.fixtures";
+import { lasagneView } from "./recipe-data.fixtures";
 
 /**
  * «Næringsinnhold»-kortet viser nå BÅDE per porsjon og per 100 g (ADR 0102). Vakt for at hver
@@ -13,9 +13,8 @@ import { recipeViewBySlug } from "./recipe-data.fixtures";
  */
 describe("oppskrift: næringsinnhold per 100 g + % av anbefalt inntak", () => {
   it("hver næringsrad har en positiv amountPer100g", () => {
-    const view = recipeViewBySlug("lasagne");
-    expect(view).toBeDefined();
-    const rows = view!.nutritionRows;
+    const view = lasagneView;
+    const rows = view.nutritionRows;
     expect(rows).not.toBeNull();
     for (const row of rows!) {
       expect(row.amountPer100g, row.label).toBeGreaterThan(0);
@@ -24,8 +23,8 @@ describe("oppskrift: næringsinnhold per 100 g + % av anbefalt inntak", () => {
   });
 
   it("per-100-g-faktoren er den samme for alle rader (felles rettmasse)", () => {
-    const view = recipeViewBySlug("lasagne");
-    const rows = (view!.nutritionRows ?? []).filter((r) => r.amountPerServing > 0);
+    const view = lasagneView;
+    const rows = (view.nutritionRows ?? []).filter((r) => r.amountPerServing > 0);
     expect(rows.length).toBeGreaterThan(1);
     const reference = rows[0]!;
     const factor = reference.amountPer100g / reference.amountPerServing;
@@ -36,8 +35,8 @@ describe("oppskrift: næringsinnhold per 100 g + % av anbefalt inntak", () => {
   });
 
   it("energi per porsjon gir en fornuftig «% av anbefalt inntak»", () => {
-    const view = recipeViewBySlug("lasagne");
-    const energy = (view!.nutritionRows ?? []).find((r) => r.sourceUnit === "kcal");
+    const view = lasagneView;
+    const energy = (view.nutritionRows ?? []).find((r) => r.sourceUnit === "kcal");
     expect(energy).toBeDefined();
     const pct = percentOfReferenceIntake(
       "kcal",

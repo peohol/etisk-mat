@@ -106,7 +106,71 @@ function readMeasure(
 
 /** Tar to kanoniske mengder for å være «samme» (tett toleranse – omregningene er eksakte). */
 function quantitiesMatch(a: number, b: number): boolean {
-  return Math.abs(a - b) <= Math.max(0.5, a * 0.005);
+  return Math.abs(a - b) <= toleranceOf(a);
+}
+
+const toleranceOf = (quantity: number): number => Math.max(0.5, quantity * 0.005);
+
+/** De mulige omregningene av et tvetydig kildemål («4 oz»). */
+const convertedAmounts = ({
+  value,
+  factors,
+}: {
+  value: number;
+  factors: readonly number[];
+}): StatedAmount[] =>
+  factors.map((factor) => ({
+    value: value * factor,
+    tolerance: value * factor * IMPRECISE_UNIT_TOLERANCE,
+  }));
+
+const APPROXIMATELY =
+  /^\s*(?:(?:ca|about|approx|approximately|around|omtrent|rundt)(?!\p{L})\.?\s*)?/iu;
+/** Neste skrivemåte av samme mengde («(15 ml / 12 g)»), eller en merknad etter vekten («(300 g, anslått vekt)»). */
+const NEXT_IN_PARENTHESES = /^\s*(?:[/=,;]|(?:or|eller)(?!\p{L}))\s*/iu;
+
+/**
+ * Vekten kilden oppgir ved siden av et volum: «4 ss misopaste (70 g)» og «1 dl/60 g mel». Prompten ber om
+ * gramtallet da, så det er like riktig som volumet. Parentesen må gi vekten alene; «(60 g fett)» sier noe annet.
+ */
+function weightsBesideVolume(text: string): StatedAmount[] {
+  const first = readMeasure(text);
+  if (first?.unit !== "ml") return [];
+  const weights: StatedAmount[] = [];
+  const read = (tail: string): number | null => {
+    const measure = readMeasure(tail);
+    if (measure) {
+      const { quantity: value, unit, length } = measure;
+      if (unit === "g") weights.push({ value, tolerance: toleranceOf(value) });
+      return length;
+    }
+    const imprecise = readImpreciseQuantity(tail);
+    if (imprecise?.unit === "g") {
+      weights.push(...convertedAmounts(imprecise));
+    }
+    return imprecise?.length ?? null;
+  };
+
+  const rest = text.slice(first.length);
+  const slash = /^\s*\/\s*/u.exec(rest);
+  if (slash) read(rest.slice(slash[0].length));
+  for (const { 1: content = "" } of rest.matchAll(/\(([^()]*)\)/gu)) {
+    const before = weights.length;
+    let tail = content.replace(APPROXIMATELY, "");
+    for (;;) {
+      const length = read(tail);
+      if (length === null) break;
+      tail = tail.slice(length);
+      const next = NEXT_IN_PARENTHESES.exec(tail);
+      if (next === null) {
+        // «(60 g fett)»: tallet gjelder noe annet enn varen.
+        if (tail.trim() !== "") weights.length = before;
+        break;
+      }
+      tail = tail.slice(next[0].length).replace(APPROXIMATELY, "");
+    }
+  }
+  return weights;
 }
 
 /**
@@ -114,49 +178,44 @@ function quantitiesMatch(a: number, b: number): boolean {
  * kanonisk mengde i oppskriftsutkastet. Returnerer mengdene som IKKE har et samsvar – tom liste
  * betyr at alt deterministisk avlesbart stemmer.
  *
- * Multiset-sjekk: hver matchende utkast-mengde «brukes opp», så to like kildemengder krever to like
- * mengder i utkastet. Tellinger og ukjente enheter hoppes over (de re-parses til `null`).
+ * Hver mengde i utkastet dekker bare én kildelinje, så to like kildemengder krever to like mengder i
+ * utkastet. Oppgir linjen også vekten («4 ss (70 g)»), godtas begge. Linjene fordeles samlet, så en linje med to
+ * mål ikke tar mengden en annen linje trenger. Tellinger og ukjente enheter hoppes over (de re-parses til `null`).
  */
 export function crossCheckIngredientQuantities(
   ingredientLines: readonly string[],
   ingredients: readonly RecipeIngredient[],
 ): QuantityMismatch[] {
-  const sourceQuantities = ingredientLines
-    .map((line) => {
-      const parsed = parseSourceMassOrVolume(sourceQuantityRange(line)?.highText ?? line);
-      return parsed && { ...parsed, line };
-    })
-    .filter((parsed): parsed is ParsedSourceQuantity => parsed !== null);
-  if (sourceQuantities.length === 0) return [];
+  const sources = ingredientLines.flatMap((line) => {
+    const text = sourceQuantityRange(line)?.highText ?? line;
+    const parsed = parseSourceMassOrVolume(text);
+    return parsed ? [{ ...parsed, line, weights: weightsBesideVolume(text) }] : [];
+  });
+  const coveredBy = sources.map(({ quantity, unit, weights }) =>
+    ingredients.flatMap(({ canonicalQuantity, canonicalUnit }, position) =>
+      canonicalQuantity !== undefined &&
+      ((canonicalUnit === unit && quantitiesMatch(quantity, canonicalQuantity)) ||
+        (canonicalUnit === "g" &&
+          weights.some(({ value, tolerance }) => Math.abs(value - canonicalQuantity) <= tolerance)))
+        ? [position]
+        : [],
+    ),
+  );
 
-  // Tilgjengelige kanoniske mengder i utkastet (g/ml), som forbrukes ved match.
-  const available: { quantity: number; unit: CanonicalUnit }[] = ingredients
-    .filter(
-      (
-        ingredient,
-      ): ingredient is RecipeIngredient & {
-        canonicalQuantity: number;
-        canonicalUnit: CanonicalUnit;
-      } => ingredient.canonicalQuantity !== undefined && ingredient.canonicalUnit !== undefined,
-    )
-    .map((ingredient) => ({
-      quantity: ingredient.canonicalQuantity,
-      unit: ingredient.canonicalUnit,
-    }));
-
-  const mismatches: QuantityMismatch[] = [];
-  for (const source of sourceQuantities) {
-    const index = available.findIndex(
-      (candidate) =>
-        candidate.unit === source.unit && quantitiesMatch(source.quantity, candidate.quantity),
-    );
-    if (index === -1) {
-      mismatches.push({ line: source.line, sourceQuantity: source.quantity, unit: source.unit });
-    } else {
-      available.splice(index, 1);
-    }
-  }
-  return mismatches;
+  const usedBy = new Map<number, number>();
+  /** Gir kilden en mengde i utkastet, om nødvendig ved å flytte en annen kilde til en mengde den også godtar. */
+  const assign = (source: number, tried: Set<number>): boolean =>
+    coveredBy[source]!.some((position) => {
+      if (tried.has(position)) return false;
+      tried.add(position);
+      const other = usedBy.get(position);
+      if (other !== undefined && !assign(other, tried)) return false;
+      usedBy.set(position, source);
+      return true;
+    });
+  return sources.flatMap(({ line, quantity, unit }, source) =>
+    assign(source, new Set()) ? [] : [{ line, sourceQuantity: quantity, unit }],
+  );
 }
 
 /** Visningsenhet → kanonisk mengde per enhet (`stk` er en ren telling og har ingen). */
@@ -200,14 +259,10 @@ function statedAmounts(text: string, unit: CanonicalUnit): StatedAmount[][] {
     const parsed = readMeasure(tail);
     const imprecise = readImpreciseQuantity(tail);
     if (parsed?.unit === unit) {
-      const tolerance = Math.max(0.5, parsed.quantity * 0.005);
-      const amounts = [{ value: parsed.quantity, tolerance }];
+      const amounts = [{ value: parsed.quantity, tolerance: toleranceOf(parsed.quantity) }];
       measures.push({ start, end: start + parsed.length, amounts });
     } else if (imprecise?.unit === unit) {
-      const amounts = imprecise.factors.map((factor) => {
-        const value = imprecise.value * factor;
-        return { value, tolerance: value * IMPRECISE_UNIT_TOLERANCE };
-      });
+      const amounts = convertedAmounts(imprecise);
       measures.push({ start, end: start + imprecise.length, amounts });
     } else if (!parsed && !imprecise) {
       const leading = readLeadingNumber(tail);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recipeViewBySlug } from "./recipe-data.fixtures";
+import { lasagneView, recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * Pico de gallo måler hovedråvaren i volum («2 cups chopped tomato»), og ingen godkjent kilde har vekt
@@ -22,9 +22,8 @@ describe("web-skårvisning: Pico de gallo uten vekt for tomaten (#695)", () => {
  */
 describe("web-skårvisning: kcal-skalering for Lasagne (ADR 0128)", () => {
   it("Lasagne får et kcal-grunnlag (vann fra Matvaretabellen + miso i gram)", () => {
-    const view = recipeViewBySlug("lasagne");
-    expect(view).toBeDefined();
-    expect(view!.energyPerServingKcal).not.toBeNull();
-    expect(view!.energyPerServingKcal!).toBeGreaterThan(0);
+    const view = lasagneView;
+    expect(view.energyPerServingKcal).not.toBeNull();
+    expect(view.energyPerServingKcal!).toBeGreaterThan(0);
   });
 });
