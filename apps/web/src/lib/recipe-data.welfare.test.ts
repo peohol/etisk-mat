@@ -2,7 +2,7 @@ import { isAnimalCategory, isWelfareRelevant, Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { describe, expect, it } from "vitest";
 import { pipelineRecipeView } from "./recipe-data";
-import { recipeViewBySlug } from "./recipe-data.fixtures";
+import { lasagneView, recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * Regresjonsvakt for at web-visningen mater DYREVELFERDSBEVIS inn i den live skåre-reberegningen
@@ -29,9 +29,9 @@ describe("web-skårvisning: velferdsbevis er koblet inn (animalsk oppskrift)", (
   });
 
   it("lasagne (med parmesan uten velferdsdata) får skår, og merknaden står på begge skårene (#756)", () => {
-    const view = recipeViewBySlug("lasagne");
-    expect(view!.welfareGapIngredientIds).toEqual(["ing-mvt-parmesan"]);
-    const notices = view!.scores.flatMap((s) =>
+    const view = lasagneView;
+    expect(view.welfareGapIngredientIds).toEqual(["ing-mvt-parmesan"]);
+    const notices = view.scores.flatMap((s) =>
       s.explanation.notices ? [[s.dimension, s.explanation.notices] as const] : [],
     );
     expect(notices.map(([dimension]) => dimension)).toEqual(["welfare", "ethics"]);
