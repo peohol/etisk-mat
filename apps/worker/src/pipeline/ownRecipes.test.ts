@@ -42,6 +42,7 @@ describe("svarene i data/pipeline/own-recipes", async () => {
       "* 1 bunt basilikum",
       "* 50 ml olivenolje til steking",
       "* 200 g revet mozzarella",
+      "* 16 lasagneplater (300 g, anslått vekt)",
     ]) {
       expect(lines).toContain(line);
     }
@@ -50,7 +51,6 @@ describe("svarene i data/pipeline/own-recipes", async () => {
       "* 1/2 ts salt",
       "* 1/2 ts salt",
     ]);
-    expect(lines.some((line) => line.startsWith("* 16 lasagneplater"))).toBe(true);
   });
 
   it("gjelder bare eierens egne oppskrifter", async () => {

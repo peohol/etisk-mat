@@ -131,6 +131,19 @@
           ]
         }
       ]
+    },
+    {
+      "statedOn": "2026-12-29",
+      "reference": "Repo-eiers valg på kortet «Hvilken vekt skal vi bruke for de 16 lasagneplatene?» kl. 19:05 UTC, tråden om https://github.com/peohol/etisk-mat/issues/978",
+      "quote": "300 g, merket som anslag",
+      "changes": [
+        {
+          "line": "* 16 lasagneplater",
+          "becomes": [
+            "* 16 lasagneplater (300 g, anslått vekt)"
+          ]
+        }
+      ]
     }
   ]
 }
