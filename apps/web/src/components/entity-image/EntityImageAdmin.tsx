@@ -152,7 +152,7 @@ export function EntityImageAdmin({
         marginTop: 14,
         padding: "12px 14px",
         border: "1px dashed var(--em-line)",
-        borderRadius: 12,
+        borderRadius: "var(--em-r)",
         display: "flex",
         flexDirection: "column",
         gap: 8,
@@ -178,7 +178,7 @@ export function EntityImageAdmin({
           <img
             src={picked.previewUrl}
             alt="Forhåndsvisning av det nye bildet"
-            style={{ width: "100%", maxWidth: 420, borderRadius: 10, display: "block" }}
+            style={{ width: "100%", maxWidth: 420, borderRadius: "var(--em-r)", display: "block" }}
           />
           <p className="em-faint" style={{ fontSize: 12.5, margin: 0 }}>
             Bildet er automatisk tilpasset formatet som brukes på alle sidene. Slik vil det se ut.

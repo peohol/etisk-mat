@@ -467,16 +467,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {/* Mobil: topbar */}
-      <div className="em-mtopbar">
-        <Link href="/" className="em-mtopbar__mark" aria-label="Etisk mat – forside">
-          <BreathingLogo size={30} tone="clay" calm respectReducedMotion />
-        </Link>
-        <Link href="/" className="em-mtopbar__title">
-          <Wordmark className="em-wordmark" />
-        </Link>
-      </div>
-
       <main className="em-main">{children}</main>
 
       {/* Mobil: bunnfaner (grupper åpner en oppsprett-meny). Bakteppet ligger UTENFOR fanelinja, så

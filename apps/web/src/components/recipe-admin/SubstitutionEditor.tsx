@@ -214,7 +214,7 @@ export function SubstitutionEditor({
             style={{
               padding: "5px 8px",
               fontSize: 12.5,
-              borderRadius: 8,
+              borderRadius: "var(--em-r)",
               border: "1px solid var(--em-line-strong)",
               background: "var(--em-bg, #fff)",
               color: "inherit",
@@ -258,7 +258,7 @@ export function SubstitutionEditor({
               style={{
                 padding: "5px 8px",
                 fontSize: 12.5,
-                borderRadius: 8,
+                borderRadius: "var(--em-r)",
                 border: "1px solid var(--em-line-strong)",
                 background: "var(--em-bg, #fff)",
                 color: "inherit",

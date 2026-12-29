@@ -77,7 +77,7 @@ function OpenQuestion({ item }: { item: Clarification }) {
                 type="submit"
                 name="option"
                 value={String(index)}
-                className={`rounded-lg border p-3 text-left transition hover:shadow-sm ${
+                className={`rounded-lg border p-3 text-left transition ${
                   recommended
                     ? "border-green-300 bg-green-50 hover:bg-green-100"
                     : "border-gray-300 bg-white hover:bg-gray-50"
@@ -101,12 +101,7 @@ function OpenQuestion({ item }: { item: Clarification }) {
             className="mt-1 block w-full rounded border border-gray-300 px-2 py-1 text-sm"
           />
         </label>
-        <button
-          type="submit"
-          name="option"
-          value=""
-          className="rounded border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800 hover:bg-gray-50"
-        >
+        <button type="submit" name="option" value="" className="em-btn em-btn--ghost em-btn--sm">
           Svar med egne ord
         </button>
       </form>

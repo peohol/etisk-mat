@@ -57,7 +57,7 @@ export function AnchoredDropdown({
         overflowY: "auto",
         zIndex: 1000,
         border: "1px solid var(--em-line-strong)",
-        borderRadius: 10,
+        borderRadius: "var(--em-r)",
         background: "var(--em-bg, #fff)",
         boxShadow: "0 12px 32px rgba(0, 0, 0, 0.14)",
       }}

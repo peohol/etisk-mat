@@ -95,6 +95,7 @@ export function AllergenFilterControl({
           title="Allergener og ingredienser jeg vil unngå"
           subtitle="Retter som har, eller kan ha, disse skjules som standard."
           centered
+          dense
           onClose={() => setOpen(false)}
         >
           <AllergenExclusionFields

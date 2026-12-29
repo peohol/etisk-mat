@@ -35,9 +35,9 @@ export function AllergenExclusionFields({
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div style={{ display: "grid", gap: 12 }}>
       <div>
-        <div className="em-eyebrow" style={{ marginBottom: 8 }}>
+        <div className="em-eyebrow" style={{ marginBottom: 4 }}>
           De 14 allergenene
         </div>
         <div
@@ -45,8 +45,8 @@ export function AllergenExclusionFields({
             display: "grid",
             gridTemplateColumns: withDescriptions
               ? "repeat(auto-fill, minmax(230px, 1fr))"
-              : "repeat(auto-fill, minmax(150px, 1fr))",
-            gap: 8,
+              : "repeat(auto-fill, minmax(136px, 1fr))",
+            gap: withDescriptions ? 8 : "0 10px",
           }}
         >
           {ALLERGEN_ORDER.map((allergen) => (
@@ -80,7 +80,7 @@ export function AllergenExclusionFields({
       </div>
 
       <div>
-        <div className="em-eyebrow" style={{ marginBottom: 8 }}>
+        <div className="em-eyebrow" style={{ marginBottom: 4 }}>
           Andre ingredienser jeg vil unngå
         </div>
         <IngredientPicker

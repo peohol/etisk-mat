@@ -82,7 +82,7 @@ export function PlannedDishRow({
 
   return (
     <div className={`emd-dish${large ? " emd-dish--large" : ""}`} aria-busy={pending}>
-      <EntityThumbnail imageUrl={recipe?.imageUrl} icon="book" size={large ? 96 : 56} radius={12} />
+      <EntityThumbnail imageUrl={recipe?.imageUrl} icon="book" size={large ? 96 : 56} />
       <div className="emd-dish__text">
         {recipe ? (
           <Link href={`/oppskrifter/${recipe.slug}`} className="emd-dish__title">

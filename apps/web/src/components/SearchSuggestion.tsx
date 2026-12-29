@@ -55,13 +55,7 @@ export function SuggestionRow({
 }) {
   const inner = (
     <>
-      <EntityThumbnail
-        imageUrl={imageUrl}
-        icon={icon}
-        size={30}
-        radius={9}
-        className="em-searchmenu__itemicon"
-      />
+      <EntityThumbnail imageUrl={imageUrl} icon={icon} size={30} />
       <span className="em-searchmenu__itemtext">
         <span className="em-searchmenu__itemtitle">{title}</span>
         {sub ? <span className="em-searchmenu__itemsub">{sub}</span> : null}

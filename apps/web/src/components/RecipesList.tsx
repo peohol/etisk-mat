@@ -1,18 +1,26 @@
 "use client";
 
 import { ChoiceFields } from "@/components/ChoiceFields";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   NO_RECIPE_CATEGORIES,
   countRecipeCategories,
   savedCategoryChoices,
 } from "@etisk-mat/domain";
-import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
-import { EmptyState, Icon, Tooltip, scaleColor } from "@etisk-mat/ui";
+import {
+  ALLERGEN_LABELS_NB,
+  RECIPE_CATEGORY_DIMENSIONS,
+  type Allergen,
+  type RecipeCategories,
+  type RecipeCategoryCounts,
+  type RecipeSortDirection,
+} from "@etisk-mat/domain";
+import { EmptyState, Icon, Sheet, Tooltip, scaleColor } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
+import { useRoomBelow, useScrollHints } from "@/components/scroll-panel";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
@@ -106,7 +114,8 @@ function MinScoreSlider({
   );
 }
 
-function FilterRail({
+/** Alle valgene i «Filtrer og sorter», likt i panelet og i vinduet på mobil. */
+function FilterFields({
   ready,
   filters,
   setFilters,
@@ -148,156 +157,250 @@ function FilterRail({
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   return (
-    <aside className="emd-rail">
-      {/* Kortrammen er fast (klippes aldri); .emd-rail__scroll er child-div-en som scroller internt. */}
-      <div className="em-card emd-rail__card">
-        <div className="emd-rail__scroll">
+    <ChoiceFields ready={ready}>
+      <label className="em-checkrow" style={{ fontSize: 13 }}>
+        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+        Husk mine preferanser
+      </label>
+
+      <hr className="em-divider" />
+
+      <div className="emd-rail__group">
+        <label className="em-eyebrow" htmlFor="filter-kcal">
+          kcal per porsjon
+        </label>
+        <input
+          id="filter-kcal"
+          type="number"
+          min={0}
+          step={50}
+          inputMode="numeric"
+          value={targetKcal ?? ""}
+          onChange={(event) => {
+            const n = Number(event.target.value);
+            setTargetKcal(event.target.value === "" || !Number.isFinite(n) || n <= 0 ? null : n);
+          }}
+          onBlur={flushKcal}
+          placeholder="naturlig"
+          aria-label="Mål-kalorier per porsjon (skalerer prisen)"
+          style={{
+            width: "100%",
+            height: 34,
+            borderRadius: "var(--em-r)",
+            border: "1px solid var(--em-line)",
+            padding: "0 8px",
+            fontSize: 13,
+          }}
+        />
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <label className="em-checkrow" style={{ fontSize: 13, flex: "0 1 auto" }}>
+            <input
+              type="checkbox"
+              checked={applyKcalAsDefault}
+              onChange={(event) => setApplyKcalAsDefault(event.target.checked)}
+            />
+            Bruk som standard
+          </label>
+          <Tooltip content="Når dette er huket av, lagres kcal-målet ditt og brukes automatisk når du åpner en oppskrift – oppskriftens egen kcal per porsjon overstyres da. Er du innlogget, huskes valget på kontoen din; ellers lagres det i nettleseren. La det stå av for at hver oppskrift skal beholde sin naturlige porsjonsstørrelse.">
+            <Icon name="help" size={15} />
+          </Tooltip>
+        </div>
+      </div>
+
+      <hr className="em-divider" />
+
+      <div className="emd-rail__group">
+        <div className="em-eyebrow">Sorter</div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <select
+            value={sortKey}
+            onChange={(event) => setSortKey(event.target.value as SortKey)}
+            aria-label="Sorter oppskrifter etter"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 34,
+              borderRadius: "var(--em-r)",
+              border: "1px solid var(--em-line)",
+              padding: "0 8px",
+              fontSize: 13,
+            }}
+          >
+            {SORT_OPTIONS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="em-filterchip"
+            style={{ height: 34, opacity: sortKey === "relevance" ? 0.5 : 1 }}
+            disabled={sortKey === "relevance"}
+            aria-label={sortDir === "desc" ? "Høy til lav" : "Lav til høy"}
+            onClick={() => setSortDir(sortDir === "desc" ? "asc" : "desc")}
+          >
+            {sortDir === "desc" ? "Høy–lav" : "Lav–høy"}
+          </button>
+        </div>
+        {sortKey.startsWith("ratio-") ? (
+          <p className="em-faint" style={{ fontSize: 12, margin: "6px 0 0" }}>
+            {RATIO_CAVEAT}
+          </p>
+        ) : null}
+      </div>
+
+      <hr className="em-divider" />
+
+      <DietFilter value={filters.diet} onChange={(diet) => update({ diet })} />
+
+      <hr className="em-divider" />
+
+      <CategoryFilterGroups
+        available={availableCategories}
+        counts={categoryCounts}
+        chosen={filters.categories}
+        onChange={(categories) => update({ categories })}
+      />
+
+      <hr className="em-divider" />
+
+      {MIN_SCORE_FILTERS.map(({ key, label }) => (
+        <MinScoreSlider
+          key={key}
+          label={label}
+          value={filters[key]}
+          onChange={(value) => update({ [key]: value })}
+        />
+      ))}
+
+      <hr className="em-divider" />
+
+      {allergenControl}
+    </ChoiceFields>
+  );
+}
+
+function FilterRail({ onReset, children }: { onReset: () => void; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  useRoomBelow(panel);
+  useScrollHints(scroller);
+  return (
+    <aside className="emd-rail emd-rail--filter">
+      <div className="emd-rail__panel" ref={panel}>
+        <div className="emd-rail__scroll em-scrollfade" ref={scroller}>
           <div className="emd-rail__scrollinner">
-            <ChoiceFields ready={ready}>
-              <div
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-              >
-                <strong style={{ fontSize: 14 }}>Filtrer og sorter</strong>
-                <button
-                  type="button"
-                  className="em-linkbtn"
-                  onClick={() => setFilters(DEFAULT_FILTERS)}
-                >
-                  Nullstill
-                </button>
-              </div>
-
-              <label className="em-checkrow" style={{ fontSize: 13 }}>
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />
-                Husk mine preferanser
-              </label>
-
-              <hr className="em-divider" />
-
-              <div className="emd-rail__group">
-                <label className="em-eyebrow" htmlFor="filter-kcal">
-                  kcal per porsjon
-                </label>
-                <input
-                  id="filter-kcal"
-                  type="number"
-                  min={0}
-                  step={50}
-                  inputMode="numeric"
-                  value={targetKcal ?? ""}
-                  onChange={(event) => {
-                    const n = Number(event.target.value);
-                    setTargetKcal(
-                      event.target.value === "" || !Number.isFinite(n) || n <= 0 ? null : n,
-                    );
-                  }}
-                  onBlur={flushKcal}
-                  placeholder="naturlig"
-                  aria-label="Mål-kalorier per porsjon (skalerer prisen)"
-                  style={{
-                    width: "100%",
-                    height: 34,
-                    borderRadius: 8,
-                    border: "1px solid var(--em-line)",
-                    padding: "0 8px",
-                    fontSize: 13,
-                  }}
-                />
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <label className="em-checkrow" style={{ fontSize: 13, flex: "0 1 auto" }}>
-                    <input
-                      type="checkbox"
-                      checked={applyKcalAsDefault}
-                      onChange={(event) => setApplyKcalAsDefault(event.target.checked)}
-                    />
-                    Bruk som standard
-                  </label>
-                  <Tooltip content="Når dette er huket av, lagres kcal-målet ditt og brukes automatisk når du åpner en oppskrift – oppskriftens egen kcal per porsjon overstyres da. Er du innlogget, huskes valget på kontoen din; ellers lagres det i nettleseren. La det stå av for at hver oppskrift skal beholde sin naturlige porsjonsstørrelse.">
-                    <Icon name="help" size={15} />
-                  </Tooltip>
-                </div>
-              </div>
-
-              <hr className="em-divider" />
-
-              <div className="emd-rail__group">
-                <div className="em-eyebrow">Sorter</div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <select
-                    value={sortKey}
-                    onChange={(event) => setSortKey(event.target.value as SortKey)}
-                    aria-label="Sorter oppskrifter etter"
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      height: 34,
-                      borderRadius: 8,
-                      border: "1px solid var(--em-line)",
-                      padding: "0 8px",
-                      fontSize: 13,
-                    }}
-                  >
-                    {SORT_OPTIONS.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    className="em-filterchip"
-                    style={{ height: 34, opacity: sortKey === "relevance" ? 0.5 : 1 }}
-                    disabled={sortKey === "relevance"}
-                    aria-label={sortDir === "desc" ? "Høy til lav" : "Lav til høy"}
-                    onClick={() => setSortDir(sortDir === "desc" ? "asc" : "desc")}
-                  >
-                    {sortDir === "desc" ? "Høy–lav" : "Lav–høy"}
-                  </button>
-                </div>
-                {sortKey.startsWith("ratio-") ? (
-                  <p className="em-faint" style={{ fontSize: 12, margin: "6px 0 0" }}>
-                    {RATIO_CAVEAT}
-                  </p>
-                ) : null}
-              </div>
-
-              <hr className="em-divider" />
-
-              <DietFilter value={filters.diet} onChange={(diet) => update({ diet })} />
-
-              <hr className="em-divider" />
-
-              <CategoryFilterGroups
-                available={availableCategories}
-                counts={categoryCounts}
-                chosen={filters.categories}
-                onChange={(categories) => update({ categories })}
-              />
-
-              <hr className="em-divider" />
-
-              {MIN_SCORE_FILTERS.map(({ key, label }) => (
-                <MinScoreSlider
-                  key={key}
-                  label={label}
-                  value={filters[key]}
-                  onChange={(value) => update({ [key]: value })}
-                />
-              ))}
-
-              <hr className="em-divider" />
-
-              {allergenControl}
-            </ChoiceFields>{" "}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <strong style={{ fontSize: 14 }}>Filtrer og sorter</strong>
+              <button type="button" className="em-linkbtn" onClick={onReset}>
+                Nullstill
+              </button>
+            </div>
+            {children}
           </div>
         </div>
       </div>
     </aside>
   );
+}
+
+/** Filteret som et eget vindu på mobil, så lista bak blir stående der den er. */
+function FilterWindow({
+  results,
+  onReset,
+  onClose,
+  children,
+}: {
+  /** Teksten på knappen som lukker vinduet. */
+  results: string;
+  onReset: () => void;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Sheet
+      full
+      title="Filtrer og sorter"
+      headRight={
+        <button type="button" className="em-linkbtn em-filterwindow__reset" onClick={onReset}>
+          Nullstill
+        </button>
+      }
+      footer={
+        <button type="button" className="em-btn em-btn--primary em-btn--block" onClick={onClose}>
+          {results}
+        </button>
+      }
+      onClose={onClose}
+    >
+      <div className="em-filterwindow">{children}</div>
+    </Sheet>
+  );
+}
+
+interface ActiveFilter {
+  key: string;
+  label: string;
+  remove: () => void;
+}
+
+const MINIMUM_LABELS = {
+  minHealth: "Helse",
+  minEnvironment: "Miljø",
+  minEthics: "Etikk",
+} as const satisfies Partial<Record<keyof Filters, string>>;
+
+/** Filtrene som er på, så de kan vises og fjernes uten å åpne filterpanelet. */
+function activeFilters({
+  filters,
+  setFilters,
+  targetKcal,
+  setTargetKcal,
+  excludedAllergens,
+  toggleAllergen,
+}: {
+  filters: Filters;
+  setFilters: (filters: Filters) => void;
+  targetKcal: number | null;
+  setTargetKcal: (value: number | null) => void;
+  excludedAllergens: readonly Allergen[];
+  toggleAllergen: (allergen: Allergen) => void;
+}): ActiveFilter[] {
+  const categories = RECIPE_CATEGORY_DIMENSIONS.flatMap(({ key, categories }) => {
+    const chosen: readonly string[] = filters.categories[key];
+    return categories
+      .filter(({ id }) => chosen.includes(id))
+      .map(({ id, label }) => ({
+        key: `${key}-${id}`,
+        label,
+        remove: () =>
+          setFilters({
+            ...filters,
+            categories: {
+              ...filters.categories,
+              [key]: chosen.filter((other) => other !== id),
+            } as RecipeCategories,
+          }),
+      }));
+  });
+  const minimums = Object.entries(MINIMUM_LABELS).flatMap(([field, label]) =>
+    filters[field as keyof typeof MINIMUM_LABELS] > 0
+      ? [{ key: field, label, remove: () => setFilters({ ...filters, [field]: 0 }) }]
+      : [],
+  );
+  return [
+    ...categories,
+    ...minimums,
+    ...(targetKcal === null
+      ? []
+      : [{ key: "kcal", label: `${targetKcal} kcal`, remove: () => setTargetKcal(null) }]),
+    ...excludedAllergens.map((allergen) => ({
+      key: `allergen-${allergen}`,
+      label: `Uten ${ALLERGEN_LABELS_NB[allergen].toLowerCase()}`,
+      remove: () => toggleAllergen(allergen),
+    })),
+  ];
 }
 
 export function RecipesList({
@@ -402,6 +505,53 @@ export function RecipesList({
       excludedIngredientIds: exclusion.excludedIngredientIds.filter((current) => current !== id),
     });
 
+  const [filterOpen, setFilterOpen] = useState(false);
+  const active = activeFilters({
+    filters,
+    setFilters,
+    targetKcal,
+    setTargetKcal,
+    excludedAllergens: exclusion.excludedAllergens,
+    toggleAllergen,
+  });
+
+  const resetFilters = () => setFilters(DEFAULT_FILTERS);
+  const resultCount = `${results.length} ${results.length === 1 ? "oppskrift" : "oppskrifter"}`;
+  const filterFields = (
+    <FilterFields
+      ready={ready}
+      filters={filters}
+      setFilters={setFilters}
+      remember={remember}
+      setRemember={setRemember}
+      sortKey={sortKey}
+      setSortKey={setSortKey}
+      sortDir={sortDir}
+      setSortDir={setSortDir}
+      targetKcal={targetKcal}
+      setTargetKcal={setTargetKcal}
+      flushKcal={flushPrefs}
+      applyKcalAsDefault={applyKcalAsDefault}
+      setApplyKcalAsDefault={setApplyKcalAsDefault}
+      availableCategories={availableCategories}
+      categoryCounts={counts}
+      allergenControl={
+        <AllergenFilterControl
+          ingredients={ingredients}
+          excludedAllergens={exclusion.excludedAllergens}
+          excludedIngredientIds={exclusion.excludedIngredientIds}
+          onToggleAllergen={toggleAllergen}
+          onAddIngredient={addExcludedIngredient}
+          onRemoveIngredient={removeExcludedIngredient}
+          remember={remember}
+          setRemember={setRemember}
+          showAllergenInfo={showAllergenInfo}
+          setShowAllergenInfo={setShowAllergenInfo}
+        />
+      }
+    />
+  );
+
   return (
     <div className="emd-page">
       <div className="emd-pagehead">
@@ -411,12 +561,12 @@ export function RecipesList({
             Oppskrifter
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
-            {results.length} {results.length === 1 ? "oppskrift" : "oppskrifter"}
+            {resultCount}
           </p>
         </div>
       </div>
 
-      <div style={{ marginBottom: 18 }}>
+      <div className="em-searchrow">
         <div className="em-search">
           <Icon name="search" size={18} />
           <input
@@ -437,41 +587,49 @@ export function RecipesList({
             </button>
           ) : null}
         </div>
+        {/* Bare på mobil. Der ligger filteret i et eget vindu. */}
+        <div className="em-filterbar">
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm em-filterbar__open"
+            aria-haspopup="dialog"
+            aria-label={`Filtrer og sorter${active.length > 0 ? `, ${active.length} valgt` : ""}`}
+            onClick={() => setFilterOpen(true)}
+          >
+            Filtrer{active.length > 0 ? ` (${active.length})` : ""}
+            <Icon name="chevronDown" size={14} />
+          </button>
+          {active.length > 0 ? (
+            <div className="em-filterbar__chips">
+              {active.map(({ key, label, remove }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="em-filterchip"
+                  aria-label={`Fjern filteret ${label}`}
+                  onClick={remove}
+                >
+                  {label}
+                  <Icon name="close" size={11} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="emd-list">
-        <FilterRail
-          ready={ready}
-          filters={filters}
-          setFilters={setFilters}
-          remember={remember}
-          setRemember={setRemember}
-          sortKey={sortKey}
-          setSortKey={setSortKey}
-          sortDir={sortDir}
-          setSortDir={setSortDir}
-          targetKcal={targetKcal}
-          setTargetKcal={setTargetKcal}
-          flushKcal={flushPrefs}
-          applyKcalAsDefault={applyKcalAsDefault}
-          setApplyKcalAsDefault={setApplyKcalAsDefault}
-          availableCategories={availableCategories}
-          categoryCounts={counts}
-          allergenControl={
-            <AllergenFilterControl
-              ingredients={ingredients}
-              excludedAllergens={exclusion.excludedAllergens}
-              excludedIngredientIds={exclusion.excludedIngredientIds}
-              onToggleAllergen={toggleAllergen}
-              onAddIngredient={addExcludedIngredient}
-              onRemoveIngredient={removeExcludedIngredient}
-              remember={remember}
-              setRemember={setRemember}
-              showAllergenInfo={showAllergenInfo}
-              setShowAllergenInfo={setShowAllergenInfo}
-            />
-          }
-        />
+        {filterOpen ? (
+          <FilterWindow
+            results={`Vis ${resultCount}`}
+            onReset={resetFilters}
+            onClose={() => setFilterOpen(false)}
+          >
+            {filterFields}
+          </FilterWindow>
+        ) : (
+          <FilterRail onReset={resetFilters}>{filterFields}</FilterRail>
+        )}
         <div className="emd-listmain">
           {hidden.length > 0 ? (
             <div
@@ -520,7 +678,7 @@ export function RecipesList({
               />
             )
           ) : (
-            <div className="emd-cards">
+            <div className="emd-cards emd-cards--recipes">
               {results.map((recipe) => (
                 <RecipeCard
                   key={recipe.slug}

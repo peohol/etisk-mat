@@ -46,7 +46,7 @@ export function RecipeAdminBar({
       style={{
         margin: "14px 0 20px",
         border: "1px solid var(--em-line-strong)",
-        borderRadius: 12,
+        borderRadius: "var(--em-r)",
         background: "var(--em-surface)",
         padding: "10px 14px",
         display: "flex",

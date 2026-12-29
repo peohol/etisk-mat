@@ -31,15 +31,11 @@ export default function AdminError({
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+          className="em-btn em-btn--primary"
         >
           Last inn siden på nytt
         </button>
-        <button
-          type="button"
-          onClick={() => reset()}
-          className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
+        <button type="button" onClick={() => reset()} className="em-btn em-btn--ghost">
           Prøv igjen
         </button>
       </div>

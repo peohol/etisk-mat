@@ -35,28 +35,19 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
           <section
             key={section.kind}
             className="em-card em-card--pad"
-            style={{ display: "flex", flexDirection: "column", gap: 6 }}
+            style={{ display: "flex", flexDirection: "column", gap: 14 }}
           >
             <h2
               className="em-display"
-              style={{ fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}
+              style={{ fontSize: 19, display: "flex", alignItems: "center", gap: 8 }}
             >
               <Icon name={section.icon} size={18} /> {section.title}
             </h2>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              {items.map((favorite, index) => (
-                <div
-                  key={favorite.favoriteId}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    padding: "9px 0",
-                    borderTop: index === 0 ? undefined : "1px solid var(--em-line)",
-                  }}
-                >
+              {items.map((favorite) => (
+                <div key={favorite.favoriteId} className="em-listrow">
                   <EntityThumbnail imageUrl={favorite.imageUrl} icon={section.icon} size={36} />
-                  <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
+                  <span className="em-listrow__title">
                     {favorite.href ? (
                       <Link href={favorite.href}>{favorite.title}</Link>
                     ) : (

@@ -22,7 +22,7 @@ export function LoginGate({ title, body, next }: { title: string; body: string; 
         style={{
           width: 44,
           height: 44,
-          borderRadius: 12,
+          borderRadius: "var(--em-r)",
           background: "var(--em-accent-soft)",
           color: "var(--em-accent-ink)",
           display: "flex",

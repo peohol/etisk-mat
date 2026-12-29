@@ -68,7 +68,7 @@ const moduleStyle = {
 const inputStyle = {
   padding: "6px 9px",
   fontSize: 13.5,
-  borderRadius: 8,
+  borderRadius: "var(--em-r)",
   border: "1px solid var(--em-line-strong)",
   background: "var(--em-bg, #fff)",
   color: "inherit",
@@ -118,7 +118,7 @@ export function IngredientDisplayAdminModule({
   };
 
   return (
-    <section className="em-card em-card--pad" style={{ marginBottom: 22, maxWidth: 760 }}>
+    <section className="em-card em-card--pad emd-maincol" style={{ marginBottom: 22 }}>
       <div className="em-eyebrow">Admin: visningsnavn og kategori</div>
 
       {!editing ? (
@@ -381,7 +381,7 @@ export function DataBorrowAdminModule({
                     right: 0,
                     marginTop: 3,
                     border: "1px solid var(--em-line-strong)",
-                    borderRadius: 8,
+                    borderRadius: "var(--em-r)",
                     background: "var(--em-bg, #fff)",
                     boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
                     overflow: "hidden",
@@ -727,7 +727,7 @@ export function UnusedIngredientAdminModule({
             fontSize: 12.5,
             margin: "0 0 10px",
             padding: "8px 10px",
-            borderRadius: 8,
+            borderRadius: "var(--em-r)",
             background: "#fbe6de",
             color: "#9a3b2e",
           }}

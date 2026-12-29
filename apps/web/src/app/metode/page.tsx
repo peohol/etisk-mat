@@ -153,7 +153,7 @@ function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
           style={{
             width: 34,
             height: 34,
-            borderRadius: 9,
+            borderRadius: "var(--em-r)",
             flexShrink: 0,
             background: "var(--em-surface-sunken)",
             color: "var(--em-ink-2)",
@@ -265,7 +265,7 @@ export default function MetodePage() {
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 9,
+                  borderRadius: "var(--em-r)",
                   flexShrink: 0,
                   background: "var(--em-surface-sunken)",
                   color: "var(--em-ink-2)",

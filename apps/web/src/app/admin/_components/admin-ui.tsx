@@ -21,7 +21,7 @@ const PILL_TONE: Record<PillTone, string> = {
 export function Pill({ tone = "neutral", children }: { tone?: PillTone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${PILL_TONE[tone]}`}
+      className={`inline-flex items-center rounded-chip px-2 py-0.5 text-xs font-medium ${PILL_TONE[tone]}`}
     >
       {children}
     </span>
@@ -71,9 +71,7 @@ const BANNER_TONE: Record<PillTone, string> = {
 
 /** Tilbakemelding etter en handling (lagret, feil, ikke konfigurert …). */
 export function Banner({ tone = "neutral", children }: { tone?: PillTone; children: ReactNode }) {
-  return (
-    <p className={`mt-4 rounded-lg border p-3 text-sm ${BANNER_TONE[tone]}`}>{children}</p>
-  );
+  return <p className={`mt-4 rounded-lg border p-3 text-sm ${BANNER_TONE[tone]}`}>{children}</p>;
 }
 
 /** En seksjon med overskrift, valgfritt antall og valgfri forklaring. */

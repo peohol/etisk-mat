@@ -63,7 +63,7 @@ test.describe("U3 – oppskriftssiden", () => {
     const response = await page.goto(href as string);
     expect(response?.ok()).toBe(true);
     await expect(page.getByRole("heading", { name: "Ingredienser" })).toBeVisible();
-    await expect(page.getByText(/Fremgangsmåte|Forberedelser/).first()).toBeVisible();
+    await expect(page.getByText(/Fremgangsmåte|Forberedelser|Tilbereding/).first()).toBeVisible();
     // Skår-seksjonen (B1: reelle vurderinger ELLER ærlig «ikke vurdert»).
     await expect(page.getByText(/Slik skårer|Ikke vurdert/i).first()).toBeVisible();
   });

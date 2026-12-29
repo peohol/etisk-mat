@@ -2,6 +2,7 @@ import Link from "next/link";
 import { addDays } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { BreathingLogo } from "@/components/BreathingLogo";
 import { CalendarNotices } from "@/components/calendar/CalendarNotices";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
@@ -84,9 +85,15 @@ export default async function HomePage() {
           {calendar ? <TodaysDishes {...calendar} today={today} /> : null}
         </CalendarNotices>
       ) : null}
-      <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
-        <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
-        <p className="emd-hero__lede" style={{ maxWidth: 640 }}>
+      <section className="emd-hero">
+        <h1 className="emd-hero__title">
+          {/* Mobilen har ingen toppmeny, så logoen står her. */}
+          <span className="emd-hero__mark">
+            <BreathingLogo size={52} tone="clay" calm respectReducedMotion />
+          </span>
+          Etisk mat
+        </h1>
+        <p className="emd-hero__lede">
           Helse, miljø, dyrevelferd — i en hektisk hverdag kan det være vanskelig å velge riktig
           mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
           planeten — og som du har råd til.
@@ -98,38 +105,27 @@ export default async function HomePage() {
             </Link>
           </p>
         ) : null}
-        <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 18 }}>
-          Hva gjør Etisk mat spesiell?
-        </h2>
-        <div className="emd-cards">
+      </section>
+
+      <section>
+        <div className="emd-listbar emd-homehead">
+          <h2>Mest etikk per krone — Topp 3 oppskrifter</h2>
+          <Link href="/oppskrifter" className="em-linkbtn">
+            Se alle <Icon name="chevron" size={13} />
+          </Link>
+        </div>
+        <FeaturedRecipes items={ranked} serverInitial={serverInitial} />
+      </section>
+
+      <section className="emd-features">
+        <h2 className="emd-homehead">Hva gjør Etisk mat spesiell?</h2>
+        <div className="emd-features__grid">
           {FEATURE_CARDS.map((card) => (
-            <div
-              key={card.title}
-              className="em-card em-card--pad"
-              style={{ display: "flex", gap: 12 }}
-            >
-              <span
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 9,
-                  flexShrink: 0,
-                  background: "var(--em-accent-soft)",
-                  color: "var(--em-accent-ink)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icon name={card.icon} size={22} />
-              </span>
+            <div key={card.title} className="emd-feature">
+              <Icon name={card.icon} size={22} />
               <div>
-                <h3 className="em-cardtitle" style={{ marginBottom: 5 }}>
-                  {card.title}
-                </h3>
-                <p className="em-muted" style={{ fontSize: 14 }}>
-                  {card.text}
-                </p>
+                <h3 className="em-cardtitle">{card.title}</h3>
+                <p className="em-muted">{card.text}</p>
               </div>
             </div>
           ))}
@@ -143,18 +139,6 @@ export default async function HomePage() {
             for å få tilgang til alle funksjonene.
           </p>
         )}
-      </section>
-
-      <section style={{ marginBottom: 44 }}>
-        <div className="emd-listbar" style={{ marginBottom: 18 }}>
-          <h2 className="em-display" style={{ fontSize: 22 }}>
-            Mest etikk per krone — Topp 3 oppskrifter
-          </h2>
-          <Link href="/oppskrifter" className="em-linkbtn">
-            Se alle <Icon name="chevron" size={13} />
-          </Link>
-        </div>
-        <FeaturedRecipes items={ranked} serverInitial={serverInitial} />
       </section>
     </div>
   );

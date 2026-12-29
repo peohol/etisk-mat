@@ -103,7 +103,7 @@ export default async function NewRecipePage({
             placeholder={
               "Tittel\n\nIngredienser\n- 2 egg\n- 3 dl melk\n...\n\nFremgangsmåte\n1. ..."
             }
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-sm shadow-sm focus:border-gray-500 focus:outline-none"
+            className="mt-1 block w-full rounded border border-gray-300 px-3 py-2 font-mono text-sm"
           />
         </div>
 
@@ -116,7 +116,7 @@ export default async function NewRecipePage({
               id="sourceTitle"
               name="sourceTitle"
               type="text"
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none"
+              className="mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -129,7 +129,7 @@ export default async function NewRecipePage({
               type="url"
               placeholder="https://en.wikibooks.org/wiki/Cookbook:…"
               aria-describedby="sourceUrl-hjelp"
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none"
+              className="mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm"
             />
             <p id="sourceUrl-hjelp" className="mt-1 text-xs text-gray-600">
               Går lenken til Wikibooks Cookbook, henter systemet oppskriften derfra og bruker ikke
@@ -146,14 +146,11 @@ export default async function NewRecipePage({
             id="note"
             name="note"
             type="text"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none"
+            className="mt-1 block w-full rounded border border-gray-300 px-3 py-2 text-sm"
           />
         </div>
 
-        <button
-          type="submit"
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-        >
+        <button type="submit" className="em-btn em-btn--primary">
           Legg i innboks
         </button>
       </form>

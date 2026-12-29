@@ -29,12 +29,9 @@ function AttentionCard({
   tone: "action" | "review";
 }) {
   const accent = tone === "action" ? "border-amber-300 bg-amber-50" : "border-blue-200 bg-blue-50";
-  const badge = tone === "action" ? "bg-amber-200 text-amber-900" : "bg-blue-200 text-blue-900";
+  const badge = tone === "action" ? "bg-white text-amber-900" : "bg-white text-blue-900";
   return (
-    <Link
-      href={href}
-      className={`block rounded-xl border p-5 transition hover:shadow-sm ${accent}`}
-    >
+    <Link href={href} className={`block rounded-lg border p-5 ${accent}`}>
       <div className="flex items-center gap-3">
         <span
           className={`inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-base font-semibold ${badge}`}
@@ -70,7 +67,7 @@ function ToolLink({
 }) {
   return (
     <li>
-      <Link href={href} className="block em-card p-4 transition hover:shadow-md">
+      <Link href={href} className="block em-card p-4">
         <span className="font-medium text-gray-900">{title}</span>
         <span className="mt-1 block text-sm text-gray-600">{description}</span>
       </Link>

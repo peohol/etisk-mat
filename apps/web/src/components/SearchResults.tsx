@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { EmptyState, Icon } from "@etisk-mat/ui";
-import { EntityThumbnail } from "@/components/EntityThumbnail";
+import { LinkRow } from "@/components/LinkRow";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import type { IngredientSearchItem } from "@/lib/search-data";
@@ -142,7 +141,7 @@ export function SearchResults({
                   </button>
                 </div>
               ) : null}
-              <div className="emd-cards">
+              <div className="emd-cards emd-cards--recipes">
                 {recipeHits.map((recipe) => (
                   <RecipeCard
                     key={recipe.slug}
@@ -165,34 +164,17 @@ export function SearchResults({
               <div className="em-eyebrow" style={{ marginBottom: 12 }}>
                 Ingredienser · {ingredientHits.length}
               </div>
-              <div className="emd-cards">
+              <div className="emd-cards emd-cards--rows">
                 {ingredientHits.map((ingredient) => (
-                  <Link
+                  <LinkRow
                     key={ingredient.slug}
                     href={`/ingredienser/${ingredient.slug}`}
-                    className="em-card em-card--pad"
-                    style={{
-                      textDecoration: "none",
-                      color: "inherit",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                    }}
-                  >
-                    <EntityThumbnail
-                      imageUrl={ingredient.imageUrl}
-                      icon="ingredient"
-                      size={30}
-                      className="em-srcrow__icon"
-                    />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: 15 }}>{ingredient.name}</div>
-                      <div className="em-faint" style={{ fontSize: 12 }}>
-                        {ingredient.sub}
-                      </div>
-                    </div>
-                    <Icon name="chevron" size={15} style={{ color: "var(--em-ink-3)" }} />
-                  </Link>
+                    icon="ingredient"
+                    imageUrl={ingredient.imageUrl}
+                    thumbnailSize={30}
+                    title={ingredient.name}
+                    detail={ingredient.sub}
+                  />
                 ))}
               </div>
             </section>
