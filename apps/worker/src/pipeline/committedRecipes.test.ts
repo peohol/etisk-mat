@@ -10,6 +10,7 @@ import {
   detectUncertainEdibleWeightReviewIssues,
   ExtractedRecipe,
   Ingredient,
+  hasChickenFilletWeight,
   hasEstimatedQuantityNote,
   hasPackageWeightNote,
   inventedStepNumbers,
@@ -51,6 +52,11 @@ const DECIDED_QUANTITIES = [
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
 ];
+
+/** Matvaretabellens «porsjon» for rå kyllingfilet (03.205). Raden ligger i databasen og ikke i korpuset. */
+const CHICKEN_FILLET_PORTIONS = new Map([
+  ["ing-kyllingfilet", { grams: 195, foodName: "Kylling, filet, uten skinn, rå" }],
+]);
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
 
@@ -207,8 +213,14 @@ describe("oppskriftene i køen (#674)", () => {
   it("har ingen vekt per stykk som modellen har anslått", () => {
     const estimated = committed.flatMap(({ recipe }) =>
       recipe.ingredients
-        // Vekten av en vanlig norsk pakke er hentet fra butikkvaren, og notatet sier det (ADR 0184).
-        .filter((line) => withoutEstimatedPieceMass(line) !== line && !hasPackageWeightNote(line))
+        // Vekten av en vanlig norsk pakke er hentet fra butikkvaren, og av en hel kyllingfilet fra
+        // Matvaretabellen. Notatet sier det (ADR 0184 pkt. 12 og 19).
+        .filter(
+          (line) =>
+            withoutEstimatedPieceMass(line) !== line &&
+            !hasPackageWeightNote(line) &&
+            !hasChickenFilletWeight(line, CHICKEN_FILLET_PORTIONS.get(line.ingredientId)),
+        )
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(estimated).toEqual([]);
