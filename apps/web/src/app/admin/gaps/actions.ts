@@ -16,19 +16,19 @@ const TIME_BUDGET_MS = 40_000;
 export async function showNewVersions(): Promise<void> {
   await assertAdminAction();
   const project = openLiveProjector();
-  const outcome = { vist: 0, feilet: 0 };
+  const outcome = { vist: 0, feilet: 0, avbrutt: 0 };
   if (typeof project !== "string") {
     const deadline = Date.now() + TIME_BUDGET_MS;
     for (const { recipeId } of await loadNewVersions()) {
       if (Date.now() > deadline) break;
       const status = await project({ id: recipeId });
-      outcome[status === "live_ok" ? "vist" : "feilet"] += 1;
+      outcome[status === "live_ok" ? "vist" : status === "live_error" ? "avbrutt" : "feilet"] += 1;
     }
   }
   revalidatePath("/", "layout");
   redirect(
     typeof project === "string"
       ? "/admin/gaps?stoppet=1"
-      : `/admin/gaps?vist=${outcome.vist}&feilet=${outcome.feilet}`,
+      : `/admin/gaps?vist=${outcome.vist}&feilet=${outcome.feilet}&avbrutt=${outcome.avbrutt}`,
   );
 }

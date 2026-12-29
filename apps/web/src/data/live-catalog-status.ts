@@ -95,18 +95,23 @@ export interface NewVersionOfLiveRecipe {
 
 /**
  * Oppskrifter som er synlige, men i en eldre versjon enn den som er ferdig i køen. En kjøring endrer aldri versjonen på
- * nettstedet, så den nye vises først når redaktøren sier fra (ADR 0172). Ren.
+ * nettstedet, så den nye vises først når redaktøren sier fra (ADR 0172). Underoppskriftene følger med når en oppskrift
+ * vises, så en rett med en underoppskrift som ikke er synlig, må gjøres synlig for seg. Ren.
  */
 export function selectNewVersions(
   candidates: readonly PipelineCandidateView[],
   { readinessOf, titleOf, updatedAtOf }: CatalogReadinessLookup,
   live: ReadonlyMap<string, string>,
 ): NewVersionOfLiveRecipe[] {
+  const isUpdateOnly = (recipeId: string) => {
+    const readiness = readinessOf(recipeId);
+    return readiness.status === "ready" && readiness.recipeIds.every((id) => live.has(id));
+  };
   const newVersions = candidates.flatMap(({ id, status, recipeId }) =>
     status === "published" &&
     recipeId !== undefined &&
     isNewer(updatedAtOf(recipeId), live.get(recipeId)) &&
-    readinessOf(recipeId).status === "ready"
+    isUpdateOnly(recipeId)
       ? [{ candidateId: id, recipeId, title: titleOf(recipeId) }]
       : [],
   );

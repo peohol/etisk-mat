@@ -194,6 +194,18 @@ describe("bestilling av bare nye steg", () => {
     expect(prompt).toContain("dyktig norsk kokebokforfatter");
   });
 
+  it("skriver stegene også når en godkjenning publiserte oppskriften tidligere i kjøringen", async () => {
+    await writeFile(
+      file("candidates", `${id}.json`),
+      JSON.stringify({
+        ...(await loadCandidate(baseDir, id)),
+        statusChangedAt: new Date(Date.parse(requestedAt) + 60_000).toISOString(),
+      }),
+    );
+    await order();
+    expect(await status()).toBe("explained");
+  });
+
   it("legger inn utkastet når oppskriften alt er på vei gjennom kjøringen", async () => {
     await writeDraft();
     await writeFile(

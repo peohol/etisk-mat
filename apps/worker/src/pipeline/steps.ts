@@ -1803,7 +1803,7 @@ export async function recipeGuidedStepContext(
       // Samme mål som leseren får: ½ ts natron, ikke 2,3 g.
       const measure = practicalMeasure(line, ingredient);
       const amount = measure
-        ? `${fractionText(measure.quantity) ?? Math.round(measure.quantity)} ${measure.unit}`
+        ? `${fractionText(measure.quantity) ?? Number(measure.quantity.toFixed(measure.quantity < 10 ? 2 : 0))} ${measure.unit}`
         : displayQuantity !== undefined &&
           `${quantityText(displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? displayUnit}`;
       return {

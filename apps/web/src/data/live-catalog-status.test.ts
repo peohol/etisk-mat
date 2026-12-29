@@ -89,6 +89,22 @@ describe("selectNewVersions", () => {
       new Map(live === undefined ? [] : [[recipeId, live]]),
     ).map((recipe) => recipe.recipeId);
 
+  it("tar ikke med en rett der underoppskriften ikke er synlig, for den ville blitt vist samtidig", () => {
+    const withSubRecipe: CatalogReadinessLookup = {
+      ...catalog,
+      readinessOf: () => ({ status: "ready", recipeIds: ["recipe-pico", "recipe-guacamole"] }),
+    };
+    const old = "2026-12-26T08:00:00Z";
+    const pickWith = (live: string[]) =>
+      selectNewVersions(
+        [candidate({ recipeId: "recipe-guacamole" })],
+        withSubRecipe,
+        new Map(live.map((id) => [id, old])),
+      ).map((recipe) => recipe.recipeId);
+    expect(pickWith(["recipe-guacamole"])).toEqual([]);
+    expect(pickWith(["recipe-guacamole", "recipe-pico"])).toEqual(["recipe-guacamole"]);
+  });
+
   it("finner en synlig oppskrift som er eldre enn den ferdige versjonen", () => {
     expect(pick("recipe-1", "2026-12-26 08:51:40.775+00")).toEqual(["recipe-1"]);
   });

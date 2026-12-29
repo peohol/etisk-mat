@@ -44,18 +44,22 @@ export const maxDuration = 60;
 function NewVersionsOutcome({
   vist,
   feilet,
+  avbrutt,
   stoppet,
   remaining,
 }: {
   vist?: string;
   feilet?: string;
+  avbrutt?: string;
   stoppet?: string;
   remaining: number;
 }) {
   if (vist === undefined && stoppet === undefined) return null;
   const shown = Number(vist) || 0;
   const failed = Number(feilet) || 0;
-  const isDone = stoppet === undefined && failed === 0 && remaining === 0;
+  const interrupted = Number(avbrutt) || 0;
+  const notReached = remaining - failed - interrupted;
+  const isDone = stoppet === undefined && failed + interrupted + remaining === 0;
   const text = stoppet
     ? "Ingenting ble endret, fordi nettstedet ikke kan skrive til databasen akkurat nå."
     : [
@@ -65,7 +69,12 @@ function NewVersionsOutcome({
         ...(failed > 0
           ? [`${failed} kunne ikke oppdateres. Systemet må se på dem; å prøve igjen hjelper ikke.`]
           : []),
-        ...(remaining > failed ? [`${remaining - failed} gjenstår. Trykk en gang til.`] : []),
+        ...(interrupted > 0
+          ? [
+              `${interrupted} ble avbrutt av en feil. Prøv igjen; skjer det på nytt, må systemet se på dem.`,
+            ]
+          : []),
+        ...(notReached > 0 ? [`${notReached} gjenstår. Trykk en gang til.`] : []),
       ].join(" ");
   return (
     <p
@@ -90,7 +99,7 @@ function NewVersionsOutcome({
 export default async function AdminGapsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vist?: string; feilet?: string; stoppet?: string }>;
+  searchParams: Promise<{ vist?: string; feilet?: string; avbrutt?: string; stoppet?: string }>;
 }) {
   const outcome = await searchParams;
   const [gapState, recipeDecisions, publishedIngredients, liveIngredients, views, agentFillTasks] =

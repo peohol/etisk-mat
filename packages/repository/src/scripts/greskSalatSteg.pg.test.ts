@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   completeGeneratedSteps,
+  deriveRecipeEquipment,
   instructionSteps,
   planOverrideUndo,
   RecipeOverride,
@@ -108,6 +109,9 @@ describe.skipIf(!DATABASE_URL)("ny fremgangsmåte i redaktørendringen av gresk 
     const row = await current();
     expect(row.ingredients).toEqual(INGREDIENTS);
     expect(row.presentation.structuredSteps).toEqual(NEW_STEPS);
+    // Leseren ser utstyret stegene bruker, ikke de gamle bollene på oppskriften.
+    expect(row.presentation.equipment).toEqual(deriveRecipeEquipment(instructionSteps(NEW_STEPS)));
+    expect(row.presentation.equipment).toHaveLength(6);
     const parsed = RecipeOverride.safeParse({
       recipeId: row.recipe_id,
       ingredients: row.ingredients,

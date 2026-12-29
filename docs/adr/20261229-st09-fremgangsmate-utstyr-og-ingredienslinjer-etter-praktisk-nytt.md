@@ -48,8 +48,10 @@ mulig boller» er heller ikke et mål i seg selv.
    porsjonstall og mindre, og skjeer og stykk vises med ⅛, ¼, ⅓, ½, ⅔ og ¾. Et metrisk mål kilden selv oppgir («125 g»),
    avrundes ikke grovere enn til nærmeste 5.
 9. **Valgfrie ingredienser uten mengde beholdes**, vises med «valgfritt» og regnes ikke med. Koden leser av kildelinjen
-   om de er valgfrie, og de er ikke lenger en sak i køen. Dette erstatter ADR 0184 pkt. 10 for valgfrie linjer, og regel
-   ca1e3124 («valgfrie urter uten mengde fjernes»).
+   om de er valgfrie, og de er ikke lenger en sak i køen. Dette går foran ADR 0184 pkt. 10 for valgfrie linjer. Slik
+   tolker vi bestillingen, som ber om at valgfri hvitløk beholdes. Repo-eiers tidligere svar om at valgfrie urter uten
+   mengde fjernes (regel ca1e3124), er ikke endret; Kunnskap spør om det skal erstattes. Er svaret nei, tas slike
+   urter ut igjen.
 10. **Agenten skriver bare hvordan maten lages.** Alt som følger av oppskriften, legger koden til etterpå
     (`completeGeneratedSteps`): «finn frem»-stegene, mengder, kjøkkenvekt bare når noe veies, og utstyr teksten nevner.
     Teksten navngir maten («Tilsett løken»), ikke beholderen. En beholder oppkalt etter maten («løkbollen»)

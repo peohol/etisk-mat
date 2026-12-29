@@ -1,6 +1,11 @@
 import { existsSync } from "node:fs";
 import { rename } from "node:fs/promises";
-import { canRescoreCandidate, stepsOrderId, type RecipeCandidate } from "@etisk-mat/domain";
+import {
+  canRescoreCandidate,
+  stepsOrderId,
+  type ProvenanceRun,
+  type RecipeCandidate,
+} from "@etisk-mat/domain";
 import {
   clearDownstreamResponses,
   explanationArtifactExists,
@@ -24,18 +29,36 @@ import { advanceCandidate, type PipelineStores } from "./steps";
 /** Statuser der stegene uansett lages senere i kjøringen. Da legges bare utkastet inn. */
 const BEFORE_STEPS: ReadonlySet<string> = new Set(["evidence_gathered", "scored", "explained"]);
 
-/** Skal stegene lages på nytt for kandidaten? Et utkast flyttes når det er brukt, så kommandoen kan gjentas. */
-function isWaiting(
+/** Den siste gangen stegene ble skrevet for kandidaten. */
+async function latestStepRun(
   baseDir: string,
-  { id, recipeId, status, statusChangedAt }: RecipeCandidate,
+  { provenanceRunIds }: RecipeCandidate,
+): Promise<ProvenanceRun | undefined> {
+  for (const runId of [...provenanceRunIds].reverse()) {
+    const run = await loadRun(baseDir, runId);
+    if (run?.runType === "guided_step_generation" && run.status === "succeeded") return run;
+  }
+  return undefined;
+}
+
+/**
+ * Skal stegene lages på nytt for kandidaten? Kommandoen kan gjentas: et utkast flyttes når det er brukt, og ellers er
+ * bestillingen utført når stegene er skrevet etter den. Statusen sier ikke det, for en godkjenning kan ha publisert
+ * oppskriften tidligere i den samme kjøringen.
+ */
+async function isWaiting(
+  baseDir: string,
+  candidate: RecipeCandidate,
   orderedAt: ReadonlyMap<string, number>,
-): boolean {
+): Promise<boolean> {
+  const { id, recipeId, status } = candidate;
   const requestedAt = orderedAt.get(stepsOrderId(id));
   if (requestedAt === undefined || recipeId === undefined) return false;
   const hasDraft = existsSync(stepDraftPath(baseDir, recipeId));
-  return canRescoreCandidate(status)
-    ? hasDraft || Date.parse(statusChangedAt) < requestedAt
-    : hasDraft && BEFORE_STEPS.has(status);
+  if (!canRescoreCandidate(status)) return hasDraft && BEFORE_STEPS.has(status);
+  if (hasDraft) return true;
+  const writtenAt = (await latestStepRun(baseDir, candidate))?.startedAt;
+  return writtenAt === undefined || Date.parse(writtenAt) < requestedAt;
 }
 
 /** Legger inn utkastet og setter oppskriften tilbake til stegene. Gir hva som er i veien, hvis noe er det. */
@@ -88,13 +111,10 @@ const isOlder = (version: string, [major = 0, minor = 0]: readonly number[]) => 
 /** Ferdige oppskrifter og oppskrifter til vurdering der stegene er skrevet etter de gamle reglene. */
 export async function listOutdatedSteps(baseDir: string): Promise<string[]> {
   const outdated: string[] = [];
-  for (const { id, recipeId, status, provenanceRunIds } of await listCandidates(baseDir)) {
+  for (const candidate of await listCandidates(baseDir)) {
+    const { id, recipeId, status } = candidate;
     if (recipeId === undefined || !canRescoreCandidate(status)) continue;
-    let version = "0";
-    for (const runId of provenanceRunIds) {
-      const prompt = (await loadRun(baseDir, runId))?.promptVersion;
-      if (prompt?.promptKey === "guided-step-generation") version = prompt.version;
-    }
+    const version = (await latestStepRun(baseDir, candidate))?.promptVersion?.version ?? "0";
     if (!isOlder(version, FIRST_PRACTICAL_VERSION)) continue;
     const draft = existsSync(stepDraftPath(baseDir, recipeId)) ? ", har utkast" : "";
     outdated.push(`${id}  ${recipeId} (${status}${draft})`);
@@ -114,7 +134,7 @@ export async function rewriteOrderedSteps(
   const stuck: string[] = [];
   for (const candidate of candidates) {
     const { id, recipeId } = candidate;
-    if (recipeId === undefined || !isWaiting(baseDir, candidate, orderedAt)) continue;
+    if (recipeId === undefined || !(await isWaiting(baseDir, candidate, orderedAt))) continue;
     const problems = await rewriteSteps(baseDir, { ...candidate, recipeId }, stores, dryRun);
     if (problems.length === 0) moved.push(`  - ${recipeId} (${id})`);
     else stuck.push(`  - ${recipeId} (${id}): ${problems.join(" ")}`);
