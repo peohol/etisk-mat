@@ -1,0 +1,24 @@
+{
+  "recipeId": "recipe-amerikanske-pannekaker",
+  "steps": [
+    "Bland hvetemel, bakepulver, salt og eventuelt sukker i en stor bolle.",
+    "Tilsett melken, og rør til røren er glatt.",
+    "Skill egget. Rør plommen inn i røren, og ha hviten i en egen bolle.",
+    "Visp eggehviten stiv, og vend den forsiktig inn i røren. Vil du ha tyngre pannekaker, kan du vende inn hviten uten å piske den.",
+    "Hell røren i en varm, slippbelagt stekepanne, én øse om gangen. Stek til kantene er tørre og overflaten bobler. Snu, og stek til pannekaken er gyllen."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-hvetemel",
+      "note": "siktet, sammalt eller halvt av hver"
+    },
+    {
+      "ingredientId": "ing-mvt-melk",
+      "note": "eller kjernemelk, eller halvt av hver"
+    },
+    {
+      "ingredientId": "ing-mvt-egg",
+      "note": null
+    }
+  ]
+}

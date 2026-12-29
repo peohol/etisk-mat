@@ -333,6 +333,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
 - [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
+- [ ] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
+      ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
+      Gjenstår: steg-løpet kobler dem på, og Kunnskap kontrollerer visningen.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.
 

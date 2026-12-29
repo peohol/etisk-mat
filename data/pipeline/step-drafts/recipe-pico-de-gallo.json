@@ -1,0 +1,15 @@
+{
+  "recipeId": "recipe-pico-de-gallo",
+  "steps": [
+    "Skyll grønnsakene og korianderen. Fjern frøene fra tomatene og jalapeñoen.",
+    "Hakk tomat, løk og koriander, og finhakk jalapeño og hvitløk. Ha alt i en bolle.",
+    "Rør inn salt, pepper og limesaft, og smak til med chilisaus.",
+    "La salsaen stå i 30 minutter, så smakene setter seg."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "note": "uten frø, eller annen chili"
+    }
+  ]
+}
