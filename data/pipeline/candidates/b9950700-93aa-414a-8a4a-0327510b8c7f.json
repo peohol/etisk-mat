@@ -1,6 +1,6 @@
 {
   "id": "b9950700-93aa-414a-8a4a-0327510b8c7f",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Hake_in_Herby_Breadcrumbs",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:hake_in_herby_breadcrumbs",
@@ -29,8 +29,12 @@
     "7cc880d1-c61f-4877-a9f1-8a3153293022",
     "run-1798495380962-9935ccbf-e28e-4760-b09f-e26bd7658574",
     "run-1798495382473-6030eb65-ee18-48e0-885f-7216e554bfbf",
-    "run-1798495384634-e1fa51e0-0a83-4d0b-a5b6-eea36cefa54e"
+    "run-1798495384634-e1fa51e0-0a83-4d0b-a5b6-eea36cefa54e",
+    "39486999-829e-490d-ba78-11d947e9712f",
+    "run-1798536732198-3a338913-587a-4255-a69b-72d6178ad98e",
+    "run-1798536751369-4f32bbab-878b-4d73-af9c-6658d1633570",
+    "run-1798536769246-05d2b603-efc4-4f4d-b455-49921cf68ed0"
   ],
   "discoveredAt": "2026-12-28T19:15:28.476Z",
-  "statusChangedAt": "2026-12-28T22:03:04.774Z"
+  "statusChangedAt": "2026-12-29T09:32:49.431Z"
 }

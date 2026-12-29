@@ -2,21 +2,6 @@
   "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
   "issues": [
     {
-      "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line6",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "ingredientId": "ing-kyllingfilet",
-      "linePosition": 6,
-      "explanation": "«Kyllingfilet» er ikke med i skårene: mengden er «4 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "4 skinless boneless chicken breast halves, thinly sliced crosswise"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:56:00.643Z"
-    },
-    {
       "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-unused_equipment-saks",
       "kind": "unused_equipment",
       "severity": "warning",
@@ -25,22 +10,7 @@
       "equipmentName": "Saks",
       "explanation": "Utstyret «Saks» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "dismissed",
-      "detectedAt": "2026-12-28T20:56:00.643Z"
-    },
-    {
-      "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 7,
-        "resolvedLines": 7,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:56:00.643Z"
+      "detectedAt": "2026-12-29T09:32:49.231Z"
     }
   ]
 }

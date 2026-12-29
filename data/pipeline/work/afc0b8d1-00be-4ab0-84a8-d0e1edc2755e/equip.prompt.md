@@ -119,10 +119,8 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 9): Pepper står ikke i ingredienslisten, men steget i kilden sier «Season with pepper», uten mengde. Det brukes bare til å smake til. Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Steget i kilden sier «Season with pepper» uten mengde, og pepperen brukes bare til å smake til. Peders regel lar det stå uten mengde.
 - Ubrukt utstyr/beholder: Saks: Falsk alarm. Saksen brukes i steget «Klipp til 4 ark aluminiumsfolie på omtrent 50 cm», men sjekken leter etter ordet «saks». Utstyrslisten og stegene er riktige. Kontroll: Steget «Klipp til 4 ark aluminiumsfolie» krever saks, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.
-- Mangler vekt (linje 2): Appelsinskall har nå en godkjent vekt per volum, lånt fra revet pepperrot (0,2667 g/ml, regel 64783367). 4 ts (20 ml) blir ca. 5,3 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,267 g/ml er godkjent i egen kontroll. Kilden sier 4 tsp revet appelsinskall = 20 ml, som gir ca. 5,3 g. Ny kjøring er riktig steg.
-- Mangler vekt (linje 5): Cherrytomat har nå en godkjent vekt per volum, lånt fra moreller (0,6 g/ml, regel 64783367). 948 ml blir ca. 569 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,6 g/ml er godkjent i egen kontroll. Kilden sier 4 cups cherrytomater, delt i to = 948 ml, som gir ca. 569 g, 142 g per person. Ny kjøring er riktig steg.
+- Mangler vekt (linje 7): Kilden oppgir 4 kyllingfileter uten vekt. Regel 9591d72f (Peder 29.12.2026) gir 195 g per hele filet, porsjonen for rå filet uten skinn i Matvaretabellen (03.205). Antallet er uendret, og 4 × 195 g = 780 g, som er 195 g per person. Kontroll: Kilden sier «4 skinless boneless chicken breast halves, thinly sliced crosswise», uten vekt noe sted. Et «breast half» er det norske butikker selger som én hel filet, så antallet 4 er riktig, og skivene skjæres av hele fileter. Rådata fra Matvaretabellen 03.205 oppgir porsjon 195 g for rå filet uten skinn: 4 × 195 = 780 g, 195 g per person ved 4 porsjoner. Regel 9591d72f stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og notatet sier «anslått vekt». Tallet kan være noe høyt, slik kortet også sa.
 
 ## Oppskrift: Kylling i folie med appelsin, spinat og cherrytomater
 Ingredienser (posisjon i klammer):
@@ -132,7 +130,7 @@ Ingredienser (posisjon i klammer):
   [3] 0.75 ts Salt, kategori: krydder_urter
   [4] 948 ml Cherrytomat, kategori: grønnsak
   [5] 1 ss Olivenolje, kategori: fett_olje
-  [6] 4 stk Kyllingfilet (brystfileter uten skinn og bein), kategori: kjøtt
+  [6] 4 stk Kyllingfilet (anslått vekt, 195 g per filet; brystfileter uten skinn og bein), kategori: kjøtt
   [7] 224 g Spinat, kategori: grønnsak
   [8] Pepper (etter smak), kategori: krydder_urter
 
