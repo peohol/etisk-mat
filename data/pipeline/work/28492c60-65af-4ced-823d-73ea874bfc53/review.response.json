@@ -16,11 +16,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Muskatnøtten er valgfri i kilden, men vises ikke som valgfri. Notatet «en klype, malt» er beholdt."
-    },
-    {
-      "category": "annet",
-      "detail": "Oliven er tatt ut etter redaksjonens avgjørelse og nevnes ikke i de veiledede stegene. Pepper og muskatnøtt har ingen mengde og er ikke med i skårene. Det står i forklaringen."
+      "detail": "Oliven er satt inn igjen som valgfri ingrediens uten mengde. Den er ikke med i skårene, på samme måte som pepper og muskatnøtt, men forklaringen nevner bare de to siste."
     }
   ],
   "requiredActions": [],

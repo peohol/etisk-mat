@@ -3,246 +3,88 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: melne poteter, smør, melk, salt, pepper og eventuelt muskatnøtt. Du kan bruke kaffefløte eller matfløte i stedet for melken.",
+      "kind": "prep",
+      "text": "Skrell potetene, og skjær dem i terninger på 2–3 cm.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1000,
-          "displayUnit": "g",
-          "note": "ca. mengde"
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 60,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 60,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "note": "etter smak, og ca. 1 ss i kokevannet"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "note": "etter smak"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "note": "etter smak, kan sløyfes"
+          "recipeIngredientPosition": 0
         }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "potetskreller",
+        "kniv",
+        "skjærefjøl"
       ]
     },
     {
       "id": "s-1",
       "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyr: kjele, dørslag, potetpresse eller potetstapper, målebeger, liten skål til smøret, glass til melken, potetskreller, kniv, skjærefjøl, kjøkkenvekt, måleskjeer og sleiv.",
+      "kind": "cook",
+      "text": "Ha potetene i en kjele med omtrent 1,5 liter vann og 1 ss salt. Kok dem møre i 15–20 minutter, og hell av vannet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
       "equipment": [
-        "Kjele",
-        "Dørslag",
-        "Potetpresse eller potetstapper",
-        "Målebeger",
-        "Liten skål",
-        "Glass",
-        "Potetskreller",
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt",
-        "Måleskjeer",
-        "Sleiv"
-      ]
+        "kjele",
+        "målebeger",
+        "måleskjeer",
+        "dørslag"
+      ],
+      "timer": {
+        "durationSeconds": 900,
+        "label": "Kok potetene (15–20 minutter)",
+        "optional": true
+      }
     },
     {
       "id": "s-2",
       "order": 2,
-      "kind": "prep",
-      "text": "Skrell potetene, skjær dem i terninger på 2–3 cm og ha dem i kjelen.",
+      "kind": "combine",
+      "text": "Press potetene gjennom en potetpresse, og rør inn smør og melk. Uten potetpresse tilsetter du smør og melk først og moser alt med en potetstapper.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1000,
-          "displayUnit": "g",
-          "note": "i terninger"
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
-        "Potetskreller",
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt",
-        "Kjele"
+        "potetpresse eller potetstapper",
+        "kjele",
+        "kjøkkenvekt",
+        "målebeger",
+        "sleiv"
       ]
     },
     {
       "id": "s-3",
       "order": 3,
-      "kind": "measure",
-      "text": "Vei opp smøret og ha det i den lille skålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 60,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Kjøkkenvekt",
-        "Liten skål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "smorskal",
-          "label": "liten skål"
-        }
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "measure",
-      "text": "Mål opp melken i målebegeret og hell den over i glasset.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 60,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Glass"
-      ],
-      "introducesContainers": [
-        {
-          "id": "melkeglass",
-          "label": "glass"
-        }
-      ]
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "cook",
-      "text": "Hell ca. 1500 ml vann i kjelen og tilsett ca. 1 ss salt. Kok potetene i 15–20 minutter til de er møre.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "note": "i kokevannet"
-        }
-      ],
-      "equipment": [
-        "Kjele",
-        "Målebeger",
-        "Måleskjeer"
-      ],
-      "timer": {
-        "durationSeconds": 1200,
-        "label": "Kok potetene"
-      },
-      "sensoryCue": "til potetene er møre",
-      "dependsOn": [
-        "s-2"
-      ]
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "cook",
-      "text": "Hell potetene i dørslaget og la vannet renne av.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Dørslag",
-        "Kjele"
-      ],
-      "dependsOn": [
-        "s-5"
-      ]
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "combine",
-      "text": "Press potetene gjennom potetpressen ned i kjelen, og rør inn smøret fra den lille skålen og melken fra glasset. Bruker du potetstapper, har du poteter, smør og melk i kjelen først og moser alt sammen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 60,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 60,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Potetpresse eller potetstapper",
-        "Kjele",
-        "Liten skål",
-        "Glass",
-        "Sleiv"
-      ],
-      "usesContainerIds": [
-        "smorskal",
-        "melkeglass"
-      ],
-      "dependsOn": [
-        "s-3",
-        "s-4",
-        "s-6"
-      ]
-    },
-    {
-      "id": "s-8",
-      "order": 8,
-      "kind": "combine",
-      "text": "Smak til med salt, pepper og eventuelt muskatnøtt.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "note": "etter smak"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "note": "etter smak"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "note": "etter smak, kan sløyfes"
-        }
-      ],
-      "equipment": [
-        "Kjele",
-        "Sleiv"
-      ],
-      "dependsOn": [
-        "s-7"
-      ]
-    },
-    {
-      "id": "s-9",
-      "order": 9,
       "kind": "serve",
-      "text": "Server potetmosen varm.",
-      "dependsOn": [
-        "s-8"
+      "text": "Smak til med salt, pepper og eventuelt muskatnøtt, og server varm.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "sleiv"
       ]
     }
   ],
-  "confidence": 0.85,
+  "confidence": 0.9,
   "status": "needs_review"
 }

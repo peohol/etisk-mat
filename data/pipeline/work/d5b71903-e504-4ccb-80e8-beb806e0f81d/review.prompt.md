@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -73,6 +78,14 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Pepper ← «1 tbsp freshly-ground black pepper»
 [6] Sitronsaft (til å vende laksen i) ← «Freshly-squeezed lemon juice»
 
+Fremgangsmåten slik leseren ser den:
+1. Sett ovnen på 190 °C.
+2. Bland hvetemel, salt og pepper i en vid form. Ha pankoen i en annen form og sitronsaften i en stor bolle.
+3. Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.
+4. Dekk laksen med olivenolje, og legg den på et stekebrett.
+5. Stek laksen midt i ovnen i 27 minutter, eller til den er nesten gjennomstekt.
+6. Ta laksen ut, slå på grillelementet, og la det bli varmt. Sett laksen inn igjen under grillen til den er godt brunet.
+7. Server med en gang.
+
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Avviker fra kilden (linje 1): Kilden sier «skinless wild salmon fillets, pin bones removed». Notatet sa bare «villaks», mens ingrediensen er vanlig laks og alle tallene gjelder oppdrettslaks, som er det vanlige i norske butikker. Det nye notatet beholder kildens opplysninger og sier hva tallene gjelder. Mengde og steg er uendret. Kontroll: Lest mot kildelinjen: «4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed». Notatet beholder uten skinn og bein, sier at kilden bruker villaks, og sier riktig at næring, klima og dyrevelferd gjelder oppdrettslaks. Mengde, steg og skårer er uendret i forhåndsvisningen.
-- Uklar/uspesifisert mengde (linje 3): Kilden sier «Coat with olive oil and place on a sheet pan», uten mengde, og laksen stekes i ovnen. Peder har avgjort at slik olje regnes som 3 g fett per 100 g mat (regel ff216e70). Oljen smøres utenpå paneringen, så laksen, pankoen, melet, saltet og pepperen teller, med bare det som fester seg: 672 + 59,25 + 30,24 + 4,52 + 2,09 = 768,10 g. 768,10 × 3 ÷ 100 ÷ 0,99 = 23 g. Sitronsaften er væske uten mengde og er holdt utenfor. Stegene oppgir ikke noe annet fett. Kontrollert uavhengig i #900. Kontroll: Kilden sier «Coat with olive oil and place on a sheet pan» uten mengde, og laksen stekes i ovn. Regel ff216e70 dekker linjen. Oljen smøres utenpå paneringen, så laksen og paneringen som fester seg teller: 672 + 59,25 + 30,24 + 4,52 + 2,09 = 768,10 g. 768,10 × 3 ÷ 100 ÷ 0,99 = 23,3, altså 23 g. Kilden nevner ikke annet fett, og sitronsaft uten mengde er riktig holdt utenfor. Oljen gir 51,3 kcal per porsjon. Laksens andel av kaloriene går da fra 81,8 til 73,6 %, som gir dyrevelferd 51,93, likt forhåndsvisningen. Etikken følger av de tre andre skårene. Mengden er merket som anslag.

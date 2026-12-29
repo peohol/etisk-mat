@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (66,6) har svært lav konfidens (20 %). Én av sju linjer (laurbærblad) fikk ikke masse, og norsk logistikk/sesong/kjølekjede er ikke vurdert. Ærlig fremstilt i forklaring og forbehold, men tallet bør vises som foreløpig."
+        "detail": "Miljøskåren (omtrent 67) har svært lav sikkerhet, 20 %. Laurbærbladet har ingen vekt, og norsk logistikk, sesong og kjølekjede er ikke vurdert. Det står i forbeholdene, og tallet bør leses som et grovt anslag."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "stk-linjene (løk 1 stk, gulrot 2 stk, hvitløk 2 stk) løses via standardvekter; g/ml/ss-linjene (linser 225 g, vann 1440 ml, olivenolje 2 ss) er sporbare. Redaksjonens beskjed om linje 1 er fulgt: olivenolje står med 2 ss (øvre verdi i kildens «1–2 tbsp»-intervall) i de strukturerte feltene uten dublert mengdenotat – ingen ny tallverdi."
+        "detail": "Løk, gulrot og hvitløk er oppgitt i stykk og regnet med standardvekter. Kilden sier 1–2 ss olivenolje, og den høyeste verdien er brukt. Med 1 ss blir det mindre fett enn vist."
       }
     ],
     "requiredActions": [],

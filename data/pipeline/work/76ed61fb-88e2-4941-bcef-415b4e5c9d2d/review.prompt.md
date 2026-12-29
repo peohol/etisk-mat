@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -73,11 +78,20 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Crème fraîche ← «1 tbsp crème fraîche»
 [6] Dill ← «1 tbsp fresh dill, chopped»
 [7] Pepperrot ← «1 tsp horseradish, freshly grated»
-[8] Pepper (etter smak, en klype) ← «1 pinch of black pepper, freshly ground»
-[9] Salt (etter smak, en klype) ← «1 pinch of salt»
+[8] Pepper (en klype, etter smak) ← «1 pinch of black pepper, freshly ground»
+[9] Salt (en klype, etter smak) ← «1 pinch of salt»
 [10] Pasta ← «9 oz (250 g) spaghetti»
 [11] Sitron (til pynt) ← «a slice of lemon»
-[12] Dill (til pynt, noen blader til pynt) ← «some dill leaves»
+[12] Dill (noen blader, til pynt) ← «some dill leaves»
+
+Fremgangsmåten slik leseren ser den:
+1. Hakk løken og dillen, og riv pepperroten. Skjær laksen i biter til slutt.
+2. Kok spagettien, og hell av vannet. Lag sausen imens.
+3. Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.
+4. Tilsett laksen, og stek i 3 minutter til.
+5. Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.
+6. La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.
+7. Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden sier «1 pinch of black pepper, freshly ground», og steget smaker til med pepper. En klype er ikke en målbar mengde. Regel 6b54d4c1 dekker pepper som smakes til, og en klype salt er tidligere godkjent under den. Kontroll: Kilden sier «1 pinch», og steget er å smake til med pepper. En klype er ingen målbar mengde, og bidraget er ubetydelig. Notatet beholder «en klype». Dekket av regel 6b54d4c1.

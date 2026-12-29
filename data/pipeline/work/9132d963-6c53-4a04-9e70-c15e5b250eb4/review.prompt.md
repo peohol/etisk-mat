@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -74,6 +79,15 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [6] Chiliflak (etter smak) ← «Crushed red pepper flakes, to taste»
 [7] Salt (etter smak) ← «Salt to taste»
 [8] Feta (eller et alternativ til feta) ← «1 cup feta cheese or feta substitute (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Hakk hvitløken, og skjær løken i skiver.
+2. Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.
+3. Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.
+4. Tilsett løken etter kort tid, og stek den til den er lett brunet.
+5. Tilsett pekannøttene, og stek i 2 minutter.
+6. Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.
+7. Ha sausen over pastaen, og server med feta om du vil.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 7): Regel 1170f1de (avgjort av repo-eier 26.12.2026): tørkede krydder kan stå uten mengde når kilden sier «etter smak» uten tall. Kildelinjen er «Crushed red pepper flakes, to taste». Chiliflak er et tørket krydder (kategori krydder og urter) og smakstilsetning, ikke hovedingrediens. Det brukes i steg 3 (varmes i oljen med hvitløken), så linjen skal ikke fjernes. Kilden oppgir ingen mengde noe sted i linjen. Kontroll: Godkjent. Kilden (Cookbook:Pecan_Spinach_Pasta) er lest direkte 26.12.2026: «Crushed red pepper flakes, to taste». Verken ingredienslinjen, stegene eller notatene oppgir en mengde. Chiliflak er et tørket krydder som varmes i oljen med hvitløken, og er smakstilsetning, ikke hovedingrediens. Regel 1170f1de (avgjort 26.12.2026) lar slike linjer stå uten mengde når kilden sier «etter smak». Linjen vises som «etter smak» og er ikke med i skårene.

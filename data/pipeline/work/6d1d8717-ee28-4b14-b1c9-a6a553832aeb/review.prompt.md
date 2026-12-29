@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -78,6 +83,14 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [10] Salt (etter smak) ← «salt»
 [11] Pepper (etter smak) ← «freshly ground black pepper»
 [12] Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller couscous) ← «rice or couscous»
+
+Fremgangsmåten slik leseren ser den:
+1. Skjær paprikaen i terninger, og hakk hvitløken. Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver, og del brokkolien i små buketter.
+2. Fres paprika og hvitløk i olivenoljen i en stor stekepanne på middels varme i noen minutter.
+3. Tilsett sjampinjong og aubergine, og stek i 5 minutter. Rør ofte.
+4. Hell væsken av kikertene. Rør dem inn sammen med tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk. Kok risen imens.
+5. Rør inn basilikum og brokkoli, og la det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.
+6. Smak til med salt og pepper, og server med risen.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Mangler vekt (linje 10): Kilden oppgir «8–12 fresh basil leaves», og linjen er 12 stk med countedUnit «blad» uten vekt. Regel 806a24f3 (Peder 29.12.2026) sier at urter oppgitt i blader vises med antallet uten å telle i skårene. En ny kjøring lukker problemet, og mengden er uendret. Kontroll: Kilden sier «8–12 fresh basil leaves (preferably Thai basil)». Linjen er 12 stk med countedUnit «blad», etter regelen om høyeste verdi, og kilden oppgir verken gram, volum, bunt eller kvist. Regel 806a24f3 stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026: antallet vises, men teller ikke i skårene. En ny kjøring uten endret mengde er riktig. Etter kjøringen må det kontrolleres at problemet er lukket, at linjen vises som «12 blad», og at leseren får vite at den ikke er regnet med.

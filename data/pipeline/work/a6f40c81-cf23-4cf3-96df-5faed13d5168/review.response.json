@@ -17,6 +17,10 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Kilden oppgir ikke salt, så saltinnholdet gjelder bare det som finnes i råvarene."
+    },
+    {
+      "category": "formell_inkonsistens",
+      "detail": "Ingredienslisten sier vineddik, mens stegene sier hvitvinseddik, som er det kilden bruker. Sorten kunne stått på linjen også. Skårene påvirkes ikke."
     }
   ],
   "requiredActions": [],

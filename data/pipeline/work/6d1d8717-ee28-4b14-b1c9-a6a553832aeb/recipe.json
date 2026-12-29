@@ -165,60 +165,31 @@
     }
   ],
   "equipment": [
-    "Kniv",
-    "Skjærefjøl",
-    "Paprikabolle",
-    "Auberginebolle",
-    "Kjøkkenvekt",
-    "Brokkolibolle",
-    "Dørslag",
-    "Kikertbolle",
-    "Måleskjeer",
-    "Liten krydderskål",
-    "Basilikumskål",
-    "Stor stekepanne",
-    "Stekespade",
-    "Lokk",
-    "Riskjele"
+    "kniv",
+    "skjærefjøl",
+    "kjøkkenvekt",
+    "stor stekepanne med lokk",
+    "måleskjeer",
+    "stekespade",
+    "dørslag",
+    "kjele"
   ],
-  "preparationSteps": [
-    "Skjær paprikaen i terninger, og hakk hvitløken.",
-    "Del auberginen i fire på langs, og skjær den i skiver.",
-    "Skjær sjampinjongene i skiver.",
-    "Del brokkolien i små buketter.",
-    "Hell væsken av kikertene."
-  ],
-  "cookingSteps": [
-    "Fres paprika og hvitløk i olivenoljen på middels varme i noen minutter.",
-    "Tilsett sjampinjong og aubergine, og stek videre i 5 minutter. Rør ofte.",
-    "Rør inn de hermetiske tomatene med væsken, kikertene og estragonen.",
-    "Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
-    "Rør inn basilikum og brokkoli.",
-    "La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
-    "Smak til med salt og svart pepper.",
-    "Server med ris."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Skjær paprikaen i terninger, og hakk hvitløken.",
-    "Del auberginen i fire på langs, og skjær den i skiver.",
-    "Skjær sjampinjongene i skiver.",
-    "Del brokkolien i små buketter.",
-    "Hell væsken av kikertene.",
-    "Fres paprika og hvitløk i olivenoljen på middels varme i noen minutter.",
-    "Tilsett sjampinjong og aubergine, og stek videre i 5 minutter. Rør ofte.",
-    "Rør inn de hermetiske tomatene med væsken, kikertene og estragonen.",
-    "Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
-    "Rør inn basilikum og brokkoli.",
-    "La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
-    "Smak til med salt og svart pepper.",
-    "Server med ris."
+    "Skjær paprikaen i terninger, og hakk hvitløken. Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver, og del brokkolien i små buketter.",
+    "Fres paprika og hvitløk i olivenoljen i en stor stekepanne på middels varme i noen minutter.",
+    "Tilsett sjampinjong og aubergine, og stek i 5 minutter. Rør ofte.",
+    "Hell væsken av kikertene. Rør dem inn sammen med tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk. Kok risen imens.",
+    "Rør inn basilikum og brokkoli, og la det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+    "Smak til med salt og pepper, og server med risen."
   ],
   "structuredSteps": [
     {
-      "id": "s-0",
+      "id": "gather-ingredients",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: grønn paprika, hvitløk, aubergine, sjampinjong, brokkoli og fersk basilikum. Ta også frem hermetiske tomater, hermetiske kikerter, estragon, olivenolje, salt og svart pepper, og ris til servering.",
+      "text": "Finn frem ingrediensene.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -277,9 +248,7 @@
           "recipeIngredientPosition": 11
         },
         {
-          "recipeIngredientPosition": 12,
-          "displayQuantity": 220,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 12
         }
       ],
       "equipment": [],
@@ -288,27 +257,76 @@
       "dependsOn": []
     },
     {
-      "id": "s-1",
+      "id": "gather-equipment",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyret: kniv, skjærefjøl, paprikabolle, auberginebolle, kjøkkenvekt, brokkolibolle, dørslag, kikertbolle, måleskjeer, liten krydderskål, basilikumskål, stor stekepanne, stekespade, lokk og riskjele.",
+      "text": "Finn frem utstyret.",
       "ingredientRefs": [],
       "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Paprikabolle",
-        "Auberginebolle",
-        "Kjøkkenvekt",
-        "Brokkolibolle",
-        "Dørslag",
-        "Kikertbolle",
-        "Måleskjeer",
-        "Liten krydderskål",
-        "Basilikumskål",
-        "Stor stekepanne",
-        "Stekespade",
-        "Lokk",
-        "Riskjele"
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt",
+        "stor stekepanne med lokk",
+        "måleskjeer",
+        "stekespade",
+        "dørslag",
+        "kjele"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-0",
+      "order": 2,
+      "kind": "prep",
+      "text": "Skjær paprikaen i terninger, og hakk hvitløken. Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver, og del brokkolien i små buketter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 3,
+      "kind": "cook",
+      "text": "Fres paprika og hvitløk i olivenoljen i en stor stekepanne på middels varme i noen minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor stekepanne med lokk",
+        "måleskjeer",
+        "stekespade"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -316,216 +334,20 @@
     },
     {
       "id": "s-2",
-      "order": 2,
-      "kind": "prep",
-      "text": "Skjær paprikaen i terninger, og hakk hvitløken. Ha begge deler i paprikabollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 2,
-          "displayUnit": "stk"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Paprikabolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "paprikabolle",
-          "label": "paprikabolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver. Ha alt i auberginebollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 8,
-          "displayUnit": "stk"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Auberginebolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "auberginebolle",
-          "label": "auberginebolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-4",
       "order": 4,
-      "kind": "prep",
-      "text": "Del brokkolien i små buketter, og ha dem i brokkolibollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 8,
-          "displayQuantity": 250,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt",
-        "Brokkolibolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "brokkolibolle",
-          "label": "brokkolibolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "prep",
-      "text": "Hell kikertene i dørslaget, så væsken renner av, og ha dem i kikertbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 400,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Dørslag",
-        "Kikertbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "kikertbolle",
-          "label": "kikertbolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "measure",
-      "text": "Mål opp estragonen i en liten krydderskål.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 7,
-          "displayQuantity": 0.5,
-          "displayUnit": "ts"
-        }
-      ],
-      "equipment": [
-        "Måleskjeer",
-        "Liten krydderskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "liten-krydderskal",
-          "label": "liten krydderskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "prep",
-      "text": "Plukk basilikumbladene, og ha dem i basilikumskålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 9,
-          "displayQuantity": 12,
-          "displayUnit": "stk"
-        }
-      ],
-      "equipment": [
-        "Basilikumskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "basilikumskal",
-          "label": "basilikumskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-8",
-      "order": 8,
       "kind": "cook",
-      "text": "Fres paprikaen og hvitløken fra paprikabollen i olivenoljen i en stor stekepanne på middels varme i noen minutter.",
+      "text": "Tilsett sjampinjong og aubergine, og stek i 5 minutter. Rør ofte.",
       "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        }
-      ],
-      "equipment": [
-        "Stor stekepanne",
-        "Stekespade",
-        "Måleskjeer",
-        "Paprikabolle"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "paprikabolle"
-      ],
-      "dependsOn": [
-        "s-2"
-      ]
-    },
-    {
-      "id": "s-9",
-      "order": 9,
-      "kind": "cook",
-      "text": "Tilsett sjampinjongen og auberginen fra auberginebollen, og stek videre i 5 minutter. Rør ofte.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3
-        },
         {
           "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 3
         }
       ],
       "equipment": [
-        "Stor stekepanne",
-        "Stekespade",
-        "Auberginebolle"
+        "stor stekepanne med lokk",
+        "stekespade"
       ],
       "timer": {
         "durationSeconds": 300,
@@ -533,62 +355,34 @@
         "optional": true
       },
       "introducesContainers": [],
-      "usesContainerIds": [
-        "auberginebolle"
-      ],
-      "dependsOn": [
-        "s-3",
-        "s-8"
-      ]
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
-      "id": "s-10",
-      "order": 10,
-      "kind": "combine",
-      "text": "Rør inn de hermetiske tomatene med væsken, kikertene fra kikertbollen og estragonen fra krydderskålen.",
+      "id": "s-3",
+      "order": 5,
+      "kind": "cook",
+      "text": "Hell væsken av kikertene. Rør dem inn sammen med tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk. Kok risen imens.",
       "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 400,
-          "displayUnit": "g"
-        },
         {
           "recipeIngredientPosition": 6
         },
         {
-          "recipeIngredientPosition": 7
-        }
-      ],
-      "equipment": [
-        "Stor stekepanne",
-        "Stekespade",
-        "Kikertbolle",
-        "Liten krydderskål"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "kikertbolle",
-        "liten-krydderskal"
-      ],
-      "dependsOn": [
-        "s-5",
-        "s-6",
-        "s-9"
-      ]
-    },
-    {
-      "id": "s-11",
-      "order": 11,
-      "kind": "cook",
-      "text": "Legg lokk på pannen, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
-      "ingredientRefs": [
+          "recipeIngredientPosition": 5
+        },
         {
-          "recipeIngredientPosition": 3
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 12
         }
       ],
       "equipment": [
-        "Stor stekepanne",
-        "Lokk"
+        "dørslag",
+        "stor stekepanne med lokk",
+        "måleskjeer",
+        "stekespade",
+        "kjele"
       ],
       "timer": {
         "durationSeconds": 600,
@@ -597,50 +391,24 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-10"
-      ],
-      "sensoryCue": "til auberginen begynner å bli myk"
-    },
-    {
-      "id": "s-12",
-      "order": 12,
-      "kind": "cook",
-      "text": "Kok risen i riskjelen, så den er klar til servering.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 12,
-          "displayQuantity": 220,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Kjøkkenvekt",
-        "Riskjele"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-13",
-      "order": 13,
+      "id": "s-4",
+      "order": 6,
       "kind": "cook",
-      "text": "Rør inn basilikumen fra basilikumskålen og brokkolien fra brokkolibollen. La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+      "text": "Rør inn basilikum og brokkoli, og la det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 8
+          "recipeIngredientPosition": 9
         },
         {
-          "recipeIngredientPosition": 9
+          "recipeIngredientPosition": 8
         }
       ],
       "equipment": [
-        "Stor stekepanne",
-        "Lokk",
-        "Stekespade",
-        "Basilikumskål",
-        "Brokkolibolle"
+        "stor stekepanne med lokk",
+        "stekespade"
       ],
       "timer": {
         "durationSeconds": 480,
@@ -648,59 +416,29 @@
         "optional": true
       },
       "introducesContainers": [],
-      "usesContainerIds": [
-        "basilikumskal",
-        "brokkolibolle"
-      ],
-      "dependsOn": [
-        "s-4",
-        "s-7",
-        "s-11"
-      ],
-      "sensoryCue": "til brokkolien er klart grønn"
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
-      "id": "s-14",
-      "order": 14,
-      "kind": "cook",
-      "text": "Smak til med salt og svart pepper.",
+      "id": "s-5",
+      "order": 7,
+      "kind": "serve",
+      "text": "Smak til med salt og pepper, og server med risen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 10
         },
         {
           "recipeIngredientPosition": 11
-        }
-      ],
-      "equipment": [
-        "Stor stekepanne"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": [
-        "s-13"
-      ]
-    },
-    {
-      "id": "s-15",
-      "order": 15,
-      "kind": "serve",
-      "text": "Server med risen.",
-      "ingredientRefs": [
+        },
         {
           "recipeIngredientPosition": 12
         }
       ],
-      "equipment": [
-        "Stor stekepanne",
-        "Riskjele"
-      ],
+      "equipment": [],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-12",
-        "s-14"
-      ]
+      "dependsOn": []
     }
   ],
   "source": {
@@ -1582,5 +1320,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:17.795Z",
-  "updatedAt": "2026-12-29T09:32:49.524Z"
+  "updatedAt": "2026-12-29T10:35:55.261Z"
 }

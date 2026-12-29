@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -71,11 +76,19 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [3] Olivenolje (eller avokadoolje) ← «2 tablespoons avocado oil or olive oil»
 [4] Salt (etter smak) ← «Salt to taste»
 [5] Pepper (etter smak) ← «Pepper to taste»
-[6] Lysing ← «2 ea. (200 g) hake fillets»
+[6] Lysing (til sammen 200 g) ← «2 ea. (200 g) hake fillets»
 [7] Egg ← «1 egg, beaten»
 [8] Sitronsaft (litt, til å dryppe over) ← «Lemon juice»
 [9] Olivenolje (anslått mengde; litt, til å dryppe over fisken før steking) ← «a little oil»
 [10] Salat (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med) ← «dressed salad»
+
+Fremgangsmåten slik leseren ser den:
+1. Forvarm ovnen til 180 °C.
+2. Hakk persillen. Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor. Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig. Ha den i en dyp tallerken.
+3. Pisk egget lett i en annen dyp tallerken.
+4. Vend filetene først i egget og så i urteblandingen, til de er jevnt dekket.
+5. Legg filetene i en ildfast form, og drypp over litt olivenolje. Stek i 20 minutter, til paneringen er brun.
+6. Drypp litt sitronsaft over fisken, og server med salat med dressing.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 11): Kilden serverer fisken med salat uten å oppgi mengde. Regel ae2fcaee (Peder 29.12.2026) gir 100 g per person, porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Oppskriften er til 2 porsjoner, så 2 × 100 g = 200 g. Dressingen har ingen mengde i kilden og er ikke med. Kontroll: Kilden sier «Serve with a dressed salad» uten mengde, altså salat som tilbehør og ikke pynt. Oppskriften er til 2 («servings = 2 persons»), så 2 × 100 g = 200 g. Regel ae2fcaee stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og 100 g er porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Næringen er bladsalat (06.058), som passer med grønn salat. Notatet sier at mengden er anslått og at dressingen ikke er regnet med, så energi og fett er noe for lave. Endringen i helse (73 til 79) og miljø (53 til 63) er rimelig når 200 g salat kommer til.

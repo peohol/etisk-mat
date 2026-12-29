@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -65,12 +70,19 @@ Forklaring (teknisk): Salt (en klype) er uten mengde og inngår ikke. Helse (hea
 Forbehold: Salt er oppgitt som en klype uten vekt og er ikke med i skårene. Saltinnholdet i retten er derfor litt høyere enn det som er regnet med. | Sukkeret er valgfritt i oppskriften, men er regnet med i skårene. | Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Hvetemel ← «120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)»
+[0] Hvetemel (siktet, sammalt eller halvt av hver) ← «120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)»
 [1] Bakepulver ← «1 ½ tsp baking powder»
 [2] Salt (en klype) ← «1 pinch salt»
-[3] Melk ← «250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk)»
-[4] Egg (delt) ← «1 egg, separated»
+[3] Melk (eller kjernemelk, eller halvt av hver) ← «250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk)»
+[4] Egg ← «1 egg, separated»
 [5] Sukker (valgfritt) ← «1 tbsp white sugar (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Bland hvetemel, bakepulver, salt og eventuelt sukker i en stor bolle.
+2. Tilsett melken, og rør til røren er glatt.
+3. Skill egget. Rør plommen inn i røren, og ha hviten i en egen bolle.
+4. Visp eggehviten stiv, og vend den forsiktig inn i røren. Vil du ha tyngre pannekaker, kan du vende inn hviten uten å piske den.
+5. Hell røren i en varm, slippbelagt stekepanne, én øse om gangen. Stek til kantene er tørre og overflaten bobler. Snu, og stek til pannekaken er gyllen.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 3): Kilden (Cookbook:Pancakes_(North_American), råteksten lest 26.12.2026) sier «1 pinch salt». «Pinch» er en klype og ikke et mål med kjent vekt, og kilden oppgir ingen annen mengde. Regel 6b54d4c1 lar salt stå uten mengde når mengden er liten og ikke tallfestet, og «en klype» salt er tidligere godkjent under den. Rettens skårer endres ikke.

@@ -1,16 +1,4 @@
 {
   "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-  "issues": [
-    {
-      "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-unused_equipment-saks",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "equipmentName": "Saks",
-      "explanation": "Utstyret «Saks» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "dismissed",
-      "detectedAt": "2026-12-29T09:32:49.231Z"
-    }
-  ]
+  "issues": []
 }

@@ -3,200 +3,38 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: ferdigkokt, varm ris, svarte bønner på boks, hermetiske tomater med grønn chili og spisskummen.",
+      "kind": "cook",
+      "text": "Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 474,
-          "displayUnit": "ml"
+          "recipeIngredientPosition": 1
         },
         {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 420,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 2
         },
         {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 280,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 0.5,
-          "displayUnit": "ts"
+          "recipeIngredientPosition": 3
         }
+      ],
+      "equipment": [
+        "dørslag",
+        "middels stor kjele",
+        "måleskjeer",
+        "sleiv"
       ]
     },
     {
       "id": "s-1",
       "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyret: dørslag, bønnebolle, målebeger, risbolle, måleskjeer, liten krydderskål, middels stor kjele og sleiv.",
-      "equipment": [
-        "Dørslag",
-        "Bønnebolle",
-        "Målebeger",
-        "Risbolle",
-        "Måleskjeer",
-        "Liten krydderskål",
-        "Middels stor kjele",
-        "Sleiv"
-      ]
-    },
-    {
-      "id": "s-2",
-      "order": 2,
-      "kind": "prep",
-      "text": "Hell de svarte bønnene i dørslaget, så væsken renner av. Ha dem i bønnebollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 420,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Dørslag",
-        "Bønnebolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "bonnebolle",
-          "label": "bønnebolle"
-        }
-      ]
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "measure",
-      "text": "Mål opp spisskummenen i en liten krydderskål.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 0.5,
-          "displayUnit": "ts"
-        }
-      ],
-      "equipment": [
-        "Måleskjeer",
-        "Liten krydderskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "liten-krydderskal",
-          "label": "liten krydderskål"
-        }
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "measure",
-      "text": "Mål opp den ferdigkokte risen i målebegeret, og ha den i risbollen. Hold den varm.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 474,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Risbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "risbolle",
-          "label": "risbolle"
-        }
-      ]
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "combine",
-      "text": "Bland bønnene fra bønnebollen, de hermetiske tomatene med chili og spisskummenen fra krydderskålen i en middels stor kjele.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 280,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 3
-        }
-      ],
-      "equipment": [
-        "Middels stor kjele",
-        "Sleiv",
-        "Bønnebolle",
-        "Liten krydderskål"
-      ],
-      "usesContainerIds": [
-        "bonnebolle",
-        "liten-krydderskal"
-      ],
-      "dependsOn": [
-        "s-2",
-        "s-3"
-      ]
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "cook",
-      "text": "Varm blandingen i kjelen til den er gjennomvarm.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        },
-        {
-          "recipeIngredientPosition": 3
-        }
-      ],
-      "equipment": [
-        "Middels stor kjele",
-        "Sleiv"
-      ],
-      "dependsOn": [
-        "s-5"
-      ],
-      "sensoryCue": "til blandingen er gjennomvarm"
-    },
-    {
-      "id": "s-7",
-      "order": 7,
       "kind": "serve",
-      "text": "Server blandingen fra kjelen over den varme risen fra risbollen.",
+      "text": "Server over varm, ferdigkokt ris.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
-        "Middels stor kjele",
-        "Risbolle"
-      ],
-      "usesContainerIds": [
-        "risbolle"
-      ],
-      "dependsOn": [
-        "s-4",
-        "s-6"
+        "målebeger"
       ]
     }
   ],

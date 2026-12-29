@@ -3,10 +3,10 @@
   "result": {
     "steps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: tomater, løk og fersk koriander, olivenolje, sitronsaft, dijonsennep og salt, og jalapeño og honning hvis du vil ha det i.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -16,14 +16,12 @@
           {
             "recipeIngredientPosition": 1,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "liten"
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 2,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "valgfritt"
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 3,
@@ -33,8 +31,7 @@
           {
             "recipeIngredientPosition": 4,
             "displayQuantity": 1,
-            "displayUnit": "ss",
-            "note": "ferskpresset"
+            "displayUnit": "ss"
           },
           {
             "recipeIngredientPosition": 5,
@@ -44,16 +41,13 @@
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 1,
-            "displayUnit": "ts",
-            "note": "valgfritt; eller sukker"
+            "displayUnit": "ts"
           },
           {
-            "recipeIngredientPosition": 7,
-            "note": "etter smak"
+            "recipeIngredientPosition": 7
           },
           {
-            "recipeIngredientPosition": 8,
-            "note": "til pynt; eller persille"
+            "recipeIngredientPosition": 8
           }
         ],
         "equipment": [],
@@ -62,114 +56,30 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: kniv, skjærefjøl, måleskjeer, visp, sleiv, en salatbolle til grønnsakene, en liten dressingskål til dressingen og en liten urteskål til korianderen.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Måleskjeer",
-          "Visp",
-          "Sleiv",
-          "Salatbolle",
-          "Dressingskål",
-          "Urteskål"
+          "kniv",
+          "skjærefjøl",
+          "bolle",
+          "liten bolle",
+          "måleskjeer",
+          "visp",
+          "sleiv",
+          "lokk eller plastfolie"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Skjær tomatene i terninger og finhakk løken. Ha alt i salatbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 4,
-            "displayUnit": "stk",
-            "note": "i terninger"
-          },
-          {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "finhakket"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Salatbolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "salatbolle",
-            "label": "salatbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-3",
-        "order": 3,
-        "kind": "prep",
-        "text": "Fjern frøene fra jalapeñoen hvis du bruker den, finhakk den og ha den i salatbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "finhakket, uten frø; valgfritt"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Salatbolle"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle"
-        ],
-        "dependsOn": [
-          "s-2"
-        ]
-      },
-      {
-        "id": "s-4",
-        "order": 4,
-        "kind": "prep",
-        "text": "Hakk korianderen og ha den i urteskålen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 8,
-            "note": "hakket"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Urteskål"
-        ],
-        "introducesContainers": [
-          {
-            "id": "urteskal",
-            "label": "urteskål"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "combine",
-        "text": "Bland tomat, løk og jalapeño i salatbollen.",
+        "text": "Skjær tomatene i terninger, og finhakk løken. Bruker du jalapeño, fjerner du frøene og finhakker den. Ha alt i en bolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -178,170 +88,115 @@
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "note": "valgfritt"
+            "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
-          "Salatbolle",
-          "Sleiv"
+          "kniv",
+          "skjærefjøl",
+          "bolle"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle"
-        ],
-        "dependsOn": [
-          "s-2",
-          "s-3"
-        ]
-      },
-      {
-        "id": "s-6",
-        "order": 6,
-        "kind": "combine",
-        "text": "Mål opp olivenolje, sitronsaft, dijonsennep og eventuelt honning i dressingskålen. Tilsett en klype salt, og visp til dressingen er jevn.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 2,
-            "displayUnit": "ss"
-          },
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 1,
-            "displayUnit": "ss"
-          },
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 1,
-            "displayUnit": "ts"
-          },
-          {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "note": "valgfritt"
-          },
-          {
-            "recipeIngredientPosition": 7,
-            "note": "en klype"
-          }
-        ],
-        "equipment": [
-          "Måleskjeer",
-          "Visp",
-          "Dressingskål"
-        ],
-        "introducesContainers": [
-          {
-            "id": "dressingskal",
-            "label": "dressingskål"
-          }
-        ],
         "usesContainerIds": [],
-        "dependsOn": [],
-        "sensoryCue": "til dressingen er jevn"
+        "dependsOn": []
       },
       {
-        "id": "s-7",
-        "order": 7,
+        "id": "s-1",
+        "order": 3,
         "kind": "combine",
-        "text": "Hell dressingen fra dressingskålen over grønnsakene i salatbollen, og vend forsiktig til alt er dekket.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Salatbolle",
-          "Dressingskål",
-          "Sleiv"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle",
-          "dressingskal"
-        ],
-        "dependsOn": [
-          "s-5",
-          "s-6"
-        ]
-      },
-      {
-        "id": "s-8",
-        "order": 8,
-        "kind": "combine",
-        "text": "Smak til salaten i salatbollen med salt, og eventuelt mer sitronsaft eller honning.",
+        "text": "Visp sammen olivenolje, sitronsaft, dijonsennep, eventuelt honning og en klype salt i en liten bolle.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 7,
-            "note": "etter smak"
+            "recipeIngredientPosition": 3
           },
           {
-            "recipeIngredientPosition": 4,
-            "note": "mer etter smak"
+            "recipeIngredientPosition": 4
           },
           {
-            "recipeIngredientPosition": 6,
-            "note": "mer etter smak"
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [
-          "Salatbolle"
+          "liten bolle",
+          "måleskjeer",
+          "visp"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle"
-        ],
-        "dependsOn": [
-          "s-7"
-        ]
+        "usesContainerIds": [],
+        "dependsOn": []
       },
       {
-        "id": "s-9",
-        "order": 9,
+        "id": "s-2",
+        "order": 4,
+        "kind": "combine",
+        "text": "Hell dressingen over tomatblandingen, og vend forsiktig til alt er dekket. Smak til med salt, og eventuelt mer sitronsaft eller honning.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "bolle",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
         "kind": "wait",
-        "text": "Dekk til salatbollen, og sett den i kjøleskapet i minst 30 minutter.",
+        "text": "Dekk til bollen, og sett salaten i kjøleskapet i minst 30 minutter.",
         "ingredientRefs": [],
         "equipment": [
-          "Salatbolle"
+          "bolle",
+          "lokk eller plastfolie"
         ],
         "timer": {
           "durationSeconds": 1800,
-          "label": "Avkjøl salaten",
-          "optional": false
+          "label": "Avkjøl salaten (minst 30 minutter)",
+          "optional": true
         },
         "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle"
-        ],
-        "dependsOn": [
-          "s-8"
-        ]
+        "usesContainerIds": [],
+        "dependsOn": []
       },
       {
-        "id": "s-10",
-        "order": 10,
+        "id": "s-4",
+        "order": 6,
         "kind": "serve",
-        "text": "Dryss korianderen fra urteskålen over salaten i salatbollen, og server salaten kald.",
+        "text": "Hakk korianderen, dryss den over, og server salaten kald.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 8,
-            "note": "til pynt"
+            "recipeIngredientPosition": 8
           }
         ],
         "equipment": [
-          "Salatbolle",
-          "Urteskål"
+          "kniv",
+          "skjærefjøl"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle",
-          "urteskal"
-        ],
-        "dependsOn": [
-          "s-4",
-          "s-9"
-        ]
+        "usesContainerIds": [],
+        "dependsOn": []
       }
     ],
-    "confidence": 0.8,
+    "confidence": 0.9,
     "status": "needs_review"
   }
 }

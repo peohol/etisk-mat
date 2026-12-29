@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -34,7 +39,7 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Frikadeller av kalv og svin (4 porsjoner, 9 ulike ingredienser).
+Frikadeller av kalv og svin (4 porsjoner, 10 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Frikadeller (Danish Meatballs) (src-wikibooks-cookbook).
@@ -69,11 +74,18 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [1] Svinekjøtt ← «250 grams ground pork»
 [2] Egg (stort) ← «1 large egg»
 [3] Løk ← «1 onion, finely chopped»
-[4] Brødsmuler (omtrent 20 % av volumet) ← «20% by volume (about ¾ cup) of bread crumbs»
+[4] Brødsmuler ← «20% by volume (about ¾ cup) of bread crumbs»
 [5] Pepper (etter smak) ← «Pepper to taste»
 [6] Salt (etter smak) ← «Salt to taste»
 [7] Persille (etter smak) ← «Ground parsley to taste»
 [8] Smør (anslått mengde; rikelig, til steking) ← «Butter»
+[9] Hvitløk ← «Minced garlic (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Finhakk løken og eventuelt hvitløken.
+2. Bland kalvekjøttet, svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.
+3. Form farsen til små, flate kaker, og legg dem på et fat.
+4. Stek kakene i rikelig med smør i en varm stekepanne til de er gjennomstekt.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden skriver bare «Butter», og steget sier at kakene stekes i rikelig med smør i stekepanne. Ingen mengde er oppgitt. Regel ede46865 gjelder: 3 g fett per 100 g mat som stekes i panne. Hele farsen ligger i kontakt med smøret: kalv 250 g, svin 250 g, egg, løk og brødsmuler (linje 0–4), 786 g. 786 × 3 ÷ 100 = 23,6 g fett, delt på 82 % fett i smør = 28,8 g, rundet til 29 g. Salt, pepper og persille har ikke mengde og teller ikke. Det er ikke annet fett i pannen, og det er ikke frityr. «Rikelig» gjelder det som er i pannen; regelen anslår det som blir med i maten. Kontroll: Kilden sier bare «Butter» og «Fry in hot skillet with lots of butter», uten mengde. Alt i farsen (linje 0–4) blandes og ligger i kontakt med smøret, og det er ikke annet fett i pannen. Ikke frityr. Regnet etter: 250 + 250 + 55 + 160 + 71 = 786 g; 786 × 3 ÷ 100 ÷ 0,82 = 28,8 g, rundet til 29 g, etter regel ede46865.

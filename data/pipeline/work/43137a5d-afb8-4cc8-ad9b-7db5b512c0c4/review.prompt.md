@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -65,7 +70,7 @@ Forklaring (teknisk): Alle 11 ingredienslinjer har mengde. Pitabrødet er regnet
 Forbehold: Pitabrødet er regnet med 75 g per porsjon, fordi kilden ikke oppgir mengden. | All oljen til steking er regnet med, selv om noe kan bli igjen i pannen. | Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Kikerter (tørre, bløtlagt over natten) ← «2 cups (480 g) chickpeas, drained»
+[0] Kikerter (bløtlagt over natten) ← «2 cups (480 g) chickpeas, drained»
 [1] Hvitløk ← «4 cloves of garlic, peeled and sliced»
 [2] Persille ← «4 tablespoon parsley, chopped»
 [3] Løk ← «1 onion, cut into chunks»
@@ -75,7 +80,16 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [7] Bakepulver ← «1 teaspoon baking powder»
 [8] Hvetemel ← «6 tablespoon flour»
 [9] Solsikkeolje (til steking (solsikke- eller maisolje)) ← «½ cup vegetable oil (sunflower or corn oil) for frying»
-[10] Pitabrød (til servering) ← kildelinjen er ikke registrert
+[10] Pitabrød (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← kildelinjen er ikke registrert
+
+Fremgangsmåten slik leseren ser den:
+1. Kvelden før: Legg kikertene i en bolle, og dekk dem godt med vann. De sveller mye, så vannet bør stå minst 5 cm over.
+2. Hell av vannet, og skyll og tørk kikertene.
+3. Skjær hvitløken i skiver, del løken i biter og hakk persillen.
+4. Kjør kikertene til en puré i en foodprosessor eller blender. Tilsett hvitløk, løk, persille, korianderfrø, spisskummen, kajennepepper, bakepulver og hvetemel, og kjør til alt er godt blandet.
+5. Form massen til baller på omtrent 1 ss hver.
+6. Varm oljen i en middels stor stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.
+7. La falafelen renne av seg på kjøkkenpapir, og server med pitabrød.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Falafel på Wikibooks, lest 26.12.2026) oppgir verken antall eller intervall. Vurdert som hovedrett, fordi oppskriften serveres med ett pitabrød per person. Hele retten er 1127 g og 3184 kcal ved 4 porsjoner, hvorav 300 g er pitabrød (75 g per person). Uten pitabrød er det 827 g. Pitabrød regnet med ca. 260 kcal per 100 g (mitt overslag) gir ca. 780 kcal, så resten er ca. 2400 kcal. Ved 6 porsjoner: 827/6 = 138 g falafelråvarer (tørre kikerter, som omtrent dobler vekten i bløt) + 75 g pitabrød = ca. 213 g, og 2400/6 + 195 = ca. 595 kcal. Det er 80 g tørre kikerter per person, en vanlig til raus middagsporsjon. Ved 4 porsjoner blir det 120 g tørre kikerter og ca. 800 kcal per person, mye for en middag uten annet tilbehør. Kilden sier at kikertene blir ca. 4 kopper etter bløtlegging, altså over 60 baller på 1 ss, eller minst 10 per person ved 6 porsjoner. Usikkerhet: kilden har også retten i kategorien tilbehør, og da ville antallet vært høyere. Kontroll: Mitt eget anslag, notert før jeg så forslaget, var 6 (godtok 5–7). 480 g tørre kikerter gir 80 g per person, og ca. 1,2 kg ferdig masse gir rundt 200 g falafel eller 11 baller per person. Med pitabrød blir det ca. 590 kcal, litt mindre i praksis fordi noe stekeolje blir igjen i pannen. Kilden oppgir ikke antall porsjoner. Pitabrødet følger riktig med (75 g per person).

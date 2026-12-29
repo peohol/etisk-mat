@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -34,7 +39,7 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Tabbouleh (8 porsjoner, 9 ulike ingredienser).
+Tabbouleh (8 porsjoner, 10 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Tabbouleh I (src-wikibooks-cookbook).
@@ -66,15 +71,24 @@ Forbehold: Pepper og muskatnøtt har ingen oppgitt mengde og er ikke med i skår
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Bulgurgryn (tørr) ← «1 cup (240 ml) bulgur wheat (medium grind)»
-[1] Olivenolje (½ kopp) ← «½ cup (120 ml) olive oil»
-[2] Sitronsaft (½ kopp) ← «½ cup (120 ml) lemon juice»
+[1] Olivenolje ← «½ cup (120 ml) olive oil»
+[2] Sitronsaft ← «½ cup (120 ml) lemon juice»
 [3] Salt ← «1 tbsp salt»
-[4] Pepper (etter smak, etter behov) ← «Ground black pepper»
+[4] Pepper (etter smak) ← «Ground black pepper»
 [5] Persille (vanlig norsk bunt, 26 g spiselig vekt) ← «1 bunch parsley (Italian or curly)»
 [6] Paprika (grønn) ← «½ green bell pepper (optional)»
 [7] Paprika (rød) ← «½ red bell pepper (optional)»
 [8] Muskatnøtt (en klype, malt) ← «1 dash of ground nutmeg (optional)»
-[9] Tomat (2–3 modne, uten frø) ← «2–3 ripe tomatoes (optionally peeled)»
+[9] Tomat (modne, uten frø) ← «2–3 ripe tomatoes (optionally peeled)»
+[10] Oliven ← «Sliced ripe olives (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Dekk bulguren med kokende vann i en stor bolle, og la den stå i 5 minutter. Hell av vannet.
+2. Rør inn sitronsaft, olivenolje, salt og pepper, og sett bollen kaldt mens du hakker grønnsakene.
+3. Fjern de groveste stilkene fra persillen, og finhakk den. Bruker du paprika, fjerner du kjernehuset og finhakker den.
+4. Vil du skrelle tomatene, legger du dem i kokende vann i 20 sekunder og skyller dem i kaldt vann, så løsner skallet. Fjern frøene, og finhakk tomatene.
+5. Bland grønnsakene inn i bulguren, og eventuelt oliven og muskatnøtt.
+6. Sett salaten kaldt i minst 4 timer.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden (Cookbook:Tabbouleh_I, råteksten lest 26.12.2026) sier «Sliced ripe olives (optional)», uten mengde verken i ingredienslisten eller i fremgangsmåten («Mix all vegetables along with olives and nutmeg into the wheat»). Ingen mengde kan hentes, og vi skal ikke anslå en.

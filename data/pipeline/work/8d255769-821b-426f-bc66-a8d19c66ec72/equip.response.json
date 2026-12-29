@@ -3,124 +3,24 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: hermetiske tomater, koriander, serranochili, løk, salt og pepper. Du kan bruke hvitløk i tillegg til eller i stedet for pepperen.",
+      "kind": "prep",
+      "text": "Finhakk løken, og ha den i en blender eller foodprosessor.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 454,
-          "displayUnit": "g",
-          "note": "1 boks"
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "1 bunt"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 6,
-          "displayUnit": "stk",
-          "note": "serrano, etter ønsket styrke, begynn med 3"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 0.5,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "note": "og/eller hvitløk, etter smak"
+          "recipeIngredientPosition": 3
         }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "blender eller foodprosessor"
       ]
     },
     {
       "id": "s-1",
       "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyr: blender, kniv, skjærefjøl, måleskjeer og en middels bolle til koriander og chili.",
-      "equipment": [
-        "Blender",
-        "Kniv",
-        "Skjærefjøl",
-        "Måleskjeer",
-        "Middels bolle"
-      ]
-    },
-    {
-      "id": "s-2",
-      "order": 2,
       "kind": "prep",
-      "text": "Skyll og hakk korianderen, og ha den i den middels store bollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "1 bunt, hakket"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Middels bolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "urtebolle",
-          "label": "middels bolle"
-        }
-      ]
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Skyll og hakk chilien, og ha den i den middels store bollen sammen med korianderen. Begynn med 3 chilier hvis du er usikker på styrken. Vask hendene godt etterpå.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 6,
-          "displayUnit": "stk",
-          "note": "serrano, etter ønsket styrke, begynn med 3"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Middels bolle"
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "prep",
-      "text": "Finhakk løken og ha den i blenderen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 0.5,
-          "displayUnit": "stk",
-          "note": "finhakket"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Blender"
-      ]
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "combine",
-      "text": "Tilsett koriander og chili fra den middels store bollen i blenderen.",
+      "text": "Skyll korianderen og chilien. Start med 3 chilier, og bruk flere hvis du vil ha sterkere salsa. Skjær bort bare det nederste av korianderstilkene, hakk alt, og ha det i blenderen. Vask hendene godt etterpå, og ikke ta deg i øynene.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
@@ -130,73 +30,47 @@
         }
       ],
       "equipment": [
-        "Blender",
-        "Middels bolle"
-      ],
-      "usesContainerIds": [
-        "urtebolle"
-      ],
-      "dependsOn": [
-        "s-2",
-        "s-3",
-        "s-4"
+        "dørslag",
+        "kniv",
+        "skjærefjøl",
+        "blender eller foodprosessor"
       ]
     },
     {
-      "id": "s-6",
-      "order": 6,
+      "id": "s-2",
+      "order": 2,
       "kind": "combine",
-      "text": "Tilsett de hermetiske tomatene og saltet i blenderen.",
+      "text": "Tilsett tomatene og saltet, og kjør forsiktig til salsaen er blandet, men ikke helt glatt.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 454,
-          "displayUnit": "g",
-          "note": "1 boks"
+          "recipeIngredientPosition": 0
         },
         {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
+          "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
-        "Blender",
-        "Måleskjeer"
-      ],
-      "dependsOn": [
-        "s-5"
+        "blender eller foodprosessor",
+        "måleskjeer"
       ]
     },
     {
-      "id": "s-7",
-      "order": 7,
-      "kind": "combine",
-      "text": "Kjør blenderen forsiktig til ingrediensene er blandet, men ikke helt glatte. Smak til med pepper og/eller hvitløk.",
+      "id": "s-3",
+      "order": 3,
+      "kind": "serve",
+      "text": "Smak eventuelt til med pepper og/eller finhakket hvitløk, og server kald.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 5,
-          "note": "og/eller hvitløk, etter smak"
+          "recipeIngredientPosition": 5
         }
       ],
       "equipment": [
-        "Blender"
-      ],
-      "sensoryCue": "til salsaen er blandet, men fortsatt har biter",
-      "dependsOn": [
-        "s-6"
-      ]
-    },
-    {
-      "id": "s-8",
-      "order": 8,
-      "kind": "serve",
-      "text": "Server salsaen kald.",
-      "dependsOn": [
-        "s-7"
+        "kniv",
+        "skjærefjøl",
+        "skje"
       ]
     }
   ],
-  "confidence": 0.8,
+  "confidence": 0.9,
   "status": "needs_review"
 }

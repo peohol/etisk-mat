@@ -3,298 +3,135 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: bulgur, persille og tomater, olivenolje, sitronsaft, salt, pepper og muskatnøtt, og grønn og rød paprika hvis du vil ha det i.",
+      "kind": "wait",
+      "text": "Dekk bulguren med kokende vann i en stor bolle, og la den stå i 5 minutter. Hell av vannet.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 240,
-          "displayUnit": "ml",
-          "note": "tørr"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "bunt"
-        },
-        {
-          "recipeIngredientPosition": 9,
-          "displayQuantity": 3,
-          "displayUnit": "stk",
-          "note": "2–3 modne"
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 120,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 120,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "note": "malt, etter smak"
-        },
-        {
-          "recipeIngredientPosition": 8,
-          "note": "en klype, malt"
-        },
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 0.5,
-          "displayUnit": "stk",
-          "note": "grønn; valgfritt"
-        },
-        {
-          "recipeIngredientPosition": 7,
-          "displayQuantity": 0.5,
-          "displayUnit": "stk",
-          "note": "rød; valgfritt"
+          "recipeIngredientPosition": 0
         }
-      ]
+      ],
+      "equipment": [
+        "stor bolle",
+        "målebeger",
+        "kjele",
+        "dørslag"
+      ],
+      "timer": {
+        "durationSeconds": 300,
+        "label": "La bulguren trekke",
+        "optional": true
+      }
     },
     {
       "id": "s-1",
       "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyr: kjele, dørslag, kniv, skjærefjøl, målebeger, måleskjeer, sleiv, en stor bolle til salaten og en mellomstor grønnsaksbolle til de hakkede grønnsakene.",
+      "kind": "combine",
+      "text": "Rør inn sitronsaft, olivenolje, salt og pepper, og sett bollen kaldt mens du hakker grønnsakene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
       "equipment": [
-        "Kjele",
-        "Dørslag",
-        "Kniv",
-        "Skjærefjøl",
-        "Målebeger",
-        "Måleskjeer",
-        "Sleiv",
-        "Stor bolle",
-        "Grønnsaksbolle"
+        "stor bolle",
+        "målebeger",
+        "måleskjeer",
+        "sleiv"
       ]
     },
     {
       "id": "s-2",
       "order": 2,
       "kind": "prep",
-      "text": "Kok opp vann i kjelen. Ha bulguren i den store bollen, dekk den med kokende vann og la den stå i 5 minutter. Hell av vannet i dørslaget, og ha bulguren tilbake i den store bollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 240,
-          "displayUnit": "ml",
-          "note": "tørr"
-        }
-      ],
-      "equipment": [
-        "Kjele",
-        "Målebeger",
-        "Dørslag",
-        "Stor bolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "stor-bolle",
-          "label": "stor bolle"
-        }
-      ],
-      "timer": {
-        "durationSeconds": 300,
-        "label": "La bulguren trekke",
-        "optional": false
-      }
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Mål opp sitronsaft og olivenolje i målebegeret. Rør det inn i bulguren i den store bollen sammen med salt og pepper. Sett bollen kaldt mens du hakker grønnsakene.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 120,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 120,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "note": "etter smak"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Måleskjeer",
-        "Stor bolle",
-        "Sleiv"
-      ],
-      "usesContainerIds": [
-        "stor-bolle"
-      ],
-      "dependsOn": [
-        "s-2"
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "prep",
-      "text": "Bruker du paprika: fjern kjernehuset, finhakk paprikaen og ha den i grønnsaksbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 0.5,
-          "displayUnit": "stk",
-          "note": "grønn, finhakket; valgfritt"
-        },
-        {
-          "recipeIngredientPosition": 7,
-          "displayQuantity": 0.5,
-          "displayUnit": "stk",
-          "note": "rød, finhakket; valgfritt"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Grønnsaksbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "gronnsaksbolle",
-          "label": "grønnsaksbolle"
-        }
-      ]
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "prep",
-      "text": "Fjern de groveste stilkene fra persillen, finhakk den og ha den i grønnsaksbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "bunt, finhakket"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Grønnsaksbolle"
-      ],
-      "usesContainerIds": [
-        "gronnsaksbolle"
-      ],
-      "dependsOn": [
-        "s-4"
-      ]
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "prep",
-      "text": "Kok opp vann i kjelen, og skåld og skrell tomatene. Fjern frøene, hakk tomatene fint og ha dem i grønnsaksbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 9,
-          "displayQuantity": 3,
-          "displayUnit": "stk",
-          "note": "2–3 modne, uten frø, finhakket"
-        }
-      ],
-      "equipment": [
-        "Kjele",
-        "Kniv",
-        "Skjærefjøl",
-        "Grønnsaksbolle"
-      ],
-      "usesContainerIds": [
-        "gronnsaksbolle"
-      ],
-      "dependsOn": [
-        "s-4"
-      ]
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "combine",
-      "text": "Bland grønnsakene fra grønnsaksbollen og muskatnøtten inn i bulguren i den store bollen.",
+      "text": "Fjern de groveste stilkene fra persillen, og finhakk den. Bruker du paprika, fjerner du kjernehuset og finhakker den.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 5
         },
         {
-          "recipeIngredientPosition": 6,
-          "note": "valgfritt"
+          "recipeIngredientPosition": 6
         },
         {
-          "recipeIngredientPosition": 7,
-          "note": "valgfritt"
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Vil du skrelle tomatene, legger du dem i kokende vann i 20 sekunder og skyller dem i kaldt vann, så løsner skallet. Fjern frøene, og finhakk tomatene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle",
+        "hullsleiv"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "combine",
+      "text": "Bland grønnsakene inn i bulguren, og eventuelt oliven og muskatnøtt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
         },
         {
           "recipeIngredientPosition": 9
         },
         {
-          "recipeIngredientPosition": 8,
-          "note": "en klype, malt"
-        },
-        {
-          "recipeIngredientPosition": 0
+          "recipeIngredientPosition": 10
         }
       ],
       "equipment": [
-        "Stor bolle",
-        "Grønnsaksbolle",
-        "Sleiv"
-      ],
-      "usesContainerIds": [
-        "stor-bolle",
-        "gronnsaksbolle"
-      ],
-      "dependsOn": [
-        "s-3",
-        "s-4",
-        "s-5",
-        "s-6"
+        "stor bolle",
+        "sleiv"
       ]
     },
     {
-      "id": "s-8",
-      "order": 8,
-      "kind": "rest",
-      "text": "Sett salaten i den store bollen kaldt i minst 4 timer.",
+      "id": "s-5",
+      "order": 5,
+      "kind": "wait",
+      "text": "Sett salaten kaldt i minst 4 timer.",
+      "ingredientRefs": [],
       "equipment": [
-        "Stor bolle"
-      ],
-      "usesContainerIds": [
-        "stor-bolle"
+        "stor bolle"
       ],
       "timer": {
         "durationSeconds": 14400,
-        "label": "Avkjøl salaten",
-        "optional": false
-      },
-      "dependsOn": [
-        "s-7"
-      ]
+        "label": "Avkjøl salaten (minst 4 timer)",
+        "optional": true
+      }
     }
   ],
-  "confidence": 0.8,
+  "confidence": 0.9,
   "status": "needs_review"
 }
