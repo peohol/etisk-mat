@@ -35,6 +35,21 @@ describe("næringstallene kontrolløren ser (get_ingredient)", () => {
     ]);
   });
 
+  it("sier fra når raden er fra USDA (#941)", () => {
+    const result = describeCurrentNutrition("ing-saus", {
+      ...NONE,
+      borrowedEvidence: [kcal("db-2", "ing-saus", 11)],
+      snapshot: {
+        foodId: "174527",
+        foodName: "Sauce, hot",
+        nutritionMatch: "same_food",
+        sourceRecordId: "src-usda-fooddata-central",
+      },
+    });
+    expect(result?.origin).toBe("usda_rad");
+    expect(result?.source).toBe("USDA FoodData Central: «Sauce, hot» (matvarekode 174527)");
+  });
+
   it("et lån går foran raden og viser utlåneren", () => {
     const result = describeCurrentNutrition("ing-kjernemelk", {
       ...NONE,

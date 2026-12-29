@@ -9,13 +9,13 @@ import {
 } from "./sourceInfo";
 import {
   NORWEGIAN_TO_FAO,
-  NUTRITION_CONFIDENCE,
   faoSourcedDensityFor,
   massFactDescriptor,
   portionWeightsOf,
   resolvePortionMassFacts,
   resolveSpoonDensityFact,
 } from "./mapFood";
+import { NUTRITION_CONFIDENCE } from "./nutritionTable";
 import { matvaretabellenTestSnapshot } from "./snapshot";
 
 /**

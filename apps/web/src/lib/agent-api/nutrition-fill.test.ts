@@ -1,25 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
   isSameAgentNutritionFill,
+  nutritionBorrowBlockedReason,
   nutritionFillBlockedReason,
   nutritionSnapshotFillBlock,
   NUTRITION_BORROWS_UNVERIFIED_REASON,
   NUTRITION_EXISTING_SNAPSHOT_REASON,
   NUTRITION_SNAPSHOTS_UNVERIFIED_REASON,
   NUTRITION_EXISTING_BORROW_REASON,
+  NUTRITION_WEIGHT_BORROW_REASON,
   NUTRITION_UNKNOWN_BORROWER_REASON,
 } from "./nutrition-fill";
 
 const RATIONALE = "Kjernemelk ligner lettmelk i næringsinnhold.";
 
 describe("agentens næringslån", () => {
-  it("blokkeres når ingrediensen ikke kan låne, eller allerede har et lån", () => {
+  it("blokkeres når ingrediensen ikke kan låne, eller allerede låner næring", () => {
     expect(nutritionFillBlockedReason("ing-a", false, [])).toBe(NUTRITION_UNKNOWN_BORROWER_REASON);
-    const existing = [{ ingredientId: "ing-a", densityFromId: "ing-mvt-b", rationale: "vekt" }];
+    const existing = [{ ingredientId: "ing-a", nutritionFromId: "ing-mvt-b", rationale: "næring" }];
     expect(nutritionFillBlockedReason("ing-a", true, existing)).toBe(
       NUTRITION_EXISTING_BORROW_REASON,
     );
     expect(nutritionFillBlockedReason("ing-c", true, existing)).toBeNull();
+  });
+
+  it("låner ingrediensen bare vekt, kan næringen hentes fra en matvare, men ikke lånes (#941)", () => {
+    const weightOnly = [{ ingredientId: "ing-a", densityFromId: "ing-mvt-b", rationale: "vekt" }];
+    expect(nutritionFillBlockedReason("ing-a", true, weightOnly)).toBeNull();
+    expect(nutritionBorrowBlockedReason("ing-a", weightOnly)).toBe(NUTRITION_WEIGHT_BORROW_REASON);
+    expect(nutritionBorrowBlockedReason("ing-b", weightOnly)).toBeNull();
+    expect(nutritionBorrowBlockedReason("ing-b", null)).toBe(NUTRITION_BORROWS_UNVERIFIED_REASON);
   });
 
   it("blokkeres (fail closed) når lånene ikke kunne leses", () => {

@@ -1,5 +1,10 @@
 import type { EvidenceItem, NutritionMatch } from "@etisk-mat/domain";
 import type { IngredientCurrentNutrition, NutritionValue } from "@etisk-mat/agent-api";
+import {
+  MATVARETABELLEN_TITLE,
+  USDA_SOURCE_RECORD_ID,
+  USDA_TITLE,
+} from "@etisk-mat/matvaretabellen";
 import type { IngredientDataBorrowInfo } from "@/data/ingredient-data-borrow";
 
 /** Hva en ingrediens' næring kan bygge på, slik ingredienssiden og skåren ser det. */
@@ -11,7 +16,12 @@ export interface NutritionSources {
   /** Lånet bak `borrowedEvidence`, eller null når tallene kommer fra en rad. */
   borrow: IngredientDataBorrowInfo | null;
   /** Gjeldende versjonerte rad for ingrediensen, eller null. */
-  snapshot: { foodId: string; foodName: string; nutritionMatch: NutritionMatch } | null;
+  snapshot: {
+    foodId: string;
+    foodName: string;
+    nutritionMatch: NutritionMatch;
+    sourceRecordId?: string;
+  } | null;
 }
 
 function toValues(evidence: readonly EvidenceItem[]): NutritionValue[] {
@@ -66,10 +76,11 @@ export function describeCurrentNutrition(
       values: borrowed,
     };
   }
+  const fromUsda = sources.snapshot?.sourceRecordId === USDA_SOURCE_RECORD_ID;
   return {
-    origin: "matvaretabellen_rad",
+    origin: fromUsda ? "usda_rad" : "matvaretabellen_rad",
     source: sources.snapshot
-      ? `Matvaretabellen: «${sources.snapshot.foodName}» (matvarekode ${sources.snapshot.foodId})`
+      ? `${fromUsda ? USDA_TITLE : MATVARETABELLEN_TITLE}: «${sources.snapshot.foodName}» (matvarekode ${sources.snapshot.foodId})`
       : `Matvaretabellen (rad i databasen for ${ingredientId})`,
     foodId: sources.snapshot?.foodId ?? null,
     lenderId: null,

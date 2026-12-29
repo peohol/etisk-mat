@@ -162,11 +162,18 @@ Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer 
 `ingredient_data_borrows` med nøyaktig de samme vaktene som datalånet på ingredienssiden (`storeDataBorrow`),
 og tallene kopieres deterministisk fra utlånerens bevis i snapshotet i repoet; ingen ny kildedata hentes, så
 det trengs ikke noe nytt DB-snapshot. Oppskriftsskåringen leser lånene fra databasen, så de virker uten
-deploy. Har ingrediensen allerede et lån (f.eks. for vekt, lagt inn av en redaktør), er hullet
-`agentCanFill: false`: et nytt lån ville erstattet raden. Velg bare en utlåner som er lik nok i
+deploy. Låner ingrediensen alt næring, er hullet `agentCanFill: false`. Låner den bare vekt, avvises et
+nytt lån (det ville erstattet vektlånet), men en matvare (`mvt:` eller `fdc:`) kan brukes. Velg bare en utlåner som er lik nok i
 næringsinnhold; finnes ingen, gi fra deg oppgaven med `blocked` og forklar hvorfor (et ærlig hull er bedre
 enn feil tall). En underkjenning fjerner lånet bare hvis det fortsatt er agentens (samme utlåner og
 begrunnelse, ikke utvidet med vekt).
+
+**Næring fra USDA** (ADR 20261229-364k). Bare når Matvaretabellen mangler matvaren og ingen stedfortreder der er
+god nok. Søk først med flere ord i `nutrition_candidates`, så med `source: "usda"` og engelske ord («hot sauce»), og
+gi `fdc:<id>` som `lookupKey` i `fill_gap`. `attempts` må si hva du søkte på i Matvaretabellen og hvorfor treffene
+ikke passet. Velg helst en vanlig, uberiket vare, ikke en merkevare. Kontrolløren ser søkene i `payload.attempts`,
+leter selv i Matvaretabellen og sammenligner tallene med kilden eller en varedeklarasjon. USDA brukes aldri til
+vekt eller spiselig andel.
 
 Fjerner en redaktør en automatisk klimaverdi eller pris på ingredienssiden, legges hullet ut på nytt som
 `fill_gap` hvis det er åpent og agenter kan fylle det. `payload.rejected` har valget som ble fjernet og

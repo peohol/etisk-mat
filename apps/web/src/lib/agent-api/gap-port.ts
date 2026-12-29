@@ -12,6 +12,7 @@ import {
   ediblePartFor,
   isNutritionLender,
   nutritionCandidates,
+  usdaCandidates,
 } from "@etisk-mat/matvaretabellen";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import {
@@ -128,7 +129,11 @@ export function createWebGapPort(): GapPort {
 
     currentMass: currentMassFor,
 
-    async nutritionCandidates(query) {
+    async nutritionCandidates(query, source) {
+      if (source === "usda") {
+        const result = await usdaCandidates(query);
+        return result.ok ? result : { ok: false, code: "unavailable", message: result.message };
+      }
       const result = await nutritionCandidates(query);
       if (!result.ok) return { ok: false, code: "unavailable", message: result.message };
       return {

@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "description": "USDA FoodData Central, SR Legacy (april 2018). Tabellen er ikke lagt inn ennå (#941).",
+    "sourceRecordId": "src-usda-fooddata-central",
+    "sourceFile": "ikke hentet",
+    "retrievedAt": "2026-12-29T00:00:00.000Z",
+    "contentHash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "omitted": {}
+  },
+  "nutrientIds": [
+    "1008"
+  ],
+  "methods": {},
+  "foods": []
+}

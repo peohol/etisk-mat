@@ -40,6 +40,9 @@ skymiljøet der agentene arbeider, når ikke Matvaretabellen direkte. Nettappen 
    andel, og brukes bare når ingrediensen mangler vekten. Nettsiden og pipelinen leser radene med samme
    rekkefølge. Når og hvordan vekt kan lånes, står i ADR 0184 pkt. 15.
 
+6. **Rader fra USDA (tillegg 2026-12-29, #941).** Mangler Matvaretabellen matvaren, kan raden være fra USDA
+   FoodData Central, se [ADR 20261229-364k](20261229-364k-naering-fra-usda-nar-matvaretabellen-mangler-matvaren.md).
+
 ## Konsekvenser
 
 - Næringshull for matvarer utenfor korpuset kan fylles uten PR, med full sporbarhet til matvarekode,

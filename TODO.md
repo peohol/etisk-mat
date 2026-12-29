@@ -105,6 +105,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#890](https://github.com/peohol/etisk-mat/issues/890)). Sjekken for publiseringsklar bruker samme grense
       ([#938](https://github.com/peohol/etisk-mat/issues/938)). Laks med chilisaus holdes tilbake til sausen har
       næring ([#941](https://github.com/peohol/etisk-mat/issues/941)).
+- [x] Næring kan hentes fra USDA når Matvaretabellen mangler matvaren
+      ([ADR 20261229-364k](docs/adr/20261229-364k-naering-fra-usda-nar-matvaretabellen-mangler-matvaren.md)).
+- [ ] Legg inn USDAs tabell med `import-usda` når fdc.nal.usda.gov er åpnet, og fyll sterk chilisaus
+      ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
       ([#887](https://github.com/peohol/etisk-mat/issues/887)).
 - [x] Databasetestene går ikke lenger ut på tid når GitHub-maskinen er treg: importen skriver uavhengige rader

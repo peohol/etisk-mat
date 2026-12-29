@@ -157,7 +157,7 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     // Nærings- og miljøkortene skal vise tall (ikke «mangler») når vi har kildebelagt data.
     expect(view!.nutritionRows, "mangler næringsrader").toBeTruthy();
     expect(view!.nutritionRows!.length).toBeGreaterThan(0);
-    expect(view!.nutritionSource?.title).toContain("Matvaretabellen");
+    expect(view!.nutritionSources.map((source) => source.title)).toEqual(["Matvaretabellen"]);
     expect(view!.environmentRows, "mangler miljørader").toBeTruthy();
     expect(view!.environmentRows!.length).toBeGreaterThan(0);
   });

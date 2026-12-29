@@ -2,6 +2,7 @@
 // Alle modeller er Zod-skjemaer slik at agent-output kan valideres før lagring.
 
 export * from "./common";
+export * from "./nameSearch";
 export * from "./units";
 export * from "./source";
 export * from "./sourceSearch";

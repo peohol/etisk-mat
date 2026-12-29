@@ -3,7 +3,7 @@ import { SourceRecord } from "@etisk-mat/domain";
 // VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
 // - Reelle approved-kilder etter menneskelig review (åpne/NLOD/CC der ikke annet er nevnt,
 //   dimensjons-avgrenset): Etisk Mat egne oppskrifter + Wikibooks Cookbook (`recipe`); Matvaretabellen
-//   + Fineli (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE + Helsedirektoratet/
+//   + Fineli + USDA FoodData Central (`nutrition`, USDA bare når Matvaretabellen mangler varen); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE + Helsedirektoratet/
 //   Miljødirektoratet (klima/miljø-kostråd) (`environment`); Veterinærinstituttets Fiskehelserapport +
 //   Animalia + Mattilsynet (åpne data/dyrevelferd) (`animal_welfare`); NNR 2023 + Helsedirektoratet
 //   (kostråd/referanseverdier) + GBD/IHME (`scoring_methodology`); SSB + Kassalapp (`price`); FAO/INFOODS
@@ -414,6 +414,26 @@ const rawSourceRecords = [
     updatedAt: TS,
   },
   {
+    id: "src-usda-fooddata-central",
+    title: "USDA FoodData Central (SR Legacy)",
+    sourceType: "database",
+    publisher: "U.S. Department of Agriculture, Agricultural Research Service",
+    url: "https://fdc.nal.usda.gov/",
+    sourceVersion: "SR Legacy, april 2018",
+    license:
+      "Amerikansk offentlig datasett, public domain (CC0 1.0) – fri bruk; USDA ber om å bli oppgitt som kilde. Godkjent av repo-eier 2026-12-29 (kort i prosjektet Kunnskap, «Ja, fast ved hull», #941).",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["nutrition"],
+    retrievalMethodsAllowed: ["file_import"],
+    updateCadence: "static",
+    notes:
+      "Reserve for næring når Matvaretabellen mangler matvaren. Agenten velger raden (`fdc:<id>`), og en annen agent kontrollerer hvert valg. Bare næring: vekt, spiselig andel og alt annet krever ny godkjenning. Tallene leses fra en lagret kopi i repoet, aldri live. Se docs/source-policy/reviews/usda-fooddata-central.md.",
+    createdAt: "2026-12-29T00:00:00.000Z",
+    updatedAt: "2026-12-29T00:00:00.000Z",
+  },
+  {
     id: "src-barentswatch-fiskehelse",
     title: "BarentsWatch Fiskehelse-API",
     sourceType: "database",
@@ -569,6 +589,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-nnr-2023",
   "src-deduce-deforestation",
   "src-fineli",
+  "src-usda-fooddata-central",
   "src-helsedir-kostrad",
   "src-helsedir-referanseverdier",
   "src-klima-kostrad",
@@ -984,6 +1005,24 @@ export const sourceAssessments: SourceAssessment[] = [
     reviewedBy: "Repo-eier (menneskelig review)",
     lastReviewedAt: "2026-06-10T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
+  },
+  {
+    sourceRecordId: "src-usda-fooddata-central",
+    geographicRelevance: "USA (reserve for matvarer Matvaretabellen mangler)",
+    relevantDimensions: ["nutrition"],
+    licenseNotes: "Public domain (CC0 1.0). Godkjent av repo-eier 2026-12-29.",
+    qualityNotes:
+      "Offisiell amerikansk næringstabell. SR Legacy er avsluttet (april 2018), så tallene endrer seg ikke. Metoden bak hvert tall er oppgitt.",
+    caveats: [
+      "Amerikanske varer: sorter, oppskrifter og berikning kan avvike fra norske. Berikede varer velges ikke når det finnes en vanlig.",
+      "Karbohydrat er oppgitt med fiber og regnes om. Salt regnes fra natrium (× 2,5).",
+      "Brukes bare når Matvaretabellen mangler matvaren, og hvert valg kontrolleres av en annen agent.",
+    ],
+    confidence: 0.7,
+    reviewedBy: "Repo-eier (kort 2026-12-29)",
+    lastReviewedAt: "2026-12-29T00:00:00.000Z",
+    nextReviewDueAt: "2027-12-01",
+    reviewDoc: "docs/source-policy/reviews/usda-fooddata-central.md",
   },
   {
     sourceRecordId: "src-barentswatch-fiskehelse",

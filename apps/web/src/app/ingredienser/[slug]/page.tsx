@@ -20,7 +20,7 @@ import {
 } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
-import { edibleFractionOf } from "@/data/ingredient-data-borrow";
+import { edibleFractionOf, nutritionTableNote } from "@/data/ingredient-data-borrow";
 import {
   ingredientEdiblePrice,
   ingredientPriceView,
@@ -457,6 +457,7 @@ export default async function IngredientDetailPage({
   // Deklarativt datalån (ADR 0130): «lånt fra X»-forklaring når næring/tetthet er lånt fra en lignende
   // ingrediens (f.eks. limesaft ← sitronsaft). Bygges til menneskelesbare setninger med kildelenke.
   const borrow = corpus?.borrow ?? null;
+  const tableNote = nutritionTableNote(ingredient.canonicalName, borrow);
   const borrowSentences: {
     text: string;
     lender: { name: string; slug: string };
@@ -691,18 +692,12 @@ export default async function IngredientDetailPage({
         />
       ) : null}
 
-      {borrowSentences.length > 0 || borrow?.standInFoodName ? (
+      {borrowSentences.length > 0 || tableNote ? (
         <div
           className="em-card em-card--pad"
           style={{ marginBottom: 22, maxWidth: 760, borderLeft: "3px solid var(--em-clay)" }}
         >
-          {borrow?.standInFoodName ? (
-            <p style={{ margin: 0, fontSize: 14 }}>
-              Matvaretabellen har ikke {ingredient.canonicalName.toLowerCase()}, så vi bruker
-              næringsinnholdet i «{borrow.standInFoodName}», som er det nærmeste vi har funnet.
-              Tallene er derfor mer usikre.
-            </p>
-          ) : null}
+          {tableNote ? <p style={{ margin: 0, fontSize: 14 }}>{tableNote}</p> : null}
           {borrowSentences.map((sentence) => (
             <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14 }}>
               {sentence.text}{" "}
