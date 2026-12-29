@@ -1,9 +1,8 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createFilePipelineStores } from "./fileStores";
+import { createFrikadellerPipeline, FRIKADELLER } from "./frikadellerFixture";
 import { listStepDraftIds, readStepDraft, stepDraftPath } from "./stepDrafts";
 
 const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.meta.url));
@@ -22,17 +21,13 @@ describe("utkastene i data/pipeline/step-drafts", async () => {
   }, 60_000);
 });
 
-/** Kjører mot de ekte oppskriftene, men med utkast i en egen mappe. */
+/** Kjører mot faste testdata, med utkast i en egen mappe. */
 describe("readStepDraft", () => {
-  const recipeId = "recipe-frikadeller-av-kalv-og-svin";
+  const { recipeId } = FRIKADELLER;
   let baseDir: string;
 
   beforeEach(async () => {
-    baseDir = await mkdtemp(path.join(tmpdir(), "stegutkast-"));
-    await mkdir(path.join(baseDir, "step-drafts"));
-    for (const dir of ["recipes", "work", "ingredients", "evidence"]) {
-      await symlink(path.join(PIPELINE_DIR, dir), path.join(baseDir, dir));
-    }
+    baseDir = await createFrikadellerPipeline();
   });
   afterEach(() => rm(baseDir, { recursive: true, force: true }));
 

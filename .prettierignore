@@ -13,6 +13,7 @@ pnpm-lock.yaml
 **/*.generated.json
 data/pipeline/
 packages/**/fixtures/
+apps/worker/**/__fixtures__/
 **/__snapshots__/
 
 # Markdown (docs/ADR/TODO) formateres ikke – bevarer norsk prosa og tabeller som de er

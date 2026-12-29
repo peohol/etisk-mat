@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleMcpMessage } from "@etisk-mat/mcp";
-import type { UserPreferences } from "@etisk-mat/domain";
+import { RecipeStep, type UserPreferences } from "@etisk-mat/domain";
+import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { partitionByExclusions } from "@/lib/exclusions";
+import { pipelineRecipeView } from "@/lib/recipe-data";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
 import { DEFAULT_FILTERS, filterRecipes, sortRecipes } from "@/lib/recipe-list";
 import { toRecipeListItem } from "@/lib/search-data";
@@ -262,12 +264,29 @@ describe("get_recipes", () => {
   });
 
   it("gir de veiledede stegene, som ikke nevner en fjernet ingrediens (#773)", async () => {
-    // Oliven er tatt ut av tabboulehen, men står igjen i den eldre stegteksten.
-    const [{ steps }] = await call("get_recipes", { ids: [TABBOULEH], include: ["steps"] });
-    expect(steps).toHaveLength(7);
-    expect(steps[0]).toContain("bulguren");
-    expect(steps.join(" ")).toContain("olivenolje");
-    expect(steps.join(" ")).not.toMatch(/\boliven\b/i);
+    // Faste steg: en ingrediens er tatt ut, men står igjen i den eldre stegteksten ved siden av de veiledede stegene.
+    const guided = ["Dekk bulguren med kokende vann.", "Rør inn sitronsaft og olivenolje."];
+    const tabbouleh = pipelineRecipeView({
+      ...loadFallbackRecipes().find(({ id }) => id === TABBOULEH)!,
+      steps: ["Bland bulgur, olivenolje og oliven."],
+      structuredSteps: [
+        RecipeStep.parse({
+          id: "gather",
+          order: 0,
+          kind: "gather_ingredients",
+          text: "Finn frem ingrediensene.",
+        }),
+        ...guided.map((text, index) =>
+          RecipeStep.parse({ id: `s-${index}`, order: index + 1, kind: "combine", text }),
+        ),
+      ],
+    });
+    const [{ steps }] = await call(
+      "get_recipes",
+      { ids: [TABBOULEH], include: ["steps"] },
+      serverFor(null, [tabbouleh]),
+    );
+    expect(steps).toEqual(guided);
   });
 
   it("sier hvor mye som er igjen uten væske, som nettsiden (#910)", async () => {
