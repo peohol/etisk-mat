@@ -320,8 +320,9 @@ const previousLinesPath = (baseDir: string, candidateId: string): string =>
   workPath(baseDir, candidateId, "previous-lines.json");
 
 /**
- * Tar vare på linjene med godkjent pakkevekt når en ny lesing av kilden erstatter oppskriften, så
- * kanoniseringen kan bruke vekten på de samme linjene. Et nytt forsøk skriver ikke over dem.
+ * Tar vare på linjene når en ny lesing av kilden erstatter en oppskrift med godkjent pakkevekt, så
+ * kanoniseringen kan bruke vekten på de samme linjene. Alle linjene tas med, for en linje som sto flere ganger,
+ * får ikke vekten. Et nytt forsøk skriver ikke over dem.
  */
 async function keepPreviousLines(
   baseDir: string,
@@ -332,9 +333,9 @@ async function keepPreviousLines(
   const previous = (await listImportedRecipes(baseDir)).find(
     ({ recipe }) => recipe.id === recipeId,
   );
-  const decided = previous?.recipe.ingredients.filter(hasPackageWeightNote) ?? [];
-  if (decided.length === 0) return;
-  await writeText(previousLinesPath(baseDir, candidateId), JSON.stringify(decided, null, 2));
+  const lines = previous?.recipe.ingredients ?? [];
+  if (!lines.some(hasPackageWeightNote)) return;
+  await writeText(previousLinesPath(baseDir, candidateId), JSON.stringify(lines, null, 2));
 }
 
 async function readPreviousLines(

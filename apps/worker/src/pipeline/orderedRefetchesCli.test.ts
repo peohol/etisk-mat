@@ -278,11 +278,14 @@ describe("handleOrderedRefetches", () => {
       canonicalUnit: "g",
       note: "vanlig norsk pose, 900 g",
     };
-    const readWith = async (ingredientLines: string[]) => {
+    const readWith = async (
+      ingredientLines: string[],
+      previous: object[] = [{ ...bag, ...weight }],
+    ) => {
       await addCandidate();
       await writeJson(`work/${ID}/source.txt`, `${OLD_TEXT}\n`);
       await writeJson(RECIPE_FILE, {
-        recipe: { ...RECIPE, ingredients: [{ ...bag, ...weight }] },
+        recipe: { ...RECIPE, ingredients: previous },
         sourceIngredientLines: bag.sourceLines,
         candidateId: ID,
       });
@@ -308,6 +311,9 @@ describe("handleOrderedRefetches", () => {
     };
     expect(await readWith(["1 bag potatoes"])).toMatchObject(weight);
     expect((await readWith(["1 bag new potatoes"]))?.canonicalQuantity).toBeUndefined();
+    // Sto linjen to ganger, er det uklart hvilken av dem vekten gjaldt.
+    const twice = await readWith(["1 bag potatoes"], [{ ...bag, ...weight }, bag]);
+    expect(twice?.canonicalQuantity).toBeUndefined();
   });
 
   it("forkaster ikke en oppskrift vi har når den nye siden ikke er en oppskrift eller ligner en annen rett", async () => {
