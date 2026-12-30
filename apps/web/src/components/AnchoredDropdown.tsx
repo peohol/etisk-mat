@@ -58,7 +58,7 @@ export function AnchoredDropdown({
         zIndex: 1000,
         border: "1px solid var(--em-line-strong)",
         borderRadius: "var(--em-r)",
-        background: "var(--em-bg, #fff)",
+        background: "var(--em-bg)",
         boxShadow: "0 12px 32px rgba(0, 0, 0, 0.14)",
       }}
     >

@@ -326,9 +326,9 @@ export function IngredientCategoryBrowser({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       {error ? (
-        <div className="em-card em-card--pad" role="alert" style={{ borderColor: "#b91c1c" }}>
+        <div className="em-card em-card--pad" role="alert">
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Icon name="alert" size={16} style={{ color: "#b91c1c" }} />
+            <Icon name="alert" size={16} style={{ color: "var(--em-danger)" }} />
             <span style={{ fontSize: 14 }}>{error}</span>
             <button
               type="button"
@@ -452,10 +452,8 @@ export function IngredientCategoryBrowser({
                     padding: "8px 0",
                     cursor: dragging || q ? "default" : "pointer",
                     // Fremhev mottakerkategorien under et drag.
-                    background: active
-                      ? "var(--em-accent-soft, rgba(194,107,77,0.16))"
-                      : "transparent",
-                    outline: active ? "2px solid var(--em-accent, #c26b4d)" : "none",
+                    background: active ? "var(--em-accent-soft)" : "transparent",
+                    outline: active ? "2px solid var(--em-accent-fg)" : "none",
                     transition: "background 0.12s ease",
                   }}
                 >
@@ -484,8 +482,8 @@ export function IngredientCategoryBrowser({
                         marginLeft: "auto",
                         fontSize: 13,
                         fontWeight: 600,
-                        color: active ? "var(--em-accent, #c26b4d)" : "var(--em-ink-3)",
-                        border: `1.5px dashed ${active ? "var(--em-accent, #c26b4d)" : "var(--em-line-strong)"}`,
+                        color: active ? "var(--em-accent-fg)" : "var(--em-ink-3)",
+                        border: `1.5px dashed ${active ? "var(--em-accent-fg)" : "var(--em-line-strong)"}`,
                         borderRadius: 999,
                         padding: "3px 12px",
                       }}
@@ -639,8 +637,8 @@ function CategoryToc({
                   ? {
                       height: dnd.clone?.height,
                       borderRadius: "var(--em-r)",
-                      border: "2px dashed var(--em-accent, #c26b4d)",
-                      background: "var(--em-data-bg, rgba(194,107,77,0.07))",
+                      border: "2px dashed var(--em-accent-fg)",
+                      background: "var(--em-data-soft)",
                     }
                   : {
                       display: "flex",
@@ -676,7 +674,7 @@ function CategoryToc({
                     <button
                       type="button"
                       className="em-btn em-btn--sm"
-                      style={{ background: "var(--em-danger)", color: "#fff" }}
+                      style={{ background: "var(--em-danger)", color: "var(--em-surface)" }}
                       onClick={() => onConfirmDelete(category)}
                     >
                       Slett
@@ -933,7 +931,9 @@ function IngredientCard({ ingredient }: { ingredient: CategorizedIngredient }) {
         <>
           {ingredient.name}
           {ingredient.unused ? (
-            <span style={{ color: "#b91c1c", fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
+            <span
+              style={{ color: "var(--em-danger)", fontSize: 12, fontWeight: 700, marginLeft: 8 }}
+            >
               Ikke i bruk
             </span>
           ) : null}

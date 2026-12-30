@@ -60,22 +60,24 @@ export class Plate extends Sheet {
   }
   /** Skyggen på underlaget: tre parallelle strøk, som linjene i logoen. */
   ground(x, y, length) {
-    return this.ink(
-      brush(
-        [
-          [x, y],
-          [x + length, y],
-        ],
-        3.4,
-        2,
-      ),
-      brush(
-        [
-          [x + length * 0.22, y + 7],
-          [x + length * 1.12, y + 7],
-        ],
-        3,
-        1.6,
+    return this.group("ground", () =>
+      this.ink(
+        brush(
+          [
+            [x, y],
+            [x + length, y],
+          ],
+          3.4,
+          2,
+        ),
+        brush(
+          [
+            [x + length * 0.22, y + 7],
+            [x + length * 1.12, y + 7],
+          ],
+          3,
+          1.6,
+        ),
       ),
     );
   }

@@ -1144,7 +1144,7 @@ export function RecipeDetail({
                           display: "flex",
                           justifyContent: "space-between",
                           gap: 8,
-                          borderTop: "1px solid var(--em-hairline, #e5e5e5)",
+                          borderTop: "1px solid var(--em-line)",
                           paddingTop: 6,
                           fontSize: 12.5,
                         }}

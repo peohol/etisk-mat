@@ -53,6 +53,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([regler](design/typografi.md)).
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
       prøvd i Safari.
+- [x] Mørk modus på hele nettstedet, bestilt av Peder. Teksturene fra materialverkstedet tas ikke i bruk
+      ([regler](design/farger.md)). Ikke prøvd i Safari.
 - [x] Ny layout: «Din blanding», godkjent av Peder, er innført i hele appen ([regler](design/layout.md)). Ikke prøvd i
       Safari på iPhone.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter

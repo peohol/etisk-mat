@@ -17,7 +17,7 @@ Teksturene forstyrret mer enn de tilførte:
 - Det naturlige uttrykket kommer fra farger, typografi, ikoner, illustrasjoner og matfoto.
 - En ny runde med teksturer trenger en ny bestilling fra Peder.
 
-Mørk modus ble også prøvd i verkstedet. Den vil Peder ha, og den bygges for seg.
+Mørk modus ble også prøvd i verkstedet. Den ville Peder ha, og den er innført ([regler](farger.md)).
 
 ## Hvis noen vil se det igjen
 

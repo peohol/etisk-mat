@@ -16,6 +16,8 @@ skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene. Større t
   de lyse flatene.
 - **I skårringen** står ikonet i egne farger, og ringen rundt viser skåren. Uten skår er ikonet grått
   ([regler](../skarer.md)).
+- **Svarte konturer også i mørk modus**, etter Peders ønske. Ikonet får da papir i omrisset og en lys kant på én enhet, så
+  konturen synes mot den mørke flaten ([farger](../farger.md)). Det gjør `build.mjs`, så nye ikoner får det av seg selv.
 - **Ulike motiver for ulike ting.** Etikk er et hjerte og favoritt en stjerne. Tidligere hadde de samme hjerte.
 
 | Bruk i appen | Størrelse | Tegning |

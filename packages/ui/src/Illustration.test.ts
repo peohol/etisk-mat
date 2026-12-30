@@ -18,8 +18,9 @@ describe("illustrasjonene", () => {
     expect(svg).toContain('viewBox="0 0 320 240"');
     // Bare fylte flater: ingen tekst, bilder, skript, filtre eller bakgrunn.
     expect(new Set([...svg.matchAll(/<([a-zA-Z]+)/g)].map(([, tag]) => tag))).toEqual(
-      new Set(["svg", "path"]),
+      new Set(["svg", "g", "path"]),
     );
+    expect(svg).toContain('<g id="tegning">');
     expect(svg).not.toContain("undefined");
   });
 });

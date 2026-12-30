@@ -232,7 +232,7 @@ export function EntityImageAdmin({
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
                 disabled={pending}
-                style={{ color: "#9a3b2e" }}
+                style={{ color: "var(--em-danger)" }}
                 onClick={() => void onRemove()}
               >
                 Fjern bilde
@@ -247,8 +247,8 @@ export function EntityImageAdmin({
           className="em-chip"
           style={{
             alignSelf: "flex-start",
-            background: "var(--em-data-bg, #eef2ff)",
-            color: "var(--em-data-ink, #3730a3)",
+            background: "var(--em-data-soft)",
+            color: "var(--em-data-ink)",
           }}
         >
           {saved}

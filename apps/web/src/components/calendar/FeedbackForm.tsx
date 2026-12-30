@@ -114,7 +114,7 @@ export function FeedbackForm({
             >
               <RatingStarIcon
                 size={24}
-                fill={stars <= (taste ?? 0) ? "var(--em-accent)" : "var(--em-line-strong)"}
+                fill={stars <= (taste ?? 0) ? "var(--em-accent-fg)" : "var(--em-line-strong)"}
               />
             </button>
           ))}

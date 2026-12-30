@@ -30,10 +30,7 @@ async function HiddenRecipesForAdmin() {
   if (hidden.length === 0) return null;
   return (
     <div className="emd-page" style={{ paddingTop: 0 }}>
-      <section
-        className="em-card em-card--pad"
-        style={{ borderColor: "#f3d9a4", background: "#fffbeb" }}
-      >
+      <section className="em-card em-card--pad" style={{ background: "var(--em-warn-soft)" }}>
         <h2 className="em-display" style={{ fontSize: 17, marginBottom: 4 }}>
           Skjulte oppskrifter (vises bare for deg som administrator)
         </h2>
@@ -56,7 +53,7 @@ async function HiddenRecipesForAdmin() {
               <Link
                 href={`/oppskrifter/${view.slug}`}
                 className="em-chip"
-                style={{ background: "#fef3c7", color: "#92400e", fontWeight: 600 }}
+                style={{ color: "var(--em-warn-ink)", fontWeight: 600 }}
               >
                 {view.title}
               </Link>

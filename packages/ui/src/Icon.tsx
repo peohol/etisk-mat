@@ -56,6 +56,8 @@ function Drawing({
       width={size}
       height={size}
       viewBox="0 0 48 48"
+      // Den lyse kanten i mørk modus kan gå så vidt utenfor rutenettet.
+      overflow="visible"
       style={style}
       className={className}
       aria-hidden="true"

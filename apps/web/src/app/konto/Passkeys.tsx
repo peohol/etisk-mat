@@ -80,7 +80,7 @@ export function Passkeys({ passkeys }: { passkeys: PasskeyView[] }) {
                     disabled={pending}
                     onClick={() => run(() => deletePasskey(passkey.id))}
                     className="em-btn em-btn--ghost em-btn--sm"
-                    style={{ color: "#9a3b2e", borderColor: "#d8b2a6" }}
+                    style={{ color: "var(--em-danger)" }}
                   >
                     Ja, slett
                   </button>

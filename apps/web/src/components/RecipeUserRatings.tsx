@@ -97,7 +97,7 @@ export function RecipeUserRatings({
                 >
                   <RatingStarIcon
                     size={22}
-                    fill={stars <= shown ? "var(--em-accent)" : "var(--em-line-strong)"}
+                    fill={stars <= shown ? "var(--em-accent-fg)" : "var(--em-line-strong)"}
                   />
                 </button>
               ))}

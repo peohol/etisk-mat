@@ -16,6 +16,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { LoginForm } from "./LoginForm";
 import { Passkeys, type PasskeyView } from "./Passkeys";
 import { SubstitutionPreferences } from "./SubstitutionPreferences";
+import { ThemeSetting } from "./ThemeSetting";
 import { loadPreferences } from "./preferences-actions";
 import { signOut, signOutEverywhere } from "./actions";
 
@@ -144,6 +145,8 @@ export default async function KontoPage({
               </form>
             </div>
 
+            <ThemeSetting />
+
             {passkeys ? <Passkeys passkeys={passkeys} /> : null}
 
             {agents.length > 0 ? <ConnectedAgents agents={agents} /> : null}
@@ -156,7 +159,12 @@ export default async function KontoPage({
             <DeleteAccount />
           </div>
         ) : (
-          <LoginForm next={neste} passkeys={await arePasskeysEnabled()} />
+          <>
+            <LoginForm next={neste} passkeys={await arePasskeysEnabled()} />
+            <div style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}>
+              <ThemeSetting />
+            </div>
+          </>
         )}
       </div>
     </div>

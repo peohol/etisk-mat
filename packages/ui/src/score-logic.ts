@@ -182,28 +182,17 @@ export function confInfo(confidence: number | null | undefined): ConfInfo {
 
 /* ── Trinnløs fargeskala ──────────────────────────────────────────────────────
    Fra leire ved 0, via sand ved 50, til sjøblå ved 100. Rødt og blått kan skilles også ved
-   rødgrønn fargeblindhet. Fargen brukes bare i grafikk; tall og ord har vanlig tekstfarge. */
+   rødgrønn fargeblindhet. Fargen brukes bare i grafikk; tall og ord har vanlig tekstfarge.
+   Endepunktene er tokens i globals.css, så skalaen følger lys og mørk modus. */
 
-const SCALE_STOPS = ["#b9583b", "#c0a566", "#2f6c8c"] as const;
 /** Foreløpige skårer får ingen skårfarge. Da ville fargen lovet mer enn vi vet. */
-export const PRELIMINARY_COLOR = "#8f8773";
+export const PRELIMINARY_COLOR = "var(--em-scale-preliminary)";
 
-const toRgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-
-/** Lineær blanding av to hex-farger; `share` i [0, 1]. */
-function mixHex(from: string, to: string, share: number): string {
-  const end = toRgb(to);
-  return `#${toRgb(from)
-    .map((channel, index) => Math.round(channel + (end[index]! - channel) * share))
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")}`;
-}
-
-/** Trinnløs farge for en skårverdi i [0, 100]. */
+/** Trinnløs farge for en skårverdi i [0, 100], som CSS. */
 export function scaleColor(value: number): string {
   const v = Math.max(0, Math.min(100, value));
-  const [low, middle, high] = SCALE_STOPS;
-  return v < 50 ? mixHex(low, middle, v / 50) : mixHex(middle, high, (v - 50) / 50);
+  const [from, to, share] = v < 50 ? ["low", "mid", v * 2] : ["mid", "high", v * 2 - 100];
+  return `color-mix(in srgb, var(--em-scale-${to}) ${share}%, var(--em-scale-${from}))`;
 }
 
 /* ── Det som leses ut av en skår før den tegnes ─────────────────────────────── */

@@ -152,7 +152,7 @@ export function SubstitutionEditor({
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
-                style={{ fontSize: 11, color: "#9a3b2e" }}
+                style={{ fontSize: 11, color: "var(--em-danger)" }}
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
@@ -216,7 +216,7 @@ export function SubstitutionEditor({
               fontSize: 12.5,
               borderRadius: "var(--em-r)",
               border: "1px solid var(--em-line-strong)",
-              background: "var(--em-bg, #fff)",
+              background: "var(--em-bg)",
               color: "inherit",
               width: "100%",
             }}
@@ -260,7 +260,7 @@ export function SubstitutionEditor({
                 fontSize: 12.5,
                 borderRadius: "var(--em-r)",
                 border: "1px solid var(--em-line-strong)",
-                background: "var(--em-bg, #fff)",
+                background: "var(--em-bg)",
                 color: "inherit",
                 maxWidth: 420,
               }}
@@ -277,11 +277,11 @@ export function SubstitutionEditor({
           </>
         ) : null}
         {error ? (
-          <span role="alert" style={{ color: "#9a3b2e", fontSize: 12 }}>
+          <span role="alert" style={{ color: "var(--em-danger)", fontSize: 12 }}>
             {error}
           </span>
         ) : saved ? (
-          <span style={{ color: "var(--em-good-ink, #166534)", fontSize: 12 }}>
+          <span style={{ color: "var(--em-good)", fontSize: 12 }}>
             Byttealternativene er lagret.
           </span>
         ) : null}
