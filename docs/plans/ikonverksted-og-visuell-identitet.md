@@ -8,7 +8,8 @@ punkt 4). Kilden og reglene ligger i [`design/ikonverksted/`](../../design/ikonv
 ([regler](../../design/typografi.md)).
 Layouten (fase 4, punkt 2) er valgt og innført 29. desember ([regler](../../design/layout.md)). Ny
 visning av skårene er valgt og innført 30. desember ([regler](../../design/skarer.md)). Illustrasjonene (punkt 3)
-er valgt og innført samme dag ([regler](../../design/illustrasjoner/formsprak.md)).
+er valgt og innført samme dag ([regler](../../design/illustrasjoner/formsprak.md)). Teksturer på flatene
+ble prøvd og valgt bort samme dag ([hvorfor](../../design/materialer.md)).
 
 **Første leveranse er et interaktivt ikonverksted.** Peder skal kunne velge en retning på mobilen ved å sammenligne samme oppskrift med dagens ikoner og tre nye familier. Valg av uttrykk og innføring i appen kommer senere. Behold logoen, fotografiene og dagens funksjonalitet.
 
