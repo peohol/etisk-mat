@@ -27,13 +27,15 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
           justifyContent: "center",
           margin: 0,
           padding: "24px",
-          background: "#fafafa",
-          color: "#1a1a1a",
+          // Fargene kommer fra enheten, for stilen til appen er ikke alltid lastet her.
+          colorScheme: "light dark",
+          background: "Canvas",
+          color: "CanvasText",
         }}
       >
         <div style={{ maxWidth: 520, textAlign: "center" }}>
           <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>{title}</h1>
-          <p style={{ marginTop: 12, lineHeight: 1.5, color: "#444" }}>{text}</p>
+          <p style={{ marginTop: 12, lineHeight: 1.5 }}>{text}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
@@ -41,8 +43,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
               marginTop: 24,
               border: "none",
               borderRadius: 6,
-              background: "#1a1a1a",
-              color: "#fff",
+              background: "CanvasText",
+              color: "Canvas",
               padding: "10px 18px",
               fontSize: 14,
               fontWeight: 500,

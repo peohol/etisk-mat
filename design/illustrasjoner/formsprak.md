@@ -13,6 +13,8 @@ tegningene. Små tegninger følger [formspråket for ikonene](../ikonverksted/fo
   skjult for skjermlesere.
 - **Lyset kommer ovenfra til venstre**, som i ikonene.
 - **Ingen gradienter, uskarpe skygger eller mønstre i bakgrunnen.** Bakgrunnen er alltid gjennomsiktig.
+- **Mørk modus** bruker de samme tegningene med svarte konturer, og en tynn, lys kant rundt som `bygg.mjs` lager
+  ([farger](../farger.md)).
 - **Slektskap med logoen**: tre parallelle linjer og U-svinger går igjen i dampen, stripene og hyssingen, men logoen selv
   brukes ikke.
 - **Stjernen er bokmerke og favoritt**, som i ikonene. Den brukes ikke som pynt.

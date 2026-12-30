@@ -46,7 +46,7 @@ export function FavoriteButton({
         onClick={toggle}
         disabled={pending}
         aria-pressed={active}
-        style={active ? { color: "var(--em-accent)" } : undefined}
+        style={active ? { color: "var(--em-accent-fg)" } : undefined}
       >
         <Icon name={active ? "favorite" : "favoriteOff"} size={15} />
         {active ? "Favoritt" : "Lagre som favoritt"}

@@ -119,7 +119,7 @@ function RatingRow({
           >
             <RatingStarIcon
               size={20}
-              fill={stars <= shown ? "var(--em-accent)" : "var(--em-line-strong)"}
+              fill={stars <= shown ? "var(--em-accent-fg)" : "var(--em-line-strong)"}
             />
           </button>
         ))}

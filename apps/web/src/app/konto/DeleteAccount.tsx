@@ -48,7 +48,7 @@ export function DeleteAccount() {
 
   return (
     <div className="em-card em-card--pad">
-      <h2 className="em-display" style={{ fontSize: 16.5, color: "#9a3b2e" }}>
+      <h2 className="em-display" style={{ fontSize: 16.5, color: "var(--em-danger)" }}>
         Slett konto
       </h2>
       <p className="em-muted" style={{ fontSize: 13, marginTop: 4, maxWidth: 560 }}>
@@ -66,7 +66,7 @@ export function DeleteAccount() {
           onClick={onStart}
           disabled={pending}
           className="em-btn em-btn--ghost em-btn--sm"
-          style={{ marginTop: 12, color: "#9a3b2e", borderColor: "#d8b2a6" }}
+          style={{ marginTop: 12, color: "var(--em-danger)" }}
         >
           {pending ? "Vent litt …" : "Slett kontoen min"}
         </button>
@@ -84,7 +84,7 @@ export function DeleteAccount() {
               onClick={onDelete}
               disabled={pending || code.trim().length === 0}
               className="em-btn em-btn--primary em-btn--sm"
-              style={{ background: "#9a3b2e", borderColor: "#9a3b2e" }}
+              style={{ background: "var(--em-danger)", color: "var(--em-surface)" }}
             >
               {pending ? "Sletter …" : "Ja, slett alt permanent"}
             </button>

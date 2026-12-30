@@ -67,7 +67,7 @@ export function DeletedIngredients({
           style={{
             fontSize: 12.5,
             marginBottom: 0,
-            color: message.isError ? "#9a3b2e" : "#2f6b3f",
+            color: message.isError ? "var(--em-danger)" : "var(--em-good)",
           }}
         >
           {message.text}

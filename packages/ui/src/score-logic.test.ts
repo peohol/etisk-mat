@@ -111,9 +111,15 @@ describe("nivåene", () => {
 
 describe("scaleColor", () => {
   it("går fra leire via sand til sjø", () => {
-    expect([0, 50, 100].map(scaleColor)).toEqual(["#b9583b", "#c0a566", "#2f6c8c"]);
-    // Halvveis mellom #b9583b og #c0a566, regnet for hånd per kanal.
-    expect(scaleColor(25)).toBe("#bd7f51");
+    const mix = (to: string, share: number, from: string) =>
+      `color-mix(in srgb, var(--em-scale-${to}) ${share}%, var(--em-scale-${from}))`;
+    expect([0, 25, 50, 75, 100].map(scaleColor)).toEqual([
+      mix("mid", 0, "low"),
+      mix("mid", 50, "low"),
+      mix("high", 0, "mid"),
+      mix("high", 50, "mid"),
+      mix("high", 100, "mid"),
+    ]);
   });
 
   it("er trinnløs og holder seg innenfor skalaen", () => {
@@ -131,7 +137,7 @@ describe("readScore", () => {
       weak: false,
       spoken: "Helse: ikke vurdert",
     });
-    expect(readScore(makeScore(0), "Helse")).toMatchObject({ value: 0, color: "#b9583b" });
+    expect(readScore(makeScore(0), "Helse")).toMatchObject({ value: 0, color: scaleColor(0) });
   });
 
   it("merker svakt grunnlag uten å endre tall eller farge", () => {

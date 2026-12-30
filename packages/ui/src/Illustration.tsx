@@ -29,8 +29,17 @@ export function Illustration({ name, height }: { name: IllustrationName; height:
   const { still, steam }: { still: { src: string }; steam?: { src: string } } = drawings[name];
   return (
     <span className="em-illustration" style={{ width: Math.round(height * RATIO) }} aria-hidden>
-      <img src={still.src} alt="" />
-      {steam ? <img src={steam.src} alt="" className="em-illustration__steam" /> : null}
+      <Drawing src={still.src} />
+      {steam ? <Drawing src={steam.src} className="em-illustration__steam" /> : null}
     </span>
+  );
+}
+
+/** Hentes med <use> og ikke <img>, så tegningen får den lyse kanten i mørk modus (design/farger.md). */
+function Drawing({ src, className }: { src: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 320 240" fillRule="evenodd" className={className}>
+      <use href={`${src}#tegning`} />
+    </svg>
   );
 }

@@ -65,7 +65,11 @@ export function RecipeAdminBar({
         {data.visibility === "hidden" ? (
           <span
             className="em-chip"
-            style={{ background: "#fef3c7", color: "#92400e", fontWeight: 600 }}
+            style={{
+              background: "var(--em-warn-soft)",
+              color: "var(--em-warn-ink)",
+              fontWeight: 600,
+            }}
           >
             Skjult for besøkende
           </span>
@@ -107,7 +111,7 @@ export function RecipeAdminBar({
         </p>
       ) : null}
       {error ? (
-        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: 0 }}>
+        <p role="alert" style={{ color: "var(--em-danger)", fontSize: 12.5, margin: 0 }}>
           {error}
         </p>
       ) : null}
@@ -216,13 +220,13 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
         ) : null}
         {isCandidate ? null : confirmDelete ? (
           <span style={{ display: "inline-flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
+            <span style={{ fontSize: 12.5, color: "var(--em-danger)", fontWeight: 600 }}>
               Slette permanent? Dette kan ikke angres.
             </span>
             <button
               type="button"
               className="em-btn em-btn--sm"
-              style={{ background: "#9a3b2e", color: "#fff", border: "none" }}
+              style={{ background: "var(--em-danger)", color: "var(--em-surface)", border: "none" }}
               disabled={pending}
               onClick={() =>
                 run(
@@ -245,7 +249,7 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
           <button
             type="button"
             className="em-btn em-btn--ghost em-btn--sm"
-            style={{ color: "#9a3b2e" }}
+            style={{ color: "var(--em-danger)" }}
             disabled={pending}
             onClick={() => setConfirmDelete(true)}
           >
@@ -254,12 +258,10 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
         )}
       </div>
       {message ? (
-        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, marginBottom: 0 }}>
-          {message}
-        </p>
+        <p style={{ color: "var(--em-good)", fontSize: 12.5, marginBottom: 0 }}>{message}</p>
       ) : null}
       {error ? (
-        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, marginBottom: 0 }}>
+        <p role="alert" style={{ color: "var(--em-danger)", fontSize: 12.5, marginBottom: 0 }}>
           {error}
         </p>
       ) : null}

@@ -116,7 +116,7 @@ const inputStyle: CSSProperties = {
   fontSize: 14,
   borderRadius: "var(--em-r)",
   border: "1px solid var(--em-line-strong)",
-  background: "var(--em-bg, #fff)",
+  background: "var(--em-bg)",
   color: "inherit",
 };
 
@@ -701,8 +701,8 @@ export default function RecipeAdminEditor({
                         // Placeholderen der ingrediensen lå (og der den lander om man slipper her).
                         height: ingredientsDnd.clone?.height,
                         borderRadius: "var(--em-r)",
-                        border: "2px dashed var(--em-accent, #c26b4d)",
-                        background: "var(--em-data-bg, rgba(194,107,77,0.07))",
+                        border: "2px dashed var(--em-accent-fg)",
+                        background: "var(--em-data-soft)",
                       }
                     : {
                         ...cardStyle,
@@ -943,7 +943,7 @@ export default function RecipeAdminEditor({
               <div
                 style={{
                   ...cardStyle,
-                  background: "var(--em-data-bg, #eef2ff)",
+                  background: "var(--em-data-soft)",
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
@@ -1094,8 +1094,8 @@ export default function RecipeAdminEditor({
                             // Placeholderen: der feltet lå, og der det lander om man slipper her.
                             height: stepsDnd.clone?.height,
                             borderRadius: "var(--em-r)",
-                            border: "2px dashed var(--em-accent, #c26b4d)",
-                            background: "var(--em-data-bg, rgba(194,107,77,0.07))",
+                            border: "2px dashed var(--em-accent-fg)",
+                            background: "var(--em-data-soft)",
                           }
                         : {
                             ...cardStyle,
@@ -1105,7 +1105,7 @@ export default function RecipeAdminEditor({
                               dropTarget?.phase === phase &&
                               dropTarget.index === index &&
                               dragging?.type === "equipment"
-                                ? "2px dashed var(--em-accent, #c26b4d)"
+                                ? "2px dashed var(--em-accent-fg)"
                                 : "none",
                           }
                     }
@@ -1305,7 +1305,7 @@ export default function RecipeAdminEditor({
                             onClick={() => removeStep(phase, index)}
                             aria-label="Slett steget"
                             className="em-btn em-btn--ghost em-btn--sm"
-                            style={{ padding: "2px 7px", color: "#9a3b2e" }}
+                            style={{ padding: "2px 7px", color: "var(--em-danger)" }}
                           >
                             <Icon name="close" size={12} />
                           </button>
@@ -1368,7 +1368,7 @@ export default function RecipeAdminEditor({
           Du redigerer oppskriften
         </span>
         {error ? (
-          <span role="alert" style={{ color: "#9a3b2e", fontSize: 13 }}>
+          <span role="alert" style={{ color: "var(--em-danger)", fontSize: 13 }}>
             {error}
           </span>
         ) : hasNewIngredients ? (

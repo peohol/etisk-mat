@@ -11,6 +11,7 @@ ferdige løsningen samme dag (PR 989). Verkstedet ligger i historikken til PR-en
   skårene. Vi viser aldri et intervall, for det har vi ikke regnet ut.
 - **Foreløpig** skår har nøytral ring. **Manglende** skår har stiplet ring og strek i stedet for tall, aldri 0.
 - **Fargene** går trinnløst fra leire via sand til sjøblå, og kan skilles ved rødgrønn fargeblindhet.
+  De er tokens, og er lysere i mørk modus ([farger](farger.md)).
 - **Ordene** Lav, Middels og God kommer fra `SCORE_BANDS`. Forklaringen på siden leses ut av den samme regelen.
 - **«Hvorfor?»** viser delene med det som trekker mest ned, øverst. Deler uten data nevnes, men får ingen ring.
   Lånte deler er med, med strek i stedet for tall.

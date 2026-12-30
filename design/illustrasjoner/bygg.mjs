@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { optimize } from "svgo";
-import { toPath } from "../ikonverksted/shapes.mjs";
+import { grow, join as union, toPath } from "../ikonverksted/shapes.mjs";
 import { drawings as motifs } from "./naturhandbok.mjs";
 import { drawings as seasons } from "./sesong.mjs";
 
@@ -41,12 +41,27 @@ const compact = (path) => {
   return /\sd="([^"]*)"/.exec(data)?.[1] ?? "";
 };
 
+/** Den lyse kanten rundt tegningen i mørk modus. Den synes bare når `--em-drawing-paper` er satt. */
+const EDGE = 1.6;
+const edge = (layers) => ({
+  fill: "var(--em-drawing-paper, none)",
+  shape: grow(
+    union(...layers.filter(({ group }) => group !== "ground").map(({ shape }) => shape)),
+    EDGE,
+  ),
+});
+
+/** Skyggen på underlaget er bare blekk, og blir en lys strek i mørk modus. */
+const fill = ({ tone, group }) =>
+  group === "ground" ? `var(--em-drawing-paper, ${color(tone)})` : color(tone);
+
 function toSvg({ viewBox = "0 0 320 240" }, layers) {
-  const paths = layers
-    .map(({ tone, shape }) => ({ tone, d: compact(toPath(shape)) }))
+  const paths = [edge(layers), ...layers.map((layer) => ({ ...layer, fill: fill(layer) }))]
+    .map(({ fill, shape }) => ({ fill, d: compact(toPath(shape)) }))
     .filter(({ d }) => d)
-    .map(({ tone, d }) => `<path fill="${color(tone)}" d="${d}"/>\n`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill-rule="evenodd">\n${paths.join("")}</svg>\n`;
+    .map(({ fill, d }) => `<path fill="${fill}" d="${d}"/>\n`);
+  // Id-en gjør at tegningen kan hentes med <use>, så fargene over når inn i den.
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill-rule="evenodd"><g id="tegning">\n${paths.join("")}</g></svg>\n`;
 }
 
 const everything = process.argv[2];

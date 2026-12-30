@@ -53,7 +53,7 @@ export function AddToShoppingListButton({
         onClick={toggle}
         disabled={pending}
         aria-pressed={planned}
-        style={planned ? { color: "var(--em-accent)" } : undefined}
+        style={planned ? { color: "var(--em-accent-fg)" } : undefined}
       >
         <Icon name={planned ? "check" : "cart"} size={planned ? 14 : 18} />
         {planned ? "I handlelista" : "Legg til i handleliste"}

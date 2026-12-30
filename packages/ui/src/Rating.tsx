@@ -72,7 +72,7 @@ export function RatingStars({
         >
           <span style={rowStyle}>
             {[0, 1, 2, 3, 4].map((index) => (
-              <Star key={index} size={size} fill="var(--em-accent)" />
+              <Star key={index} size={size} fill="var(--em-accent-fg)" />
             ))}
           </span>
         </span>
@@ -133,7 +133,7 @@ export function RatingHistogram({ distribution }: { distribution: readonly numbe
                   height: "100%",
                   width: `${widthPct}%`,
                   borderRadius: 999,
-                  background: "var(--em-accent)",
+                  background: "var(--em-accent-fg)",
                 }}
               />
             </div>

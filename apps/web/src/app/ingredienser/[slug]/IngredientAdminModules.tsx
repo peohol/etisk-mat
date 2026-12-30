@@ -70,7 +70,7 @@ const inputStyle = {
   fontSize: 13.5,
   borderRadius: "var(--em-r)",
   border: "1px solid var(--em-line-strong)",
-  background: "var(--em-bg, #fff)",
+  background: "var(--em-bg)",
   color: "inherit",
 };
 
@@ -145,7 +145,7 @@ export function IngredientDisplayAdminModule({
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
-                style={{ color: "#9a3b2e" }}
+                style={{ color: "var(--em-danger)" }}
                 disabled={pending}
                 onClick={() =>
                   run(
@@ -216,14 +216,12 @@ export function IngredientDisplayAdminModule({
       )}
 
       {error ? (
-        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: "8px 0 0" }}>
+        <p role="alert" style={{ color: "var(--em-danger)", fontSize: 12.5, margin: "8px 0 0" }}>
           {error}
         </p>
       ) : null}
       {message ? (
-        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, margin: "8px 0 0" }}>
-          {message}
-        </p>
+        <p style={{ color: "var(--em-good)", fontSize: 12.5, margin: "8px 0 0" }}>{message}</p>
       ) : null}
     </section>
   );
@@ -315,7 +313,7 @@ export function DataBorrowAdminModule({
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
-                style={{ color: "#9a3b2e" }}
+                style={{ color: "var(--em-danger)" }}
                 disabled={pending}
                 onClick={() =>
                   run(() => deleteIngredientDataBorrow({ ingredientId, slug }), "Lånet er fjernet.")
@@ -382,7 +380,7 @@ export function DataBorrowAdminModule({
                     marginTop: 3,
                     border: "1px solid var(--em-line-strong)",
                     borderRadius: "var(--em-r)",
-                    background: "var(--em-bg, #fff)",
+                    background: "var(--em-bg)",
                     boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
                     overflow: "hidden",
                   }}
@@ -502,12 +500,12 @@ export function DataBorrowAdminModule({
       ) : null}
 
       {error ? (
-        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: 0 }}>
+        <p role="alert" style={{ color: "var(--em-danger)", fontSize: 12.5, margin: 0 }}>
           {error}
         </p>
       ) : null}
       {message ? (
-        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, margin: 0 }}>{message}</p>
+        <p style={{ color: "var(--em-good)", fontSize: 12.5, margin: 0 }}>{message}</p>
       ) : null}
     </div>
   );
@@ -579,7 +577,7 @@ export function WelfareSourceAdminModule({
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
-                style={{ color: "#9a3b2e" }}
+                style={{ color: "var(--em-danger)" }}
                 disabled={pending}
                 onClick={() =>
                   run(
@@ -665,12 +663,12 @@ export function WelfareSourceAdminModule({
       ) : null}
 
       {error ? (
-        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: 0 }}>
+        <p role="alert" style={{ color: "var(--em-danger)", fontSize: 12.5, margin: 0 }}>
           {error}
         </p>
       ) : null}
       {message ? (
-        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, margin: 0 }}>{message}</p>
+        <p style={{ color: "var(--em-good)", fontSize: 12.5, margin: 0 }}>{message}</p>
       ) : null}
     </div>
   );
@@ -710,13 +708,15 @@ export function UnusedIngredientAdminModule({
   return (
     <section
       className="em-card em-card--pad"
-      style={{ marginTop: 28, borderColor: "#f3c1b4", background: "#fef5f2" }}
+      style={{ marginTop: 28, background: "var(--em-danger-soft)" }}
     >
-      <div className="em-eyebrow" style={{ color: "#9a3b2e" }}>
+      <div className="em-eyebrow" style={{ color: "var(--em-danger)" }}>
         Admin: ikke i bruk
       </div>
       <p style={{ fontSize: 13.5, margin: "6px 0 10px" }}>
-        <strong style={{ color: "#9a3b2e" }}>{name} brukes ikke i noen oppskrifter.</strong>{" "}
+        <strong style={{ color: "var(--em-danger)" }}>
+          {name} brukes ikke i noen oppskrifter.
+        </strong>{" "}
         {deletable
           ? "Du kan slette den hvis den ikke skal brukes fremover."
           : "Den står i en oppskrift som venter på godkjenning, så den kan ikke slettes ennå."}
@@ -728,8 +728,8 @@ export function UnusedIngredientAdminModule({
             margin: "0 0 10px",
             padding: "8px 10px",
             borderRadius: "var(--em-r)",
-            background: "#fbe6de",
-            color: "#9a3b2e",
+            background: "var(--em-surface)",
+            color: "var(--em-danger)",
           }}
         >
           {borrowerWarning}
@@ -738,13 +738,13 @@ export function UnusedIngredientAdminModule({
       {deletable ? (
         confirming ? (
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
+            <span style={{ fontSize: 12.5, color: "var(--em-danger)", fontWeight: 600 }}>
               Slette «{name}»? Du kan angre fra ingrediensoversikten.
             </span>
             <button
               type="button"
               className="em-btn em-btn--sm"
-              style={{ background: "#9a3b2e", color: "#fff", border: "none" }}
+              style={{ background: "var(--em-danger)", color: "var(--em-surface)", border: "none" }}
               disabled={pending}
               onClick={() =>
                 startTransition(async () => {
@@ -777,7 +777,7 @@ export function UnusedIngredientAdminModule({
           <button
             type="button"
             className="em-btn em-btn--ghost em-btn--sm"
-            style={{ color: "#9a3b2e" }}
+            style={{ color: "var(--em-danger)" }}
             onClick={() => setConfirming(true)}
           >
             <Icon name="close" size={12} /> Slett ingrediensen
@@ -785,7 +785,7 @@ export function UnusedIngredientAdminModule({
         )
       ) : null}
       {error ? (
-        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, marginBottom: 0 }}>
+        <p role="alert" style={{ color: "var(--em-danger)", fontSize: 12.5, marginBottom: 0 }}>
           {error}
         </p>
       ) : null}
