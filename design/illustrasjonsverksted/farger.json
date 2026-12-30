@@ -1,0 +1,94 @@
+{
+  "natur": {
+    "label": "Naturhåndbok",
+    "tones": {
+      "ink": "#24352d",
+      "paper": "#fffdf7",
+      "sand": "#e8e3d6",
+      "rodbete": "#b04c69",
+      "rodbete2": "#8e3a55",
+      "plomme": "#7c3049",
+      "ert": "#91aa61",
+      "ert2": "#6f8a45",
+      "skog": "#2f6656",
+      "molte": "#de963b",
+      "molte2": "#c07a24",
+      "leire": "#c26b4d",
+      "kantarell": "#ebc36b",
+      "kantarell2": "#d9a945",
+      "fjord": "#7fb0be",
+      "fjord2": "#5b93a5",
+      "hav": "#315f7a",
+      "blabaer": "#50547e"
+    }
+  },
+  "dempet": {
+    "label": "Dempet",
+    "tones": {
+      "ink": "#33443b",
+      "paper": "#fffdf7",
+      "sand": "#ece7db",
+      "rodbete": "#be7587",
+      "rodbete2": "#9c4e64",
+      "plomme": "#87546a",
+      "ert": "#a9bb85",
+      "ert2": "#849b60",
+      "skog": "#6b8b74",
+      "molte": "#dda764",
+      "molte2": "#c4853f",
+      "leire": "#c98a73",
+      "kantarell": "#efddb0",
+      "kantarell2": "#ddc184",
+      "fjord": "#a5c3ca",
+      "fjord2": "#7ba0ab",
+      "hav": "#5f8496",
+      "blabaer": "#7a7d9c"
+    }
+  },
+  "jord": {
+    "label": "Jord",
+    "tones": {
+      "ink": "#3a2e26",
+      "paper": "#fffdf7",
+      "sand": "#eadfcb",
+      "rodbete": "#a5483b",
+      "rodbete2": "#853427",
+      "plomme": "#6e2c22",
+      "ert": "#a39a5b",
+      "ert2": "#7f7840",
+      "skog": "#5d5a35",
+      "molte": "#d28a3c",
+      "molte2": "#ad6a25",
+      "leire": "#b9603f",
+      "kantarell": "#e6c27a",
+      "kantarell2": "#cfa455",
+      "fjord": "#b9b59a",
+      "fjord2": "#97927a",
+      "hav": "#6e6a52",
+      "blabaer": "#6b5b4f"
+    }
+  },
+  "kyst": {
+    "label": "Kyst",
+    "tones": {
+      "ink": "#1f3440",
+      "paper": "#fffdf7",
+      "sand": "#e3e6e1",
+      "rodbete": "#c26b4d",
+      "rodbete2": "#a25438",
+      "plomme": "#8a4030",
+      "ert": "#8fb0a0",
+      "ert2": "#6a9080",
+      "skog": "#2f6656",
+      "molte": "#e0a458",
+      "molte2": "#c2843a",
+      "leire": "#b55f43",
+      "kantarell": "#f0d9a4",
+      "kantarell2": "#ddbf7c",
+      "fjord": "#7fb0be",
+      "fjord2": "#5b93a5",
+      "hav": "#2c5872",
+      "blabaer": "#4a5f86"
+    }
+  }
+}

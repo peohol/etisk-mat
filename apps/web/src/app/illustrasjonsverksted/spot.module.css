@@ -1,0 +1,114 @@
+/* Illustrasjonen og teksten slik de står i appen. Bruker appens egne farger og skrift. */
+.host:empty {
+  display: none;
+}
+.spot {
+  --size: 168px;
+  --shift-x: 0px;
+  --shift-y: 0px;
+  display: flex;
+  gap: var(--gap-title);
+}
+.spot[data-place="above"] {
+  flex-direction: column;
+}
+.spot[data-place="above"][data-align="center"] {
+  align-items: center;
+  text-align: center;
+}
+.spot[data-place="beside"] {
+  align-items: center;
+}
+.spot[data-place="beside"][data-align="center"] {
+  justify-content: center;
+}
+.spot[data-roomy="true"] {
+  padding: 12px 12px 20px;
+}
+.spot[data-page="true"] {
+  padding: 40px 24px;
+}
+/* Står meldingen over innholdet, trenger den luft ned til det. */
+.host + :global(.emd-week) {
+  margin-top: 16px;
+}
+.picture {
+  flex: none;
+  display: block;
+  width: calc(var(--size) * var(--ratio));
+  max-width: 100%;
+  height: auto;
+  translate: var(--shift-x) var(--shift-y);
+}
+.spot[data-place="beside"] .picture {
+  flex-shrink: 1;
+  min-width: 72px;
+  max-width: 42%;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--gap-text);
+  min-width: 0;
+}
+.spot[data-place="beside"] .copy {
+  flex: 0 1 auto;
+}
+.spot[data-align="left"] .copy {
+  align-items: flex-start;
+}
+.title {
+  font-size: 19px;
+}
+.text {
+  max-width: 340px;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.spot[data-page="true"] .title {
+  font-size: 22px;
+}
+.spot[data-page="true"] .text {
+  max-width: 360px;
+  font-size: 15px;
+}
+.action {
+  margin-top: 6px;
+}
+
+/* Vignetten i toppen av en side. Teksten går rundt den. */
+.vignette {
+  float: right;
+  width: calc(var(--size) * var(--ratio));
+  max-width: 36%;
+  margin: 0 0 8px 16px;
+  height: auto;
+  translate: var(--shift-x) var(--shift-y);
+}
+/* Den brede tegningen går over hele bredden under innledningen, og viser heller litt mindre av seg selv enn å bli bitte liten. */
+.band {
+  display: block;
+  width: 100%;
+  height: var(--size);
+  margin-bottom: 32px;
+  translate: 0 var(--shift-y);
+}
+@media (max-width: 860px) {
+  .band {
+    height: min(var(--size), 24vw + 24px);
+  }
+}
+.notice {
+  position: fixed;
+  z-index: 600;
+  inset: auto 16px 84px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border-radius: var(--em-r);
+  background: var(--em-ink);
+  color: var(--em-surface);
+  font-size: 14px;
+  text-align: center;
+}
