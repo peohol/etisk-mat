@@ -123,11 +123,6 @@ export const SORT_OPTIONS: [SortKey, string][] = [
 export const RATIO_CAVEAT =
   "Grovt anslag: skåren deles på en usikker pris, så små forskjeller i rekkefølgen betyr lite.";
 
-/** Skårverdi (0–100) for en dimensjon, eller null om den mangler/ikke er vurdert. */
-function dimensionValue(item: RecipeListItem, dimension: ScoreDimension): number | null {
-  return scoreState(item.scores.find((s) => s.dimension === dimension)).value ?? null;
-}
-
 /**
  * Verdien en oppskrift sorteres på. `value` er det AVRUNDEDE tallet slik det vises (ingen falsk
  * presisjon: to oppskrifter som vises likt, rangeres likt). `preliminary` = bygger på en foreløpig
@@ -233,8 +228,9 @@ function matchesOtherFilters(item: RecipeListItem, query: string, filters: Filte
   if (filters.diet !== null && !dietSatisfies(item.diet, filters.diet)) return false;
   return MIN_SCORE_FILTERS.every(({ key, dimension }) => {
     if (filters[key] <= 0) return true;
-    const value = dimensionValue(item, dimension);
-    return value != null && value >= filters[key];
+    // Tallet slik det vises, som i sorteringen: en skår leseren ser som 65, passer «minst 65».
+    const value = dimensionSortValue(item, dimension)?.value;
+    return value !== undefined && value >= filters[key];
   });
 }
 
