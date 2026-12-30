@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { hold } from "./engine/tiles";
 import type { Mode } from "./palette";
 import { isToday, type Setup } from "./presets";
 import { buildSkin, MAX_DENSITY, type Skin } from "./skin";
@@ -80,6 +81,8 @@ export function useSkin(
       busy.current = false;
     })();
   }, [today, config, mode, textures, density, wantedNow]);
+  const { skin } = state;
+  useEffect(() => (skin ? hold(skin.urls) : undefined), [skin]);
   return state;
 }
 

@@ -13,9 +13,37 @@ export interface ReadyTile extends Omit<DrawnTile, "blob"> {
   bytes: number;
 }
 
-/** Så mange fliser holdes klare. De eldste slippes først. */
+/** Så mange fliser holdes klare. De eldste slippes først, men aldri en flis som vises. */
 const KEEP = 120;
-const tiles = new Map<string, Promise<ReadyTile>>();
+interface Kept {
+  made: Promise<ReadyTile>;
+  /** Adressen når flisen er ferdig. */
+  url: string | null;
+}
+const tiles = new Map<string, Kept>();
+/** Hvor mange steder hver adresse er i bruk. */
+const shown = new Map<string, number>();
+
+/** Holder på flisene så lenge de vises. Svaret slipper dem igjen. */
+export function hold(urls: readonly string[]): () => void {
+  for (const url of urls) shown.set(url, (shown.get(url) ?? 0) + 1);
+  return () => {
+    for (const url of urls) {
+      const left = (shown.get(url) ?? 1) - 1;
+      if (left > 0) shown.set(url, left);
+      else shown.delete(url);
+    }
+  };
+}
+
+function trim(): void {
+  for (const [key, { url }] of tiles) {
+    if (tiles.size <= KEEP) return;
+    if (url === null || shown.has(url)) continue;
+    tiles.delete(key);
+    URL.revokeObjectURL(url);
+  }
+}
 
 async function make(order: TileOrder): Promise<ReadyTile> {
   const { blob, ...drawn } = await run("tile", order);
@@ -29,15 +57,21 @@ async function make(order: TileOrder): Promise<ReadyTile> {
 
 export function tile(order: TileOrder): Promise<ReadyTile> {
   const key = JSON.stringify(order);
-  const made = tiles.get(key) ?? make(order);
-  // Legges bakerst igjen, så det som er i bruk, er det siste som slippes.
-  tiles.delete(key);
-  tiles.set(key, made);
-  made.catch(() => tiles.delete(key));
-  for (const [oldest, old] of tiles) {
-    if (tiles.size <= KEEP) break;
-    tiles.delete(oldest);
-    old.then(({ url }) => URL.revokeObjectURL(url)).catch(() => undefined);
+  const known = tiles.get(key);
+  if (known) {
+    // Legges bakerst igjen, så det som nettopp er brukt, er det siste som slippes.
+    tiles.delete(key);
+    tiles.set(key, known);
+    return known.made;
   }
-  return made;
+  const kept: Kept = { made: make(order), url: null };
+  tiles.set(key, kept);
+  kept.made.then(
+    ({ url }) => {
+      kept.url = url;
+      trim();
+    },
+    () => tiles.delete(key),
+  );
+  return kept.made;
 }
