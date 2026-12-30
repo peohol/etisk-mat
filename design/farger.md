@@ -1,7 +1,7 @@
 # Farger, og lys og mørk modus
 
-Peder bestilte mørk modus 30. desember 2026, etter å ha sett teksturer av stein, papir og keramikk i bruk (PR 992). Han
-valgte bort teksturene: de forstyrret mer enn de beriket, og gjorde teksten vanskeligere å lese. **Flatene er ensfargede.**
+Peder bestilte mørk modus 30. desember 2026, samtidig som han valgte bort teksturer på flatene
+([hvorfor](materialer.md)). **Flatene er ensfargede.**
 
 ## Regler
 
