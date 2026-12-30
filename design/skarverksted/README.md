@@ -13,12 +13,26 @@ egne verdier, tilstander, oppgaver, sammenligning, ukemeny og ingrediensliste.
 | Fil           | Innhold                                                                              |
 | ------------- | ------------------------------------------------------------------------------------ |
 | `settings.ts` | Alle innstillinger, hvilke som gjelder for hvilken form, og målene hver form starter med |
-| `presets.ts`  | Retningene 0, A–G og ★, som bare er forskjellen fra målene i `settings.ts`            |
+| `presets.ts`  | Retningene 0, A–G, ★ og ♥, som bare er forskjellen fra målene i `settings.ts`            |
 | `viz/`        | Selve visningene                                                                     |
 | `demo.ts`     | Tenkte verdier, merket som eksempeldata. De regnes med appens egen etikkformel        |
 | `share.ts`    | Koden og lenken som deles. Ukjente og ugyldige verdier forkastes                      |
 
 Et tomt oppsett er dagens design. Valg lagres bare i nettleseren.
+
+## Valgt retning: ♥ Din blanding
+
+Peder prøvde verkstedet 30. desember 2026 og valgte Ring (F), med tre endringer. Oppsettet ligger som ♥
+i verkstedet og venter på godkjenning.
+
+- **Svakt grunnlag** vises med «~» foran tallet. Den lille ringen (°) var lite intuitiv og er borte, og
+  «~» gjelder nå i alle retningene som brukte et tegn.
+- **Filteret** er som i dag, uten streker under, men med ringens farger. Fargen skifter mens man drar.
+  Strekene ble valgt bort fordi de blir rotete med mange oppskrifter.
+- **Øverst i oppskriftene** lå skårene over hverandre i nesten alle retningene. De får nå hele linjen,
+  og «Se vurderingene» flytter ned når det er trangt. Målt i alle retningene fra 320 til 1440 px.
+
+På siden og i «Hvorfor?» står teksten ved siden av ringen, så den ikke tar egne linjer.
 
 ## Funn om dagens løsning
 
@@ -60,7 +74,9 @@ Karakterer fra 1 til 5, der 5 er best:
 | Tilgjengelighet       | 2   | 5   | 4   | 4   | 4   | 5   | 4   | 3   | 5   |
 | Plassbruk             | 5   | 4   | 3   | 4   | 2   | 4   | 4   | 3   | 4   |
 
-## Anbefaling: ★
+## Første anbefaling: ★
+
+Agentens forslag før Peder valgte. Beholdt for sammenligning.
 
 Stolpen fra A, tallene i Literata fra E og grensemerkene fra C. Én form overalt, så det som læres på
 kortet, gjelder på resten av siden.
@@ -78,8 +94,8 @@ vanlig tekstfarge.
 
 ### Usikkerhet
 
-1. **Kort og lister:** «ca.» foran tallet når grunnlaget er svakt.
-2. **Siden:** «ca.» og «Svakt grunnlag».
+1. **Kort og lister:** «~» foran tallet når grunnlaget er svakt.
+2. **Siden:** «~» og «Svakt grunnlag», og en forklaring under skårene.
 3. **«Hvorfor?»:** nivået, og en setning om hva det betyr.
 
 Foreløpige skårer mister i tillegg skårfargen. Manglende skår er stiplet, med strek i stedet for tall.

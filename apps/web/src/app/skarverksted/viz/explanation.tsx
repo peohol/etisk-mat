@@ -133,7 +133,7 @@ export function ScoreFactors({
         const reading = readScore(dimension, { value: factor.value!, confidence: 1 }, small, name);
         const share = Math.round((shareOf(dimension, factor, factors) ?? 0) * 100);
         return (
-          <li key={factor.label} className={styles.factor}>
+          <li key={factor.label} className={styles.factor} data-form={small.look.form}>
             <span className={styles.factorName}>
               {name}
               {factor === heaviest ? <em>Trekker mest ned</em> : null}

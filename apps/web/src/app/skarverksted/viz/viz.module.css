@@ -6,6 +6,8 @@
   min-width: 0;
 }
 .set {
+  --needed: calc(var(--columns) * var(--cell) + (var(--columns) - 1) * var(--space));
+
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 10px var(--space);
@@ -15,7 +17,6 @@
 /* Alle ved siden av hverandre når det er plass til det, ellers to og to. Aldri tre og én. */
 .set[data-folds] {
   --all: calc((100% - (var(--columns) - 1) * var(--space)) / var(--columns) - 0.1px);
-  --needed: calc(var(--columns) * var(--cell) + (var(--columns) - 1) * var(--space));
   --half: calc((100% - var(--space)) / 2 - 0.1px);
 
   grid-template-columns: repeat(
@@ -148,6 +149,10 @@
   font-size: max(0.55em, 11px);
   font-weight: 500;
 }
+.tilde {
+  margin-right: 0.06em;
+  color: var(--em-ink-2);
+}
 .sign {
   align-self: flex-start;
   margin-left: 2px;
@@ -156,13 +161,6 @@
   font-size: max(0.55em, 11px);
   font-weight: 700;
   line-height: 1;
-}
-.sign i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid var(--em-ink-2);
-  border-radius: 50%;
 }
 .meter {
   display: inline-flex;
@@ -305,6 +303,24 @@
 .why {
   flex-shrink: 0;
   min-height: 26px;
+}
+/* Ringen er høy og smal. Grunnlaget og «Hvorfor?» står derfor ved siden av når det er plass. */
+.row[data-form="ring"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.row[data-form="ring"] .under {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  margin: 0 0 0 auto;
+}
+.row[data-form="ring"] .notice {
+  flex-basis: 100%;
 }
 .notice {
   margin-top: 4px;
@@ -598,4 +614,18 @@
 .oneTile > span:last-child {
   display: block;
   width: 160px;
+}
+
+/* Øverst i oppskriften deler skårene plass med «Se vurderingene». Skårene får den bredden de trenger, og teksten går på
+ * neste linje når det blir trangt. */
+:global(.emd-detailhead__scores):has(> .set, > .lineset) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  width: 100%;
+}
+:global(.emd-detailhead__scores) > .set,
+:global(.emd-detailhead__scores) > .lineset {
+  flex: none;
+  width: min(100%, max(var(--needed, 0px), 300px));
 }

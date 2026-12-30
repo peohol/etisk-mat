@@ -7,7 +7,7 @@ punkt 4). Kilden og reglene ligger i [`design/ikonverksted/`](../../design/ikonv
 (fase 4, punkt 1) er også valgt og innført: Naturhåndbok med Literata og Source Sans 3
 ([regler](../../design/typografi.md)).
 Layouten (fase 4, punkt 2) er valgt og innført 29. desember ([regler](../../design/layout.md)). Et verksted for ny
-visning av skårene er bygd og venter på Peders valg ([vurdering](../../design/skarverksted/README.md)). Illustrasjoner
+visning av skårene er bygd, og valget av Ring venter på Peders godkjenning ([vurdering](../../design/skarverksted/README.md)). Illustrasjoner
 (punkt 3) er ikke bestilt.
 
 **Første leveranse er et interaktivt ikonverksted.** Peder skal kunne velge en retning på mobilen ved å sammenligne samme oppskrift med dagens ikoner og tre nye familier. Valg av uttrykk og innføring i appen kommer senere. Behold logoen, fotografiene og dagens funksjonalitet.

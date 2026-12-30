@@ -17,7 +17,7 @@ import {
 /* Det verkstedet husker i nettleseren: de to oppsettene man sammenligner, hvor man var, og favorittene. */
 
 /** Nytt navn når det kommer et nytt forslag, så det er det man ser først. */
-const SESSION_KEY = "etiskmat:skarer:okt1";
+const SESSION_KEY = "etiskmat:skarer:okt2";
 const FAVORITES_KEY = "etiskmat:skarer:favoritter";
 
 export const WIDTHS = [
@@ -43,7 +43,7 @@ const sessionSchema = z.object({
 export type Session = z.infer<typeof sessionSchema>;
 
 const FIRST_VISIT: Session = {
-  setups: [presetSetup("today"), presetSetup("best")],
+  setups: [presetSetup("today"), presetSetup("mine")],
   active: 1,
   split: false,
   screen: "forside",

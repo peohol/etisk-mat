@@ -8,7 +8,7 @@ import {
   Icon,
   ScoreRow as ScoreRowToday,
 } from "@etisk-mat/ui";
-import type { SurfaceDesign } from "../settings";
+import type { QualityDesign, SurfaceDesign } from "../settings";
 import { useDesign, type Design } from "./design";
 import { CommonLine, DimensionIcon, Graphic, isDimensionIconInside } from "./graphics";
 import { BANDS, readScore, type Reading } from "./reading";
@@ -48,16 +48,14 @@ export function ScoreNumber({
       }}
     >
       {sign === "circa" ? <small className={styles.circa}>ca.</small> : null}
-      {look.approx === "yes" && value !== null ? "~" : null}
+      {sign === "tilde" ? <span className={styles.tilde}>~</span> : null}
       {value ?? "–"}
-      {sign === "ring" || sign === "question" ? <Sign kind={sign} /> : null}
+      {sign === "question" ? <QuestionMark /> : null}
     </span>
   );
 }
 
-function Sign({ kind }: { kind: "ring" | "question" }) {
-  return <span className={styles.sign}>{kind === "question" ? "?" : <i />}</span>;
-}
+const QuestionMark = () => <span className={styles.sign}>?</span>;
 
 export function BasisMeter({ reading }: { reading: Reading }) {
   return (
@@ -115,7 +113,7 @@ function numberRoom({ look, quality }: Design): number {
           ? 0
           : quality.sign === "circa"
             ? 20
-            : 10;
+            : Math.round(look.numberSize * 0.62);
   return look.number === "no" ? sign : Math.round(look.numberSize * 1.75) + sign;
 }
 
@@ -129,7 +127,7 @@ export function CompactScore({ reading, design }: { reading: Reading; design: De
   const number =
     look.number === "no" ? (
       reading.flagged && quality.style === "signal" ? (
-        <Sign kind={quality.sign === "ring" ? "ring" : "question"} />
+        <QuestionMark />
       ) : null
     ) : (
       <ScoreNumber reading={reading} design={design} />
@@ -364,7 +362,7 @@ export function ScoreRow({
   const reading = readScore(dimension, score, design);
   const canExplain = onWhy && Boolean(score?.explanation?.summary);
   return (
-    <div className={styles.row} data-skar="page">
+    <div className={styles.row} data-skar="page" data-form={design.look.form}>
       <ScoreFigure reading={reading} design={design} />
       <div className={styles.under}>
         <Basis reading={reading} design={design} />
@@ -447,9 +445,15 @@ export function ScoreFigure({ reading, design }: { reading: Reading; design: Des
   );
 }
 
+const SIGNS: Record<QualityDesign["sign"], string> = {
+  tilde: "~ foran",
+  circa: "«ca.» foran",
+  question: "Spørsmålstegn etter",
+};
+
 /** Fargenøkkelen fra i dag. De andre designene viser nivået med ord på hver skår, og trenger den ikke. */
 export function ScoreKey({ children }: { children: ReactNode }) {
-  const { look } = useDesign("page");
+  const { look, quality } = useDesign("page");
   if (look.form === "today") {
     return <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>{children}</div>;
   }
@@ -460,6 +464,9 @@ export function ScoreKey({ children }: { children: ReactNode }) {
       {high!.from - 1}, og god er {high!.from} eller mer.
       {look.ticks === "bands" && look.tickText === "none" && look.form !== "type"
         ? " De små merkene viser hvor nivåene skifter."
+        : ""}
+      {quality.style === "signal"
+        ? ` ${SIGNS[quality.sign]} tallet betyr at vi har et svakt grunnlag.`
         : ""}
     </p>
   ) : null;

@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { ScoreDimension } from "@etisk-mat/domain";
 import { dimLabel, scoreState } from "@etisk-mat/ui";
 import type { Score } from "@etisk-mat/domain";
+import { colorsAt } from "./colors";
 import { useDesign } from "./design";
 import { DimensionIcon, ScaleText, ScaleTicks } from "./graphics";
 import styles from "./filter.module.css";
@@ -21,8 +22,8 @@ export function MinScoreSlider({
   onChange,
   values,
 }: {
-  /** Glidebryteren i dagens design. */
-  today: ReactNode;
+  /** Glidebryteren i dagens design, med fargen i den valgte skalaen. */
+  today: (color: string) => ReactNode;
   dimension: ScoreDimension;
   label: string;
   value: number;
@@ -32,7 +33,10 @@ export function MinScoreSlider({
 }) {
   const design = useDesign("filter");
   const { look } = design;
-  if (look.form === "today") return <div data-skar="filter">{today}</div>;
+  if (look.form === "today") {
+    const { band } = scoreState({ value, confidence: 1 } as Score);
+    return <div data-skar="filter">{today(colorsAt(value, band, design.color).solid)}</div>;
+  }
   const known = values.filter((score) => score !== null);
   const passing = known.filter((score) => score >= value).length;
   const missing = values.length - known.length;

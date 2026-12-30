@@ -469,13 +469,14 @@ function Filters() {
           value={value}
           values={SPREAD}
           onChange={(next) => setLimits(limits.map((old, at) => (at === index ? next : old)))}
-          today={
+          today={(color) => (
             <MinScoreSliderToday
+              color={color}
               label={`Minimum ${dimLabel(OWN_DIMENSIONS[index]!).toLowerCase()}`}
               value={value}
               onChange={(next) => setLimits(limits.map((old, at) => (at === index ? next : old)))}
             />
-          }
+          )}
         />
       ))}
     </div>

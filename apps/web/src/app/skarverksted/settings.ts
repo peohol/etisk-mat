@@ -212,12 +212,6 @@ const TEMPLATE = {
       mono: "IBM Plex Mono",
     }),
   },
-  approx: {
-    part: "text",
-    surfaces: READ,
-    advanced: true,
-    ...choice("Tegn for «omtrent»", { yes: "~ foran alle tall", no: "Ikke noe tegn" }),
-  },
   word: { part: "text", surfaces: READ, ...choice("Vurdering med ord", YES_NO) },
   name: { part: "text", surfaces: ["card", "list"], ...choice("Navn på det som vurderes", YES_NO) },
   icon: {
@@ -299,8 +293,8 @@ const SHARED = {
       all: "Alle skårer",
     }),
     sign: choice("Tegnet", {
+      tilde: "«~» foran tallet",
       circa: "«ca.» foran tallet",
-      ring: "Åpen ring",
       question: "Spørsmålstegn",
     }),
     words: choice("Ordene", {
@@ -395,7 +389,6 @@ const BASE: SurfaceDesign = {
   numberSize: 15,
   numberWeight: 600,
   numberFont: "sans",
-  approx: "no",
   word: "no",
   name: "no",
   icon: "color",
@@ -517,7 +510,7 @@ const QUALITY_BASE: QualityDesign = {
   style: "signal",
   overview: "low",
   page: "low",
-  sign: "circa",
+  sign: "tilde",
   words: "basis",
 };
 
@@ -577,7 +570,6 @@ export function relevantSettings(config: ScoreConfig, group: GroupId): SettingId
       case "numberSize":
       case "numberWeight":
       case "numberFont":
-      case "approx":
         return design.number !== "no";
       case "number":
         return true;

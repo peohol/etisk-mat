@@ -44,6 +44,13 @@ describe("retningene", () => {
     expect(isChanged(presetSetup(id))).toBe(false);
   });
 
+  it("«Din blanding» er ringen med «~» og dagens filter", () => {
+    const { config } = PRESETS.mine;
+    expect(surfaceDesign(config, "card").form).toBe("ring");
+    expect(surfaceDesign(config, "page").form).toBe("ring");
+    expect(valueOf(config, "quality_sign")).toBe("tilde");
+    expect(formOf(config, "filter")).toBe("today");
+  });
   it("blander én gruppe om gangen", () => {
     const mixed = withGroupFrom(PRESETS.a.config, "page", PRESETS.b.config);
     for (const group of GROUP_IDS) {

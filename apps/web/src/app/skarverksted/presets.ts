@@ -9,7 +9,7 @@ import {
 
 /* Retningene. Hver av dem velger en form på hver flate og noen få felles verdier, så alt kan blandes og justeres. */
 
-export const PRESET_IDS = ["today", "a", "b", "c", "d", "e", "f", "g", "best"] as const;
+export const PRESET_IDS = ["today", "a", "b", "c", "d", "e", "f", "g", "best", "mine"] as const;
 export type PresetId = (typeof PRESET_IDS)[number];
 
 export interface Preset {
@@ -69,7 +69,7 @@ export const PRESETS: Record<PresetId, Preset> = {
     mark: "F",
     label: "Ring",
     idea: "Skåren går som en åpen ring rundt ikonet, så ikon og skår blir ett merke.",
-    config: { ...everywhere("ring"), color_palette: "sea", quality_sign: "ring" },
+    config: { ...everywhere("ring"), color_palette: "sea" },
   },
   g: {
     mark: "G",
@@ -80,7 +80,7 @@ export const PRESETS: Record<PresetId, Preset> = {
   best: {
     mark: "★",
     label: "Anbefalt",
-    idea: "Stolpen fra A, tallene fra E og grensemerkene fra C. Svakt grunnlag vises med «ca.» på tallet og forklares der det er plass.",
+    idea: "Stolpen fra A, tallene fra E og grensemerkene fra C. Svakt grunnlag vises med «~» foran tallet og forklares der det er plass.",
     config: {
       ...everywhere("refined"),
       color_palette: "deep",
@@ -100,6 +100,12 @@ export const PRESETS: Record<PresetId, Preset> = {
       detail_numberSize: 36,
       detail_numberWeight: 520,
     },
+  },
+  mine: {
+    mark: "♥",
+    label: "Din blanding",
+    idea: "Ring overalt, «~» foran tallet når grunnlaget er svakt, og dagens filter med farge som følger grensen.",
+    config: { ...everywhere("ring", "today"), color_palette: "sea" },
   },
 };
 

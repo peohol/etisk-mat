@@ -48,6 +48,10 @@
   padding: 12px 0;
   border-top: 1px solid var(--em-line);
 }
+.factor[data-form="ring"] {
+  grid-template: "graphic name value" auto "graphic text text" auto / auto minmax(0, 1fr) auto;
+  gap: 2px 14px;
+}
 .factorName {
   grid-area: name;
   display: flex;

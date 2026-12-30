@@ -511,6 +511,7 @@
 }
 .mixRow > div {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
 }
 .panel .mixRow button {

@@ -79,10 +79,12 @@ export function MinScoreSlider({
   label,
   value,
   onChange,
+  color = scaleColor(value).solid,
 }: {
   label: string;
   value: number;
   onChange: (value: number) => void;
+  color?: string;
 }) {
   return (
     <div className="emd-rail__group">
@@ -100,7 +102,7 @@ export function MinScoreSlider({
         // en nøytral bane. Prosenten = value siden min=0/max=100.
         style={
           {
-            "--em-slider-color": scaleColor(value).solid,
+            "--em-slider-color": color,
             "--em-slider-pct": `${value}%`,
           } as CSSProperties
         }
@@ -278,7 +280,7 @@ function FilterFields({
             values={items.map(
               ({ scores }) => scores.find((s) => s.dimension === dimension)?.value ?? null,
             )}
-            today={<MinScoreSlider {...props} />}
+            today={(color) => <MinScoreSlider {...props} color={color} />}
           />
         );
       })}
