@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "@etisk-mat/ui";
+import { EmptyState, Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import type { FavoriteListItem } from "@/lib/favorites/favorites";
@@ -18,10 +18,17 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
   if (favorites.length === 0) {
     return (
       <div className="em-card em-card--pad">
-        <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
-          Ingen favoritter ennå. Trykk på «Lagre som favoritt» på en oppskrift eller ingrediens for
-          å samle dem her.
-        </p>
+        <EmptyState
+          illustration={{ name: "ingen-favoritter", height: 168 }}
+          heading="h2"
+          title="Ingen favoritter ennå"
+          text="Trykk på «Lagre som favoritt» på en oppskrift eller ingrediens for å samle dem her."
+          action={
+            <Link href="/oppskrifter" className="em-btn em-btn--primary">
+              Se oppskriftene
+            </Link>
+          }
+        />
       </div>
     );
   }

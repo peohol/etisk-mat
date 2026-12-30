@@ -14,7 +14,7 @@ import {
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
-import { EmptyInline, Icon } from "@etisk-mat/ui";
+import { EmptyState, Icon } from "@etisk-mat/ui";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
@@ -311,8 +311,8 @@ export function PantryMatcher({
           Forslag til retter
         </h2>
         {selected.size === 0 ? (
-          <EmptyInline
-            icon="search"
+          <EmptyState
+            illustration={{ name: "hva-kan-jeg-lage", height: 192 }}
             title="Velg ingrediensene du har"
             text="Så rangerer vi oppskriftene etter hvor godt de passer med det du har hjemme."
           />

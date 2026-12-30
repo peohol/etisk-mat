@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { EmptyState } from "@etisk-mat/ui";
 import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import { Notes } from "@/components/Notes";
@@ -97,10 +98,16 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
       <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h3 className="em-listtitle">Planlagte retter</h3>
         {plannedRecipes.length === 0 ? (
-          <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
-            Ingen planlagte retter ennå. Gå til «Hva kan jeg lage?» og trykk «Legg til i
-            handleliste» på en rett.
-          </p>
+          <EmptyState
+            illustration={{ name: "tom-handleliste", height: 176 }}
+            title="Ingen planlagte retter ennå"
+            text="Gå til «Hva kan jeg lage?» og trykk «Legg til i handleliste» på en rett."
+            action={
+              <Link href="/hva-kan-jeg-lage" className="em-btn em-btn--primary">
+                Hva kan jeg lage?
+              </Link>
+            }
+          />
         ) : (
           <div style={{ display: "flex", flexDirection: "column" }}>
             {plannedRecipes.map((recipe) => (
@@ -204,6 +211,16 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
               </ul>
             </div>
           ))}
+
+          {/* Under lista, så ingenting flytter seg mens man krysser av. */}
+          {checkedCount === list.itemCount ? (
+            <EmptyState
+              illustration={{ name: "alt-er-handlet", height: 96 }}
+              beside
+              title="Alt er handlet"
+              text="Fjern rettene øverst når du vil begynne på en ny liste."
+            />
+          ) : null}
 
           <Notes
             label={

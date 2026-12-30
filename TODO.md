@@ -44,8 +44,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 20261228-v524](docs/adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). De andre leveransene,
       også handlelista, er ikke bestilt.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
-      ([formspråk](design/ikonverksted/formsprak.md)). Illustrasjoner (fase 4 i
-      [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
+      ([formspråk](design/ikonverksted/formsprak.md)).
+- [x] Illustrasjoner: Naturhåndbok i trykk, valgt av Peder, står på sju steder i appen
+      ([regler](design/illustrasjoner/formsprak.md)).
 - [x] Ny typografi: Naturhåndbok (Literata og Source Sans 3), valgt av Peder, er innført i hele appen
       ([regler](design/typografi.md)).
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { SourceType } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
+import { Illustration } from "./Illustration";
+import type { IllustrationName } from "./Illustration";
 import { confInfo } from "./score-logic";
 
 /* Etisk Mat — designprimitiver (tro port av design/app/components.jsx til TSX). */
@@ -232,29 +234,45 @@ export function EmptyInline({
 
 export function EmptyState({
   icon = "search",
+  illustration,
+  beside = false,
   title,
   text,
   action,
+  heading: Heading = "h3",
 }: {
   icon?: IconName;
+  /** Tegningen som står i stedet for ikonet, med høyden i piksler. */
+  illustration?: { name: IllustrationName; height: number };
+  /** Liten tegning til venstre for teksten, for beskjeder som hører til innholdet over. */
+  beside?: boolean;
   title: ReactNode;
   text?: ReactNode;
   action?: ReactNode;
+  /** `h1` når meldingen er hele siden. */
+  heading?: "h1" | "h2" | "h3";
 }) {
+  const className = [
+    "em-empty",
+    illustration && "em-empty--illustrated",
+    beside && "em-empty--beside",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <div className="em-empty">
-      <span className="em-empty__icon">
-        <Icon name={icon} size={24} />
-      </span>
-      <h3 className="em-display" style={{ fontSize: 19 }}>
-        {title}
-      </h3>
-      {text ? (
-        <p className="em-muted" style={{ fontSize: 13.5, maxWidth: 280 }}>
-          {text}
-        </p>
-      ) : null}
-      {action}
+    <div className={className}>
+      {illustration ? (
+        <Illustration {...illustration} />
+      ) : (
+        <span className="em-empty__icon">
+          <Icon name={icon} size={24} />
+        </span>
+      )}
+      <div className="em-empty__copy">
+        <Heading className="em-display em-empty__title">{title}</Heading>
+        {text ? <p className="em-muted em-empty__text">{text}</p> : null}
+        {action}
+      </div>
     </div>
   );
 }

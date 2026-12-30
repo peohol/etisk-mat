@@ -1397,6 +1397,106 @@
   justify-content: center;
   color: var(--em-ink-3);
 }
+.em-empty__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: inherit;
+  min-width: 0;
+}
+.em-empty__title {
+  font-size: 19px;
+}
+.em-empty__text {
+  max-width: 280px;
+  font-size: 13.5px;
+}
+.em-empty--illustrated {
+  padding: 12px 12px 20px;
+}
+.em-empty--illustrated .em-empty__text {
+  max-width: 340px;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.em-empty--illustrated .em-btn {
+  margin-top: 6px;
+}
+/* Meldingen er hele siden. */
+.em-empty:has(h1) {
+  padding: 40px 24px;
+}
+.em-empty h1 {
+  font-size: 22px;
+}
+.em-empty h1 + .em-empty__text {
+  max-width: 360px;
+  font-size: 15px;
+}
+.em-empty--beside {
+  flex-direction: row;
+  gap: 18px;
+  padding: 0;
+  text-align: left;
+}
+.em-empty--beside .em-empty__copy {
+  align-items: flex-start;
+  gap: 2px;
+}
+.em-empty--beside .em-illustration {
+  flex-shrink: 1;
+  min-width: 72px;
+  max-width: 42%;
+}
+/* Tegning til pynt. Plassen er satt av før fila er hentet, så ingenting hopper. */
+.em-illustration {
+  position: relative;
+  display: block;
+  flex: none;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.em-illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Dampen stiger og blir borte, og kommer så tilbake for å bli. Én gang, og uten bevegelse for dem som ikke vil ha det. */
+.em-illustration__steam {
+  position: absolute;
+  inset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .em-illustration__steam {
+    animation: em-steam 3.6s backwards;
+  }
+}
+@keyframes em-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(7%);
+    animation-timing-function: ease-out;
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: linear;
+  }
+  60% {
+    opacity: 0;
+    transform: translateY(-5%);
+    animation-timing-function: step-end;
+  }
+  62% {
+    opacity: 0;
+    transform: translateY(5%);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
 .em-skel {
   background: linear-gradient(
     90deg,
@@ -3045,9 +3145,9 @@ h2.emd-sectiontitle {
   padding: 40px 28px;
   animation: emd-cook-fade 0.6s ease both;
 }
-.emd-cook__endmark {
-  color: var(--em-accent);
-  display: flex;
+.emd-cook__endtitle {
+  margin-top: -14px;
+  font-size: 24px;
 }
 @keyframes emd-cook-fade {
   from {
@@ -3134,8 +3234,12 @@ h2.emd-sectiontitle {
   .emd-timerchip__label {
     max-width: 150px;
   }
+  /* Skjermen rundt ruller ikke, så avslutningen gjør det selv når den er høyere enn telefonen. */
   .emd-cook__end {
-    min-height: 100%;
+    flex: 1;
+    min-height: 0;
+    justify-content: safe center;
+    overflow-y: auto;
     padding: 32px 24px;
     gap: 18px;
   }
