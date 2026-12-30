@@ -207,6 +207,34 @@ const WEIGHT_TEXT: Partial<Record<ScoreDimension, (percent: number) => string>> 
   ethics: (percent) => `Vekt ${percent} %.`,
 };
 
+/** Navnet på en del av en skår, og det vi sier om den. */
+export function factorText(
+  dimension: ScoreDimension,
+  factor: ScoreFactor,
+  factors: readonly ScoreFactor[],
+  subjectKind: "recipe" | "ingredient",
+): { name: string; description: string } {
+  const text = factor.borrowed
+    ? `${factor.label}: skåren er lånt, så vi viser ikke noe eget tall.`
+    : describeScoreFactor(dimension, factor, subjectKind);
+  // Beskrivelsen begynner ofte med navnet på delen: «Klimagassutslipp: liten belastning.»
+  const split = text.indexOf(": ");
+  const [name, said] =
+    split > 0 ? [text.slice(0, split), text.slice(split + 2)] : [factor.label, text];
+  const percent = Math.round((shareOf(dimension, factor, factors) ?? 0) * 100);
+  const share =
+    subjectKind === "recipe" && percent > 0 ? WEIGHT_TEXT[dimension]?.(percent) : undefined;
+  return {
+    name,
+    description: [
+      said.charAt(0).toUpperCase() + said.slice(1),
+      share && factor.animalPartOnly ? `Hele varen er ${share}` : share,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
 /** Delene en skår er bygget av, med det som trekker mest ned først. Deler uten data er ikke med. */
 export function ScoreFactors({
   dimension,
@@ -222,14 +250,12 @@ export function ScoreFactors({
   return (
     <ol className="em-scorefactors">
       {ranked.map((factor) => {
-        const text = describeScoreFactor(dimension, factor, subjectKind);
-        // Beskrivelsen begynner ofte med navnet på delen: «Klimagassutslipp: liten belastning.»
-        const split = text.indexOf(": ");
-        const [name, description] =
-          split > 0 ? [text.slice(0, split), text.slice(split + 2)] : [factor.label, text];
-        // Grunnlaget gjelder hele skåren, så delene får ikke noe eget tegn.
-        const reading = readScore({ value: factor.value!, confidence: 1 }, name);
-        const share = Math.round((shareOf(dimension, factor, factors) ?? 0) * 100);
+        const { name, description } = factorText(dimension, factor, factors, subjectKind);
+        // Grunnlaget gjelder hele skåren, så delene får ikke noe eget tegn. En lånt del har ingen verdi å vise.
+        const reading = readScore(
+          factor.value == null ? undefined : { value: factor.value, confidence: 1 },
+          name,
+        );
         return (
           <li key={factor.label}>
             <ScoreRing reading={reading} kind="part" />
@@ -238,17 +264,14 @@ export function ScoreFactors({
               {factor === heaviest ? <em>Trekker mest ned</em> : null}
             </span>
             <span className="em-scorefactors__value">
-              <span className="sr-only">omtrent {reading.value} av 100</span>
+              <span className="sr-only">
+                {reading.value === null ? "uten eget tall" : `omtrent ${reading.value} av 100`}
+              </span>
               <span aria-hidden="true">
                 <ScoreNumber reading={reading} />
               </span>
             </span>
-            <span className="em-scorefactors__text">
-              {description.charAt(0).toUpperCase() + description.slice(1)}
-              {share > 0 && subjectKind === "recipe" && WEIGHT_TEXT[dimension]
-                ? ` ${WEIGHT_TEXT[dimension](share)}`
-                : ""}
-            </span>
+            <span className="em-scorefactors__text">{description}</span>
           </li>
         );
       })}

@@ -13,6 +13,7 @@ ferdige løsningen samme dag (PR 989). Verkstedet ligger i historikken til PR-en
 - **Fargene** går trinnløst fra leire via sand til sjøblå, og kan skilles ved rødgrønn fargeblindhet.
 - **Ordene** Lav, Middels og God kommer fra `SCORE_BANDS`. Forklaringen på siden leses ut av den samme regelen.
 - **«Hvorfor?»** viser delene med det som trekker mest ned, øverst. Deler uten data nevnes, men får ingen ring.
+  Lånte deler er med, med strek i stedet for tall.
 - **Filteret** har glidebryter med skårfargen for grensen og tallet til høyre. Ingen streker for oppskriftene; de blir
   rotete når det er mange.
 - **Trangt om plassen:** fire skårer står på én linje eller to og to, aldri tre og én.

@@ -3,6 +3,7 @@ import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import {
   describeScoreFactor,
   displayedScoreValue,
+  isFactorMissing,
   PRELIMINARY_COLOR,
   rankFactors,
   readScore,
@@ -10,6 +11,7 @@ import {
   scoreState,
   shareOf,
 } from "./score-logic";
+import { factorText } from "./scores";
 
 type Factor = Score["explanation"]["factors"][number];
 function factor(label: string, value: number): Factor {
@@ -169,6 +171,31 @@ describe("delene i «Hvorfor?»", () => {
 
   it("peker ikke ut noe når delene er nesten like", () => {
     expect(rankFactors("health", [part("a", 60, 0.5), part("b", 62, 0.5)]).heaviest).toBeNull();
+  });
+
+  it("rangerer dyrevelferd etter det som teller i skåren, også når verdien er lånt eller gjelder en del av varen", () => {
+    const factors: Factor[] = [
+      { ...part("Plantebaserte ingredienser", 100, 0.3), contribution: 0.3 },
+      // 62 gjelder eggeplommen. Hele varen teller som 96: 0,5 · (1 − √0,96) = 0,010.
+      { ...part("Majones", 62, 0.5), contribution: 0.4899, animalPartOnly: true },
+      // Lånt 64: 0,2 · (1 − √0,64) = 0,040.
+      { ...part("Yoghurt", undefined, 0.2), contribution: 0.16, borrowed: true },
+    ];
+    const { ranked, heaviest } = rankFactors("welfare", factors);
+    expect(ranked.map(({ label }) => label)).toEqual([
+      "Yoghurt",
+      "Majones",
+      "Plantebaserte ingredienser",
+    ]);
+    expect(heaviest?.label).toBe("Yoghurt");
+    expect(factors.filter(isFactorMissing)).toEqual([]);
+    expect(factorText("welfare", factors[1]!, factors, "recipe").description).toContain(
+      "Hele varen er 50 % av kaloriene i retten.",
+    );
+    expect(factorText("welfare", factors[2]!, factors, "recipe")).toEqual({
+      name: "Yoghurt",
+      description: "Skåren er lånt, så vi viser ikke noe eget tall. 20 % av kaloriene i retten.",
+    });
   });
 
   it("oppgir andelen av delene som finnes, når en del mangler", () => {

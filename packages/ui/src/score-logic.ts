@@ -247,24 +247,44 @@ export function readScore(
 
 export type ScoreFactor = Score["explanation"]["factors"][number];
 
+/**
+ * Verdien delen teller med i skåren. For dyrevelferd i en rett leses den ut av bidraget (kaloriandel × √(verdi/100)),
+ * for `value` kan være utelatt (lånt) eller bare gjelde den animalske delen av varen.
+ */
+function countedValue(
+  dimension: ScoreDimension,
+  { value, weight, contribution }: ScoreFactor,
+): number {
+  if (dimension === "welfare" && weight) return 100 * (contribution / weight) ** 2;
+  return value ?? 100;
+}
+
 /** Hvor mye en del trekker ned, etter formelen til skåren. Brukes bare til rekkefølgen, aldri som tall. */
-function pull(dimension: ScoreDimension, { value = 100, weight = 1 }: ScoreFactor): number {
+function pull(dimension: ScoreDimension, factor: ScoreFactor): number {
+  const { weight = 1 } = factor;
+  const value = countedValue(dimension, factor);
   if (dimension === "ethics") return weight * -Math.log(Math.max(value, 0.1) / 100);
   if (dimension === "welfare") return weight * (1 - Math.sqrt(value / 100));
   return weight * (100 - value);
 }
 
-/** Delene med verdi, med det som trekker mest ned først. `heaviest` er den første når den skiller seg tydelig ut. */
+/** Mangler delen data, så den ikke er med i skåren? En lånt verdi er med. */
+export const isFactorMissing = ({ value, borrowed }: ScoreFactor) => value == null && !borrowed;
+
+/** Delene som er med, med det som trekker mest ned først. `heaviest` er den første når den skiller seg tydelig ut. */
 export function rankFactors(dimension: ScoreDimension, factors: readonly ScoreFactor[]) {
   const ranked = factors
-    .filter((factor) => factor.value != null)
+    .filter((factor) => !isFactorMissing(factor))
     .map((factor) => ({ factor, pull: pull(dimension, factor) }))
     .sort((a, b) => b.pull - a.pull);
   const [first, second] = ranked;
   return {
     ranked: ranked.map(({ factor }) => factor),
     heaviest:
-      first && second && first.factor.value! < 80 && first.pull > second.pull * 1.15
+      first &&
+      second &&
+      countedValue(dimension, first.factor) < 80 &&
+      first.pull > second.pull * 1.15
         ? first.factor
         : null,
   };

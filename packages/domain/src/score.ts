@@ -44,6 +44,10 @@ export const ScoreFactor = z.object({
    */
   value: z.number().min(0).max(100).optional(),
   weight: z.number().min(0).max(1).optional(),
+  /** Delen teller med i skåren, men med en lånt verdi. `value` er da utelatt, og skal ikke leses som manglende. */
+  borrowed: z.literal(true).optional(),
+  /** `value` gjelder bare den animalske delen av en sammensatt vare. `weight` og `contribution` gjelder hele varen. */
+  animalPartOnly: z.literal(true).optional(),
   evidenceIds: z.array(Id).default([]),
   note: z.string().optional(),
 });

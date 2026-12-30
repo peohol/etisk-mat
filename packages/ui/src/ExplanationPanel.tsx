@@ -2,7 +2,7 @@
 
 import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
-import { dimLabel, DIMENSION_EXPLAINERS, readScore } from "./score-logic";
+import { dimLabel, DIMENSION_EXPLAINERS, isFactorMissing, readScore } from "./score-logic";
 import type { ConfInfo } from "./score-logic";
 import { CaveatBox, ConfidenceMeter, EmptyInline } from "./design";
 import { ScoreFactors, ScoreFigure } from "./scores";
@@ -40,7 +40,7 @@ export function ExplanationPanel({
   const { what } = DIMENSION_EXPLAINERS[dimension];
   const reading = readScore(score, dimLabel(dimension));
   const factors = score?.explanation.factors ?? [];
-  const missing = factors.filter((factor) => factor.value == null).length;
+  const missing = factors.filter(isFactorMissing).length;
   const notices = score?.explanation.notices ?? [];
 
   return (

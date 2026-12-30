@@ -454,7 +454,10 @@ export function computeRecipeWelfareV2(
       label: w.composite ? `${name} (bare den animalske delen)` : name,
       contribution,
       // `value` beskriver dyrets velferd for leseren. En lånt skår sier ingenting om akkurat dette dyret.
-      ...(w.borrowed ? {} : { value: w.composite?.animalValue ?? w.value }),
+      ...(w.borrowed
+        ? { borrowed: true as const }
+        : { value: w.composite?.animalValue ?? w.value }),
+      ...(w.composite ? { animalPartOnly: true as const } : {}),
       weight: Number(p.toFixed(6)),
       evidenceIds: [],
       note:
