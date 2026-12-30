@@ -374,22 +374,21 @@ export function CookingMode({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [finished, goNext, goPrev]);
 
-  // Hold skjermen våken mens man lager mat (best-effort; ignoreres der det ikke støttes).
+  // Hold skjermen våken mens man lager mat, og etterpå så lenge en timer går (best-effort; ignoreres der det ikke
+  // støttes).
+  const keepAwake = !finished || timers.some((timer) => !timer.done);
   useEffect(() => {
-    let lock: { release: () => Promise<void> } | null = null;
+    if (!keepAwake) return;
     const nav = navigator as Navigator & {
       wakeLock?: { request: (type: string) => Promise<{ release: () => Promise<void> }> };
     };
-    nav.wakeLock
-      ?.request("screen")
-      .then((sentinel) => {
-        lock = sentinel;
-      })
-      .catch(() => undefined);
+    const lock = nav.wakeLock?.request("screen");
+    lock?.catch(() => undefined);
     return () => {
-      void lock?.release().catch(() => undefined);
+      // Venter på låsen, så den slippes også når svaret kommer etter at den ikke trengs.
+      void lock?.then((sentinel) => sentinel.release()).catch(() => undefined);
     };
-  }, []);
+  }, [keepAwake]);
 
   // Les opp gjeldende steg når opplesing er på (og ved hvert stegbytte). Stopper ved av/avslutning.
   useEffect(() => {
@@ -496,6 +495,32 @@ export function CookingMode({
     setTimers((prev) => prev.filter((timer) => timer.key !== key));
   }, []);
 
+  // Står også på avslutningen, så en timer som piper der, har et navn og kan lukkes.
+  const timerStrip =
+    timers.length > 0 ? (
+      <div className="emd-cook__timers">
+        <div className="emd-cook__timersinner">
+          {timers.map((timer) => (
+            <div key={timer.key} className={`emd-timerchip${timer.done ? " is-done" : ""}`}>
+              <Icon name="clock" size={14} />
+              <span className="emd-timerchip__label">{timer.label}</span>
+              <span className="em-mono emd-timerchip__clock">
+                {timer.done ? "Ferdig!" : formatClock(timer.remaining)}
+              </span>
+              <button
+                type="button"
+                className="emd-timerchip__x"
+                aria-label="Lukk timer"
+                onClick={() => dismissTimer(timer.key)}
+              >
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
   if (finished) {
     return (
       <div className="em-app emd-cook-screen">
@@ -515,6 +540,7 @@ export function CookingMode({
               </Link>
             )}
           </div>
+          {timerStrip}
         </div>
       </div>
     );
@@ -771,29 +797,7 @@ export function CookingMode({
           )}
         </div>
 
-        {timers.length > 0 ? (
-          <div className="emd-cook__timers">
-            <div className="emd-cook__timersinner">
-              {timers.map((timer) => (
-                <div key={timer.key} className={`emd-timerchip${timer.done ? " is-done" : ""}`}>
-                  <Icon name="clock" size={14} />
-                  <span className="emd-timerchip__label">{timer.label}</span>
-                  <span className="em-mono emd-timerchip__clock">
-                    {timer.done ? "Ferdig!" : formatClock(timer.remaining)}
-                  </span>
-                  <button
-                    type="button"
-                    className="emd-timerchip__x"
-                    aria-label="Lukk timer"
-                    onClick={() => dismissTimer(timer.key)}
-                  >
-                    <Icon name="close" size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        {timerStrip}
       </div>
     </div>
   );
