@@ -142,18 +142,24 @@ export function freeName(name: string, taken: readonly string[]): string {
   }
 }
 
-/** Verdien leses når siden er åpnet, og lagres hver gang den endres. */
+/** Lagrede verdier. Endringer bygger på det som ligger lagret nå, så to åpne faner ikke sletter for hverandre. */
 function useStored<T>(key: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>, empty: T) {
   const [value, setValue] = useState(empty);
   useEffect(() => {
-    const stored = read(key, schema);
-    if (stored) setValue(stored);
+    const load = () => setValue((current) => read(key, schema) ?? current);
+    const onOtherTab = (event: StorageEvent) => {
+      if (event.key === key) load();
+    };
+    load();
+    window.addEventListener("storage", onOtherTab);
+    return () => window.removeEventListener("storage", onOtherTab);
   }, [key, schema]);
-  const store = (next: T): boolean => {
-    setValue(next);
-    return write(key, next);
+  const change = (next: (current: T) => T): boolean => {
+    const changed = next(read(key, schema) ?? value);
+    setValue(changed);
+    return write(key, changed);
   };
-  return [value, store] as const;
+  return [value, change] as const;
 }
 
 const savedSchema = z.array(
@@ -162,50 +168,42 @@ const savedSchema = z.array(
 export type Saved = z.infer<typeof savedSchema>[number];
 const NO_SAVED: Saved[] = [];
 
+const namesOf = (saved: readonly Saved[]) => saved.map(({ setup }) => setup.name);
+
 export function useSavedSetups() {
-  const [saved, store] = useStored(SAVED_KEY, savedSchema, NO_SAVED);
-  const names = saved.map(({ setup }) => setup.name);
+  const [saved, change] = useStored(SAVED_KEY, savedSchema, NO_SAVED);
   return {
     saved,
     /** Samme navn erstatter det gamle oppsettet. */
     save: (name: string, setup: Setup) => {
       const named = { ...setup, name };
-      return store(
-        names.includes(name)
-          ? saved.map((item) => (item.setup.name === name ? { ...item, setup: named } : item))
-          : [...saved, { id: crypto.randomUUID(), setup: named }],
+      return change((current) =>
+        namesOf(current).includes(name)
+          ? current.map((item) => (item.setup.name === name ? { ...item, setup: named } : item))
+          : [...current, { id: crypto.randomUUID(), setup: named }],
       );
     },
     /** Legger til flere på én gang, og gir dem ledige navn. */
-    add: (setups: readonly Setup[]) => {
-      const taken = [...names];
-      return store([
-        ...saved,
-        ...setups.map((setup) => {
-          const name = freeName(setup.name ?? "Uten navn", taken);
-          taken.push(name);
-          return { id: crypto.randomUUID(), setup: { ...setup, name } };
-        }),
-      ]);
-    },
-    rename: (id: string, name: string) =>
-      store(
-        saved.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                setup: {
-                  ...item.setup,
-                  name: freeName(
-                    name,
-                    names.filter((taken) => taken !== item.setup.name),
-                  ),
-                },
-              }
-            : item,
-        ),
-      ),
-    remove: (id: string) => store(saved.filter((item) => item.id !== id)),
+    add: (setups: readonly Setup[]) =>
+      change((current) => {
+        const taken = namesOf(current);
+        return [
+          ...current,
+          ...setups.map((setup) => {
+            const name = freeName(setup.name ?? "Uten navn", taken);
+            taken.push(name);
+            return { id: crypto.randomUUID(), setup: { ...setup, name } };
+          }),
+        ];
+      }),
+    rename: (id: string, wanted: string) =>
+      change((current) => {
+        const name = freeName(wanted, namesOf(current.filter((item) => item.id !== id)));
+        return current.map((item) =>
+          item.id === id ? { ...item, setup: { ...item.setup, name } } : item,
+        );
+      }),
+    remove: (id: string) => change((current) => current.filter((item) => item.id !== id)),
   };
 }
 export type SavedSetups = ReturnType<typeof useSavedSetups>;
@@ -214,11 +212,13 @@ const starsSchema = z.array(z.string());
 const NO_STARS: string[] = [];
 /** Favorittillustrasjonene, som «d/pot». */
 export function useStars() {
-  const [stars, store] = useStored(STARS_KEY, starsSchema, NO_STARS);
+  const [stars, change] = useStored(STARS_KEY, starsSchema, NO_STARS);
   return {
     stars,
     toggle: (id: string) =>
-      store(stars.includes(id) ? stars.filter((star) => star !== id) : [...stars, id]),
+      change((current) =>
+        current.includes(id) ? current.filter((star) => star !== id) : [...current, id],
+      ),
   };
 }
 export type Stars = ReturnType<typeof useStars>;
