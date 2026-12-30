@@ -11,17 +11,19 @@ import {
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
 import {
-  BandLegend,
   Chip,
+  CompactScores,
   DETAIL_DIMENSIONS,
   EmptyInline,
+  ExplanationPanel,
   Icon,
   NutritionPanel,
   RatingStars,
+  ScoreKey,
+  ScoreList,
   scoreState,
   SourceTag,
 } from "@etisk-mat/ui";
-import { CompactScores, ExplanationPanel, ScoreKey, ScoreList } from "@/app/skarverksted/viz";
 import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
 import { AllergenInfo } from "@/components/AllergenInfo";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
@@ -939,9 +941,7 @@ export function RecipeDetail({
                 er oppgitt i blader.
               </p>
             ) : null}
-            <ScoreKey>
-              <BandLegend />
-            </ScoreKey>
+            <ScoreKey />
           </Section>
 
           {userRatings ? (

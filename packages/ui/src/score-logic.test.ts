@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import {
-  BAND_COLORS,
-  barFillStyle,
-  displayedScoreValue,
   describeScoreFactor,
+  displayedScoreValue,
+  PRELIMINARY_COLOR,
+  rankFactors,
+  readScore,
   scaleColor,
-  scoreColor,
   scoreState,
+  shareOf,
 } from "./score-logic";
 
 type Factor = Score["explanation"]["factors"][number];
@@ -93,63 +94,88 @@ describe("describeScoreFactor", () => {
   });
 });
 
+describe("nivåene", () => {
+  it.each([
+    [0, "Lav"],
+    [39.9, "Lav"],
+    [40, "Middels"],
+    [64.9, "Middels"],
+    [65, "God"],
+    [100, "God"],
+  ])("%s er %s", (value, label) => {
+    expect(scoreState(makeScore(value))).toMatchObject({ kind: "scored", bandLabel: label, value });
+  });
+});
+
 describe("scaleColor", () => {
-  it("treffer ankerfargene eksakt ved 0, 50 og 100", () => {
-    expect(scaleColor(0).solid.toLowerCase()).toBe(BAND_COLORS.low.solid.toLowerCase());
-    expect(scaleColor(50).solid.toLowerCase()).toBe(BAND_COLORS.mid.solid.toLowerCase());
-    expect(scaleColor(100).solid.toLowerCase()).toBe(BAND_COLORS.high.solid.toLowerCase());
+  it("går fra leire via sand til sjø", () => {
+    expect([0, 50, 100].map(scaleColor)).toEqual(["#b9583b", "#c0a566", "#2f6c8c"]);
+    // Halvveis mellom #b9583b og #c0a566, regnet for hånd per kanal.
+    expect(scaleColor(25)).toBe("#bd7f51");
   });
 
-  it("interpolerer trinnløst mellom ankerne (verdier som er nær gir ulike, men nære farger)", () => {
-    const a = scaleColor(60);
-    const b = scaleColor(61);
-    // Ingen diskrete trinn: 60 og 61 skal ikke kollapse til samme båndfarge ...
-    expect(a.solid).not.toBe(scaleColor(40).solid);
-    // ... men nære verdier gir nære (ikke identiske) farger.
-    expect(a.solid).not.toBe(b.solid);
-  });
-
-  it("klemmer verdier utenfor [0, 100]", () => {
-    expect(scaleColor(-20).solid).toBe(scaleColor(0).solid);
-    expect(scaleColor(150).solid).toBe(scaleColor(100).solid);
-  });
-
-  it("produserer gyldige hex-farger", () => {
-    for (const v of [0, 17, 33, 50, 68, 79, 100]) {
-      expect(scaleColor(v).solid).toMatch(/^#[0-9a-f]{6}$/);
-      expect(scaleColor(v).ink).toMatch(/^#[0-9a-f]{6}$/);
-      expect(scaleColor(v).soft).toMatch(/^#[0-9a-f]{6}$/);
-    }
+  it("er trinnløs og holder seg innenfor skalaen", () => {
+    expect(scaleColor(60)).not.toBe(scaleColor(61));
+    expect(scaleColor(-20)).toBe(scaleColor(0));
+    expect(scaleColor(150)).toBe(scaleColor(100));
   });
 });
 
-describe("scoreColor", () => {
-  it("bruker gradientfargen for skårede verdier", () => {
-    const state = scoreState(makeScore(73));
-    expect(scoreColor(state).solid.toLowerCase()).toBe(scaleColor(73).solid.toLowerCase());
+describe("readScore", () => {
+  it("skiller manglende fra 0", () => {
+    expect(readScore(undefined, "Helse")).toMatchObject({
+      value: null,
+      color: null,
+      weak: false,
+      spoken: "Helse: ikke vurdert",
+    });
+    expect(readScore(makeScore(0), "Helse")).toMatchObject({ value: 0, color: "#b9583b" });
   });
 
-  it("beholder dempet båndfarge for foreløpige og uvurderte tilstander", () => {
-    const prelim = scoreState(makeScore(73, 0.1));
-    expect(scoreColor(prelim).solid).toBe(BAND_COLORS.prelim.solid);
+  it("merker svakt grunnlag uten å endre tall eller farge", () => {
+    const [weak, strong] = [0.49, 0.5].map((basis) => readScore(makeScore(88, basis), "Helse"));
+    expect(weak).toMatchObject({ value: 88, weak: true, basis: { label: "Svakt grunnlag" } });
+    expect(strong).toMatchObject({ value: 88, weak: false });
+    expect(weak!.color).toBe(strong!.color);
+    expect(weak!.spoken).toBe("Helse: god, omtrent 88 av 100. Svakt grunnlag.");
+  });
 
-    const missing = scoreState(undefined);
-    expect(scoreColor(missing).solid).toBe(BAND_COLORS.missing.solid);
+  it("gir en foreløpig skår samme nøytrale farge uansett tall", () => {
+    const [low, high] = [10, 90].map((value) => readScore(makeScore(value, 0.1), "Helse"));
+    expect(low).toMatchObject({ weak: true, color: PRELIMINARY_COLOR });
+    expect(high!.color).toBe(PRELIMINARY_COLOR);
   });
 });
 
-describe("barFillStyle", () => {
-  it("legger gradienten langs hele sporet for skårede verdier", () => {
-    const style = barFillStyle(scoreState(makeScore(50)));
-    expect(style.backgroundImage).toContain("linear-gradient");
-    // Ved verdi 50 fylles halve sporet, så gradienten skaleres til ~200 %.
-    expect(style.backgroundSize).toBe("200.00% 100%");
+describe("delene i «Hvorfor?»", () => {
+  const part = (label: string, value: number | undefined, weight: number): Factor => ({
+    label,
+    value,
+    weight,
+    contribution: 0,
+    evidenceIds: [],
   });
 
-  it("bruker solid gråtone for foreløpige verdier", () => {
-    const style = barFillStyle(scoreState(makeScore(50, 0.1)));
-    expect(style.background).toBe(BAND_COLORS.prelim.solid);
-    expect(style.backgroundImage).toBeUndefined();
+  it("setter det som trekker mest ned, øverst", () => {
+    // 0,5 · 30 = 15 poeng ned mot 0,1 · 80 = 8, selv om den siste har lavest tall.
+    const { ranked, heaviest } = rankFactors("health", [
+      part("lett", 20, 0.1),
+      part("tung", 70, 0.5),
+      part("mangler", undefined, 0.4),
+    ]);
+    expect(ranked.map(({ label }) => label)).toEqual(["tung", "lett"]);
+    expect(heaviest?.label).toBe("tung");
+  });
+
+  it("peker ikke ut noe når delene er nesten like", () => {
+    expect(rankFactors("health", [part("a", 60, 0.5), part("b", 62, 0.5)]).heaviest).toBeNull();
+  });
+
+  it("oppgir andelen av delene som finnes, når en del mangler", () => {
+    const factors = [part("a", 50, 0.35), part("b", 70, 0.3), part("c", undefined, 0.35)];
+    // 35 av 65 = 54 %, ikke 35 %. Kaloriandelen i dyrevelferd er den samme uansett.
+    expect(shareOf("health", factors[0]!, factors)).toBeCloseTo(0.538, 3);
+    expect(shareOf("welfare", factors[0]!, factors)).toBe(0.35);
   });
 });
 

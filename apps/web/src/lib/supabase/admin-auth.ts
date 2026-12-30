@@ -11,9 +11,7 @@
 // Den rene allowlist-logikken bor i `admin-allowlist.ts` (uten next/*-import) så den kan deles med
 // Edge-middleware. Denne modulen legger på server-only-bitene (cookie-økt + redirect).
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { READER_VIEW_COOKIE } from "@/app/skarverksted/frame-boot";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import {
   adminEmailAllowlist,
@@ -23,26 +21,16 @@ import {
 
 export { adminEmailAllowlist };
 
-async function isAdminRequest(): Promise<boolean> {
+/** Er den nåværende forespørselen fra en autorisert admin? Kaster aldri. */
+export async function isCurrentUserAdmin(): Promise<boolean> {
   if (!isSupabaseDeployment()) return true;
   const user = await getAuthenticatedUser();
   return isAdminEmail(user?.email);
 }
 
-/** Er den nåværende forespørselen fra en autorisert admin? Kaster aldri. */
-export async function isCurrentUserAdmin(): Promise<boolean> {
-  if (!isSupabaseDeployment()) return true;
-  // Skårverkstedet viser sidene slik leserne ser dem. Dette kan bare ta bort tilgang, aldri gi den, og
-  // vaktene under ser bort fra det, så admin-sider i andre faner virker som før.
-  if (process.env.VERCEL_ENV !== "production" && (await cookies()).has(READER_VIEW_COOKIE)) {
-    return false;
-  }
-  return isAdminRequest();
-}
-
 /** Side-/layout-vakt: send ikke-admin til innlogging. Bruk øverst i admin-layouten. */
 export async function requireAdminPage(): Promise<void> {
-  if (await isAdminRequest()) return;
+  if (await isCurrentUserAdmin()) return;
   redirect("/konto?neste=/admin");
 }
 
@@ -51,6 +39,6 @@ export async function requireAdminPage(): Promise<void> {
  * Server Actions er selvstendige POST-endepunkter, så de må sjekkes uavhengig av side-vakten.
  */
 export async function assertAdminAction(): Promise<void> {
-  if (await isAdminRequest()) return;
+  if (await isCurrentUserAdmin()) return;
   throw new Error("Ikke autorisert: handlingen krever admin-tilgang.");
 }

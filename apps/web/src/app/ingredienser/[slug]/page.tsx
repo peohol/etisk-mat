@@ -9,8 +9,15 @@ import {
   formatReferencePercent,
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
-import { CaveatBox, Chip, EmptyInline, Icon, SourceTag } from "@etisk-mat/ui";
-import { ScoreFactors, ScoreRow } from "@/app/skarverksted/viz";
+import {
+  CaveatBox,
+  Chip,
+  EmptyInline,
+  Icon,
+  ScoreFactors,
+  ScoreRow,
+  SourceTag,
+} from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { edibleFractionOf, nutritionTableNote } from "@/data/ingredient-data-borrow";
@@ -273,14 +280,15 @@ function hasReferencePercent(evidence: NutritionEvidenceDetail[]): boolean {
 
 /** Forklarbar helseskår (health@1.1.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
 function HealthScoreSection({ score, sources }: { score: Score; sources: SourceLike[] }) {
-  const described = score.explanation.factors.filter((factor) => factor.value != null);
-  const hasMissing = described.length < score.explanation.factors.length;
+  const hasMissing = score.explanation.factors.some((factor) => factor.value == null);
   return (
     <Section title="Helseskår (beregnet)">
       <ScoreRow dimension="health" score={score} />
-      {described.length > 0 ? (
-        <ScoreFactors dimension="health" factors={described} subjectKind="ingredient" />
-      ) : null}
+      <ScoreFactors
+        dimension="health"
+        factors={score.explanation.factors}
+        subjectKind="ingredient"
+      />
       <div
         style={{
           display: "flex",
@@ -332,13 +340,14 @@ function DimensionScoreSection({
   /** Valgfri embedd (f.eks. admin «fyll hull»-modul) nederst i kortet. */
   footer?: ReactNode;
 }) {
-  const described = score ? score.explanation.factors.filter((factor) => factor.value != null) : [];
   return (
     <Section title={title}>
       <ScoreRow dimension={dimension} score={score ?? undefined} />
-      {described.length > 0 ? (
-        <ScoreFactors dimension={dimension} factors={described} subjectKind="ingredient" />
-      ) : null}
+      <ScoreFactors
+        dimension={dimension}
+        factors={score?.explanation.factors ?? []}
+        subjectKind="ingredient"
+      />
       <div
         style={{
           display: "flex",

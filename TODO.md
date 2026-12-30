@@ -48,10 +48,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
 - [x] Ny typografi: Naturhåndbok (Literata og Source Sans 3), valgt av Peder, er innført i hele appen
       ([regler](design/typografi.md)).
+- [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
+      prøvd i Safari.
 - [x] Ny layout: «Din blanding», godkjent av Peder, er innført i hele appen ([regler](design/layout.md)). Ikke prøvd i
       Safari på iPhone.
-- [ ] Ny visning av skårene: Peder har valgt Ring med endringer, og «Din blanding» venter på
-      godkjenning ([valg og vurdering](design/skarverksted/README.md)). Ingenting er endret i appen ennå.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og

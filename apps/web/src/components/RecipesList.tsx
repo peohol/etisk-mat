@@ -10,7 +10,6 @@ import {
 } from "@etisk-mat/domain";
 import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
 import { EmptyState, Icon, Sheet, Tooltip, scaleColor } from "@etisk-mat/ui";
-import { MinScoreSlider as WorkshopMinScoreSlider } from "@/app/skarverksted/viz";
 import { RecipeCard } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
@@ -74,39 +73,42 @@ function DietFilter({
   );
 }
 
-/** Glidebryter (visuell analog skala) for en minimums-skår. Bevisst uten tallvisning. */
-export function MinScoreSlider({
+/** Glidebryter for en minimums-skår. Grensen står til høyre, og fargen følger skårfargene mens man drar. */
+function MinScoreSlider({
   label,
   value,
   onChange,
-  color = scaleColor(value).solid,
 }: {
   label: string;
   value: number;
   onChange: (value: number) => void;
-  color?: string;
 }) {
   return (
     <div className="emd-rail__group">
       <div className="em-eyebrow">{label}</div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        aria-label={label}
-        className="em-slider"
-        // Fylt del følger skår-gradienten (rød ved 0, gul ved 50, grønn ved 100); ufylt del er
-        // en nøytral bane. Prosenten = value siden min=0/max=100.
-        style={
-          {
-            "--em-slider-color": color,
-            "--em-slider-pct": `${value}%`,
-          } as CSSProperties
-        }
-      />
+      <div className="em-minscore">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+          aria-label={label}
+          className="em-slider"
+          // Prosenten er lik verdien, siden min=0 og max=100.
+          style={
+            {
+              "--em-slider-color": scaleColor(value),
+              "--em-slider-pct": `${value}%`,
+            } as CSSProperties
+          }
+        />
+        {/* Glidebryteren leser opp verdien selv. */}
+        <span className="em-minscore__value" aria-hidden="true">
+          {value}
+        </span>
+      </div>
     </div>
   );
 }
@@ -130,7 +132,6 @@ function FilterFields({
   availableCategories,
   categoryCounts,
   allergenControl,
-  items,
 }: {
   /** Lagrede valg er lest inn, og feltene kan brukes. */
   ready: boolean;
@@ -152,8 +153,6 @@ function FilterFields({
   categoryCounts: RecipeCategoryCounts;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
   allergenControl: ReactNode;
-  /** Alle oppskriftene, så filteret kan vise hvor skårene deres ligger. */
-  items: readonly RecipeListItem[];
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   return (
@@ -265,25 +264,14 @@ function FilterFields({
 
       <hr className="em-divider" />
 
-      {MIN_SCORE_FILTERS.map(({ key, dimension, label }) => {
-        const props = {
-          label,
-          value: filters[key],
-          onChange: (value: number) => update({ [key]: value }),
-        };
-        return (
-          <WorkshopMinScoreSlider
-            key={key}
-            {...props}
-            dimension={dimension}
-            // Uavrundet, som i filteret selv. Ellers telles 64,6 med når grensen er 65.
-            values={items.map(
-              ({ scores }) => scores.find((s) => s.dimension === dimension)?.value ?? null,
-            )}
-            today={(color) => <MinScoreSlider {...props} color={color} />}
-          />
-        );
-      })}
+      {MIN_SCORE_FILTERS.map(({ key, label }) => (
+        <MinScoreSlider
+          key={key}
+          label={label}
+          value={filters[key]}
+          onChange={(value) => update({ [key]: value })}
+        />
+      ))}
 
       <hr className="em-divider" />
 
@@ -488,7 +476,6 @@ export function RecipesList({
       setApplyKcalAsDefault={setApplyKcalAsDefault}
       availableCategories={availableCategories}
       categoryCounts={counts}
-      items={items}
       allergenControl={
         <AllergenFilterControl
           ingredients={ingredients}

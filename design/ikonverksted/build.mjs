@@ -1,13 +1,10 @@
 /* Tegner ikonene og skriver den samlede ikonfila appen bruker. Se README.md. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { optimize } from "svgo";
-import { flatten, join, outline, toPath } from "./shapes.mjs";
+import { flatten, toPath } from "./shapes.mjs";
 import { icons, monoOpacity, palette } from "./icons.mjs";
 
 const target = new URL("../../packages/ui/src/icons/", import.meta.url);
-/** Ikonene som også står på fargede skårruter. Der trenger de et ark papir bak seg, så den lyse siden blir lys. */
-const ON_TILE = ["health", "environment", "welfare", "ethics", "price"];
-const PAPER = "#FFFDF7";
 /** Desimaler i banene. Ikonene tegnes på 48 × 48 og vises på høyst 32 piksler. */
 const PRECISION = 1;
 
@@ -23,8 +20,6 @@ const inMono = (layers) =>
       shape,
     ]),
   );
-const paper = (layers) =>
-  paths([[`fill="${PAPER}"`, outline(join(...layers.map(([, shape]) => shape)))]]);
 
 /** Kortere baner, samme tegning. */
 const compact = (content) =>
@@ -47,7 +42,6 @@ for (const [id, draw] of Object.entries(icons)) {
   add("", inkOnly ? inMono(regular) : inColor(regular));
   if (simplified) add("-small", inkOnly ? inMono(small) : inColor(small));
   if (!inkOnly) add("-mono", inMono(small));
-  if (ON_TILE.includes(id)) add("-tile", paper(regular) + inColor(regular));
   drawings[id] = { simplified, inkOnly };
 }
 

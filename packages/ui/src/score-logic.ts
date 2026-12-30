@@ -139,18 +139,23 @@ export function describeScoreFactor(
   return `${factor.label}: ${LEVEL[b]}.`;
 }
 
-export function scoreState(score: Score | undefined): ScoreState {
+/** Nivåene fra lavest til høyest: hvor de begynner og hva de heter. Kilden for både regelen og forklaringen av den. */
+export const SCORE_BANDS = [
+  { from: 0, band: "low", label: "Lav" },
+  { from: 40, band: "mid", label: "Middels" },
+  { from: 65, band: "high", label: "God" },
+] as const satisfies readonly { from: number; band: ScoreBand; label: string }[];
+
+export function scoreState(score: Pick<Score, "value" | "confidence"> | undefined): ScoreState {
   if (!score || score.value == null) {
     return { kind: "unscored", band: "missing", bandLabel: "Ikke vurdert" };
   }
-  if (score.confidence < 0.2) {
-    return { kind: "preliminary", band: "prelim", bandLabel: "Foreløpig", value: score.value };
+  const { value, confidence } = score;
+  if (confidence < 0.2) {
+    return { kind: "preliminary", band: "prelim", bandLabel: "Foreløpig", value };
   }
-  if (score.value >= 65)
-    return { kind: "scored", band: "high", bandLabel: "God", value: score.value };
-  if (score.value >= 40)
-    return { kind: "scored", band: "mid", bandLabel: "Middels", value: score.value };
-  return { kind: "scored", band: "low", bandLabel: "Lav", value: score.value };
+  const { band, label } = SCORE_BANDS.filter(({ from }) => value >= from).at(-1) ?? SCORE_BANDS[0];
+  return { kind: "scored", band, bandLabel: label, value };
 }
 
 /**
@@ -166,137 +171,119 @@ export interface ConfInfo {
   label: string;
 }
 
+/** Hvor godt grunnlaget er. «Svakt grunnlag» og ikke «lav sikkerhet», som kan leses som en egenskap ved maten. */
 export function confInfo(confidence: number | null | undefined): ConfInfo {
-  if (confidence == null || confidence <= 0) return { level: 0, label: "Ingen vurdering" };
-  if (confidence < 0.2) return { level: 0, label: "Svært usikker" };
-  if (confidence < 0.5) return { level: 1, label: "Lav sikkerhet" };
-  if (confidence < 0.8) return { level: 2, label: "Moderat sikkerhet" };
-  return { level: 3, label: "Sterk sikkerhet" };
-}
-
-export interface BandColor {
-  soft: string;
-  ink: string;
-  solid: string;
-}
-
-/** Dempede bånd-farger (leire-rød → oker → salvie). Bevisst avdempet, ikke skarpe signalfarger. */
-export const BAND_COLORS: Record<ScoreBand, BandColor> = {
-  high: { soft: "#DEE8DA", ink: "#4C6F54", solid: "#7BA07F" },
-  mid: { soft: "#F1E7CC", ink: "#8A6A26", solid: "#D2AC5A" },
-  low: { soft: "#EFD9CD", ink: "#9B5236", solid: "#C26B4D" },
-  prelim: { soft: "#EAE4D8", ink: "#857B68", solid: "#B6AC97" },
-  missing: { soft: "transparent", ink: "var(--em-ink-3)", solid: "var(--em-line-strong)" },
-};
-
-export function bandColor(state: ScoreState): BandColor {
-  return BAND_COLORS[state.band] ?? BAND_COLORS.missing;
+  if (confidence == null || confidence <= 0) return { level: 0, label: "Mangler datagrunnlag" };
+  if (confidence < 0.2) return { level: 0, label: "Svært svakt grunnlag" };
+  if (confidence < 0.5) return { level: 1, label: "Svakt grunnlag" };
+  if (confidence < 0.8) return { level: 2, label: "Moderat grunnlag" };
+  return { level: 3, label: "Sterkt grunnlag" };
 }
 
 /* ── Trinnløs fargeskala ──────────────────────────────────────────────────────
-   Fargekodingen skal ikke vise tre diskrete trinn, men gli trinnløst: rød ved skår 0,
-   gradvis over til gul ved 50 og videre til grønn ved 100. Ankerfargene gjenbruker de
-   dempede båndfargene over, slik at paletten beholdes – men verdiene mellom dem
-   interpoleres jevnt. */
+   Fra leire ved 0, via sand ved 50, til sjøblå ved 100. Rødt og blått kan skilles også ved
+   rødgrønn fargeblindhet. Fargen brukes bare i grafikk; tall og ord har vanlig tekstfarge. */
 
-/** Ankerstopp på skalaen: skårverdi → farge. */
-const SCALE_STOPS: readonly { at: number; color: BandColor }[] = [
-  { at: 0, color: BAND_COLORS.low },
-  { at: 50, color: BAND_COLORS.mid },
-  { at: 100, color: BAND_COLORS.high },
-];
+const SCALE_STOPS = ["#b9583b", "#c0a566", "#2f6c8c"] as const;
+/** Foreløpige skårer får ingen skårfarge. Da ville fargen lovet mer enn vi vet. */
+export const PRELIMINARY_COLOR = "#8f8773";
 
-function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.replace("#", "");
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+const toRgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+
+/** Lineær blanding av to hex-farger; `share` i [0, 1]. */
+function mixHex(from: string, to: string, share: number): string {
+  const end = toRgb(to);
+  return `#${toRgb(from)
+    .map((channel, index) => Math.round(channel + (end[index]! - channel) * share))
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")}`;
 }
 
-function rgbToHex(rgb: readonly [number, number, number]): string {
-  return (
-    "#" +
-    rgb
-      .map((channel) =>
-        Math.round(Math.max(0, Math.min(255, channel)))
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
-}
-
-/** Lineær blanding av to hex-farger; `t` i [0, 1]. */
-function mixHex(a: string, b: string, t: number): string {
-  const ca = hexToRgb(a);
-  const cb = hexToRgb(b);
-  return rgbToHex([
-    ca[0] + (cb[0] - ca[0]) * t,
-    ca[1] + (cb[1] - ca[1]) * t,
-    ca[2] + (cb[2] - ca[2]) * t,
-  ]);
-}
-
-/** Trinnløs farge (soft/ink/solid) for en skårverdi i [0, 100]: rød → gul → grønn. */
-export function scaleColor(value: number): BandColor {
+/** Trinnløs farge for en skårverdi i [0, 100]. */
+export function scaleColor(value: number): string {
   const v = Math.max(0, Math.min(100, value));
-  let lower = SCALE_STOPS[0]!;
-  let upper = SCALE_STOPS[SCALE_STOPS.length - 1]!;
-  for (let i = 0; i < SCALE_STOPS.length - 1; i++) {
-    const a = SCALE_STOPS[i]!;
-    const b = SCALE_STOPS[i + 1]!;
-    // Strikt øvre grense: en eksakt grenseverdi (f.eks. 50) hører til det øvre segmentet.
-    // v = 100 faller gjennom til standardverdiene (første→siste, t = 1) og treffer siste anker.
-    if (v >= a.at && v < b.at) {
-      lower = a;
-      upper = b;
-      break;
-    }
-  }
-  const span = upper.at - lower.at;
-  const t = span === 0 ? 0 : (v - lower.at) / span;
+  const [low, middle, high] = SCALE_STOPS;
+  return v < 50 ? mixHex(low, middle, v / 50) : mixHex(middle, high, (v - 50) / 50);
+}
+
+/* ── Det som leses ut av en skår før den tegnes ─────────────────────────────── */
+
+export interface ScoreReading {
+  label: string;
+  state: ScoreState;
+  /** Tallet slik det vises. Grafikken bruker det samme, så tall og grafikk aldri er uenige. */
+  value: number | null;
+  /** Grafikkfargen, eller `null` når skåren mangler. */
+  color: string | null;
+  basis: ConfInfo;
+  /** Svakt grunnlag. Vises med «~» foran tallet. */
+  weak: boolean;
+  /** Hele skåren med ord, til skjermlesere. */
+  spoken: string;
+}
+
+export function readScore(
+  score: Pick<Score, "value" | "confidence"> | undefined,
+  label: string,
+): ScoreReading {
+  const state = scoreState(score);
+  const value = displayedScoreValue(state);
+  const basis = confInfo(score?.confidence);
   return {
-    soft: mixHex(lower.color.soft, upper.color.soft, t),
-    ink: mixHex(lower.color.ink, upper.color.ink, t),
-    solid: mixHex(lower.color.solid, upper.color.solid, t),
+    label,
+    state,
+    value,
+    color: value === null ? null : state.kind === "scored" ? scaleColor(value) : PRELIMINARY_COLOR,
+    basis,
+    weak: value !== null && basis.level < 2,
+    spoken:
+      value === null
+        ? `${label}: ikke vurdert`
+        : `${label}: ${state.bandLabel.toLowerCase()}, omtrent ${value} av 100. ${basis.label}.`,
+  };
+}
+
+/* ── Delene en skår er bygget av ────────────────────────────────────────────── */
+
+export type ScoreFactor = Score["explanation"]["factors"][number];
+
+/** Hvor mye en del trekker ned, etter formelen til skåren. Brukes bare til rekkefølgen, aldri som tall. */
+function pull(dimension: ScoreDimension, { value = 100, weight = 1 }: ScoreFactor): number {
+  if (dimension === "ethics") return weight * -Math.log(Math.max(value, 0.1) / 100);
+  if (dimension === "welfare") return weight * (1 - Math.sqrt(value / 100));
+  return weight * (100 - value);
+}
+
+/** Delene med verdi, med det som trekker mest ned først. `heaviest` er den første når den skiller seg tydelig ut. */
+export function rankFactors(dimension: ScoreDimension, factors: readonly ScoreFactor[]) {
+  const ranked = factors
+    .filter((factor) => factor.value != null)
+    .map((factor) => ({ factor, pull: pull(dimension, factor) }))
+    .sort((a, b) => b.pull - a.pull);
+  const [first, second] = ranked;
+  return {
+    ranked: ranked.map(({ factor }) => factor),
+    heaviest:
+      first && second && first.factor.value! < 80 && first.pull > second.pull * 1.15
+        ? first.factor
+        : null,
   };
 }
 
 /**
- * Farge for en skår-tilstand. Skårede verdier får en trinnløs gradientfarge etter verdien;
- * foreløpige og uvurderte tilstander beholder sine dempede båndfarger (de signaliserer
- * usikkerhet/manglende data, ikke et nivå på skalaen).
+ * Hvor stor andel av skåren en del faktisk står for. Mangler en del av helsen eller miljøet, fordeles
+ * vekten på delene som er igjen. For dyrevelferd er vekten andelen av kaloriene, og den endres ikke.
  */
-export function scoreColor(state: ScoreState): BandColor {
-  if (state.kind === "scored" && state.value != null) {
-    return scaleColor(state.value);
-  }
-  return bandColor(state);
-}
-
-/** CSS-gradient for hele skalaen (rød → gul → grønn), brukt på analoge stolper og fargenøkkelen. */
-export const SCALE_GRADIENT_CSS = `linear-gradient(to right, ${BAND_COLORS.low.solid} 0%, ${BAND_COLORS.mid.solid} 50%, ${BAND_COLORS.high.solid} 100%)`;
-
-export interface BarFillStyle {
-  background?: string;
-  backgroundImage?: string;
-  backgroundSize?: string;
-  backgroundPosition?: string;
-}
-
-/**
- * Bakgrunns-stil for den fylte delen av en analog skår-stolpe. Skårede verdier får hele
- * skalagradienten lagt langs HELE sporet, men klippet til verdiens bredde – slik at stolpens
- * høyre kant treffer akkurat fargen som hører til verdien (rødt nederst, grønt øverst).
- * Foreløpige verdier beholder den dempede gråtonen.
- */
-export function barFillStyle(state: ScoreState): BarFillStyle {
-  if (state.kind === "scored" && state.value != null) {
-    const pct = Math.max(6, Math.min(100, state.value));
-    // Gradienten skaleres slik at den dekker hele sporet; bare den fylte delen vises.
-    return {
-      backgroundImage: SCALE_GRADIENT_CSS,
-      backgroundSize: `${(10000 / pct).toFixed(2)}% 100%`,
-      backgroundPosition: "left center",
-    };
-  }
-  return { background: bandColor(state).solid };
+export function shareOf(
+  dimension: ScoreDimension,
+  factor: ScoreFactor,
+  factors: readonly ScoreFactor[],
+): number | null {
+  if (factor.weight == null) return null;
+  if (dimension !== "health" && dimension !== "environment") return factor.weight;
+  const available = factors.reduce(
+    (sum, { value, weight }) => (value == null ? sum : sum + (weight ?? 0)),
+    0,
+  );
+  return available > 0 ? factor.weight / available : null;
 }
