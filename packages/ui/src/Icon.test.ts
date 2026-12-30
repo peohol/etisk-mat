@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EQUIPMENT_CATEGORIES } from "@etisk-mat/domain";
 import { iconDrawing, type IconName } from "./Icon";
-import { DETAIL_DIMENSIONS } from "./score-logic";
 import drawings from "./icons/drawings.generated.json";
 
 const sprite = readFileSync(new URL("./icons/icons.svg", import.meta.url), "utf8");
@@ -20,12 +19,6 @@ describe("ikonene", () => {
       )
       .filter((id) => !inSprite.has(id));
     expect(missing).toEqual([]);
-  });
-
-  it("har en tegning på papir for alt som står på en skårrute", () => {
-    for (const name of [...DETAIL_DIMENSIONS, "price"] as IconName[]) {
-      expect(inSprite).toContain(iconDrawing(name, 20, "tile"));
-    }
   });
 
   it("dekker utstyrskategoriene", () => {

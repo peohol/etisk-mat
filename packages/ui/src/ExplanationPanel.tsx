@@ -2,22 +2,14 @@
 
 import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
-import {
-  barFillStyle,
-  confInfo,
-  describeScoreFactor,
-  dimLabel,
-  displayedScoreValue,
-  DIMENSION_EXPLAINERS,
-  scoreColor,
-  scoreState,
-} from "./score-logic";
-import { CaveatBox, EmptyInline } from "./design";
+import { dimLabel, DIMENSION_EXPLAINERS, isFactorMissing, readScore } from "./score-logic";
+import type { ConfInfo } from "./score-logic";
+import { CaveatBox, ConfidenceMeter, EmptyInline } from "./design";
+import { ScoreFactors, ScoreFigure } from "./scores";
 import { Sheet } from "./Sheet";
 
-/* «Hvorfor denne vurderingen?» — én enkel forklaring (ingen Enkel/Teknisk-fane). Vi beskriver i
-   klartekst hvordan retten gjorde det på hver delskår (f.eks. «høyt innhold av sunne næringsstoffer»),
-   ikke HVORDAN tallet regnes ut – metoden ligger samlet under «Metode». */
+/* «Hvorfor denne vurderingen?»: skåren, delene den er bygget av, og hvor mye vi vet. Metoden ligger samlet under
+   «Metode». */
 
 export interface ExplanationSubject {
   dimension: ScoreDimension;
@@ -28,22 +20,11 @@ export interface ExplanationSubject {
   subjectKind?: "recipe" | "ingredient";
 }
 
-const DIMENSION_INTRO: Record<ScoreDimension, string> = {
-  health: "Slik ser næringsinnholdet i retten ut:",
-  environment: "Slik belaster retten miljøet:",
-  welfare: "Slik ser det ut for dyra i retten:",
-  ethics:
-    "Etikk veier sammen helse, miljø og dyrevelferd. Er én av delene dårlig, trekker det helheten ned:",
-  price: "",
-};
-
-/** Hva det «mangler andre faktorer»-forbeholdet handler om, per dimensjon. */
-const MISSING_NOTE_SUBJECT: Record<ScoreDimension, string> = {
-  health: "hvor sunn maten er",
-  environment: "hvor mye maten belaster miljøet",
-  welfare: "hvordan dyra har hatt det",
-  ethics: "den etiske helheten",
-  price: "prisen",
+const BASIS_TEXT: Record<ConfInfo["level"], string> = {
+  0: "Vi vet for lite til å gi en ordentlig vurdering. Tallet er bare en pekepinn.",
+  1: "Vi mangler en del data, eller må bruke tall fra liknende mat. Skåren kan endre seg når vi vet mer.",
+  2: "Vi har gode data om det meste, men ikke om alt.",
+  3: "Vi har gode data om det som teller mest.",
 };
 
 export function ExplanationPanel({
@@ -55,123 +36,55 @@ export function ExplanationPanel({
   centered?: boolean;
   onClose: () => void;
 }) {
-  const { dimension, score, subjectTitle, subjectKind = "recipe" } = subject;
-  const state = scoreState(score);
-  const color = scoreColor(state);
-  const explanation = score?.explanation;
-  const explainer = DIMENSION_EXPLAINERS[dimension];
-  const conf = confInfo(score?.confidence);
-  const pct = state.value != null ? Math.max(6, Math.min(100, state.value)) : 0;
-  const barClass = `em-bar${state.kind === "preliminary" ? " em-bar--preliminary" : ""}${
-    state.kind === "unscored" ? " em-bar--missing" : ""
-  }`;
-
-  const factors = explanation?.factors ?? [];
-  // Delskårer vi faktisk har data for (har en verdi) vs. de som er holdt utenfor (mangler data).
-  const described = factors.filter((factor) => factor.value != null);
-  const notices = explanation?.notices ?? [];
-  const missingCount = factors.length - described.length;
+  const { dimension, score, subjectTitle, subjectKind } = subject;
+  const { what } = DIMENSION_EXPLAINERS[dimension];
+  const reading = readScore(score, dimLabel(dimension));
+  const factors = score?.explanation.factors ?? [];
+  const missing = factors.filter(isFactorMissing).length;
+  const notices = score?.explanation.notices ?? [];
 
   return (
     <Sheet
       title="Hvorfor denne vurderingen?"
-      subtitle={`${dimLabel(dimension)} · ${subjectTitle}`}
+      subtitle={`${reading.label} · ${subjectTitle}`}
       onClose={onClose}
       centered={centered}
     >
-      {/* topp: nivå + stolpe + sikkerhet i ord */}
-      <div className="em-card em-card--pad" style={{ background: "var(--em-surface-2)" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 9,
-          }}
-        >
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              fontWeight: 700,
-              fontSize: 15,
-            }}
-          >
-            <span
-              style={{
-                color: state.kind === "unscored" ? "var(--em-ink-3)" : color.ink,
-                display: "flex",
-              }}
-            >
-              <Icon name={dimension} size={18} mono={state.kind === "unscored"} />
-            </span>
-            {state.bandLabel}
-            {state.value != null ? (
-              <span className="em-faint" style={{ fontWeight: 500, fontSize: 12 }}>
-                rundt {displayedScoreValue(state)} av 100
-              </span>
+      <div className="em-why">
+        <ScoreFigure dimension={dimension} reading={reading} large />
+        {reading.value === null ? (
+          <EmptyInline
+            icon="missing"
+            title="Ikke vurdert ennå"
+            text={`Vi vurderer ${what} Det mangler gode nok data til dette ennå, så vi viser ingen vurdering i stedet for å gjette.`}
+          />
+        ) : (
+          <>
+            <p>Skåren viser {what} Høyere tall er bedre.</p>
+            {factors.length > missing ? (
+              <section>
+                <h3>Dette bygger skåren på</h3>
+                <ScoreFactors dimension={dimension} factors={factors} subjectKind={subjectKind} />
+              </section>
             ) : null}
-          </span>
-        </div>
-        <div className={barClass}>
-          {state.kind !== "unscored" ? (
-            <span
-              className="em-bar__fill"
-              style={{ right: `${100 - pct}%`, ...barFillStyle(state) }}
-            />
-          ) : null}
-        </div>
-        <p className="em-faint" style={{ fontSize: 12, marginTop: 9 }}>
-          Sikkerhet: {conf.label.toLowerCase()} –{" "}
-          {state.kind === "unscored" ? "ingen data ennå" : "hvor mye vi vet om dette"}.
-        </p>
+            <section>
+              <h3>Hvor mye vi vet</h3>
+              <ConfidenceMeter confidence={score?.confidence} />
+              <p>{BASIS_TEXT[reading.basis.level]}</p>
+              {missing > 0 && dimension !== "ethics" ? (
+                <p>
+                  {missing === 1 ? "Én del" : `${missing} deler`} av vurderingen mangler data og er
+                  ikke med.
+                </p>
+              ) : null}
+            </section>
+            {notices.length > 0 ? <CaveatBox icon="info">{notices.join(" ")}</CaveatBox> : null}
+          </>
+        )}
+        <a className="em-linkbtn" href="/metode">
+          Slik vurderer vi maten <Icon name="chevron" size={12} />
+        </a>
       </div>
-
-      {state.kind === "unscored" ? (
-        <EmptyInline
-          icon="missing"
-          title="Ikke vurdert ennå"
-          text={`Vi vurderer ${explainer.what} Det mangler gode nok data til dette ennå, så vi viser ingen vurdering i stedet for å gjette.`}
-        />
-      ) : (
-        <>
-          <p style={{ fontSize: 14, fontWeight: 500 }}>Dette forteller deg {explainer.what}</p>
-
-          {described.length > 0 ? (
-            <div>
-              <div className="em-eyebrow" style={{ marginBottom: 8 }}>
-                {DIMENSION_INTRO[dimension]}
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {described.map((factor, index) => (
-                  <div key={index} className="em-factor em-factor--pos">
-                    <span className="em-factor__sign">
-                      <Icon name="check" size={11} />
-                    </span>
-                    <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                      {describeScoreFactor(dimension, factor, subjectKind)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {notices.length > 0 ? (
-            <CaveatBox icon="info">{notices.join(" ")}</CaveatBox>
-          ) : dimension !== "ethics" && missingCount > 0 ? (
-            <CaveatBox icon="info">
-              Det er også andre ting som påvirker {MISSING_NOTE_SUBJECT[dimension]}, men det har vi
-              ikke gode nok data på ennå til å ta med i vurderingen. Vi jobber med saken.
-            </CaveatBox>
-          ) : null}
-        </>
-      )}
-
-      <a className="em-linkbtn" href="/metode" style={{ alignSelf: "flex-start" }}>
-        Slik vurderer vi maten <Icon name="chevron" size={12} />
-      </a>
     </Sheet>
   );
 }

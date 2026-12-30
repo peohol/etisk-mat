@@ -125,6 +125,10 @@ describe("fasiten fra #756", () => {
   it("timatim fitfit: honningen gir 11,2 % nedgang i verste fall og låner fra egg og melk", () => {
     const scored = score(timatim, TIMATIM);
     expect(scored.step).toBe("borrowed");
+    // Den lånte delen er med i skåren og sier det selv, så leseren ikke får høre at den mangler.
+    const lent = scored.result.assessed ? scored.result.score.explanation.factors : [];
+    expect(lent.filter(({ borrowed }) => borrowed)).toHaveLength(1);
+    expect(lent.find(({ borrowed }) => borrowed)?.value).toBeUndefined();
     expect(scored.welfare).toBeCloseTo(96.99, 2);
     expect(scored.ethics).toBeCloseTo(81.01, 2);
     expect(scored.confidence).toBeCloseTo(0.18, 10);
@@ -144,9 +148,11 @@ describe("fasiten fra #756", () => {
     expect(scored.notices).toEqual(["Bare eggeplommen i majonesen teller som animalsk."]);
     // Leseren skal høre om høna, ikke om blandingen.
     const factors = scored.result.assessed ? scored.result.score.explanation.factors : [];
-    expect(factors.map(({ label, value }) => [label, value])).toEqual([
-      ["Plantebaserte ingredienser", 100],
-      ["Majones (bare den animalske delen)", 62],
+    expect(
+      factors.map(({ label, value, animalPartOnly }) => [label, value, animalPartOnly]),
+    ).toEqual([
+      ["Plantebaserte ingredienser", 100, undefined],
+      ["Majones (bare den animalske delen)", 62, true],
     ]);
   });
 

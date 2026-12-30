@@ -11,7 +11,6 @@ import {
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
 import {
-  BandLegend,
   Chip,
   CompactScores,
   DETAIL_DIMENSIONS,
@@ -20,7 +19,8 @@ import {
   Icon,
   NutritionPanel,
   RatingStars,
-  ScoreRow,
+  ScoreKey,
+  ScoreList,
   scoreState,
   SourceTag,
 } from "@etisk-mat/ui";
@@ -927,22 +927,7 @@ export function RecipeDetail({
                 text="Vi har ikke nok sikre data til å vurdere denne oppskriften ennå, så vi viser den uten karakterer."
               />
             ) : (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                  gap: "20px 40px",
-                }}
-              >
-                {DETAIL_DIMENSIONS.map((dimension) => (
-                  <ScoreRow
-                    key={dimension}
-                    dimension={dimension}
-                    score={recipe.scores.find((s) => s.dimension === dimension)}
-                    onWhy={openWhy}
-                  />
-                ))}
-              </div>
+              <ScoreList scores={recipe.scores} onWhy={openWhy} />
             )}
             {!allUnscored && recipe.weightMissingIngredients.length > 0 ? (
               <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
@@ -956,9 +941,7 @@ export function RecipeDetail({
                 er oppgitt i blader.
               </p>
             ) : null}
-            <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
-              <BandLegend />
-            </div>
+            <ScoreKey />
           </Section>
 
           {userRatings ? (

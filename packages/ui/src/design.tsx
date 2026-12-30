@@ -1,17 +1,8 @@
 import type { ReactNode } from "react";
-import type { Score, ScoreDimension, SourceType } from "@etisk-mat/domain";
-import { Icon, TileIcon } from "./Icon";
+import type { SourceType } from "@etisk-mat/domain";
+import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
-import {
-  barFillStyle,
-  DETAIL_DIMENSIONS,
-  scoreColor,
-  SCALE_GRADIENT_CSS,
-  confInfo,
-  dimLabel,
-  displayedScoreValue,
-  scoreState,
-} from "./score-logic";
+import { confInfo } from "./score-logic";
 
 /* Etisk Mat — designprimitiver (tro port av design/app/components.jsx til TSX). */
 
@@ -34,155 +25,18 @@ export function Chip({
   );
 }
 
-export function ConfidenceMeter({
-  confidence,
-  showLabel = true,
-}: {
-  confidence: number | null | undefined;
-  showLabel?: boolean;
-}) {
-  const info = confInfo(confidence);
+/** Hvor godt grunnlaget for en skår er: tre små stolper og ordet for det. */
+export function ConfidenceMeter({ confidence }: { confidence: number | null | undefined }) {
+  const { level, label } = confInfo(confidence);
   return (
-    <span className="em-conf" title={`Sikkerhet: ${info.label}`}>
+    <span className="em-conf">
       <span className="em-conf__bars" aria-hidden="true">
-        <i className={info.level >= 1 ? "on" : ""} />
-        <i className={info.level >= 2 ? "on" : ""} />
-        <i className={info.level >= 3 ? "on" : ""} />
-      </span>
-      {showLabel ? <span>{info.label}</span> : null}
-    </span>
-  );
-}
-
-/** Full skårrad — brukes i detalj og forklaring. `onWhy` gjør «Hvorfor?»-knappen synlig. */
-export function ScoreRow({
-  dimension,
-  score,
-  showNumber = true,
-  onWhy,
-}: {
-  dimension: ScoreDimension;
-  score: Score | undefined;
-  showNumber?: boolean;
-  onWhy?: (dimension: ScoreDimension) => void;
-}) {
-  const state = scoreState(score);
-  const color = scoreColor(state);
-  const pct = state.value != null ? Math.max(6, Math.min(100, state.value)) : 0;
-  const unscored = state.kind === "unscored";
-  const hasExplanation = Boolean(score?.explanation?.summary);
-  return (
-    <div className="em-scorerow">
-      <span
-        className="em-scorerow__icon"
-        style={{ color: unscored ? "var(--em-ink-3)" : color.ink }}
-      >
-        <Icon name={dimension} size={18} mono={unscored} />
-      </span>
-      <div className="em-scorerow__main">
-        <div className="em-scorerow__top">
-          <span className="em-scorerow__label">{dimLabel(dimension)}</span>
-          <span
-            className="em-scorerow__band"
-            style={{
-              color: unscored ? "var(--em-ink-3)" : color.ink,
-              fontWeight: unscored ? 500 : 600,
-            }}
-          >
-            {state.bandLabel}
-            {showNumber && state.value != null ? (
-              <span
-                className="em-mono"
-                style={{ fontWeight: 500, marginLeft: 6, fontSize: 11, opacity: 0.7 }}
-              >
-                ~{displayedScoreValue(state)}
-              </span>
-            ) : null}
-          </span>
-        </div>
-        <div className={`em-bar${unscored ? " em-bar--missing" : ""}`}>
-          {!unscored ? (
-            <span
-              className="em-bar__fill"
-              style={{
-                right: `${100 - pct}%`,
-                ...barFillStyle(state),
-                opacity: state.kind === "preliminary" ? 0.5 : 1,
-              }}
-            />
-          ) : null}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginTop: 6,
-            gap: 8,
-          }}
-        >
-          {unscored ? (
-            <span className="em-faint" style={{ fontSize: 11 }}>
-              Mangler datagrunnlag
-            </span>
-          ) : (
-            <ConfidenceMeter confidence={score?.confidence} />
-          )}
-          {onWhy && hasExplanation ? (
-            <button type="button" className="em-linkbtn" onClick={() => onWhy(dimension)}>
-              Hvorfor? <Icon name="chevron" size={12} />
-            </button>
-          ) : null}
-        </div>
-        {score?.explanation.notices?.map((notice) => (
-          <p
-            key={notice}
-            className="em-faint"
-            style={{ fontSize: 11.5, lineHeight: "var(--em-leading-tight)", marginTop: 4 }}
-          >
-            {notice}
-          </p>
+        {[1, 2, 3].map((step) => (
+          <i key={step} className={level >= step ? "on" : ""} />
         ))}
-      </div>
-    </div>
-  );
-}
-
-/** Kompakt skåroversikt for oppskriftskort: fargekodede dimensjons-merker. */
-export function CompactScores({ scores }: { scores: readonly Score[] }) {
-  return (
-    <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-      {DETAIL_DIMENSIONS.map((dimension) => {
-        const state = scoreState(scores.find((s) => s.dimension === dimension));
-        const color = scoreColor(state);
-        const missing = state.band === "missing";
-        // Skåren er fargen på ruta. Ikonet har sine egne farger, og er grått når skåren mangler.
-        return (
-          <span
-            key={dimension}
-            title={`${dimLabel(dimension)}: ${state.bandLabel}`}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: "var(--em-r)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: missing ? "transparent" : color.solid,
-              color: "var(--em-ink-3)",
-              border: missing ? "1px dashed var(--em-line-strong)" : "1px solid transparent",
-              opacity: state.band === "prelim" ? 0.7 : 1,
-            }}
-          >
-            {missing ? (
-              <Icon name={dimension} size={16} mono />
-            ) : (
-              <TileIcon name={dimension} size={20} />
-            )}
-          </span>
-        );
-      })}
-    </div>
+      </span>
+      <span>{label}</span>
+    </span>
   );
 }
 
@@ -401,42 +255,6 @@ export function EmptyState({
         </p>
       ) : null}
       {action}
-    </div>
-  );
-}
-
-/** Liten fargenøkkel for skår-skalaen: trinnløs gradient fra Lav (rød) til God (grønn). */
-export function BandLegend({ compact }: { compact?: boolean }) {
-  return (
-    <div
-      style={{ display: "flex", alignItems: "center", gap: compact ? 10 : 14, flexWrap: "wrap" }}
-    >
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12 }}>
-        <span className="em-muted">Lav</span>
-        <span
-          aria-hidden="true"
-          style={{
-            width: compact ? 84 : 120,
-            height: 10,
-            borderRadius: 999,
-            background: SCALE_GRADIENT_CSS,
-            flexShrink: 0,
-          }}
-        />
-        <span className="em-muted">God</span>
-      </span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
-        <span
-          style={{
-            width: 12,
-            height: 12,
-            borderRadius: 4,
-            border: "1px dashed var(--em-line-strong)",
-            flexShrink: 0,
-          }}
-        />
-        <span className="em-faint">Ikke vurdert</span>
-      </span>
     </div>
   );
 }

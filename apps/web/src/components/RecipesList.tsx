@@ -73,7 +73,7 @@ function DietFilter({
   );
 }
 
-/** Glidebryter (visuell analog skala) for en minimums-skår. Bevisst uten tallvisning. */
+/** Glidebryter for en minimums-skår. Grensen står til høyre, og fargen følger skårfargene mens man drar. */
 function MinScoreSlider({
   label,
   value,
@@ -86,24 +86,29 @@ function MinScoreSlider({
   return (
     <div className="emd-rail__group">
       <div className="em-eyebrow">{label}</div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        aria-label={label}
-        className="em-slider"
-        // Fylt del følger skår-gradienten (rød ved 0, gul ved 50, grønn ved 100); ufylt del er
-        // en nøytral bane. Prosenten = value siden min=0/max=100.
-        style={
-          {
-            "--em-slider-color": scaleColor(value).solid,
-            "--em-slider-pct": `${value}%`,
-          } as CSSProperties
-        }
-      />
+      <div className="em-minscore">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+          aria-label={label}
+          className="em-slider"
+          // Prosenten er lik verdien, siden min=0 og max=100.
+          style={
+            {
+              "--em-slider-color": scaleColor(value),
+              "--em-slider-pct": `${value}%`,
+            } as CSSProperties
+          }
+        />
+        {/* Glidebryteren leser opp verdien selv. */}
+        <span className="em-minscore__value" aria-hidden="true">
+          {value}
+        </span>
+      </div>
     </div>
   );
 }

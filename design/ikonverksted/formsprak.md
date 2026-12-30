@@ -13,17 +13,16 @@ skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene.
 - **Bare flate farger.** Ingen gradienter, skygger eller faste bakgrunnsbrikker.
 - **Ensfarget under 15 piksler og på fargede knapper.** Der tegnes ikonet i tekstfargen, med svakere styrke for
   de lyse flatene.
-- **Farger på skårrutene.** Ikonet får et ark papir bak seg i sin egen form, så den lyse siden er lys også på en farget
-  rute. Ruta viser skåren. Uten skår er ruta tom og ikonet grått. Peder valgte dette fremfor en lys rute med skårfargen
-  som ramme, og fremfor ensfarget ikon.
+- **I skårringen** står ikonet i egne farger, og ringen rundt viser skåren. Uten skår er ikonet grått
+  ([regler](../skarer.md)).
 - **Ulike motiver for ulike ting.** Etikk er et hjerte og favoritt en stjerne. Tidligere hadde de samme hjerte.
 
 | Bruk i appen | Størrelse | Tegning |
 | --- | --- | --- |
 | Pris på oppskriftskort | 13 | ensfarget |
 | Favorittknapp | 15 | farger, forenklet der den finnes |
-| Skårrute på oppskriftskort | 20 | farger på papir |
-| Skårrad og meny | 15–18 | farger, forenklet der den finnes |
+| Skårring på kort, og meny | 15–18 | farger, forenklet der den finnes |
+| Skårring på siden og i «Hvorfor?» | 30–40 | farger |
 | Utstyr, forsidekort og fanene på mobil | 21–22 | farger |
 
 ## Naturhåndbok

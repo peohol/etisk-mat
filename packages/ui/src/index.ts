@@ -11,38 +11,32 @@ export type { BrandMarkParams, UModuleGeometry, Rect, Circle } from "./brand-geo
 export {
   DETAIL_DIMENSIONS,
   DIMENSION_EXPLAINERS,
-  BAND_COLORS,
-  bandColor,
-  scaleColor,
-  scoreColor,
-  barFillStyle,
-  SCALE_GRADIENT_CSS,
+  SCORE_BANDS,
   confInfo,
   describeScoreFactor,
   dimLabel,
   displayedScoreValue,
+  readScore,
+  scaleColor,
   scoreState,
 } from "./score-logic";
 export type {
   ScoreState,
   ScoreBand,
   ScoreKind,
-  BandColor,
-  BarFillStyle,
+  ScoreReading,
   ConfInfo,
   DimensionExplainer,
 } from "./score-logic";
+export { CompactScores, ScoreFactors, ScoreKey, ScoreList, ScoreRow } from "./scores";
 export {
   Chip,
   ConfidenceMeter,
-  ScoreRow,
-  CompactScores,
   CaveatBox,
   NutritionPanel,
   SourceTag,
   EmptyInline,
   EmptyState,
-  BandLegend,
 } from "./design";
 export type { NutritionRow, SourceLike } from "./design";
 export { Sheet } from "./Sheet";

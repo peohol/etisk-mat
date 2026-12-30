@@ -264,72 +264,208 @@
   color: var(--em-ink-3);
 }
 
-/* ── Skår: rad med stolpe ──────────────────────────────────────────────────── */
-.em-scorerow {
+/* ── Skår: ring med ikon, og tallet ved siden av (design/skarer.md) ─────────── */
+.em-ring {
+  position: relative;
   display: grid;
-  grid-template-columns: 22px 1fr auto;
-  align-items: center;
-  gap: 10px;
+  flex: none;
+  place-items: center;
 }
-.em-scorerow__icon {
-  color: var(--em-ink-2);
-  display: flex;
+.em-ring > svg:first-child {
+  position: absolute;
+  inset: 0;
 }
-.em-scorerow__main {
-  min-width: 0;
-}
-.em-scorerow__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 5px;
-}
-.em-scorerow__label {
-  font-size: 13px;
+.em-scorenumber {
+  color: var(--em-ink);
+  font-family: var(--em-font-ui);
+  font-variant-numeric: lining-nums tabular-nums;
   font-weight: 600;
-}
-.em-scorerow__band {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--em-ink-2);
+  line-height: 1;
   white-space: nowrap;
 }
+.em-scorenumber[data-missing] {
+  color: var(--em-ink-3);
+  font-weight: 460;
+}
+.em-scorenumber__weak {
+  margin-right: 0.06em;
+  color: var(--em-ink-2);
+}
 
-.em-bar {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--em-surface-sunken);
-  position: relative;
-  overflow: hidden;
-}
-.em-bar__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 999px;
-  background: var(--em-accent);
-}
-.em-bar--preliminary .em-bar__fill {
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--em-accent) 0 4px,
-    color-mix(in srgb, var(--em-accent) 45%, #fff) 4px 8px
+/* Alle fire ved siden av hverandre når det er plass, ellers to og to. Aldri tre og én. */
+.em-scoreset {
+  --cell: 66px; /* ring, luft, og «100» eller «~88» */
+  --gap: 6px;
+  --needed: calc(4 * var(--cell) + 3 * var(--gap));
+  --all: calc((100% - 3 * var(--gap)) / 4 - 0.1px);
+  --half: calc((100% - var(--gap)) / 2 - 0.1px);
+
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(var(--all), min(var(--half), (var(--needed) - 100%) * 999)), 1fr)
   );
-  opacity: 0.75;
+  gap: 10px var(--gap);
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
 }
-.em-bar--missing {
-  border: 1px dashed var(--em-line-strong);
-  background: transparent;
+.em-scoreset__item > [aria-hidden] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* ── Sikkerhetsmåler (confidence) ──────────────────────────────────────────── */
+.em-scorelist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 40px;
+}
+@media (min-width: 620px) {
+  .em-scorelist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.em-scorefigure {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--em-ink);
+  line-height: 1.2;
+}
+.em-scorefigure__name {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 560;
+}
+.em-scorefigure__value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 560;
+}
+.em-scorefigure__value .em-scorenumber {
+  font-size: 22px;
+}
+.em-scorefigure--large {
+  padding: 16px;
+  border-radius: var(--em-r);
+  background: var(--em-surface-2);
+}
+.em-scorefigure--large .em-scorenumber {
+  font-size: 30px;
+}
+/* Grunnlaget og «Hvorfor?» står ved siden av når det er plass, ellers under. */
+.em-scorerow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.em-scorerow__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  color: var(--em-ink-2);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.em-scorerow__side .em-linkbtn {
+  min-height: 26px;
+}
+.em-scorerow__notice {
+  flex-basis: 100%;
+  margin-top: 4px;
+  color: var(--em-ink-3);
+  font-size: 12.5px;
+  line-height: var(--em-leading-tight);
+}
+.em-scorekey {
+  padding-top: 12px;
+  border-top: 1px solid var(--em-line);
+  color: var(--em-ink-3);
+  font-size: 13px;
+  line-height: var(--em-leading-tight);
+}
+
+.em-scorefactors {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: var(--em-leading-tight);
+  list-style: none;
+}
+.em-scorefactors > li {
+  display: grid;
+  grid-template: "ring name value" auto "ring text text" auto / auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--em-line);
+}
+.em-scorefactors .em-ring {
+  grid-area: ring;
+}
+.em-scorefactors__name {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-weight: 600;
+}
+.em-scorefactors__name em {
+  color: var(--em-ink-2);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+.em-scorefactors__name em::before {
+  content: "↓ ";
+}
+.em-scorefactors__value {
+  grid-area: value;
+  font-size: 17px;
+}
+.em-scorefactors__text {
+  grid-area: text;
+  color: var(--em-ink-2);
+  font-size: 14px;
+}
+
+/* «Hvorfor denne vurderingen?» */
+.em-why {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  font-size: 15px;
+  line-height: var(--em-leading-tight);
+}
+.em-why h3 {
+  margin: 0 0 8px;
+  font-family: var(--em-font-display);
+  font-size: 18px;
+  font-weight: var(--em-weight-heading);
+}
+.em-why .em-conf {
+  margin-bottom: 4px;
+}
+.em-why > .em-linkbtn {
+  align-self: flex-start;
+}
+
+/* ── Hvor godt grunnlaget er (confidence) ──────────────────────────────────── */
 .em-conf {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  font-weight: var(--em-weight-meta);
-  color: var(--em-ink-2);
+  font-weight: 600;
 }
 .em-conf__bars {
   display: inline-flex;
@@ -676,7 +812,7 @@
    Helcustom range-input så vi styrer BEGGE banehalvdelene selv. Med `accent-color`
    velger nettleseren en svart ufylt bane når accent-fargen blir lys (gul/oliven) –
    inkonsekvent (noen svarte, noen lyse). Her: fylt del = skårfargen (--em-slider-color),
-   ufylt del = --em-surface-sunken (samme nøytrale bane som .em-bar). Ingen endring ved
+   ufylt del = --em-surface-sunken (samme nøytrale bane som skårringen). Ingen endring ved
    hover/fokus – kun en diskré tastatur-fokusring (a11y). */
 .em-slider {
   -webkit-appearance: none;
@@ -729,6 +865,25 @@
   outline: 2px solid var(--em-accent);
   outline-offset: 4px;
   border-radius: 999px;
+}
+
+.em-minscore {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.em-minscore .em-slider {
+  flex: 1;
+  min-width: 0;
+}
+/* Plass til «100», så banen er like lang uansett verdi. */
+.em-minscore__value {
+  min-width: 3ch;
+  color: var(--em-ink);
+  font-size: 15px;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  text-align: right;
 }
 
 /* Kort med «flapper» (faner) festet øverst — brukes på næringsinnholdet i oppskriften. */
@@ -1036,39 +1191,6 @@
   flex: 1;
   min-height: 40px;
   padding: 0 6px;
-}
-
-/* faktor-liste i forklaring */
-.em-factor {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 13px;
-  line-height: var(--em-leading-tight);
-}
-.em-factor__sign {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 12px;
-  margin-top: 1px;
-}
-.em-factor--pos .em-factor__sign {
-  background: var(--em-good-soft);
-  color: var(--em-good);
-}
-.em-factor--neg .em-factor__sign {
-  background: var(--em-danger-soft);
-  color: var(--em-danger);
-}
-.em-factor--miss .em-factor__sign {
-  background: var(--em-surface-sunken);
-  color: var(--em-ink-3);
 }
 
 /* næringstabell */
@@ -1873,14 +1995,19 @@ a.em-srctag:hover {
   max-width: 44em;
   font-size: 16px;
 }
+/* Skårene får bredden de trenger, og «Se vurderingene» går på neste linje når det blir trangt. */
 .emd-detailhead__scores {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  width: fit-content;
+  gap: 8px 20px;
   color: var(--em-data-ink);
   font-size: 14px;
   font-weight: 600;
+}
+.emd-detailhead__scores > .em-scoreset {
+  flex: none;
+  width: min(100%, 300px);
 }
 .emd-detailhead__scores:hover {
   text-decoration: underline;

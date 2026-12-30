@@ -12,9 +12,9 @@ import {
 import {
   CaveatBox,
   Chip,
-  describeScoreFactor,
   EmptyInline,
   Icon,
+  ScoreFactors,
   ScoreRow,
   SourceTag,
 } from "@etisk-mat/ui";
@@ -280,25 +280,15 @@ function hasReferencePercent(evidence: NutritionEvidenceDetail[]): boolean {
 
 /** Forklarbar helseskår (health@1.1.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
 function HealthScoreSection({ score, sources }: { score: Score; sources: SourceLike[] }) {
-  const described = score.explanation.factors.filter((factor) => factor.value != null);
-  const hasMissing = described.length < score.explanation.factors.length;
+  const hasMissing = score.explanation.factors.some((factor) => factor.value == null);
   return (
     <Section title="Helseskår (beregnet)">
       <ScoreRow dimension="health" score={score} />
-      {described.length > 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {described.map((factor) => (
-            <div key={factor.label} className="em-factor em-factor--pos">
-              <span className="em-factor__sign">
-                <Icon name="check" size={11} />
-              </span>
-              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                {describeScoreFactor("health", factor, "ingredient")}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
+      <ScoreFactors
+        dimension="health"
+        factors={score.explanation.factors}
+        subjectKind="ingredient"
+      />
       <div
         style={{
           display: "flex",
@@ -350,24 +340,14 @@ function DimensionScoreSection({
   /** Valgfri embedd (f.eks. admin «fyll hull»-modul) nederst i kortet. */
   footer?: ReactNode;
 }) {
-  const described = score ? score.explanation.factors.filter((factor) => factor.value != null) : [];
   return (
     <Section title={title}>
       <ScoreRow dimension={dimension} score={score ?? undefined} />
-      {described.length > 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {described.map((factor) => (
-            <div key={factor.label} className="em-factor em-factor--pos">
-              <span className="em-factor__sign">
-                <Icon name="check" size={11} />
-              </span>
-              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                {describeScoreFactor(dimension, factor, "ingredient")}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
+      <ScoreFactors
+        dimension={dimension}
+        factors={score?.explanation.factors ?? []}
+        subjectKind="ingredient"
+      />
       <div
         style={{
           display: "flex",
@@ -654,10 +634,7 @@ export default async function IngredientDetailPage({
       ) : null}
 
       {borrowSentences.length > 0 || tableNote ? (
-        <div
-          className="em-card em-card--pad emd-maincol"
-          style={{ marginBottom: 22 }}
-        >
+        <div className="em-card em-card--pad emd-maincol" style={{ marginBottom: 22 }}>
           {tableNote ? <p style={{ margin: 0, fontSize: 14 }}>{tableNote}</p> : null}
           {borrowSentences.map((sentence) => (
             <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14 }}>

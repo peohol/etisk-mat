@@ -13,8 +13,7 @@ const MIN_COLOR_SIZE = 15;
 const MIN_REGULAR_SIZE = 20;
 
 /** Id-en til tegningen i ikonfila som passer til størrelsen og bruken. */
-export function iconDrawing(name: IconName, size: number, tone: "color" | "mono" | "tile") {
-  if (tone === "tile") return `${name}-tile`;
+export function iconDrawing(name: IconName, size: number, tone: "color" | "mono") {
   const { simplified, inkOnly } = drawings[name];
   if (!inkOnly && (tone === "mono" || size < MIN_COLOR_SIZE)) return `${name}-mono`;
   return simplified && size < MIN_REGULAR_SIZE ? `${name}-small` : name;
@@ -39,17 +38,6 @@ export function Icon({ name, size = 18, mono = false, style, className }: IconPr
       className={className}
     />
   );
-}
-
-/** Ikonet på en farget skårrute, i farger på et ark papir i sin egen form. */
-export function TileIcon({
-  name,
-  size,
-}: {
-  name: "health" | "environment" | "welfare" | "ethics" | "price";
-  size: number;
-}) {
-  return <Drawing id={iconDrawing(name, size, "tile")} size={size} />;
 }
 
 function Drawing({
