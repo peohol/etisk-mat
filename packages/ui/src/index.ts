@@ -3,6 +3,8 @@ export { Card } from "./Card";
 
 // Designsystem (tro port av Claude Design).
 export { Icon, BrandMark } from "./Icon";
+export { Illustration } from "./Illustration";
+export type { IllustrationName } from "./Illustration";
 export { Wordmark } from "./Wordmark";
 export type { IconName } from "./Icon";
 // Parametrisk logo-geometri (delt av BrandMark og lasteindikatoren).

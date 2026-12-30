@@ -2,7 +2,7 @@
 
 **Peder valgte Naturhåndbok 27. desember 2026.** Målene gjelder rutenettet på 48 × 48. Vurderingene er egne observasjoner fra
 skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene. Større tegninger har
-[eget formspråk](../illustrasjonsverksted/formsprak.md).
+[eget formspråk](../illustrasjoner/formsprak.md).
 
 ## Felles
 

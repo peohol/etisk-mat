@@ -45,8 +45,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       også handlelista, er ikke bestilt.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)).
-- [ ] Illustrasjoner (fase 4 i [planen](docs/plans/ikonverksted-og-visuell-identitet.md)): fire retninger er tegnet, og
-      et [verksted](design/illustrasjonsverksted/README.md) er klart. Peder velger retning og steder. Ingenting er innført.
+- [x] Illustrasjoner: Naturhåndbok i trykk, valgt av Peder, står på sju steder i appen
+      ([regler](design/illustrasjoner/formsprak.md)).
 - [x] Ny typografi: Naturhåndbok (Literata og Source Sans 3), valgt av Peder, er innført i hele appen
       ([regler](design/typografi.md)).
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke

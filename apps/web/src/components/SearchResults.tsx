@@ -102,7 +102,7 @@ export function SearchResults({
 
       {nothing ? (
         <EmptyState
-          icon="search"
+          illustration={{ name: "ingen-treff", height: 124 }}
           title="Ingen treff"
           text="Verken oppskrifter eller ingredienser passer søket. Prøv et annet ord."
         />

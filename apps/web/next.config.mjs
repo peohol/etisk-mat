@@ -18,9 +18,6 @@ function supabaseImageHostname() {
   }
 }
 
-// Illustrasjonsverkstedet viser appens egne sider i en ramme. Det finnes bare utenfor produksjon.
-const framedBySelf = process.env.VERCEL_ENV !== "production";
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -70,7 +67,7 @@ const nextConfig = {
   async headers() {
     const securityHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "X-Frame-Options", value: framedBySelf ? "SAMEORIGIN" : "DENY" },
+      { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
         key: "Permissions-Policy",
@@ -81,7 +78,7 @@ const nextConfig = {
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       {
         key: "Content-Security-Policy",
-        value: `base-uri 'self'; object-src 'none'; frame-ancestors ${framedBySelf ? "'self'" : "'none'"}; form-action 'self'`,
+        value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
       },
     ];
     return [{ source: "/:path*", headers: securityHeaders }];

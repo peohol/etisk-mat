@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { EquipmentGroup, RecipeStep, StepKind } from "@etisk-mat/domain";
-import { Icon } from "@etisk-mat/ui";
-import { BreathingLogo } from "@/components/BreathingLogo";
+import { Icon, Illustration } from "@etisk-mat/ui";
 import { EquipmentGroups } from "@/components/EquipmentGroups";
 import { commaList, lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
@@ -196,7 +194,6 @@ export function CookingMode({
   /** Satt når retten er planlagt i kalenderen. Da registreres den som laget når den er ferdig. */
   planned?: PlannedCooking | null;
 }) {
-  const router = useRouter();
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
   const [current, setCurrent] = useState(0);
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
@@ -440,8 +437,7 @@ export function CookingMode({
     goNext,
   ]);
 
-  // Nullstill lagret framdrift og gå tilbake til oppskriftene. En planlagt rett har en registrering som kan angres,
-  // så der blir siden stående.
+  // Retten er ferdig, så neste gang begynner den på nytt. Siden blir stående til kokken selv går videre.
   useEffect(() => {
     if (!finished) return;
     try {
@@ -449,8 +445,7 @@ export function CookingMode({
     } catch {
       // Ignorer.
     }
-    if (!planned) router.push("/oppskrifter");
-  }, [finished, planned, router, storageKey]);
+  }, [finished, storageKey]);
 
   const toggleGathered = useCallback((position: number) => {
     setGathered((prev) => {
@@ -506,10 +501,8 @@ export function CookingMode({
       <div className="em-app emd-cook-screen">
         <div className="emd-cook">
           <div className="emd-cook__end">
-            <span className="emd-cook__endmark">
-              {/* Logoen puster (rolig) – som ellers i appen. */}
-              <BreathingLogo size={36} tone="clay" calm respectReducedMotion />
-            </span>
+            <Illustration name="ferdig-matlaging" height={208} />
+            <h1 className="em-display emd-cook__endtitle">Vel bekomme!</h1>
             {planned ? (
               <CookedReceipt
                 planned={planned}
@@ -517,9 +510,9 @@ export function CookingMode({
                 {...registration}
               />
             ) : (
-              <p className="em-faint" style={{ fontSize: 13 }}>
-                Tar deg tilbake til oppskriftene …
-              </p>
+              <Link href="/oppskrifter" className="em-btn em-btn--primary">
+                Til oppskriftene
+              </Link>
             )}
           </div>
         </div>
