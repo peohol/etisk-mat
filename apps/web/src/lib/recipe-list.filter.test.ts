@@ -103,6 +103,19 @@ describe("filterRecipes", () => {
     expect(run({ minWelfare: 65 }).titles).toEqual(["linsesuppe"]);
   });
 
+  it("bruker tallet slik det vises: 64,5 passer «minst 65», 64,4 gjør ikke det", () => {
+    const close = [64.4, 64.5, 65.4].map((health) =>
+      item(String(health), {}, { scores: scores({ health }) }),
+    );
+    const { matching } = filterRecipes(close, {
+      query: "",
+      filters: { ...DEFAULT_FILTERS, minHealth: 65 },
+      exclusion: { excludedAllergens: [], excludedIngredientIds: [] },
+      showExcluded: false,
+    });
+    expect(matching.map(({ title }) => title)).toEqual(["64.5", "65.4"]);
+  });
+
   it("filtrerer på kosthold: vegetar tar med vegansk, og umerkede retter holdes utenfor", () => {
     const diets = [
       item("vegansk", {}, { diet: "vegansk" }),
