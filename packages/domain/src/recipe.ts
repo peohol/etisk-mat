@@ -13,7 +13,8 @@ import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
-import { ServingsRange } from "./recipeServings";
+import { RecipePortions } from "./recipePortions";
+import { ServingsRange } from "./servingsRange";
 import { gramsForServings } from "./standardPortion";
 
 /**
@@ -310,6 +311,11 @@ export const Recipe = z
      */
     servingsRange: ServingsRange.optional(),
     /**
+     * Kildens ord om porsjonene, vurderingen bak `servings`, og hva retten spises med (ADR 20270101-h4x4). Kilden settes av
+     * koden, resten av en agent. Lagres i oppskriftsfila, som `categories`.
+     */
+    portions: RecipePortions.optional(),
+    /**
      * Samlet tid i minutter, slik kilden oppgir den. Settes av koden (`withSourceTotalTime`) og står tom
      * når kilden ikke oppgir noen (#689).
      */
@@ -403,6 +409,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (#868, #869, #932);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
+ *  - vurderingen av porsjonene gjøres for seg (ADR 20270101-h4x4);
  *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
  *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
  *  - de strukturerte stegene lages og kontrolleres i et eget steg, og publisering skjer gjennom porten.
@@ -415,6 +422,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
     servingsNotInSource: _servingsOrigin,
     servingsEstimateApproved: _servingsApproval,
     servingsRange: _servingsRange,
+    portions: _portions,
     removedIngredientIds: _removed,
     ...rest
   } = recipe;

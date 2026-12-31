@@ -144,6 +144,10 @@ pnpm sync:reference                                 # commit den genererte fila 
 
 Id-ene og kriteriene står i `packages/domain/src/recipeCategory.ts`. Er noe i fila ugyldig, skrives ingenting.
 
+Standardporsjoner, kildens antall og tilbehør settes på samme måte med `pnpm pipeline set-portions <fil.json>`. Formatet er
+`RecipePortions` i `packages/domain/src/recipePortions.ts`, og reglene står i
+[portion-reference-1.0.0](../scoring/portion-reference-1.0.0.md).
+
 ## Registrere avvik fra kilden
 
 Når en oppskrift avviker fra kilden uten at kjøringen har laget en sak om det, registrerer Dev avviket, og

@@ -24,6 +24,7 @@ import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 import { handleFillIn } from "../pipeline/fillInCli";
 import { handleRegisterDeviations } from "../pipeline/registerDeviationsCli";
 import { handleSetCategories } from "../pipeline/setCategoriesCli";
+import { handleSetPortions } from "../pipeline/setPortionsCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
@@ -47,6 +48,7 @@ import { handleSetCategories } from "../pipeline/setCategoriesCli";
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
  *   pnpm pipeline set-categories <fil.json> [--dry-run]   (sett måltid, serveringsrolle og rettstype på oppskriftene i fila, #825)
+ *   pnpm pipeline set-portions <fil.json> [--dry-run]   (sett standardporsjoner, kildens antall og tilbehør på oppskriftene i fila, ADR 20270101-h4x4)
  *   pnpm pipeline register-deviations <fil.json> [--dry-run]   (registrer avvik fra kilden, som agentkøen så retter, #881)
  *   pnpm pipeline status
  *
@@ -63,6 +65,7 @@ const JSON_FILE_COMMANDS: Record<
   ) => Promise<{ ok: boolean; message: string }>
 > = {
   "set-categories": handleSetCategories,
+  "set-portions": handleSetPortions,
   "register-deviations": handleRegisterDeviations,
 };
 
@@ -339,7 +342,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

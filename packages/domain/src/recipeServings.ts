@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type { ExtractedRecipe } from "./extractedRecipe";
 import {
   countWordValue,
@@ -9,6 +8,8 @@ import {
 import type { Recipe } from "./recipe";
 import { hasServingRole } from "./recipeCategory";
 import { isQuotedFromSource } from "./sourceText";
+import type { RecipePortions, SourceServings } from "./recipePortions";
+import { ServingsRange } from "./servingsRange";
 import { gramsForServings } from "./standardPortion";
 
 /**
@@ -18,12 +19,6 @@ import { gramsForServings } from "./standardPortion";
  * (`servingsEstimateApproved`). Et godkjent anslag vises alltid merket. Oppgir kilden et intervall, regner
  * koden ut antallet, og leseren ser hele intervallet (`servingsRange`). Rene funksjoner uten LLM.
  */
-
-/** Et intervall av porsjoner slik kilden oppgir det («6–8 porsjoner»). */
-export const ServingsRange = z
-  .object({ min: z.number().int().positive(), max: z.number().int().positive() })
-  .refine((range) => range.min < range.max, { message: "min må være lavere enn max." });
-export type ServingsRange = z.infer<typeof ServingsRange>;
 
 /**
  * Antallet vi regner med når kilden oppgir et intervall: midten, rundet opp («1–2» er 2, «6–8» er 7).
@@ -100,6 +95,16 @@ export function unsupportedServingsReason(
   return null;
 }
 
+/** Kildens ord og tall om porsjonene, slik de lagres med oppskriften (ADR 20270101-h4x4). */
+export function sourceServingsRecord(extract: ExtractedServings): SourceServings {
+  const { servingsText: text } = extract;
+  const stated = sourceServings(extract);
+  return {
+    ...(text !== undefined ? { text } : {}),
+    ...(stated?.range ? { range: stated.range } : stated ? { servings: stated.servings } : {}),
+  };
+}
+
 /** Feilmelding når oppskriften har et annet antall porsjoner enn det kilden gir, ellers `null`. */
 export function servingsMismatch(
   extract: ExtractedServings,
@@ -111,21 +116,43 @@ export function servingsMismatch(
     : `Kilden oppgir ${stated.range ? `et intervall som gir ${stated.servings}` : stated.servings} porsjoner, men oppskriften har ${recipe.servings}. Bruk kildens antall.`;
 }
 
+const sameWords = (a?: string, b?: string): boolean =>
+  a !== undefined && b !== undefined && a.replace(/\s+/g, " ") === b.replace(/\s+/g, " ");
+
+/** Sier kilden det samme om porsjonene som da de ble vurdert? */
+const isSameSource = (before: SourceServings, now: SourceServings): boolean =>
+  sameWords(before.text, now.text) ||
+  (before.servings === now.servings &&
+    before.range?.min === now.range?.min &&
+    before.range?.max === now.range?.max);
+
 /**
- * Setter hvor antallet kommer fra: merker det som anslag når uthentingen ikke fant det i kilden, og regner
- * det ut når kilden oppgir et intervall. En tidligere godkjenning faller alltid bort: den gjaldt antallet i
- * den forrige standardiseringen.
+ * Setter hvor antallet kommer fra: merker det som anslag når uthentingen ikke fant det i kilden, og regner det ut når kilden
+ * oppgir et intervall. Kildens egne ord følger med i `portions.source`. Sier kilden det samme som da porsjonene ble vurdert,
+ * gjelder vurderingen fortsatt. Et anslag må likevel godkjennes på nytt: det gjaldt mengdene i den forrige standardiseringen.
  */
 export function withServingsOrigin(recipe: Recipe, extract: ExtractedServings): Recipe {
-  const {
-    servingsNotInSource: _origin,
-    servingsEstimateApproved: _approval,
-    servingsRange: _range,
-    ...rest
-  } = recipe;
+  const { portions, ...rest } = withoutServingsOrigin(recipe);
   const stated = sourceServings(extract);
-  if (stated === null) return { ...rest, servingsNotInSource: true };
-  return stated.range ? { ...rest, servings: stated.servings, servingsRange: stated.range } : rest;
+  const source = sourceServingsRecord(extract);
+  if (portions?.review && isSameSource(portions.source, source)) {
+    const { servingsEstimateApproved: _approval, ...reviewed } = withPortions(rest, portions);
+    return reviewed;
+  }
+  const known: Recipe = { ...rest, portions: { ...portions, source } };
+  if (stated === null) return { ...known, servingsNotInSource: true };
+  return stated.range
+    ? { ...known, servings: stated.servings, servingsRange: stated.range }
+    : known;
+}
+
+function withoutServingsOrigin({
+  servingsNotInSource: _origin,
+  servingsEstimateApproved: _approval,
+  servingsRange: _range,
+  ...recipe
+}: Recipe): Recipe {
+  return recipe;
 }
 
 /** Feltene som sier hvor antallet porsjoner kommer fra. */
@@ -140,10 +167,11 @@ export function hasUndecidedServings(recipe: ServingsOrigin): boolean {
 }
 
 /**
- * Setter et godkjent anslag på antall porsjoner. Merket om at kilden ikke oppgir det, blir stående. Linjer
- * med én standardporsjon per person (`gramPerServing`) regnes om til det nye antallet, også i stegene.
+ * Samme mat delt på et annet antall. Linjer med én standardporsjon per person (`gramPerServing`) regnes om til det nye
+ * antallet, også i stegene.
  */
-export function withApprovedServingsEstimate(recipe: Recipe, servings: number): Recipe {
+export function withServings(recipe: Recipe, servings: number): Recipe {
+  if (servings === recipe.servings) return recipe;
   const ingredients = recipe.ingredients.map((line) => {
     if (line.gramPerServing === undefined) return line;
     const grams = gramsForServings(line.gramPerServing, servings);
@@ -152,8 +180,6 @@ export function withApprovedServingsEstimate(recipe: Recipe, servings: number): 
   return {
     ...recipe,
     servings,
-    servingsNotInSource: true,
-    servingsEstimateApproved: true,
     ingredients,
     ...(recipe.structuredSteps
       ? {
@@ -173,6 +199,34 @@ export function withApprovedServingsEstimate(recipe: Recipe, servings: number): 
         }
       : {}),
   };
+}
+
+/** Setter et godkjent anslag på antall porsjoner. Merket om at kilden ikke oppgir det, blir stående. */
+export const withApprovedServingsEstimate = (recipe: Recipe, servings: number): Recipe => ({
+  ...withServings(recipe, servings),
+  servingsNotInSource: true,
+  servingsEstimateApproved: true,
+});
+
+/**
+ * Oppskriften med en ny vurdering av porsjonene. Antallet i vurderingen blir standardporsjonene. Kildens ord står, også når
+ * vurderingen ikke gjentar dem. Oppgir kilden verken antall eller intervall, er antallet et godkjent anslag.
+ */
+export function withPortions(
+  recipe: Recipe,
+  portions: Omit<RecipePortions, "source"> & Partial<Pick<RecipePortions, "source">>,
+): Recipe {
+  const source = portions.source ?? recipe.portions?.source ?? {};
+  const next = { ...recipe, portions: { ...portions, source } };
+  if (portions.review === undefined) return next;
+  const { servings } = portions.review;
+  const reviewed = withoutServingsOrigin(withServings(next, servings));
+  if (source.servings !== undefined) return reviewed;
+  const { range } = source;
+  if (!range) return { ...reviewed, servingsNotInSource: true, servingsEstimateApproved: true };
+  // Kildens intervall vises bare når standardporsjonene ligger i det.
+  const isInRange = servings >= range.min && servings <= range.max;
+  return isInRange ? { ...reviewed, servingsRange: range } : reviewed;
 }
 
 /**

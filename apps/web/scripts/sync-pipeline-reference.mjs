@@ -14,6 +14,7 @@
 //                         holdt tilbake av manglende ingrediensdata), så hullene deres kan fylles nå.
 //   - recipeCategories:   måltid, serveringsrolle og rettstype per oppskrift (#825). Databasen har dem ikke;
 //                         web legger dem på oppskriftene den leser derfra.
+//   - recipePortions:     kildens ord om porsjonene og vurderingen av dem, på samme måte (ADR 20270101-h4x4).
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
 // `pnpm --filter @etisk-mat/web sync:reference` (eller `pnpm sync:reference` fra repo-roten), og commit
@@ -74,10 +75,12 @@ const recipeIngredientIds = new Set();
 const pendingIngredientIds = new Set();
 const reviewable = [];
 const recipeCategories = {};
+const recipePortions = {};
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
   if (recipe.categories) recipeCategories[recipe.id] = recipe.categories;
+  if (recipe.portions) recipePortions[recipe.id] = recipe.portions;
   const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
   const candidateStatus = statusByCandidateId.get(candidateId);
   if (recipe.status === "published") {
@@ -114,6 +117,7 @@ writeFileSync(
       recipeIngredientIds: [...recipeIngredientIds].sort(),
       pendingIngredientIds: [...pendingIngredientIds].sort(),
       recipeCategories,
+      recipePortions,
     },
     null,
     2,
@@ -123,6 +127,7 @@ writeFileSync(
 console.log(
   `Skrev ${ingredientDrafts.length} ingrediens-utkast + ${adminEvidence.length} admin-bevis + ` +
     `${reviewable.length} til vurdering + ${recipeIngredientIds.size} distinkte oppskrifts-ingrediens-id-er + ` +
-    `kategorier for ${Object.keys(recipeCategories).length} oppskrifter ` +
+    `kategorier for ${Object.keys(recipeCategories).length} oppskrifter + ` +
+    `porsjoner for ${Object.keys(recipePortions).length} ` +
     `til ${path.relative(repoRoot, outFile)}`,
 );

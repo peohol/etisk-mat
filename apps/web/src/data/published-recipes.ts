@@ -3,7 +3,7 @@ import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import {
   loadPipelineReference,
-  withRecipeCategories,
+  withRecipeFileData,
   type ReviewableRecipe,
 } from "@/data/pipeline-reference";
 import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live";
@@ -24,6 +24,7 @@ import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live"
  *   - `recipeIngredientIds`: de distinkte ingrediens-id-ene brukt i de publiserte oppskriftene –
  *                            ingrediens-katalogens prod-trygge kilde (uten å dra med oppskriftene).
  *   - `recipeCategories`:    måltid, serveringsrolle og rettstype per oppskrift (#825).
+ *   - `recipePortions`:      kildens ord om porsjonene og vurderingen av dem (ADR 20270101-h4x4).
  *
  * Kjør `pnpm --filter @etisk-mat/web sync:reference` og commit den genererte fila når en ny oppskrift/
  * ingrediens publiseres (eller en ny ingrediens tas i bruk). Selve oppskriftene trenger IKKE et eget
@@ -62,7 +63,7 @@ export const loadPublishedPipelineData = cache(async (): Promise<PublishedPipeli
   const ref = loadPipelineReference();
   const live = await loadLivePublishedRecipes(ref.ingredientDrafts.map((draft) => draft.id));
   return {
-    recipes: live ? withRecipeCategories(live) : loadFallbackRecipes(),
+    recipes: live ? withRecipeFileData(live) : loadFallbackRecipes(),
     ingredientDrafts: ref.ingredientDrafts,
     reviewable: ref.reviewable,
     adminEvidence: ref.adminEvidence,

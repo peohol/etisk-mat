@@ -8,7 +8,7 @@ import {
 } from "@etisk-mat/agent-api";
 import { loadImageSubjects } from "@/data/image-subjects";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
-import { withRecipeCategories } from "@/data/pipeline-reference";
+import { withRecipeFileData } from "@/data/pipeline-reference";
 import { entityImageKey, listEntityImages } from "@/lib/supabase/entity-image";
 import { createImageCandidateStore } from "@/lib/supabase/image-candidate";
 import { createWebBorrowedWeightPort } from "./borrowed-weight";
@@ -34,7 +34,7 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     ...supabasePorts,
     content: {
       ...supabasePorts.content,
-      listRecipes: async () => withRecipeCategories(await supabasePorts.content.listRecipes()),
+      listRecipes: async () => withRecipeFileData(await supabasePorts.content.listRecipes()),
     },
     newIngredients: {
       ...createSupabaseNewIngredientPort(client),

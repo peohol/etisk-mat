@@ -12,7 +12,7 @@ Massen er et faktatall i gram, ikke en skår. 1.6.0 regner ris og pasta som er m
 
 - Vannet gir ingen kalorier, så retten får de kaloriene den kokte varen har. Næring, klima og pris gjelder den tørre
   varen, og regnes av den tørre vekten.
-- Kaloriene er fra Matvaretabellen (`pnpm --filter @etisk-mat/matvaretabellen acquire-cooked-form`), og tettheten fra
+- Kaloriene er fra Matvaretabellen (`pnpm --filter @etisk-mat/matvaretabellen acquire-calories`), og tettheten fra
   FAO/INFOODS.
 - Både tilstanden på linjen («kokt») og kildens ordlyd må si at mengden er målt kokt. «2 cups cooked rice» er kokt, mens
   «1 cup rice, cooked» er målt tørr. Tyder noe på kokt uten at det er avgjort («2 cups day-old rice», «1 cup rice

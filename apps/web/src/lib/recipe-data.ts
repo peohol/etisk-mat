@@ -866,9 +866,9 @@ const NO_CLOSED_GAPS: ReadonlySet<string> = new Set();
  * Ingrediensene oppskriftene skåres og vises med: korpuset og utkastene med lånt masse, og redaktørens
  * navn og kategori oppå (samme kategori som hullene, agent-API-et og ingredienssiden bruker).
  */
-function ingredientByIdFor(
+export function ingredientByIdFor(
   expansion: BorrowExpansion,
-  overrides: DisplayOverrides,
+  overrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
 ): ReadonlyMap<string, Ingredient> {
   const base = ingredientsWithBorrowedMass(expansion);
   if (overrides.size === 0) return base;

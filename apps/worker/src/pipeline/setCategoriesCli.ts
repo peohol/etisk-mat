@@ -8,78 +8,49 @@ import {
   recipeCategoryGroups,
   type Recipe,
 } from "@etisk-mat/domain";
-import { listImportedRecipes, saveRecipeAndWorkCopy } from "./fileStores";
+import { setRecipeField, type SetRecipeFieldResult } from "./setRecipeField";
 
-/**
- * `pnpm pipeline set-categories <fil>` (#825): setter kategoriene på oppskrifter som alt er importert, i
- * oppskriftsfila og arbeidskopien samtidig, så de overlever en ny kjøring. Alt valideres først; er én verdi
- * ugyldig, skrives ingenting.
- */
-const CategoryFile = z.record(
-  RecipeCategories.extend({
-    /** Erstatter de frie emneknaggene. Utelatt = behold dem som er der. */
-    tags: z.array(z.string().min(1)).optional(),
-  })
-    .strict()
-    .refine((categories) => hasServingRole({ categories }), {
-      message: "Minst én serveringsrolle er påkrevd.",
-      path: ["servingRoles"],
-    }),
-);
+const CategoriesAndTags = RecipeCategories.extend({
+  /** Erstatter de frie emneknaggene. Utelatt = behold dem som er der. */
+  tags: z.array(z.string().min(1)).optional(),
+})
+  .strict()
+  .refine((categories) => hasServingRole({ categories }), {
+    message: "Minst én serveringsrolle er påkrevd.",
+    path: ["servingRoles"],
+  });
 
-export interface SetCategoriesResult {
-  ok: boolean;
-  message: string;
-}
-
-export async function handleSetCategories(
+/** `pnpm pipeline set-categories <fil>` (#825): setter kategoriene på oppskrifter som alt er importert. */
+export const handleSetCategories = (
   baseDir: string,
   input: unknown,
   options: { dryRun?: boolean } = {},
-): Promise<SetCategoriesResult> {
-  const parsed = CategoryFile.safeParse(input);
-  if (!parsed.success) {
-    return failed(
-      parsed.error.issues.map(({ path, message }) => `${path.join(".") || "fila"}: ${message}`),
-    );
-  }
-  const imported = new Map(
-    (await listImportedRecipes(baseDir)).map((entry) => [entry.recipe.id, entry]),
+): Promise<SetRecipeFieldResult> =>
+  setRecipeField(
+    baseDir,
+    input,
+    {
+      what: "kategorier",
+      schema: CategoriesAndTags,
+      apply: (recipe, { tags, ...categories }) => ({
+        ...recipe,
+        categories,
+        ...(tags ? { tags } : {}),
+      }),
+      describe: ({ categories }) => describe(categories!),
+      summary: (recipes) => {
+        const missing = recipes.filter((recipe) => !hasServingRole(recipe)).map(({ id }) => id);
+        return [
+          "Fordelingen nå:",
+          ...distribution(recipes),
+          missing.length > 0
+            ? `Fortsatt uten serveringsrolle: ${missing.join(", ")}`
+            : "Alle oppskriftene har minst én serveringsrolle.",
+        ];
+      },
+    },
+    options,
   );
-  const unknown = Object.keys(parsed.data).filter((id) => !imported.has(id));
-  if (unknown.length > 0) {
-    return failed(unknown.map((id) => `${id}: finnes ikke i data/pipeline/recipes/`));
-  }
-
-  const lines: string[] = [];
-  for (const [id, { tags, ...categories }] of Object.entries(parsed.data)) {
-    const { recipe, candidateId } = imported.get(id)!;
-    const next: Recipe = { ...recipe, categories, ...(tags ? { tags } : {}) };
-    if (!options.dryRun) await saveRecipeAndWorkCopy(baseDir, candidateId, next);
-    imported.set(id, { ...imported.get(id)!, recipe: next });
-    lines.push(`  - ${recipe.title}: ${describe(categories)}`);
-  }
-  const all = [...imported.values()].map(({ recipe }) => recipe);
-  const missing = all.filter((recipe) => !hasServingRole(recipe)).map(({ id }) => id);
-  return {
-    ok: true,
-    message: [
-      `${options.dryRun ? "TØRRKJØRING – ville satt" : "Satte"} kategorier på ${lines.length} oppskrift(er):`,
-      ...lines,
-      "Fordelingen nå:",
-      ...distribution(all),
-      missing.length > 0
-        ? `Fortsatt uten serveringsrolle: ${missing.join(", ")}`
-        : "Alle oppskriftene har minst én serveringsrolle.",
-      "Neste: pnpm sync:reference, og commit begge deler.",
-    ].join("\n"),
-  };
-}
-
-const failed = (problems: string[]): SetCategoriesResult => ({
-  ok: false,
-  message: ["Ingenting ble skrevet:", ...problems.map((problem) => `  - ${problem}`)].join("\n"),
-});
 
 const describe = (categories: RecipeCategories): string =>
   recipeCategoryGroups(categories)

@@ -118,6 +118,17 @@ function statedSize({ note, sourceLines, displayQuantity }: PieceSizeText): Stat
   return sizeInSourceLine(sourceLines[0]!, displayQuantity);
 }
 
+/** Sier oppskriften at stykkene er store eller små uten at noen kilde har vekten for den størrelsen? */
+export function hasUnweighedSize(
+  line: PieceSizeText,
+  facts: VariantWeightFacts | null | undefined,
+): boolean {
+  const size = statedSize(line);
+  if (!facts || size === undefined || size === "middels") return false;
+  const { gramPerPiece, gramPerPieceBySize } = weightFactsOfLine(line, facts);
+  return gramPerPiece !== undefined && gramPerPieceBySize?.[size] === undefined;
+}
+
 /**
  * Vekten per hele stykk for linjen: kildens mål for store eller små stykker når oppskriften sier at de er det
  * og matvaren har målet, ellers standardvekten.

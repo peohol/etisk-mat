@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "sourceRecordId": "src-matvaretabellen",
+    "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
+    "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
+    "retrievedAt": "2026-12-31T23:22:14.798Z"
+  },
+  "foods": {
+    "05.289": {
+      "foodName": "Ris, polert, langkornet, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 111,
+        "unit": "kcal"
+      }
+    },
+    "05.342": {
+      "foodName": "Brød, grovt (50-75 %), kjøpt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 239,
+        "unit": "kcal"
+      }
+    },
+    "06.036": {
+      "foodName": "Gulrot, norsk, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 25,
+        "unit": "kcal"
+      }
+    },
+    "06.262": {
+      "foodName": "Potet, høstpotet, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 84,
+        "unit": "kcal"
+      }
+    },
+    "06.757": {
+      "foodName": "Eple, importert, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 48,
+        "unit": "kcal"
+      }
+    },
+    "09.015": {
+      "foodName": "Sirup",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 297,
+        "unit": "kcal"
+      }
+    }
+  }
+}

@@ -143,10 +143,10 @@ mellommåltid oppfyller kravet.)
 | Felt på oppskriften | Endring |
 |---|---|
 | `servings` | Beholdes, men betyr nå standardporsjoner. All deling, pris, næring og skalering virker videre uten endring |
-| `sourceServings` | Nytt: kildens ordlyd, antall eller intervall, og enheter. Erstatter `servingsRange` og `servingsNotInSource` |
-| `portionReview` | Nytt: begrunnelse, sikkerhet, anslått ferdig vekt, typen rett den er veid mot (en rad i vekttabellen), godtatte avvik og versjonen av referansene. Erstatter `servingsEstimateApproved` |
-| `completeFor` | Nytt, bare på hovedretter: måltidene retten er et helt måltid til alene, for eksempel lunsj, men ikke middag |
-| `servedWith` | Nytt: det retten vanligvis spises med. Matvare, gram per person og om kilden nevner det. Energien regnes ut fra matvaren |
+| `portions.source` | Nytt: kildens ordlyd, antall eller intervall, og enheter. Erstatter `servingsRange` og `servingsNotInSource` |
+| `portions.review` | Nytt: begrunnelse, sikkerhet, anslått ferdig vekt, typen rett den er veid mot (en rad i vekttabellen), godtatte avvik og versjonen av referansene. Erstatter `servingsEstimateApproved` |
+| `portions.completeFor` | Nytt, bare på hovedretter: måltidene retten er et helt måltid til alene, for eksempel lunsj, men ikke middag |
+| `portions.servedWith` | Nytt: det retten vanligvis spises med. Matvare, gram per person og om kilden nevner det. Energien regnes ut fra matvaren |
 
 Vi foreslår å la `servings` bytte betydning fremfor å lage et felt ved siden av. [R] Da kan ikke to porsjonstall komme i konflikt, og ingen beregning kan bruke feil felt.
 Referansene legges ett sted med versjonsnummer, slik skåringsformlene er.

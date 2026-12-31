@@ -18,7 +18,7 @@ import {
   onCanonicalIngredientId,
 } from "@/data/ingredient-id-bridge";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
-import { pipelineRecipeView, type RecipeView } from "@/lib/recipe-data";
+import { ingredientByIdFor, pipelineRecipeView, type RecipeView } from "@/lib/recipe-data";
 import { closedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { toNutritionSnapshotEntries } from "@/lib/supabase/ingredient-nutrition-snapshots";
 import { welfareExpansionFrom } from "@/lib/supabase/ingredient-welfare-source";
@@ -77,9 +77,11 @@ export function committedRecipeView(recipe: Recipe): RecipeView {
   );
 }
 
+/** Ingrediensene oppskriftene er regnet med. */
+export const committedIngredients = ingredientByIdFor(borrowExpansion);
 /** Omregningen fra tørr til kokt vare, slik appen bruker den. */
 export const committedCookedForm = (ingredientId: string) =>
-  borrowExpansion.snapshotPieceWeightsByIngredientId.get(ingredientId)?.cookedForm;
+  committedIngredients.get(ingredientId)?.cookedForm;
 
 const LIVE_CATALOG = fileURLToPath(
   new URL("../../../../data/pipeline/live-catalog-allowlist.json", import.meta.url),

@@ -1,3 +1,5 @@
+import { PORTION_REFERENCE_VERSION } from "@etisk-mat/domain";
+
 /**
  * Versjonerte skåringsformler.
  *
@@ -244,6 +246,11 @@ export const FORMULA_VERSIONS = {
    * docs/scoring/recipe-mass-1.7.0.md.
    */
   recipeMass: "recipe-mass@1.7.0",
+  /**
+   * Hva en vanlig porsjon er (ADR 20270101-h4x4). Kontrollerer standardporsjonen, og inngår ikke i noen skår. Se
+   * docs/scoring/portion-reference-1.0.0.md.
+   */
+  portionReference: PORTION_REFERENCE_VERSION,
 } as const;
 
 export type FormulaKey = keyof typeof FORMULA_VERSIONS;
