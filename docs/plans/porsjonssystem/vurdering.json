@@ -145,7 +145,7 @@
         },
         {
           "category": "A",
-          "text": "Kilden skriver «½ cup (120 g)» ris. ½ kopp er 120 ml, og tørr ris veier ca. 185 g per kopp, altså ca. 93 g. Gramtallet er trolig milliliter.",
+          "text": "Kilden skriver «½ cup (120 g)» ris. ½ kopp er 120 ml, og tørr ris veier ca. 185 g per kopp, altså ca. 93 g. Vi har skrevet av riktig, men kilden motsier seg selv, og 120 er trolig milliliter. Vi velger volumet. Det endrer ikke porsjonstallet.",
           "certainty": "middels"
         },
         {
@@ -172,12 +172,6 @@
         "high": 550,
         "basis": "Tørr ris blir ca. 2,8 ganger tyngre. Tofu mister litt vann ved steking. Kokevannet er ikke regnet med."
       },
-      "typicalGrams": {
-        "low": 150,
-        "reference": 300,
-        "high": 450,
-        "basis": "Matvaretabellens porsjon for gryte og pytt i panne, den nærmeste typen. Laveste og høyeste er 50 % under og over, et modellvalg."
-      },
       "corrections": [
         {
           "field": "ris",
@@ -202,7 +196,8 @@
         "servings": 2,
         "low": 2,
         "high": 2,
-        "reason": "Ca. 560 kcal og 260 g ferdig mat. Én porsjon er alt for energirik."
+        "reason": "Ca. 560 kcal og 260 g ferdig mat. Én porsjon gir over 1100 kcal.",
+        "exception": "Litt lite mat for en hel tallerken, men retten er energitett (olje, nøtter og tofu), så energien setter grensen."
       }
     },
     {
@@ -286,23 +281,7 @@
       "uncertainty": "lav",
       "followUp": "Ny standardporsjon på 2 som hovedrett, eller behold 4 og vis den bare som tilbehør.",
       "primaryMeal": "middag",
-      "mealPart": "trenger_tilbehor",
-      "eatenWith": [
-        {
-          "name": "salat eller andre grønnsaker",
-          "gramsPerServing": 100,
-          "kcalPerServing": 25,
-          "inSource": false,
-          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
-        },
-        {
-          "name": "avokado, ost eller lignende",
-          "gramsPerServing": 50,
-          "kcalPerServing": 95,
-          "inSource": false,
-          "basis": "En fjerdedels avokado, ca. 191 kcal per 100 g (Matvaretabellen). Mengden er skjønn"
-        }
-      ],
+      "mealPart": "selvstendig",
       "cookedGrams": {
         "low": 800,
         "high": 850,
@@ -318,7 +297,8 @@
         "servings": 2,
         "low": 2,
         "high": 3,
-        "reason": "Ca. 315 kcal og 410 g. Mengden mat er normal selv om energien er lav. Tre gir 275 g, men bare ca. 210 kcal, og da må tilbehøret gi mesteparten av måltidet."
+        "reason": "Ca. 315 kcal og 410 g. Mengden mat er normal. Tre gir bare ca. 210 kcal og 275 g.",
+        "exception": "Energien ligger under intervallet for middag, men én porsjon ville veid ca. 825 g. Retten er vannrik, så vekten setter grensen."
       }
     },
     {
@@ -683,7 +663,7 @@
         "servings": 5,
         "low": 5,
         "high": 6,
-        "reason": "Ca. 460 kcal og 375 g. Kildens egen skål (1½ kopp) svarer til omtrent 6."
+        "reason": "Ca. 460 kcal og 375 g. Kildens egen skål svarer til ca. 6 (9,3 kopper base delt på 1½). Men seks gir bare ca. 383 kcal og 310 g, i underkant på både energi og mengde. Kikertgryten har like lite energi, men 480 g mat."
       }
     },
     {
@@ -764,7 +744,7 @@
       "findings": [
         {
           "category": "A",
-          "text": "«2 large baking potatoes» er regnet som 100 g per stykk. Norske bakepoteter veier 250–360 g, og USDA oppgir 369 g for en stor potet. Retten mangler derfor rundt 400 g potet i alle tall.",
+          "text": "«2 large baking potatoes» er regnet som 100 g per stykk. Norske bakepoteter veier 250–360 g, og USDA oppgir 369 g for en stor potet. At 100 g er feil for store bakepoteter, er dokumentert. Riktig vekt er mindre sikker: 500–740 g i alt. Vi har valgt 300 g per stykk. Det blir 4 porsjoner ved begge ender.",
           "certainty": "høy"
         },
         {
@@ -817,8 +797,8 @@
       },
       "findings": [
         {
-          "category": "A",
-          "text": "3 poteter er regnet som 55 g per stykk, i alt 165 g. Kilden er amerikansk og nevner «Yukon gold», og USDA oppgir 213 g for en middels potet. 33 g potet per person er lite i en potetgryte.",
+          "category": "F",
+          "text": "3 poteter er regnet som 55 g per stykk, i alt 165 g. Kilden er amerikansk, og USDA oppgir 213 g for en middels potet, men kilden sier ikke hvor store de er. 33 g potet per person er lite i en potetgryte.",
           "certainty": "middels"
         },
         {
@@ -833,7 +813,7 @@
         }
       ],
       "uncertainty": "middels",
-      "followUp": "Rett potetvekten når retningen er godkjent. Behold 5.",
+      "followUp": "Behold 5. Potetvekten rettes først når det er valgt stykkvekter for amerikanske kilder.",
       "primaryMeal": "middag",
       "mealPart": "selvstendig",
       "eatenWith": [
@@ -846,23 +826,11 @@
         }
       ],
       "cookedGrams": {
-        "low": 1850,
-        "high": 2050,
+        "low": 1450,
+        "high": 1600,
         "basis": "Risen blir ca. 2,8 ganger tyngre. 5–15 % av gryten koker bort under lokk."
       },
       "corrections": [
-        {
-          "field": "potet",
-          "old": "165 g",
-          "new": "639 g",
-          "change": {
-            "type": "grams",
-            "line": 5,
-            "value": 639
-          },
-          "source": "USDA FoodData Central, SR Legacy: middels potet med skall 213 g. Kilden ber ikke om å skrelle",
-          "certainty": "middels"
-        },
         {
           "field": "liten løk",
           "old": "160 g",
@@ -886,7 +854,7 @@
         "servings": 5,
         "low": 4,
         "high": 6,
-        "reason": "Ca. 510 kcal og 390 g med rettet potetmengde."
+        "reason": "Ca. 440 kcal og 305 g med risen. Med amerikanske poteter ca. 510 kcal og 390 g, og antallet blir det samme."
       }
     },
     {
@@ -898,7 +866,7 @@
       "findings": [
         {
           "category": "A",
-          "text": "Kilden skriver «2 cups (480 g)» kikerter. 2 kopper er 480 ml, og tørre kikerter veier ca. 200 g per kopp, altså 400 g. Gramtallet er trolig milliliter.",
+          "text": "Kilden skriver «2 cups (480 g)» kikerter. 2 kopper er 480 ml, og tørre kikerter veier ca. 200 g per kopp, altså 400 g. Vi har skrevet av riktig, men kilden motsier seg selv, og 480 er trolig milliliter. Vi velger volumet. Det endrer ikke porsjonstallet.",
           "certainty": "middels"
         },
         {
@@ -1164,13 +1132,6 @@
       "mealPart": "trenger_tilbehor",
       "eatenWith": [
         {
-          "name": "salat eller andre grønnsaker",
-          "gramsPerServing": 100,
-          "kcalPerServing": 25,
-          "inSource": false,
-          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
-        },
-        {
           "name": "frukt",
           "gramsPerServing": 120,
           "kcalPerServing": 60,
@@ -1199,7 +1160,8 @@
         "servings": 4,
         "low": 3,
         "high": 4,
-        "reason": "To egg og én brødskive, ca. 325 kcal og 180 g. Passer også til lunsj."
+        "reason": "To egg og én brødskive, ca. 325 kcal og 180 g. Passer også til lunsj.",
+        "exception": "Energien er litt lav for middag også med frukten kilden foreslår. Kilden kaller den selv en lett middag, og to egg per person er vanlig."
       }
     },
     {
@@ -1505,9 +1467,9 @@
           "certainty": "høy"
         },
         {
-          "category": "A",
-          "text": "Én potet er regnet som 55 g og én nepe som 40 g. USDA oppgir 213 g og 122 g for middels store. Størrelsen er ikke oppgitt, og oppskriften er fra 1881.",
-          "certainty": "lav"
+          "category": "F",
+          "text": "Én potet er regnet som 55 g og én nepe som 40 g. USDA oppgir 213 g og 122 g for middels store, men kilden oppgir ingen størrelse, og oppskriften er fra 1881. Rettes ikke.",
+          "certainty": "middels"
         }
       ],
       "uncertainty": "middels",
@@ -1524,9 +1486,9 @@
         }
       ],
       "cookedGrams": {
-        "low": 2000,
-        "high": 2300,
-        "basis": "1420 ml vann og ca. 1 kg råvarer etter retting. 5–15 % koker bort."
+        "low": 1850,
+        "high": 2100,
+        "basis": "1420 ml vann og ca. 750 g råvarer. 5–15 % koker bort."
       },
       "typicalGrams": {
         "low": 175,
@@ -1534,32 +1496,6 @@
         "high": 525,
         "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
-      "corrections": [
-        {
-          "field": "potet",
-          "old": "55 g",
-          "new": "213 g",
-          "change": {
-            "type": "grams",
-            "line": 2,
-            "value": 213
-          },
-          "source": "USDA FoodData Central, SR Legacy: middels potet 213 g",
-          "certainty": "lav"
-        },
-        {
-          "field": "nepe",
-          "old": "40 g",
-          "new": "122 g",
-          "change": {
-            "type": "grams",
-            "line": 1,
-            "value": 122
-          },
-          "source": "USDA FoodData Central, SR Legacy: middels nepe 122 g",
-          "certainty": "lav"
-        }
-      ],
       "modelD": {
         "servings": 7,
         "low": 6,
@@ -1571,7 +1507,7 @@
         "servings": 7,
         "low": 6,
         "high": 8,
-        "reason": "Ca. 300 g suppe per person som forrett."
+        "reason": "Ca. 280 g suppe per person som forrett."
       }
     },
     {
@@ -1750,6 +1686,11 @@
           "category": "E",
           "text": "Ca. 135 g og 255 kcal er raust for dip, men mulig.",
           "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "Både 6 og 8 er våre anslag. En halv avokado per person er en naturlig enhet, men grunnlaget er svakt.",
+          "certainty": "høy"
         }
       ],
       "uncertainty": "middels",
@@ -2108,8 +2049,8 @@
           "certainty": "middels"
         },
         {
-          "category": "B",
-          "text": "Vårt anslag på 4 gir ca. 155 g saus per person etter retting. Det er mye for tilbehør.",
+          "category": "F",
+          "text": "Kilden oppgir ikke noe antall. Vårt anslag på 4 gir ca. 155 g saus per person etter retting. Det er mye for tilbehør.",
           "certainty": "middels"
         }
       ],
