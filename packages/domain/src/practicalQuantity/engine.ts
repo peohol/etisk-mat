@@ -133,8 +133,11 @@ function lowerBound(
   const exactMin = (chosen.quantity / chosen.factor) * share;
   const sameMeasure = quantityCandidates(line, scale * share)
     .filter(
-      ({ unit, countedUnit, quantity }) =>
-        unit === chosen.unit && countedUnit === chosen.countedUnit && quantity < chosen.quantity,
+      ({ unit, countedUnit, pack, quantity }) =>
+        unit === chosen.unit &&
+        countedUnit === chosen.countedUnit &&
+        pack === chosen.pack &&
+        quantity < chosen.quantity,
     )
     .map((option) => ({
       ...option,

@@ -293,6 +293,9 @@ function wholePacks(
   return (line.rule.packs ?? []).flatMap((pack) => {
     const { netGrams, netMl, drainedGrams, unit } = pack;
     const drained = line.liquid === "drained" ? drainedGrams : undefined;
+    // Er vekten på linjen alt uten væske, kan den bare sammenlignes med en pakning der vi vet hva som er igjen.
+    if (line.liquid === "drained" && line.edibleFraction === undefined && drained === undefined)
+      return [];
     const need =
       drained !== undefined && grams !== undefined
         ? grams * (line.edibleFraction ?? 1)

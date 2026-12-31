@@ -268,6 +268,31 @@ describe("pakninger", () => {
   });
 });
 
+describe("pakninger med flere størrelser eller ukjent avrent vekt", () => {
+  it("bruker samme størrelse i begge ender av intervallet", () => {
+    const pack = (netGrams: number) => ({ unit: "boks", netGrams, basis: "judged" as const });
+    const line: PracticalLine = {
+      ...grams(500),
+      displayQuantityMin: 400,
+      rule: rule("grønnsak", { leftover: "high", packs: [pack(400), pack(800)] }),
+    };
+    // 1600–2000 g er 4–5 bokser à 400 g.
+    expect(chosen(line, 4)).toMatchObject({ quantityMin: 4, quantity: 5, pack: pack(400) });
+  });
+
+  it("teller ikke bokser når vekten er uten væske og pakningen bare oppgir nettovekt", () => {
+    const line: PracticalLine = {
+      ...grams(200),
+      liquid: "drained",
+      rule: rule("belgfrukt", {
+        leftover: "high",
+        packs: [{ unit: "boks", netGrams: 400, basis: "judged" }],
+      }),
+    };
+    expect(amount(line, 2)).toBe("400 g");
+  });
+});
+
 describe("reserven når ingenting praktisk er nær nok", () => {
   it("velger det nærmeste målet, aldri null, og sier fra", () => {
     const lime = chosen({ ...pieces(0.5), rule: rule("frukt") }, 1 / 6);
