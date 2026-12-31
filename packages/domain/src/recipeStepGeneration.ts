@@ -51,13 +51,17 @@ export const RecipeStepGenerationResult = z
   });
 export type RecipeStepGenerationResult = z.infer<typeof RecipeStepGenerationResult>;
 
-/** Feilmeldinger for tider, nedtellinger og grader i stegene som oppskriften ikke oppgir. Ren funksjon. */
+/**
+ * Feilmeldinger for tider, nedtellinger og grader i stegene som oppskriften ikke oppgir. Med `recipeSteps`
+ * (fremgangsmåten alene) kan teksten også oppgi summen av tidene der. En nedtelling kan ikke. Ren funksjon.
+ */
 export function inventedStepNumbers(
   steps: readonly Pick<RecipeStep, "id" | "text" | "timer" | "sensoryCue">[],
   recipeTexts: readonly string[],
+  recipeSteps: readonly string[] = [],
 ): string[] {
   return steps.flatMap(({ id, text, timer, sensoryCue }) => [
-    ...timesAndTemperaturesNotIn([text, sensoryCue ?? ""], recipeTexts).map(
+    ...timesAndTemperaturesNotIn([text, sensoryCue ?? ""], recipeTexts, [recipeSteps]).map(
       (stated) => `Steg '${id}' oppgir «${stated}», men det står ikke i oppskriften.`,
     ),
     ...(timer && !isStatedDuration(timer.durationSeconds, recipeTexts)
@@ -103,13 +107,15 @@ function changedTexts(
  * aldri refererer en ingrediens som ikke finnes. Håndheves på validering, ikke bare i prompten (samme
  * mønster som `explanationSchemaFor`). Med `recipeTexts` (fremgangsmåten og notatene) må også tider,
  * nedtellinger og grader stå i oppskriften (#689). Med `ingredientNames` avvises tekst som viser til beholdere med
- * navn etter maten. Med `fixedTexts` er teksten ferdig skrevet, og hvert steg må gjengi den ordrett.
+ * navn etter maten. Med `fixedTexts` er teksten ferdig skrevet, og hvert steg må gjengi den ordrett. Med `recipeSteps`
+ * (fremgangsmåten alene) kan teksten oppgi summen av tidene der.
  */
 export function recipeStepGenerationSchemaFor(
   recipeIngredientCount: number,
   recipeTexts?: readonly string[],
   ingredientNames?: readonly string[],
   fixedTexts?: readonly string[],
+  recipeSteps?: readonly string[],
 ) {
   return RecipeStepGenerationResult.superRefine((result, ctx) => {
     for (const message of fixedTexts ? changedTexts(result.steps, fixedTexts) : []) {
@@ -121,7 +127,7 @@ export function recipeStepGenerationSchemaFor(
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
     }
     if (recipeTexts !== undefined) {
-      for (const message of inventedStepNumbers(result.steps, recipeTexts)) {
+      for (const message of inventedStepNumbers(result.steps, recipeTexts, recipeSteps)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
       }
     }

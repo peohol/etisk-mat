@@ -132,6 +132,17 @@ describe("applyStepDraft", () => {
     expect(apply({ steps: ["Legg løken i kokende vann i 20 sekunder."] }).problems).toEqual([]);
   });
 
+  it("summerer ikke samme steg i kilden og i uttrekket av den", () => {
+    const withSource = (source: string, extractedTexts: string[]) =>
+      applyStepDraft(
+        recipe,
+        StepDraft.parse({ recipeId: recipe.id, steps: ["Det trenger 20 minutter til sammen."] }),
+        { source, extractedTexts, ingredientName: (id) => NAMES[id] },
+      ).problems;
+    expect(withSource("Simmer for 10 minutes.", ["La det småkoke i 10 minutter."])).toHaveLength(1);
+    expect(withSource("Simmer for 12 minutes. Add salt. Simmer for 8 minutes.", [])).toEqual([]);
+  });
+
   it("avviser tall, tider og grader som ikke står i kilden", () => {
     expect(problemsOf({ steps: ["Stek kakene i 8 minutter ved 180 °C."] })).toMatch(
       /8 minutter[^]*180 °C/u,

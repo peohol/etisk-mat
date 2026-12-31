@@ -3,6 +3,7 @@ import {
   completeGeneratedSteps,
   deriveRecipeEquipment,
   foodNamedContainers,
+  gatheredEquipment,
   type StepLine,
 } from "./generatedSteps";
 import { RecipeIngredient } from "./recipe";
@@ -140,6 +141,47 @@ describe("completeGeneratedSteps: rett der klargjøring har en hensikt (wok)", (
   });
 });
 
+describe("completeGeneratedSteps: flere like ting samtidig", () => {
+  const equipmentOf = (...steps: [string, string[]][]) =>
+    gatheredEquipment(
+      completeGeneratedSteps(
+        steps.map(([text, equipment], index) => step(index, "prep", text, { equipment })),
+        [line("Løk")],
+      ),
+    );
+
+  it("teller bollene teksten tar i bruk", () => {
+    expect(
+      equipmentOf(
+        ["Skjær paprikaen, og ha den i en bolle.", ["kniv", "bolle"]],
+        ["Skjær soppen, og ha den i en annen bolle.", ["kniv", "bolle"]],
+        ["Del brokkolien, og ha den i en egen bolle.", ["kniv", "bolle"]],
+      ),
+    ).toEqual(["kniv", "3 boller"]);
+  });
+
+  it("teller ikke den samme bollen to ganger, og øker ikke et antall som alt står der", () => {
+    expect(
+      equipmentOf(
+        ["Bland alt i en stor bolle.", ["stor bolle"]],
+        ["Rør i bollen.", ["stor bolle"]],
+      ),
+    ).toEqual(["stor bolle"]);
+    expect(
+      equipmentOf(["Legg kikertene og linsene i vann i hver sin bolle.", ["2 boller"]]),
+    ).toEqual(["2 boller"]);
+    expect(equipmentOf(["Legg filetene i en ildfast form.", ["ildfast form"]])).toEqual([
+      "ildfast form",
+    ]);
+  });
+
+  it("legger til en vanlig bolle ved siden av den store", () => {
+    expect(
+      equipmentOf(["Bland alt i en stor bolle.", ["stor bolle"]], ["Ha soppen i en bolle.", []]),
+    ).toEqual(["stor bolle", "bolle"]);
+  });
+});
+
 describe("fremgangsmåtene Kunnskap har godkjent som fasit på nivået (#959)", () => {
   it.each([
     [
@@ -184,7 +226,9 @@ describe("fremgangsmåtene Kunnskap har godkjent som fasit på nivået (#959)", 
         names.map((name) => line(name)),
       );
       expect(completed.slice(2).map(({ text }) => text)).toEqual(texts);
-      expect(completed[1]?.equipment).toContain("bolle");
+      expect(completed[1]?.equipment).toContainEqual(
+        expect.stringMatching(/^(?:bolle|2 boller)$/u),
+      );
     },
   );
 });

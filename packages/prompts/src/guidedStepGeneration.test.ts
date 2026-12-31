@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { guidedStepGenerationPrompt, HOME_COOK_QUESTION } from "./guidedStepGeneration";
+import { guidedStepGenerationPrompt } from "./guidedStepGeneration";
+import { FIRST_TIME_QUESTION, HOME_COOK_QUESTION, KITCHEN_WALKTHROUGH } from "./practicalCooking";
+import { skepticReviewPrompt } from "./skepticReview";
 import { PROMPT_VERSIONS } from "./versions";
 
 const ctx = {
@@ -34,14 +36,63 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("lar retten avgjøre hvor mye som klargjøres på forhånd", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.12.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.13.0");
     // Ingen absolutte krav om beholdere eller faser.
     expect(prompt).not.toMatch(/\bR\d+:/u);
     expect(prompt).not.toContain("FORBEREDELSER");
-    expect(prompt).toContain("rett fra pakken, målebegeret eller skjærefjølen og i retten");
-    expect(prompt).toContain("Klargjør på forhånd når det har en hensikt");
-    expect(prompt).toContain("wok, frityrsteking");
-    expect(prompt).toContain("ikke færrest mulig boller");
+    expect(prompt).toContain("Trenger ikke retten klargjøring på forhånd, skal den ikke ha det");
+    expect(prompt).toContain(
+      "Skal en ingrediens rett i retten etter at den er kuttet, trenger den ingen beholder",
+    );
+  });
+
+  it("setter ro og oversikt foran færrest steg og minst oppvask (ADR 20261231-h4rj)", () => {
+    expect(prompt).toContain("den samlede praktiske og mentale belastningen");
+    expect(prompt).toContain("Planlegg hele arbeidsflyten først");
+    expect(prompt).toContain("Når en tidskritisk del begynner, skal alt den trenger, være klart");
+    expect(prompt).toContain("Det som skal i til ulik tid, holdes atskilt");
+    expect(prompt).toContain("Skriv aldri bare «kok risen imens»");
+    // Rådene som ga overlessede steg i versjon 0.12.0.
+    expect(prompt).not.toContain("sett risen til koking mens sausen putrer");
+    expect(prompt).not.toContain("Hakket løk trenger");
+  });
+
+  it("måles etter det samme som kontrollen", () => {
+    const review = skepticReviewPrompt({
+      subjectType: "recipe",
+      subjectDescription: "Testgryte",
+      evidenceSummary: "Ingen",
+    });
+    for (const line of [...KITCHEN_WALKTHROUGH, HOME_COOK_QUESTION, FIRST_TIME_QUESTION]) {
+      expect(prompt).toContain(line);
+      expect(review).toContain(line);
+    }
+    expect(review).toContain("category 'arbeidsflyt'");
+    expect(
+      skepticReviewPrompt({
+        subjectType: "ingredient",
+        subjectDescription: "Løk",
+        evidenceSummary: "Ingen",
+      }),
+    ).not.toContain("Praktisk gjennomgang");
+  });
+
+  it("nevner ingen av referanserettene, så de prøver reglene og ikke et særtilfelle", () => {
+    expect(prompt).not.toMatch(/aubergine|brokkoli|frikadelle/iu);
+  });
+
+  it("viser forrige forsøk og funnene når stegene skrives på nytt, men aldri når teksten er ferdig", () => {
+    const revision = {
+      previousSteps: ["Stek løken. Kok risen imens."],
+      findings: ["Steg 1: Risen starter midt i stekingen."],
+    };
+    const again = guidedStepGenerationPrompt({ ...ctx, revision });
+    expect(again).toContain("1. Stek løken. Kok risen imens.");
+    expect(again).toContain("- Steg 1: Risen starter midt i stekingen.");
+    expect(prompt).not.toContain("Forrige forsøk");
+    expect(guidedStepGenerationPrompt({ ...ctx, revision, isTextFixed: true })).not.toContain(
+      "Forrige forsøk",
+    );
   });
 
   it("vil ha teksten om maten, ikke om beholderne og det selvsagte redskapet", () => {

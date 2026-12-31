@@ -9,6 +9,13 @@
 > modusen er i drift. Kravene under om å klargjøre alt på forhånd, merke småskåler og ha fire faste seksjoner er
 > erstattet av situasjonsvurderinger. Notatet står igjen som bakgrunn.
 
+> **Oppdatert 31.12.2026 ([ADR 20261231-h4rj](../adr/20261231-h4rj-rolig-og-forutsigbar-arbeidsflyt-i-fremgangsmaten.md)):**
+> det en tidskritisk del trenger, er klart før den begynner, og tilbehør har eget oppstartssteg.
+>
+> **Mulig videreutvikling, ikke bygget:** brukeren oppgir koketiden på sin egen ris eller pasta, og modusen flytter
+> oppstarten så alt blir ferdig samtidig. Det krever at hvert steg vet hvilken prosess det hører til, og hvor lang
+> tid som er igjen av hovedretten. Til da sier teksten når tilbehøret settes på, og hva man gjør når det trenger lengre tid.
+
 ## Mål
 
 Brukeren skal kunne se en oppskrift i sin helhet **eller** starte en interaktiv, fortløpende

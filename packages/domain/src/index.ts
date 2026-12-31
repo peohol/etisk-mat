@@ -95,6 +95,7 @@ export * from "./recipeStepEditing";
 export * from "./stepDraft";
 export * from "./ownRecipeText";
 export * from "./generatedSteps";
+export * from "./stepWorkflow";
 export * from "./recipeStepGeneration";
 export * from "./recipeStepPresentation";
 export * from "./sensoryCue";

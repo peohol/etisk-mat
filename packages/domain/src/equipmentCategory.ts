@@ -57,7 +57,7 @@ function purposesOf(name: string): Set<string> {
 }
 
 /** Antallet et navn dekker: «2 målebegre» → 2, «små skåler» → så mange som trengs. */
-function countOf(name: string): number {
+export function equipmentCount(name: string): number {
   const key = nameKey(name);
   const digits = key.match(/^\d+/u);
   if (digits) return Number(digits[0]);
@@ -111,7 +111,7 @@ export function completeEquipmentList(
     return listed.some(
       (other) =>
         equipmentTypeOf(other.name)?.entry.id === type.entry.id &&
-        countOf(other.name) > 1 &&
+        equipmentCount(other.name) > 1 &&
         purposesOf(other.name).size === 0,
     );
   };
@@ -123,7 +123,7 @@ export function completeEquipmentList(
   for (const { name } of items) {
     const type = equipmentTypeOf(name)?.entry.id;
     if (type === undefined || purposesOf(name).size > 0 || labelKeys.has(nameKey(name))) continue;
-    free.set(type, (free.get(type) ?? 0) + countOf(name));
+    free.set(type, (free.get(type) ?? 0) + equipmentCount(name));
   }
   extra.forEach((label, index) => {
     if (items.some((item) => isSameEquipment(item.name, label))) return;

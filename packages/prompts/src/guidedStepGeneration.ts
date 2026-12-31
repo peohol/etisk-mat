@@ -1,3 +1,9 @@
+import {
+  COOKING_GOAL,
+  FIRST_TIME_QUESTION,
+  HOME_COOK_QUESTION,
+  KITCHEN_WALKTHROUGH,
+} from "./practicalCooking";
 import { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
 
 /** En ingredienslinje slik agenten skal referere den (på posisjon, ikke ingrediens-id). */
@@ -28,6 +34,8 @@ export interface GuidedStepGenerationContext {
    * faktisk tar hensyn til dem ved re-kjøring. Utelatt/tom ⇒ ingen seksjon (uendret prompt).
    */
   adminInstructions?: string[];
+  /** Kontrollen fant at de forrige stegene var tungvinte å følge. Agenten skriver dem på nytt, én gang. */
+  revision?: { previousSteps: readonly string[]; findings: readonly string[] };
 }
 
 /** Formaterer én ingredienslinje for prompten. */
@@ -37,34 +45,57 @@ function formatIngredient(line: GuidedStepIngredientContext): string {
   return `  [${line.position}] ${amount}${line.name}${extra ? ` (${extra})` : ""}`;
 }
 
-/**
- * Spørsmålet enhver fremgangsmåte skal tåle. Stilles av agenten som skriver stegene, og av den som kontrollerer dem.
- */
-export const HOME_COOK_QUESTION =
-  "Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?";
-
 /** Hvordan teksten skrives. Trengs ikke når den er ferdig. */
 const WRITING_RULES = [
-  "## Arbeidsrekkefølge og steg",
-  "- Skriv stegene i den rekkefølgen det er lurest å gjøre dem. Ikke lag en egen forberedelsesdel for dens egen del: i",
-  "  en enkel oppskrift klargjøres hver ting der den trengs, eller rett før.",
-  "- Klargjør på forhånd når det har en hensikt: når noe går så fort at man ikke rekker å hakke eller måle underveis",
-  "  (wok, frityrsteking, karamell, en saus som må røres hele tiden), når ovnen eller en marinade trenger tid, eller når",
-  "  flere deler skal bli ferdige samtidig.",
-  "- La ventetid brukes: sett risen til koking mens sausen putrer. Sett på ovnen tidlig nok, men ikke lenge før den",
-  "  trengs.",
-  "- Ett steg er en naturlig arbeidsøkt på én til tre korte setninger. Slå sammen det som gjøres i ett, og del opp når",
-  "  steget blir langt eller skifter hva man holder på med. Lag aldri et steg bare for å måle opp, finne frem eller",
-  "  flytte noe.",
-  "- «Finn frem»-steg skal IKKE være med. Koden lager dem av ingrediensene og utstyret på stegene.",
+  "## Planlegg hele arbeidsflyten først",
+  "Finn ut dette før du formulerer noe steg:",
+  "- Hvilke deler av tilberedningen krever oppmerksomhet hele tiden (steking, wok, en saus som røres), og hvilke passer",
+  "  seg selv (småkoking under lokk, ovn, heving, marinering)?",
+  "- Hva må være kuttet, åpnet, skylt, avrent, blandet eller målt opp før hver av dem begynner?",
+  "- Når går hver ingrediens i retten, og hvor er den til da?",
+  "- Hvilket tilbehør skal lages, hvor lang tid tar det, og når må det settes i gang for å bli ferdig samtidig?",
+  "",
+  "## Klargjøring",
+  "- Når en tidskritisk del begynner, skal alt den trenger, være klart: grønnsaker vasket og kuttet, bokser åpnet,",
+  "  belgfrukter skylt og avrent, kraft og saus blandet, og væske målt opp når den skal i midt i stekingen. Følger flere",
+  "  slike deler etter hverandre uten en rolig pause, klargjøres det for alle før den første.",
+  "- En lang, rolig ventetid er god tid til å gjøre noe annet: lag salaten mens gryten småkoker i 45 minutter. Noen få",
+  "  minutter mellom to tilsetninger er ikke det.",
+  "- Trenger ikke retten klargjøring på forhånd, skal den ikke ha det. Haster ingenting, klargjøres hver ting når den",
+  "  trengs. Salt, krydder og olje kan gå rett fra pakken og trenger ingen egen oppmåling i skåler.",
+  "- Finn ut hvor tidlig ovn og kokevann må settes på for å være klare når de trengs.",
   "",
   "## Beholdere",
-  "- Det vanlige er at en ingrediens går rett fra pakken, målebegeret eller skjærefjølen og i retten. Hakket løk trenger",
-  "  ikke egen bolle, og brødsmuler skal ikke fra målebegeret til en bolle først.",
-  "- Bruk en ekstra beholder når den gjør noe nyttig: tørt og vått skal blandes hver for seg, noe skal marineres,",
-  "  bløtlegges eller vendes i, noe må tas av før rått kjøtt kommer i, mye skal i på en gang når det haster, eller rå og",
-  "  ferdig mat må holdes atskilt.",
-  "- Gjenbruk det som alt er i bruk når det er trygt og praktisk. Målet er samlet nytte, ikke færrest mulig boller.",
+  "- En ingrediens legges i en beholder når det gjør arbeidet lettere: den skal vente mens andre ting kuttes, fjølen",
+  "  trengs igjen eller er full, det er mange små biter, noe skal raskt over i en varm panne, tørt og vått blandes hver",
+  "  for seg, eller rå og ferdig mat må holdes atskilt.",
+  "- Det som skal i samtidig, legges sammen i én beholder. Det som skal i til ulik tid, holdes atskilt, og teksten sier",
+  "  hvordan: «Ha begge deler i en bolle», «Hold løken og paprikaen for seg».",
+  "- Bruk det som alt er i bruk: kikertene kan stå i dørslaget, væsken i målebegeret, og det første som skal i, kan gå",
+  "  rett i den kalde gryten, pannen eller blenderen. Pass på at redskapet ikke trengs til noe annet imens, som et",
+  "  dørslag når pastaen skal siles.",
+  "- Skal en ingrediens rett i retten etter at den er kuttet, trenger den ingen beholder. At fjølen er ledig etter den",
+  "  siste ingrediensen, er likevel ikke grunn nok til å la maten ligge der gjennom hele stekingen.",
+  "- Planlegg gjerne slik at fjøl og kniv er ferdig brukt før varmen settes på, men skriv ikke egne instrukser om å rydde",
+  "  eller vaske opp. Å vaske hender og redskap etter rått kjøtt er trygg mat og skal med.",
+  "",
+  "## Steg",
+  "- Ett steg har ett naturlig arbeidsmål. Leseren skal kunne lese det én gang på mobilen, legge den fra seg, gjøre",
+  "  arbeidet og gå videre uten å huske noe fra teksten. Vanligvis er det én til tre korte setninger.",
+  "- Del opp når steget skifter arbeidsmål eller starter en ny prosess, og når kokken må stå og vente midt i det. Slå",
+  "  sammen handlinger som hører til samme bevegelse. Lag aldri et steg bare for å flytte noe.",
+  "- «Finn frem»-steg skal IKKE være med. Koden lager dem av ingrediensene og utstyret på stegene.",
+  "",
+  "## Tilbehør og deler som går samtidig",
+  "- Ris, pasta, poteter, saus og annet som lages ved siden av, er egne prosesser. Gjør dem klare i klargjøringen, og gi",
+  "  oppstarten et eget steg der den hører hjemme i tid. Skriv aldri bare «kok risen imens» til slutt i et annet steg.",
+  "- Regn med oppkok, koketid og hvile. Start det som tar lengst tid, først, og legg oppstarten til et øyeblikk der",
+  "  ingenting annet krever oppmerksomhet. To ting som begge må passes, skal ikke gå samtidig.",
+  "- Oppgir kilden ikke tid eller mengde vann (typen ris eller pasta er ukjent), skal du ikke finne på det. La kokken gjøre",
+  "  det klart etter pakken og sjekke koketiden der i klargjøringen, og si i oppstartssteget hvor lang tid som er igjen av",
+  "  resten, og hva man gjør hvis tilbehøret trenger lengre tid (sette det på før stekingen, eller la retten stå varm",
+  "  under lokk). Summen av kildens egne tider kan brukes når setningen",
+  "  sier det: «Gryten trenger 18–22 minutter til sammen».",
   "",
   "## Språk",
   "- Omtal maten, ikke det den ligger i: «Tilsett løken», «Rør inn brødsmulene», «Form farsen», «Stek kakene». Skriv",
@@ -74,8 +105,8 @@ const WRITING_RULES = [
   "  det trengs («løken», ikke «den finhakkede gule løken»).",
   "- Oppgi mengden i teksten bare når ingrediensen er delt mellom flere steg («halvparten av smøret», «1 ts av",
   "  blandingen»), eller når teksten ellers blir uklar.",
-  "- En linje uten mengde i lista under skal ikke måles eller veies. Skriv det kilden mener: «Stek kakene i rikelig med",
-  "  smør», «Smak til med salt og pepper».",
+  "- En linje uten mengde i lista under skal ikke måles eller veies med et tall. Skriv det kilden mener: «Stek kakene i",
+  "  rikelig med smør», «Smak til med salt og pepper», eller «Mål opp ris og vann etter anvisningen på pakken».",
   "- Valgfrie ingredienser nevnes som valgfrie: «Finhakk løken og eventuelt hvitløken».",
   "- Ta med det i oppskriften som har betydning for resultatet: størrelsen på form og panne, hvor tykt noe skal skjæres,",
   "  plassering i ovnen, varme, tid og hvordan man ser at det er ferdig. Behold råd om trygg mat, som å vaske hendene",
@@ -96,13 +127,29 @@ const WRITING_EXAMPLES = [
   "  2. Bland hvetemel, salt og pepper i en vid form. Ha pankoen i en annen form og sitronsaften i en stor bolle.",
   "  3. Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til",
   "     det våte.",
+  "Panne med tilsetninger til ulik tid og tilbehør (kylling med sopp, spinat og bulgur):",
+  "  1. Finhakk sjalottløken og hvitløken, og ha dem i en bolle.",
+  "  2. Skjær soppen i skiver, og ha den i en annen bolle. Skyll spinaten, og la den renne av i et dørslag.",
+  "  3. Mål opp bulgur og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk hvor lang koketid bulguren",
+  "     trenger.",
+  "  4. Skjær kyllingen i strimler. Vask hendene, kniven og fjølen.",
+  "  5. Stek kyllingen i olje på middels høy varme til den er gyllen.",
+  "  6. Tilsett sjalottløken og hvitløken, og stek i 2 minutter.",
+  "  7. Tilsett soppen, og stek til den er myk.",
+  "  8. Rør inn tomatene og timianen. Legg på lokk, og la det småkoke i 15 minutter.",
+  "  9. Kok bulguren som det står på pakken. Kyllingen har 15 minutter igjen. Er den ferdig først, tar du pannen av varmen",
+  "     og lar lokket ligge på.",
+  "  10. Vend inn spinaten til den faller sammen, og server med bulguren.",
+  "Gryte som passer seg selv, og en salat ved siden av:",
+  "  1. Brun kjøttet i smør i en stor gryte. Tilsett vann, laurbær og salt, og la det småkoke under lokk i 2 timer.",
+  "  2. Skrell og skjær rotgrønnsakene i biter mens gryten koker.",
   "",
 ];
 
 /**
  * Versjonert prompt for å la en agent skrive fremgangsmåten som STRUKTURERTE steg (`RecipeStep[]`, ADR 0026). Bygger
  * KUN tekst – ingen API-kall. Reglene er vurderinger, ikke tvang: hvor mye som skal klargjøres på forhånd, avhenger av
- * retten (ADR 20261229-st09). «Finn frem»-stegene legger koden til (`completeGeneratedSteps`).
+ * retten (ADR 20261229-st09 og ADR 20261231-h4rj). «Finn frem»-stegene legger koden til (`completeGeneratedSteps`).
  */
 export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): string {
   return [
@@ -121,8 +168,8 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
           "strukturerte steg. Produser ETT JSON-objekt med formen beskrevet under «Utdata-form», der hvert element i",
           "`steps` validerer mot RecipeStep-skjemaet i @etisk-mat/domain.",
           "",
-          "Målet er en oppskrift som er enkel, effektiv og lett å følge: minst mulig unødvendig arbeid, oppvask, utstyr og",
-          "lesing, uten å miste presisjon, matsikkerhet eller noe kilden sier som har betydning for resultatet.",
+          ...COOKING_GOAL,
+          "Presisjon, trygg mat og det kilden sier som har betydning for resultatet, skal alltid være med.",
           "",
         ]),
     "## Regler",
@@ -138,7 +185,7 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "- Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte",
     "  størrelser nevnes når de betyr noe.",
     "- Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk",
-    "  samme ord som i teksten. Appen setter kategorien ut fra navnet.",
+    "  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.",
     "",
     "## Felt per steg (RecipeStep)",
     "- `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,",
@@ -148,8 +195,8 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "  være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.",
     "- `equipment`: utstyret steget bruker.",
     "- `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et",
-    "  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`",
-    "  skal også stå i fremgangsmåten.",
+    "  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av",
+    "  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.",
     "- `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i",
     "  teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.",
     "- `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.",
@@ -173,8 +220,9 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
           "",
         ]
       : [
-          `Les stegene som om du sto på kjøkkenet, og spør: «${HOME_COOK_QUESTION}» Er svaret nei, skriv om. Kontroller`,
-          "samtidig at ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.",
+          ...KITCHEN_WALKTHROUGH,
+          `Spør til slutt: «${HOME_COOK_QUESTION}» og «${FIRST_TIME_QUESTION}» Er svaret nei, skriv om. Kontroller samtidig at`,
+          "ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.",
           "",
         ]),
     // Beskjeder fra redaksjonen (ADR 0160): admins veiledning fra forrige vurderingsrunde. Legges
@@ -186,6 +234,18 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
           "Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne",
           "kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):",
           ...ctx.adminInstructions.map((instruction) => `- ${instruction}`),
+          "",
+        ]
+      : []),
+    ...(!ctx.isTextFixed && ctx.revision
+      ? [
+          "## Forrige forsøk",
+          "Den uavhengige kontrollen mente at disse stegene var tungvinte å følge:",
+          ...ctx.revision.previousSteps.map((text, index) => `  ${index + 1}. ${text}`),
+          "Den fant dette:",
+          ...ctx.revision.findings.map((finding) => `- ${finding}`),
+          "Planlegg arbeidsflyten på nytt, og rett årsaken, ikke bare ordlyden. Behold det som var bra. Er et funn feil,",
+          "følger du reglene over i stedet.",
           "",
         ]
       : []),

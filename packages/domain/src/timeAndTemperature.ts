@@ -171,25 +171,66 @@ function isSameTemperature(stated: StatedTemperature, source: StatedTemperature)
 const sameMinutes = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
 
 /**
+ * Ordene som sier at en tid legger sammen flere steg. De må stå inntil tiden («18–22 minutter til sammen», «totalt 20
+ * minutter»), for «kok opp igjen» og «til sammen seks boller» handler om noe annet.
+ */
+const SUM_BEFORE = /(?<!\p{L})(?:til sammen|i alt|totalt)\s+$/iu;
+const SUM_AFTER = /^\s+(?:til sammen|i alt|totalt|igjen)(?!\p{L})/iu;
+
+/** Står tiden i teksten som en sum? */
+const isWrittenAsSum = (stated: StatedRange, text: string): boolean =>
+  text
+    .split(stated.text)
+    .some(
+      (before, index, parts) =>
+        index < parts.length - 1 &&
+        (SUM_BEFORE.test(before) || SUM_AFTER.test(parts[index + 1] ?? "")),
+    );
+
+/**
+ * Er tiden summen av to eller flere tider som følger etter hverandre i kilden? Den som skal starte risen, må vite hvor
+ * lenge gryten står, og det følger av kildens egne tider (10–12 og 8–10 minutter er 18–22).
+ */
+function isSumOfConsecutive(
+  stated: StatedRange,
+  accounts: readonly (readonly string[])[],
+): boolean {
+  return accounts.some((texts) => {
+    const times = texts.flatMap(statedDurations);
+    return times.some((first, start) => {
+      let { low, high } = first;
+      return times.slice(start + 1).some((next) => {
+        low += next.low;
+        high += next.high;
+        return sameMinutes(low, stated.low) && sameMinutes(high, stated.high);
+      });
+    });
+  });
+}
+
+/**
  * Tidene og temperaturene i `texts` som ikke finnes i `sourceTexts`, slik de står i teksten. Tider
  * sammenlignes på tvers av enheter («90 min» er «1½ time»), og grader regnes om fra Fahrenheit og
- * gassmerke. Et intervall må gjengis helt. Ren funksjon.
+ * gassmerke. Et intervall må gjengis helt. Med `accounts` kan en tid teksten sier er en sum («18–22 minutter til
+ * sammen»), være summen av tider som følger etter hverandre. Hver liste der er én hel gjengivelse av fremgangsmåten, så
+ * kilden og uttrekket av den regnes hver for seg, og samme steg aldri telles to ganger. Ren funksjon.
  */
 export function timesAndTemperaturesNotIn(
   texts: readonly string[],
   sourceTexts: readonly string[],
+  accounts: readonly (readonly string[])[] = [],
 ): string[] {
   const durations = sourceTexts.flatMap(statedDurations);
   const temperatures = sourceTexts.flatMap(statedTemperatures);
+  const isStated = (stated: StatedRange) =>
+    durations.some(
+      (source) => sameMinutes(source.low, stated.low) && sameMinutes(source.high, stated.high),
+    );
+  const isAllowedSum = (stated: StatedRange, text: string) =>
+    isWrittenAsSum(stated, text) && isSumOfConsecutive(stated, accounts);
   return texts.flatMap((text) => [
     ...statedDurations(text)
-      .filter(
-        (stated) =>
-          !durations.some(
-            (source) =>
-              sameMinutes(source.low, stated.low) && sameMinutes(source.high, stated.high),
-          ),
-      )
+      .filter((stated) => !isStated(stated) && !isAllowedSum(stated, text))
       .map((stated) => stated.text),
     ...statedTemperatures(text)
       .filter((stated) => !temperatures.some((source) => isSameTemperature(stated, source)))

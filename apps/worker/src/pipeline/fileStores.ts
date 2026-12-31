@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { z } from "zod";
 import {
   Explanation,
   Ingredient,
@@ -491,6 +492,17 @@ export const usedStepDraftPath = (baseDir: string, candidateId: string): string 
   return path.join(baseDir, "work", candidateId, "step-draft.json");
 };
 
+/** Funnene stegene sist ble skrevet på nytt etter (ADR 20261231-h4rj). Ligger den der, er den ene omskrivingen brukt. */
+const stepRevisionPath = (baseDir: string, candidateId: string): string => {
+  assertSafePathSegment(candidateId, "candidateId");
+  return path.join(baseDir, "work", candidateId, "step-revision.json");
+};
+
+const StepRevisionFile = z.object({
+  previousSteps: z.array(z.string().min(1)),
+  findings: z.array(z.string().min(1)).min(1),
+});
+
 /** Kandidatens arbeidskopi av oppskriften (`work/<id>/recipe.json`), eller `undefined` uten fil. */
 export async function loadWorkRecipe(
   baseDir: string,
@@ -597,6 +609,8 @@ export async function clearDownstreamResponses(
   steps: readonly (typeof DOWNSTREAM_RESPONSE_STEPS)[number][] = DOWNSTREAM_RESPONSE_STEPS,
 ): Promise<string[]> {
   const cleared: string[] = [];
+  // Nye steg er et nytt utgangspunkt, så funnene om de forrige gjelder ikke lenger.
+  if (steps.includes("equip")) await rm(stepRevisionPath(baseDir, candidateId), { force: true });
   for (const step of steps) {
     const file = path.join(baseDir, "work", candidateId, `${step}.response.json`);
     if (existsSync(file)) {
@@ -884,6 +898,18 @@ export function createFilePipelineStores(
       return existsSync(file)
         ? validateOrThrow(StepDraft, await readJson(file), "StepDraft").steps
         : undefined;
+    },
+    stepRevision: {
+      load: async (candidateId) => {
+        const file = stepRevisionPath(baseDir, candidateId);
+        return existsSync(file)
+          ? validateOrThrow(StepRevisionFile, await readJson(file), "StepRevision")
+          : undefined;
+      },
+      save: async (candidateId, revision) => {
+        await clearDownstreamResponses(baseDir, candidateId, ["equip", "review"]);
+        await writeJson(stepRevisionPath(baseDir, candidateId), revision);
+      },
     },
     canonicalizations: {
       listFor: async (candidateId) => loadCanonicalizations(baseDir, candidateId),

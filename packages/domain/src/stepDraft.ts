@@ -182,9 +182,11 @@ export function applyStepDraft(
 
   const names = ingredients.map(({ ingredientId }) => ingredientName(ingredientId) ?? ingredientId);
   problems.push(
-    ...timesAndTemperaturesNotIn(draft.steps, [plainSource, ...extractedTexts]).map(
-      (stated) => `Stegene oppgir «${stated}», men det står ikke i kilden.`,
-    ),
+    ...timesAndTemperaturesNotIn(
+      draft.steps,
+      [plainSource, ...extractedTexts],
+      [[plainSource], extractedTexts],
+    ).map((stated) => `Stegene oppgir «${stated}», men det står ikke i kilden.`),
     ...temperaturesNotInCelsius(draft.steps).map((text) => `«${text}» er ikke i celsius.`),
     ...foodNamedContainers(draft.steps, names).map(
       (container) => `Stegene omtaler «${container}». Skriv hva som brukes, ikke hva det ligger i.`,
