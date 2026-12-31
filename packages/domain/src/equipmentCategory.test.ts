@@ -17,7 +17,15 @@ describe("equipmentCategoryOf", () => {
     ["Kniver og skjæreutstyr", ["Kniv", "Skjærefjøl", "Potetskreller", "Rivjern", "mandolin"]],
     [
       "Redskaper",
-      ["Hullsleiv", "Spiseskje", "Potetpresse eller potetstapper", "Dørslag", "sil", "Gaffel"],
+      [
+        "Hullsleiv",
+        "Spiseskje",
+        "Potetpresse eller potetstapper",
+        "Dørslag",
+        "sil",
+        "Gaffel",
+        "2 grytekluter",
+      ],
     ],
     ["Måleutstyr", ["2 målebegre", "Måleskjeer", "Kjøkkenvekt", "Steketermometer", "eddikbeger"]],
     [
