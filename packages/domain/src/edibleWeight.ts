@@ -105,17 +105,27 @@ export type WeightFacts = Pick<
   "edibleFraction" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit" | "variantWeights"
 >;
 
-const PEELED = /(?<!\p{L})(?<!(?:not|ikke)\s+)(?:skrel(?:te?|let|lede|les)|peeled)(?!\p{L})/iu;
+/** «Skrelt», men ikke «ikke skrelt» eller «trenger ikke å skrelles». */
+const PEELED =
+  /(?<!\p{L})(?<!(?<!\p{L})(?:not|ikke)\s+(?:\p{L}+\s+){0,2})(?:skrel(?:te?|let|lede|les)|peeled)(?!\p{L})/iu;
 const isPeeled = (line: RecipeIngredient): boolean =>
   lineTexts(line).some((text) => PEELED.test(text));
 
-/** Er varen på linjen en variant som veies og spises med skallet? Da er vekten den man kjøper. */
+/**
+ * Er varen på linjen en variant som veies og spises med skallet? Da er vekten den man kjøper. Bare ingredienslinjen leses:
+ * står det bare i et steg at varen skal skrelles, regnes den fortsatt med skall.
+ */
 export const isEatenWithPeel = (line: RecipeIngredient, facts: WeightFacts | undefined): boolean =>
   variantOfLine(line, facts)?.eatenWithPeel === true && !isPeeled(line);
 
-/** Er grammene regnet ut fra stykkvekten i kilden? Den er uten skall og bein, bortsett fra for `eatenWithPeel`. */
+/**
+ * Er grammene regnet ut fra stykkvekten i kilden? Den er uten skall og bein, bortsett fra for `eatenWithPeel`. De fleste
+ * linjer har bare antallet, og da regnes vekten ut av den.
+ */
 function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefined): boolean {
-  if (line.displayUnit !== "stk" || line.canonicalUnit !== "g") return false;
+  if (line.displayUnit !== "stk") return false;
+  if (line.canonicalQuantity === undefined) return true;
+  if (line.canonicalUnit !== "g") return false;
   const perPiece =
     line.countedUnit === undefined
       ? gramPerPieceFor(line, facts)
@@ -143,9 +153,11 @@ export function lineEdibleWeight(
     return fraction === 1 ? { basis: "edible" } : { basis: "gross", fraction };
   }
   if (lineWeightIncludesLiquid(line)) return { basis: "gross" };
-  const includesInedible = isFromPieceWeight(line, facts)
-    ? variantOfLine(line, facts)?.eatenWithPeel === true && isPeeled(line)
-    : lineWeightIncludesInedible(line);
+  const isPieceWeight = isFromPieceWeight(line, facts);
+  const includesInedible =
+    variantOfLine(line, facts)?.eatenWithPeel === true
+      ? isPieceWeight && isPeeled(line)
+      : !isPieceWeight && lineWeightIncludesInedible(line);
   if (!includesInedible) return { basis: "edible" };
   const fraction = standInEdibleFraction(facts?.edibleFraction);
   return { basis: "gross", ...(fraction !== undefined ? { fraction } : {}) };

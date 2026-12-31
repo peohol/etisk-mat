@@ -380,6 +380,29 @@ describe("estimateRecipePricePerServing – pris per spiselig kilo (#645)", () =
     expect(r.price?.nokPerServing).toBeCloseTo(4.98, 6);
   });
 
+  it("bakepoteter i antall: pris for hele poteten, og skrelt spises 82 %", () => {
+    // Fasit for hånd: 2 × 369 = 738 g kjøpes, 738 × 27,45 / 1000 = 20,2581 kr. Skrelt: 738 × 0,82 = 605,16 g spises.
+    const bakingPotato = Ingredient.parse({
+      ...ing("melon", { edibleFraction: 0.82 }),
+      gramPerPiece: 55,
+      variantWeights: [
+        { name: "bakepotet", words: ["bakepoteter"], gramPerPiece: 369, eatenWithPeel: true },
+      ],
+    });
+    const cost = (amount: Record<string, unknown>) => {
+      const potatoes = { ingredientId: "melon", optional: false, ...amount };
+      const r = runMelon({ nokPerKg: 27.45, itemForm: "whole" }, potatoes, bakingPotato);
+      return [r.totalResolvedMassGrams, r.price?.nokPerServing].map((n) => Number(n?.toFixed(4)));
+    };
+    // Som i oppskriftsfilene: bare antallet, uten ferdig vekt.
+    const two = { displayQuantity: 2, displayUnit: "stk" };
+    expect(cost({ ...two, note: "bakepoteter" })).toEqual([738, 20.2581]);
+    expect(cost({ ...two, note: "bakepoteter, skrelte" })).toEqual([605.16, 20.2581]);
+    expect(cost({ ...two, note: "bakepoteter, trenger ikke å skrelles" })).toEqual([738, 20.2581]);
+    const weighed = { ...line("melon", "g", 738), note: "bakepoteter, uskrelte" };
+    expect(cost(weighed)).toEqual([738, 20.2581]);
+  });
+
   it("manglende merke eller andel gir urettet pris med forbehold", () => {
     const unmarked = runMelon({ nokPerKg: 24.9 });
     const noFraction = runMelon(

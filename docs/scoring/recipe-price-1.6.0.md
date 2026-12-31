@@ -13,6 +13,8 @@ skallet fra det som spises, og prisen gjelder fortsatt hele poteten.
     2 store bakepoteter            738 g spises, 738 g kjøpes    738 × 27,45 ÷ 1000 = 20,26 kr
     2 store bakepoteter, skrelte   605 g spises, 738 g kjøpes    738 × 27,45 ÷ 1000 = 20,26 kr
 
+Bare ingredienslinjen leses. Står «Skrell potetene» bare i et steg, regnes poteten fortsatt med skall.
+
 Om varen er veid med skall, leses av navnet i USDA («flesh and skin»).
 
 ## Versjoner

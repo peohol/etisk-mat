@@ -125,11 +125,13 @@ describe("lineEdibleWeight (#868)", () => {
     const edible = { basis: "edible" };
     const peeled = { basis: "gross", fraction: 0.82 };
     expect(potatoes("bakepoteter")).toEqual([edible, 1]);
-    expect(potatoes("bakepoteter, ikke skrelt")).toEqual([edible, 1]);
+    for (const note of ["ikke skrelt", "uskrelte", "trenger ikke å skrelles", "med skall"])
+      expect(potatoes(`bakepoteter, ${note}`)).toEqual([edible, 1]);
     expect(potatoes("bakepoteter, skrelte")).toEqual([peeled, 0.82]);
     // Står vekten i oppskriften, er den det som spises. En skrelt potet må da kjøpes større.
     const grams = { displayQuantity: 500, displayUnit: "g", canonicalQuantity: 500 };
     expect(potatoes("bakepotet", grams)).toEqual([edible, 1]);
+    expect(potatoes("bakepotet, uskrelt", grams)).toEqual([edible, 1]);
     expect(potatoes("bakepotet, skrelt", grams)).toEqual([edible, 0.82]);
     // Vanlige poteter har stykkvekt uten skall.
     expect(potatoes("vaskede", { canonicalQuantity: 200 })).toEqual([edible, 0.82]);
