@@ -120,10 +120,7 @@ export async function storeWelfareSource(
       error: "Regelen for importert meieri gjelder bare norsk melkeku som stedfortreder.",
     };
   }
-  const rejection = welfareAnimalRejection(
-    knownIngredient(ingredientId)?.category,
-    parsedAnimal.data,
-  );
+  const rejection = welfareAnimalRejection(knownIngredient(ingredientId) ?? {}, parsedAnimal.data);
   if (rejection) return { ok: false, code: "invalid_lookup", error: rejection };
   if (rationale.length === 0) {
     return { ok: false, code: "invalid_input", error: "Skriv en kort begrunnelse for valget." };

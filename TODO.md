@@ -313,6 +313,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       animalsk hovedingrediens uten mengde gir «Ikke vurdert» dyrevelferd (#714).
 - [x] Storfekjøtt har egen vurdering av dyrevelferd (51,75), melkeku avvises for alt kjøtt, og medianen for kjøtt
       er regnet på nytt (49,45) (#760, ADR 20261226-rch8).
+- [x] Villfanget fisk har egen vurdering av dyrevelferd (48,25; oppdrettslaks 38,46), og leseren får vite at
+      fisken sjelden bedøves (#1013, ADR 20261231-gx7y).
 - [x] Et allergen eller et annet valg går ikke lenger tapt når leseren går videre med en gang: det skrives på
       enheten straks og ligger der til kontoen har det (#737).
 - [x] Oppskriftskortene viser også dyrevelferd: de samme fire skårene som oppskriftssiden. Lista kan

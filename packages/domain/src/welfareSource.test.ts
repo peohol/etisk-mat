@@ -6,7 +6,7 @@ import {
 } from "./welfareSource";
 
 describe("WelfareSourceAnimal / IngredientWelfareSource (ADR 0136)", () => {
-  it("godtar de rubrikk-dekte kildedyrene (inkl. sau/lam/geit, ADR 0137; gris/slaktekylling, ADR 0141; kalkun/and, ADR 0151; storfe, #760)", () => {
+  it("godtar de rubrikk-dekte kildedyrene (inkl. sau/lam/geit, ADR 0137; gris/slaktekylling, ADR 0141; kalkun/and, ADR 0151; storfe, #760; villfisk, #1013)", () => {
     for (const animal of [
       "melkeku",
       "verpehøne",
@@ -19,6 +19,7 @@ describe("WelfareSourceAnimal / IngredientWelfareSource (ADR 0136)", () => {
       "kalkun",
       "and",
       "storfe",
+      "villfisk",
     ]) {
       expect(WelfareSourceAnimal.safeParse(animal).success).toBe(true);
     }

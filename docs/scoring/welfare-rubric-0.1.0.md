@@ -44,6 +44,5 @@ mellom knekkpunktene. For laks 2025 (14,2 % dødelighet) gir den `wq_health` = 2
 - Egne bevistyper for rådataene (lus per fisk, vannkvalitet) som strammer sjablongene
   `wq_environment`/`wq_behaviour`.
 - Eksplisitt `wq_health`-bidrag fra sår/deformiteter i tillegg til dødelighet.
-- Egne rubrikker for landdyr og villfanget fisk.
 - Eventuell egen `EvidenceItem`-enhet for rå dødelighet (`pct_mortality`) for full provenance på
   inndatatallet.

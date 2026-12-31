@@ -11,6 +11,7 @@ import {
   mapPigWelfareRubric,
   mapSheepWelfareRubric,
   mapTurkeyWelfareRubric,
+  mapWildFishWelfareRubric,
   type FishWelfareRubricResult,
 } from "./welfareRubric";
 
@@ -60,6 +61,7 @@ export const SOURCE_ANIMAL_WELFARE: Readonly<Record<WelfareSourceAnimal, SourceA
   kalkun: { ...mapTurkeyWelfareRubric({ dvpEnrolled: true }), confidence: 0.3 },
   and: { ...mapDuckWelfareRubric({ waterAccess: false }), confidence: 0.3 },
   storfe: { ...mapBeefWelfareRubric({ dvpEnrolled: true }), confidence: 0.3 },
+  villfisk: { ...mapWildFishWelfareRubric(), confidence: 0.2 },
 };
 
 /**

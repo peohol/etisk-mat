@@ -64,5 +64,6 @@ produksjonssystem, ikke per mengde).
 
 - Arts- og systemspesifikke norske data (Veterinærinstituttet, Mattilsynet) som faktiske bevis.
 - Eksplisitte fiskeindikatorer (dødelighet, avlusing, vannkvalitet, slaktemetode) som egne bevistyper.
-- Egne indikatorer for villfanget fisk (fangstmetode, tid til død).
+- Egne indikatorer for villfanget fisk (fangstmetode, tid til død). Til da brukes
+  [rubrikken for villfanget fisk](welfare-rubric-wild-fish-0.1.0.md).
 - Oppskriftsaggregering for velferd (massevektet over animalske ingredienser).

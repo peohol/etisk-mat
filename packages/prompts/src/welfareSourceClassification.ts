@@ -14,17 +14,48 @@ export interface WelfareSourceAnimalOption {
  * domenet) så prompten kan gi en forklaring per dyr uten å lekke domeneavhengighet inn i prompts.
  */
 export const WELFARE_SOURCE_ANIMAL_OPTIONS: readonly WelfareSourceAnimalOption[] = [
-  { value: "melkeku", description: "Kumelkprodukter: melk, fløte, smør, ost, rømme, yoghurt fra ku. Ikke kjøtt." },
+  {
+    value: "melkeku",
+    description: "Kumelkprodukter: melk, fløte, smør, ost, rømme, yoghurt fra ku. Ikke kjøtt.",
+  },
   { value: "verpehøne", description: "Egg og eggprodukter (eggeplomme, eggehvite)." },
-  { value: "oppdrettslaks", description: "Oppdrettet laks/ørret (sjøfase)." },
-  { value: "sau", description: "Sauekjøtt/fårekjøtt og sauemelkprodukter (f.eks. fårikålkjøtt, pinnekjøtt)." },
+  {
+    value: "oppdrettslaks",
+    description: "Oppdrettet laks/ørret (sjøfase). Ikke villaks eller andre fiskeslag.",
+  },
+  {
+    value: "sau",
+    description: "Sauekjøtt/fårekjøtt og sauemelkprodukter (f.eks. fårikålkjøtt, pinnekjøtt).",
+  },
   { value: "lam", description: "Lammekjøtt (lam er ungdyr av sau; samme driftssystem)." },
-  { value: "geit", description: "Geitekjøtt og geitemelkprodukter (f.eks. geitost, brunost av geitemelk)." },
-  { value: "gris", description: "Svinekjøtt og svineprodukter: koteletter, ribbe, bacon, skinke, svinekjøttdeig." },
-  { value: "slaktekylling", description: "Kyllingkjøtt fra slaktekylling: kyllingfilet/-bryst/-lår/-vinger, kyllingkjøttdeig." },
-  { value: "kalkun", description: "Kalkunkjøtt: kalkunfilet/-bryst/-lår, kalkunkjøttdeig, kalkunpålegg." },
+  {
+    value: "geit",
+    description: "Geitekjøtt og geitemelkprodukter (f.eks. geitost, brunost av geitemelk).",
+  },
+  {
+    value: "gris",
+    description: "Svinekjøtt og svineprodukter: koteletter, ribbe, bacon, skinke, svinekjøttdeig.",
+  },
+  {
+    value: "slaktekylling",
+    description:
+      "Kyllingkjøtt fra slaktekylling: kyllingfilet/-bryst/-lår/-vinger, kyllingkjøttdeig.",
+  },
+  {
+    value: "kalkun",
+    description: "Kalkunkjøtt: kalkunfilet/-bryst/-lår, kalkunkjøttdeig, kalkunpålegg.",
+  },
   { value: "and", description: "Andekjøtt: andebryst, andelår, confit og andre andeprodukter." },
-  { value: "storfe", description: "Storfe- og kalvekjøtt: oksekjøtt, biff, entrecôte, karbonadedeig. Ikke melk og meieri." },
+  {
+    value: "storfe",
+    description:
+      "Storfe- og kalvekjøtt: oksekjøtt, biff, entrecôte, karbonadedeig. Ikke melk og meieri.",
+  },
+  {
+    value: "villfisk",
+    description:
+      "Villfanget fisk: torsk, sei, hyse, lysing, sild, makrell, villaks. Ikke oppdrettsfisk, skalldyr eller blekksprut.",
+  },
 ];
 
 export interface WelfareSourceClassificationContext {
@@ -46,9 +77,7 @@ export interface WelfareSourceClassificationContext {
  * Output er en MODELL-VURDERING og går gjennom review/auto-innhenting før det fester en
  * `IngredientWelfareSource`. `status` skal alltid være `needs_review`.
  */
-export function welfareSourceClassificationPrompt(
-  ctx: WelfareSourceClassificationContext,
-): string {
+export function welfareSourceClassificationPrompt(ctx: WelfareSourceClassificationContext): string {
   const category = ctx.category ? `\n- Kategori: ${ctx.category}` : "";
   const description = ctx.description ? `\n- Beskrivelse: ${ctx.description}` : "";
   return [

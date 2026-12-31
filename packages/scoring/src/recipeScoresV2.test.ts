@@ -309,6 +309,36 @@ describe("welfare-recipe@2.1.0 – kalorivektet potensmiddel (ADR 0175)", () => 
     expect(result.ethicsVetoes[0]!.vetoReasons[0]).toContain("meat");
   });
 
+  it("9c. et godtatt kritisk funn gir merknad i stedet for veto, og fritar ikke andre funn (#1013)", () => {
+    const accepted: EvidenceItem = {
+      ...wq("fish", "wq_slaughter", 15),
+      acceptedCriticalFinding: { notice: "Fisken bedøves sjelden.", decision: "ADR test" },
+    };
+    const scoresFor = (...extra: EvidenceItem[]) =>
+      run(
+        [gLine("fish", 100)],
+        [ing("fish", { category: "fisk_skalldyr" })],
+        [kcal("fish", 100), accepted, ...extra],
+      );
+
+    const result = scoresFor();
+    expect(result.ethicsVetoes).toEqual([]);
+    expect(result.welfare.assessed && result.welfare.score.explanation.notices).toEqual([
+      "Fisken bedøves sjelden.",
+    ]);
+    // Et annet kritisk funn på samme fisk, og et verre funn for den samme delskåren, stopper fortsatt.
+    expect(scoresFor(wq("fish", "wq_health", 10)).ethicsVetoes[0]!.vetoReasons).toHaveLength(1);
+    expect(scoresFor(wq("fish", "wq_slaughter", 5)).ethicsVetoes[0]!.vetoReasons).toHaveLength(1);
+
+    // Et kritisk funn hos et annet dyr i samme rett gir fortsatt veto, og bare for det dyret.
+    const withMeat = run(
+      [gLine("fish", 100), gLine("meat", 100)],
+      [ing("fish", { category: "fisk_skalldyr" }), ing("meat", { category: "kjøtt" })],
+      [kcal("fish", 100), accepted, kcal("meat", 100), wq("meat", "wq_slaughter", 10)],
+    );
+    expect(withMeat.ethicsVetoes.map((veto) => veto.ingredientId)).toEqual(["meat"]);
+  });
+
   it("10. manglende kaloridata for animalsk ingrediens → ingen tallverdi, tydelig årsak", () => {
     const result = run(
       [gLine("plant", 100), gLine("meat", 100)],

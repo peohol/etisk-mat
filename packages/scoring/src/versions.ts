@@ -180,6 +180,11 @@ export const FORMULA_VERSIONS = {
    */
   welfareRubricBeef: "welfare-rubric-beef@0.1.0",
   /**
+   * Velferdsrubrikk for villfanget fisk: et fritt liv i havet, men en hard fangst der fisken sjelden bedøves.
+   * Se docs/scoring/welfare-rubric-wild-fish-0.1.0.md. Mater `welfare@1.0.0`.
+   */
+  welfareRubricWildFish: "welfare-rubric-wild-fish@0.1.0",
+  /**
    * Avskogings-/biodiversitetsrubrikk: avbilder en råvares DeDuCE-dokumenterte avskogingsrisiko til en
    * biodiversitets-delskårverdi [0,100]. Risikoflagg, ikke per-kg-mål. Se ADR 0044. Mater
    * `environment@1.0.0`.
