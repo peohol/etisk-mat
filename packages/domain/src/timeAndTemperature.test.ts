@@ -106,16 +106,18 @@ describe("summen av kildens egne tider (ADR 20261231-h4rj)", () => {
   it("godtar en sum av steg etter hverandre når setningen sier at den er det", () => {
     // 10 + 8 = 18 og 12 + 10 = 22, regnet for hånd.
     expect(
-      timesAndTemperaturesNotIn(["Gryten trenger 18–22 minutter til sammen."], source),
+      timesAndTemperaturesNotIn(["Gryten trenger 18–22 minutter til sammen."], source, [source]),
     ).toEqual([]);
-    expect(timesAndTemperaturesNotIn(["Det er 23–27 minutter igjen."], source)).toEqual([]);
-    expect(timesAndTemperaturesNotIn(["Retten trenger totalt 23–27 minutter."], source)).toEqual(
+    expect(timesAndTemperaturesNotIn(["Det er 23–27 minutter igjen."], source, [source])).toEqual(
       [],
     );
+    expect(
+      timesAndTemperaturesNotIn(["Retten trenger totalt 23–27 minutter."], source, [source]),
+    ).toEqual([]);
   });
 
   it("avviser summen uten slike ord, en annen sum og steg som ikke følger etter hverandre", () => {
-    const wrong = (text: string) => timesAndTemperaturesNotIn([text], source);
+    const wrong = (text: string) => timesAndTemperaturesNotIn([text], source, [source]);
     expect(wrong("La det småkoke i 18–22 minutter.")).toHaveLength(1);
     expect(wrong("Kok opp igjen, og la det småkoke i 18–22 minutter.")).toHaveLength(1);
     expect(
@@ -124,6 +126,19 @@ describe("summen av kildens egne tider (ADR 20261231-h4rj)", () => {
     expect(wrong("La det småkoke i 18–22 minutter. Tell til sammen seks boller.")).toHaveLength(1);
     expect(wrong("Gryten trenger 20 minutter til sammen.")).toHaveLength(1);
     expect(wrong("Gryten trenger 15–17 minutter til sammen.")).toHaveLength(1);
+  });
+
+  it("teller ikke samme steg to ganger når både kilden og uttrekket av den er med", () => {
+    const raw = "Simmer for 10 minutes.";
+    const extracted = "La det småkoke i 10 minutter.";
+    const check = (accounts: string[][]) =>
+      timesAndTemperaturesNotIn(
+        ["Det trenger 20 minutter til sammen."],
+        [raw, extracted],
+        accounts,
+      );
+    expect(check([[raw], [extracted]])).toHaveLength(1);
+    expect(check([])).toHaveLength(1);
   });
 });
 

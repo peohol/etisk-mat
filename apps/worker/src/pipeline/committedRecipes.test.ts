@@ -265,12 +265,18 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     const wrong = imported.flatMap(({ recipe, extract, source }) => {
       const written = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
       return [
-        ...timesAndTemperaturesNotIn(written, [
-          ...extract.steps,
-          ...extract.ingredientLines,
-          source,
-        ]),
-        ...inventedStepNumbers(recipe.structuredSteps ?? [], written),
+        ...timesAndTemperaturesNotIn(
+          written,
+          [...extract.steps, ...extract.ingredientLines, source],
+          [extract.steps, [source]],
+        ),
+        ...inventedStepNumbers(
+          recipe.structuredSteps ?? [],
+          written,
+          recipe.preparationSteps.length + recipe.cookingSteps.length > 0
+            ? [...recipe.preparationSteps, ...recipe.cookingSteps]
+            : recipe.steps,
+        ),
       ].map((problem) => `${recipe.id}: ${problem}`);
     });
     expect(wrong).toEqual([]);

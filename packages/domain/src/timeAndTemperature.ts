@@ -193,29 +193,32 @@ const isWrittenAsSum = (stated: StatedRange, text: string): boolean =>
  */
 function isSumOfConsecutive(
   stated: StatedRange,
-  sourceTimes: readonly (readonly StatedRange[])[],
+  accounts: readonly (readonly string[])[],
 ): boolean {
-  return sourceTimes.some((times) =>
-    times.some((first, start) => {
+  return accounts.some((texts) => {
+    const times = texts.flatMap(statedDurations);
+    return times.some((first, start) => {
       let { low, high } = first;
       return times.slice(start + 1).some((next) => {
         low += next.low;
         high += next.high;
         return sameMinutes(low, stated.low) && sameMinutes(high, stated.high);
       });
-    }),
-  );
+    });
+  });
 }
 
 /**
  * Tidene og temperaturene i `texts` som ikke finnes i `sourceTexts`, slik de står i teksten. Tider
  * sammenlignes på tvers av enheter («90 min» er «1½ time»), og grader regnes om fra Fahrenheit og
- * gassmerke. Et intervall må gjengis helt. En tid teksten sier er en sum («18–22 minutter til sammen»), kan være
- * summen av tider som følger etter hverandre. Ren funksjon.
+ * gassmerke. Et intervall må gjengis helt. Med `accounts` kan en tid teksten sier er en sum («18–22 minutter til
+ * sammen»), være summen av tider som følger etter hverandre. Hver liste der er én hel gjengivelse av fremgangsmåten, så
+ * kilden og uttrekket av den regnes hver for seg, og samme steg aldri telles to ganger. Ren funksjon.
  */
 export function timesAndTemperaturesNotIn(
   texts: readonly string[],
   sourceTexts: readonly string[],
+  accounts: readonly (readonly string[])[] = [],
 ): string[] {
   const durations = sourceTexts.flatMap(statedDurations);
   const temperatures = sourceTexts.flatMap(statedTemperatures);
@@ -223,10 +226,8 @@ export function timesAndTemperaturesNotIn(
     durations.some(
       (source) => sameMinutes(source.low, stated.low) && sameMinutes(source.high, stated.high),
     );
-  // Rekkefølgen gjelder både innenfor én kildetekst og fra steg til steg.
-  const inOrder = [durations, ...sourceTexts.map(statedDurations)];
   const isAllowedSum = (stated: StatedRange, text: string) =>
-    isWrittenAsSum(stated, text) && isSumOfConsecutive(stated, inOrder);
+    isWrittenAsSum(stated, text) && isSumOfConsecutive(stated, accounts);
   return texts.flatMap((text) => [
     ...statedDurations(text)
       .filter((stated) => !isStated(stated) && !isAllowedSum(stated, text))
