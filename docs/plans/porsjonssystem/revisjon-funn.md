@@ -10,7 +10,7 @@ Laget av Etisk mat Kunnskap 31.12.2026. Alle 38 rettene på nettstedet er lest m
    forskjellene kommer av at kildene mener ulike ting med «porsjon», og av at noen retter mangler tilbehør.
 2. **10 av 38 retter bør få et annet standardtall, 7 av dem hovedretter.** De tydeligste er spagetti med laks (2 → 4), ris med tofu
    (1 → 2), ris med svarte bønner (4 → 2) og koshary (7 → 5).
-3. **14 retter har minst én mengde som bør rettes**, i alt 16 linjer. Bare få betyr noe for porsjonen: poteten i fiskegryten og karrigryten,
+3. **13 retter har minst én mengde som bør rettes**, i alt 13 linjer. Bare få betyr noe for porsjonen: poteten i fiskegryten,
    risen i tofuretten, osten i omeletten og agurken i tzatzikien. Rettelsene løser ikke forskjellene i energi.
 4. **Lav energi betyr oftest manglende tilbehør eller mye vann, ikke for liten porsjon.** Det gjelder rød linsesuppe, kylling i
    folie, lysing, frikadeller, frittata og kyllinggryte. De bør beholde porsjonstallet og merkes som retter som trenger tilbehør.
@@ -46,7 +46,7 @@ A = datafeil, B = lite egnet porsjon i kilden, C = trenger eller forutsetter til
 | Koshary med ris, linser, makaroni og tomatsaus | 7 (kilde) | 309 | 328 | A, B | **5** | 460 | ca. 380 g | middels |
 | Osteomelett | 2 (anslag) | 421 | 499 | A, E | 2 | 499 | ca. 160 g | middels |
 | Fiskegryte med potet, paprika og tomat | 4 (anslag) | 475 | 555 | A, E | 4 | 555 | ca. 510 g | lav |
-| Karrigryte med potet og kikerter | 5 (kilde) | 442 | 512 | A, C | 5 | 512 | ca. 390 g | middels |
+| Karrigryte med potet og kikerter | 5 (kilde) | 442 | 437 | A, C, F | 5 | 437 | ca. 300 g | middels |
 | Falafel | 6 (anslag) | 587 | 551 | A, C, F | 6 | 551 | ca. 240 g | middels |
 | Ovnsbakt lysing med urter og pinjekjerner | 2 (kilde) | 301 | – | C, F | 2 | 301 | ca. 230 g | middels |
 | Italiensk kyllinggryte med tomat og sopp | 4 (kilde) | 368 | – | B, C, F | 4 | 368 | ca. 480 g | middels |
@@ -63,18 +63,18 @@ A = datafeil, B = lite egnet porsjon i kilden, C = trenger eller forutsetter til
 |---|---|---:|---:|---|---:|---:|---:|---|
 | Gresk salat med vannmelon og feta | 2 (anslag) | 634 | – | D, F | **4** | 317 | ca. 150 g | middels |
 | Gazpacho | 4 (anslag) | 250 | – | E | 4 | 250 | ca. 410 g | lav |
-| Grønnsaksuppe | 7 (intervall) | 46 | 68 | A, E | 7 | 68 | ca. 310 g | middels |
+| Grønnsaksuppe | 7 (intervall) | 46 | – | E, F | 7 | 46 | ca. 280 g | middels |
 | Gulrotsuppe | 6 (anslag) | 126 | 122 | A, E | 6 | 122 | ca. 330 g | middels |
 | Bruschetta | 8 (anslag) | 105 | – | C, F | 8 | 105 | ca. 35 g | middels |
 | Caprese-salat | 2 (intervall) | 126 | – | E, F | 2 | 126 | ca. 85 g | lav |
-| Guacamole | 6 (anslag) | 254 | – | E | **8** | 190 | ca. 100 g | middels |
+| Guacamole | 6 (anslag) | 254 | – | E, F | **8** | 190 | ca. 100 g | middels |
 | Salsa | 10 (anslag) | 14 | – | E | 10 | 14 | ca. 60 g | lav |
 | Pico de gallo | 6 (anslag) | 11 | 13 | A, E | 6 | 13 | ca. 75 g | lav |
 | Potetmos | 4 (kilde) | 318 | 282 | A, E | 4 | 282 | ca. 230 g | lav |
 | Søtpotetfries med lønnesirup | 4 (anslag) | 381 | – | E, F | 4 | 381 | ca. 180 g | middels |
 | Tabbouleh | 8 (kilde) | 201 | – | E | 8 | 201 | ca. 150 g | lav |
 | Timatim fitfit (etiopisk tomatsalat) | 4 (kilde) | 91 | 84 | A, E | 4 | 84 | ca. 130 g | lav |
-| Tzatziki | 4 (anslag) | 142 | 134 | A, B | **6** | 90 | ca. 100 g | middels |
+| Tzatziki | 4 (anslag) | 142 | 134 | A, F | **6** | 90 | ca. 100 g | middels |
 | Bananbrød | 12 (anslag) | 251 | – | E | 12 | 251 | ca. 85 g | lav |
 
 ## Foreslåtte rettelser av mengder
@@ -86,20 +86,24 @@ A = datafeil, B = lite egnet porsjon i kilden, C = trenger eller forutsetter til
 | Koshary med ris, linser, makaroni og tomatsaus | pasta | 82,9 g | 122 g | USDA FoodData Central, SR Legacy: 122 g per kopp tørr albuemakaroni | høy |
 | Osteomelett | gulost, Pepper Jack | 25 g | 70 g | USDA FoodData Central, SR Legacy: Monterey-ost, 1 skive = 28 g | middels |
 | Fiskegryte med potet, paprika og tomat | potet | 200 g | 600 g | Bakepotet i norske butikker: 250 g (4 stk per kg) til 360 g, lest i Kassalapp 31.12.2026. 300 g er valgt som rund verdi. USDA FoodData Central, SR Legacy: stor potet 369 g | middels |
-| Karrigryte med potet og kikerter | potet | 165 g | 639 g | USDA FoodData Central, SR Legacy: middels potet med skall 213 g. Kilden ber ikke om å skrelle | middels |
 | Karrigryte med potet og kikerter | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels |
 | Falafel | tørkede kikerter | 480 g | 400 g | Kildens eget volummål (2 kopper) og USDA FoodData Central, SR Legacy: 200 g per kopp tørre kikerter | middels |
 | Ovnsbakt laks med chilisaus, ris og grønnsaker | gulrot | 100 g | 89 g | Matvaretabellen: 89 % av gulroten er spiselig. Kilden sier «Peel the carrots» | middels |
-| Grønnsaksuppe | potet | 55 g | 213 g | USDA FoodData Central, SR Legacy: middels potet 213 g | lav |
-| Grønnsaksuppe | nepe | 40 g | 122 g | USDA FoodData Central, SR Legacy: middels nepe 122 g | lav |
 | Gulrotsuppe | gulrot | 800 g | 712 g | Matvaretabellen: 89 % av gulroten er spiselig. Oppskriften sier at den skal skrelles | middels |
 | Pico de gallo | hakket tomat | 260,2 g | 360 g | USDA FoodData Central, SR Legacy: 180 g per kopp hakket tomat | middels |
 | Potetmos | potet | 1000 g | 820 g | Matvaretabellen: 82 % av poteten er spiselig. Kilden sier «Peel the potatoes» | middels |
 | Timatim fitfit (etiopisk tomatsalat) | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels |
 | Tzatziki | små agurker | 650 g | 316 g | USDA FoodData Central, SR Legacy: liten agurk 158 g | middels |
 
-Et felles mønster er at norske stykkvekter brukes på amerikanske oppskrifter: Matvaretabellens middels potet er 55 g, USDAs er 213 g. Det rammer
-også nye oppskrifter. Matvaretabellen har dessuten bare én vekt for løk og agurk, så «small» får vekten til en vanlig.
+I tofuretten og falafelen har vi skrevet av kilden riktig, men kilden motsier seg selv (½ kopp ris kan ikke veie 120 g). Der velger vi volumet. For poteten
+i fiskegryten er det dokumentert at 100 g er feil, mens 300 g per stykk er valgt innenfor 250–370 g.
+
+### Metodefunn: stykkvekter for amerikanske kilder
+
+Norske stykkvekter brukes på amerikanske oppskrifter. Matvaretabellens middels potet er 55 g, USDAs er 213 g. Når kilden oppgir størrelsen, er det en feil
+som kan rettes, og rettelsen står i tabellen over. Når kilden bare sier «3 potatoes», er det et valg av standardvekt, og da foreslår vi ingen retting nå. Det gjelder
+poteten i karrigryten (165 g mot 639 g) og potet og nepe i grønnsaksuppen (55 g mot 213 g, 40 g mot 122 g). Porsjonstallene blir de samme uansett. Valget bør
+gjøres én gang for alle oppskrifter, fordi det også rammer nye. Matvaretabellen har dessuten bare én vekt for løk og agurk, så «small» får vekten til en vanlig.
 
 ## Kontrollert og funnet i orden
 
@@ -116,3 +120,6 @@ også nye oppskrifter. Matvaretabellen har dessuten bare én vekt for løk og ag
 - Olje i falafel, ris med tofu og gresk salat: hvor mye som blir igjen i pannen eller bollen.
 - Spagetti med laks: om «cream» er kremfløte eller matfløte.
 - Pakker, bunter og brød uten oppgitt størrelse.
+- Poteter og neper uten oppgitt størrelse, se metodefunnet.
+- Antall porsjoner av guacamole og tzatziki. Kildene oppgir ikke noe, så 8 og 6 er våre anslag.
+- Lasagne: Peder har selv oppgitt 4. Det bevares som kildens tall, også om standardporsjonen blir 5.
