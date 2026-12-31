@@ -257,11 +257,6 @@ men en sak lages bare når retten krysser en grense eller energien endres mer en
 svarte bønner (157), lasagne (891), ris med tofu (1216) og spagetti med laks (1309). Vurderingen av fullstendighet kan gi noen flere.
 De fleste nye retter vil derfor passere uten arbeid utover ett felt og én setning.
 
-## 9. Foreløpig faglig syn på modellene
+## 9. Vurdering av modellene
 
-Endelig vurdering kommer når simuleringen er kjørt.
-
-- **A og B** beholder forskjeller som ikke sier noe om maten, men om kildens vaner. B er likevel et nødvendig første steg.
-- **C frarådes.** Den gir urimelig store porsjoner av supper og grønnsaksretter, og gir energitett mat en fordel i pris per porsjon.
-- **D** er bedre, men vurderer kjøtt og fisk uten tilbehør som for små måltider.
-- **E** svarer best på det faglige problemet. Risikoen er mer skjønn. Derfor er kildens antall utgangspunktet, og bare avvik vurderes.
+Den faglige vurderingen av modell A–E står i [modellvurdering.md](modellvurdering.md).
