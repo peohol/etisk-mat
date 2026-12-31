@@ -1,0 +1,5390 @@
+{
+  "recipes": [
+    {
+      "recipeId": "recipe-amerikanske-pannekaker",
+      "slug": "amerikanske-pannekaker",
+      "title": "Amerikanske pannekaker",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "frokost",
+          "kveldsmat"
+        ],
+        "servingRoles": [
+          "hovedrett",
+          "dessert"
+        ],
+        "dishTypes": [
+          "pannekaker_vafler"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pancakes_(North_American)",
+      "servings": {
+        "registered": 3,
+        "basis": "kilde",
+        "sourceText": "servings = 3"
+      },
+      "total": {
+        "kcal": 666,
+        "rawGrams": 445,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 222,
+        "rawGrams": 148,
+        "waterGrams": 0,
+        "proteinGrams": 10.3,
+        "saltGrams": 0.8,
+        "nok": 4.1
+      },
+      "kcalPer100g": {
+        "withWater": 150,
+        "withoutWater": 150
+      },
+      "lines": [
+        {
+          "name": "hvetemel",
+          "source": [
+            "120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)"
+          ],
+          "grams": 120,
+          "kcal": 412,
+          "note": "siktet, sammalt eller halvt av hver"
+        },
+        {
+          "name": "bakepulver",
+          "source": [
+            "1 ½ tsp baking powder"
+          ],
+          "grams": 6.8,
+          "kcal": 12
+        },
+        {
+          "name": "en klype salt",
+          "source": [
+            "1 pinch salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype"
+        },
+        {
+          "name": "melk",
+          "source": [
+            "250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk)"
+          ],
+          "grams": 250,
+          "kcal": 108,
+          "note": "eller kjernemelk, eller halvt av hver"
+        },
+        {
+          "name": "egg",
+          "source": [
+            "1 egg, separated"
+          ],
+          "grams": 55,
+          "kcal": 82
+        },
+        {
+          "name": "sukker",
+          "source": [
+            "1 tbsp white sugar (optional)"
+          ],
+          "grams": 13.5,
+          "kcal": 54,
+          "note": "valgfritt"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-arme-riddere",
+      "slug": "arme-riddere",
+      "title": "Arme riddere",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "frokost",
+          "kveldsmat"
+        ],
+        "servingRoles": [
+          "hovedrett",
+          "dessert"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Toast",
+      "servings": {
+        "registered": 3,
+        "basis": "intervall",
+        "sourceText": "Servings=    2-3"
+      },
+      "total": {
+        "kcal": 501,
+        "rawGrams": 255,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 167,
+        "rawGrams": 85,
+        "waterGrams": 0,
+        "proteinGrams": 6.6,
+        "saltGrams": 1.1,
+        "nok": 6.8
+      },
+      "kcalPer100g": {
+        "withWater": 196,
+        "withoutWater": 196
+      },
+      "lines": [
+        {
+          "name": "egg",
+          "source": [
+            "1 egg"
+          ],
+          "grams": 55,
+          "kcal": 82
+        },
+        {
+          "name": "melk",
+          "source": [
+            "About ¼ cup (60 ml / 2 oz) milk or cream (more for softer, less eggy French toast; less for firmer, more eggy toast)"
+          ],
+          "grams": 60,
+          "kcal": 26,
+          "note": "eller fløte; mer gir mykere arme riddere, mindre gir fastere"
+        },
+        {
+          "name": "loff",
+          "source": [
+            "2–3 slices bread (see notes)"
+          ],
+          "grams": 120,
+          "kcal": 306,
+          "note": "helst brød med fast skorpe"
+        },
+        {
+          "name": "smør til steking",
+          "source": [
+            "Butter, margarine, or cooking oil"
+          ],
+          "grams": 9,
+          "kcal": 67,
+          "note": "anslått mengde; til steking; eller margarin eller matolje"
+        },
+        {
+          "name": "vaniljeekstrakt",
+          "source": [
+            "½ teaspoon vanilla extract or similar"
+          ],
+          "grams": 2.5,
+          "kcal": 0
+        },
+        {
+          "name": "malt kanel",
+          "source": [
+            "¼–1 teaspoon nutmeg, cinnamon or other powdered spices suitable for sweet foods"
+          ],
+          "grams": 4,
+          "kcal": 10,
+          "note": "eller muskatnøtt eller annet malt krydder som passer til søt mat"
+        },
+        {
+          "name": "sukker",
+          "source": [
+            "½ teaspoon sugar or honey"
+          ],
+          "grams": 2.3,
+          "kcal": 9,
+          "note": "eller honning"
+        },
+        {
+          "name": "salt",
+          "source": [
+            "¼ teaspoon salt"
+          ],
+          "grams": 1.6,
+          "kcal": 0
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "¼ teaspoon pepper"
+          ],
+          "grams": 0.8,
+          "kcal": 2
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-auberginepanne-med-kikerter-og-brokkoli",
+      "slug": "auberginepanne-med-kikerter-og-brokkoli",
+      "title": "Auberginepanne med kikerter og brokkoli",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "gryterett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Eggplant_and_Chickpea_Skillet",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "Servings = 4"
+      },
+      "total": {
+        "kcal": 1388,
+        "rawGrams": 1704,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 347,
+        "rawGrams": 426,
+        "waterGrams": 0,
+        "proteinGrams": 12.5,
+        "saltGrams": 0.4,
+        "nok": 31.5
+      },
+      "kcalPer100g": {
+        "withWater": 81,
+        "withoutWater": 81
+      },
+      "lines": [
+        {
+          "name": "olivenolje",
+          "source": [
+            "1 tbsp olive oil"
+          ],
+          "grams": 13.5,
+          "kcal": 120
+        },
+        {
+          "name": "paprika, grønn",
+          "source": [
+            "1 green bell pepper, diced"
+          ],
+          "grams": 145,
+          "kcal": 30
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 cloves garlic, chopped"
+          ],
+          "grams": 6,
+          "kcal": 6
+        },
+        {
+          "name": "liten aubergine",
+          "source": [
+            "1 small eggplant (aubergine) or 2 Italian eggplants, quartered and sliced"
+          ],
+          "grams": 285,
+          "kcal": 74,
+          "note": "liten, eller 2 små italienske auberginer"
+        },
+        {
+          "name": "sjampinjong",
+          "source": [
+            "6–8 mushrooms, sliced"
+          ],
+          "grams": 144,
+          "kcal": 24,
+          "note": "eller annen sopp"
+        },
+        {
+          "name": "hermetiske tomater i terninger",
+          "source": [
+            "1 can (15 oz / 400 g) diced tomatoes"
+          ],
+          "grams": 400,
+          "kcal": 84,
+          "note": "1 boks, med væsken"
+        },
+        {
+          "name": "hermetiske kikerter",
+          "source": [
+            "1 can (15 oz / 400 g) chickpeas, drained"
+          ],
+          "grams": 240,
+          "kcal": 226,
+          "note": "1 boks, uten væsken"
+        },
+        {
+          "name": "estragon",
+          "source": [
+            "½ tsp tarragon"
+          ],
+          "grams": 0.5,
+          "kcal": 2
+        },
+        {
+          "name": "brokkoli",
+          "source": [
+            "2–3 cups (200–250 g) broccoli, cut into small florets"
+          ],
+          "grams": 250,
+          "kcal": 65
+        },
+        {
+          "name": "fersk basilikum",
+          "source": [
+            "8–12 fresh basil leaves (preferably Thai basil)"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "gjerne thaibasilikum"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "nykvernet pepper etter smak",
+          "source": [
+            "freshly ground black pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "ris til servering",
+          "source": [
+            "rice or couscous"
+          ],
+          "grams": 220,
+          "kcal": 755,
+          "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller couscous"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-bananbrod",
+      "slug": "bananbrod",
+      "title": "Bananbrød",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "mellommaltid"
+        ],
+        "servingRoles": [
+          "snacks"
+        ],
+        "dishTypes": [
+          "kake"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I",
+      "servings": {
+        "registered": 12,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 3012,
+        "rawGrams": 1122,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 251,
+        "rawGrams": 94,
+        "waterGrams": 0,
+        "proteinGrams": 4.4,
+        "saltGrams": 0.4,
+        "nok": 5.1
+      },
+      "kcalPer100g": {
+        "withWater": 268,
+        "withoutWater": 268
+      },
+      "lines": [
+        {
+          "name": "sukker",
+          "source": [
+            "White sugar, 1 cup (200 g)"
+          ],
+          "grams": 200,
+          "kcal": 800
+        },
+        {
+          "name": "romtemperert smør",
+          "source": [
+            "Butter, softened, ½ cup (113 g)"
+          ],
+          "grams": 113,
+          "kcal": 841
+        },
+        {
+          "name": "moden banan",
+          "source": [
+            "Bananas (the riper the better), mashed, 3 ea. (243–456 g)"
+          ],
+          "grams": 360,
+          "kcal": 317
+        },
+        {
+          "name": "egg",
+          "source": [
+            "Eggs, 2 ea. (100 g)"
+          ],
+          "grams": 110,
+          "kcal": 164
+        },
+        {
+          "name": "hvetemel",
+          "source": [
+            "All-purpose flour, 2 cups (250 g)"
+          ],
+          "grams": 250,
+          "kcal": 858
+        },
+        {
+          "name": "natron",
+          "source": [
+            "Baking soda, ½ tsp (2.3 g)"
+          ],
+          "grams": 2.3,
+          "kcal": 0
+        },
+        {
+          "name": "kjernemelk",
+          "source": [
+            "Sour milk or buttermilk, ⅓ cup (81 g)"
+          ],
+          "grams": 81,
+          "kcal": 35,
+          "note": "eller surmelk"
+        },
+        {
+          "name": "salt",
+          "source": [
+            "Salt, ¼ tsp (1.5 g)"
+          ],
+          "grams": 1.6,
+          "kcal": 0
+        },
+        {
+          "name": "vaniljeekstrakt",
+          "source": [
+            "Vanilla extract, 1 tsp (4.2 g)"
+          ],
+          "grams": 4.2,
+          "kcal": 0
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-bruschetta",
+      "slug": "bruschetta",
+      "title": "Bruschetta",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "forrett",
+          "smarett"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Bruschetta",
+      "servings": {
+        "registered": 8,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 840,
+        "rawGrams": 293,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 105,
+        "rawGrams": 37,
+        "waterGrams": 0,
+        "proteinGrams": 2.9,
+        "saltGrams": 0.3,
+        "nok": 3
+      },
+      "kcalPer100g": {
+        "withWater": 287,
+        "withoutWater": 287
+      },
+      "lines": [
+        {
+          "name": "loff",
+          "source": [
+            "1 loaf of Italian or French bread, sliced ½ inch thick on the bias"
+          ],
+          "grams": 250,
+          "kcal": 638,
+          "note": "vanlig norsk brød, 250 g; helt brød"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "½ head garlic"
+          ],
+          "grams": 22.5,
+          "kcal": 24,
+          "note": "halvt hode"
+        },
+        {
+          "name": "salt til dryssing",
+          "source": [
+            "Kosher salt or sea salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "til dryssing, etter behov"
+        },
+        {
+          "name": "malt pepper til dryssing",
+          "source": [
+            "Freshly-ground black pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "til dryssing, etter behov"
+        },
+        {
+          "name": "olivenolje til ringling",
+          "source": [
+            "Extra-virgin olive oil"
+          ],
+          "grams": 20,
+          "kcal": 178,
+          "note": "anslått mengde; til ringling"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-caprese-salat",
+      "slug": "caprese-salat",
+      "title": "Caprese-salat",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "forrett",
+          "smarett"
+        ],
+        "dishTypes": [
+          "salat"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Caprese_Salad",
+      "servings": {
+        "registered": 2,
+        "basis": "intervall",
+        "sourceText": "Servings = 1–2"
+      },
+      "total": {
+        "kcal": 252,
+        "rawGrams": 176,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 126,
+        "rawGrams": 88,
+        "waterGrams": 0,
+        "proteinGrams": 5.7,
+        "saltGrams": 0.2,
+        "nok": 12.9
+      },
+      "kcalPer100g": {
+        "withWater": 143,
+        "withoutWater": 143
+      },
+      "lines": [
+        {
+          "name": "middels stor tomat",
+          "source": [
+            "1 medium tomato"
+          ],
+          "grams": 95,
+          "kcal": 11,
+          "note": "middels stor"
+        },
+        {
+          "name": "noen blader basilikum",
+          "source": [
+            "A few basil leaves"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "noen blader"
+        },
+        {
+          "name": "fersk mozzarella",
+          "source": [
+            "about ¾ the weight of Mozzarella cheese as the tomato, sliced"
+          ],
+          "grams": 71,
+          "kcal": 151,
+          "note": "ca. ¾ av tomatens vekt"
+        },
+        {
+          "name": "olivenolje til dryssing",
+          "source": [
+            "Olive oil"
+          ],
+          "grams": 10,
+          "kcal": 89,
+          "note": "anslått mengde; til dryssing"
+        },
+        {
+          "name": "balsamicoeddik til dryssing",
+          "source": [
+            "Balsamic vinegar"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "til dryssing"
+        },
+        {
+          "name": "italiensk krydder",
+          "source": [
+            "Italian seasoning or oregano and pepper (optional)"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "eller oregano og pepper"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-falafel",
+      "slug": "falafel",
+      "title": "Falafel",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett",
+          "smarett"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Falafel",
+      "servings": {
+        "registered": 6,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 3522,
+        "rawGrams": 1277,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 587,
+        "rawGrams": 213,
+        "waterGrams": 0,
+        "proteinGrams": 22.5,
+        "saltGrams": 1.1,
+        "nok": 17.7
+      },
+      "kcalPer100g": {
+        "withWater": 276,
+        "withoutWater": 276
+      },
+      "lines": [
+        {
+          "name": "tørkede kikerter",
+          "source": [
+            "2 cups (480 g) chickpeas, drained"
+          ],
+          "grams": 480,
+          "kcal": 1291,
+          "note": "bløtlagt over natten"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "4 cloves of garlic, peeled and sliced"
+          ],
+          "grams": 12,
+          "kcal": 13
+        },
+        {
+          "name": "hakket persille",
+          "source": [
+            "4 tablespoon parsley, chopped"
+          ],
+          "grams": 7.2,
+          "kcal": 2
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 onion, cut into chunks"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "malt korianderfrø",
+          "source": [
+            "1 teaspoon (0.25 g) ground coriander"
+          ],
+          "grams": 2,
+          "kcal": 7
+        },
+        {
+          "name": "malt spisskummen",
+          "source": [
+            "1 teaspoon (0.75 g) ground cumin"
+          ],
+          "grams": 3,
+          "kcal": 13
+        },
+        {
+          "name": "kajennepepper",
+          "source": [
+            "1 teaspoon (0.46 g) cayenne pepper"
+          ],
+          "grams": 3,
+          "kcal": 9
+        },
+        {
+          "name": "bakepulver",
+          "source": [
+            "1 teaspoon baking powder"
+          ],
+          "grams": 4.5,
+          "kcal": 8
+        },
+        {
+          "name": "hvetemel",
+          "source": [
+            "6 tablespoon flour"
+          ],
+          "grams": 49.5,
+          "kcal": 170
+        },
+        {
+          "name": "solsikkeolje",
+          "source": [
+            "½ cup vegetable oil (sunflower or corn oil) for frying"
+          ],
+          "grams": 106.2,
+          "kcal": 938,
+          "note": "til steking (solsikke- eller maisolje)"
+        },
+        {
+          "name": "pitabrød til servering",
+          "source": [],
+          "grams": 450,
+          "kcal": 1026,
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
+      "slug": "fiskegryte-med-potet-paprika-og-tomat",
+      "title": "Fiskegryte med potet, paprika og tomat",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "forrett",
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "gryterett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chraime_(Sephardic_Fish_and_Vegetable_Casserole)",
+      "servings": {
+        "registered": 4,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 1900,
+        "rawGrams": 1974,
+        "waterGrams": 237
+      },
+      "perServing": {
+        "kcal": 475,
+        "rawGrams": 493,
+        "waterGrams": 59,
+        "proteinGrams": 36.1,
+        "saltGrams": 0.8,
+        "nok": 58.7
+      },
+      "kcalPer100g": {
+        "withWater": 96,
+        "withoutWater": 109
+      },
+      "lines": [
+        {
+          "name": "potet",
+          "source": [
+            "2 large baking potatoes"
+          ],
+          "grams": 200,
+          "kcal": 160,
+          "note": "store bakepoteter"
+        },
+        {
+          "name": "middels store paprika",
+          "source": [
+            "2 medium red bell peppers, cored, seeded, and cut into ½-inch thick wedges"
+          ],
+          "grams": 290,
+          "kcal": 75,
+          "note": "middels store, uten frø"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "5 garlic cloves, peeled and smashed"
+          ],
+          "grams": 15,
+          "kcal": 16
+        },
+        {
+          "name": "liten jalapeño",
+          "source": [
+            "1 small jalapeño or other hot chili pepper, quartered and seeded"
+          ],
+          "grams": 14,
+          "kcal": 4,
+          "note": "liten, uten frø, eller en annen sterk chili"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt, to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "torskefilet",
+          "source": [
+            "1¼–1½ pounds of white fish fillets (e.g. sole, halibut, or cod)"
+          ],
+          "grams": 681,
+          "kcal": 538,
+          "note": "eller annen hvit fisk, for eksempel kveite eller tunge"
+        },
+        {
+          "name": "paprikapulver",
+          "source": [
+            "1 tablespoon sweet paprika"
+          ],
+          "grams": 9,
+          "kcal": 28,
+          "note": "mildt"
+        },
+        {
+          "name": "tomat",
+          "source": [
+            "3 ripe tomatoes, coarsely chopped"
+          ],
+          "grams": 285,
+          "kcal": 34,
+          "note": "modne"
+        },
+        {
+          "name": "fersk hakket koriander",
+          "source": [
+            "1 cup chopped fresh cilantro or parsley"
+          ],
+          "grams": 11.9,
+          "kcal": 3,
+          "note": "eller fersk persille"
+        },
+        {
+          "name": "vann",
+          "source": [
+            "1 cup water"
+          ],
+          "grams": 237,
+          "kcal": 0
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "⅓ cup olive oil"
+          ],
+          "grams": 71.1,
+          "kcal": 634
+        },
+        {
+          "name": "grovt salt etter smak",
+          "source": [
+            "Coarse salt, to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak, til å strø over"
+        },
+        {
+          "name": "challah",
+          "source": [
+            "challah"
+          ],
+          "grams": 160,
+          "kcal": 408,
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-frikadeller-av-kalv-og-svin",
+      "slug": "frikadeller-av-kalv-og-svin",
+      "title": "Frikadeller av kalv og svin",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)",
+      "servings": {
+        "registered": 4,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 1512,
+        "rawGrams": 815,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 378,
+        "rawGrams": 204,
+        "waterGrams": 0,
+        "proteinGrams": 28.9,
+        "saltGrams": 0.6,
+        "nok": 41.9
+      },
+      "kcalPer100g": {
+        "withWater": 185,
+        "withoutWater": 185
+      },
+      "lines": [
+        {
+          "name": "kvernet kalvekjøtt",
+          "source": [
+            "250 grams (about 0.5 lb) ground veal"
+          ],
+          "grams": 250,
+          "kcal": 493
+        },
+        {
+          "name": "kvernet svinekjøtt",
+          "source": [
+            "250 grams ground pork"
+          ],
+          "grams": 250,
+          "kcal": 405
+        },
+        {
+          "name": "stort egg",
+          "source": [
+            "1 large egg"
+          ],
+          "grams": 55,
+          "kcal": 82,
+          "note": "stort"
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 onion, finely chopped"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "brødsmuler",
+          "source": [
+            "20% by volume (about ¾ cup) of bread crumbs"
+          ],
+          "grams": 71.2,
+          "kcal": 269
+        },
+        {
+          "name": "pepper etter smak",
+          "source": [
+            "Pepper to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "tørket persille etter smak",
+          "source": [
+            "Ground parsley to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "rikelig med smør til steking",
+          "source": [
+            "Butter"
+          ],
+          "grams": 29,
+          "kcal": 216,
+          "note": "anslått mengde; rikelig, til steking"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "Minced garlic (optional)"
+          ],
+          "grams": null,
+          "kcal": null
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-frittata-med-asparges",
+      "slug": "frittata-med-asparges",
+      "title": "Frittata med asparges",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "Servings = 4"
+      },
+      "total": {
+        "kcal": 1300,
+        "rawGrams": 786,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 325,
+        "rawGrams": 197,
+        "waterGrams": 0,
+        "proteinGrams": 20.1,
+        "saltGrams": 0.9,
+        "nok": 35.3
+      },
+      "kcalPer100g": {
+        "withWater": 165,
+        "withoutWater": 165
+      },
+      "lines": [
+        {
+          "name": "olivenolje",
+          "source": [
+            "1 tablespoon olive oil"
+          ],
+          "grams": 13.5,
+          "kcal": 120
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 garlic cloves, minced"
+          ],
+          "grams": 6,
+          "kcal": 6
+        },
+        {
+          "name": "fersk asparges",
+          "source": [
+            "1 bunch of fresh asparagus, trimmed and chopped"
+          ],
+          "grams": 133,
+          "kcal": 29,
+          "note": "vanlig norsk bunt, 133 g spiselig vekt"
+        },
+        {
+          "name": "store egg",
+          "source": [
+            "8 large eggs"
+          ],
+          "grams": 440,
+          "kcal": 656,
+          "note": "store"
+        },
+        {
+          "name": "melk",
+          "source": [
+            "3 teaspoons milk (whole fat milk is best, but part skim would be fine)"
+          ],
+          "grams": 15,
+          "kcal": 6,
+          "note": "helst helmelk"
+        },
+        {
+          "name": "fersk hakket basilikum",
+          "source": [
+            "2 teaspoons chopped fresh basil or 1 teaspoon dried basil"
+          ],
+          "grams": 0.5,
+          "kcal": 0,
+          "note": "eller 1 ts tørket basilikum"
+        },
+        {
+          "name": "en klype salt",
+          "source": [
+            "1 pinch of salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype"
+        },
+        {
+          "name": "en klype malt pepper",
+          "source": [
+            "1 pinch of ground black pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype"
+        },
+        {
+          "name": "revet parmesan",
+          "source": [
+            "3 tablespoons grated Parmesan cheese"
+          ],
+          "grams": 18,
+          "kcal": 75
+        },
+        {
+          "name": "loff til servering",
+          "source": [
+            "crusty bread"
+          ],
+          "grams": 160,
+          "kcal": 408,
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-gazpacho",
+      "slug": "gazpacho",
+      "title": "Gazpacho",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "forrett",
+          "smarett"
+        ],
+        "dishTypes": [
+          "suppe"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Gazpacho",
+      "servings": {
+        "registered": 4,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 1000,
+        "rawGrams": 1668,
+        "waterGrams": 240
+      },
+      "perServing": {
+        "kcal": 250,
+        "rawGrams": 417,
+        "waterGrams": 60,
+        "proteinGrams": 6.4,
+        "saltGrams": 0.6,
+        "nok": 31.3
+      },
+      "kcalPer100g": {
+        "withWater": 60,
+        "withoutWater": 70
+      },
+      "lines": [
+        {
+          "name": "loff, et par dager gammelt",
+          "source": [
+            "2 oz (50 g) 2–3 day-old white bread (optional—leave out for a thinner soup)"
+          ],
+          "grams": 50,
+          "kcal": 128,
+          "note": "til suppen"
+        },
+        {
+          "name": "tomat",
+          "source": [
+            "1 lb (450 g) tomatoes, skinned and quartered"
+          ],
+          "grams": 450,
+          "kcal": 54
+        },
+        {
+          "name": "paprika, grønn",
+          "source": [
+            "½ lb (225 g) green bell peppers, seeded and trimmed"
+          ],
+          "grams": 225,
+          "kcal": 47
+        },
+        {
+          "name": "agurk",
+          "source": [
+            "½ cucumber, peeled and cut in chunks"
+          ],
+          "grams": 162.5,
+          "kcal": 15
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "1 clove of garlic"
+          ],
+          "grams": 3,
+          "kcal": 3
+        },
+        {
+          "name": "løk",
+          "source": [
+            "½ mild Spanish onion, chopped"
+          ],
+          "grams": 80,
+          "kcal": 24,
+          "note": "mild"
+        },
+        {
+          "name": "vineddik",
+          "source": [
+            "1 tbsp white or red wine vinegar"
+          ],
+          "grams": 15,
+          "kcal": 1,
+          "note": "hvit eller rød"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tbsp olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "chilipepper",
+          "source": [
+            "¼ chile pepper, seeds removed (optional)"
+          ],
+          "grams": 1.8,
+          "kcal": 1
+        },
+        {
+          "name": "iskaldt vann",
+          "source": [
+            "⅓ pt (2.4 dl) iced water"
+          ],
+          "grams": 240,
+          "kcal": 0
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Sea salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak, havsalt"
+        },
+        {
+          "name": "pepper etter smak",
+          "source": [
+            "Black pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak, sort"
+        },
+        {
+          "name": "tomat",
+          "source": [
+            "1 tomato, skinned and diced fine"
+          ],
+          "grams": 95,
+          "kcal": 11
+        },
+        {
+          "name": "paprika, grønn",
+          "source": [
+            "½ green bell pepper, diced fine"
+          ],
+          "grams": 72.5,
+          "kcal": 15
+        },
+        {
+          "name": "agurk",
+          "source": [
+            "¼ peeled cucumber, diced fine"
+          ],
+          "grams": 81.3,
+          "kcal": 7
+        },
+        {
+          "name": "loff",
+          "source": [
+            "bread"
+          ],
+          "grams": 160,
+          "kcal": 408,
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person"
+        },
+        {
+          "name": "olivenolje til steking av brødet",
+          "source": [],
+          "grams": 5,
+          "kcal": 45,
+          "note": "anslått mengde; til steking av brødet"
+        },
+        {
+          "name": "fersk koriander",
+          "source": [
+            "Cilantro (optional)"
+          ],
+          "grams": null,
+          "kcal": null
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-gresk-salat",
+      "slug": "gresk-salat-med-vannmelon-og-feta",
+      "title": "Gresk salat med vannmelon og feta",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "smarett",
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "salat"
+        ]
+      },
+      "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198",
+      "servings": {
+        "registered": 2,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 1268,
+        "rawGrams": 627,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 634,
+        "rawGrams": 314,
+        "waterGrams": 0,
+        "proteinGrams": 19.6,
+        "saltGrams": 4.3,
+        "nok": 59.1
+      },
+      "kcalPer100g": {
+        "withWater": 202,
+        "withoutWater": 202
+      },
+      "lines": [
+        {
+          "name": "vannmelon",
+          "source": [
+            "200 g vannmelon"
+          ],
+          "grams": 200,
+          "kcal": 72
+        },
+        {
+          "name": "feta",
+          "source": [
+            "200 g fetaost"
+          ],
+          "grams": 200,
+          "kcal": 520
+        },
+        {
+          "name": "rødløk",
+          "source": [
+            "1/2 rødløk"
+          ],
+          "grams": 80,
+          "kcal": 24
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "75 ml olivenolje"
+          ],
+          "grams": 67.5,
+          "kcal": 602
+        },
+        {
+          "name": "balsamicoeddik",
+          "source": [
+            "75 ml balsamicoeddik"
+          ],
+          "grams": 75,
+          "kcal": 47
+        },
+        {
+          "name": "havsalt",
+          "source": [
+            "1/2 ts havsalt"
+          ],
+          "grams": 3.3,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "1/2 ts pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-gronnsaksuppe",
+      "slug": "gronnsaksuppe",
+      "title": "Grønnsaksuppe",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "forrett",
+          "smarett"
+        ],
+        "dishTypes": [
+          "suppe"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
+      "servings": {
+        "registered": 7,
+        "basis": "intervall",
+        "sourceText": "servings=6–8"
+      },
+      "total": {
+        "kcal": 322,
+        "rawGrams": 2180,
+        "waterGrams": 1420
+      },
+      "perServing": {
+        "kcal": 46,
+        "rawGrams": 311,
+        "waterGrams": 203,
+        "proteinGrams": 1.5,
+        "saltGrams": 0.1,
+        "nok": 9.7
+      },
+      "kcalPer100g": {
+        "withWater": 15,
+        "withoutWater": 42
+      },
+      "lines": [
+        {
+          "name": "løk",
+          "source": [
+            "1 onion"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "nepe",
+          "source": [
+            "1 turnip"
+          ],
+          "grams": 40,
+          "kcal": 12
+        },
+        {
+          "name": "potet",
+          "source": [
+            "1 potatoes, pared"
+          ],
+          "grams": 55,
+          "kcal": 44
+        },
+        {
+          "name": "gulrot",
+          "source": [
+            "1 carrot"
+          ],
+          "grams": 80,
+          "kcal": 20
+        },
+        {
+          "name": "stangselleri",
+          "source": [
+            "1 head of celery"
+          ],
+          "grams": 380,
+          "kcal": 61,
+          "note": "helt hode"
+        },
+        {
+          "name": "vann",
+          "source": [
+            "3 pints water"
+          ],
+          "grams": 1420,
+          "kcal": 0
+        },
+        {
+          "name": "loff",
+          "source": [
+            "1 slice of bread, toasted and buttered"
+          ],
+          "grams": 40,
+          "kcal": 102
+        },
+        {
+          "name": "smør til brødskiven",
+          "source": [
+            "1 slice of bread, toasted and buttered"
+          ],
+          "grams": 5,
+          "kcal": 37,
+          "note": "anslått mengde; til brødskiven"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-guacamole",
+      "slug": "guacamole",
+      "title": "Guacamole",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor",
+          "snacks"
+        ],
+        "dishTypes": [
+          "dipp_rore"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I",
+      "servings": {
+        "registered": 6,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 1524,
+        "rawGrams": 805,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 254,
+        "rawGrams": 134,
+        "waterGrams": 0,
+        "proteinGrams": 2.3,
+        "saltGrams": 1.1,
+        "nok": 16.5
+      },
+      "kcalPer100g": {
+        "withWater": 189,
+        "withoutWater": 189
+      },
+      "lines": [
+        {
+          "name": "avokado",
+          "source": [
+            "4 avocados"
+          ],
+          "grams": 700,
+          "kcal": 1337
+        },
+        {
+          "name": "ing-pico-de-gallo",
+          "source": [
+            "2 tablespoons pico de gallo"
+          ],
+          "grams": 16.1,
+          "kcal": 3
+        },
+        {
+          "name": "limesaft",
+          "source": [
+            "Juice of ½ lime"
+          ],
+          "grams": 16.5,
+          "kcal": 1,
+          "note": "saft av ½ lime"
+        },
+        {
+          "name": "jalapeño",
+          "source": [
+            "2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper"
+          ],
+          "grams": 28,
+          "kcal": 8,
+          "note": "eller 2 ss knust rød chili eller 1 ss kajennepepper"
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 teaspoon salt"
+          ],
+          "grams": 6.5,
+          "kcal": 0
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "4 teaspoons olive oil"
+          ],
+          "grams": 18,
+          "kcal": 161
+        },
+        {
+          "name": "finhakket hvitløk",
+          "source": [
+            "1 ½ teaspoon minced garlic"
+          ],
+          "grams": 4.1,
+          "kcal": 4
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "½ teaspoon of ground black pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4
+        },
+        {
+          "name": "jalapeño",
+          "source": [
+            "1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)"
+          ],
+          "grams": 14,
+          "kcal": 4,
+          "note": "eller 2 serranochilier; juster etter ønsket styrke"
+        },
+        {
+          "name": "koriander til pynt",
+          "source": [],
+          "grams": null,
+          "kcal": null,
+          "note": "til pynt"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-gulrotsuppe",
+      "slug": "gulrotsuppe",
+      "title": "Gulrotsuppe",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "forrett",
+          "smarett"
+        ],
+        "dishTypes": [
+          "suppe"
+        ]
+      },
+      "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/942590ec-e9be-44c4-afd9-b9fc63aa58cf",
+      "servings": {
+        "registered": 6,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 756,
+        "rawGrams": 2188,
+        "waterGrams": 1000
+      },
+      "perServing": {
+        "kcal": 126,
+        "rawGrams": 365,
+        "waterGrams": 167,
+        "proteinGrams": 1.4,
+        "saltGrams": 1.1,
+        "nok": 8.3
+      },
+      "kcalPer100g": {
+        "withWater": 35,
+        "withoutWater": 64
+      },
+      "lines": [
+        {
+          "name": "gulrot",
+          "source": [
+            "800 g gulrøtter"
+          ],
+          "grams": 800,
+          "kcal": 200
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 løk"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 fedd hvitløk"
+          ],
+          "grams": 6,
+          "kcal": 6
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "1 ss olivenolje"
+          ],
+          "grams": 13.5,
+          "kcal": 120
+        },
+        {
+          "name": "vann",
+          "source": [
+            "1 liter vann"
+          ],
+          "grams": 1000,
+          "kcal": 0
+        },
+        {
+          "name": "matfløte",
+          "source": [
+            "2 dl matfløte"
+          ],
+          "grams": 200,
+          "kcal": 378
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 ts salt"
+          ],
+          "grams": 6.5,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "0,5 ts pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
+      "slug": "italiensk-kyllinggryte-med-tomat-og-sopp",
+      "title": "Italiensk kyllinggryte med tomat og sopp",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "gryterett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "Servings = 4"
+      },
+      "total": {
+        "kcal": 1472,
+        "rawGrams": 2109,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 368,
+        "rawGrams": 527,
+        "waterGrams": 0,
+        "proteinGrams": 55.6,
+        "saltGrams": 2.6,
+        "nok": 62.2
+      },
+      "kcalPer100g": {
+        "withWater": 70,
+        "withoutWater": 70
+      },
+      "lines": [
+        {
+          "name": "hakket løk",
+          "source": [
+            "1 ½ cups (360 ml), chopped onion"
+          ],
+          "grams": 198,
+          "kcal": 59
+        },
+        {
+          "name": "kylling i deler",
+          "source": [
+            "3 lbs (1350 g), chicken parts with skin removed"
+          ],
+          "grams": 999,
+          "kcal": 1069,
+          "note": "uten skinn"
+        },
+        {
+          "name": "hermetiske tomater",
+          "source": [
+            "14 oz (400 g) can of tomatoes with juice"
+          ],
+          "grams": 400,
+          "kcal": 84,
+          "note": "1 boks, med væsken"
+        },
+        {
+          "name": "tomatpuré",
+          "source": [
+            "5 ½ oz (155 g) can of tomato paste"
+          ],
+          "grams": 155,
+          "kcal": 130,
+          "note": "1 boks"
+        },
+        {
+          "name": "hermetisk sopp i biter",
+          "source": [
+            "10 oz (280 g) can of mushroom pieces, drained"
+          ],
+          "grams": 280,
+          "kcal": 64,
+          "note": "1 boks, uten væsken"
+        },
+        {
+          "name": "laurbærblad",
+          "source": [
+            "1 bay leaf"
+          ],
+          "grams": null,
+          "kcal": null
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 tsp salt"
+          ],
+          "grams": 6.5,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "¼ tsp pepper"
+          ],
+          "grams": 0.8,
+          "kcal": 2
+        },
+        {
+          "name": "hvitløkspulver",
+          "source": [
+            "¼ tsp garlic powder"
+          ],
+          "grams": 0.4,
+          "kcal": 1
+        },
+        {
+          "name": "tørket oregano",
+          "source": [
+            "1 tsp dried whole oregano"
+          ],
+          "grams": 1,
+          "kcal": 2
+        },
+        {
+          "name": "tørket basilikum",
+          "source": [
+            "½ tsp dried sweet basil"
+          ],
+          "grams": 0.5,
+          "kcal": 1
+        },
+        {
+          "name": "hvitvin",
+          "source": [
+            "¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"
+          ],
+          "grams": 60,
+          "kcal": 41,
+          "note": "eller kyllingkraft eller alkoholfri hvitvin"
+        },
+        {
+          "name": "sukkerkulør",
+          "source": [
+            "½ tsp liquid gravy browner"
+          ],
+          "grams": 2.9,
+          "kcal": 0,
+          "note": "flytende"
+        },
+        {
+          "name": "sukker",
+          "source": [
+            "1 tsp granulated sugar"
+          ],
+          "grams": 4.5,
+          "kcal": 18
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-karrigryte-med-potet-og-kikerter",
+      "slug": "karrigryte-med-potet-og-kikerter",
+      "title": "Karrigryte med potet og kikerter",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "gryterett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato-Chickpea_Curry",
+      "servings": {
+        "registered": 5,
+        "basis": "kilde",
+        "sourceText": "servings=5"
+      },
+      "total": {
+        "kcal": 2210,
+        "rawGrams": 1228,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 442,
+        "rawGrams": 246,
+        "waterGrams": 0,
+        "proteinGrams": 9.9,
+        "saltGrams": 0.2,
+        "nok": 13.1
+      },
+      "kcalPer100g": {
+        "withWater": 180,
+        "withoutWater": 180
+      },
+      "lines": [
+        {
+          "name": "liten løk",
+          "source": [
+            "1 small onion"
+          ],
+          "grams": 160,
+          "kcal": 48,
+          "note": "liten"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 cloves of garlic"
+          ],
+          "grams": 6,
+          "kcal": 6
+        },
+        {
+          "name": "olivenolje til steking",
+          "source": [
+            "Olive oil"
+          ],
+          "grams": 5,
+          "kcal": 45,
+          "note": "anslått mengde; til steking"
+        },
+        {
+          "name": "malt karri",
+          "source": [
+            "1 tbsp curry powder"
+          ],
+          "grams": 9,
+          "kcal": 27
+        },
+        {
+          "name": "hermetisk kokosmelk",
+          "source": [
+            "1 can coconut milk"
+          ],
+          "grams": 380,
+          "kcal": 794,
+          "note": "vanlig norsk boks, 380 g"
+        },
+        {
+          "name": "potet",
+          "source": [
+            "3 potatoes, chopped (Yukon gold are good, but use whatever you like)"
+          ],
+          "grams": 165,
+          "kcal": 132
+        },
+        {
+          "name": "hermetiske kikerter",
+          "source": [
+            "1 can chickpeas (unsalted, if available)"
+          ],
+          "grams": 228,
+          "kcal": 214,
+          "note": "vanlig norsk boks, 228 g avrent; helst usaltede"
+        },
+        {
+          "name": "ris til servering",
+          "source": [
+            "basmati rice"
+          ],
+          "grams": 275,
+          "kcal": 943,
+          "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller annet tilbehør"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-kikertgryte-med-squash-og-peanottsmor",
+      "slug": "kikertgryte-med-squash-og-peanottsmor",
+      "title": "Kikertgryte med squash og peanøttsmør",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "gryterett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
+      "servings": {
+        "registered": 6,
+        "basis": "kilde",
+        "sourceText": "Servings = 6"
+      },
+      "total": {
+        "kcal": 2358,
+        "rawGrams": 2606,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 393,
+        "rawGrams": 434,
+        "waterGrams": 0,
+        "proteinGrams": 14.5,
+        "saltGrams": 1.2,
+        "nok": 26.6
+      },
+      "kcalPer100g": {
+        "withWater": 90,
+        "withoutWater": 90
+      },
+      "lines": [
+        {
+          "name": "tørkede kikerter",
+          "source": [
+            "150 g of dry or 500 g of cooked chickpeas"
+          ],
+          "grams": 150,
+          "kcal": 404,
+          "note": "eller 500 g kokte kikerter"
+        },
+        {
+          "name": "middels store løk",
+          "source": [
+            "2–3 ea. (2–3 cups) chopped medium onions"
+          ],
+          "grams": 480,
+          "kcal": 144,
+          "note": "middels store"
+        },
+        {
+          "name": "grønnsakskraft",
+          "source": [
+            "2 cups of vegetable broth",
+            "If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth."
+          ],
+          "grams": 237,
+          "kcal": 7,
+          "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du dobbelt så mye kraft og ikke kokevann"
+        },
+        {
+          "name": "hakket squash",
+          "source": [
+            "2–3 cups chopped zucchini"
+          ],
+          "grams": 391.1,
+          "kcal": 66
+        },
+        {
+          "name": "middels store tomat",
+          "source": [
+            "6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes"
+          ],
+          "grams": 760,
+          "kcal": 91,
+          "note": "middels store, eller hermetiserte tomater"
+        },
+        {
+          "name": "paprika, grønn",
+          "source": [
+            "1 green bell pepper, chopped"
+          ],
+          "grams": 145,
+          "kcal": 30
+        },
+        {
+          "name": "chilipepper",
+          "source": [
+            "1 chile pepper, finely chopped"
+          ],
+          "grams": 7,
+          "kcal": 2
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "4–6 cloves garlic, minced"
+          ],
+          "grams": 18,
+          "kcal": 19
+        },
+        {
+          "name": "peanøttsmør",
+          "source": [
+            "4 Tbsp crunchy, unsweetened peanut butter"
+          ],
+          "grams": 68,
+          "kcal": 422,
+          "note": "usøtet, med biter"
+        },
+        {
+          "name": "malt korianderfrø",
+          "source": [
+            "1 tsp coriander"
+          ],
+          "grams": 2,
+          "kcal": 7
+        },
+        {
+          "name": "malt gurkemeie",
+          "source": [
+            "1 tsp turmeric"
+          ],
+          "grams": 3,
+          "kcal": 9
+        },
+        {
+          "name": "malt spisskummen",
+          "source": [
+            "1 tsp cumin"
+          ],
+          "grams": 3,
+          "kcal": 13
+        },
+        {
+          "name": "salt",
+          "source": [
+            "½ tsp salt"
+          ],
+          "grams": 3.3,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "½ tsp black pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4
+        },
+        {
+          "name": "soyasaus",
+          "source": [
+            "1 tsp soy sauce (optional, can use salt)"
+          ],
+          "grams": 5.8,
+          "kcal": 5,
+          "note": "eller salt"
+        },
+        {
+          "name": "fersk finhakket koriander",
+          "source": [
+            "2 Tbsp cilantro sprig, finely chopped (optional, for garnish)"
+          ],
+          "grams": 1.5,
+          "kcal": 0,
+          "note": "til pynt"
+        },
+        {
+          "name": "ris til servering",
+          "source": [
+            "rice"
+          ],
+          "grams": 330,
+          "kcal": 1132,
+          "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
+      "slug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
+      "title": "Koshary med ris, linser, makaroni og tomatsaus",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "pastarett",
+          "risrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Koshary_(Egyptian_Pasta_Salad_with_Rice_and_Lentils)",
+      "servings": {
+        "registered": 7,
+        "basis": "kilde",
+        "sourceText": "Servings = 7"
+      },
+      "total": {
+        "kcal": 2163,
+        "rawGrams": 1095,
+        "waterGrams": 237
+      },
+      "perServing": {
+        "kcal": 309,
+        "rawGrams": 156,
+        "waterGrams": 34,
+        "proteinGrams": 13.4,
+        "saltGrams": 0.2,
+        "nok": 7.2
+      },
+      "kcalPer100g": {
+        "withWater": 198,
+        "withoutWater": 252
+      },
+      "lines": [
+        {
+          "name": "ris",
+          "source": [
+            "1 cup basmati rice"
+          ],
+          "grams": 189.6,
+          "kcal": 650
+        },
+        {
+          "name": "tørkede brune linser",
+          "source": [
+            "1 cup brown lentils"
+          ],
+          "grams": 201.4,
+          "kcal": 530
+        },
+        {
+          "name": "pasta",
+          "source": [
+            "1 cup elbow macaroni"
+          ],
+          "grams": 82.9,
+          "kcal": 288,
+          "note": "albuemakaroni"
+        },
+        {
+          "name": "tørkede kikerter",
+          "source": [
+            "½ cup chickpeas"
+          ],
+          "grams": 94.8,
+          "kcal": 255
+        },
+        {
+          "name": "løk",
+          "source": [
+            "½ onion, diced"
+          ],
+          "grams": 80,
+          "kcal": 24
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tablespoons olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "hermetisk tomatpuré",
+          "source": [
+            "6 oz canned tomato paste"
+          ],
+          "grams": 168,
+          "kcal": 141
+        },
+        {
+          "name": "vann",
+          "source": [
+            "1 cup water"
+          ],
+          "grams": 237,
+          "kcal": 0
+        },
+        {
+          "name": "spisskummen",
+          "source": [
+            "2 teaspoons cumin"
+          ],
+          "grams": 6,
+          "kcal": 26
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "1 teaspoon ground black pepper, more to taste"
+          ],
+          "grams": 3,
+          "kcal": 8,
+          "note": "mer etter smak"
+        },
+        {
+          "name": "vineddik",
+          "source": [
+            "1 teaspoon white wine vinegar, more to taste"
+          ],
+          "grams": 5,
+          "kcal": 0,
+          "note": "hvitvinseddik; mer etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+      "slug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+      "title": "Kylling i folie med appelsin, spinat og cherrytomater",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Orange,_Spinach_and_Cherry_Tomatoes",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "servings=4"
+      },
+      "total": {
+        "kcal": 1136,
+        "rawGrams": 1612,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 284,
+        "rawGrams": 403,
+        "waterGrams": 0,
+        "proteinGrams": 47.5,
+        "saltGrams": 1.5,
+        "nok": 55.7
+      },
+      "kcalPer100g": {
+        "withWater": 70,
+        "withoutWater": 70
+      },
+      "lines": [
+        {
+          "name": "fersk finhakket dill",
+          "source": [
+            "4 tbsp minced fresh dill"
+          ],
+          "grams": 7.2,
+          "kcal": 3
+        },
+        {
+          "name": "revet appelsinskall",
+          "source": [
+            "4 tsp grated orange peel"
+          ],
+          "grams": 5.3,
+          "kcal": 5
+        },
+        {
+          "name": "finhakket hvitløk",
+          "source": [
+            "3 tsp minced garlic"
+          ],
+          "grams": 8.3,
+          "kcal": 9
+        },
+        {
+          "name": "salt",
+          "source": [
+            "¾ tsp salt"
+          ],
+          "grams": 4.9,
+          "kcal": 0
+        },
+        {
+          "name": "cherrytomat",
+          "source": [
+            "4 cup cherry tomatoes, halved"
+          ],
+          "grams": 568.8,
+          "kcal": 97
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "1 tbsp olive oil"
+          ],
+          "grams": 13.5,
+          "kcal": 120
+        },
+        {
+          "name": "kyllingfilet",
+          "source": [
+            "4 skinless boneless chicken breast halves, thinly sliced crosswise"
+          ],
+          "grams": 780,
+          "kcal": 866,
+          "note": "anslått vekt, 195 g per filet; brystfileter uten skinn og bein"
+        },
+        {
+          "name": "fersk spinat",
+          "source": [
+            "4 cups firmly packed torn fresh spinach leaves (about 8 ounces)"
+          ],
+          "grams": 224,
+          "kcal": 38
+        },
+        {
+          "name": "pepper etter smak",
+          "source": [
+            "pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-lasagne-etisk-mat",
+      "slug": "lasagne",
+      "title": "Lasagne",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "pastarett",
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "4 porsjoner"
+      },
+      "total": {
+        "kcal": 3564,
+        "rawGrams": 2501,
+        "waterGrams": 200
+      },
+      "perServing": {
+        "kcal": 891,
+        "rawGrams": 625,
+        "waterGrams": 50,
+        "proteinGrams": 48.6,
+        "saltGrams": 5.9,
+        "nok": 62.1
+      },
+      "kcalPer100g": {
+        "withWater": 143,
+        "withoutWater": 155
+      },
+      "lines": [
+        {
+          "name": "plantebasert middagsdeig",
+          "source": [
+            "300 g vegansk kjøttdeig"
+          ],
+          "grams": 300,
+          "kcal": 489
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 løk"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 hvitløksfedd"
+          ],
+          "grams": 6,
+          "kcal": 6
+        },
+        {
+          "name": "gulrot",
+          "source": [
+            "1 gulrot"
+          ],
+          "grams": 80,
+          "kcal": 20
+        },
+        {
+          "name": "hermetiske tomater",
+          "source": [
+            "400 g hermetiske tomater"
+          ],
+          "grams": 400,
+          "kcal": 84
+        },
+        {
+          "name": "tomatpuré",
+          "source": [
+            "2 ss tomatpuré"
+          ],
+          "grams": 30,
+          "kcal": 25
+        },
+        {
+          "name": "miso",
+          "source": [
+            "4 ss misopaste (70 g)"
+          ],
+          "grams": 70,
+          "kcal": 127,
+          "note": "4 ss"
+        },
+        {
+          "name": "vann",
+          "source": [
+            "2 dl vann"
+          ],
+          "grams": 200,
+          "kcal": 0
+        },
+        {
+          "name": "fersk basilikum",
+          "source": [
+            "1 bunt basilikum"
+          ],
+          "grams": 13,
+          "kcal": 3,
+          "note": "vanlig norsk bunt, 13 g spiselig vekt"
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1/2 ts salt"
+          ],
+          "grams": 3.3,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "½ teskje pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "50 ml olivenolje til steking"
+          ],
+          "grams": 45,
+          "kcal": 401,
+          "note": "til steking"
+        },
+        {
+          "name": "smør",
+          "source": [
+            "2 ss smør"
+          ],
+          "grams": 27,
+          "kcal": 201
+        },
+        {
+          "name": "hvetemel",
+          "source": [
+            "3 ss hvetemel"
+          ],
+          "grams": 24.8,
+          "kcal": 85
+        },
+        {
+          "name": "melk",
+          "source": [
+            "6 dl melk"
+          ],
+          "grams": 600,
+          "kcal": 258
+        },
+        {
+          "name": "revet parmesan",
+          "source": [
+            "5 ss revet parmesan"
+          ],
+          "grams": 30,
+          "kcal": 124
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 ts salt"
+          ],
+          "grams": 6.5,
+          "kcal": 0
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "0.5 ts pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4
+        },
+        {
+          "name": "revet muskatnøtt",
+          "source": [
+            "0.5 ts muskattnøtt"
+          ],
+          "grams": 2,
+          "kcal": 10
+        },
+        {
+          "name": "lasagneplater",
+          "source": [
+            "16 lasagneplater (300 g, anslått vekt)"
+          ],
+          "grams": 300,
+          "kcal": 1041,
+          "note": "anslått vekt, 300 g til sammen"
+        },
+        {
+          "name": "mozzarella",
+          "source": [
+            "200 g revet mozzarella"
+          ],
+          "grams": 200,
+          "kcal": 634
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-osteomelett",
+      "slug": "osteomelett",
+      "title": "Osteomelett",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "frokost",
+          "lunsj",
+          "kveldsmat"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Cheese_Omelette",
+      "servings": {
+        "registered": 2,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 842,
+        "rawGrams": 305,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 421,
+        "rawGrams": 152,
+        "waterGrams": 0,
+        "proteinGrams": 32.8,
+        "saltGrams": 1.4,
+        "nok": 21.5
+      },
+      "kcalPer100g": {
+        "withWater": 276,
+        "withoutWater": 276
+      },
+      "lines": [
+        {
+          "name": "egg",
+          "source": [
+            "2 eggs, room temperature and beaten"
+          ],
+          "grams": 110,
+          "kcal": 164,
+          "note": "romtemperert"
+        },
+        {
+          "name": "en klype salt",
+          "source": [
+            "1 pinch of fine-grain salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype, finkornet"
+        },
+        {
+          "name": "romtemperert revet gulost",
+          "source": [
+            "1 cup grated Monterey Jack cheese, room temperature"
+          ],
+          "grams": 94.8,
+          "kcal": 330,
+          "note": "Monterey Jack"
+        },
+        {
+          "name": "romtemperert revet mozzarella",
+          "source": [
+            "½ cup grated mozzarella cheese, room temperature"
+          ],
+          "grams": 47.2,
+          "kcal": 150
+        },
+        {
+          "name": "romtemperert revet gulost",
+          "source": [
+            "¼ cup grated mild Cheddar cheese, room temperature"
+          ],
+          "grams": 23.6,
+          "kcal": 82,
+          "note": "mild cheddar"
+        },
+        {
+          "name": "romtemperert gulost",
+          "source": [
+            "2 ½ slices pepper jack cheese, diced extremely fine and at room temperature"
+          ],
+          "grams": 25,
+          "kcal": 87,
+          "note": "Pepper Jack"
+        },
+        {
+          "name": "smør til steking",
+          "source": [
+            "Butter"
+          ],
+          "grams": 4,
+          "kcal": 30,
+          "note": "anslått mengde; til steking"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "slug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "title": "Ovnsbakt laks med chilisaus, ris og grønnsaker",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce",
+      "servings": {
+        "registered": 3,
+        "basis": "kilde",
+        "sourceText": "servings=3"
+      },
+      "total": {
+        "kcal": 1812,
+        "rawGrams": 1415,
+        "waterGrams": 575
+      },
+      "perServing": {
+        "kcal": 604,
+        "rawGrams": 472,
+        "waterGrams": 192,
+        "proteinGrams": 25.2,
+        "saltGrams": 1.2,
+        "nok": 44.1
+      },
+      "kcalPer100g": {
+        "withWater": 128,
+        "withoutWater": 216
+      },
+      "lines": [
+        {
+          "name": "laksefilet",
+          "source": [
+            "250 g Atlantic salmon fillet (fresh or thawed)"
+          ],
+          "grams": 250,
+          "kcal": 558,
+          "note": "fersk eller tint"
+        },
+        {
+          "name": "tørr ris",
+          "source": [
+            "3 dl (300 ml) uncooked jasmine rice"
+          ],
+          "grams": 240,
+          "kcal": 823,
+          "note": "jasminris"
+        },
+        {
+          "name": "vann",
+          "source": [
+            "5.75 dl (575 ml) water"
+          ],
+          "grams": 575,
+          "kcal": 0
+        },
+        {
+          "name": "crème fraîche",
+          "source": [
+            "1 dl (100 ml) crème fraîche"
+          ],
+          "grams": 100,
+          "kcal": 335
+        },
+        {
+          "name": "sterk chilisaus",
+          "source": [
+            "0.5 dl (50 ml) hot sauce"
+          ],
+          "grams": 50,
+          "kcal": 6
+        },
+        {
+          "name": "gulrot",
+          "source": [
+            "100 g carrots"
+          ],
+          "grams": 100,
+          "kcal": 25
+        },
+        {
+          "name": "frosne erter",
+          "source": [
+            "100 g frozen peas"
+          ],
+          "grams": 100,
+          "kcal": 65
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
+      "slug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+      "title": "Ovnsbakt lysing med urter og pinjekjerner",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Hake_in_Herby_Breadcrumbs",
+      "servings": {
+        "registered": 2,
+        "basis": "kilde",
+        "sourceText": "servings = 2 persons"
+      },
+      "total": {
+        "kcal": 602,
+        "rawGrams": 520,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 301,
+        "rawGrams": 260,
+        "waterGrams": 0,
+        "proteinGrams": 26.3,
+        "saltGrams": 0.5,
+        "nok": 79.4
+      },
+      "kcalPer100g": {
+        "withWater": 116,
+        "withoutWater": 116
+      },
+      "lines": [
+        {
+          "name": "brødsmuler",
+          "source": [
+            "1 cup breadcrumbs"
+          ],
+          "grams": 37,
+          "kcal": 140
+        },
+        {
+          "name": "hakket persille",
+          "source": [
+            "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
+          ],
+          "grams": 5.5,
+          "kcal": 2,
+          "note": "eller andre urter, for eksempel estragon"
+        },
+        {
+          "name": "pinjekjerner",
+          "source": [
+            "1 tablespoon pine nuts"
+          ],
+          "grams": 3.5,
+          "kcal": 23
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tablespoons avocado oil or olive oil"
+          ],
+          "grams": 10.5,
+          "kcal": 94,
+          "note": "eller avokadoolje"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "pepper etter smak",
+          "source": [
+            "Pepper to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "lysing",
+          "source": [
+            "2 ea. (200 g) hake fillets"
+          ],
+          "grams": 200,
+          "kcal": 168,
+          "note": "til sammen 200 g"
+        },
+        {
+          "name": "egg",
+          "source": [
+            "1 egg, beaten"
+          ],
+          "grams": 55,
+          "kcal": 82
+        },
+        {
+          "name": "sitronsaft",
+          "source": [
+            "Lemon juice"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "litt, til å dryppe over"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "a little oil"
+          ],
+          "grams": 8,
+          "kcal": 71,
+          "note": "anslått mengde; litt, til å dryppe over fisken før steking"
+        },
+        {
+          "name": "salat",
+          "source": [
+            "dressed salad"
+          ],
+          "grams": 200,
+          "kcal": 22,
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-pasta-med-spinat-og-pekannotter",
+      "slug": "pasta-med-spinat-og-pekannotter",
+      "title": "Pasta med spinat og pekannøtter",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "pastarett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pecan_Spinach_Pasta",
+      "servings": {
+        "registered": 5,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 3185,
+        "rawGrams": 1379,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 637,
+        "rawGrams": 276,
+        "waterGrams": 0,
+        "proteinGrams": 21.4,
+        "saltGrams": 0.9,
+        "nok": 30
+      },
+      "kcalPer100g": {
+        "withWater": 231,
+        "withoutWater": 231
+      },
+      "lines": [
+        {
+          "name": "tørket pasta",
+          "source": [
+            "500 grams pasta (ideally penne)"
+          ],
+          "grams": 500,
+          "kcal": 1735,
+          "note": "helst penne"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "3 generous tablespoons olive oil"
+          ],
+          "grams": 40.5,
+          "kcal": 361,
+          "note": "rause spiseskjeer"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 large garlic cloves, chopped"
+          ],
+          "grams": 6,
+          "kcal": 6,
+          "note": "store fedd"
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 onion (ideally red), sliced"
+          ],
+          "grams": 160,
+          "kcal": 48,
+          "note": "helst rødløk"
+        },
+        {
+          "name": "halve pekannøtter",
+          "source": [
+            "¾ cup pecan halves"
+          ],
+          "grams": 80.1,
+          "kcal": 590
+        },
+        {
+          "name": "frossen spinat",
+          "source": [
+            "1 pack of frozen spinach, or, better, a moderate amount of fresh spinach"
+          ],
+          "grams": 450,
+          "kcal": 77,
+          "note": "vanlig norsk pakke, 450 g; eller en moderat mengde fersk spinat"
+        },
+        {
+          "name": "chiliflak etter smak",
+          "source": [
+            "Crushed red pepper flakes, to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "feta",
+          "source": [
+            "1 cup feta cheese or feta substitute (optional)"
+          ],
+          "grams": 142.2,
+          "kcal": 370,
+          "note": "eller et alternativ til feta"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder",
+      "slug": "pasta-med-svarte-bonner-mais-og-tacokrydder",
+      "title": "Pasta med svarte bønner, mais og tacokrydder",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "pastarett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwest_Pasta",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "servings=4"
+      },
+      "total": {
+        "kcal": 2068,
+        "rawGrams": 1698,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 517,
+        "rawGrams": 425,
+        "waterGrams": 0,
+        "proteinGrams": 17.8,
+        "saltGrams": 1.6,
+        "nok": 27
+      },
+      "kcalPer100g": {
+        "withWater": 122,
+        "withoutWater": 122
+      },
+      "lines": [
+        {
+          "name": "pasta",
+          "source": [
+            "12 oz seashell (or other) pasta"
+          ],
+          "grams": 336,
+          "kcal": 1166,
+          "note": "skjellpasta eller annen pasta"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tbsp olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 onion, chopped"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "paprika, grønn",
+          "source": [
+            "1 green bell pepper, chopped"
+          ],
+          "grams": 145,
+          "kcal": 30
+        },
+        {
+          "name": "hermetisk mais",
+          "source": [
+            "1 can (15 oz) sweet corn kernels, drained"
+          ],
+          "grams": 264.6,
+          "kcal": 233,
+          "note": "1 boks, uten væsken"
+        },
+        {
+          "name": "hermetiske svarte bønner",
+          "source": [
+            "1 can (15 oz) black beans, drained"
+          ],
+          "grams": 256.2,
+          "kcal": 179,
+          "note": "1 boks, uten væsken"
+        },
+        {
+          "name": "hermetiske tomater i terninger",
+          "source": [
+            "1 can (14.5 oz) peeled and diced tomatoes with juice"
+          ],
+          "grams": 406,
+          "kcal": 85,
+          "note": "1 boks, med væsken"
+        },
+        {
+          "name": "salsa",
+          "source": [
+            "¼ cup salsa"
+          ],
+          "grams": 62,
+          "kcal": 15
+        },
+        {
+          "name": "oliven i skiver",
+          "source": [
+            "¼ cup sliced black olives, drained"
+          ],
+          "grams": 29.5,
+          "kcal": 45,
+          "note": "svarte, uten væsken"
+        },
+        {
+          "name": "tacokrydder",
+          "source": [
+            "1 ½ tbsp taco seasoning mix"
+          ],
+          "grams": 12,
+          "kcal": 27
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt, to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "pepper etter smak",
+          "source": [
+            "Pepper, to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-pico-de-gallo",
+      "slug": "pico-de-gallo",
+      "title": "Pico de gallo",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor",
+          "snacks"
+        ],
+        "dishTypes": [
+          "saus_dressing",
+          "dipp_rore"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pico_de_Gallo",
+      "servings": {
+        "registered": 6,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 66,
+        "rawGrams": 357,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 11,
+        "rawGrams": 60,
+        "waterGrams": 0,
+        "proteinGrams": 0.4,
+        "saltGrams": 0.5,
+        "nok": 5
+      },
+      "kcalPer100g": {
+        "withWater": 18,
+        "withoutWater": 18
+      },
+      "lines": [
+        {
+          "name": "hakket tomat",
+          "source": [
+            "2 cups chopped fresh, seeded tomato"
+          ],
+          "grams": 260.2,
+          "kcal": 31,
+          "note": "uten frø"
+        },
+        {
+          "name": "hakket løk",
+          "source": [
+            "½ cup chopped white or yellow onion"
+          ],
+          "grams": 64.9,
+          "kcal": 19,
+          "note": "hvit eller gul"
+        },
+        {
+          "name": "hakket koriander",
+          "source": [
+            "2 tablespoons chopped cilantro"
+          ],
+          "grams": 1.5,
+          "kcal": 0
+        },
+        {
+          "name": "salt",
+          "source": [
+            "½ teaspoon salt"
+          ],
+          "grams": 3.3,
+          "kcal": 0
+        },
+        {
+          "name": "limesaft",
+          "source": [
+            "2 teaspoons freshly squeezed lime juice"
+          ],
+          "grams": 10,
+          "kcal": 1,
+          "note": "nypresset"
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "1 teaspoon ground black pepper"
+          ],
+          "grams": 3,
+          "kcal": 8
+        },
+        {
+          "name": "finhakket jalapeño",
+          "source": [
+            "1 ½ tablespoons stemmed, seeded, and minced jalapeño or other chiles"
+          ],
+          "grams": 11.3,
+          "kcal": 3,
+          "note": "uten frø, eller annen chili"
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "1 small clove of garlic, minced"
+          ],
+          "grams": 3,
+          "kcal": 3,
+          "note": "lite"
+        },
+        {
+          "name": "sterk chilisaus etter behov",
+          "source": [
+            "Hot sauce, to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter behov"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-potetmos",
+      "slug": "potetmos",
+      "title": "Potetmos",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Mashed_Potatoes",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "Yields 4 servings"
+      },
+      "total": {
+        "kcal": 1272,
+        "rawGrams": 1120,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 318,
+        "rawGrams": 280,
+        "waterGrams": 0,
+        "proteinGrams": 5.4,
+        "saltGrams": 0.2,
+        "nok": 10.8
+      },
+      "kcalPer100g": {
+        "withWater": 114,
+        "withoutWater": 114
+      },
+      "lines": [
+        {
+          "name": "potet",
+          "source": [
+            "About 1 kg/2¼ lb starchy (floury) potatoes"
+          ],
+          "grams": 1000,
+          "kcal": 800,
+          "note": "melne, omtrentlig mengde"
+        },
+        {
+          "name": "smør",
+          "source": [
+            "60 g/4 tablespoons butter"
+          ],
+          "grams": 60,
+          "kcal": 446
+        },
+        {
+          "name": "melk",
+          "source": [
+            "60 ml/¼ cup milk, half-and-half, or light cream"
+          ],
+          "grams": 60,
+          "kcal": 26,
+          "note": "eller kaffefløte eller matfløte"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak, og ca. 1 ss i kokevannet"
+        },
+        {
+          "name": "pepper etter smak",
+          "source": [
+            "Pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "muskatnøtt etter smak",
+          "source": [
+            "Nutmeg (optional)"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+      "slug": "ris-med-svarte-bonner-tomat-og-chili",
+      "title": "Ris med svarte bønner, tomat og chili",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "risrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": "servings=4"
+      },
+      "total": {
+        "kcal": 628,
+        "rawGrams": 650,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 157,
+        "rawGrams": 162,
+        "waterGrams": 0,
+        "proteinGrams": 7,
+        "saltGrams": 0.3,
+        "nok": 8.3
+      },
+      "kcalPer100g": {
+        "withWater": 97,
+        "withoutWater": 97
+      },
+      "lines": [
+        {
+          "name": "ris (kokt)",
+          "source": [
+            "2 cups cooked rice"
+          ],
+          "grams": 112,
+          "kcal": 384
+        },
+        {
+          "name": "hermetiske svarte bønner",
+          "source": [
+            "15 ounce can black beans, drained"
+          ],
+          "grams": 256.2,
+          "kcal": 179,
+          "note": "1 boks, uten væsken"
+        },
+        {
+          "name": "hermetiske tomater",
+          "source": [
+            "10 ounce can tomatoes and green chiles"
+          ],
+          "grams": 280,
+          "kcal": 59,
+          "note": "1 boks, med grønn chili"
+        },
+        {
+          "name": "spisskummen",
+          "source": [
+            "½ tsp cumin"
+          ],
+          "grams": 1.5,
+          "kcal": 6
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-ris-med-tofu-mandler-og-cashewnotter",
+      "slug": "ris-med-tofu-mandler-og-cashewnotter",
+      "title": "Ris med tofu, mandler og cashewnøtter",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett",
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "risrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Rice_with_Tofu_and_Nuts",
+      "servings": {
+        "registered": 1,
+        "basis": "kilde",
+        "sourceText": "This recipe serves 1 person as a main dish and 2 people as a side dish."
+      },
+      "total": {
+        "kcal": 1216,
+        "rawGrams": 912,
+        "waterGrams": 480
+      },
+      "perServing": {
+        "kcal": 1216,
+        "rawGrams": 912,
+        "waterGrams": 480,
+        "proteinGrams": 49,
+        "saltGrams": 0,
+        "nok": 53.2
+      },
+      "kcalPer100g": {
+        "withWater": 133,
+        "withoutWater": 281
+      },
+      "lines": [
+        {
+          "name": "ris",
+          "source": [
+            "½ cup (120 g) Basmati rice"
+          ],
+          "grams": 120,
+          "kcal": 412
+        },
+        {
+          "name": "tofu",
+          "source": [
+            "1 cup (240 g) diced firm tofu"
+          ],
+          "grams": 240,
+          "kcal": 319,
+          "note": "fast"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tbsp olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "mandler i staver",
+          "source": [
+            "2 tbsp blanched slivered almonds"
+          ],
+          "grams": 18,
+          "kcal": 108,
+          "note": "skåldede"
+        },
+        {
+          "name": "hakkede cashewnøtter",
+          "source": [
+            "2 tbsp chopped cashews"
+          ],
+          "grams": 18,
+          "kcal": 107
+        },
+        {
+          "name": "rosiner",
+          "source": [
+            "1 tbsp raisins"
+          ],
+          "grams": 9,
+          "kcal": 29
+        },
+        {
+          "name": "laurbærblad",
+          "source": [
+            "1 bay leaf"
+          ],
+          "grams": null,
+          "kcal": null
+        },
+        {
+          "name": "hel pepper",
+          "source": [
+            "4 peppercorns"
+          ],
+          "grams": null,
+          "kcal": null
+        },
+        {
+          "name": "kanel",
+          "source": [
+            "1-inch piece cinnamon stick"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "omtrent 2,5 cm lang"
+        },
+        {
+          "name": "hel nellik",
+          "source": [
+            "2 whole cloves"
+          ],
+          "grams": null,
+          "kcal": null
+        },
+        {
+          "name": "vann",
+          "source": [
+            "2 cups (480 ml) water"
+          ],
+          "grams": 480,
+          "kcal": 0
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-rod-linsesuppe",
+      "slug": "rod-linsesuppe",
+      "title": "Rød linsesuppe",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "suppe"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Red_Lentil_Soup",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 952,
+        "rawGrams": 2018,
+        "waterGrams": 1440
+      },
+      "perServing": {
+        "kcal": 238,
+        "rawGrams": 505,
+        "waterGrams": 360,
+        "proteinGrams": 13.2,
+        "saltGrams": 0,
+        "nok": 7.2
+      },
+      "kcalPer100g": {
+        "withWater": 47,
+        "withoutWater": 165
+      },
+      "lines": [
+        {
+          "name": "olivenolje",
+          "source": [
+            "1–2 tablespoons olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 onion, diced"
+          ],
+          "grams": 160,
+          "kcal": 48
+        },
+        {
+          "name": "gulrot",
+          "source": [
+            "2 carrots, diced"
+          ],
+          "grams": 160,
+          "kcal": 40
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "2 cloves garlic, minced"
+          ],
+          "grams": 6,
+          "kcal": 6
+        },
+        {
+          "name": "tørkede røde linser",
+          "source": [
+            "½ lb dry red lentils"
+          ],
+          "grams": 225,
+          "kcal": 617
+        },
+        {
+          "name": "vann",
+          "source": [
+            "6 cups water or stock"
+          ],
+          "grams": 1440,
+          "kcal": 0,
+          "note": "eller kraft"
+        },
+        {
+          "name": "laurbærblad",
+          "source": [
+            "1 bay leaf"
+          ],
+          "grams": null,
+          "kcal": null
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-salsa",
+      "slug": "salsa",
+      "title": "Salsa",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor",
+          "snacks"
+        ],
+        "dishTypes": [
+          "saus_dressing",
+          "dipp_rore"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salsa_(recipe)",
+      "servings": {
+        "registered": 10,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 140,
+        "rawGrams": 617,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 14,
+        "rawGrams": 62,
+        "waterGrams": 0,
+        "proteinGrams": 0.6,
+        "saltGrams": 0.7,
+        "nok": 7.3
+      },
+      "kcalPer100g": {
+        "withWater": 23,
+        "withoutWater": 23
+      },
+      "lines": [
+        {
+          "name": "hermetiske tomater i terninger",
+          "source": [
+            "1 can (14–16 oz) of peeled, diced tomatoes"
+          ],
+          "grams": 454,
+          "kcal": 95,
+          "note": "1 boks"
+        },
+        {
+          "name": "koriander",
+          "source": [
+            "1 bunch of fresh cilantro"
+          ],
+          "grams": 34,
+          "kcal": 8,
+          "note": "vanlig norsk bunt, 34 g spiselig vekt"
+        },
+        {
+          "name": "chilipepper",
+          "source": [
+            "3–6 fresh serrano chili peppers (start with 3)"
+          ],
+          "grams": 42,
+          "kcal": 15,
+          "note": "serrano, etter ønsket styrke, begynn med 3"
+        },
+        {
+          "name": "løk",
+          "source": [
+            "½ finely chopped onion"
+          ],
+          "grams": 80,
+          "kcal": 24
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 tsp salt"
+          ],
+          "grams": 6.5,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "1 pinch of pepper and/or garlic to taste (optional)"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "og/eller hvitløk, etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-spagetti-med-laks-flotesaus-og-dill",
+      "slug": "spagetti-med-laks-flotesaus-og-dill",
+      "title": "Spagetti med laks, fløtesaus og dill",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "pastarett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salmon_Spaghetti",
+      "servings": {
+        "registered": 2,
+        "basis": "kilde",
+        "sourceText": "servings=2"
+      },
+      "total": {
+        "kcal": 2618,
+        "rawGrams": 1082,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 1309,
+        "rawGrams": 541,
+        "waterGrams": 0,
+        "proteinGrams": 43.4,
+        "saltGrams": 0.3,
+        "nok": 79.4
+      },
+      "kcalPer100g": {
+        "withWater": 242,
+        "withoutWater": 242
+      },
+      "lines": [
+        {
+          "name": "olivenolje",
+          "source": [
+            "1 tbsp olive oil"
+          ],
+          "grams": 13.5,
+          "kcal": 120
+        },
+        {
+          "name": "liten løk",
+          "source": [
+            "1 small onion, chopped"
+          ],
+          "grams": 160,
+          "kcal": 48,
+          "note": "liten"
+        },
+        {
+          "name": "laks",
+          "source": [
+            "250 g smoked or fresh salmon, chopped"
+          ],
+          "grams": 250,
+          "kcal": 558,
+          "note": "fersk, eller røkelaks"
+        },
+        {
+          "name": "hvitvin",
+          "source": [
+            "½ cup (125 ml) white wine"
+          ],
+          "grams": 125,
+          "kcal": 86
+        },
+        {
+          "name": "kremfløte",
+          "source": [
+            "1 cup (250 ml) cream"
+          ],
+          "grams": 250,
+          "kcal": 883
+        },
+        {
+          "name": "crème fraîche",
+          "source": [
+            "1 tbsp crème fraîche"
+          ],
+          "grams": 15,
+          "kcal": 50
+        },
+        {
+          "name": "fersk hakket dill",
+          "source": [
+            "1 tbsp fresh dill, chopped"
+          ],
+          "grams": 1.8,
+          "kcal": 1
+        },
+        {
+          "name": "fersk nyrevet pepperrot",
+          "source": [
+            "1 tsp horseradish, freshly grated"
+          ],
+          "grams": 1.3,
+          "kcal": 1
+        },
+        {
+          "name": "en klype nykvernet pepper etter smak",
+          "source": [
+            "1 pinch of black pepper, freshly ground"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype, etter smak"
+        },
+        {
+          "name": "en klype salt etter smak",
+          "source": [
+            "1 pinch of salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype, etter smak"
+        },
+        {
+          "name": "pasta",
+          "source": [
+            "9 oz (250 g) spaghetti"
+          ],
+          "grams": 250,
+          "kcal": 868
+        },
+        {
+          "name": "sitron",
+          "source": [
+            "a slice of lemon"
+          ],
+          "grams": 15,
+          "kcal": 3,
+          "note": "til pynt"
+        },
+        {
+          "name": "noen blader fersk dill til pynt",
+          "source": [
+            "some dill leaves"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "noen blader, til pynt"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-spro-ovnsbakt-laks-med-panko",
+      "slug": "spro-ovnsbakt-laks-med-panko",
+      "title": "Sprø ovnsbakt laks med panko",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Salmon",
+      "servings": {
+        "registered": 4,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 2036,
+        "rawGrams": 791,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 509,
+        "rawGrams": 198,
+        "waterGrams": 0,
+        "proteinGrams": 36.1,
+        "saltGrams": 1.4,
+        "nok": 63.3
+      },
+      "kcalPer100g": {
+        "withWater": 257,
+        "withoutWater": 257
+      },
+      "lines": [
+        {
+          "name": "laks",
+          "source": [
+            "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
+          ],
+          "grams": 672,
+          "kcal": 1499,
+          "note": "uten skinn og bein. Kilden bruker villaks, men næring, klima og dyrevelferd er regnet for oppdrettslaks"
+        },
+        {
+          "name": "panko",
+          "source": [
+            "1 cup panko breadcrumbs"
+          ],
+          "grams": 59.3,
+          "kcal": 224
+        },
+        {
+          "name": "olivenolje til å dekke laksen med",
+          "source": [
+            "Olive oil"
+          ],
+          "grams": 23,
+          "kcal": 205,
+          "note": "anslått mengde; til å dekke laksen med"
+        },
+        {
+          "name": "hvetemel",
+          "source": [
+            "1 cup all-purpose flour"
+          ],
+          "grams": 30.2,
+          "kcal": 104
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 tbsp salt"
+          ],
+          "grams": 4.5,
+          "kcal": 0
+        },
+        {
+          "name": "nykvernet pepper",
+          "source": [
+            "1 tbsp freshly-ground black pepper"
+          ],
+          "grams": 2.1,
+          "kcal": 6
+        },
+        {
+          "name": "nypresset sitronsaft til å vende laksen i",
+          "source": [
+            "Freshly-squeezed lemon juice"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "til å vende laksen i"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-sotpotetfries-med-lonnesirup",
+      "slug": "sotpotetfries-med-lonnesirup",
+      "title": "Søtpotetfries med lønnesirup",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor",
+          "snacks"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Sweet_Potato_Fries",
+      "servings": {
+        "registered": 4,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 1524,
+        "rawGrams": 824,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 381,
+        "rawGrams": 206,
+        "waterGrams": 0,
+        "proteinGrams": 2.1,
+        "saltGrams": 0.1,
+        "nok": 26.1
+      },
+      "kcalPer100g": {
+        "withWater": 185,
+        "withoutWater": 185
+      },
+      "lines": [
+        {
+          "name": "søtpotet",
+          "source": [
+            "4 sweet potatoes, julienned"
+          ],
+          "grams": 520,
+          "kcal": 416
+        },
+        {
+          "name": "lønnesirup",
+          "source": [
+            "¾ cup maple syrup"
+          ],
+          "grams": 235,
+          "kcal": 670
+        },
+        {
+          "name": "brunt sukker",
+          "source": [
+            "2 tbsp dark brown sugar"
+          ],
+          "grams": 21,
+          "kcal": 79,
+          "note": "mørkt"
+        },
+        {
+          "name": "malt kanel",
+          "source": [
+            "1 tsp cinnamon"
+          ],
+          "grams": 4,
+          "kcal": 10
+        },
+        {
+          "name": "vaniljeekstrakt",
+          "source": [
+            "1 tsp vanilla"
+          ],
+          "grams": 5,
+          "kcal": 0
+        },
+        {
+          "name": "en klype salt",
+          "source": [
+            "1 pinch of salt"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype"
+        },
+        {
+          "name": "rapsolje til frityrsteking",
+          "source": [
+            "Oil for deep frying"
+          ],
+          "grams": 39,
+          "kcal": 348,
+          "note": "anslått mengde ut fra pommes frites; til frityrsteking"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-tabbouleh",
+      "slug": "tabbouleh",
+      "title": "Tabbouleh",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "smarett",
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "salat"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I",
+      "servings": {
+        "registered": 8,
+        "basis": "kilde",
+        "sourceText": "Servings = 8"
+      },
+      "total": {
+        "kcal": 1608,
+        "rawGrams": 896,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 201,
+        "rawGrams": 112,
+        "waterGrams": 0,
+        "proteinGrams": 3.3,
+        "saltGrams": 2.4,
+        "nok": 14.7
+      },
+      "kcalPer100g": {
+        "withWater": 180,
+        "withoutWater": 180
+      },
+      "lines": [
+        {
+          "name": "bulgurgryn",
+          "source": [
+            "1 cup (240 ml) bulgur wheat (medium grind)"
+          ],
+          "grams": 192,
+          "kcal": 553,
+          "note": "tørr"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "½ cup (120 ml) olive oil"
+          ],
+          "grams": 108,
+          "kcal": 963
+        },
+        {
+          "name": "sitronsaft",
+          "source": [
+            "½ cup (120 ml) lemon juice"
+          ],
+          "grams": 120,
+          "kcal": 10
+        },
+        {
+          "name": "salt",
+          "source": [
+            "1 tbsp salt"
+          ],
+          "grams": 19.5,
+          "kcal": 0
+        },
+        {
+          "name": "malt pepper etter smak",
+          "source": [
+            "Ground black pepper"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "persille",
+          "source": [
+            "1 bunch parsley (Italian or curly)"
+          ],
+          "grams": 26,
+          "kcal": 8,
+          "note": "vanlig norsk bunt, 26 g spiselig vekt"
+        },
+        {
+          "name": "paprika",
+          "source": [
+            "½ green bell pepper (optional)"
+          ],
+          "grams": 72.5,
+          "kcal": 19,
+          "note": "grønn"
+        },
+        {
+          "name": "paprika",
+          "source": [
+            "½ red bell pepper (optional)"
+          ],
+          "grams": 72.5,
+          "kcal": 19,
+          "note": "rød"
+        },
+        {
+          "name": "en klype muskatnøtt",
+          "source": [
+            "1 dash of ground nutmeg (optional)"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "en klype, malt"
+        },
+        {
+          "name": "tomat",
+          "source": [
+            "2–3 ripe tomatoes (optionally peeled)"
+          ],
+          "grams": 285,
+          "kcal": 34,
+          "note": "modne, uten frø"
+        },
+        {
+          "name": "oliven",
+          "source": [
+            "Sliced ripe olives (optional)"
+          ],
+          "grams": null,
+          "kcal": null
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-timatim-fitfit",
+      "slug": "timatim-fitfit",
+      "title": "Timatim fitfit (etiopisk tomatsalat)",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "salat"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad)",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 364,
+        "rawGrams": 608,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 91,
+        "rawGrams": 152,
+        "waterGrams": 0,
+        "proteinGrams": 0.8,
+        "saltGrams": 0,
+        "nok": 11.1
+      },
+      "kcalPer100g": {
+        "withWater": 60,
+        "withoutWater": 60
+      },
+      "lines": [
+        {
+          "name": "moden tomat",
+          "source": [
+            "4 ripe tomatoes, diced"
+          ],
+          "grams": 380,
+          "kcal": 46
+        },
+        {
+          "name": "liten løk",
+          "source": [
+            "1 small onion, finely chopped"
+          ],
+          "grams": 160,
+          "kcal": 48,
+          "note": "liten"
+        },
+        {
+          "name": "jalapeño",
+          "source": [
+            "1 jalapeño pepper, seeded and finely chopped (optional, for spice)"
+          ],
+          "grams": 14,
+          "kcal": 4,
+          "note": "uten frø; gir styrke"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tablespoons olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "sitronsaft",
+          "source": [
+            "1 tablespoon freshly squeezed lemon juice"
+          ],
+          "grams": 15,
+          "kcal": 1,
+          "note": "ferskpresset"
+        },
+        {
+          "name": "dijonsennep",
+          "source": [
+            "1 teaspoon Dijon mustard"
+          ],
+          "grams": 5,
+          "kcal": 0
+        },
+        {
+          "name": "honning",
+          "source": [
+            "1 teaspoon honey or sugar (optional)"
+          ],
+          "grams": 7.3,
+          "kcal": 23,
+          "note": "eller sukker"
+        },
+        {
+          "name": "salt etter smak",
+          "source": [
+            "Salt to taste"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "etter smak"
+        },
+        {
+          "name": "fersk koriander til pynt",
+          "source": [
+            "Fresh cilantro or parsley, chopped, for garnish"
+          ],
+          "grams": null,
+          "kcal": null,
+          "note": "til pynt; eller persille"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-tzatziki",
+      "slug": "tzatziki",
+      "title": "Tzatziki",
+      "onSite": true,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "saus_dressing",
+          "dipp_rore"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tzatziki",
+      "servings": {
+        "registered": 4,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 568,
+        "rawGrams": 1118,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 142,
+        "rawGrams": 280,
+        "waterGrams": 0,
+        "proteinGrams": 5.2,
+        "saltGrams": 1.7,
+        "nok": 26.9
+      },
+      "kcalPer100g": {
+        "withWater": 51,
+        "withoutWater": 51
+      },
+      "lines": [
+        {
+          "name": "yoghurt naturell",
+          "source": [
+            "1½ cups yogurt"
+          ],
+          "grams": 360,
+          "kcal": 248
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "4 cloves garlic, minced"
+          ],
+          "grams": 12,
+          "kcal": 13
+        },
+        {
+          "name": "dill",
+          "source": [
+            "1 tablespoon dill (sub. ¼ tablespoon of tarragon if no dill is available)"
+          ],
+          "grams": 1.8,
+          "kcal": 1,
+          "note": "kan byttes med ¼ ss estragon"
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "2 tablespoons olive oil"
+          ],
+          "grams": 27,
+          "kcal": 241
+        },
+        {
+          "name": "sitronsaft",
+          "source": [
+            "4 tablespoons lemon juice (optional)"
+          ],
+          "grams": 60,
+          "kcal": 5
+        },
+        {
+          "name": "små agurk",
+          "source": [
+            "2 small cucumbers, diced"
+          ],
+          "grams": 650,
+          "kcal": 59,
+          "note": "små"
+        },
+        {
+          "name": "salt",
+          "source": [
+            "Salt"
+          ],
+          "grams": 6.5,
+          "kcal": 0,
+          "note": "etter smak"
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "White pepper, to taste (optional)"
+          ],
+          "grams": 0.8,
+          "kcal": 2,
+          "note": "etter smak"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-coleslaw",
+      "slug": "coleslaw",
+      "title": "Coleslaw (kålsalat)",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "salat"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Coleslaw_I",
+      "servings": {
+        "registered": 6,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 762,
+        "rawGrams": 1467,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 127,
+        "rawGrams": 245,
+        "waterGrams": 0,
+        "proteinGrams": 2.7,
+        "saltGrams": 0.1,
+        "nok": 7.2
+      },
+      "kcalPer100g": {
+        "withWater": 52,
+        "withoutWater": 52
+      },
+      "lines": [
+        {
+          "name": "majones",
+          "source": [
+            "4 tablespoons mayonnaise or 2 dL olive oil"
+          ],
+          "grams": 57,
+          "kcal": 402,
+          "note": "eller 2 dl olivenolje"
+        },
+        {
+          "name": "eplecidereddik",
+          "source": [
+            "¼–½ cup (about 50–100 ml) cider vinegar (optional)"
+          ],
+          "grams": 100,
+          "kcal": 4,
+          "note": "valgfritt"
+        },
+        {
+          "name": "hodekål",
+          "source": [
+            "1 head white cabbage"
+          ],
+          "grams": 1150,
+          "kcal": 311,
+          "note": "helt hode"
+        },
+        {
+          "name": "løk",
+          "source": [
+            "1 medium red onion, thinly sliced"
+          ],
+          "grams": 160,
+          "kcal": 48,
+          "note": "middels rødløk"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-eggerore",
+      "slug": "eggerore",
+      "title": "Eggerøre",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "frokost",
+          "lunsj",
+          "kveldsmat"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Basic_Scrambled_Eggs",
+      "servings": {
+        "registered": 1,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 467,
+        "rawGrams": 239,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 467,
+        "rawGrams": 239,
+        "waterGrams": 0,
+        "proteinGrams": 23.3,
+        "saltGrams": 2.6,
+        "nok": 14.9
+      },
+      "kcalPer100g": {
+        "withWater": 195,
+        "withoutWater": 195
+      },
+      "lines": [
+        {
+          "name": "egg",
+          "source": [
+            "3 eggs"
+          ],
+          "grams": 165,
+          "kcal": 246
+        },
+        {
+          "name": "melk",
+          "source": [
+            "2–3 tbsp milk (optional)"
+          ],
+          "grams": 45,
+          "kcal": 19,
+          "note": "valgfritt"
+        },
+        {
+          "name": "smør",
+          "source": [
+            "2 tbsp butter"
+          ],
+          "grams": 27,
+          "kcal": 201
+        },
+        {
+          "name": "salt",
+          "source": [
+            "¼ tsp salt (or to taste)"
+          ],
+          "grams": 1.6,
+          "kcal": 0,
+          "note": "etter behov"
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "⅛ tsp black pepper (or to taste)"
+          ],
+          "grams": 0.4,
+          "kcal": 1,
+          "note": "etter behov"
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-havregrot",
+      "slug": "havregrot",
+      "title": "Havregrøt",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "frokost",
+          "kveldsmat"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "grot"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Oat_Porridge",
+      "servings": {
+        "registered": 1,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 243,
+        "rawGrams": 405,
+        "waterGrams": 180
+      },
+      "perServing": {
+        "kcal": 243,
+        "rawGrams": 405,
+        "waterGrams": 180,
+        "proteinGrams": 12.6,
+        "saltGrams": 0.2,
+        "nok": 5.1
+      },
+      "kcalPer100g": {
+        "withWater": 60,
+        "withoutWater": 108
+      },
+      "lines": [
+        {
+          "name": "havregryn",
+          "source": [
+            "½ cup (45 g) rolled oats or other grain"
+          ],
+          "grams": 45,
+          "kcal": 166
+        },
+        {
+          "name": "vann",
+          "source": [
+            "¾ cup (180 ml) water"
+          ],
+          "grams": 180,
+          "kcal": 0
+        },
+        {
+          "name": "melk",
+          "source": [
+            "¾ cup (180 ml) milk"
+          ],
+          "grams": 180,
+          "kcal": 77
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-krydret-tomatsuppe",
+      "slug": "krydret-tomatsuppe",
+      "title": "Krydret tomatsuppe",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "suppe"
+        ]
+      },
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Tomato_Soup",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 3564,
+        "rawGrams": 1900,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 891,
+        "rawGrams": 475,
+        "waterGrams": 0,
+        "proteinGrams": 6.7,
+        "saltGrams": 0.9,
+        "nok": 34.2
+      },
+      "kcalPer100g": {
+        "withWater": 188,
+        "withoutWater": 188
+      },
+      "lines": [
+        {
+          "name": "hermetiske tomater i terninger",
+          "source": [
+            "4 cups diced tomatoes (canned is fine)"
+          ],
+          "grams": 946,
+          "kcal": 199
+        },
+        {
+          "name": "kremfløte",
+          "source": [
+            "4 cups heavy cream"
+          ],
+          "grams": 946,
+          "kcal": 3339
+        },
+        {
+          "name": "sukker",
+          "source": [
+            "1 tsp sugar"
+          ],
+          "grams": 4.5,
+          "kcal": 18
+        },
+        {
+          "name": "malt pepper",
+          "source": [
+            "½ tsp ground white pepper"
+          ],
+          "grams": 1.5,
+          "kcal": 4,
+          "note": "hvit pepper"
+        },
+        {
+          "name": "salt",
+          "source": [
+            "¼ tsp salt"
+          ],
+          "grams": 1.6,
+          "kcal": 0
+        },
+        {
+          "name": "hvitløkspulver",
+          "source": [
+            "¼ tsp granulated garlic"
+          ],
+          "grams": 0.4,
+          "kcal": 1
+        },
+        {
+          "name": "kajennepepper",
+          "source": [
+            "⅛ tsp cayenne"
+          ],
+          "grams": 0.4,
+          "kcal": 1
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-ovnsbakte-poteter",
+      "slug": "ovnsbakte-poteter-med-hvitlok",
+      "title": "Ovnsbakte poteter med hvitløk",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/ovnsbakte-poteter-med-hvitlok",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 932,
+        "rawGrams": 856,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 233,
+        "rawGrams": 214,
+        "waterGrams": 0,
+        "proteinGrams": 4.2,
+        "saltGrams": 1.2,
+        "nok": 8.6
+      },
+      "kcalPer100g": {
+        "withWater": 109,
+        "withoutWater": 109
+      },
+      "lines": [
+        {
+          "name": "potet",
+          "source": [
+            "800 g poteter"
+          ],
+          "grams": 800,
+          "kcal": 640
+        },
+        {
+          "name": "hvitløk",
+          "source": [
+            "20 g hvitløk"
+          ],
+          "grams": 20,
+          "kcal": 21
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "30 g olivenolje"
+          ],
+          "grams": 30,
+          "kcal": 268
+        },
+        {
+          "name": "salt",
+          "source": [
+            "5 g salt"
+          ],
+          "grams": 5,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "1 g pepper"
+          ],
+          "grams": 1,
+          "kcal": 3
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-ovnsbakte-rotgronnsaker",
+      "slug": "ovnsbakte-rotgronnsaker",
+      "title": "Ovnsbakte rotgrønnsaker",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "middag"
+        ],
+        "servingRoles": [
+          "tilbehor"
+        ],
+        "dishTypes": [
+          "ovnsrett"
+        ]
+      },
+      "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/ovnsbakte-rotgronnsaker",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 668,
+        "rawGrams": 1187,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 167,
+        "rawGrams": 297,
+        "waterGrams": 0,
+        "proteinGrams": 2.1,
+        "saltGrams": 1.2,
+        "nok": 17.8
+      },
+      "kcalPer100g": {
+        "withWater": 56,
+        "withoutWater": 56
+      },
+      "lines": [
+        {
+          "name": "gulrot",
+          "source": [
+            "400 g gulrot"
+          ],
+          "grams": 400,
+          "kcal": 100
+        },
+        {
+          "name": "pastinakk",
+          "source": [
+            "300 g pastinakk"
+          ],
+          "grams": 300,
+          "kcal": 165
+        },
+        {
+          "name": "kålrot",
+          "source": [
+            "300 g kålrot"
+          ],
+          "grams": 300,
+          "kcal": 84
+        },
+        {
+          "name": "løk",
+          "source": [
+            "150 g løk"
+          ],
+          "grams": 150,
+          "kcal": 45
+        },
+        {
+          "name": "olivenolje",
+          "source": [
+            "30 g olivenolje"
+          ],
+          "grams": 30,
+          "kcal": 268
+        },
+        {
+          "name": "salt",
+          "source": [
+            "5 g salt"
+          ],
+          "grams": 5,
+          "kcal": 0
+        },
+        {
+          "name": "pepper",
+          "source": [
+            "2 g pepper"
+          ],
+          "grams": 2,
+          "kcal": 6
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-rod-linsegryte",
+      "slug": "rod-linsegryte-med-gulrot",
+      "title": "Rød linsegryte med gulrot",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "lunsj",
+          "middag"
+        ],
+        "servingRoles": [
+          "hovedrett"
+        ],
+        "dishTypes": [
+          "gryterett"
+        ]
+      },
+      "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/rod-linsegryte",
+      "servings": {
+        "registered": 4,
+        "basis": "kilde",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 948,
+        "rawGrams": 599,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 237,
+        "rawGrams": 150,
+        "waterGrams": 0,
+        "proteinGrams": 14.3,
+        "saltGrams": 1,
+        "nok": 6.6
+      },
+      "kcalPer100g": {
+        "withWater": 158,
+        "withoutWater": 158
+      },
+      "lines": [
+        {
+          "name": "tørkede røde linser",
+          "source": [
+            "250 g røde linser"
+          ],
+          "grams": 250,
+          "kcal": 685
+        },
+        {
+          "name": "gulrot",
+          "source": [
+            "250 g gulrot"
+          ],
+          "grams": 250,
+          "kcal": 63
+        },
+        {
+          "name": "løk",
+          "source": [
+            "75 g løk"
+          ],
+          "grams": 75,
+          "kcal": 23
+        },
+        {
+          "name": "rapsolje",
+          "source": [
+            "20 g rapsolje"
+          ],
+          "grams": 20,
+          "kcal": 178
+        },
+        {
+          "name": "salt",
+          "source": [
+            "4 g salt"
+          ],
+          "grams": 4,
+          "kcal": 0
+        }
+      ]
+    },
+    {
+      "recipeId": "recipe-speilegg",
+      "slug": "speilegg",
+      "title": "Speilegg",
+      "onSite": false,
+      "categories": {
+        "meals": [
+          "frokost",
+          "lunsj",
+          "kveldsmat"
+        ],
+        "servingRoles": [
+          "smarett",
+          "tilbehor"
+        ],
+        "dishTypes": []
+      },
+      "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/9fe5bdda-7e36-40af-9c98-73a8f7d9d452",
+      "servings": {
+        "registered": 1,
+        "basis": "anslag",
+        "sourceText": null
+      },
+      "total": {
+        "kcal": 82,
+        "rawGrams": 55,
+        "waterGrams": 0
+      },
+      "perServing": {
+        "kcal": 82,
+        "rawGrams": 55,
+        "waterGrams": 0,
+        "proteinGrams": 7.2,
+        "saltGrams": 0.2,
+        "nok": 3.3
+      },
+      "kcalPer100g": {
+        "withWater": 149,
+        "withoutWater": 149
+      },
+      "lines": [
+        {
+          "name": "egg",
+          "source": [
+            "1 egg"
+          ],
+          "grams": 55,
+          "kcal": 82
+        }
+      ]
+    }
+  ]
+}

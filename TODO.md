@@ -57,6 +57,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] «Mest for pengene», bestilt av Peder, erstatter de fire sorteringene på skår per krone
       ([modell og simulering](docs/scoring/value-for-money-1.0.0.md)). P50 er i 2026-kroner og vurderes på nytt når
       matprisene har steget merkbart.
+- [ ] Et bedre porsjonssystem, bestilt av Peder: [utredning, simulering og plan](docs/plans/porsjonssystem/README.md)
+      er ferdig. Innføringen venter på Peders ja til retningen.
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
       prøvd i Safari.
 - [x] Mørk modus på hele nettstedet, bestilt av Peder. Teksturene fra materialverkstedet tas ikke i bruk

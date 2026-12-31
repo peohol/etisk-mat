@@ -1,0 +1,2128 @@
+{
+  "references": {
+    "meals": {
+      "frokost": {
+        "low": 250,
+        "reference": 400,
+        "high": 550
+      },
+      "lunsj": {
+        "low": 350,
+        "reference": 500,
+        "high": 700
+      },
+      "middag": {
+        "low": 400,
+        "reference": 600,
+        "high": 800
+      },
+      "kveldsmat": {
+        "low": 150,
+        "reference": 250,
+        "high": 450
+      },
+      "mellommaltid": {
+        "low": 100,
+        "reference": 200,
+        "high": 350
+      }
+    },
+    "mainPartShare": {
+      "low": 0.45,
+      "reference": 0.55,
+      "high": 0.7
+    },
+    "cookedGrams": {
+      "selvstendig": {
+        "low": 300,
+        "reference": 450,
+        "high": 600
+      },
+      "trenger_tilbehor": {
+        "low": 150,
+        "reference": 300,
+        "high": 450
+      },
+      "tilbehor": {
+        "low": 25,
+        "reference": 150,
+        "high": 200
+      },
+      "annet": {
+        "low": 40,
+        "reference": 100,
+        "high": 350
+      }
+    },
+    "basis": "Fra faggrunnlag.md, der kilder, utregning og skjønn står."
+  },
+  "recipes": [
+    {
+      "recipeId": "recipe-spagetti-med-laks-flotesaus-og-dill",
+      "source": {
+        "statement": "«servings=2»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Salmon_Spaghetti"
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Kilden gir 125 g tørr pasta, 125 g laks og 1,25 dl fløte til hver. Tallet er riktig gjengitt, men porsjonen er rundt dobbelt så energirik som en vanlig middag.",
+          "certainty": "høy"
+        },
+        {
+          "category": "A",
+          "text": "«1 small onion» er regnet som 160 g, vekten av en vanlig løk. Betyr lite.",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "Kilden sier bare «cream». Oppskriften regner med kremfløte (37 % fett). Med matfløte blir retten klart mindre energirik.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Ny standardporsjon. Behold kildens 2 som kildeporsjon.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1000,
+        "high": 1250,
+        "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Vin og fløte koker noe inn."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for pastarett. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "liten løk",
+          "old": "160 g",
+          "new": "70 g",
+          "change": {
+            "type": "grams",
+            "line": 1,
+            "value": 70
+          },
+          "source": "USDA FoodData Central, SR Legacy: liten løk 70 g",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 4,
+        "low": 4,
+        "high": 6,
+        "reason": "To porsjoner gir ca. 1300 kcal og tre ca. 860. Fire er det minste antallet innenfor middagsintervallet."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 3,
+        "high": 4,
+        "reason": "Ca. 650 kcal og 280 g ferdig mat, med 62 g tørr pasta og 62 g laks. Tre gir 375 g, men ca. 860 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-ris-med-tofu-mandler-og-cashewnotter",
+      "source": {
+        "statement": "«This recipe serves 1 person as a main dish and 2 people as a side dish.» Boksen sier 1–2.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Rice_with_Tofu_and_Nuts"
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Én hovedrettsporsjon med ½ kopp tørr ris, 240 g tofu, 27 g olje og 36 g nøtter er svært energirik.",
+          "certainty": "høy"
+        },
+        {
+          "category": "A",
+          "text": "Kilden skriver «½ cup (120 g)» ris. ½ kopp er ca. 120 ml, og tørr basmatiris veier 80 g per dl (Matvaretabellen), altså ca. 95 g. Vi har skrevet av riktig, men kilden motsier seg selv, og 120 er trolig milliliter. Vi velger volumet. Det endrer ikke porsjonstallet.",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "Tofu og nøtter grunnstekes og løftes ut. Noe olje blir trolig igjen i pannen, men alle 27 g regnes som spist.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Ny standardporsjon på 2. Rett risen når retningen er godkjent.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 500,
+        "high": 550,
+        "basis": "Tørr ris blir ca. 2,8 ganger tyngre. Tofu mister litt vann ved steking. Kokevannet er ikke regnet med."
+      },
+      "corrections": [
+        {
+          "field": "ris",
+          "old": "120 g",
+          "new": "95 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 95
+          },
+          "source": "Kildens eget volummål (½ kopp = 1,2 dl) og Matvaretabellen 05.305: 80 g per dl tørr basmatiris",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "Én porsjon gir over 1100 kcal. To gir ca. 560."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "Ca. 560 kcal og 260 g ferdig mat. Én porsjon gir over 1100 kcal.",
+        "exception": "Litt lite mat for en hel tallerken, men retten er energitett (olje, nøtter og tofu), så energien setter grensen."
+      }
+    },
+    {
+      "recipeId": "recipe-lasagne-etisk-mat",
+      "source": {
+        "statement": "«4 porsjoner» (egen oppskrift)",
+        "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne"
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Porsjonen på ca. 890 kcal og 550 g ferdig lasagne er stor, og ligger litt over middagsintervallet.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Mengdene er oppgitt av repo-eier og stemmer med oppskriften. En mektig rett kan ligge høyt.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Vurder 5 som standardporsjon. Mengdene endres ikke.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 2150,
+        "high": 2300,
+        "basis": "Sum av råvarer og 2 dl vann, minus 8–15 % som koker og steker bort. Platene tar opp væske fra sausene."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for lasagne. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 5,
+        "low": 5,
+        "high": 8,
+        "reason": "Fem gir ca. 710 kcal, det nærmeste antallet innenfor intervallet."
+      },
+      "modelE": {
+        "servings": 5,
+        "low": 4,
+        "high": 6,
+        "reason": "Ca. 710 kcal og 445 g, en vanlig middagsporsjon. Fire er stort, men spiselig, og seks gir ca. 595 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+      "source": {
+        "statement": "«servings=4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice"
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Hele oppskriften er bare ca. 630 kcal: 2 kopper kokt ris, én boks bønner og én liten boks tomat. Delt på fire er det en tilbehørsporsjon, ikke en middag.",
+          "certainty": "høy"
+        },
+        {
+          "category": "D",
+          "text": "Kilden kaller den ikke hovedrett. Med kildens porsjon passer «tilbehør» bedre. Som hovedrett må porsjonen være større.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Mengdene er riktig regnet: 2 kopper kokt ris er ca. 316 g (USDA), som svarer til 112 g tørr ris, og bønnene er regnet uten væske (256 g).",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Ny standardporsjon på 2 som hovedrett, eller behold 4 og vis den bare som tilbehør.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 800,
+        "high": 850,
+        "basis": "Risen er veid kokt (ca. 316 g). Bønner og tomat varmes bare opp."
+      },
+      "modelD": {
+        "servings": 1,
+        "low": 1,
+        "high": 1,
+        "reason": "Bare hele oppskriften på én person når middagsintervallet (ca. 630 kcal)."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 2,
+        "high": 3,
+        "reason": "Ca. 315 kcal og 410 g. Mengden mat er normal. Tre gir bare ca. 210 kcal og 275 g.",
+        "exception": "Energien ligger under intervallet for middag, men én porsjon ville veid ca. 825 g. Retten er vannrik, så vekten setter grensen."
+      }
+    },
+    {
+      "recipeId": "recipe-rod-linsesuppe",
+      "source": {
+        "statement": "«Servings = 4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Red_Lentil_Soup"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Suppen er ca. 240 kcal og trenger brød eller lignende for å bli et måltid. Kilden nevner ikke tilbehør i oppskriften.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Lav energi skyldes mye vann (6 kopper). Mengden suppe, ca. 450 g, er en vanlig hovedrettsporsjon.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4. Registrer at den trenger tilbehør.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "2 skiver brød",
+          "gramsPerServing": 80,
+          "kcalPerServing": 190,
+          "inSource": false,
+          "basis": "2 skiver à 40 g (Matvaretabellen)"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1700,
+        "high": 1900,
+        "basis": "1440 ml vann og ca. 580 g råvarer. 5–15 % koker bort på 20–30 minutter."
+      },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "To porsjoner gir ca. 475 kcal, men da ca. 900 g suppe hver. Viser svakheten ved å se bare på energi."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 3,
+        "high": 4,
+        "reason": "Ca. 240 kcal og 450 g suppe. Med to brødskiver ca. 430 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+      "source": {
+        "statement": "«servings=4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Orange,_Spinach_and_Cherry_Tomatoes"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Kilden sier «Serve with rice», men risen er ikke med i tallene. Andre retter der kilden foreslår ris (auberginepanne, karrigryte og kikertgryte) har risen med. De kan derfor ikke sammenlignes direkte.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "Lite fett og mye grønnsaker gir lav energi. Én filet per person er naturlig, og retten har 48 g protein.",
+          "certainty": "høy"
+        },
+        {
+          "category": "F",
+          "text": "Filetvekten (195 g) er en vedtatt standardverdi. Kilden sier bare «4 breast halves».",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4. Behandle ris likt i alle retter der kilden nevner den.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "kokt ris",
+          "gramsPerServing": 160,
+          "kcalPerServing": 180,
+          "inSource": true,
+          "basis": "Prosjektets standardporsjon på 55 g tørr ris, ca. 2,9 ganger tyngre kokt, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1350,
+        "high": 1500,
+        "basis": "Bakt i lukket folie, så det meste av saften blir igjen. 7–16 % tap."
+      },
+      "typicalGrams": {
+        "low": 125,
+        "reference": 250,
+        "high": 375,
+        "basis": "Matvaretabellens porsjon for kylling (150 g) og 100 g grønnsaker. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "To porsjoner gir ca. 570 kcal, men to fileter til hver."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Én filet og én foliepakke per person. Med ris ca. 465 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-amerikanske-pannekaker",
+      "source": {
+        "statement": "«servings = 3», «Yield = 12–14 pancakes»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Pancakes_(North_American)"
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Tre porsjoner gir 4–5 små pannekaker og ca. 220 kcal hver. Det er lite som eget måltid, og kilden regner trolig med pålegg.",
+          "certainty": "middels"
+        },
+        {
+          "category": "C",
+          "text": "Kilden foreslår smør, sirup, frukt eller lignende. Det er ikke med i tallene.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "Antall pannekaker er ikke forvekslet med antall personer.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Ny standardporsjon på 2 som frokost.",
+      "primaryMeal": "frokost",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "sirup, syltetøy eller bær",
+          "gramsPerServing": 30,
+          "kcalPerServing": 80,
+          "inSource": true,
+          "basis": "Skjønn: en drøy spiseskje søtt pålegg"
+        }
+      ],
+      "cookedGrams": {
+        "low": 355,
+        "high": 390,
+        "basis": "Røren er ca. 445 g. 12–20 % fordamper ved steking."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "To gir ca. 335 kcal, innenfor frokostintervallet. Tre ligger under."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 2,
+        "high": 3,
+        "reason": "6–7 små pannekaker, ca. 335 kcal og 185 g, pluss pålegg. Tre passer som dessert."
+      }
+    },
+    {
+      "recipeId": "recipe-arme-riddere",
+      "source": {
+        "statement": "«Yield = 2–3 slices», og i næringsboksen «ServingSize = 1 slice (85 g)», «Servings = 2-3»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:French_Toast",
+        "note": "Porsjonsintervallet 2–3 er antall skiver."
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Kildens porsjon er én brødskive. Det er en næringsdeklarasjon per skive, ikke hvor mange personer retten metter.",
+          "certainty": "høy"
+        },
+        {
+          "category": "C",
+          "text": "Kilden sier at retten vanligvis serveres med pålegg, som sirup eller bær. Det er ikke med i tallene.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Ny standardporsjon på 2, og oppgi antall skiver for seg.",
+      "primaryMeal": "frokost",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "sirup, syltetøy eller bær",
+          "gramsPerServing": 30,
+          "kcalPerServing": 80,
+          "inSource": true,
+          "basis": "Skjønn: en drøy spiseskje søtt pålegg"
+        }
+      ],
+      "cookedGrams": {
+        "low": 215,
+        "high": 240,
+        "basis": "Ca. 254 g råvarer. 5–15 % fordamper ved steking."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 1,
+        "high": 2,
+        "reason": "To gir ca. 250 kcal, akkurat innenfor frokostintervallet. Én gir ca. 500."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 1,
+        "high": 2,
+        "reason": "1½ skive og ca. 250 kcal, pluss pålegg. Én sulten person kan spise alt.",
+        "exception": "Vekten er under 150 g fordi pålegget ikke er med."
+      }
+    },
+    {
+      "recipeId": "recipe-auberginepanne-med-kikerter-og-brokkoli",
+      "source": {
+        "statement": "«Servings = 4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Eggplant_and_Chickpea_Skillet"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 350 kcal, men rundt 475 g ferdig mat med ris. Lav energi skyldes mye grønnsaker og lite fett, ikke en liten porsjon.",
+          "certainty": "høy"
+        },
+        {
+          "category": "C",
+          "text": "Kilden sier «Serve over rice or couscous». 55 g tørr ris per person er alt lagt inn.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 1800,
+        "high": 2000,
+        "basis": "Risen blir ca. 2,8 ganger tyngre. 10–20 % av grønnsaksvekten koker bort."
+      },
+      "modelD": {
+        "servings": 3,
+        "low": 2,
+        "high": 3,
+        "reason": "Tre gir ca. 400 kcal, akkurat på grensen. Risen følger antall personer."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 3,
+        "high": 4,
+        "reason": "Ca. 350 kcal og 475 g.",
+        "exception": "Under 400 kcal, men mengden mat er normal. Den bør ikke gjøres større bare for energien."
+      }
+    },
+    {
+      "recipeId": "recipe-kikertgryte-med-squash-og-peanottsmor",
+      "source": {
+        "statement": "«Servings = 6»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 390 kcal og nær 500 g ferdig mat med ris. Energien er like under intervallet, men porsjonen er stor nok.",
+          "certainty": "høy"
+        },
+        {
+          "category": "C",
+          "text": "Kilden sier «a full meal when served with rice». 55 g tørr ris per person er alt lagt inn.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 6.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 2700,
+        "high": 3100,
+        "basis": "Kikertene blir ca. 2,2 og risen ca. 2,8 ganger tyngre. Kraft og kokevann (ca. 4,7 dl) koker delvis inn."
+      },
+      "modelD": {
+        "servings": 5,
+        "low": 3,
+        "high": 5,
+        "reason": "Fem gir ca. 435 kcal, det nærmeste antallet innenfor intervallet. Risen følger antall personer."
+      },
+      "modelE": {
+        "servings": 6,
+        "low": 5,
+        "high": 6,
+        "reason": "Ca. 390 kcal og 485 g.",
+        "exception": "Bare så vidt under 400 kcal, og avviket er mindre enn usikkerheten i mengdene."
+      }
+    },
+    {
+      "recipeId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
+      "source": {
+        "statement": "«Servings = 7», og i fremgangsmåten «Scoop 1½ cups of the koshari base into an individual bowl»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Koshary_(Egyptian_Pasta_Salad_with_Rice_and_Lentils)"
+      },
+      "findings": [
+        {
+          "category": "B",
+          "text": "Kilden motsier seg selv. Mengdene gir ca. 9 kopper kokt base, som med 1½ kopp til hver holder til ca. 6, ikke 7.",
+          "certainty": "middels"
+        },
+        {
+          "category": "A",
+          "text": "1 kopp albuemakaroni er regnet som 83 g med en felles tetthet for pasta. FAO/INFOODS har en egen tetthet for kort makaroni (0,39 g/ml), som gir 92 g. USDA oppgir 122 g, men er ikke godkjent for vekt.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Ny standardporsjon på 5. Rett makaronivekten når retningen er godkjent.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1630,
+        "high": 1980,
+        "basis": "Tørt til kokt: ris ca. 2,9, linser 2,5, makaroni 2,2–2,6 og kikerter 2,2–2,5 ganger. Sausen koker inn."
+      },
+      "corrections": [
+        {
+          "field": "pasta",
+          "old": "82,9 g",
+          "new": "92 g",
+          "change": {
+            "type": "grams",
+            "line": 2,
+            "value": 92
+          },
+          "source": "FAO/INFOODS Density Database 2.0: kort makaroni, rå, 0,39 g/ml. Matvaretabellen går normalt foran, men har bare «Pasta, naturell» (35 g per dl) og dekker ikke denne formen (ADR 0083)",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 5,
+        "low": 3,
+        "high": 5,
+        "reason": "Fem gir ca. 440 kcal. Seks gir ca. 365, like under intervallet."
+      },
+      "modelE": {
+        "servings": 5,
+        "low": 5,
+        "high": 6,
+        "reason": "Ca. 440 kcal og 360 g. Kildens egen skål svarer til ca. 6 (vel 9 kopper base delt på 1½). Men seks gir bare ca. 365 kcal og 300 g, i underkant på både energi og mengde. Kikertgryten har også lite energi (393 kcal), men 480 g mat."
+      }
+    },
+    {
+      "recipeId": "recipe-osteomelett",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 2 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Cheese_Omelette"
+      },
+      "findings": [
+        {
+          "category": "F",
+          "text": "2½ skiver Pepper Jack er regnet som 10 g per skive, vekten av en tynn norsk osteskive. Kilden sier ikke hvor tykke skivene er. Ferdigskivet cheddar er 20 g per skive (Matvaretabellen) og USDA oppgir 28 g for en lignende ost, altså 50–70 g ost i stedet for 25 g. Rettes ikke, for ingen av vektene gjelder denne osten.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Omeletten har bare 2 egg, men mye ost. Den er svært energitett, og to porsjoner er rimelig selv om det er én omelett.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 2. Ostevekten er et eget valg, og antallet blir det samme.",
+      "primaryMeal": "lunsj",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "1 skive brød",
+          "gramsPerServing": 40,
+          "kcalPerServing": 95,
+          "inSource": false,
+          "basis": "1 skive à 40 g (Matvaretabellen)"
+        }
+      ],
+      "cookedGrams": {
+        "low": 255,
+        "high": 295,
+        "basis": "Ca. 305 g råvarer. Litt vann fordamper ved steking."
+      },
+      "typicalGrams": {
+        "low": 62,
+        "reference": 125,
+        "high": 188,
+        "basis": "Matvaretabellens porsjon for omelett. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 1,
+        "high": 2,
+        "reason": "Ca. 420 kcal og 140 g per halve omelett. Med tykkere osteskiver opp mot 500 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 4 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Chraime_(Sephardic_Fish_and_Vegetable_Casserole)"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "«2 large baking potatoes» er regnet som 100 g per stykk. Det er vekten av en stor norsk potet i Matvaretabellen, som ikke har egen vekt for bakepotet. USDA oppgir 369 g for en stor potet. At 100 g er for lite, er sikkert. Den riktige vekten er mindre sikker. Rettelsen krever at USDA godkjennes for vekt, og antallet blir 4 med og uten.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "170 g fisk per person tilsier 4 porsjoner som middag. Kilden sier at retten også brukes som forrett.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4. Rett potetvekten hvis USDA godkjennes for vekt.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 2010,
+        "high": 2260,
+        "basis": "Ca. 2,5 kg med vann og brød etter retting. 10–20 % koker bort."
+      },
+      "corrections": [
+        {
+          "field": "potet",
+          "old": "200 g",
+          "new": "738 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 738
+          },
+          "source": "USDA FoodData Central, SR Legacy: stor potet med skall 369 g",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 4,
+        "low": 3,
+        "high": 5,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 5,
+        "reason": "Ca. 585 kcal og 535 g med USDAs potetvekt. Uten rettelsen ca. 475 kcal og 420 g, og fire passer fortsatt."
+      }
+    },
+    {
+      "recipeId": "recipe-karrigryte-med-potet-og-kikerter",
+      "source": {
+        "statement": "«servings=5»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Potato-Chickpea_Curry"
+      },
+      "findings": [
+        {
+          "category": "F",
+          "text": "3 poteter er regnet som 55 g per stykk, i alt 165 g. Kilden er amerikansk, og USDA oppgir 213 g for en middels potet, men kilden sier ikke hvor store de er. 33 g potet per person er lite i en potetgryte.",
+          "certainty": "middels"
+        },
+        {
+          "category": "A",
+          "text": "«1 small onion» er regnet som 160 g, vekten av en vanlig løk. Betyr lite.",
+          "certainty": "middels"
+        },
+        {
+          "category": "C",
+          "text": "Kilden sier «Serve with basmati rice». 55 g tørr ris per person er alt lagt inn.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 5. Potetvekten rettes først når det er valgt stykkvekter for amerikanske kilder.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1450,
+        "high": 1600,
+        "basis": "Risen blir ca. 2,8 ganger tyngre. 5–15 % av gryten koker bort under lokk."
+      },
+      "corrections": [
+        {
+          "field": "liten løk",
+          "old": "160 g",
+          "new": "70 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 70
+          },
+          "source": "USDA FoodData Central, SR Legacy: liten løk 70 g",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 5,
+        "low": 4,
+        "high": 6,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 5,
+        "low": 4,
+        "high": 6,
+        "reason": "Ca. 440 kcal og 305 g med risen. Med amerikanske poteter ca. 510 kcal og 390 g, og antallet blir det samme."
+      }
+    },
+    {
+      "recipeId": "recipe-falafel",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 6 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Falafel"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "Kilden skriver «2 cups (480 g)» kikerter. 2 kopper er ca. 475 ml, og tørre kikerter veier 80 g per dl (Matvaretabellen), altså ca. 379 g. Vi har skrevet av riktig, men kilden motsier seg selv, og 480 er trolig milliliter. Vi velger volumet. Det endrer ikke porsjonstallet.",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "All stekeoljen (106 g) regnes som spist etter gjeldende regel. En del blir trolig igjen i pannen.",
+          "certainty": "middels"
+        },
+        {
+          "category": "C",
+          "text": "Kilden sier «Serve with pita». Ett pitabrød per person er alt lagt inn.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 6. Rett kikertvekten når retningen er godkjent.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "eatenWith": [
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1350,
+        "high": 1500,
+        "basis": "Kikertene dobler omtrent vekten i bløt. 10–20 % fordamper ved steking."
+      },
+      "typicalGrams": {
+        "low": 112,
+        "reference": 225,
+        "high": 338,
+        "basis": "Matvaretabellens porsjon for kjøttkaker (150 g), den nærmeste typen, og ett pitabrød (75 g). Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "tørkede kikerter",
+          "old": "480 g",
+          "new": "379 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 379
+          },
+          "source": "Kildens eget volummål (2 kopper = 4,7 dl) og Matvaretabellen 06.091: 80 g per dl tørre kikerter",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 6,
+        "low": 5,
+        "high": 8,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 6,
+        "low": 5,
+        "high": 6,
+        "reason": "Ca. 550 kcal og 240 g med pita. Fem gir ca. 630 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
+      "source": {
+        "statement": "«servings = 2 persons»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Hake_in_Herby_Breadcrumbs"
+      },
+      "findings": [
+        {
+          "category": "F",
+          "text": "«2 ea. (200 g) hake fillets» kan bety 200 g til sammen eller 200 g per filet. Vi regner 200 g til sammen, så hver får bare 100 g fisk.",
+          "certainty": "middels"
+        },
+        {
+          "category": "C",
+          "text": "Kilden nevner bare salat, som er lagt inn. Retten mangler potet, ris eller brød.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 2. Registrer at den trenger tilbehør. Fiskemengden kan ikke avgjøres fra kilden.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "kokte poteter",
+          "gramsPerServing": 170,
+          "kcalPerServing": 145,
+          "inSource": false,
+          "basis": "Matvaretabellens porsjon på 170 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 440,
+        "high": 490,
+        "basis": "Fisken mister 15–20 % ved steking. Salaten er med (200 g)."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for hvit fisk (200 g) og 100 g salat. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 1,
+        "low": 1,
+        "high": 1,
+        "reason": "Bare hele oppskriften på én person når middagsintervallet."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 2,
+        "high": 2,
+        "reason": "Én filet per person, ca. 300 kcal. Med poteter ca. 445 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
+      "source": {
+        "statement": "«Servings = 4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Gryten har verken ris, pasta, potet eller brød. Kilden nevner ikke tilbehør.",
+          "certainty": "høy"
+        },
+        {
+          "category": "B",
+          "text": "1350 g kylling til fire gir ca. 250 g rått kjøtt og 56 g protein per person. Det er mye.",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "Andelen kjøtt på kyllingdeler med bein (74 %) gjelder lår. For hel kylling oppgir Matvaretabellen 66 %.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 4. Registrer at den trenger tilbehør.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "kokt ris",
+          "gramsPerServing": 160,
+          "kcalPerServing": 180,
+          "inSource": false,
+          "basis": "Prosjektets standardporsjon på 55 g tørr ris, ca. 2,9 ganger tyngre kokt, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1800,
+        "high": 2000,
+        "basis": "Uten bein. Lite damp slipper ut av en saktekoker, 5–15 % tap."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for kyllinggryte. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 3,
+        "low": 2,
+        "high": 3,
+        "reason": "Tre gir ca. 490 kcal, men over 330 g rått kyllingkjøtt til hver."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 6,
+        "reason": "Ca. 370 kcal og 475 g. Med ris ca. 550 kcal. Kyllingen rekker også til 5–6."
+      }
+    },
+    {
+      "recipeId": "recipe-frikadeller-av-kalv-og-svin",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 4 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Kilden sier at retten vanligvis serveres med kokte poteter, saus og rødkål. Ingenting av dette er med i tallene.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "125 g rått kjøtt per person er en vanlig mengde.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4. Registrer at den trenger tilbehør.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "kokte poteter",
+          "gramsPerServing": 170,
+          "kcalPerServing": 145,
+          "inSource": true,
+          "basis": "Matvaretabellens porsjon på 170 g, se faggrunnlag.md"
+        },
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": true,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 620,
+        "high": 700,
+        "basis": "Ca. 815 g farse og smør. 15–25 % steker bort."
+      },
+      "typicalGrams": {
+        "low": 75,
+        "reference": 150,
+        "high": 225,
+        "basis": "Matvaretabellens porsjon for kjøttkaker. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 3,
+        "low": 2,
+        "high": 3,
+        "reason": "Tre gir ca. 505 kcal, det nærmeste antallet innenfor intervallet."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 5,
+        "reason": "Ca. 380 kcal og 165 g frikadeller. Med poteter og grønnsaker ca. 550 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-frittata-med-asparges",
+      "source": {
+        "statement": "«Servings = 4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Kilden serverer den med brød og frukt «for a light spring dinner». Én brødskive per person er lagt inn, frukten ikke.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "To egg per person er vanlig. Kilden kaller den selv en lett middag.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "frukt",
+          "gramsPerServing": 120,
+          "kcalPerServing": 60,
+          "inSource": true,
+          "basis": "Én frukt. Mengden og energien er skjønn"
+        }
+      ],
+      "cookedGrams": {
+        "low": 690,
+        "high": 750,
+        "basis": "Ca. 785 g råvarer med brødet. 5–12 % fordamper."
+      },
+      "typicalGrams": {
+        "low": 82,
+        "reference": 165,
+        "high": 248,
+        "basis": "Matvaretabellens porsjon for omelett (125 g) og én skive brød (40 g). Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 3,
+        "low": 2,
+        "high": 3,
+        "reason": "Tre gir ca. 400 kcal, akkurat på grensen. Brødet følger antall personer."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 3,
+        "high": 4,
+        "reason": "To egg og én brødskive, ca. 325 kcal og 180 g. Passer også til lunsj.",
+        "exception": "Energien er litt lav for middag også med frukten kilden foreslår. Kilden kaller den selv en lett middag, og to egg per person er vanlig."
+      }
+    },
+    {
+      "recipeId": "recipe-spro-ovnsbakt-laks-med-panko",
+      "source": {
+        "statement": "Kilden oppgir ikke antall personer, men «4 ea. (24 ounces) skinless wild salmon fillets».",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Salmon"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Retten er bare fisk med panering. Den trenger potet, ris eller grønnsaker.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "Fire fileter à ca. 170 g gir fire porsjoner. Anslaget er godt begrunnet.",
+          "certainty": "høy"
+        },
+        {
+          "category": "E",
+          "text": "Panering, mel og olje er regnet som det som fester seg, ikke alt i oppskriften.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4. Registrer at den trenger tilbehør.",
+      "primaryMeal": "middag",
+      "mealPart": "trenger_tilbehor",
+      "eatenWith": [
+        {
+          "name": "kokte poteter",
+          "gramsPerServing": 170,
+          "kcalPerServing": 145,
+          "inSource": false,
+          "basis": "Matvaretabellens porsjon på 170 g, se faggrunnlag.md"
+        },
+        {
+          "name": "salat eller andre grønnsaker",
+          "gramsPerServing": 100,
+          "kcalPerServing": 25,
+          "inSource": false,
+          "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        }
+      ],
+      "cookedGrams": {
+        "low": 630,
+        "high": 700,
+        "basis": "Ca. 790 g med det som fester seg av panering. Fisken mister 12–20 %."
+      },
+      "typicalGrams": {
+        "low": 75,
+        "reference": 150,
+        "high": 225,
+        "basis": "Matvaretabellens porsjon for ovnsstekt laks. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 4,
+        "low": 3,
+        "high": 5,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Én filet per person, ca. 510 kcal og 165 g. Med poteter og salat ca. 680 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "source": {
+        "statement": "«servings=3», «servingsize = ⅓ recipe (450 g)»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Den eneste retten der kilden oppgir både porsjonsvekt og næring. Kildens 450 g ferdig mat og 26 g protein stemmer godt med våre tall.",
+          "certainty": "høy"
+        },
+        {
+          "category": "A",
+          "text": "Gulrøttene veies før skrelling i kilden, men 100 g regnes som spist. Betyr nesten ingenting.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 3. God referanse for andre retter.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 1270,
+        "high": 1350,
+        "basis": "Råvarer og 575 ml vann, minus 5–10 %. Kilden oppgir 450 g per porsjon."
+      },
+      "corrections": [
+        {
+          "field": "gulrot",
+          "old": "100 g",
+          "new": "89 g",
+          "change": {
+            "type": "grams",
+            "line": 5,
+            "value": 89
+          },
+          "source": "Matvaretabellen: 89 % av gulroten er spiselig. Kilden sier «Peel the carrots»",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 3,
+        "low": 3,
+        "high": 4,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 3,
+        "low": 3,
+        "high": 4,
+        "reason": "Ca. 605 kcal og 440 g, med ris og grønnsaker i samme måltid."
+      }
+    },
+    {
+      "recipeId": "recipe-pasta-med-spinat-og-pekannotter",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 5 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Pecan_Spinach_Pasta"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "100 g tørr pasta per person er en vanlig hovedrettsporsjon. Kilden kaller den «a stand-alone meal».",
+          "certainty": "høy"
+        },
+        {
+          "category": "F",
+          "text": "«1 pack» spinat er regnet som en norsk pakke på 450 g. USDA oppgir 284 g for en pakke.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 5.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 1850,
+        "high": 2100,
+        "basis": "Pastaen blir 2,2–2,6 ganger tyngre. 10–15 % av spinat og løk koker bort."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for pastarett. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 5,
+        "low": 4,
+        "high": 7,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 5,
+        "low": 4,
+        "high": 6,
+        "reason": "Ca. 635 kcal og 395 g."
+      }
+    },
+    {
+      "recipeId": "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder",
+      "source": {
+        "statement": "«servings=4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Southwest_Pasta"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "84 g tørr pasta med bønner, mais og grønnsaker er et helt måltid med vanlig energi.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4.",
+      "primaryMeal": "middag",
+      "mealPart": "selvstendig",
+      "cookedGrams": {
+        "low": 1950,
+        "high": 2200,
+        "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Bønner og mais er regnet uten væske. Litt koker bort."
+      },
+      "modelD": {
+        "servings": 4,
+        "low": 3,
+        "high": 5,
+        "reason": "Energien ligger i intervallet for måltidet, så antallet beholdes."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 5,
+        "reason": "Ca. 515 kcal og 520 g."
+      }
+    },
+    {
+      "recipeId": "recipe-gresk-salat",
+      "source": {
+        "statement": "Egen oppskrift uten porsjonstall. 2 er et kontrollert anslag.",
+        "url": "https://www.etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198"
+      },
+      "findings": [
+        {
+          "category": "D",
+          "text": "Den er merket som smårett og tilbehør, men to porsjoner gir ca. 635 kcal og 100 g feta hver. Det er et helt måltid.",
+          "certainty": "høy"
+        },
+        {
+          "category": "F",
+          "text": "75 ml olje og 75 ml balsamicoeddik helles over. Oljen er nesten halve energien, og en del blir trolig igjen i bollen.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Ny standardporsjon på 4 som tilbehør.",
+      "primaryMeal": "lunsj",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 600,
+        "high": 630,
+        "basis": "Ingen varmebehandling. Litt dressing kan bli igjen."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 2,
+        "high": 3,
+        "reason": "Beholdes: ligger i lunsjintervallet hvis den spises alene."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 3,
+        "high": 4,
+        "reason": "Ca. 155 g og 315 kcal som tilbehør. Fortsatt energirik på grunn av olje og feta."
+      }
+    },
+    {
+      "recipeId": "recipe-gazpacho",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 4 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Gazpacho"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 400 g suppe med garnityr og brød. Kilden serverer den til eller etter hovedretten.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4.",
+      "primaryMeal": "lunsj",
+      "mealPart": "annet",
+      "cookedGrams": {
+        "low": 1600,
+        "high": 1670,
+        "basis": "Ingen koking. Isbiter er ikke regnet med."
+      },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 6,
+        "reason": "Ca. 250 kcal og 410 g. En vanlig tallerken suppe er 350 g."
+      }
+    },
+    {
+      "recipeId": "recipe-gronnsaksuppe",
+      "source": {
+        "statement": "«servings=6–8»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 45–70 kcal per porsjon er riktig for en klar grønnsaksuppe. En porsjon med mer energi ville blitt urimelig stor.",
+          "certainty": "høy"
+        },
+        {
+          "category": "F",
+          "text": "Én potet er regnet som 55 g og én nepe som 40 g. USDA oppgir 213 g og 122 g for middels store, men kilden oppgir ingen størrelse, og oppskriften er fra 1881. Rettes ikke.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 7. God prøve på at modellen tåler energifattig mat.",
+      "primaryMeal": "lunsj",
+      "mealPart": "annet",
+      "eatenWith": [
+        {
+          "name": "2 skiver brød",
+          "gramsPerServing": 80,
+          "kcalPerServing": 190,
+          "inSource": false,
+          "basis": "2 skiver à 40 g (Matvaretabellen)"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1850,
+        "high": 2100,
+        "basis": "1420 ml vann og ca. 750 g råvarer. 5–15 % koker bort."
+      },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 7,
+        "low": 6,
+        "high": 8,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 7,
+        "low": 6,
+        "high": 8,
+        "reason": "Ca. 280 g suppe per person som forrett."
+      }
+    },
+    {
+      "recipeId": "recipe-gulrotsuppe",
+      "source": {
+        "statement": "Egen oppskrift uten porsjonstall. 6 er et kontrollert anslag.",
+        "url": "https://www.etiskmat.no/admin/innsendinger/942590ec-e9be-44c4-afd9-b9fc63aa58cf"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "800 g gulrøtter skal skrelles, men hele vekten regnes som spist.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Lav energi skyldes mye vann og grønnsaker.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 6 som forrett. Som lunsj med brød rekker den til 4.",
+      "primaryMeal": "lunsj",
+      "mealPart": "annet",
+      "eatenWith": [
+        {
+          "name": "2 skiver brød",
+          "gramsPerServing": 80,
+          "kcalPerServing": 190,
+          "inSource": false,
+          "basis": "2 skiver à 40 g (Matvaretabellen)"
+        }
+      ],
+      "cookedGrams": {
+        "low": 1900,
+        "high": 2050,
+        "basis": "1 liter vann og ca. 1,1 kg råvarer. 3–10 % koker bort under koking."
+      },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "gulrot",
+          "old": "800 g",
+          "new": "712 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 712
+          },
+          "source": "Matvaretabellen: 89 % av gulroten er spiselig. Oppskriften sier at den skal skrelles",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 6,
+        "low": 6,
+        "high": 6,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 6,
+        "low": 4,
+        "high": 6,
+        "reason": "Ca. 330 g suppe per person."
+      }
+    },
+    {
+      "recipeId": "recipe-bruschetta",
+      "source": {
+        "statement": "«servings = depends on loaf size», og «you can serve 1 or 2 bruschette per person»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Bruschetta"
+      },
+      "findings": [
+        {
+          "category": "C",
+          "text": "Pålegget er ikke med i tallene. Ca. 105 kcal gjelder bare brød, hvitløk og olje.",
+          "certainty": "høy"
+        },
+        {
+          "category": "F",
+          "text": "Brødets størrelse er ikke oppgitt. Vi regner et norsk brød på 250 g.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 8, og oppgi skiver for seg.",
+      "primaryMeal": "lunsj",
+      "mealPart": "annet",
+      "cookedGrams": {
+        "low": 260,
+        "high": 285,
+        "basis": "Brødet mister litt vann ved risting."
+      },
+      "typicalGrams": {
+        "low": 20,
+        "reference": 40,
+        "high": 60,
+        "basis": "Én brødskive i Matvaretabellen. Pålegget er ikke med. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 8,
+        "low": 8,
+        "high": 8,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 8,
+        "low": 6,
+        "high": 10,
+        "reason": "Ca. 34 g, én til to små skiver per person som forrett, slik kilden sier."
+      }
+    },
+    {
+      "recipeId": "recipe-caprese-salat",
+      "source": {
+        "statement": "«Servings = 1–2»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Caprese_Salad",
+        "note": "Midten av intervallet, rundet opp."
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Én tomat og ca. 70 g mozzarella delt på to er en vanlig forrett.",
+          "certainty": "høy"
+        },
+        {
+          "category": "F",
+          "text": "Olje og eddik er uten mengde i kilden. 10 g olje er et anslag.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 2.",
+      "primaryMeal": "lunsj",
+      "mealPart": "annet",
+      "cookedGrams": {
+        "low": 170,
+        "high": 176,
+        "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 2,
+        "low": 1,
+        "high": 2,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 2,
+        "low": 1,
+        "high": 2,
+        "reason": "Ca. 125 kcal og 85 g som forrett. Én person som lett lunsj."
+      }
+    },
+    {
+      "recipeId": "recipe-guacamole",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 6 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 135 g og 255 kcal er raust for dip, men mulig.",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "Både 6 og 8 er våre anslag. En halv avokado per person er en naturlig enhet, men grunnlaget er svakt.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Vurder 8: en halv avokado per person.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 780,
+        "high": 805,
+        "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 6,
+        "low": 6,
+        "high": 6,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 8,
+        "low": 6,
+        "high": 10,
+        "reason": "En halv avokado, ca. 100 g og 190 kcal per person."
+      }
+    },
+    {
+      "recipeId": "recipe-salsa",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 10 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Salsa_(recipe)"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 60 g per person er en vanlig mengde dip. Energien er nær null fordi salsa er grønnsaker.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 10. Skal ikke sammenlignes med måltider.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 600,
+        "high": 617,
+        "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 10,
+        "low": 10,
+        "high": 10,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 10,
+        "low": 8,
+        "high": 12,
+        "reason": "Ca. 60 g per person."
+      }
+    },
+    {
+      "recipeId": "recipe-pico-de-gallo",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 6 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Pico_de_Gallo"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "2 kopper hakket tomat er regnet som 260 g, med en tetthet lånt fra agurk. USDA oppgir 180 g per kopp, altså 360 g.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Nesten ingen energi, som ventet for en grønnsakssalsa.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 6. Bytt ut den lånte tettheten for hakket tomat.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 440,
+        "high": 457,
+        "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "hakket tomat",
+          "old": "260,2 g",
+          "new": "360 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 360
+          },
+          "source": "USDA FoodData Central, SR Legacy: 180 g per kopp hakket tomat",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 6,
+        "low": 6,
+        "high": 6,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 6,
+        "low": 6,
+        "high": 8,
+        "reason": "Ca. 75 g per person."
+      }
+    },
+    {
+      "recipeId": "recipe-potetmos",
+      "source": {
+        "statement": "«Yields 4 servings»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Mashed_Potatoes"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "Kilden sier «About 1 kg» poteter som skal skrelles, men hele kiloen regnes som spist. Spiselig andel er 82 %.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Ca. 200 g skrelt potet per person er raust, men rimelig tilbehør.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4. Rett vekten når retningen er godkjent.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 900,
+        "high": 950,
+        "basis": "820 g skrelt potet, 60 g smør og 60 ml melk. Lite endring i vekt."
+      },
+      "typicalGrams": {
+        "low": 100,
+        "reference": 200,
+        "high": 300,
+        "basis": "Matvaretabellens porsjon for potetmos. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "potet",
+          "old": "1000 g",
+          "new": "820 g",
+          "change": {
+            "type": "grams",
+            "line": 0,
+            "value": 820
+          },
+          "source": "Matvaretabellen: 82 % av poteten er spiselig. Kilden sier «Peel the potatoes»",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 5,
+        "reason": "Ca. 280 kcal og 230 g. Matvaretabellens porsjon er 200 g."
+      }
+    },
+    {
+      "recipeId": "recipe-sotpotetfries-med-lonnesirup",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 4 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Sweet_Potato_Fries"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Én søtpotet per person. Energien er høy fordi all sirupen regnes med (59 g hver).",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "En del sirup kan bli igjen i kjelen. Størrelsen på søtpotetene er ikke oppgitt, og 130 g per stykk er en standardvekt.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Behold 4.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 650,
+        "high": 760,
+        "basis": "Ca. 825 g råvarer med olje som trekkes opp. Vann fordamper ved frityrsteking."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for pommes frites. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 4,
+        "low": 4,
+        "high": 6,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 6,
+        "reason": "Én søtpotet, ca. 175 g og 380 kcal."
+      }
+    },
+    {
+      "recipeId": "recipe-tabbouleh",
+      "source": {
+        "statement": "«Servings = 8»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 145 g og 200 kcal er vanlig som tilbehør. Kilden sier at den også kan være et måltid.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 8.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 1050,
+        "high": 1280,
+        "basis": "Bulguren blir 2–3 ganger tyngre. Den trekker bare i 5 minutter, så opptaket er usikkert."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 8,
+        "low": 8,
+        "high": 8,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 8,
+        "low": 6,
+        "high": 8,
+        "reason": "Ca. 200 kcal og 145 g som tilbehør. Som lunsj rekker den til 4."
+      }
+    },
+    {
+      "recipeId": "recipe-timatim-fitfit",
+      "source": {
+        "statement": "«Serves 4»",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad)"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "«1 small onion» er regnet som 160 g, vekten av en vanlig løk.",
+          "certainty": "middels"
+        },
+        {
+          "category": "E",
+          "text": "Ca. 130 g salat per person er vanlig tilbehør.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 4.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 500,
+        "high": 520,
+        "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "liten løk",
+          "old": "160 g",
+          "new": "70 g",
+          "change": {
+            "type": "grams",
+            "line": 1,
+            "value": 70
+          },
+          "source": "USDA FoodData Central, SR Legacy: liten løk 70 g",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Én tomat per person, ca. 85 kcal og 130 g."
+      }
+    },
+    {
+      "recipeId": "recipe-tzatziki",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 4 er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Tzatziki"
+      },
+      "findings": [
+        {
+          "category": "A",
+          "text": "«2 small cucumbers» er regnet som to hele slangeagurker, 650 g. USDA oppgir 158 g for en liten agurk.",
+          "certainty": "middels"
+        },
+        {
+          "category": "F",
+          "text": "Kilden oppgir ikke noe antall. Vårt anslag på 4 gir ca. 155 g saus per person etter retting. Det er mye for tilbehør.",
+          "certainty": "middels"
+        }
+      ],
+      "uncertainty": "middels",
+      "followUp": "Ny standardporsjon på 6, og rett agurkvekten når retningen er godkjent.",
+      "primaryMeal": "middag",
+      "mealPart": "tilbehor",
+      "cookedGrams": {
+        "low": 550,
+        "high": 700,
+        "basis": "Yoghurt og agurk renner av og mister væske. Hvor mye er usikkert."
+      },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "corrections": [
+        {
+          "field": "små agurker",
+          "old": "650 g",
+          "new": "316 g",
+          "change": {
+            "type": "grams",
+            "line": 5,
+            "value": 316
+          },
+          "source": "USDA FoodData Central, SR Legacy: liten agurk 158 g",
+          "certainty": "middels"
+        }
+      ],
+      "modelD": {
+        "servings": 4,
+        "low": 4,
+        "high": 4,
+        "reason": "Beholdes.",
+        "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
+      },
+      "modelE": {
+        "servings": 6,
+        "low": 4,
+        "high": 8,
+        "reason": "Ca. 105 g og 90 kcal per person. Uten USDA-vekten regnes agurken som 650 g. Da passer 8 porsjoner bedre enn 6."
+      }
+    },
+    {
+      "recipeId": "recipe-bananbrod",
+      "source": {
+        "statement": "Kilden oppgir ikke porsjoner. 12 skiver er et kontrollert anslag.",
+        "url": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
+      },
+      "findings": [
+        {
+          "category": "E",
+          "text": "Ca. 85 g per skive er vanlig for et brød i en form på 20 × 10 cm. Antallet gjelder skiver, ikke personer.",
+          "certainty": "høy"
+        }
+      ],
+      "uncertainty": "lav",
+      "followUp": "Behold 12, og oppgi at det er skiver.",
+      "primaryMeal": "mellommaltid",
+      "mealPart": "annet",
+      "cookedGrams": {
+        "low": 975,
+        "high": 1010,
+        "basis": "Ca. 1120 g røre. 10–13 % fordamper."
+      },
+      "typicalGrams": {
+        "low": 40,
+        "reference": 80,
+        "high": 120,
+        "basis": "Matvaretabellens porsjon for gulrotkake, den nærmeste typen. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
+      "modelD": {
+        "servings": 12,
+        "low": 10,
+        "high": 12,
+        "reason": "Ca. 250 kcal, innenfor intervallet for mellommåltid."
+      },
+      "modelE": {
+        "servings": 12,
+        "low": 10,
+        "high": 12,
+        "reason": "Én skive på ca. 85 g."
+      }
+    }
+  ]
+}
