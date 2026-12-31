@@ -20,8 +20,8 @@ Hver verdi er merket med hva slags kunnskap den bygger på:
 3. **En middagsrett er ofte ikke et helt måltid.** I tallerkenene vi har satt sammen, står hoveddelen for rundt 55 % av energien. Uten det
    skillet ser vanlige retter med kjøtt og fisk feilaktig for små ut.
 4. **Det finnes gode norske porsjonsvekter i en kilde vi alt bruker.** Matvaretabellen oppgir gram per porsjon for 560 matvarer og retter.
-5. **Bare ett nytt fagfelt trengs på en oppskrift:** hvilke måltider hovedretten er et helt måltid til alene. Resten kan
-   utledes av kategoriene vi har.
+5. **Tre nye fagopplysninger trengs på en oppskrift:** hvilke måltider hovedretten er et helt måltid til alene, hva den spises med når
+   den ikke er det, og hvilken vanlig porsjonsvekt den måles mot. Resten kan utledes av kategoriene vi har.
 
 ## 1. Kilder
 
@@ -111,8 +111,11 @@ kcal) for et varmt måltid, men målgruppen er uklar og tallet er ikke bekreftet
 - **Vannrik mat får lavere nedre grense.** Et helt måltid med minst vanlig vekt (450 g ferdig mat) godtas ned til 85 % av nedre energigrense uten
   unntak: 340 kcal til middag, omtrent som den letteste tallerkenen. Ellers ville bønnegryte med ris trengt et unntak, og modellen ville
   straffet mat med mye grønnsaker.
-- **Valget er lite følsomt.** Med 650 i stedet for 600 kcal får 6 av 20 hovedretter til middag ett helt porsjonstall mindre når
-  hver rett regnes som et helt måltid. De andre er uendret.
+- **Valget er lite følsomt.** Settes middag til 650 i stedet for 600 kcal, avhenger virkningen av hva som flyttes:
+  - Bare referansen: ingen retter får et annet forslag. Regelen i del 7 bruker grensene, ikke midten.
+  - Grensene følger med i samme forhold (433–867): 2 av 38 får én porsjon færre, spagetti med laks og auberginepannen.
+  - Grensene flyttes 50 kcal opp (450–850): 3 av 38 får én porsjon færre, auberginepannen, karrigryten og lysingen.
+  - Til sammenligning: Velges antallet bare etter energi, som i modell C, får 6 av 20 hovedretter til middag én porsjon færre.
 
 Tallene er sammenligningsgrunnlag for voksne. De er ikke råd om hvor mye noen bør spise, og de passer ikke for små barn.
 
@@ -212,6 +215,14 @@ bord. Kilden veier tyngst. Er den taus, se etter noe mettende (potet, ris, pasta
 
 **Tilbehøret** oppgis som matvare, gram per person og om kilden nevner det. Det teller ikke i rettens egen næring, pris eller skår. I et
 sammensatt måltid regnes hver del én gang, og ris som alt står i ingredienslisten, legges ikke til på nytt.
+Tilbehøret må lagres på retten. Det trengs for å trekke det fra måltidets energi, for å skalere hele måltidet mot et kcal-mål og for å
+vise hva retten passer med. Energien regnes ut fra matvaren og skrives ikke inn for hånd.
+
+**Hovedmåltidet** utledes: er retten merket med flere måltider, brukes det med høyest referanse. Det gir samme svar som vurderingen for alle
+hovedrettene i utredningen. Kan ikke det være riktig for en ny rett, må agenten velge et annet og begrunne det.
+
+**Typevekten** er en rad i tabellen i del 3. Rettstypen kan foreslå raden for suppe, pastarett, salat og saus, men agenten må velge den: falafel,
+omelett og kjøttkaker har ingen rettstype i dag, og «ovnsrett» sier ikke hva retten veier. Uten rad brukes gruppen retten hører til.
 
 ## 7. Beslutningsregler for standardporsjonen
 
@@ -273,7 +284,7 @@ men en sak lages bare når retten krysser en grense eller energien endres mer en
 
 **Belastning.** Blant de 20 synlige hovedrettene til middag ligger fire utenfor 180–800 kcal, det bredeste spennet vi godtar: ris med
 svarte bønner (157), lasagne (891), ris med tofu (1216) og spagetti med laks (1309). Vurderingen av fullstendighet kan gi noen flere.
-De fleste nye retter vil derfor passere uten arbeid utover ett felt og én setning.
+De fleste nye retter vil derfor passere uten arbeid utover de tre opplysningene i del 6 og én setning.
 
 ## 9. Vurdering av modellene
 
