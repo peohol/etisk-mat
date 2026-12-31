@@ -16,6 +16,7 @@ import { BreathingLogo } from "./BreathingLogo";
 const NAV_START_EVENT = "etiskmat:navigation-start";
 const BUSY_START_EVENT = "etiskmat:busy-start";
 const BUSY_END_EVENT = "etiskmat:busy-end";
+const ACTION_DONE_EVENT = "etiskmat:action-done";
 const SHOW_DELAY_MS = 120; // liten forsinkelse så umiddelbar (cachet) respons ikke gir blink
 const SAFETY_MS = 6000; // nødbrems: la aldri nav-indikatoren henge ved en mislykket navigasjon
 const ACTION_SAFETY_MS = 30000; // romslig nødbrems for en handling der `stop` aldri blir kalt
@@ -60,7 +61,17 @@ export function startActionLoading(safetyMs: number = ACTION_SAFETY_MS): () => v
   return () => {
     window.clearTimeout(safety);
     end();
+    window.dispatchEvent(new Event(ACTION_DONE_EVENT));
   };
+}
+
+/**
+ * Sier fra hver gang en handling med lasteindikator er ferdig, også når nødbremsen alt har skjult
+ * indikatoren. Returnerer avmeldingen.
+ */
+export function onActionDone(listener: () => void): () => void {
+  window.addEventListener(ACTION_DONE_EVENT, listener);
+  return () => window.removeEventListener(ACTION_DONE_EVENT, listener);
 }
 
 /**

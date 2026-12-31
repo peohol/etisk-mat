@@ -12,11 +12,12 @@ import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
 /** De nye versjonene som kan vises nå: oppskriften er synlig fra før, og ingrediensene har data på plass (ADR 0190). */
 export async function loadNewVersions(
   gapState?: Awaited<ReturnType<typeof loadIngredientGapState>>,
+  live?: ReadonlyMap<string, string>,
 ): Promise<NewVersionOfLiveRecipe[]> {
   const newVersions = selectNewVersions(
     loadPipelineAdminData().candidates,
     loadCatalogReadiness(findPipelineDir()),
-    await liveVersions(),
+    live ?? (await liveVersions()),
   );
   if (newVersions.length === 0) return [];
   const gaps = await loadRecipeDataGapsByCandidate(

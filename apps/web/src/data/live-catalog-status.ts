@@ -1,7 +1,7 @@
 import type { CatalogReadiness } from "@etisk-mat/domain";
 import { loadCatalogReadiness, type CatalogReadinessLookup } from "@etisk-mat/repository";
 import { findPipelineDir, type PipelineCandidateView } from "./pipeline-admin";
-import { publishedRecipeViews } from "@/lib/recipe-data";
+import { publishedRecipes } from "@/lib/recipe-data";
 
 /**
  * «Synlighet i katalogen» for admin (ADR 0172). En oppskrift kan være `published` i pipeline-køen
@@ -9,7 +9,7 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
  * seedes i dag kun av en manuell workflow. Disse hjelperne finner den mellomtilstanden, så admin kan
  * gjøre oppskriften synlig med ett klikk.
  *
- * «Live» = FAKTISK i Supabase (finnes blant `publishedRecipeViews()`), ikke bare `published` i fila.
+ * «Live» = FAKTISK i Supabase (finnes blant `publishedRecipes()`), ikke bare `published` i fila.
  */
 
 export interface CatalogVisibility {
@@ -29,9 +29,9 @@ export interface CatalogVisibility {
 const isNewer = (ready: string | undefined, live: string | undefined): boolean =>
   ready !== undefined && live !== undefined && Date.parse(ready) > Date.parse(live);
 
-/** Når oppskriftene som vises på nettstedet nå, sist ble endret. */
+/** Når oppskriftene som vises på nettstedet nå, sist ble endret. Leser bare oppskriftene; skårene regnes ikke ut. */
 export const liveVersions = async (): Promise<ReadonlyMap<string, string>> =>
-  new Map((await publishedRecipeViews()).map(({ id, updatedAt }) => [id, updatedAt]));
+  new Map((await publishedRecipes()).map(({ id, updatedAt }) => [id, updatedAt]));
 
 /** Slår opp synligheten for ÉN oppskrift (fixture-id). Degraderer trygt uten Supabase/allowlist. */
 export async function loadCatalogVisibility(recipeFixtureId: string): Promise<CatalogVisibility> {

@@ -12,8 +12,7 @@ import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
-import { publishedRecipeViews } from "@/lib/recipe-data";
-import { selectPublishedNotLive } from "@/data/live-catalog-status";
+import { liveVersions, selectPublishedNotLive } from "@/data/live-catalog-status";
 import { loadNewVersions } from "@/data/new-recipe-versions";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
 import { hasServingsGap } from "@/data/ingredient-gaps-core";
@@ -102,13 +101,13 @@ export default async function AdminGapsPage({
   searchParams: Promise<{ vist?: string; feilet?: string; avbrutt?: string; stoppet?: string }>;
 }) {
   const outcome = await searchParams;
-  const [gapState, recipeDecisions, publishedIngredients, liveIngredients, views, agentFillTasks] =
+  const [gapState, recipeDecisions, publishedIngredients, liveIngredients, live, agentFillTasks] =
     await Promise.all([
       loadIngredientGapState(),
       loadRecipeReviewDecisions(),
       loadPublishedIngredients(),
       getLiveIngredients(),
-      publishedRecipeViews(),
+      liveVersions(),
       loadRecentAgentFillTasks(),
     ]);
 
@@ -134,13 +133,13 @@ export default async function AdminGapsPage({
   const publishedNotLive = selectPublishedNotLive(
     pipeline.candidates,
     loadCatalogReadiness(findPipelineDir()),
-    new Set(views.map((view) => view.id)),
+    new Set(live.keys()),
   );
   const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
     publishedNotLive.map((recipe) => recipe.candidateId),
     gapState,
   );
-  const newVersions = await loadNewVersions(gapState);
+  const newVersions = await loadNewVersions(gapState, live);
   const waitingForSubRecipe = publishedNotLive.filter((recipe) => recipe.waitingFor.length > 0);
   const readyForCatalog = publishedNotLive.filter(
     (recipe) =>

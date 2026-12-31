@@ -6,7 +6,6 @@ import { IMAGE_ALT_TEXT_MAX, IMAGE_DECISION_NOTE_MAX, ImageAltText } from "@etis
 import { Icon } from "@etisk-mat/ui";
 import { useActionLoading } from "@/components/NavigationLoader";
 import type { ImageCandidateCard } from "@/data/image-candidates-admin";
-import { refreshAdminTaskCounts } from "@/lib/admin-task-counts";
 import { useUnsavedChangesWarning } from "@/lib/form-draft/use-unsaved-changes-warning";
 import { approveImages, rejectImage } from "./actions";
 import { defaultSelection, toggleSelection } from "./selection";
@@ -42,7 +41,6 @@ export function ImageGallery({ cards }: { cards: ImageCandidateCard[] }) {
     } finally {
       setBusy(false);
     }
-    void refreshAdminTaskCounts();
   }
 
   const approve = () =>
