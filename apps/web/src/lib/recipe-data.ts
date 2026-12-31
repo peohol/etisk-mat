@@ -361,6 +361,8 @@ export interface IngredientContribution {
   name: string;
   /** Vekten man kjøper (gram) ved oppskriftens base (for visning i prisoppdelingen). */
   grams?: number;
+  /** Vekten som spises og tallene regnes av (gram): uten bein, skall og lake, og bare paneringen som fester seg. */
+  eatenGrams?: number;
   /** Base-bidrag per nærings-/energi-/mikronæringsenhet (gram el. mg/µg, hele oppskriften). */
   nutrients: Partial<Record<NutrientUnit | EnergyUnit | MicronutrientUnit, number>>;
   /** Base-bidrag per miljøindikator (indikatorens enhet, hele oppskriften). */
@@ -445,6 +447,7 @@ function contributionForLine(
   if (bought === undefined) return contribution;
   contribution.grams = bought;
   const eaten = resolveIngredientMassGrams(line, ingredient).grams;
+  contribution.eatenGrams = eaten;
   for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
     const value = findNutrientValue(evidence, line.ingredientId, unit);
     if (value === undefined || eaten === undefined) continue;
@@ -515,6 +518,7 @@ function buildIngredientContributions(
       energyKcalFactor,
     );
     if (c.grams !== undefined) target.grams = (target.grams ?? 0) + c.grams;
+    if (c.eatenGrams !== undefined) target.eatenGrams = (target.eatenGrams ?? 0) + c.eatenGrams;
     for (const [unit, value] of Object.entries(c.nutrients)) {
       const u = unit as NutrientUnit | EnergyUnit | MicronutrientUnit;
       if (value !== undefined) target.nutrients[u] = (target.nutrients[u] ?? 0) + value;

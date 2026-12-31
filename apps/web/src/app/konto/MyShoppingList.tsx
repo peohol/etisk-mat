@@ -95,7 +95,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
           ) : null}
           <ShoppingNotes
             list={list}
-            amounts="Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert på tvers av rettene."
+            amounts="Mengdene er hele oppskriftens, summert på tvers av rettene og rundet opp til hele pakninger og stykker når vi vet hvordan varen selges."
           />
         </section>
       ) : null}

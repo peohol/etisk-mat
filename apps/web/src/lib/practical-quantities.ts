@@ -5,9 +5,11 @@ import {
   scaleTextAmounts,
   type PracticalLine,
   type PracticalQuantity,
+  type QuantityMode,
+  type RecipeStep,
   type TextAmountContext,
 } from "@etisk-mat/domain";
-import { roundDisplayQuantity } from "@/lib/format-quantity";
+import { amountText, packSizeText } from "@/lib/format-quantity";
 import type { RecipeView } from "@/lib/recipe-data";
 import {
   buildLineUnitCycle,
@@ -22,10 +24,10 @@ import {
  * følger, uansett hvilken enhet leseren ser. Klientrygg.
  */
 
-/** «Praktiske mengder» er standard. «Nøyaktige mengder» er regnet rett fra porsjonene, med ryddige tall. */
-export type QuantityMode = "practical" | "exact";
-
-type QuantityRecipe = Pick<RecipeView, "ingredients" | "ingredientContributions" | "fixedAmounts">;
+export type QuantityRecipe = Pick<
+  RecipeView,
+  "ingredients" | "ingredientContributions" | "fixedAmounts"
+>;
 
 export interface ShownLine {
   /** Målene leseren kan bytte mellom, det praktiske først. Tom når linjen ikke har mengde. */
@@ -44,17 +46,23 @@ export interface ShownQuantities {
   lineText: (index: number, text: string) => string;
   /** Teksten i et steg, med mengdene regnet om. */
   stepText: (text: string, stepLines?: readonly number[]) => string;
+  /** Strukturerte steg, med mengdene i tekst og ferdighetstegn regnet om. */
+  steps: (steps: readonly RecipeStep[]) => RecipeStep[];
 }
 
 /** Linjene slik motoren trenger dem. */
 export function practicalLinesOf(recipe: QuantityRecipe): PracticalLine[] {
   return recipe.ingredients.map((line, index) => {
     const contribution = recipe.ingredientContributions[index];
-    const mass = line.edible?.grams ?? line.dryGrams ?? contribution?.grams;
+    const mass = contribution?.eatenGrams ?? contribution?.grams;
     const energy = contribution?.nutrients.kcal;
     return {
       ...cycleLineOf(line),
-      rule: line.quantityRule,
+      // Pakningen gjelder tørr vare, så den kan ikke måle opp noe som er oppgitt kokt (#932).
+      rule:
+        line.dryGrams === undefined
+          ? line.quantityRule
+          : { ...line.quantityRule, packs: undefined },
       ...(line.liquid === undefined ? {} : { liquid: line.liquid }),
       ...(line.drainedFraction === undefined ? {} : { edibleFraction: line.drainedFraction }),
       ...(mass === undefined ? {} : { mass }),
@@ -119,19 +127,18 @@ function practicalOptions(
   ];
 }
 
-/** Mengdene regnet rett fra porsjonene, med samme avrunding som vises. */
+/** Mengdene regnet rett fra porsjonene, med så mange siffer en god kjøkkenvekt viser. */
 function exactQuantity(line: CycleLine, scale: number): PracticalQuantity | null {
   const [option] = buildLineUnitCycle(line, scale);
   if (option === undefined || !(option.quantity > 0)) return null;
   const { unit, countedUnit, quantity: precise, quantityMin } = option;
-  const quantity = roundDisplayQuantity(precise, option);
+  const rounded = (value: number) => Number(value.toPrecision(3));
+  const quantity = rounded(precise);
   return {
     unit,
     ...(countedUnit === undefined ? {} : { countedUnit }),
     quantity,
-    ...(quantityMin === undefined
-      ? {}
-      : { quantityMin: roundDisplayQuantity(quantityMin, option) }),
+    ...(quantityMin === undefined ? {} : { quantityMin: rounded(quantityMin) }),
     factor: quantity / precise,
     reason: "exact",
   };
@@ -148,10 +155,16 @@ export function shownQuantities(
     mode === "practical"
       ? practicalQuantities(lines, scale)
       : lines.map((line) => (line.isFixed ? null : exactQuantity(line, scale)));
-  const context: TextAmountContext = { lines, fixedAmounts: recipe.fixedAmounts };
+  const context: TextAmountContext = {
+    lines,
+    names: recipe.ingredients.map(({ lineName }) => lineName),
+    fixedAmounts: recipe.fixedAmounts,
+  };
   const scaling = { scale, quantities };
   const lineText = (index: number, text: string) =>
     scaleTextAmounts(text, { ...context, ownLine: index }, scaling);
+  const stepText = (text: string, stepLines?: readonly number[]) =>
+    scaleTextAmounts(text, { ...context, stepLines }, scaling);
   return {
     lines: lines.map((line, index) => {
       const chosen = quantities[index] ?? null;
@@ -167,9 +180,44 @@ export function shownQuantities(
     }),
     noteOf: (index) => {
       const note = recipe.ingredients[index]?.note;
-      return note === undefined ? undefined : lineText(index, note) || undefined;
+      const line = lines[index];
+      // Skal noe som ellers telles, veies, må det kunne deles: «20 g egg, vispet».
+      const form =
+        mode === "practical" && line?.displayUnit === "stk" && quantities[index]?.unit === "g"
+          ? line.rule.weightBelow?.form
+          : undefined;
+      const parts = [
+        note?.includes(form ?? "") ? undefined : form,
+        note === undefined ? undefined : lineText(index, note),
+      ];
+      return parts.filter(Boolean).join(", ") || undefined;
     },
     lineText,
-    stepText: (text, stepLines) => scaleTextAmounts(text, { ...context, stepLines }, scaling),
+    stepText,
+    steps: (steps) =>
+      steps.map((step) => {
+        const stepLines = step.ingredientRefs.map((ref) => ref.recipeIngredientPosition);
+        return {
+          ...step,
+          text: stepText(step.text, stepLines),
+          ...(step.sensoryCue === undefined
+            ? {}
+            : { sensoryCue: stepText(step.sensoryCue, stepLines) }),
+        };
+      }),
   };
+}
+
+/**
+ * Mengden å måle opp, som tekst: «3 stk», «3 bokser (à 400 g)». En anslått porsjon («ca. 220 g» ris) sier hvor mye man
+ * trenger. Et annet beregningsanslag er ikke noe man måler opp (ADR 0054).
+ */
+export function measuredAmountText(
+  line: RecipeView["ingredients"][number],
+  { options: [option] }: ShownLine,
+): string | undefined {
+  if (option === undefined) return undefined;
+  if (line.estimateBasis !== undefined)
+    return line.estimatedPortion ? `ca. ${amountText(option)}` : undefined;
+  return option.pack ? `${amountText(option)} (${packSizeText(option.pack)})` : amountText(option);
 }

@@ -44,7 +44,7 @@ export const COST = {
   /** Et annet mål enn kilden bruker. */
   otherMeasure: 0.1,
   /** Målebeger for et volum så lite at en skje er enklere. */
-  cupForSpoonful: 0.3,
+  cupForSpoonful: 0.6,
   /** Et mål som ikke er det foretrukne for varen (antall der vekt er bedre, og omvendt). */
   unpreferredMeasure: 0.8,
   /** En halv eller kvart vare må deles, og deler er vanskeligere å lese enn hele tall. */
@@ -79,15 +79,22 @@ const SPOON_FRACTION_COST: Readonly<Record<number, number>> = {
 };
 const LARGEST_TEASPOONS = 4;
 const SMALLEST_CUP_ML = 22;
+/** Bare så små ting (blader, korn og oliven) teller man i femmere og tiere. 24 egg er 24. */
+const LARGEST_ROUND_COUNTED_GRAMS = 5;
 /** Fra dette antallet teller man helst i femmere, og herfra i tiere: 20 blader, ikke 21. */
 const ROUND_COUNTS = [
   { above: 30, step: 10, cost: 0.4 },
   { above: 10, step: 5, cost: 0.3 },
 ] as const;
+/** Mindre enn dette viser verken en vanlig kjøkkenvekt eller et målebeger, uansett hvor nøyaktig retten er. */
+const SMALLEST_WEIGHED_GRAMS = 1;
+const SMALLEST_MEASURED_ML = 5;
 /** Så lite veies ikke når linjen måles i skje. */
 const SMALLEST_REPLACEMENT_GRAMS = 15;
 /** Så lite veies ikke når linjen telles. Da er en bit av varen like godt. */
 const SMALLEST_REPLACED_COUNT_GRAMS = 5;
+/** En del av noe som ellers er helt, veies i så store steg. Et egg varierer mer. */
+const PART_OF_WHOLE_STEP_GRAMS = 5;
 
 export type QuantityReason =
   /** Mengden kilden selv oppgir. */
@@ -192,17 +199,30 @@ const isContainer = (countedUnit: string | undefined): boolean =>
 const FEW_PARTS = 3;
 
 /** Hele stykker, og deler når varen kan deles. Restkostnaden gjelder resten av en oppskåret vare. */
-function counts(measure: Measure, rule: LineQuantityRule): QuantityCandidate[] {
+function counts(
+  measure: Measure,
+  rule: LineQuantityRule,
+  gramsEach: number | undefined,
+): QuantityCandidate[] {
   const { exact } = measure;
   const usual = DIVISION_STEPS[rule.divisible];
+  // Mangler det mindre enn dette, trengs ikke en til.
+  if (rule.wholeUp) return [candidate(measure, Math.max(1, Math.ceil(exact - 0.05)), 0)];
   const quantities = new Set<number>();
   const isPack = isContainer(measure.countedUnit);
+  const isSmall =
+    measure.countedUnit === "blad" ||
+    (gramsEach !== undefined && gramsEach <= LARGEST_ROUND_COUNTED_GRAMS);
+  // Egg, plater og fileter deles bare når retten krever det nøyaktig.
+  const isDivided = rule.divisible !== "whole" || rule.precise === true;
   for (const step of isPack ? [1, 0.5] : [10, 5, 1, 0.5, 0.25]) {
+    if (step < 1 && !isPack && !isDivided) continue;
     // Fem og ti stykker er bare runde tall når det er mange.
-    if (step <= 1 || exact > 10) neighbours(exact, step).forEach((value) => quantities.add(value));
+    if (step <= 1 || (isSmall && exact > 10))
+      neighbours(exact, step).forEach((value) => quantities.add(value));
   }
   // En åttedel er det minste man deler noe i, og bare når en kvart er altfor mye.
-  if (!isPack && exact < 0.1875) quantities.add(0.125);
+  if (!isPack && isDivided && exact < 0.1875) quantities.add(0.125);
   return [...quantities].flatMap((quantity) => {
     const isWhole = isMultipleOf(quantity, 1);
     if (!isWhole) {
@@ -217,14 +237,19 @@ function counts(measure: Measure, rule: LineQuantityRule): QuantityCandidate[] {
         !isMultipleOf(quantity, usual),
       );
     }
-    const round = ROUND_COUNTS.find(({ above }) => quantity > above);
+    const round = !isSmall ? undefined : ROUND_COUNTS.find(({ above }) => quantity > above);
     const isRound = round === undefined || isMultipleOf(quantity, round.step);
     return candidate(measure, quantity, isRound ? 0 : round.cost);
   });
 }
 
-/** Teskjeer og spiseskjeer. ¼ ts er det minste vanlige målet, og ⅛ ts brukes bare når mengden er mindre. */
-function spoons(ml: number, costOf: (unit: "ts" | "ss") => number): QuantityCandidate[] {
+/** Teskjeer og spiseskjeer. ¼ ts er det minste vanlige målet, og ⅛ ts eller en klype brukes bare når mengden er mindre. */
+function spoons(
+  ml: number,
+  costOf: (unit: "ts" | "ss") => number,
+  pinchMl?: number,
+  isStrict?: true,
+): QuantityCandidate[] {
   const teaspoons: Measure = {
     unit: "ts",
     exact: ml / ML_PER_TS,
@@ -241,6 +266,16 @@ function spoons(ml: number, costOf: (unit: "ts" | "ss") => number): QuantityCand
     SPOON_FRACTION_COST[clean(quantity - Math.floor(quantity + 1e-9))] ?? 0;
   const found: QuantityCandidate[] = [];
   if (teaspoons.exact < 0.25) found.push(candidate(teaspoons, 0.125, 0.5));
+  if (pinchMl !== undefined && teaspoons.exact < 0.125) {
+    const pinches: Measure = {
+      unit: "stk",
+      countedUnit: "klype",
+      exact: ml / pinchMl,
+      cost: costOf("ts"),
+      reason: "spoon",
+    };
+    found.push(candidate(pinches, 1, 0.5));
+  }
   for (const quantity of new Set(
     [0.25, 0.5, 1].flatMap((step) => neighbours(teaspoons.exact, step)),
   )) {
@@ -259,7 +294,8 @@ function spoons(ml: number, costOf: (unit: "ts" | "ss") => number): QuantityCand
     const awkward = quantity < 1 ? 0.15 : quantity > 3 ? 0.25 : 0;
     found.push(candidate(tablespoons, quantity, fractionCost(quantity) + awkward));
   }
-  return found.map((option) => ({ ...option, slack: SPOON_SLACK_ML / ml }));
+  if (isStrict) return found;
+  return found.map((option) => ({ ...option, slack: (pinchMl ?? SPOON_SLACK_ML) / ml }));
 }
 
 /** Mindre telte deler når varen selv ikke går opp: «1 fedd» i stedet for en åttedel av et hvitløkhode. */
@@ -290,35 +326,47 @@ function smallerPieces(line: CandidateLine, grams: number | undefined): Quantity
   );
 }
 
-/** Hele pakninger. Sammenlignes uten væske når væsken helles av, ellers i netto mengde. */
-function wholePacks(
+/**
+ * Hvor mange av hver pakning mengden tilsvarer, uavrundet. Regnes uten væske når væsken helles av, ellers i netto
+ * mengde. En pakning som ikke kan sammenlignes med linjen, er `null`. Det gjelder også en vare i væske når vi ikke vet
+ * om væsken brukes: en pakke mozzarella på 225 g har bare 125 g ost.
+ */
+export function packShares(
   line: CandidateLine,
   { grams, ml }: { grams?: number; ml?: number },
-  cost: number,
-): QuantityCandidate[] {
-  return (line.rule.packs ?? []).flatMap((pack) => {
-    const { netGrams, netMl, drainedGrams, unit } = pack;
+): (number | null)[] {
+  return (line.rule.packs ?? []).map(({ netGrams, netMl, drainedGrams }) => {
     const drained = line.liquid === "drained" ? drainedGrams : undefined;
+    if (drainedGrams !== undefined && line.liquid === undefined) return null;
     // Er vekten på linjen alt uten væske, kan den bare sammenlignes med en pakning der vi vet hva som er igjen.
     if (line.liquid === "drained" && line.edibleFraction === undefined && drained === undefined)
-      return [];
+      return null;
     const need =
       drained !== undefined && grams !== undefined
         ? grams * (line.edibleFraction ?? 1)
         : netMl !== undefined
           ? ml
           : grams;
-    if (need === undefined) return [];
-    const exact = need / (drained ?? netGrams ?? netMl!);
-    return neighbours(exact, 1).map((quantity) => ({
-      ...candidate(
-        { unit: "stk", countedUnit: unit, exact, cost, reason: "whole_packs" },
-        quantity,
-        0,
-      ),
-      pack,
-    }));
+    return need === undefined ? null : need / (drained ?? netGrams ?? netMl!);
   });
+}
+
+function wholePacks(
+  line: CandidateLine,
+  amount: { grams?: number; ml?: number },
+  cost: number,
+): QuantityCandidate[] {
+  // Et intervall sier at mengden er fri, så det vises i mengden selv og ikke som «1–2 pakker».
+  if (line.displayQuantityMin !== undefined) return [];
+  return packShares(line, amount).flatMap((exact, index) =>
+    exact === null
+      ? []
+      : neighbours(exact, 1).map((quantity) => {
+          const pack = line.rule.packs![index]!;
+          const measure = { unit: "stk", countedUnit: pack.unit, exact, cost } as const;
+          return { ...candidate({ ...measure, reason: "whole_packs" }, quantity, 0), pack };
+        }),
+  );
 }
 
 /** Linjen med alt motoren trenger. */
@@ -334,7 +382,10 @@ export interface CandidateLine extends QuantityLine {
  * Massen og volumet mengdene velges fra. Oppgir kilden både vekt og et mål («½ ts (2,3 g)»), gjelder målet for volumet.
  * Regnet fra vekten og tettheten ville ½ ts natron blitt til 0,38 ts.
  */
-function measuredAmount(line: CandidateLine, scale: number): { grams?: number; ml?: number } {
+export function measuredAmount(
+  line: CandidateLine,
+  scale: number,
+): { grams?: number; ml?: number } {
   const amount = scaledMassAndVolume(line, scale);
   if (line.practicalMeasure === undefined) return amount;
   const { quantity, unit } = line.practicalMeasure;
@@ -351,30 +402,53 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
   const preference = (measure: NonNullable<LineQuantityRule["measure"]>) =>
     rule.measure === undefined || rule.measure === measure ? 0 : COST.unpreferredMeasure;
   const packs = wholePacks(line, { grams, ml }, preference("count"));
-  // Uten hele pakninger må noe veies, og resten av pakningen blir stående.
-  const opened = rule.packs?.length ? COST.weighing + LEFTOVER_COST[rule.leftover] : 0;
+  // Uten hele pakninger må noe veies, og resten av pakningen blir stående. Et intervall går aldri opp i pakninger.
+  const opened =
+    rule.packs?.length && line.displayQuantityMin === undefined
+      ? COST.weighing + LEFTOVER_COST[rule.leftover]
+      : 0;
   const weight = (cost: number): QuantityCandidate[] =>
     grams === undefined
       ? []
-      : roundAmounts({ unit: "g", exact: grams, cost: cost + opened, reason: "round_number" });
+      : roundAmounts({
+          unit: "g",
+          exact: grams,
+          cost: cost + opened,
+          reason: "round_number",
+        }).filter(({ quantity }) => quantity >= SMALLEST_WEIGHED_GRAMS);
 
   if (displayUnit === "stk") {
     const count = displayQuantity * scale;
     const isMany = rule.weightFrom !== undefined && count >= rule.weightFrom && grams !== undefined;
     const prefersWeight = isMany || rule.measure === "weight";
+    if (
+      rule.weightBelow &&
+      !rule.precise &&
+      grams !== undefined &&
+      count < rule.weightBelow.count
+    ) {
+      const part: Measure = { unit: "g", exact: grams, cost: 0, reason: "round_number" };
+      return neighbours(grams, PART_OF_WHOLE_STEP_GRAMS).map((quantity) =>
+        candidate(part, quantity, 0),
+      );
+    }
     const replaces = grams !== undefined && grams >= SMALLEST_REPLACED_COUNT_GRAMS;
     return [
-      ...counts(
-        {
-          unit: "stk",
-          ...(countedUnit === undefined ? {} : { countedUnit }),
-          exact: count,
-          cost: prefersWeight ? COST.unpreferredMeasure : 0,
-          reason: "count",
-        },
-        rule,
-      ),
-      ...(prefersWeight || replaces || rule.precise
+      // Så mange telles ikke: 300–375 g sjampinjong, ikke 16–21 stykker.
+      ...(isMany
+        ? []
+        : counts(
+            {
+              unit: "stk",
+              ...(countedUnit === undefined ? {} : { countedUnit }),
+              exact: count,
+              cost: prefersWeight ? COST.unpreferredMeasure : 0,
+              reason: "count",
+            },
+            rule,
+            grams === undefined ? undefined : grams / count,
+          )),
+      ...(prefersWeight || rule.precise || (replaces && rule.measure !== "count")
         ? weight(
             prefersWeight ? 0 : isContainer(countedUnit) ? COST.weightForPack : COST.weightForCount,
           )
@@ -392,7 +466,7 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
   const volume: QuantityCandidate[] =
     ml === undefined ||
     (isWeighed && rule.measure !== "volume") ||
-    (ml < SMALLEST_CUP_ML && !rule.precise)
+    ml < (rule.precise ? SMALLEST_MEASURED_ML : SMALLEST_CUP_ML)
       ? []
       : roundAmounts({
           unit: "ml",
@@ -414,7 +488,15 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
         : [];
   return [
     ...byWeight,
-    ...(usesSpoons ? spoons(ml, (unit) => switchCost(unit) + preference("spoon")) : []),
+    ...(usesSpoons
+      ? spoons(
+          ml,
+          (unit) => switchCost(unit) + preference("spoon"),
+          // Et intervall trenger to tall i samme mål, og det finnes bare én klype.
+          line.displayQuantityMin === undefined ? rule.pinchMl : undefined,
+          rule.strictSpoon,
+        )
+      : []),
     ...volume,
     ...packs,
   ];

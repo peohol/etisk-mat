@@ -19,6 +19,9 @@ const PLURALS: Readonly<Record<string, string>> = {
   tube: "tuber",
 };
 
+/** Det som vanligvis telles i en oppskrift, i entall. */
+export const COUNTED_UNITS: readonly string[] = [...Object.keys(PLURALS), "blad", "fedd"];
+
 /** Enheten bøyd etter antallet: «1 boks», «3 bokser». */
 export function countedUnitText(unit: string, quantity: number): string;
 export function countedUnitText(unit: string | undefined, quantity: number): string | undefined;

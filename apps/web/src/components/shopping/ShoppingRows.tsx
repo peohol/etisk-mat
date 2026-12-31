@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
 import {
+  boughtAmount,
   shoppingAmount,
   type ShoppingItem,
   type ShoppingListView,
@@ -24,9 +25,10 @@ function itemPrice(item: ShoppingItem): string | null {
 function itemAmount(item: ShoppingItem, checked: boolean): string {
   const amount = shoppingAmount(item) ?? "etter behov";
   if (checked || item.boughtGrams === undefined || item.grams === undefined) return amount;
-  // Oppgir ikke alle rettene en mengde, vet vi ikke hvor mye som mangler.
-  return item.gramsIncomplete
-    ? `${amount}, ${fmtQty(item.boughtGrams)} g er handlet`
+  // Hele pakninger trekkes ikke fra hverandre, for den som er kjøpt, kan ha noe til overs. Oppgir ikke alle rettene
+  // en mengde, vet vi heller ikke hvor mye som mangler.
+  return item.purchase || item.gramsIncomplete
+    ? `${amount}, ${boughtAmount(item)} er handlet`
     : `mangler ${fmtQty(item.grams - item.boughtGrams)} g av ${amount}`;
 }
 
@@ -128,8 +130,8 @@ export function ShoppingNotes({
       label={list.hasUnpricedItems ? "Minstemål: om mengdene og prisen" : "Om mengdene og prisen"}
     >
       <p className="em-faint">
-        {amounts} Prisanslaget er det samme som på oppskriftssidene. Grovt anslag; varierer med
-        butikk, merke og sesong.
+        {amounts} Prisene er de samme som på oppskriftssidene, men her for det du kjøper. Grovt
+        anslag; varierer med butikk, merke og sesong.
         {list.hasUnpricedItems
           ? " Noen ingredienser mangler pris eller mengde og er ikke med i summen (markert med +)."
           : ""}

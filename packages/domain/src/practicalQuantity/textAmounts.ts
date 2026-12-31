@@ -8,7 +8,7 @@ import {
   SINGLE,
 } from "../quantityNotation";
 import type { DisplayUnit } from "../units";
-import { countedUnitOf, countedUnitText } from "./countedUnits";
+import { COUNTED_UNITS, countedUnitOf, countedUnitText } from "./countedUnits";
 import { nearestPracticalAmount, type PracticalQuantity } from "./engine";
 import type { QuantityLine } from "./line";
 
@@ -22,7 +22,7 @@ export type TextAmountRole =
   | "scales"
   /** Er mengden på en ingredienslinje, og viser det linjen viser. */
   | "line"
-  /** Antall pakninger. Regnes fra mengden på linjen, så teksten viser det ikke. */
+  /** Antall pakninger. Regnes fra mengden på linjen når retten skaleres, så teksten viser det ikke da. */
   | "pack"
   /** Tid, størrelse, forhold og mengde per stykk eller person. */
   | "fixed"
@@ -50,6 +50,8 @@ export interface TextAmountContext {
   ownLine?: number;
   /** Linjene steget bruker. De går foran de andre når samme mengde står på flere. */
   stepLines?: readonly number[];
+  /** Navnet på hver linje. Avgjør hvilken linje et tall hører til når flere har samme mengde. */
+  names?: readonly string[];
   /** Utdrag der tallene står fast, fra `data/quantities/recipes.json`. */
   fixedAmounts?: readonly string[] | undefined;
 }
@@ -60,16 +62,16 @@ const PACK_WORD =
   /^(?:boks(?:er)?|pakker?|poser?|kartong(?:er)?|begre?|flasker?|tuber?|bunt(?:er)?|esker?|kurver?|nett)(?!\p{L})/iu;
 /** Tid, temperatur, størrelse, andel og energi. */
 const NOT_AN_AMOUNT =
-  /^\s*(?:cm|mm|centimeter|millimeter|min(?:utt(?:er|ene)?)?|sek(?:und(?:er)?)?|timer?|døgn|dager?|uker?|°|grader|%|prosent|[×x]|kcal|watt|w)(?!\p{L})|^\s*[°%×]/iu;
+  /^\s*(?:cm|mm|centimeter|millimeter|min(?:utt(?:er|ene)?)?|sek(?:und(?:er)?)?|timer?|døgn|dager?|uker?|°|grader|%|prosent|[×x]|kcal|watt|w|ganger?|omganger?|runder?|lag|sider?)(?!\p{L})|^\s*[°%×]/iu;
 const ABOUT = String.raw`(?:(?:minst|omtrent|ca\.?|cirka|rundt|drøyt|knapt)\s*)?$`;
 /** «25 × 35 cm», «à 400 g», «steg 3», og størrelsen på utstyr og emner: «saktekoker på 3,5 liter», «boller på 1 ss». */
 const FIXED_BEFORE = new RegExp(
   String.raw`(?:[×x]|(?<!\p{L})(?:à|steg|trinn|nivå)|(?:koker|gryt|kjel|pann|form|boll|skål|mugg|kann|glass|boks|kul|kak|emn|bit|skiv|stykk|terning)(?:e|a|en|er|ene|et)?\s+på)\s*${ABOUT}`,
   "iu",
 );
-/** «Hell over 5 dl kokende vann», «spe på 2 ss kokevann», «i minst 3 liter vann». */
+/** «Hell over 5 dl kokende vann», «spe på 2 ss kokevann», «ta vare på 1 dl av kokevannet», «i minst 3 liter vann». */
 const POURED_BEFORE = new RegExp(
-  String.raw`(?<!\p{L})(?:over|minst|(?:hell|spe|slå|ha|øs|tøm|fyll|dryss|drypp|skvett)\s+(?:\p{L}+\s+)?på)\s*${ABOUT}`,
+  String.raw`(?<!\p{L})(?:over|minst|(?:hell|spe|slå|ha|øs|tøm|fyll|dryss|drypp|skvett|ta|legg|smør|bre|strø|fordel)\s+(?:\p{L}+\s+)?på)\s*${ABOUT}`,
   "iu",
 );
 /** Et tall etter disse ordene kan være både en mengde og en størrelse. */
@@ -140,9 +142,50 @@ function isInside(text: string, start: number, end: number, excerpts: readonly s
   });
 }
 
+/** Skillet mellom to ting i en oppramsing. */
+const NEXT_ITEM = /[,.;)]|(?<!\p{L})(?:og|eller)(?!\p{L})/iu;
+
+/**
+ * Linjen tallet hører til, når flere har samme mengde: den som er nevnt nærmest. «Havsalt (1 ss) og pepper (1 ss)» er
+ * to linjer. Ord flere av linjene har («malt»), skiller dem ikke. Uten navn i teksten gjelder den første.
+ */
+function closestLine(
+  candidates: readonly number[],
+  names: readonly string[],
+  text: string,
+  start: number,
+  end: number,
+): number | undefined {
+  if (candidates.length < 2) return candidates[0];
+  const wordsOf = (words: string) => words.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+  const candidateWords = candidates.map((index) => new Set(wordsOf(names[index] ?? "")));
+  const mentions = [...text.toLowerCase().matchAll(/\p{L}{3,}/gu)];
+  const distances = candidateWords.map((own, position) =>
+    mentions
+      // «Pepperen» er pepper.
+      .filter(([mention]) =>
+        [...own].some(
+          (word) =>
+            mention.startsWith(word) &&
+            !candidateWords.some((other, index) => index !== position && other.has(word)),
+        ),
+      )
+      .reduce((nearest, { 0: mention, index }) => {
+        const isAfter = index >= end;
+        const between = isAfter
+          ? text.slice(end, index)
+          : text.slice(index + mention.length, start);
+        // «1 ts malt pepper og 1 ts malt kanel»: det siste tallet står nærmest pepperen, men hører til kanelen.
+        const distance = between.length + (NEXT_ITEM.test(between) ? text.length : 0);
+        return Math.min(nearest, distance);
+      }, Number.POSITIVE_INFINITY),
+  );
+  return candidates[distances.indexOf(Math.min(...distances))];
+}
+
 /** Hvert tall i teksten, og om det skal følge porsjonene. Ren funksjon. */
 export function findTextAmounts(text: string, context: TextAmountContext): TextAmount[] {
-  const { lines, ownLine, stepLines = [], fixedAmounts = [] } = context;
+  const { lines, ownLine, stepLines = [], names = [], fixedAmounts = [] } = context;
   return [...text.matchAll(AMOUNT)].map((match): TextAmount => {
     const start = match.index;
     const before = text.slice(0, start);
@@ -197,7 +240,9 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
       if (unitText === undefined || PER_ITEM.test(clauseAfter(afterNumber))) return role("fixed");
     }
     if (ownLine === undefined && unitText !== undefined) {
-      const index = [...stepLines, ...lines.keys()].find(matches);
+      const ofTheStep = [...new Set(stepLines)].filter(matches);
+      const candidates = ofTheStep.length > 0 ? ofTheStep : [...lines.keys()].filter(matches);
+      const index = closestLine(candidates, names, text, start, end);
       if (index !== undefined) return role("line", index);
     }
     if (FIXED_BEFORE.test(before) || (measure.unit === "stk" && DIVIDED_INTO.test(before)))
@@ -211,6 +256,17 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
       : role("unknown");
   });
 }
+
+const ANY_COUNTED_LINE = COUNTED_UNITS.map((countedUnit) => ({ countedUnit }));
+
+/**
+ * Tallene i en ny tekst der vi ikke kan vite om de skal følge porsjonene. Brukes når teksten skrives, så den kan rettes
+ * med en gang. Testen over alle oppskriftene gjør det samme med ingredienslinjene som kontekst.
+ */
+export const unclearTextAmounts = (text: string): string[] =>
+  findTextAmounts(text, { lines: ANY_COUNTED_LINE })
+    .filter(({ role }) => role === "unknown")
+    .map((amount) => amount.text);
 
 /** Tallet slik det skrives i løpende tekst: «1½», «0,5», «250». */
 export function quantityNumberText(
@@ -303,8 +359,8 @@ const displayUnitFor = (
 };
 
 /**
- * Teksten med mengdene for valgt porsjonstall. Uendret når ingenting er skalert, bortsett fra at antall pakninger ikke
- * vises: «1 boks, med væsken» blir «med væsken». Ren funksjon.
+ * Teksten med mengdene for valgt porsjonstall. Uendret når ingenting er skalert. Ellers vises ikke antall pakninger:
+ * «1 boks, med væsken» blir «med væsken», og linjen selv sier hvor mange bokser det er. Ren funksjon.
  */
 export function scaleTextAmounts(
   text: string,
@@ -318,12 +374,14 @@ export function scaleTextAmounts(
   let position = 0;
   for (const amount of findTextAmounts(text, context)) {
     if (amount.start < position) continue;
+    // Viser linjen selv «1 boks», skal ikke notatet si det en gang til.
+    if (isOriginal && !(amount.role === "pack" && own?.pack)) continue;
     if (amount.role === "pack") {
       result += text.slice(position, amount.start);
       position = amount.end + (/^\s*[,;]?\s*/u.exec(text.slice(amount.end))?.[0].length ?? 0);
       continue;
     }
-    if (isOriginal || (amount.role !== "scales" && amount.role !== "line")) continue;
+    if (amount.role !== "scales" && amount.role !== "line") continue;
     const shown = amountTextFor(amount, scaling, own?.factor ?? 1);
     result += `${text.slice(position, amount.start)}${shown}`;
     position = amount.end;

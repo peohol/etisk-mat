@@ -61,6 +61,7 @@
       "up": 0.15,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged",
     "comment": "Sterke krydder: heller litt for lite."
@@ -172,6 +173,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -182,6 +184,7 @@
       "up": 0.15,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged",
     "comment": "Sterke krydder: heller litt for lite."
@@ -411,6 +414,7 @@
       "up": 0.15,
       "down": 0.15
     },
+    "strictSpoon": true,
     "leftover": "none",
     "basis": "judged",
     "comment": "±5 % lar seg ikke måle med skje. I bakst gjelder oppskriftens presisjon."
@@ -510,9 +514,14 @@
         "divisible": "whole"
       }
     ],
+    "weightBelow": {
+      "unit": "stk",
+      "count": 0.66,
+      "form": "vispet"
+    },
     "leftover": "none",
     "basis": "judged",
-    "comment": "Alltid hele egg, også stort eller lite."
+    "comment": "Hele egg fra ⅔ og opp. Under det veies vispet egg, fordi et helt egg gjør farse og røre for løs."
   },
   "ing-mvt-eplecidereddik": {
     "name": "Eplecidereddik",
@@ -590,6 +599,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -606,6 +616,7 @@
       "up": 0.15,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged",
     "comment": "For mye kan ikke tas ut igjen, for lite rettes ved bordet. Uten ⅓ og ⅔ ts trengs dette spillerommet for å treffe et skjemål."
@@ -712,6 +723,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -758,6 +770,7 @@
         "divisible": "whole"
       }
     ],
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -768,6 +781,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -806,6 +820,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -968,6 +983,7 @@
       "up": 0.15,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged",
     "comment": "Sterke krydder: heller litt for lite."
@@ -979,6 +995,7 @@
       "up": 0.15,
       "down": 0.15
     },
+    "strictSpoon": true,
     "leftover": "none",
     "basis": "judged",
     "comment": "±5 % lar seg ikke måle med skje. I bakst gjelder oppskriftens presisjon."
@@ -1050,6 +1067,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -1094,6 +1112,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -1147,6 +1166,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -1270,6 +1290,7 @@
       "up": 0.15,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged",
     "comment": "For mye kan ikke tas ut igjen, for lite rettes ved bordet. Uten ⅓ og ⅔ ts trengs dette spillerommet for å treffe et skjemål."
@@ -1393,6 +1414,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -1509,6 +1531,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },
@@ -1677,6 +1700,7 @@
       "up": 0.25,
       "down": 0.25
     },
+    "pinchMl": 0.3,
     "leftover": "none",
     "basis": "judged"
   },

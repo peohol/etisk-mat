@@ -7,6 +7,7 @@ import {
   fmtQty,
   formatEnvironmentValue,
   formatNutritionValue,
+  purchaseText,
   roundToSignificantDigits,
 } from "./format-quantity";
 
@@ -149,5 +150,27 @@ describe("mengder man kan måle opp", () => {
     expect(estimateText({ ...line, estimateBasis: "én vanlig porsjon per person" }, 1)).toBe(
       "regnet med ca. 110 g, én vanlig porsjon per person",
     );
+  });
+});
+
+describe("purchaseText", () => {
+  const pack = (unit: string, netGrams: number) => ({ unit, netGrams, basis: "judged" as const });
+
+  it("viser antall pakninger, og behovet når en god del blir til overs", () => {
+    const boxes = [{ count: 3, pack: pack("boks", 400) }];
+    expect(purchaseText({ units: boxes, ratio: 1.02 }, 1180)).toBe("3 bokser à 400 g");
+    // Behovet følger vekten på boksen, også når linjen er oppgitt uten væske: 1200 / 1,2 = 1000 g.
+    expect(purchaseText({ units: boxes, ratio: 1.2 }, 600)).toBe(
+      "3 bokser à 400 g (du trenger 1000 g)",
+    );
+    const mixed = [...boxes, { count: 1, pack: pack("boks", 200) }];
+    expect(purchaseText({ units: mixed, ratio: 1 }, 1400)).toBe(
+      "3 bokser à 400 g og 1 boks à 200 g",
+    );
+  });
+
+  it("viser hele stykker med omtrentlig vekt når den er kjent", () => {
+    expect(purchaseText({ units: [{ count: 3 }], ratio: 1.5 }, 300)).toBe("3 stk (ca. 450 g)");
+    expect(purchaseText({ units: [{ count: 3 }], ratio: 1.5 })).toBe("3 stk");
   });
 });

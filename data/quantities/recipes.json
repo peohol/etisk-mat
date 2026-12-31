@@ -118,7 +118,8 @@
           "up": 1,
           "down": 0.5
         },
-        "reason": "Egget er bare til panering"
+        "reason": "Fisken vendes i egget, og resten blir igjen i skålen",
+        "wholeUp": true
       }
     }
   },

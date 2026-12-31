@@ -55,7 +55,15 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
   const recipeById = new Map(views.map((view) => [view.id, view]));
   const pantry = new Set(preferences?.pantryIngredientIds);
   const tripsFor = (calendarDishes: readonly PlannedDish[]) =>
-    calendarTrips({ today, weekdays, dishes: calendarDishes, recipeById, purchases, pantry });
+    calendarTrips({
+      today,
+      weekdays,
+      dishes: calendarDishes,
+      recipeById,
+      purchases,
+      pantry,
+      quantityMode: preferences?.recipeFilters.quantityMode,
+    });
   return { store, today, weekdays, dishes, tripsFor };
 }
 

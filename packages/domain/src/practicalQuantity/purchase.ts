@@ -1,0 +1,123 @@
+import { measuredAmount, packShares, type CandidateLine } from "./candidates";
+import type { IngredientPack } from "./rules";
+
+/**
+ * Hva man må kjøpe for å få mengden man skal bruke (#998). Behovet fra hver rett legges sammen uavrundet, og først
+ * summen rundes opp til hele pakninger eller stykker. To retter med en halv løk hver blir da én løk.
+ */
+
+/** Så mye kan det mangle før man trenger en til. Stykkvekter varierer mer enn dette. */
+const SHORTFALL = 0.05;
+/** Hver ekstra pakning må spare minst så stor del av behovet for å lønne seg: én boks à 400 g foran fire à 100 g. */
+const EXTRA_PACK = 0.1;
+
+/** Behovet for én vare, i alle enhetene den selges i. Tallene er antall og kan legges sammen. */
+export interface PurchaseNeed {
+  packs: readonly IngredientPack[];
+  /** Antall av hver pakning hvis den var alene. `null` når det ikke kan regnes ut. */
+  shares: readonly (number | null)[];
+  /** Antall hele stykker, når varen kan kjøpes enkeltvis. */
+  pieces: number | null;
+  shortfall: number;
+}
+
+export interface Purchase {
+  /** Hele stykker (uten `pack`) eller hele pakninger. */
+  units: { count: number; pack?: IngredientPack }[];
+  /** Det man kjøper, delt på det man trenger. */
+  ratio: number;
+}
+
+/** Det linjen trenger når den lages i `scale` ganger oppskriftens mengde. */
+export function purchaseNeed(line: CandidateLine, scale: number): PurchaseNeed {
+  const amount = measuredAmount(line, scale);
+  const { gramPerPiece, displayQuantity, rule } = line;
+  const isWholePieces = line.displayUnit === "stk" && line.countedUnit === undefined;
+  const pieces = !rule.loose
+    ? null
+    : isWholePieces && displayQuantity !== undefined
+      ? displayQuantity * scale
+      : gramPerPiece && amount.grams !== undefined
+        ? amount.grams / gramPerPiece
+        : null;
+  return {
+    packs: rule.packs ?? [],
+    shares: packShares(line, amount),
+    pieces,
+    shortfall: Math.min(SHORTFALL, rule.tolerance.down),
+  };
+}
+
+/** Sier linjen hvor mange pakninger eller stykker som trengs? */
+export const isKnownNeed = ({ pieces, shares }: PurchaseNeed): boolean =>
+  pieces !== null || shares.some((share) => share !== null);
+
+const plus = (a: number | null | undefined, b: number | null | undefined): number | null =>
+  a == null || b == null ? null : a + b;
+
+/** Samlet behov for samme vare i flere retter. Kan ett av dem ikke regnes i en enhet, kan ikke summen det heller. */
+export const addPurchaseNeeds = (a: PurchaseNeed, b: PurchaseNeed): PurchaseNeed => ({
+  packs: a.packs,
+  shares: a.shares.map((share, index) => plus(share, b.shares[index])),
+  pieces: plus(a.pieces, b.pieces),
+  shortfall: Math.min(a.shortfall, b.shortfall),
+});
+
+/** En del av behovet, for eksempel det som alt er handlet. */
+export const partOfNeed = (need: PurchaseNeed, part: number): PurchaseNeed => ({
+  ...need,
+  shares: need.shares.map((share) => share && share * part),
+  pieces: need.pieces && need.pieces * part,
+});
+
+/** Antall hele for å dekke `exact`. Flyttallsstøy skal ikke gi en pakning til. */
+const wholeUnits = (exact: number): number => Math.max(0, Math.ceil(exact - 1e-9));
+
+interface PackOption {
+  pack: IngredientPack;
+  /** Hvor stor del av hele behovet én pakning dekker. */
+  covers: number;
+}
+
+/** Alle måter å dekke behovet på, uten pakninger til overs. Den siste størrelsen fyller det som gjenstår. */
+function packCombinations(
+  [first, ...rest]: readonly PackOption[],
+  missing: number,
+): Purchase["units"][] {
+  if (first === undefined) return [];
+  const most = wholeUnits(missing / first.covers);
+  const least = rest.length > 0 ? 0 : most;
+  return Array.from({ length: most - least + 1 }, (_, index) => least + index).flatMap((count) => {
+    const left = missing - count * first.covers;
+    const own = count > 0 ? [{ count, pack: first.pack }] : [];
+    if (left <= 1e-9) return [own];
+    return packCombinations(rest, left).map((others) => [...own, ...others]);
+  });
+}
+
+/** Det man må kjøpe, eller `null` når vi ikke vet hvordan varen selges. */
+export function purchaseFor(need: PurchaseNeed): Purchase | null {
+  const { packs, shares, pieces, shortfall } = need;
+  if (pieces !== null && pieces > 0) {
+    const count = wholeUnits(pieces * (1 - shortfall));
+    return { units: [{ count }], ratio: count / pieces };
+  }
+  const options = packs
+    .flatMap((pack, index): PackOption[] => {
+      const share = shares[index];
+      return share ? [{ pack, covers: 1 / share }] : [];
+    })
+    .sort((a, b) => b.covers - a.covers);
+  const coverage = new Map(options.map(({ pack, covers }) => [pack, covers]));
+  const cost = ({ units, ratio }: Purchase) =>
+    ratio + EXTRA_PACK * units.reduce((sum, { count }) => sum + count, 0);
+  return packCombinations(options, 1 - shortfall)
+    .map((units) => ({
+      units,
+      ratio: units.reduce((sum, { count, pack }) => sum + count * coverage.get(pack!)!, 0),
+    }))
+    .reduce<Purchase | null>(
+      (best, option) => (best === null || cost(option) < cost(best) ? option : best),
+      null,
+    );
+}

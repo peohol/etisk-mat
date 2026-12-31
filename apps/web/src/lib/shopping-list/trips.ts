@@ -7,24 +7,23 @@ import {
   shoppingTrips,
   type IsoDate,
   type PlannedDish,
+  type QuantityMode,
   type ShoppingNeed,
   type ShoppingPurchase,
   type ShoppingTrip,
 } from "@etisk-mat/domain";
+import type { QuantityRecipe } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import {
   aggregateShoppingList,
-  scaleContribution,
   type ShoppingContribution,
   type ShoppingItem,
   type ShoppingListView,
 } from "./aggregate";
-import { ingredientMeta, viewContributions } from "./contributions";
+import { ingredientMeta, recipeContributions } from "./contributions";
 
-export type ShoppingRecipe = Pick<
-  RecipeView,
-  "id" | "slug" | "title" | "servings" | "ingredients" | "ingredientContributions"
->;
+export type ShoppingRecipe = Pick<RecipeView, "id" | "slug" | "title" | "servings"> &
+  QuantityRecipe;
 
 export interface TripDish {
   id: string;
@@ -52,12 +51,6 @@ export const itemsOf = ({ groups }: ShoppingListView): ShoppingItem[] =>
 export const needsShopping = ({ cooked, leftoversOf }: PlannedDish): boolean =>
   !cooked && !leftoversOf;
 
-/** Det som skal handles til én rett. Alle mengder på handlelista fra kalenderen kommer herfra. */
-const linesFor = (recipe: ShoppingRecipe, servings: number | null): ShoppingContribution[] => {
-  const scale = (servings ?? recipe.servings) / recipe.servings;
-  return viewContributions(recipe).map((line) => scaleContribution(line, scale));
-};
-
 export function calendarTrips({
   today,
   weekdays,
@@ -65,6 +58,7 @@ export function calendarTrips({
   recipeById,
   purchases,
   pantry,
+  quantityMode,
 }: {
   today: IsoDate;
   weekdays: readonly number[];
@@ -72,6 +66,8 @@ export function calendarTrips({
   recipeById: ReadonlyMap<string, ShoppingRecipe>;
   purchases: readonly ShoppingPurchase[];
   pantry: ReadonlySet<string>;
+  /** Om brukeren vil ha praktiske eller nøyaktige mengder. */
+  quantityMode?: QuantityMode | undefined;
 }): CalendarTrip[] {
   const toShop = dishes.filter(needsShopping);
   return shoppingTrips(today, weekdays).flatMap((trip): CalendarTrip[] => {
@@ -83,7 +79,8 @@ export function calendarTrips({
     const known = ofTheTrip.flatMap((dish) => {
       const recipe = recipeById.get(dish.recipeId);
       if (!recipe) return [];
-      return [{ dish, recipe, lines: linesFor(recipe, dish.portions.servings) }];
+      const scale = (dish.portions.servings ?? recipe.servings) / recipe.servings;
+      return [{ dish, recipe, lines: recipeContributions(recipe, scale, quantityMode) }];
     });
     const metaById = ingredientMeta(known.map(({ recipe }) => recipe));
     const summarize = (
@@ -126,6 +123,15 @@ export function calendarTrips({
 
     const lines = known.flatMap((dish) => dish.lines);
     const isAtHome = ({ ingredientId }: ShoppingContribution) => pantry.has(ingredientId);
+    const list = summarize(
+      lines.filter((line) => !isAtHome(line)),
+      checked,
+      bought,
+    );
+    const atHome = summarize(lines.filter(isAtHome), checked, bought);
+    // Et kryss som alt gjelder hele varen, har ikke noe tidligere å gå tilbake til når det tas bort.
+    for (const { ingredientId, checked: isBought } of [...itemsOf(list), ...itemsOf(atHome)])
+      if (isBought) delete alreadyBought[ingredientId];
     return [
       {
         ...trip,
@@ -133,12 +139,8 @@ export function calendarTrips({
           const recipe = recipeById.get(recipeId);
           return { id, date, recipe: recipe ? { slug: recipe.slug, title: recipe.title } : null };
         }),
-        list: summarize(
-          lines.filter((line) => !isAtHome(line)),
-          checked,
-          bought,
-        ),
-        atHome: summarize(lines.filter(isAtHome), checked, bought),
+        list,
+        atHome,
         needs,
         alreadyBought,
       },

@@ -29,19 +29,24 @@ describe("data/quantities/ingredients.json", () => {
   });
 
   it("oppgir samme vekt som prisraden for samme strekkode", () => {
-    const priceRows: { ean?: string | null; packageWeight?: number | null }[] = [
-      ...priceSelection,
-      ...priceBasis.snapshots,
-    ];
+    const priceRows: {
+      ean?: string | null;
+      packageWeight?: number | null;
+      packageUnit?: string | null;
+    }[] = [...priceSelection, ...priceBasis.snapshots];
     const conflicts = Object.values(ingredientRules).flatMap(({ name, packs = [] }) =>
       packs.flatMap(({ ean, netGrams, netMl, drainedGrams }) =>
         priceRows
           .filter((row) => ean !== undefined && row.ean === ean && row.packageWeight != null)
           // Prisraden bruker avrent vekt når den er kjent, ellers nettovekten.
+          .map((row) => ({
+            packageWeight:
+              row.packageWeight! * (/^(?:kg|l)$/iu.test(row.packageUnit ?? "") ? 1000 : 1),
+          }))
           .filter(
             ({ packageWeight }) =>
               ![netGrams, netMl, drainedGrams].some(
-                (weight) => weight !== undefined && Math.abs(weight - packageWeight!) < 1,
+                (weight) => weight !== undefined && Math.abs(weight - packageWeight) < 1,
               ),
           )
           .map(({ packageWeight }) => `${name} ${ean}: ${netGrams ?? netMl} mot ${packageWeight}`),

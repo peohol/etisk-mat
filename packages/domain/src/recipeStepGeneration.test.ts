@@ -100,6 +100,32 @@ describe("recipeStepGenerationSchemaFor (bundet til ingredienslinjer)", () => {
     expect(result.success).toBe(false);
   });
 
+  it("krever at det går frem om et tall følger porsjonene (#998)", () => {
+    const check = (text: string, fixed?: string[]) => {
+      const steps = (validResult().steps as object[]).map((step, index) =>
+        index === 2 ? { ...step, text } : step,
+      );
+      return recipeStepGenerationSchemaFor(2, undefined, undefined, fixed).safeParse({
+        ...validResult(),
+        steps,
+      });
+    };
+    for (const text of [
+      "Kok opp 1,5 liter vann.",
+      "Legg 4 skiver på fatet.",
+      "Vend 3 ganger.",
+      "Form boller på 1 ss.",
+    ])
+      expect(check(text).success, text).toBe(true);
+    const unclear = check("Ha i de 3 siste.");
+    expect(unclear.success).toBe(false);
+    expect(unclear.error?.issues[0]?.message).toContain("tallet «3»");
+    // Teksten i et godkjent utkast kan ikke agenten endre.
+    expect(check("Ha i de 3 siste.", ["Finn frem alt."]).error?.issues[0]?.message).not.toContain(
+      "tallet",
+    );
+  });
+
   it("krever teksten i et ferdig utkast ordrett", () => {
     const texts = RecipeStepGenerationResult.parse(validResult()).steps.map(({ text }) => text);
     const check = (fixed: string[]) =>

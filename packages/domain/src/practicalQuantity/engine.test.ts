@@ -205,10 +205,49 @@ describe("stykker", () => {
     expect(text(squash)).toBe("2.5 stk");
   });
 
-  it("deler egg bare når hele egg er utenfor toleransen", () => {
+  it("deler egg bare når retten krever det nøyaktig", () => {
     const egg = (quantity: number) => ({ ...pieces(quantity), rule: rule("egg") });
     expect(amount(egg(4), 1.2)).toBe("5 stk");
-    expect(amount(egg(1), 0.5)).toBe("0.5 stk");
+    expect(amount(egg(1), 0.25)).toBe("1 stk");
+    expect(["1 stk", "2 stk"]).toContain(amount(egg(3), 0.5));
+    const precise = { ...egg(1), rule: { ...egg(1).rule, precise: true as const } };
+    expect(amount(precise, 0.5)).toBe("0.5 stk");
+  });
+
+  it("veier en liten del av et egg, men lar det være helt fra ⅔ og opp", () => {
+    const egg = (quantity: number, recipe?: RecipeQuantityRule): PracticalLine => ({
+      ...pieces(quantity),
+      gramPerPiece: 57,
+      rule: rule(
+        "egg",
+        { weightBelow: { unit: "stk", count: 0.66, form: "vispet" } },
+        undefined,
+        recipe,
+      ),
+    });
+    // 57 g × ⅓ = 19 g, × ¼ = 14,25 g og × ½ = 28,5 g, til nærmeste 5.
+    expect(amount(egg(1), 1 / 3)).toBe("20 g");
+    expect(amount(egg(1), 1 / 4)).toBe("15 g");
+    expect(amount(egg(1), 1 / 2)).toBe("30 g");
+    expect(amount(egg(1), 2 / 3)).toBe("1 stk");
+    expect(amount(egg(1), 1.5)).toBe("2 stk");
+    // Det maten vendes i, er alltid hele egg, rundet opp.
+    const coating: RecipeQuantityRule = {
+      title: "Panert fisk",
+      lines: { "ing-a": { wholeUp: true, reason: "Resten blir igjen i skålen." } },
+    };
+    expect(amount(egg(1, coating), 0.5)).toBe("1 stk");
+    expect(amount(egg(1, coating), 2.5)).toBe("3 stk");
+    expect(amount(egg(1, coating), 2)).toBe("2 stk");
+  });
+
+  it("runder til fem og ti bare for små ting", () => {
+    const whole = { counts: [{ unit: "stk", divisible: "whole" as const }] };
+    expect(amount({ ...pieces(4, whole), gramPerPiece: 60 }, 6)).toBe("24 stk");
+    expect(amount({ ...pieces(16, whole), gramPerPiece: 19 }, 3)).toBe("48 stk");
+    // 24 oliven på 4 g er 25, og 24 blad også.
+    expect(amount({ ...pieces(12, whole), gramPerPiece: 4 }, 2)).toBe("25 stk");
+    expect(amount(pieces(12, {}, "blad"), 2)).toBe("25 blad");
   });
 
   it("teller mange blader i femmere og tiere", () => {
@@ -269,15 +308,27 @@ describe("pakninger", () => {
 });
 
 describe("pakninger med flere størrelser eller ukjent avrent vekt", () => {
-  it("bruker samme størrelse i begge ender av intervallet", () => {
+  it("viser et intervall i mengden selv, ikke i hele pakninger", () => {
     const pack = (netGrams: number) => ({ unit: "boks", netGrams, basis: "judged" as const });
     const line: PracticalLine = {
       ...grams(500),
       displayQuantityMin: 400,
       rule: rule("grønnsak", { leftover: "high", packs: [pack(400), pack(800)] }),
     };
-    // 1600–2000 g er 4–5 bokser à 400 g.
-    expect(chosen(line, 4)).toMatchObject({ quantityMin: 4, quantity: 5, pack: pack(400) });
+    expect(amount(line, 4)).toBe("1600–2000 g");
+  });
+
+  it("velger ikke pakning når vi ikke vet om væsken brukes", () => {
+    // Mozzarella i lake: 225 g i pakken, men bare 125 g ost.
+    const line: PracticalLine = {
+      ...grams(240),
+      rule: rule("meieri", {
+        leftover: "high",
+        packs: [{ unit: "pakke", netGrams: 225, drainedGrams: 125, basis: "judged" }],
+      }),
+    };
+    expect(chosen(line, 2).unit).toBe("g");
+    expect(chosen({ ...line, liquid: "used" }, 2)).toMatchObject({ countedUnit: "pakke" });
   });
 
   it("teller ikke bokser når vekten er uten væske og pakningen bare oppgir nettovekt", () => {
@@ -418,6 +469,62 @@ describe("mål kilden oppgir ved siden av vekten", () => {
     expect(amount(buttermilk, 1)).toBe("80 ml");
     expect(amount(buttermilk, 2)).toBe("160 ml");
     expect(chosen(buttermilk, 1).factor).toBeCloseTo(80 / 78.87, 3);
+  });
+});
+
+describe("det som er for lite til å måles", () => {
+  it("blir aldri 0,2 ml, og drar ikke resten av blandingen med seg", () => {
+    const recipe: RecipeQuantityRule = {
+      title: "Bananbrød",
+      precision: true,
+      keepRatio: [["ing-mel", "ing-natron"]],
+    };
+    const flour = { ...grams(180), rule: rule("korn", {}, undefined, recipe, "ing-mel") };
+    const soda: PracticalLine = {
+      displayQuantity: 2.3,
+      displayUnit: "g",
+      practicalMeasure: { quantity: 0.5, unit: "ts" },
+      rule: rule("tørrvarer_bakevarer", {}, undefined, recipe, "ing-natron"),
+    };
+    const [flourAmount, sodaAmount] = practicalQuantities([flour, soda], 1 / 12);
+    expect(text(sodaAmount)).toBe("0.125 ts");
+    expect(text(flourAmount)).toBe("15 g");
+  });
+});
+
+describe("en klype av det som er sterkt", () => {
+  // Kunnskaps eksempel: krydret tomatsuppe til 4 har ⅛ ts kajennepepper. En klype på 0,3 ml er 1/16 av 5 ml.
+  const cayenne = (pinchMl?: number): PracticalLine => ({
+    displayQuantity: 0.125,
+    displayUnit: "ts",
+    rule: rule("krydder_urter", { tolerance: { up: 0.15, down: 0.25 }, pinchMl }),
+  });
+
+  it("brukes under ⅛ ts, så retten ikke blir like sterk til én som til fire", () => {
+    const at = (servings: number) => text(chosen(cayenne(0.3), servings / 4));
+    expect(at(1)).toBe("1 klype");
+    expect(at(2)).toBe("1 klype");
+    expect(at(4)).toBe("0.125 ts");
+    expect(at(8)).toBe("0.25 ts");
+    // 0,125 ts × 5 ml ÷ 2 = 0,3125 ml. En klype er 0,3 ml, altså 0,96 av det.
+    expect(chosen(cayenne(0.3), 0.5).factor).toBeCloseTo(0.96, 6);
+  });
+
+  it("gir ikke hevemidler noe slingringsmonn", () => {
+    // ⅓ ts bakepulver: ¼ ts er 25 % for lite. Toleransen på 15 % gjelder, så mengden telles som utenfor.
+    const powder = (strictSpoon?: true): PracticalLine => ({
+      displayQuantity: 1,
+      displayUnit: "ts",
+      rule: rule("tørrvarer_bakevarer", { tolerance: { up: 0.15, down: 0.15 }, strictSpoon }),
+    });
+    expect(chosen(powder(), 1 / 3).reason).toBe("spoon");
+    expect(chosen(powder(true), 1 / 3).reason).toBe("outside_tolerance");
+  });
+
+  it("finnes ikke uten et mål på klypen, og ikke i et intervall", () => {
+    expect(text(chosen(cayenne(), 0.5))).toBe("0.125 ts");
+    const range = chosen({ ...cayenne(0.3), displayQuantityMin: 0.0625 }, 0.5);
+    expect(range.unit).toBe("ts");
   });
 });
 

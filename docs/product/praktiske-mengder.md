@@ -21,7 +21,7 @@ Stykkvekt, tetthet og spiselig andel ligger der de alltid har ligget, og kopiere
 
 1. Oppskriftens egen mengde ganges med skalaen. Det skjer alltid fra originalen.
 2. Motoren lager praktiske mengder rundt den: runde vekter og volum, skjemål, hele, halve og kvarte stykker, og hele pakninger.
-3. Mengder utenfor toleransen forkastes. ⅛ ts regnes alltid som innenfor, fordi ingen måleskje er finere (unntatt i bakst).
+3. Mengder utenfor toleransen forkastes. ⅛ ts regnes alltid som innenfor, fordi ingen måleskje er finere (unntatt i bakst, og for det som har `pinchMl` eller `strictSpoon`).
 4. Den med lavest kostnad velges. Kostnaden er avviket, hvor tungvint målet er, og resten som kan gå til spille.
    Er to like gode, vinner den med minst avvik.
 5. Er ingenting innenfor, byttes først mål (vekt i stedet for brøkdelen av en boks). Hjelper ikke det, brukes det
@@ -43,9 +43,34 @@ Runde steg for vekt og volum (g eller ml):
 | over 2000 | 250 |
 
 Finere steg brukes bare når toleransen krever det. Skjemål går i ¼ ts (⅛ for de minste mengdene) og ½ ss. Blader og
-annet som telles, går mot nærmeste fem over 10 og nærmeste ti over 30.
+andre små ting (inntil 5 g stykket) går mot nærmeste fem over 10 og nærmeste ti over 30. Egg, plater og fileter gjør det
+ikke. Det som er `whole`, deles bare i en rett med `precision`, også når én hel er mer enn toleransen. Under 1 g veies
+ikke, og under 5 ml måles i skje.
 
-Et intervall («200–250 g») beholdes, med samme mål i begge ender. Høyeste verdi brukes i beregningene, som ellers.
+Et intervall («200–250 g») beholdes, med samme mål i begge ender og aldri i hele pakninger. Høyeste verdi brukes i beregningene, som ellers.
+
+## Hvor mengdene brukes
+
+`shownQuantities` i `apps/web/src/lib/practical-quantities.ts` er den eneste veien fra oppskrift til visning. Den gir
+linjene, notatene og stegene for ett porsjonstall, og én faktor per linje som næring, miljø og pris følger. Bytter leseren
+enhet, er den fysiske mengden den samme. Matlagingsmodusen får porsjoner, kaloritall og innstilling i adressen, og en
+planlagt rett får porsjonene fra kalenderen. Skårene bygger på oppskriftens egne mengder og endres ikke av porsjonstallet.
+
+Leseren kan velge «Nøyaktige mengder» under Konto. Da regnes mengdene rett ut, med inntil tre siffer.
+
+## Innkjøp
+
+Handlelista (`recipeContributions` og `aggregateShoppingList`) starter med mengdene leseren ser i oppskriften. Behovet
+fra alle rettene på handleturen legges sammen uavrundet, og først summen gjøres om til det man kjøper (`purchase.ts`):
+
+- **`loose`:** hele stykker. En halv løk i to retter blir én løk.
+- **`packs`:** hele pakninger. Finnes flere størrelser, velges den blandingen som gir minst til overs uten mange små.
+- **Ingen av delene:** behovet i gram. Vi gjetter aldri på en pakning.
+- Mangler det 5 % eller mindre (eller ingrediensens egen toleranse, når den er strengere), kjøpes det ikke en til.
+- Blir 10 % eller mer av pakningen til overs, står behovet med: «1 pose à 500 g (du trenger 300 g)».
+- Prisen på lista gjelder det man kjøper. Pris per porsjon i oppskriften gjelder fortsatt det man bruker.
+
+Kryss på lista gjelder behovet per rett i gram, så de følger retten når den flyttes.
 
 ## Klassifisere en ingrediens
 
@@ -57,7 +82,10 @@ Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler n
 | `tolerance` | `up` og `down`, som andel | Tåler retten mer, men ikke mindre? Går foran klassen |
 | `counts` | enhet (`stk`, `fedd`, `blad` …) og `whole`, `half` eller `quarter` | Hva er den minste delen man gidder å bruke? |
 | `weightFrom` | enhet og antall | Fra hvilket antall veier man heller enn å telle? |
+| `weightBelow` | enhet, antall og `form` | Under hvilket antall er én hel for mye? Da veies den til nærmeste 5 g: «20 g egg, vispet» |
 | `measure` | `count`, `weight`, `spoon`, `volume` | Er ett mål alltid best, uansett hva kilden bruker? |
+| `pinchMl` | ml, høyst 0,6 | Er den så sterk at ⅛ ts er for mye når retten lages til få? Da vises den som «1 klype» under ⅛ ts, og tallet sier hvor mye en klype er |
+| `strictSpoon` | `true` | Er den et hevemiddel? Da gjelder toleransen også under ⅛ ts |
 | `leftover` | `none`, `low`, `medium`, `high` | Går resten av en oppskåret eller åpnet vare til spille? Basisvarer er `none` |
 | `loose` | `true` | Kan den kjøpes enkeltvis? |
 | `packs` | `unit`, `netGrams` eller `netMl`, `drainedGrams`, `ean`, `checkedAt`, `basis` | Hvilke pakninger er vanlige, og er vekten kontrollert? |
@@ -65,6 +93,7 @@ Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler n
 
 En pakning som er `documented`, må ha strekkode, og vekten må stemme med prisraden. En pakning man ikke kjenner, oppgis
 ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto vekt når den brukes.
+Har pakningen `drainedGrams`, og oppskriften ikke sier om væsken brukes, velges den ikke.
 
 ## Unntak i en oppskrift
 
@@ -72,15 +101,16 @@ ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto ve
 |---|---|
 | `precision` | Bakst: ingen linje avviker mer enn 5 %, forholdet mellom ingrediensene holdes, og vekt går foran runde mål |
 | `keepRatio` | Ingredienser som må følge hverandre, som mel og melk |
-| `lines` | Egen klasse, toleranse eller `exact` for en ingrediens, med begrunnelse. Går foran `precision` |
+| `lines` | Egen klasse, toleranse, `exact` eller `wholeUp` (alltid hele, rundet opp) for en ingrediens, med begrunnelse. Går foran `precision` |
 | `fixedAmounts` | Ordrette utdrag der tallet ikke skal følge porsjonene |
 
 ## Tall i notater og steg
 
 Skriv mengder med enhet («1,5 liter vann», «eller 2 små auberginer»). Da følger de porsjonene. Er mengden den samme
-som på ingredienslinjen, vises linjens mengde. Tid, temperatur, størrelse, «per filet» og forhold står fast. Stopper
-testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser skal ikke stå i
-notatet. Det regnes ut.
+som på ingredienslinjen, vises linjens mengde. Har flere linjer samme mengde, gjelder den
+som er nevnt nærmest. Tid, temperatur, størrelse, «per filet» og forhold står fast. Stopper
+testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser i
+notatet vises bare ved oppskriftens eget porsjonstall. Ellers regnes det ut fra `packs`.
 
 ## Legge til en ny oppskrift
 
@@ -105,4 +135,7 @@ konteksten, må lagre den sammen med retten, ellers kan en planlagt rett endre s
 - Salt og syre har noe videre toleranse enn 5 %, fordi ⅓ og ⅔ ts ikke finnes i vanlige skjesett.
 - Skaleringen er lineær. Krydder, salt og kokevann i store mengder justeres ikke ekstra.
 - Steketid og størrelse på formen endres ikke med porsjonstallet.
+- Handlelista viser pakninger bare for ingredienser med `packs`. Prisraden kjenner ofte en pakningsvekt, men ikke om
+  varen selges i boks, pose eller løsvekt, og ikke om pakningen er vanlig.
 - En linje uten kjent vekt kan ikke byttes til gram.
+- Noen få mengder i bakst til 1–4 porsjoner er mindre enn det minste målet på et kjøkken. Da vises det minste målet.

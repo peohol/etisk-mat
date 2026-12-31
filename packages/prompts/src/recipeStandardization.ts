@@ -93,6 +93,8 @@ export function recipeStandardizationPrompt(ctx: RecipeStandardizationContext): 
     "  leses ut av kildelinjen, også når et antall eller volum er gjort om til en gjettet vekt.",
     "- ALDRI bruk markøren når kildelinjen oppgir en mengde, heller ikke i utenlandske mål eller når",
     "  linjen også sier «for frying», «to taste» eller «optional»: «½ cup oil for frying» er 118 ml.",
+    '- Tall i "note" regnes om med porsjonene. Et alternativ skrives med antall eller enhet («eller 2 små italienske',
+    "  auberginer»). Gjenta ikke linjens egen mengde eller antall bokser. Skriv heller «med væsken» eller «uten væske».",
     '- Legg kildens doseringshint i "note" på bokmål, f.eks. "etter behov", "masse", "til steking".',
     "",
     "## Seksjoner og ingredienser nevnt i trinnene (ADR 0054)",
