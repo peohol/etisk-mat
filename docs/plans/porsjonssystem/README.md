@@ -62,8 +62,8 @@ kcal og kroner er per porsjon. «Etter» er med rettede mengder. Alle rettene st
 
 **Seks av de 12 rettelsene krever Peders ja** (beslutning 5), fordi de bygger på vekter fra amerikanske USDA, som bare er godkjent for næring hos oss: liten løk i spagetti med laks, karrigryte og timatim fitfit,
 potet i fiskegryten, tomat i pico de gallo og agurk i tzatziki. De seks andre kan gjøres uten. Ris, kikerter og makaroni bygger på Matvaretabellen og FAO/INFOODS, som er godkjent for tetthet. Gulrot i to retter og poteten
-i potetmosen bygger på Matvaretabellens spiselige andel, som alt brukes på mengder ([ADR 20261228-7bss](../../adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)). **Alle ti nye porsjonstall
-holder også uten USDA.** [F]
+i potetmosen bygger på Matvaretabellens spiselige andel, som alt brukes på mengder ([ADR 20261228-7bss](../../adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)). **De nye porsjonstallene
+holder også uten USDA, bortsett fra tzatzikien.** Med dagens 650 g agurk bør den få 8 porsjoner, ikke 6. [F/V]
 
 **To årsaker vil gi nye feil hvis de ikke rettes** [F]:
 
@@ -73,7 +73,7 @@ holder også uten USDA.** [F]
 **Åpent metodefunn** [V]: Hvilken stykkvekt gjelder når en amerikansk kilde bare sier «3 potatoes»? En middels potet er 55 g hos Matvaretabellen og 213 g hos amerikanske USDA. Kilden er lest riktig, så dette er
 et valg og ikke en feil. Det bør avgjøres én gang for alle oppskrifter. Med USDAs vekter ville karrigryten gått fra 437 til 512 kcal, men ingen porsjonstall endres.
 
-**Usikkert** [V]: Ferdig vekt er et grovt anslag, særlig for gryter og supper. For 15 retter er noe i kilden for uklart til å konkludere, blant annet oljen som blir igjen i pannen.
+**Usikkert** [V]: Ferdig vekt er et grovt anslag, særlig for gryter og supper. For 16 retter er noe i kilden for uklart til å konkludere, blant annet oljen som blir igjen i pannen.
 Norkost 3-artikkelen, det danske porsjonsheftet (DTU) og Public Health England er bare sett i søkeutdrag, fordi sidene var sperret. Ingen av tallene våre hviler på dem alene.
 
 ## 4. Faglig grunnlag
@@ -276,7 +276,7 @@ gjelder bare rettelser av mengder og holder ikke igjen resten.
 3. **Agentene får sette et annet porsjonstall enn kilden** når regelen tilsier det, med kontroll av en annen agent ved større endringer. I dag er det sperret.
 4. **Kcal-målet gjelder måltidet**, ikke hver rett.
 5. **USDAs vekter kan brukes som reserve** for vekt per stykk og volummål når Matvaretabellen mangler den. I dag er kilden bare godkjent for næring. Kan godkjennes bare for de seks rettelsene, eller fra nå av. *Ved nei
-   beholdes dagens seks mengder, og rettene merkes som usikre. Porsjonstallene er de samme.*
+   beholdes dagens seks mengder, og rettene merkes som usikre. Porsjonstallene er de samme, bortsett fra at tzatzikien får 8 og ikke 6.*
 
 Alt annet i planen kan avgjøres av Dev og Kunnskap underveis.
 

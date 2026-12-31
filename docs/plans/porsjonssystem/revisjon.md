@@ -98,7 +98,7 @@ Råvekt er summen av råvarene, med vann fra ingredienslista. Ferdig vekt er et 
 | Søtpotetfries med lønnesirup | **E** Én søtpotet per person. Energien er høy fordi all sirupen regnes med (59 g hver).<br>**F** En del sirup kan bli igjen i kjelen. Størrelsen på søtpotetene er ikke oppgitt, og 130 g per stykk er en standardvekt. | – | middels | 4 (4–6) | Én søtpotet, ca. 175 g og 380 kcal. | Behold 4. |
 | Tabbouleh | **E** Ca. 145 g og 200 kcal er vanlig som tilbehør. Kilden sier at den også kan være et måltid. | – | lav | 8 (6–8) | Ca. 200 kcal og 145 g som tilbehør. Som lunsj rekker den til 4. | Behold 8. |
 | Timatim fitfit (etiopisk tomatsalat) | **A** «1 small onion» er regnet som 160 g, vekten av en vanlig løk.<br>**E** Ca. 130 g salat per person er vanlig tilbehør. | – | lav | 4 (4–4) | Én tomat per person, ca. 85 kcal og 130 g. | Behold 4. |
-| Tzatziki | **A** «2 small cucumbers» er regnet som to hele slangeagurker, 650 g. USDA oppgir 158 g for en liten agurk.<br>**F** Kilden oppgir ikke noe antall. Vårt anslag på 4 gir ca. 155 g saus per person etter retting. Det er mye for tilbehør. | – | middels | 6 (4–8) | Ca. 105 g og 90 kcal per person. | Ny standardporsjon på 6, og rett agurkvekten når retningen er godkjent. |
+| Tzatziki | **A** «2 small cucumbers» er regnet som to hele slangeagurker, 650 g. USDA oppgir 158 g for en liten agurk.<br>**F** Kilden oppgir ikke noe antall. Vårt anslag på 4 gir ca. 155 g saus per person etter retting. Det er mye for tilbehør. | – | middels | 6 (4–8) | Ca. 105 g og 90 kcal per person. Uten USDA-vekten regnes agurken som 650 g. Da passer 8 porsjoner bedre enn 6. | Ny standardporsjon på 6, og rett agurkvekten når retningen er godkjent. |
 
 ## Rettelser av dokumenterte feil (modell B)
 

@@ -243,7 +243,7 @@ rimelig, i **38 av 38**. Samsvaret er ikke et uavhengig bevis: Kunnskap har bruk
 | Frittata med asparges | 4 | 3 | 4 (3–4) | To egg og én brødskive, ca. 325 kcal og 180 g. Passer også til lunsj. Energien er litt lav for middag også med frukten kilden foreslår. Kilden kaller den selv en lett middag, og to egg per person er vanlig. |
 | Gresk salat med vannmelon og feta | 2 | 3 | 4 (3–4) | Ca. 155 g og 315 kcal som tilbehør. Fortsatt energirik på grunn av olje og feta. |
 | Guacamole | 6 | 7 | 8 (6–10) | En halv avokado, ca. 100 g og 190 kcal per person. |
-| Tzatziki | 4 | 5 | 6 (4–8) | Ca. 105 g og 90 kcal per person. |
+| Tzatziki | 4 | 5 | 6 (4–8) | Ca. 105 g og 90 kcal per person. Uten USDA-vekten regnes agurken som 650 g. Da passer 8 porsjoner bedre enn 6. |
 
 ## Oppdiktede retter
 
