@@ -520,6 +520,13 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     stems: ["pepperkvern", "krydderkvern"],
     nameEndings: ["kvern"],
   },
+  {
+    id: "gryteklut",
+    label: "gryteklut",
+    kind: "tool",
+    category: "tools",
+    stems: ["gryteklut", "grytelapp", "grillvott", "ovnsvott", "grytevott"],
+  },
   { id: "spyd", label: "grillspyd", kind: "tool", category: "tools", stems: ["spyd", "grillspyd"] },
   {
     id: "klokke",
