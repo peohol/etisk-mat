@@ -233,7 +233,7 @@ Gå gjennom reglene i rekkefølge og stopp når porsjonstallet er bestemt.
 2. **Finn hva retten er:** hovedmåltid, og om den er et helt måltid.
 3. **Finn intervallet.** Helt måltid: måltidets kcal. Trenger tilbehør: måltidets kcal minus kjent tilbehør, ellers 0,45 × nedre og 0,70 × øvre grense
    (middag: ca. 180–560 kcal). Tilbehør og annet: bare gram. Regelen for vannrik mat i del 2 gjelder hele måltider.
-   Kjent tilbehør trekkes bare fra når det mettende tilbehøret også er ført opp.
+   Tilbehøret trekkes fra måltidets energi bare når alt det mettende (ris, poteter, brød) er med, enten i retten eller som tilbehør.
 4. **Behold kildens antall når både energi og vekt er innenfor.** Ikke flytt en porsjon bare for å komme nærmere midten.
 5. **Ellers velges det hele antallet nærmest kildens som er innenfor begge.** Er kildens antall vårt eget anslag, er det ikke noe å bevare. Da
    velges et antall som passer med hele enheter (egg, fileter, bokser) og ligger godt innenfor.

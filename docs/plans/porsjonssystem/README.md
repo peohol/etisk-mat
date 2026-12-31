@@ -169,7 +169,7 @@ For `completeFor` gjelder:
 Tillegg til regelen:
 
 - Tilbehør og forretter vurderes bare på vekt.
-- Tilbehøret trekkes fra måltidets energi bare når det mettende (ris, poteter, brød) er ført opp. Ellers brukes hoveddelens vanlige andel, 45–70 %.
+- Tilbehøret trekkes fra måltidets energi bare når alt det mettende (ris, poteter, brød) er med, enten i retten eller som tilbehør. Ellers brukes hoveddelens vanlige andel, 45–70 %.
 - Et helt måltid på minst 450 g godtas ned til 85 % av nedre energigrense.
 - Er under 90 % av energien i retten kjent, settes ingen ny standardporsjon.
 
@@ -218,7 +218,7 @@ mellom retter med samme rolle og måltid. Forsiden viser alt bare hovedretter i 
 
 | | Hva | Hvem avgjør |
 |---|---|---|
-| **Stopper publisering** | Porsjonstall mangler eller har ikke grunnlag. Enheter er brukt som personer uten vurdering. Kjent datafeil er åpen. Hovedrett mangler `completeFor`, eller mettende tilbehør når den ikke er et helt måltid. Avvik uten begrunnelse | Koden |
+| **Stopper publisering** | Porsjonstall mangler eller har ikke grunnlag. Enheter er brukt som personer uten vurdering. Kjent datafeil er åpen. Hovedrett mangler `completeFor`, eller `servedWith` når den ikke er et helt måltid. Avvik uten begrunnelse | Koden |
 | **Gir en vurdering** | Energi eller vekt utenfor intervallet. En enkelt råvare over ca. 1,5 ganger vanlig porsjon. Gram som er likt milliliter. Tørr vare regnet som kokt, eller omvendt. Skrelt vare uten spiselig andel. Under 90 % av energien kjent. Stykkvekt fra et annet land enn kilden | Agent, én setning |
 | **Trenger to agenter** | Mer enn én porsjon endring, unntak, eller nytt hovedmåltid | Agent og kontrollør |
 | **Går til Peder** | Referanser, intervaller eller selve regelen | Peder |
