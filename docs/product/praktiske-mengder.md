@@ -27,7 +27,8 @@ Stykkvekt, tetthet og spiselig andel ligger der de alltid har ligget, og kopiere
 5. Er ingenting innenfor, byttes først mål (vekt i stedet for brøkdelen av en boks). Hjelper ikke det, brukes det
    nærmeste, aldri null, og linjen telles i rapporten. Er toleransen trangest oppover, som for salt, teller for mye tyngst.
 6. Hele retten vurderes. Blir den mer enn 7 % større, mindre eller mer energirik enn beregnet, prøves andre mengder på
-   enkeltlinjer. Det blir raskt dyrere etter det, og over 12 % velges heller et tungvint mål.
+   enkeltlinjer, og den endringen som hjelper mest, tas først. Det blir raskt dyrere etter det, og over 12 % velges
+   heller et tungvint mål. Har retten flere væsker, gjelder det samme for væsken samlet.
 
 Runde steg for vekt og volum (g eller ml):
 

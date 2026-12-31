@@ -348,7 +348,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
   - [x] Kildens skjemål og brøker, gresk salat i nytt format, og én knapp for nye versjoner av synlige oppskrifter.
   - [ ] De eksisterende oppskriftene kjørt med nye steg og vist på nettstedet.
-- [ ] Praktiske mengder ved endret porsjonstall
+- [x] Praktiske mengder ved endret porsjonstall
       ([#998](https://github.com/peohol/etisk-mat/issues/998), høy, ADR 20261231-jedn):
   - [x] Motoren, filformatet med kontroll, og rapporten over alle publiserte oppskrifter.
   - [x] Kunnskap: egenskaper for ingrediensene og unntak for oppskriftene i `data/quantities/`.
@@ -357,7 +357,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Handlelisten viser hele pakninger og stykker.
   - [x] Kunnskap: pakning for kokosmelk og fersk mozzarella, og fremgangsmåte for nye ingredienser og oppskrifter.
   - [x] Pakningene for kokosmelk og fersk mozzarella virker, også på handlelisten.
-  - [ ] Felles evaluering av alle oppskriftene og kort rapport til Peder.
+  - [x] Felles evaluering av alle oppskriftene og kort rapport til Peder.
 - [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
   - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
