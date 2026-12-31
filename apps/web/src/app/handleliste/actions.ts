@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ShoppingNeed, ShoppingWeekdays, Uuid, type ShoppingPurchase } from "@etisk-mat/domain";
-import { calendarShopping } from "@/lib/shopping-list/calendar-shopping";
+import { calendarShopping, previewShoppingChanges } from "@/lib/shopping-list/calendar-shopping";
 import type { CalendarShoppingStore } from "@/lib/shopping-list/calendar-store";
+import { CalendarChange, type TripChanges } from "@/lib/shopping-list/changes";
 
 /* Endringer på handlelista fra kalenderen. Kryss oppdaterer ikke siden, så lista ikke hopper mens man går i butikken. */
 
@@ -91,4 +92,21 @@ export async function removeOwnItems(ids: string[]): Promise<ShoppingResult> {
     await store.removeItems(parsed.data);
     revalidatePath(PATH);
   });
+}
+
+export interface ShoppingPreview extends ShoppingResult {
+  /** Null når forskjellen ikke kunne regnes ut. Det skal ikke hindre brukeren i å endre kalenderen. */
+  trips?: TripChanges[] | null;
+}
+
+/** Hva en endring i kalenderen gjør med handlelista, før den lagres. */
+export async function previewShopping(input: CalendarChange): Promise<ShoppingPreview> {
+  const parsed = CalendarChange.safeParse(input);
+  if (!parsed.success) return { error: INVALID };
+  try {
+    return { trips: await previewShoppingChanges(parsed.data) };
+  } catch (error) {
+    console.error("Forskjellen på handlelista kunne ikke regnes ut:", error);
+    return { trips: null };
+  }
 }

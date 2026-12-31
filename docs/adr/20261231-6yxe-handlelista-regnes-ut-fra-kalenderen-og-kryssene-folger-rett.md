@@ -35,4 +35,9 @@ Da må kopien holdes i takt med kalenderen hver gang en rett flyttes, byttes ell
 - To telefoner i butikken overskriver ikke hverandre, for hvert kryss er en egen rad.
 - En handlet vare til en rett som tas bort, huskes ikke. Lista sier hva som mangler til rettene, ikke
   hva som står i skapet. Et lager med mengder er en egen, senere leveranse.
-- Forskjellen en endring i kalenderen gir på lista, kan regnes ut før den lagres, med samme funksjon.
+- Forskjellen en endring i kalenderen gir på lista, regnes ut med samme funksjon før den lagres. Fjernes,
+  byttes eller flyttes en rett, eller endres porsjonene, ser brukeren hva som utgår, kommer til og får ny
+  mengde, og kan gå tilbake. Endres ikke lista, lagres det med en gang. Kan forskjellen ikke regnes ut,
+  sies det, og brukeren kan endre likevel.
+- Alt som skal handles til én rett, kommer fra ett sted (`linesFor` i `trips.ts`). Der kobles motoren for
+  praktiske mengder på.
