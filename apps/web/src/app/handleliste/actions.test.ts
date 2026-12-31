@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { addOwnItem, removeOwnItems, saveShoppingWeekdays, setBought } from "./actions";
+import {
+  addOwnItem,
+  previewShopping,
+  removeOwnItems,
+  saveShoppingWeekdays,
+  setBought,
+} from "./actions";
 
 const store = vi.hoisted(() => ({
   buy: vi.fn(),
@@ -10,10 +16,12 @@ const store = vi.hoisted(() => ({
 }));
 const session = vi.hoisted(() => ({ store: null as unknown }));
 const revalidatePath = vi.hoisted(() => vi.fn());
+const previewShoppingChanges = vi.hoisted(() => vi.fn());
 
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("@/lib/shopping-list/calendar-shopping", () => ({
   calendarShopping: async () => session.store,
+  previewShoppingChanges,
 }));
 
 const DISH = "00000000-0000-4000-8000-0000000000d1";
@@ -70,5 +78,15 @@ describe("endringer på handlelista", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     store.addItem.mockRejectedValue(new Error("nede"));
     expect((await addOwnItem(DISH, "Tørkerull")).error).toMatch(/Klarte ikke å lagre/);
+  });
+
+  it("skiller ingen forskjell fra en forskjell som ikke kunne regnes ut", async () => {
+    previewShoppingChanges.mockResolvedValueOnce([]);
+    expect(await previewShopping({ kind: "remove", id: DISH })).toEqual({ trips: [] });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    previewShoppingChanges.mockRejectedValueOnce(new Error("nede"));
+    expect(await previewShopping({ kind: "remove", id: DISH })).toEqual({ trips: null });
+    expect((await previewShopping({ kind: "remove", id: "ikke-en-id" })).error).toBeDefined();
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

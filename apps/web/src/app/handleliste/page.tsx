@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addDays } from "@etisk-mat/domain";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import { loadMyShoppingList, type MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
@@ -9,13 +8,11 @@ import { LoginGate } from "@/components/LoginGate";
 import { CalendarTripList } from "@/components/shopping/CalendarTrip";
 import { OwnItems } from "@/components/shopping/OwnItems";
 import { ShoppingDays } from "@/components/shopping/ShoppingDays";
-import { formatDay } from "@/lib/meal-calendar/dates";
 import {
   loadCalendarShopping,
   type CalendarShoppingData,
 } from "@/lib/shopping-list/calendar-shopping";
-import type { CalendarTrip } from "@/lib/shopping-list/trips";
-import { upperFirst } from "@/lib/text";
+import { tripTitle } from "@/lib/shopping-list/changes";
 
 export const metadata: Metadata = {
   title: "Handleliste – Etisk mat",
@@ -23,12 +20,6 @@ export const metadata: Metadata = {
 
 // Leser innlogget bruker (cookies) per forespørsel – kan ikke prerendres statisk.
 export const dynamic = "force-dynamic";
-
-/** «Lørdag 2. januar», «Før lørdag 2. januar», eller «De neste sju dagene» uten handledager. */
-function tripTitle({ from, to, shoppingDay }: CalendarTrip, hasWeekdays: boolean): string {
-  if (shoppingDay) return upperFirst(formatDay(from));
-  return hasWeekdays ? `Før ${formatDay(addDays(to, 1))}` : "De neste sju dagene";
-}
 
 function FromCalendar({ today, weekdays, trips, items }: CalendarShoppingData) {
   return (

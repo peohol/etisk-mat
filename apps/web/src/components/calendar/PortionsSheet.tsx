@@ -18,6 +18,7 @@ import { setPortions } from "@/app/kalender/actions";
 import { Stepper } from "@/components/Stepper";
 import { portionCount, portionWord } from "@/lib/format-servings";
 import { relativeDay } from "@/lib/meal-calendar/dates";
+import { ShoppingPreviewSheet, useShoppingPreview } from "./ShoppingPreview";
 import { CHECK_FIRST, StorageAdvice } from "./StorageAdvice";
 import { useCalendarAction } from "./useCalendarAction";
 
@@ -46,6 +47,7 @@ export function PortionsSheet({
   onClose: () => void;
 }) {
   const { pending, error, run } = useCalendarAction();
+  const { preview, waiting, cancel } = useShoppingPreview(run);
   const [chosen, setChosen] = useState<Portions>(() => {
     const servings = seen.servings ?? Math.min(recipeServings, MAX_SERVINGS);
     const eating = seen.eating ?? Math.min(usualEating ?? servings, servings - used);
@@ -84,6 +86,20 @@ export function PortionsSheet({
     ]),
   ].sort();
 
+  const save = () => run(() => setPortions(seen, chosen), { onSuccess: () => onSaved(chosen) });
+
+  if (waiting) {
+    return (
+      <ShoppingPreviewSheet
+        waiting={waiting}
+        subtitle={`${title}, ${portionCount(servings)}`}
+        pending={pending}
+        error={error}
+        onBack={cancel}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <Sheet title="Porsjoner og rester" subtitle={title} onClose={onClose} centered>
       <div className="emd-portions" aria-busy={pending}>
@@ -165,7 +181,10 @@ export function PortionsSheet({
           type="button"
           className="em-btn em-btn--primary"
           disabled={pending}
-          onClick={() => run(() => setPortions(seen, chosen), { onSuccess: () => onSaved(chosen) })}
+          // Er retten laget, er varene alt brukt.
+          onClick={() =>
+            cooked ? save() : preview({ kind: "portions", id: seen.id, servings }, "Lagre", save)
+          }
         >
           Lagre
         </button>

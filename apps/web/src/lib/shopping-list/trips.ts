@@ -52,6 +52,12 @@ export const itemsOf = ({ groups }: ShoppingListView): ShoppingItem[] =>
 export const needsShopping = ({ cooked, leftoversOf }: PlannedDish): boolean =>
   !cooked && !leftoversOf;
 
+/** Det som skal handles til én rett. Alle mengder på handlelista fra kalenderen kommer herfra. */
+const linesFor = (recipe: ShoppingRecipe, servings: number | null): ShoppingContribution[] => {
+  const scale = (servings ?? recipe.servings) / recipe.servings;
+  return viewContributions(recipe).map((line) => scaleContribution(line, scale));
+};
+
 export function calendarTrips({
   today,
   weekdays,
@@ -77,9 +83,7 @@ export function calendarTrips({
     const known = ofTheTrip.flatMap((dish) => {
       const recipe = recipeById.get(dish.recipeId);
       if (!recipe) return [];
-      const scale = (dish.portions.servings ?? recipe.servings) / recipe.servings;
-      const lines = viewContributions(recipe).map((line) => scaleContribution(line, scale));
-      return [{ dish, recipe, lines }];
+      return [{ dish, recipe, lines: linesFor(recipe, dish.portions.servings) }];
     });
     const metaById = ingredientMeta(known.map(({ recipe }) => recipe));
     const summarize = (

@@ -1754,6 +1754,29 @@ html[data-theme="dark"] {
 .emd-shop__part .em-listtitle + .em-muted {
   font-size: 14px;
 }
+.emd-shopdiff + .emd-shopdiff {
+  margin-top: 20px;
+}
+.emd-shopdiff dl {
+  margin: 0;
+  font-size: 14.5px;
+}
+.emd-shopdiff dt {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.emd-shopdiff dd {
+  margin: 0;
+  color: var(--em-ink-2);
+}
+.emd-shopdiff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.emd-shopdiff__actions .em-formerror {
+  flex-basis: 100%;
+}
 .emd-shopsum {
   display: flex;
   align-items: baseline;

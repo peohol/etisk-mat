@@ -25,6 +25,7 @@ import { dishTitle } from "./dish-title";
 import { DishPicker, type DishChoice } from "./DishPicker";
 import { EditPortions } from "./EditPortions";
 import { CHECK_FIRST } from "./StorageAdvice";
+import { ShoppingPreviewSheet, useShoppingPreview } from "./ShoppingPreview";
 import { useCalendarAction } from "./useCalendarAction";
 
 type View = "menu" | "move" | "replace" | "portions";
@@ -48,36 +49,48 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
   const { usualEating, choices } = useCalendarEditor();
   const announce = useAnnounce();
   const { pending, run } = useCalendarAction();
-  const close = () => setView(null);
+  const close = () => {
+    setView(null);
+    cancel();
+  };
   /** Er retten flyttet i mellomtiden, forsvinner arket med raden. Derfor vises feilen i beskjeden nederst. */
   const onError = (text: string) => {
     close();
     announce({ text });
   };
+  const { preview, waiting, cancel } = useShoppingPreview(run, onError);
   const { recipe, leftoversOf } = dish;
   const title = dishTitle(dish);
   const blocked = choices.some((choice) => choice.id === dish.recipeId && choice.blocked);
   const seen: SeenDish = { id: dish.id, recipeId: dish.recipeId, date: dish.date };
 
   const move = (moves: DishMove[], text: string) =>
-    run(() => moveDishes(moves), {
-      onSuccess: () => {
-        close();
-        announce({ text, undo: () => moveDishes(reversedMoves(moves)) });
-      },
-      onError,
-    });
+    preview({ kind: "move", moves }, moves.length > 1 ? "Bytt dag" : "Flytt", () =>
+      run(() => moveDishes(moves), {
+        onSuccess: () => {
+          close();
+          announce({ text, undo: () => moveDishes(reversedMoves(moves)) });
+        },
+        onError,
+      }),
+    );
   const replace = (choice: DishChoice) =>
-    run(() => replaceDish(seen, choice.id), {
-      onSuccess: () => {
-        close();
-        announce({
-          text: `${title} er byttet ut med ${choice.title}.`,
-          undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId),
-        });
-      },
-      onError,
-    });
+    preview({ kind: "replace", id: dish.id, toRecipeId: choice.id }, "Bytt rett", () =>
+      run(() => replaceDish(seen, choice.id), {
+        onSuccess: () => {
+          close();
+          announce({
+            text: `${title} er byttet ut med ${choice.title}.`,
+            undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId),
+          });
+        },
+        onError,
+      }),
+    );
+  const remove = () =>
+    preview({ kind: "remove", id: dish.id }, "Fjern fra kalenderen", () =>
+      run(() => removeDish(seen), { onSuccess: close, onError }),
+    );
 
   const block = () =>
     run(() => blockDish(dish.recipeId, true), {
@@ -101,7 +114,15 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
       >
         Endre
       </button>
-      {view === "portions" && recipe ? (
+      {waiting ? (
+        <ShoppingPreviewSheet
+          waiting={waiting}
+          subtitle={`${title}, ${formatDay(dish.date)}`}
+          pending={pending}
+          onBack={cancel}
+          onClose={close}
+        />
+      ) : view === "portions" && recipe ? (
         <EditPortions
           dish={{ ...dish, recipe }}
           today={today}
@@ -177,7 +198,7 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                       : undefined
                   }
                   disabled={pending}
-                  onClick={() => run(() => removeDish(seen), { onSuccess: close, onError })}
+                  onClick={remove}
                 />
               )}
             </ul>

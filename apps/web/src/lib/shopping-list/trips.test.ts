@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlannedDish, ShoppingPurchase } from "@etisk-mat/domain";
 import { shoppingAmount } from "./aggregate";
+import { applyChange, shoppingChanges, type CalendarChange } from "./changes";
 import { calendarTrips, itemsOf, type ShoppingRecipe } from "./trips";
 
 // 2026-12-31 er en torsdag. Lørdag er ukedag 6.
@@ -155,5 +156,57 @@ describe("handlelista fra kalenderen", () => {
     const [trip] = build([dish("borte", TODAY)]);
     expect(trip!.dishes).toEqual([{ id: "borte", date: TODAY, recipe: null }]);
     expect(trip!.list.itemCount).toBe(0);
+  });
+});
+
+describe("forskjellen på handlelista før en endring lagres", () => {
+  const dishes = [dish("suppe", TODAY), dish("gryte", FRIDAY)];
+  const diff = (change: CalendarChange, options: Parameters<typeof build>[1] = {}) =>
+    shoppingChanges(
+      build(dishes, options),
+      build(applyChange(dishes, change), options),
+      Boolean(options?.weekdays?.length),
+    );
+  const names = (items: { name: string }[]) => items.map(({ name }) => name);
+
+  it("viser hva som utgår og hva det blir mindre av når en rett fjernes", () => {
+    const purchases = buy(build(dishes)[0], "ris");
+    const [trip, ...more] = diff({ kind: "remove", id: "gryte" }, { purchases });
+    expect(more).toEqual([]);
+    expect(trip).toEqual({
+      from: TODAY,
+      title: "De neste sju dagene",
+      added: [],
+      removed: [{ name: "Ris", amount: "150 g", bought: true }],
+      // 200 + 100 + 50 g.
+      changed: [{ name: "Løk", before: "350 g", after: "200 g" }],
+    });
+  });
+
+  it("viser begge handleturene når en rett flyttes mellom dem, og ingenting ellers", () => {
+    const move = (to: string): CalendarChange => ({
+      kind: "move",
+      moves: [{ id: "gryte", recipeId: "gryte", from: FRIDAY, to }],
+    });
+    expect(diff(move(SUNDAY))).toEqual([]);
+    const trips = diff(move(SUNDAY), { weekdays: [SATURDAY] });
+    expect(trips.map(({ title }) => title)).toEqual(["Før lørdag 2. januar", "Lørdag 2. januar"]);
+    expect(names(trips[0]!.removed)).toEqual(["Ris"]);
+    expect(names(trips[1]!.added)).toEqual(["Løk", "Ris"]);
+  });
+
+  it("regner med den nye oppskriften og de nye porsjonene", () => {
+    const [replaced] = diff({ kind: "replace", id: "gryte", toRecipeId: "suppe" });
+    expect(names(replaced!.removed)).toEqual(["Ris"]);
+    expect(replaced!.changed).toEqual([
+      { name: "Linser", before: "300 g", after: "600 g" },
+      { name: "Løk", before: "350 g", after: "400 g" },
+    ]);
+    const [portions] = diff({ kind: "portions", id: "gryte", servings: 4 });
+    expect(portions!.changed).toEqual([
+      { name: "Løk", before: "350 g", after: "500 g" },
+      { name: "Ris", before: "150 g", after: "300 g" },
+    ]);
+    expect(diff({ kind: "portions", id: "gryte", servings: 2 })).toEqual([]);
   });
 });
