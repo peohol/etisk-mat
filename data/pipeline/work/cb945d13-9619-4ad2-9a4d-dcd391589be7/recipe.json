@@ -3,7 +3,36 @@
   "title": "Amerikanske pannekaker",
   "slug": "amerikanske-pannekaker",
   "description": "Tykke, luftige amerikanske pannekaker med mel, melk og egg.",
-  "servings": 3,
+  "servings": 2,
+  "portions": {
+    "source": {
+      "text": "servings = 3",
+      "servings": 3,
+      "units": {
+        "count": 14,
+        "countMin": 12,
+        "label": "pannekaker"
+      }
+    },
+    "review": {
+      "servings": 2,
+      "reason": "6–7 små pannekaker, ca. 335 kcal og 185 g, pluss pålegg. Tre passer som dessert.",
+      "certainty": "høy",
+      "cookedGrams": {
+        "low": 355,
+        "high": 390,
+        "basis": "Røren er ca. 445 g. 12–20 % fordamper ved steking."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [],
+    "servedWith": [
+      {
+        "side": "sott_palegg",
+        "inSource": true
+      }
+    ]
+  },
   "totalTimeMinutes": 15,
   "ingredients": [
     {
@@ -845,5 +874,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:11:49.422Z",
-  "updatedAt": "2026-12-29T10:36:12.501Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

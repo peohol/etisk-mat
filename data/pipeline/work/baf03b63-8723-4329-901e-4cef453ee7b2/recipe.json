@@ -3,9 +3,27 @@
   "title": "Gresk salat med vannmelon og feta",
   "slug": "gresk-salat-med-vannmelon-og-feta",
   "description": "Frisk salat med vannmelon, fetaost og rødløk, vendt i olivenolje og balsamico.",
-  "servings": 2,
+  "servings": 4,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
+  "portions": {
+    "source": {},
+    "review": {
+      "servings": 4,
+      "reason": "Ca. 155 g og 315 kcal som tilbehør. Fortsatt energirik på grunn av olje og feta.",
+      "certainty": "middels",
+      "primaryMeal": "lunsj",
+      "weighedAs": [
+        "salat"
+      ],
+      "cookedGrams": {
+        "low": 600,
+        "high": 630,
+        "basis": "Ingen varmebehandling. Litt dressing kan bli igjen."
+      },
+      "reference": "portion-reference@1.0.0"
+    }
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-vannmelon",
@@ -1008,5 +1026,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-03T07:16:30.929Z",
-  "updatedAt": "2026-07-06T05:48:51.540Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

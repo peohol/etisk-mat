@@ -26,10 +26,19 @@ nærmeste hele antallet som er det. 28 av 38 retter beholder antallet.
    er et anslag som bare brukes i kontrollen, aldri i næring, pris eller skår.
 6. **Lagres i oppskriftsfila, som kategoriene.** Nettstedet leser `portions` fra den genererte referansefila, så det trengs
    ingen migrasjon. Vurderingen beholdes når oppskriften standardiseres på nytt, og gjelder bare antallet den er gjort for.
+7. **Tilbehør i kildens ingrediensliste er en linje, resten er `servedWith`.** Står risen på listen, får hver person kildens
+   porsjon, og den teller i næring, pris og skår (ADR 0184 pkt. 8). Foreslår kilden den bare i fremgangsmåten («Serve with
+   rice»), eller passer den vanligvis til, står den som «Passer med ris» og teller bare i kontrollen. Det gjelder alle retter.
+8. **Leseren ser kildens tall når det er et annet enn appens** («Kilden oppgir 2 porsjoner»), og hva en hovedrett som ikke er
+   et helt måltid, passer med.
 
 ## Konsekvenser
 
-- Kontrollen melder bare fra til alle rettene er vurdert (steg 3). Den stopper publisering først i steg 5.
+- Kontrollen melder bare fra. Den stopper publisering først i steg 5, og da må også de ni oppskriftene som ikke er på
+  nettstedet, vurderes før de kan vises.
 - `servingsNotInSource`, `servingsEstimateApproved` og `servingsRange` brukes fortsatt, og fjernes i steg 5.
-- `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert.
+- `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert. Et nytt antall er en ny versjon av
+  oppskriften, som redaktøren må vise på nettstedet (ADR 0172).
+- Leses kilden på nytt og sier det samme om porsjonene, gjelder vurderingen fortsatt. Sier den noe annet, gjelder kildens
+  antall til porsjonene er vurdert på nytt.
 - Endres en mengde eller en næringsverdi, regnes kontrollen på nytt av seg selv, for ingen av tallene lagres.

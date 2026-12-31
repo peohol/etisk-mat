@@ -7,6 +7,23 @@
     "servings": 4,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Én søtpotet, ca. 175 g og 380 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 650,
+          "high": 760,
+          "basis": "Ca. 825 g råvarer med olje som trekkes opp. Vann fordamper ved frityrsteking."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-sotpotet",

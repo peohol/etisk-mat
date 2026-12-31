@@ -16,7 +16,12 @@ export function commaList(names: readonly string[]): string {
 
 const NORWEGIAN_LIST = new Intl.ListFormat("nb-NO", { style: "long", type: "conjunction" });
 
+/** «ris», «poteter» → «ris og poteter». */
+export function wordList(words: readonly string[]): string {
+  return NORWEGIAN_LIST.format(words);
+}
+
 /** Navneliste på bokmål med små forbokstaver: «Yoghurt», «Agurk» → «yoghurt og agurk». */
 export function ingredientNameList(names: readonly string[]): string {
-  return NORWEGIAN_LIST.format(names.map(lowerFirst));
+  return wordList(names.map(lowerFirst));
 }

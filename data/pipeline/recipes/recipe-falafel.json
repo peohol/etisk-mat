@@ -7,6 +7,34 @@
     "servings": 6,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {},
+      "review": {
+        "servings": 6,
+        "reason": "Ca. 550 kcal og 240 g med pita. Fem gir ca. 630 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "stekt_kjott",
+          "pitabrod"
+        ],
+        "cookedGrams": {
+          "low": 1350,
+          "high": 1500,
+          "basis": "Kikertene dobler omtrent vekten i bløt. 10–20 % fordamper ved steking."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-kikerter",
@@ -1302,7 +1330,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-01T12:14:05.321Z",
-    "updatedAt": "2026-12-29T10:35:51.552Z"
+    "updatedAt": "2026-12-31T23:46:05.000Z"
   },
   "sourceIngredientLines": [
     "2 cups (480 g) chickpeas, drained",

@@ -5,6 +5,30 @@
   "servings": 6,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
+  "portions": {
+    "source": {},
+    "review": {
+      "servings": 6,
+      "reason": "Ca. 330 g suppe per person.",
+      "certainty": "middels",
+      "primaryMeal": "lunsj",
+      "weighedAs": [
+        "suppe"
+      ],
+      "cookedGrams": {
+        "low": 1900,
+        "high": 2050,
+        "basis": "1 liter vann og ca. 1,1 kg råvarer. 3–10 % koker bort under koking."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "servedWith": [
+      {
+        "side": "brod",
+        "inSource": false
+      }
+    ]
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-gulrot",
@@ -1057,5 +1081,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-30T05:00:36.540Z",
-  "updatedAt": "2026-12-31T05:31:12.472Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

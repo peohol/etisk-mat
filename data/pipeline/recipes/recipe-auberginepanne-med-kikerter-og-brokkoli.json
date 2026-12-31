@@ -5,6 +5,26 @@
     "slug": "auberginepanne-med-kikerter-og-brokkoli",
     "description": "Aubergine, sopp, kikerter og brokkoli småkokt i tomat med estragon og fersk basilikum.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 350 kcal og 475 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 1800,
+          "high": 2000,
+          "basis": "Risen blir ca. 2,8 ganger tyngre. 10–20 % av grønnsaksvekten koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-olivenolje",

@@ -3,7 +3,36 @@
   "title": "Spagetti med laks, fløtesaus og dill",
   "slug": "spagetti-med-laks-flotesaus-og-dill",
   "description": "Spagetti med laks i en fløtesaus med hvitvin, pepperrot og fersk dill.",
-  "servings": 2,
+  "servings": 4,
+  "portions": {
+    "source": {
+      "text": "servings=2",
+      "servings": 2
+    },
+    "review": {
+      "servings": 4,
+      "reason": "Ca. 650 kcal og 280 g ferdig mat, med 62 g tørr pasta og 62 g laks. Kildens to porsjoner gir ca. 1300 kcal hver.",
+      "certainty": "høy",
+      "weighedAs": [
+        "pastarett"
+      ],
+      "cookedGrams": {
+        "low": 1000,
+        "high": 1250,
+        "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Vin og fløte koker noe inn."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [
+      "middag"
+    ],
+    "servedWith": [
+      {
+        "side": "gronnsaker",
+        "inSource": false
+      }
+    ]
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-olivenolje",
@@ -1443,5 +1472,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:17:38.222Z",
-  "updatedAt": "2026-12-31T05:31:24.094Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

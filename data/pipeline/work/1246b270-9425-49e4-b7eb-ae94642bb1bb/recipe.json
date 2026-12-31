@@ -8,6 +8,36 @@
     "min": 6,
     "max": 8
   },
+  "portions": {
+    "source": {
+      "text": "servings=6–8",
+      "range": {
+        "min": 6,
+        "max": 8
+      }
+    },
+    "review": {
+      "servings": 7,
+      "reason": "Ca. 280 g suppe per person som forrett.",
+      "certainty": "middels",
+      "primaryMeal": "lunsj",
+      "weighedAs": [
+        "suppe"
+      ],
+      "cookedGrams": {
+        "low": 1850,
+        "high": 2100,
+        "basis": "1420 ml vann og ca. 750 g råvarer. 5–15 % koker bort."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "servedWith": [
+      {
+        "side": "brod",
+        "inSource": false
+      }
+    ]
+  },
   "totalTimeMinutes": 15,
   "ingredients": [
     {

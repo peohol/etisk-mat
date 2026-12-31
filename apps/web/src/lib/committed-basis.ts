@@ -103,7 +103,6 @@ export function committedSiteRecipes(): Recipe[] {
       return edited
         ? {
             ...recipe,
-            servings: edited.servings,
             ingredients: edited.ingredients.map((line) => ({
               ...line,
               ingredientId: canonicalIngredientId(line.ingredientId),

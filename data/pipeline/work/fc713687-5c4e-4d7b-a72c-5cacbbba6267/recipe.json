@@ -6,6 +6,34 @@
   "servings": 4,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
+  "portions": {
+    "source": {},
+    "review": {
+      "servings": 4,
+      "reason": "Ca. 380 kcal og 165 g frikadeller. Med poteter og grønnsaker ca. 550 kcal.",
+      "certainty": "høy",
+      "weighedAs": [
+        "stekt_kjott"
+      ],
+      "cookedGrams": {
+        "low": 620,
+        "high": 700,
+        "basis": "Ca. 815 g farse og smør. 15–25 % steker bort."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [],
+    "servedWith": [
+      {
+        "side": "poteter",
+        "inSource": true
+      },
+      {
+        "side": "gronnsaker",
+        "inSource": true
+      }
+    ]
+  },
   "ingredients": [
     {
       "ingredientId": "ing-kalvekjott",

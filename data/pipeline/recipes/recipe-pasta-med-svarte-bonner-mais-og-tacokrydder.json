@@ -5,6 +5,27 @@
     "slug": "pasta-med-svarte-bonner-mais-og-tacokrydder",
     "description": "Pasta vendt i en krydret grønnsaksblanding med svarte bønner, mais, tomat og oliven.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 515 kcal og 520 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 1950,
+          "high": 2200,
+          "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Bønner og mais er regnet uten væske. Litt koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ]
+    },
     "totalTimeMinutes": 15,
     "ingredients": [
       {

@@ -5,6 +5,33 @@
     "slug": "italiensk-kyllinggryte-med-tomat-og-sopp",
     "description": "Kylling langtidskokt i saktekoker med tomat, sopp, løk og urter.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 370 kcal og 475 g. Med ris ca. 550 kcal. Kyllingen rekker også til 5–6.",
+        "certainty": "middels",
+        "weighedAs": [
+          "gryte"
+        ],
+        "cookedGrams": {
+          "low": 1800,
+          "high": 2000,
+          "basis": "Uten bein. Lite damp slipper ut av en saktekoker, 5–15 % tap."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "ris",
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-lok",

@@ -4,6 +4,26 @@
   "slug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
   "description": "Laks bakt i ovnen under en saus av crème fraîche og chili, med jasminris, gulrot og erter.",
   "servings": 3,
+  "portions": {
+    "source": {
+      "text": "servings=3",
+      "servings": 3
+    },
+    "review": {
+      "servings": 3,
+      "reason": "Ca. 605 kcal og 440 g, med ris og grønnsaker i samme måltid.",
+      "certainty": "høy",
+      "cookedGrams": {
+        "low": 1270,
+        "high": 1350,
+        "basis": "Råvarer og 575 ml vann, minus 5–10 %. Kilden oppgir 450 g per porsjon."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [
+      "middag"
+    ]
+  },
   "ingredients": [
     {
       "ingredientId": "ing-laks",
@@ -1099,5 +1119,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:27:18.411Z",
-  "updatedAt": "2026-12-31T05:31:10.280Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

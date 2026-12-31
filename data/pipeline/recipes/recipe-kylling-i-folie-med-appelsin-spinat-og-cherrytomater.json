@@ -5,6 +5,34 @@
     "slug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
     "description": "Kyllingfilet med dill og appelsinskall, bakt i foliepakker med spinat og cherrytomater.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Én filet og én foliepakke per person. Med ris ca. 465 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott",
+          "gronnsaker"
+        ],
+        "cookedGrams": {
+          "low": 1350,
+          "high": 1500,
+          "basis": "Bakt i lukket folie, så det meste av saften blir igjen. 7–16 % tap."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "ris",
+          "inSource": true
+        }
+      ]
+    },
     "totalTimeMinutes": 25,
     "ingredients": [
       {

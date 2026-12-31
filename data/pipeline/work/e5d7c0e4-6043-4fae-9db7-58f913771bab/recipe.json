@@ -3,9 +3,26 @@
   "title": "Tzatziki",
   "slug": "tzatziki",
   "description": "Gresk yoghurtsaus med agurk, hvitløk og dill. God som dip, til pita eller som tilbehør til grillmat.",
-  "servings": 4,
+  "servings": 6,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
+  "portions": {
+    "source": {},
+    "review": {
+      "servings": 6,
+      "reason": "Ca. 105 g og 90 kcal per person.",
+      "certainty": "middels",
+      "weighedAs": [
+        "saus"
+      ],
+      "cookedGrams": {
+        "low": 550,
+        "high": 700,
+        "basis": "Yoghurt og agurk renner av og mister væske. Hvor mye er usikkert."
+      },
+      "reference": "portion-reference@1.0.0"
+    }
+  },
   "ingredients": [
     {
       "ingredientId": "ing-yoghurt",
@@ -1054,5 +1071,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:11:54.517Z",
-  "updatedAt": "2026-12-29T11:07:51.386Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

@@ -5,6 +5,26 @@
     "slug": "timatim-fitfit",
     "description": "Kald tomatsalat med løk, jalapeño og en syrlig dressing med sitron og dijonsennep.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "text": "Serves 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Én tomat per person, ca. 85 kcal og 130 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 500,
+          "high": 520,
+          "basis": "Ingen varmebehandling."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-tomat",

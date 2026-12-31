@@ -6,6 +6,26 @@
   "servings": 8,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
+  "portions": {
+    "source": {
+      "text": "servings=depends on loaf size"
+    },
+    "review": {
+      "servings": 8,
+      "reason": "Ca. 34 g, én til to små skiver per person som forrett. Kilden sier selv én til to.",
+      "certainty": "middels",
+      "primaryMeal": "lunsj",
+      "weighedAs": [
+        "brodskive"
+      ],
+      "cookedGrams": {
+        "low": 260,
+        "high": 285,
+        "basis": "Brødet mister litt vann ved risting."
+      },
+      "reference": "portion-reference@1.0.0"
+    }
+  },
   "totalTimeMinutes": 10,
   "ingredients": [
     {

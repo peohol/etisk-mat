@@ -4,7 +4,34 @@
     "title": "Koshary med ris, linser, makaroni og tomatsaus",
     "slug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
     "description": "Ris, linser, makaroni og kikerter i lag, med krydret tomatsaus og sprøstekt løk.",
-    "servings": 7,
+    "servings": 5,
+    "portions": {
+      "source": {
+        "text": "Servings = 7",
+        "servings": 7
+      },
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 440 kcal og 360 g. Kildens egen skål svarer til ca. 6 (vel 9 kopper base delt på 1½). Men seks gir bare ca. 365 kcal og 300 g, i underkant på både energi og mengde.",
+        "certainty": "middels",
+        "cookedGrams": {
+          "low": 1630,
+          "high": 1980,
+          "basis": "Tørt til kokt: ris ca. 2,9, linser 2,5, makaroni 2,2–2,6 og kikerter 2,2–2,5 ganger. Sausen koker inn."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-kokt-ris",
@@ -173,7 +200,7 @@
       "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
       "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
       "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
-      "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper."
+      "Fordel risblandingen i skålene, hell over saus, og topp med 1 ss stekt løk i hver. Smak til med hvitvinseddik og pepper."
     ],
     "structuredSteps": [
       {
@@ -461,7 +488,7 @@
         "id": "s-9",
         "order": 11,
         "kind": "serve",
-        "text": "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper.",
+        "text": "Fordel risblandingen i skålene, hell over saus, og topp med 1 ss stekt løk i hver. Smak til med hvitvinseddik og pepper.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -1397,7 +1424,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:17:38.289Z",
-    "updatedAt": "2026-12-31T05:31:30.592Z"
+    "updatedAt": "2026-12-31T23:46:05.000Z"
   },
   "sourceIngredientLines": [
     "1 cup basmati rice",

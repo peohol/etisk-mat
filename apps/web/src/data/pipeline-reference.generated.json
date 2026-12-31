@@ -1286,5 +1286,920 @@
       ]
     }
   },
-  "recipePortions": {}
+  "recipePortions": {
+    "recipe-amerikanske-pannekaker": {
+      "source": {
+        "text": "servings = 3",
+        "servings": 3,
+        "units": {
+          "count": 14,
+          "countMin": 12,
+          "label": "pannekaker"
+        }
+      },
+      "review": {
+        "servings": 2,
+        "reason": "6–7 små pannekaker, ca. 335 kcal og 185 g, pluss pålegg. Tre passer som dessert.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 355,
+          "high": 390,
+          "basis": "Røren er ca. 445 g. 12–20 % fordamper ved steking."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "sott_palegg",
+          "inSource": true
+        }
+      ]
+    },
+    "recipe-arme-riddere": {
+      "source": {
+        "text": "Servings=    2-3",
+        "units": {
+          "count": 3,
+          "countMin": 2,
+          "label": "skiver"
+        }
+      },
+      "review": {
+        "servings": 2,
+        "reason": "1½ skive og ca. 250 kcal, pluss pålegg. Én sulten person kan spise alt.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 215,
+          "high": 240,
+          "basis": "Ca. 254 g råvarer. 5–15 % fordamper ved steking."
+        },
+        "accepted": {
+          "signals": [
+            "lite mat"
+          ],
+          "reason": "Vekten er under 150 g fordi pålegget ikke er med."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "sott_palegg",
+          "inSource": true
+        }
+      ]
+    },
+    "recipe-auberginepanne-med-kikerter-og-brokkoli": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 350 kcal og 475 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 1800,
+          "high": 2000,
+          "basis": "Risen blir ca. 2,8 ganger tyngre. 10–20 % av grønnsaksvekten koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
+    "recipe-bananbrod": {
+      "source": {},
+      "review": {
+        "servings": 12,
+        "reason": "Én skive på ca. 85 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "kake"
+        ],
+        "cookedGrams": {
+          "low": 975,
+          "high": 1010,
+          "basis": "Ca. 1120 g røre. 10–13 % fordamper."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-bruschetta": {
+      "source": {
+        "text": "servings=depends on loaf size"
+      },
+      "review": {
+        "servings": 8,
+        "reason": "Ca. 34 g, én til to små skiver per person som forrett. Kilden sier selv én til to.",
+        "certainty": "middels",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "brodskive"
+        ],
+        "cookedGrams": {
+          "low": 260,
+          "high": 285,
+          "basis": "Brødet mister litt vann ved risting."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-caprese-salat": {
+      "source": {
+        "text": "Servings = 1–2",
+        "range": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      "review": {
+        "servings": 2,
+        "reason": "Ca. 125 kcal og 85 g som forrett. Én person som lett lunsj.",
+        "certainty": "høy",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 170,
+          "high": 176,
+          "basis": "Ingen varmebehandling."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-falafel": {
+      "source": {},
+      "review": {
+        "servings": 6,
+        "reason": "Ca. 550 kcal og 240 g med pita. Fem gir ca. 630 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "stekt_kjott",
+          "pitabrod"
+        ],
+        "cookedGrams": {
+          "low": 1350,
+          "high": 1500,
+          "basis": "Kikertene dobler omtrent vekten i bløt. 10–20 % fordamper ved steking."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-fiskegryte-med-potet-paprika-og-tomat": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 585 kcal og 535 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 2010,
+          "high": 2260,
+          "basis": "Ca. 2,5 kg med vann og brød etter retting. 10–20 % koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
+    "recipe-frikadeller-av-kalv-og-svin": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 380 kcal og 165 g frikadeller. Med poteter og grønnsaker ca. 550 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott"
+        ],
+        "cookedGrams": {
+          "low": 620,
+          "high": 700,
+          "basis": "Ca. 815 g farse og smør. 15–25 % steker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "poteter",
+          "inSource": true
+        },
+        {
+          "side": "gronnsaker",
+          "inSource": true
+        }
+      ]
+    },
+    "recipe-frittata-med-asparges": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "To egg og én brødskive, ca. 325 kcal og 180 g. Passer også til lunsj.",
+        "certainty": "høy",
+        "weighedAs": [
+          "omelett",
+          "brodskive"
+        ],
+        "cookedGrams": {
+          "low": 690,
+          "high": 750,
+          "basis": "Ca. 785 g råvarer med brødet. 5–12 % fordamper."
+        },
+        "accepted": {
+          "signals": [
+            "lite energi"
+          ],
+          "reason": "Energien er litt lav for middag også med frukten kilden foreslår. Kilden kaller den selv en lett middag, og to egg per person er vanlig."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj"
+      ],
+      "servedWith": [
+        {
+          "side": "frukt",
+          "inSource": true
+        }
+      ]
+    },
+    "recipe-gazpacho": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 250 kcal og 410 g. En vanlig tallerken suppe er 350 g.",
+        "certainty": "høy",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "suppe"
+        ],
+        "cookedGrams": {
+          "low": 1600,
+          "high": 1670,
+          "basis": "Ingen koking. Isbiter er ikke regnet med."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-gresk-salat": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 155 g og 315 kcal som tilbehør. Fortsatt energirik på grunn av olje og feta.",
+        "certainty": "middels",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 600,
+          "high": 630,
+          "basis": "Ingen varmebehandling. Litt dressing kan bli igjen."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-gronnsaksuppe": {
+      "source": {
+        "text": "servings=6–8",
+        "range": {
+          "min": 6,
+          "max": 8
+        }
+      },
+      "review": {
+        "servings": 7,
+        "reason": "Ca. 280 g suppe per person som forrett.",
+        "certainty": "middels",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "suppe"
+        ],
+        "cookedGrams": {
+          "low": 1850,
+          "high": 2100,
+          "basis": "1420 ml vann og ca. 750 g råvarer. 5–15 % koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "servedWith": [
+        {
+          "side": "brod",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-guacamole": {
+      "source": {},
+      "review": {
+        "servings": 8,
+        "reason": "En halv avokado, ca. 100 g og 190 kcal per person.",
+        "certainty": "middels",
+        "weighedAs": [
+          "saus"
+        ],
+        "cookedGrams": {
+          "low": 780,
+          "high": 805,
+          "basis": "Ingen varmebehandling."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-gulrotsuppe": {
+      "source": {},
+      "review": {
+        "servings": 6,
+        "reason": "Ca. 330 g suppe per person.",
+        "certainty": "middels",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "suppe"
+        ],
+        "cookedGrams": {
+          "low": 1900,
+          "high": 2050,
+          "basis": "1 liter vann og ca. 1,1 kg råvarer. 3–10 % koker bort under koking."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "servedWith": [
+        {
+          "side": "brod",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-italiensk-kyllinggryte-med-tomat-og-sopp": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 370 kcal og 475 g. Med ris ca. 550 kcal. Kyllingen rekker også til 5–6.",
+        "certainty": "middels",
+        "weighedAs": [
+          "gryte"
+        ],
+        "cookedGrams": {
+          "low": 1800,
+          "high": 2000,
+          "basis": "Uten bein. Lite damp slipper ut av en saktekoker, 5–15 % tap."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "ris",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-karrigryte-med-potet-og-kikerter": {
+      "source": {
+        "text": "servings=5",
+        "servings": 5
+      },
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 440 kcal og 305 g med risen.",
+        "certainty": "middels",
+        "cookedGrams": {
+          "low": 1450,
+          "high": 1600,
+          "basis": "Risen blir ca. 2,8 ganger tyngre. 5–15 % av gryten koker bort under lokk."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-kikertgryte-med-squash-og-peanottsmor": {
+      "source": {
+        "text": "Servings = 6",
+        "servings": 6
+      },
+      "review": {
+        "servings": 6,
+        "reason": "Ca. 390 kcal og 485 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 2700,
+          "high": 3100,
+          "basis": "Kikertene blir ca. 2,2 og risen ca. 2,8 ganger tyngre. Kraft og kokevann (ca. 4,7 dl) koker delvis inn."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ]
+    },
+    "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus": {
+      "source": {
+        "text": "Servings = 7",
+        "servings": 7
+      },
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 440 kcal og 360 g. Kildens egen skål svarer til ca. 6 (vel 9 kopper base delt på 1½). Men seks gir bare ca. 365 kcal og 300 g, i underkant på både energi og mengde.",
+        "certainty": "middels",
+        "cookedGrams": {
+          "low": 1630,
+          "high": 1980,
+          "basis": "Tørt til kokt: ris ca. 2,9, linser 2,5, makaroni 2,2–2,6 og kikerter 2,2–2,5 ganger. Sausen koker inn."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Én filet og én foliepakke per person. Med ris ca. 465 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott",
+          "gronnsaker"
+        ],
+        "cookedGrams": {
+          "low": 1350,
+          "high": 1500,
+          "basis": "Bakt i lukket folie, så det meste av saften blir igjen. 7–16 % tap."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "ris",
+          "inSource": true
+        }
+      ]
+    },
+    "recipe-lasagne-etisk-mat": {
+      "source": {
+        "text": "4 porsjoner",
+        "servings": 4
+      },
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 710 kcal og 445 g, en vanlig middagsporsjon. Fire er stort, men spiselig, og seks gir ca. 595 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "pastarett"
+        ],
+        "cookedGrams": {
+          "low": 2150,
+          "high": 2300,
+          "basis": "Sum av råvarer og 2 dl vann, minus 8–15 % som koker og steker bort. Platene tar opp væske fra sausene."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-osteomelett": {
+      "source": {},
+      "review": {
+        "servings": 2,
+        "reason": "Ca. 420 kcal og 140 g per halve omelett. Med tykkere osteskiver opp mot 500 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "omelett"
+        ],
+        "cookedGrams": {
+          "low": 255,
+          "high": 295,
+          "basis": "Ca. 305 g råvarer. Litt vann fordamper ved steking."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servedWith": [
+        {
+          "side": "brod",
+          "grams": 40,
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker": {
+      "source": {
+        "text": "servings=3",
+        "servings": 3
+      },
+      "review": {
+        "servings": 3,
+        "reason": "Ca. 605 kcal og 440 g, med ris og grønnsaker i samme måltid.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 1270,
+          "high": 1350,
+          "basis": "Råvarer og 575 ml vann, minus 5–10 %. Kilden oppgir 450 g per porsjon."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
+    "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner": {
+      "source": {
+        "text": "servings = 2 persons",
+        "servings": 2
+      },
+      "review": {
+        "servings": 2,
+        "reason": "Én filet per person, ca. 300 kcal. Med poteter ca. 445 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "hvit_fisk",
+          "gronnsaker"
+        ],
+        "cookedGrams": {
+          "low": 440,
+          "high": 490,
+          "basis": "Fisken mister 15–20 % ved steking. Salaten er med (200 g)."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "poteter",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-pasta-med-spinat-og-pekannotter": {
+      "source": {},
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 635 kcal og 395 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "pastarett"
+        ],
+        "cookedGrams": {
+          "low": 1850,
+          "high": 2100,
+          "basis": "Pastaen blir 2,2–2,6 ganger tyngre. 10–15 % av spinat og løk koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
+    "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 515 kcal og 520 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 1950,
+          "high": 2200,
+          "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Bønner og mais er regnet uten væske. Litt koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ]
+    },
+    "recipe-pico-de-gallo": {
+      "source": {},
+      "review": {
+        "servings": 6,
+        "reason": "Ca. 75 g per person.",
+        "certainty": "høy",
+        "weighedAs": [
+          "saus"
+        ],
+        "cookedGrams": {
+          "low": 440,
+          "high": 457,
+          "basis": "Ingen varmebehandling."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-potetmos": {
+      "source": {
+        "text": "Yields 4 servings",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 280 kcal og 230 g. Matvaretabellens porsjon er 200 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "potetmos"
+        ],
+        "cookedGrams": {
+          "low": 900,
+          "high": 950,
+          "basis": "820 g skrelt potet, 60 g smør og 60 ml melk. Lite endring i vekt."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-ris-med-svarte-bonner-tomat-og-chili": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 2,
+        "reason": "Ca. 315 kcal og 410 g. Mengden mat er normal. Tre gir bare ca. 210 kcal og 275 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 800,
+          "high": 850,
+          "basis": "Risen er veid kokt (ca. 316 g). Bønner og tomat varmes bare opp."
+        },
+        "accepted": {
+          "signals": [
+            "lite energi"
+          ],
+          "reason": "Energien ligger under intervallet for middag, men én porsjon ville veid ca. 825 g. Retten er vannrik, så vekten setter grensen."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ]
+    },
+    "recipe-ris-med-tofu-mandler-og-cashewnotter": {
+      "source": {
+        "text": "This recipe serves 1 person as a main dish and 2 people as a side dish.",
+        "servings": 1
+      },
+      "review": {
+        "servings": 2,
+        "reason": "Ca. 560 kcal og 260 g ferdig mat. Én porsjon gir over 1100 kcal.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 500,
+          "high": 550,
+          "basis": "Tørr ris blir ca. 2,8 ganger tyngre. Tofu mister litt vann ved steking. Kokevannet er ikke regnet med."
+        },
+        "accepted": {
+          "signals": [
+            "lite mat"
+          ],
+          "reason": "Litt lite mat for en hel tallerken, men retten er energitett (olje, nøtter og tofu), så energien setter grensen."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "lunsj",
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-rod-linsesuppe": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 240 kcal og 450 g suppe. Med to brødskiver ca. 430 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "suppe"
+        ],
+        "cookedGrams": {
+          "low": 1700,
+          "high": 1900,
+          "basis": "1440 ml vann og ca. 580 g råvarer. 5–15 % koker bort på 20–30 minutter."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "brod",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-salsa": {
+      "source": {},
+      "review": {
+        "servings": 10,
+        "reason": "Ca. 60 g per person.",
+        "certainty": "høy",
+        "weighedAs": [
+          "saus"
+        ],
+        "cookedGrams": {
+          "low": 600,
+          "high": 617,
+          "basis": "Ingen varmebehandling."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-sotpotetfries-med-lonnesirup": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Én søtpotet, ca. 175 g og 380 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 650,
+          "high": 760,
+          "basis": "Ca. 825 g råvarer med olje som trekkes opp. Vann fordamper ved frityrsteking."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-spagetti-med-laks-flotesaus-og-dill": {
+      "source": {
+        "text": "servings=2",
+        "servings": 2
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 650 kcal og 280 g ferdig mat, med 62 g tørr pasta og 62 g laks. Kildens to porsjoner gir ca. 1300 kcal hver.",
+        "certainty": "høy",
+        "weighedAs": [
+          "pastarett"
+        ],
+        "cookedGrams": {
+          "low": 1000,
+          "high": 1250,
+          "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Vin og fløte koker noe inn."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-spro-ovnsbakt-laks-med-panko": {
+      "source": {
+        "text": "4 ea. (24 ounces) skinless wild salmon fillets",
+        "units": {
+          "count": 4,
+          "label": "laksefileter"
+        }
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Én filet per person, ca. 510 kcal og 165 g. Med poteter og salat ca. 680 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott"
+        ],
+        "cookedGrams": {
+          "low": 630,
+          "high": 700,
+          "basis": "Ca. 790 g med det som fester seg av panering. Fisken mister 12–20 %."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "poteter",
+          "inSource": false
+        },
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
+    "recipe-tabbouleh": {
+      "source": {
+        "text": "Servings = 8",
+        "servings": 8
+      },
+      "review": {
+        "servings": 8,
+        "reason": "Ca. 200 kcal og 145 g som tilbehør. Som lunsj rekker den til 4.",
+        "certainty": "høy",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 1050,
+          "high": 1280,
+          "basis": "Bulguren blir 2–3 ganger tyngre. Den trekker bare i 5 minutter, så opptaket er usikkert."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-timatim-fitfit": {
+      "source": {
+        "text": "Serves 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Én tomat per person, ca. 85 kcal og 130 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 500,
+          "high": 520,
+          "basis": "Ingen varmebehandling."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-tzatziki": {
+      "source": {},
+      "review": {
+        "servings": 6,
+        "reason": "Ca. 105 g og 90 kcal per person.",
+        "certainty": "middels",
+        "weighedAs": [
+          "saus"
+        ],
+        "cookedGrams": {
+          "low": 550,
+          "high": 700,
+          "basis": "Yoghurt og agurk renner av og mister væske. Hvor mye er usikkert."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    }
+  }
 }
