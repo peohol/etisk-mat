@@ -135,6 +135,24 @@ export function expectedKcal(
 
 export type PortionSignal = "lite energi" | "mye energi" | "lite mat" | "mye mat";
 
+/** Vannrik mat: et helt måltid som veier minst det vanlige, godtas ned til denne delen av nedre energigrense. */
+const WATER_RICH_SHARE = 0.85;
+
+function lowestKcal(
+  { mealPart, cookedGrams }: PortionCase,
+  references: PortionAssessment["references"],
+  energy: ReferenceRange,
+  servings: number,
+): number {
+  const usual = references.cookedGrams.selvstendig?.reference;
+  const isWaterRich =
+    mealPart === "selvstendig" &&
+    cookedGrams !== undefined &&
+    usual !== undefined &&
+    (cookedGrams.low + cookedGrams.high) / 2 / servings >= usual;
+  return isWaterRich ? energy.low * WATER_RICH_SHARE : energy.low;
+}
+
 /** Kontrollen: hva som er uvanlig ved porsjonen. Et signal betyr «se på den», aldri at den er feil. */
 export function portionSignals(
   portion: PortionCase,
@@ -144,7 +162,8 @@ export function portionSignals(
   const signals: PortionSignal[] = [];
   const kcal = kcalPerServing(portion.energy, servings);
   const energy = expectedKcal(portion, references);
-  if (energy && kcal < energy.low) signals.push("lite energi");
+  if (energy && kcal < lowestKcal(portion, references, energy, servings))
+    signals.push("lite energi");
   if (energy && kcal > energy.high) signals.push("mye energi");
   const weight = portion.typicalGrams ?? references.cookedGrams[portion.mealPart];
   if (weight && portion.cookedGrams) {

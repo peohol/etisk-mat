@@ -61,6 +61,25 @@ describe("porsjonsmodellene", () => {
     expect(portionSignals(dish(), references, 2)).toEqual([]);
   });
 
+  it("godtar litt mindre energi i et helt måltid som veier minst 450 g", () => {
+    // Grensen er 0,85 × 400 = 340 kcal, og midten av 440–460 g er akkurat 450.
+    const stew = (kcal: number, over: Partial<PortionCase> = {}) =>
+      portionSignals(
+        dish({
+          servings: 1,
+          energy: { sharedKcal: kcal, perPersonKcal: 0 },
+          cookedGrams: { low: 440, high: 460 },
+          ...over,
+        }),
+        references,
+      );
+    expect(stew(341)).toEqual([]);
+    expect(stew(339)).toEqual(["lite energi"]);
+    expect(stew(341, { cookedGrams: { low: 430, high: 460 } })).toEqual(["lite energi"]);
+    // Uten kjent vekt gjelder den vanlige grensen.
+    expect(stew(341, { cookedGrams: undefined })).toEqual(["lite energi"]);
+  });
+
   it("gir ikke signal på vekt når bare en del av anslaget er utenfor", () => {
     expect(
       portionSignals(dish({ servings: 2, cookedGrams: { low: 500, high: 700 } }), references),
