@@ -11,8 +11,6 @@ Arbeidsnotat mellom Dev og Kunnskap i utredningen av porsjonssystemet. Skjemaet 
 
 Etter steg 3 står det som ble bestemt, i feltet `portions` på oppskriftene i `data/pipeline/recipes/`.
 
-Det som ble bestemt, står i feltet `portions` på oppskriftene i `data/pipeline/recipes/`.
-
 ## Lese uttrekket
 
 - `onSite`: de 38 rettene på nettstedet. De ni andre ligger bare i filene og er frivillige.

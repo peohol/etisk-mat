@@ -2,10 +2,11 @@
   "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Retten kommer ganske godt ut på helse, og middels ut på miljø, dyrevelferd og etikk. Kyllingen trekker mest ned for dyrevelferd, og det tallet er usikkert. Vekten av kyllingfiletene er anslått.",
-    "technicalText": "Helse omtrent 73 av 100 (sikkerhet 75 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 54 av 100 (sikkerhet 70 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 57 av 100 (sikkerhet 27 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kyllingfilet står for omtrent 76 % av kaloriene. Etikk omtrent 60 av 100 (sikkerhet 51 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
+    "shortText": "Retten kommer ganske godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Kyllingen trekker dyrevelferden ned, og det tallet er usikkert. Vekten av kyllingfiletene og mengden ris er anslått.",
+    "technicalText": "Helse omtrent 73 av 100 (sikkerhet 76 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 54 av 100 (sikkerhet 70 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 73 av 100 (sikkerhet 27 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kyllingfilet står for omtrent 46 % av kaloriene. Etikk omtrent 66 av 100 (sikkerhet 51 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
     "caveats": [
       "Kilden oppgir ikke vekten av kyllingfiletene. De er regnet som 195 g per filet, og det er et anslag.",
+      "Kilden oppgir ikke hvor mye ris som skal til. Den er regnet som 55 g tørr ris per person.",
       "Sikkerheten er bare 27 % for dyrevelferd, så den skåren er foreløpig.",
       "Pepper har ingen mengde i kilden og er ikke med i skårene.",
       "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",

@@ -1755,25 +1755,17 @@
       },
       "review": {
         "servings": 4,
-        "reason": "Én filet og én foliepakke per person. Med ris ca. 465 kcal.",
+        "reason": "Én filet og én foliepakke per person. Ca. 480 kcal og 515 g med risen.",
         "certainty": "høy",
-        "weighedAs": [
-          "stekt_kjott",
-          "gronnsaker"
-        ],
         "cookedGrams": {
-          "low": 1350,
-          "high": 1500,
-          "basis": "Bakt i lukket folie, så det meste av saften blir igjen. 7–16 % tap."
+          "low": 1990,
+          "high": 2140,
+          "basis": "Bakt i lukket folie, så det meste av saften blir igjen. 7–16 % tap. Risen blir ca. 2,9 ganger tyngre."
         },
         "reference": "portion-reference@1.0.0"
       },
-      "completeFor": [],
-      "servedWith": [
-        {
-          "side": "ris",
-          "inSource": true
-        }
+      "completeFor": [
+        "middag"
       ]
     },
     "recipe-lasagne-etisk-mat": {

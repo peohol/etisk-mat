@@ -46,6 +46,9 @@ describe("kildens antall og det retten spises med", () => {
     expect(text(4, { units: { count: 4, label: "laksefileter" } })).toBe(
       "Kilden oppgir 4 laksefileter.",
     );
+    // Intervallet vises alt i forbeholdet om tallene.
+    const slices = { count: 3, countMin: 2, label: "skiver" };
+    expect(text(3, { units: slices }, { servingsRange: { min: 2, max: 3 } })).toBeNull();
   });
 
   it("foreslår tilbehør bare til en hovedrett som trenger det", () => {

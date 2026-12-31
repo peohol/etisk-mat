@@ -26,9 +26,11 @@ nærmeste hele antallet som er det. 28 av 38 retter beholder antallet.
    er et anslag som bare brukes i kontrollen, aldri i næring, pris eller skår.
 6. **Lagres i oppskriftsfila, som kategoriene.** Nettstedet leser `portions` fra den genererte referansefila, så det trengs
    ingen migrasjon. Vurderingen beholdes når oppskriften standardiseres på nytt, og gjelder bare antallet den er gjort for.
-7. **Tilbehør i kildens ingrediensliste er en linje, resten er `servedWith`.** Står risen på listen, får hver person kildens
-   porsjon, og den teller i næring, pris og skår (ADR 0184 pkt. 8). Foreslår kilden den bare i fremgangsmåten («Serve with
-   rice»), eller passer den vanligvis til, står den som «Passer med ris» og teller bare i kontrollen. Det gjelder alle retter.
+7. **Bestemt tilbehør er en linje, resten er `servedWith`.** Ber kilden om at retten serveres med ett bestemt tilbehør, og har
+   vi en vedtatt standardporsjon for det (ADR 0184 pkt. 8 og 19), er det en linje og teller i næring, pris og skår. Det gjelder
+   uansett om det står i ingredienslisten, fremgangsmåten eller notatene. Nevner kilden et alternativ («rice or couscous»),
+   gjelder det første. Er tilbehøret bare tradisjon, et fritt valg, uten en bestemt vare («fresh fruit») eller vårt eget
+   forslag, står det som «Passer med …» og teller bare i kontrollen.
 8. **Leseren ser kildens tall når det er et annet enn appens** («Kilden oppgir 2 porsjoner»), og hva en hovedrett som ikke er
    et helt måltid, passer med.
 

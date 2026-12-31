@@ -135,9 +135,29 @@
     {
       "id": "s-7",
       "order": 7,
+      "kind": "cook",
+      "text": "Mål opp ris og vann etter anvisningen på pakken, og kok risen mens foliepakkene steker.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "målebeger",
+        "gryte eller kjele til risen"
+      ]
+    },
+    {
+      "id": "s-8",
+      "order": 8,
       "kind": "rest",
-      "text": "Legg maten på tallerkener, og la den hvile i 5 minutter før servering. Server gjerne med ris.",
-      "ingredientRefs": [],
+      "text": "Legg maten på tallerkener, og la den hvile i 5 minutter før servering. Server med risen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
       "equipment": [
         "tallerkener"
       ],

@@ -32,10 +32,12 @@ function differingSource(
   { servings: stated, range, units }: SourceServings,
   { servings, servingsRange }: Pick<Recipe, "servings" | "servingsRange">,
 ): string | undefined {
+  // Intervallet står alt i «Omtrentlige tall», og to linjer om kilden kan si hver sin ting.
+  if (servingsRange) return undefined;
   const unitText = units && `${span(units.countMin, units.count)} ${units.label}`;
   const [min, max] = range ? [range.min, range.max] : [stated, stated];
   if (max === undefined) return unitText;
-  if (max === servings || servingsRange) return undefined;
+  if (max === servings) return undefined;
   const portions = `${span(min, max)} ${portionWord(max)}`;
   return unitText ? `${portions} (${unitText})` : portions;
 }
