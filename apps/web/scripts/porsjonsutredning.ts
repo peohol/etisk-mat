@@ -1,6 +1,6 @@
 // Verktøyet bak utredningen av porsjonssystemet (docs/plans/porsjonssystem/). Leser bare committede filer.
 //   pnpm porsjoner:utred uttrekk           beregnede tall per oppskrift → uttrekk.json
-//   pnpm porsjoner:utred simuler [fil]     simulering.md og revisjonstabell.md fra vurderingen
+//   pnpm porsjoner:utred simuler [fil]     simulering.md og revisjon.md fra vurderingen
 //   pnpm porsjoner:utred sjekk <fil>       kontrollerer formatet på en vurdering (standard: vurdering.json)
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -61,7 +61,7 @@ if (command === "uttrekk") {
     `${DIR}simulering.md`,
     simulationReport(dishes, assessment.references, recipes, committedRecipeView),
   );
-  writeFileSync(`${DIR}revisjonstabell.md`, revisionTable(dishes));
+  writeFileSync(`${DIR}revisjon.md`, revisionTable(dishes));
 } else {
   console.error("Bruk: pnpm porsjoner:utred uttrekk | sjekk [fil] | simuler [fil]");
   process.exitCode = 1;

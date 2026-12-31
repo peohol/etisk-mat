@@ -380,12 +380,21 @@ function personalSection(dishes: readonly SimulatedDish[], references: Reference
     const group = forDinner.filter(({ assessment }) => parts.includes(assessment.mealPart));
     if (group.length === 0) return "";
     const rows = TARGETS.flatMap((target) => {
-      const shared = personalFactor(target, reference);
       return (
         [
           ["A, målet gjelder hver rett (som i dag)", "A", () => target],
           ["E, målet gjelder hver rett", "E", () => target],
-          ["E, målet gjelder måltidet", "E", ({ models }: SimulatedDish) => models.E.kcal * shared],
+          [
+            "E, målet gjelder måltidet",
+            "E",
+            (dish: SimulatedDish) =>
+              dish.models.E.kcal *
+              personalFactor(
+                target,
+                { ...dish.portionCase, servings: dish.models.E.servings },
+                reference,
+              ),
+          ],
         ] as const
       ).map(([way, model, kcalOf]) => {
         const kcals = group.map(kcalOf);
