@@ -160,7 +160,9 @@ export function CookingMode({
 }) {
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
   const [current, setCurrent] = useState(0);
-  const { timers, now, isRunning, start, dismiss } = useCookingTimers(`${storageKey}:timere`);
+  const { timers, now, isRunning, start, dismiss, dismissFinished } = useCookingTimers(
+    `${storageKey}:timere`,
+  );
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const [gatheredEquipment, setGatheredEquipment] = useState<ReadonlySet<number>>(new Set());
   const [equipmentHidden, setEquipmentHidden] = useState(false);
@@ -271,12 +273,13 @@ export function CookingMode({
     startedAt.current = Date.now();
     didAutoAdvance.current = new Set();
     seenIncomplete.current = new Set();
+    dismissFinished();
     try {
       window.localStorage.removeItem(storageKey);
     } catch {
       // Ignorer.
     }
-  }, [storageKey]);
+  }, [storageKey, dismissFinished]);
 
   // Tastatur-navigasjon: pil opp/venstre + backspace = forrige, pil ned/høyre + mellomrom = neste.
   useEffect(() => {

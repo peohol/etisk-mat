@@ -29,6 +29,13 @@ export function withFinished(
     : timers;
 }
 
+/** Ble en timer som gikk, ferdig? Det gjelder også når en annen fane så det først. */
+export const hasNewlyFinished = (
+  before: readonly CookingTimer[],
+  after: readonly CookingTimer[],
+): boolean =>
+  after.some(({ key, done }) => done && before.some((timer) => timer.key === key && !timer.done));
+
 /** Den som er ferdig først, står først. */
 export const byEnd = (timers: readonly CookingTimer[]): CookingTimer[] =>
   [...timers].sort((a, b) => a.endsAt - b.endsAt);
