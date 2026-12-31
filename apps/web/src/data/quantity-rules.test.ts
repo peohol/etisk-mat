@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findTextAmounts } from "@etisk-mat/domain";
+import { findTextAmounts, practicalQuantities } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import priceBasis from "../../../../docs/scoring/fasit/grunnlag/prisrader.json";
 import priceSelection from "../../../../packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json";
@@ -94,6 +94,23 @@ describe("alle publiserte oppskrifter", () => {
     expect(lines.length).toBeGreaterThan(1000);
     expect(lines.filter(({ shown }) => shown === "" || shown.startsWith("0 "))).toEqual([]);
     // Små retter til én eller to kan ikke alltid måles opp nøyaktig. Fra tre porsjoner skal hele retten stemme.
+    // Ingen mengde har flere siffer enn man kan lese av på en vekt eller i en skje: «78,866666 ml».
+    const readable = (value: number) =>
+      Math.abs(value * 24 - Math.round(value * 24)) < 1e-6 ||
+      value === Number(value.toPrecision(3));
+    const unreadable = recipeViews.flatMap((view) =>
+      [1, 2, 3, 5, 7].flatMap((servings) =>
+        practicalQuantities(practicalLinesOf(view), servings / view.servings).flatMap(
+          (chosen, index) =>
+            view.ingredients[index]!.estimateBasis === undefined &&
+            chosen &&
+            [chosen.quantity, chosen.quantityMin ?? 0].some((value) => !readable(value))
+              ? [`${view.title}: ${chosen.quantity} ${chosen.unit}`]
+              : [],
+        ),
+      ),
+    );
+    expect(unreadable).toEqual([]);
     const off = recipes.filter(({ servings, mass = 0 }) => servings >= 3 && Math.abs(mass) > 0.12);
     expect(off).toEqual([]);
     const mean = lines.reduce((sum, { deviation }) => sum + deviation, 0) / lines.length;

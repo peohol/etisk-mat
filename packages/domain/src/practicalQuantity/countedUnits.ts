@@ -25,3 +25,13 @@ export function countedUnitText(unit: string | undefined, quantity: number): str
 export function countedUnitText(unit: string | undefined, quantity: number): string | undefined {
   return unit !== undefined && quantity > 1 ? (PLURALS[unit] ?? unit) : unit;
 }
+
+const SINGULARS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(PLURALS).map(([singular, plural]) => [plural, singular]),
+);
+
+/** Enheten i entall: «skiver» er «skive». */
+export const countedUnitOf = (word: string | undefined): string | undefined => {
+  const lower = word?.toLowerCase();
+  return lower === undefined ? undefined : (SINGULARS[lower] ?? lower);
+};

@@ -151,8 +151,12 @@ function lowerBound(
   return (best ?? nearest)?.quantity;
 }
 
-/** Mengden kilden oppgir, uendret. */
-function unchanged(line: PracticalLine, scale: number, reason: QuantityReason): PracticalQuantity {
+/** Kildens mengde ganget med skalaen. */
+function plainQuantity(
+  line: PracticalLine,
+  scale: number,
+  reason: QuantityReason,
+): PracticalQuantity {
   const { quantity, unit } = line.practicalMeasure ?? {
     quantity: line.displayQuantity!,
     unit: line.displayUnit!,
@@ -171,16 +175,30 @@ function unchanged(line: PracticalLine, scale: number, reason: QuantityReason): 
   };
 }
 
+/** Nøyaktig nok for en god kjøkkenvekt, men uten flere siffer enn man kan lese av. */
+function exactQuantity(line: PracticalLine, scale: number): PracticalQuantity {
+  const plain = plainQuantity(line, scale, "exact");
+  const readable = (value: number) => Number(value.toPrecision(3));
+  const quantity = readable(plain.quantity);
+  return {
+    ...plain,
+    quantity,
+    ...(plain.quantityMin === undefined ? {} : { quantityMin: readable(plain.quantityMin) }),
+    factor: quantity / plain.quantity,
+  };
+}
+
 /**
  * Ved oppskriftens eget antall porsjoner gjelder målet kilden selv bruker. Omregnede kopper og pund (237 ml, 454 g) er
  * ikke kildens mål, og gjøres praktiske også der.
  */
 function keepsSourceAmount(line: PracticalLine): boolean {
+  if (line.practicalMeasure) {
+    const { quantity, unit } = line.practicalMeasure;
+    return unit !== "ml" || Number.isInteger(quantity);
+  }
   const measuresInSource =
-    line.practicalMeasure !== undefined ||
-    line.displayUnit === "stk" ||
-    line.displayUnit === "ts" ||
-    line.displayUnit === "ss";
+    line.displayUnit === "stk" || line.displayUnit === "ts" || line.displayUnit === "ss";
   return measuresInSource || line.isMetricInSource === true;
 }
 
@@ -208,6 +226,23 @@ function chooseTogether(group: Choice[]): void {
   group.forEach((choice, index) => (choice.selected = best!.picks[index]!));
 }
 
+/**
+ * Linjer med samme mengde og de samme valgene, som 250 g kalv og 250 g svin. De justeres sammen, så like mengder i
+ * kilden forblir like.
+ */
+function twins(choices: readonly Choice[]): Choice[][] {
+  const byOptions = new Map<string, Choice[]>();
+  for (const choice of choices) {
+    const { displayQuantity, displayQuantityMin } = choice.line;
+    const options = choice.options.map(({ unit, countedUnit, quantity, factor, cost }) =>
+      [unit, countedUnit, quantity, factor.toFixed(6), cost.toFixed(6)].join(" "),
+    );
+    const key = [displayQuantity, displayQuantityMin, ...options].join("|");
+    byOptions.set(key, [...(byOptions.get(key) ?? []), choice]);
+  }
+  return [...byOptions.values()];
+}
+
 /** Justerer enkeltlinjer når retten samlet blir for stor, for liten eller får for mye eller lite energi. */
 function balance(all: readonly PracticalLine[], choices: Choice[]): void {
   const totals = [
@@ -218,10 +253,10 @@ function balance(all: readonly PracticalLine[], choices: Choice[]): void {
     const total = all.reduce((sum, line) => sum + measure(line), 0);
     return total > 0 ? [{ measure, total }] : [];
   });
-  const imbalance = (replaced?: Choice, option?: QuantityCandidate): number =>
+  const imbalance = (replaced: readonly Choice[], option: QuantityCandidate): number =>
     totals.reduce((sum, { measure, total }) => {
       const extra = choices.reduce((deviation, choice) => {
-        const { factor } = choice === replaced && option ? option : choice.selected;
+        const { factor } = replaced.includes(choice) ? option : choice.selected;
         return deviation + (factor - 1) * measure(choice.line);
       }, 0);
       const share = Math.abs(extra / total);
@@ -232,15 +267,17 @@ function balance(all: readonly PracticalLine[], choices: Choice[]): void {
         (share > BALANCE.never ? BALANCE.neverCost : 0)
       );
     }, 0);
+  const adjustable = twins(choices.filter(({ line }) => line.rule.ratioGroup === undefined));
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     let changed = false;
-    for (const choice of choices) {
-      if (choice.line.rule.ratioGroup !== undefined) continue;
-      let lowest = choice.selected.cost + imbalance();
-      for (const option of choice.options.slice(0, CONSIDERED)) {
-        const cost = option.cost + imbalance(choice, option);
+    for (const group of adjustable) {
+      const [{ selected, options }] = group as [Choice];
+      let lowest = group.length * selected.cost + imbalance(group, selected);
+      for (const [rank, option] of options.slice(0, CONSIDERED).entries()) {
+        const cost = group.length * option.cost + imbalance(group, option);
         if (cost < lowest - EPSILON) {
-          choice.selected = option;
+          // Samme plass i listen er samme mengde, men hver linje beholder sin egen pakning.
+          for (const choice of group) choice.selected = choice.options[rank]!;
           lowest = cost;
           changed = true;
         }
@@ -253,15 +290,11 @@ function balance(all: readonly PracticalLine[], choices: Choice[]): void {
 /** Skal mengden i linjen velges av motoren, eller stå? `null` når linjen ikke har mengde. */
 function fixedQuantity(line: PracticalLine, scale: number): PracticalQuantity | null | undefined {
   if (!(line.displayQuantity! > 0) || line.displayUnit === undefined || !(scale > 0)) return null;
-  if (line.isFixed) return unchanged(line, scale, "exact");
-  if (line.rule.exact) {
-    // Nøyaktig nok for en god kjøkkenvekt, men uten flere siffer enn man kan lese av.
-    const exact = unchanged(line, scale, "exact");
-    const quantity = Number(exact.quantity.toPrecision(3));
-    return { ...exact, quantity, factor: quantity / exact.quantity };
-  }
+  // Et anslag måles ikke opp. Tallet avrundes der det vises, og næringen følger det nøyaktige.
+  if (line.isFixed) return plainQuantity(line, scale, "exact");
+  if (line.rule.exact) return exactQuantity(line, scale);
   if (Math.abs(scale - 1) < EPSILON && keepsSourceAmount(line))
-    return unchanged(line, scale, "source");
+    return plainQuantity(line, scale, "source");
   return undefined;
 }
 
@@ -298,7 +331,7 @@ export function practicalQuantities(
     const kept = fixed[index];
     if (kept !== undefined) return kept;
     const choice = choices.get(index);
-    if (!choice) return unchanged(line, scale, "exact");
+    if (!choice) return exactQuantity(line, scale);
     const { unit, countedUnit, quantity, factor, reason, pack } = choice.selected;
     const quantityMin = lowerBound(line, scale, choice.selected);
     return {

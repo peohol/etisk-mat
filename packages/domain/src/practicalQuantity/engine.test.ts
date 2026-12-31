@@ -379,3 +379,56 @@ describe("egenskaper som alltid gjelder", () => {
     expect(estimate).toMatchObject({ factor: 1, reason: "exact" });
   });
 });
+
+describe("mål kilden oppgir ved siden av vekten", () => {
+  /** Som i bananbrødet: «½ ts (2,3 g)» natron. Vekten og tettheten gir et annet volum enn målet. */
+  const soda = (densityGramPerMl?: number): PracticalLine => ({
+    displayQuantity: 2.3,
+    displayUnit: "g",
+    practicalMeasure: { quantity: 0.5, unit: "ts" },
+    ...(densityGramPerMl === undefined ? {} : { densityGramPerMl }),
+    isMetricInSource: true,
+    rule: rule("tørrvarer_bakevarer", { sensitivity: "very_high" }),
+  });
+
+  it("er utgangspunktet, også når tettheten er en annen eller ukjent", () => {
+    for (const density of [1.2, 0.9, undefined]) {
+      for (const [scale, expected] of [
+        [0.5, "0.25 ts"],
+        [1, "0.5 ts"],
+        [2, "1 ts"],
+        [3, "1.5 ts"],
+      ] as const) {
+        const line = chosen(soda(density), scale);
+        expect(text(line)).toBe(expected);
+        expect(line.factor).toBeCloseTo(1);
+      }
+    }
+  });
+
+  it("gir et rundt tall når målet er en omregnet kopp", () => {
+    // ⅓ cup er 78,87 ml.
+    const buttermilk: PracticalLine = {
+      displayQuantity: 81,
+      displayUnit: "g",
+      practicalMeasure: { quantity: 236.6 / 3, unit: "ml" },
+      isMetricInSource: true,
+      rule: rule("meieri"),
+    };
+    expect(amount(buttermilk, 1)).toBe("80 ml");
+    expect(amount(buttermilk, 2)).toBe("160 ml");
+    expect(chosen(buttermilk, 1).factor).toBeCloseTo(80 / 78.87, 3);
+  });
+});
+
+describe("like mengder i kilden", () => {
+  it("forblir like når hele retten justeres", () => {
+    // Frikadeller av 250 g kalv og 250 g svin. Uten samlet justering ble det 325 og 300 g til fem.
+    const meat = { ...grams(250), mass: 250, energy: 400 };
+    const rest = { ...grams(90), mass: 90, energy: 300 };
+    for (let servings = 1; servings <= 12; servings += 1) {
+      const [veal, pork] = practicalQuantities([meat, meat, rest], servings / 4);
+      expect(veal!.quantity).toBe(pork!.quantity);
+    }
+  });
+});

@@ -8,6 +8,7 @@ import {
   SINGLE,
 } from "../quantityNotation";
 import type { DisplayUnit } from "../units";
+import { countedUnitOf, countedUnitText } from "./countedUnits";
 import { nearestPracticalAmount, type PracticalQuantity } from "./engine";
 import type { QuantityLine } from "./line";
 
@@ -60,9 +61,19 @@ const PACK_WORD =
 /** Tid, temperatur, størrelse, andel og energi. */
 const NOT_AN_AMOUNT =
   /^\s*(?:cm|mm|centimeter|millimeter|min(?:utt(?:er|ene)?)?|sek(?:und(?:er)?)?|timer?|døgn|dager?|uker?|°|grader|%|prosent|[×x]|kcal|watt|w)(?!\p{L})|^\s*[°%×]/iu;
-/** «25 × 35 cm», «saktekoker på 3,5 liter», «steg 3». */
-const FIXED_BEFORE =
-  /(?:[×x]|(?<!\p{L})(?:på|à|steg|trinn|nivå|over|minst))\s*(?:(?:omtrent|ca\.?|cirka|rundt|drøyt|knapt)\s*)?$/iu;
+const ABOUT = String.raw`(?:(?:minst|omtrent|ca\.?|cirka|rundt|drøyt|knapt)\s*)?$`;
+/** «25 × 35 cm», «à 400 g», «steg 3», og størrelsen på utstyr og emner: «saktekoker på 3,5 liter», «boller på 1 ss». */
+const FIXED_BEFORE = new RegExp(
+  String.raw`(?:[×x]|(?<!\p{L})(?:à|steg|trinn|nivå)|(?:koker|gryt|kjel|pann|form|boll|skål|mugg|kann|glass|boks|kul|kak|emn|bit|skiv|stykk|terning)(?:e|a|en|er|ene|et)?\s+på)\s*${ABOUT}`,
+  "iu",
+);
+/** «Hell over 5 dl kokende vann», «spe på 2 ss kokevann», «i minst 3 liter vann». */
+const POURED_BEFORE = new RegExp(
+  String.raw`(?<!\p{L})(?:over|minst|(?:hell|spe|slå|ha|øs|tøm|fyll|dryss|drypp|skvett)\s+(?:\p{L}+\s+)?på)\s*${ABOUT}`,
+  "iu",
+);
+/** Et tall etter disse ordene kan være både en mengde og en størrelse. */
+const UNCLEAR_BEFORE = new RegExp(String.raw`(?<!\p{L})(?:på|over|minst)\s*${ABOUT}`, "iu");
 /** «Skjær i omtrent 5 skiver» er en deling. «Kok i 1,5 liter vann» er en mengde. */
 const DIVIDED_INTO = /(?<!\p{L})i\s+(?:(?:omtrent|ca\.?|cirka)\s*)?$/iu;
 /** Mengden gjelder ett stykke, én person eller én skål. */
@@ -85,6 +96,8 @@ interface Measured {
   unit: DisplayUnit;
   /** Så mange av `unit` det er i én av enhetene i teksten: 1 liter er 1000 ml. */
   factor: number;
+  /** Delen som telles, i entall: «skive» for «skiver». */
+  countedUnit?: string;
 }
 
 function measureOf(unitText: string | undefined): Measured {
@@ -92,7 +105,8 @@ function measureOf(unitText: string | undefined): Measured {
   if (unit === "ts" || unit === "ss") return { unit, factor: 1 };
   const known = unit === undefined ? undefined : lookupUnit(unit);
   if (known) return { unit: known.unit, factor: known.factor };
-  return { unit: "stk", factor: 1 };
+  const countedUnit = unit === "stk" ? undefined : countedUnitOf(unit);
+  return { unit: "stk", factor: 1, ...(countedUnit === undefined ? {} : { countedUnit }) };
 }
 
 const same = (a: number | undefined, b: number | undefined): boolean =>
@@ -101,12 +115,12 @@ const same = (a: number | undefined, b: number | undefined): boolean =>
 /** Er mengden i teksten den samme som linjens egen? */
 function isLineAmount(
   line: QuantityLine | undefined,
-  { unit, factor }: Measured,
+  { unit, factor, countedUnit }: Measured,
   value: number,
   valueMin: number | undefined,
 ): boolean {
   if (line?.displayQuantity === undefined || line.displayUnit !== unit) return false;
-  if (line.countedUnit !== undefined) return false;
+  if (line.countedUnit !== countedUnit) return false;
   return (
     same(value * factor, line.displayQuantity) &&
     (valueMin === undefined || same(valueMin * factor, line.displayQuantityMin))
@@ -138,7 +152,12 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
     const valueMin = range ? numberOf(range[1]!) : undefined;
     const word = /^\s*(\p{L}+)/u.exec(afterNumber);
     const isUnit =
-      word !== null && (lookupUnit(word[1]!) !== undefined || /^(?:stk|fedd)$/iu.test(word[1]!));
+      word !== null &&
+      (lookupUnit(word[1]!) !== undefined ||
+        /^(?:stk|fedd)$/iu.test(word[1]!) ||
+        // «4 skiver» er bare en enhet når en linje telles i skiver. Ellers kan det være noe man lager.
+        (!PACK_WORD.test(word[1]!) &&
+          lines.some(({ countedUnit }) => countedUnit === countedUnitOf(word[1]))));
     const end = start + match[0].length + (isUnit ? word[0].length : 0);
     const unitText = isUnit ? word[1] : undefined;
     const amount = {
@@ -183,6 +202,8 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
     }
     if (FIXED_BEFORE.test(before) || (measure.unit === "stk" && DIVIDED_INTO.test(before)))
       return role("fixed");
+    if (UNCLEAR_BEFORE.test(before))
+      return role(unitText !== undefined && POURED_BEFORE.test(before) ? "scales" : "unknown");
     if (unitText !== undefined) return role("scales");
     return AMOUNT_BEFORE.test(before) ||
       /^\s*(?:ark|stykker|porsjoner)(?!\p{L})/iu.test(afterNumber)
@@ -232,13 +253,14 @@ function amountTextFor(
 ): string {
   const { value, valueMin, unitText, role, lineIndex } = amount;
   const chosen = lineIndex === undefined ? null : (quantities[lineIndex] ?? null);
-  const { unit, factor } = measureOf(unitText);
-  const label = unitText === undefined ? "" : ` ${unitText}`;
+  const { unit, factor, countedUnit } = measureOf(unitText);
+  const labelFor = (quantity: number) =>
+    unitText === undefined ? "" : ` ${countedUnitText(countedUnit, quantity) ?? unitText}`;
   const isMeasure = (other: DisplayUnit) => other === "ml" || other === "ts" || other === "ss";
   if (
     role === "line" &&
     chosen &&
-    chosen.countedUnit === undefined &&
+    chosen.countedUnit === countedUnit &&
     (chosen.unit === unit || (isMeasure(chosen.unit) && isMeasure(unit)))
   ) {
     const sameUnit = chosen.unit === unit;
@@ -248,7 +270,7 @@ function amountTextFor(
         sameUnit ? displayUnitFor(unitText, unit) : chosen.unit,
       );
     const low = valueMin === undefined ? undefined : chosen.quantityMin;
-    return `${low === undefined ? "" : `${convert(low)}–`}${convert(chosen.quantity)}${sameUnit ? label : ` ${chosen.unit}`}`;
+    return `${low === undefined ? "" : `${convert(low)}–`}${convert(chosen.quantity)}${sameUnit ? labelFor(chosen.quantity) : ` ${chosen.unit}`}`;
   }
   const lineFactor = role === "line" ? (chosen?.factor ?? 1) : ownFactor;
   const scaled = (quantity: number) => {
@@ -260,7 +282,7 @@ function amountTextFor(
         inTextUnit ? near.quantity / factor : near.quantity,
         inTextUnit ? displayUnitFor(unitText, unit) : near.unit,
       ),
-      label: inTextUnit ? label : ` ${near.unit}`,
+      label: inTextUnit ? labelFor(near.quantity) : ` ${near.unit}`,
     };
   };
   const high = scaled(value);

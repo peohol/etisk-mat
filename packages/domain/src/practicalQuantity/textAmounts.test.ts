@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { practicalQuantities, type PracticalLine } from "./engine";
 import { lineQuantityRule } from "./rules";
-import { findTextAmounts, scaleTextAmounts, type TextAmountContext } from "./textAmounts";
+import {
+  findTextAmounts,
+  quantityNumberText,
+  scaleTextAmounts,
+  type TextAmountContext,
+} from "./textAmounts";
 
 const rule = lineQuantityRule({ ingredientId: "a", category: "grønnsak" }, undefined, undefined);
 const AUBERGINE: PracticalLine = { displayQuantity: 1, displayUnit: "stk", rule };
@@ -62,6 +67,46 @@ describe("steg", () => {
       "Skjær tomaten i omtrent 5 skiver.",
     ])
       expect(shown(step, 3)).toBe(step);
+  });
+
+  it("regner om det som helles over eller spes på, men ikke størrelsen på utstyr og emner", () => {
+    expect(shown("Hell over 5 dl kokende vann.", 2)).toBe("Hell over 10 dl kokende vann.");
+    expect(shown("Hell på 2 dl vann.", 2)).toBe("Hell på 4 dl vann.");
+    expect(shown("Spe eventuelt på 2 ss kokevann.", 1.5)).toBe("Spe eventuelt på 3 ss kokevann.");
+    expect(shown("Kok pastaen i minst 3 liter vann.", 2)).toBe("Kok pastaen i minst 6 liter vann.");
+    for (const step of [
+      "Bruk ei gryte på minst 3 liter.",
+      "Form boller på ca. 1 ss.",
+      "Hvil i over 2 timer.",
+    ])
+      expect(shown(step, 2)).toBe(step);
+    // Kan være både en mengde og en størrelse, så testen over oppskriftene skal stoppe.
+    expect(roles("Lag deigen klar på 2 dl.")).toEqual(["unknown"]);
+    expect(roles("Bruk minst 3 egg.")).toEqual(["unknown"]);
+  });
+
+  it("knytter telte deler til ingredienslinjen", () => {
+    const garlic: PracticalLine = {
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      rule,
+    };
+    const bread: PracticalLine = {
+      ...garlic,
+      displayQuantity: 4,
+      countedUnit: "skive",
+      rule,
+    };
+    const lines = [garlic, bread];
+    for (const scale of [0.25, 0.5, 1.25, 2.6]) {
+      const quantities = practicalQuantities(lines, scale);
+      const [cloves, slices] = quantities.map((chosen) => chosen!.quantity);
+      const label = slices === 1 ? "skive" : "skiver";
+      expect(
+        scaleTextAmounts("Gni 2 fedd hvitløk på 4 skiver.", { lines }, { scale, quantities }),
+      ).toBe(`Gni ${quantityNumberText(cloves!, "stk")} fedd hvitløk på ${slices} ${label}.`);
+    }
   });
 
   it("viser den samme mengden som ingredienslinjen", () => {

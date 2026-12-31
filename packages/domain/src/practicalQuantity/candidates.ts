@@ -1,5 +1,11 @@
 import { packageWeightGrant } from "../packageWeightNote";
-import { ML_PER_SS, ML_PER_TS, SMALL_VOLUME_ML_THRESHOLD, type DisplayUnit } from "../units";
+import {
+  displayToCanonical,
+  ML_PER_SS,
+  ML_PER_TS,
+  SMALL_VOLUME_ML_THRESHOLD,
+  type DisplayUnit,
+} from "../units";
 import { scaledMassAndVolume, type QuantityLine } from "./line";
 import type { Divisibility, IngredientPack, LeftoverRisk, LineQuantityRule } from "./rules";
 
@@ -324,11 +330,22 @@ export interface CandidateLine extends QuantityLine {
   edibleFraction?: number;
 }
 
+/**
+ * Massen og volumet mengdene velges fra. Oppgir kilden både vekt og et mål («½ ts (2,3 g)»), gjelder målet for volumet.
+ * Regnet fra vekten og tettheten ville ½ ts natron blitt til 0,38 ts.
+ */
+function measuredAmount(line: CandidateLine, scale: number): { grams?: number; ml?: number } {
+  const amount = scaledMassAndVolume(line, scale);
+  if (line.practicalMeasure === undefined) return amount;
+  const { quantity, unit } = line.practicalMeasure;
+  return { ...amount, ml: displayToCanonical(quantity * scale, unit).quantity };
+}
+
 /** Alle praktiske mengder for linjen, uten hensyn til toleransen. Tom når linjen ikke har mengde. */
 export function quantityCandidates(line: CandidateLine, scale: number): QuantityCandidate[] {
   const { displayQuantity, displayUnit, countedUnit, rule } = line;
   if (displayQuantity === undefined || displayUnit === undefined) return [];
-  const { grams, ml } = scaledMassAndVolume(line, scale);
+  const { grams, ml } = measuredAmount(line, scale);
   const measured = line.practicalMeasure?.unit ?? displayUnit;
   const switchCost = (unit: DisplayUnit) => (unit === measured ? 0 : COST.otherMeasure);
   const preference = (measure: NonNullable<LineQuantityRule["measure"]>) =>
