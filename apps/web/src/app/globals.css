@@ -1761,6 +1761,10 @@ html[data-theme="dark"] {
   margin: 0;
   font-size: 14.5px;
 }
+.emd-shopdiff h5 {
+  margin-top: 16px;
+  font-size: 15px;
+}
 .emd-shopdiff dt {
   margin-top: 10px;
   font-weight: 600;

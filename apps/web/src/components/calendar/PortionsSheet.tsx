@@ -46,7 +46,7 @@ export function PortionsSheet({
   onSaved: (saved: Portions) => void;
   onClose: () => void;
 }) {
-  const { pending, error, run } = useCalendarAction();
+  const { pending, error, run, clearError } = useCalendarAction();
   const { preview, waiting, cancel } = useShoppingPreview(run);
   const [chosen, setChosen] = useState<Portions>(() => {
     const servings = seen.servings ?? Math.min(recipeServings, MAX_SERVINGS);
@@ -95,7 +95,10 @@ export function PortionsSheet({
         subtitle={`${title}, ${portionCount(servings)}`}
         pending={pending}
         error={error}
-        onBack={cancel}
+        onBack={() => {
+          clearError();
+          cancel();
+        }}
         onClose={onClose}
       />
     );

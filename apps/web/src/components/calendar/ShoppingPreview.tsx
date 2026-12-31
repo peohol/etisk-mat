@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Sheet } from "@etisk-mat/ui";
 import { previewShopping } from "@/app/handleliste/actions";
-import type { CalendarChange, ItemChange, TripChanges } from "@/lib/shopping-list/changes";
+import {
+  hasChanges,
+  type CalendarChange,
+  type ListChanges,
+  type TripChanges,
+} from "@/lib/shopping-list/changes";
 import type { useCalendarAction } from "./useCalendarAction";
 
 interface Waiting {
@@ -32,13 +37,6 @@ export function useShoppingPreview(
   return { preview, waiting, cancel: () => setWaiting(null) };
 }
 
-const names = (items: readonly ItemChange[]) =>
-  items
-    .map(({ name, amount, bought }) =>
-      [name, amount, bought ? "(handlet)" : null].filter(Boolean).join(" "),
-    )
-    .join(", ");
-
 /** Forskjellen på handlelista, med valget om å lagre eller gå tilbake. */
 export function ShoppingPreviewSheet({
   waiting: { trips, label, save },
@@ -58,7 +56,7 @@ export function ShoppingPreviewSheet({
   return (
     <Sheet
       key="handleliste"
-      title="Handlelista endres"
+      title={trips ? "Handlelista endres" : "Vil du endre kalenderen?"}
       subtitle={subtitle}
       onClose={onClose}
       centered
@@ -84,19 +82,16 @@ export function ShoppingPreviewSheet({
       }
     >
       {trips ? (
-        trips.map(({ from, title, added, removed, changed }) => (
+        trips.map(({ from, title, toBuy, atHome }) => (
           <section key={from} className="emd-shopdiff">
             <h4 className="em-cardtitle">{title}</h4>
-            <dl>
-              <Part label="Nytt" text={names(added)} />
-              <Part label="Utgår" text={names(removed)} />
-              <Part
-                label="Endret mengde"
-                text={changed
-                  .map(({ name, before, after }) => `${name} fra ${before} til ${after}`)
-                  .join(", ")}
-              />
-            </dl>
+            <Changes changes={toBuy} />
+            {hasChanges(atHome) ? (
+              <>
+                <h5 className="em-cardtitle">Sjekk at du har nok hjemme</h5>
+                <Changes changes={atHome} />
+              </>
+            ) : null}
           </section>
         ))
       ) : (
@@ -106,11 +101,22 @@ export function ShoppingPreviewSheet({
   );
 }
 
-function Part({ label, text }: { label: string; text: string }) {
-  return text ? (
-    <>
-      <dt>{label}</dt>
-      <dd>{text}</dd>
-    </>
-  ) : null;
+function Changes({ changes: { added, removed, changed } }: { changes: ListChanges }) {
+  const parts: [label: string, items: string[]][] = [
+    ["Nytt", added],
+    ["Utgår", removed],
+    ["Endret", changed],
+  ];
+  return (
+    <dl>
+      {parts.map(([label, items]) =>
+        items.length > 0 ? (
+          <Fragment key={label}>
+            <dt>{label}</dt>
+            <dd>{items.join(", ")}</dd>
+          </Fragment>
+        ) : null,
+      )}
+    </dl>
+  );
 }

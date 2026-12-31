@@ -167,20 +167,23 @@ describe("forskjellen på handlelista før en endring lagres", () => {
       build(applyChange(dishes, change), options),
       Boolean(options?.weekdays?.length),
     );
-  const names = (items: { name: string }[]) => items.map(({ name }) => name);
+  const none = { added: [], removed: [], changed: [] };
 
   it("viser hva som utgår og hva det blir mindre av når en rett fjernes", () => {
     const purchases = buy(build(dishes)[0], "ris");
-    const [trip, ...more] = diff({ kind: "remove", id: "gryte" }, { purchases });
-    expect(more).toEqual([]);
-    expect(trip).toEqual({
-      from: TODAY,
-      title: "De neste sju dagene",
-      added: [],
-      removed: [{ name: "Ris", amount: "150 g", bought: true }],
-      // 200 + 100 + 50 g.
-      changed: [{ name: "Løk", before: "350 g", after: "200 g" }],
-    });
+    expect(diff({ kind: "remove", id: "gryte" }, { purchases })).toEqual([
+      {
+        from: TODAY,
+        title: "De neste sju dagene",
+        // Løk: 200 + 100 + 50 g.
+        toBuy: {
+          added: [],
+          removed: ["Ris 150 g (handlet)"],
+          changed: ["Løk fra 350 g til 200 g"],
+        },
+        atHome: none,
+      },
+    ]);
   });
 
   it("viser begge handleturene når en rett flyttes mellom dem, og ingenting ellers", () => {
@@ -191,22 +194,54 @@ describe("forskjellen på handlelista før en endring lagres", () => {
     expect(diff(move(SUNDAY))).toEqual([]);
     const trips = diff(move(SUNDAY), { weekdays: [SATURDAY] });
     expect(trips.map(({ title }) => title)).toEqual(["Før lørdag 2. januar", "Lørdag 2. januar"]);
-    expect(names(trips[0]!.removed)).toEqual(["Ris"]);
-    expect(names(trips[1]!.added)).toEqual(["Løk", "Ris"]);
+    expect(trips[0]!.toBuy.removed).toEqual(["Ris 150 g"]);
+    expect(trips[1]!.toBuy.added).toEqual(["Løk 150 g", "Ris 150 g"]);
   });
 
   it("regner med den nye oppskriften og de nye porsjonene", () => {
     const [replaced] = diff({ kind: "replace", id: "gryte", toRecipeId: "suppe" });
-    expect(names(replaced!.removed)).toEqual(["Ris"]);
-    expect(replaced!.changed).toEqual([
-      { name: "Linser", before: "300 g", after: "600 g" },
-      { name: "Løk", before: "350 g", after: "400 g" },
+    expect(replaced!.toBuy.removed).toEqual(["Ris 150 g"]);
+    expect(replaced!.toBuy.changed).toEqual([
+      "Linser fra 300 g til 600 g",
+      "Løk fra 350 g til 400 g",
     ]);
-    const [portions] = diff({ kind: "portions", id: "gryte", servings: 4 });
-    expect(portions!.changed).toEqual([
-      { name: "Løk", before: "350 g", after: "500 g" },
-      { name: "Ris", before: "150 g", after: "300 g" },
+    const purchases = buy(build(dishes)[0], "ris");
+    const [portions] = diff({ kind: "portions", id: "gryte", servings: 4 }, { purchases });
+    expect(portions!.toBuy.changed).toEqual([
+      "Løk fra 350 g til 500 g",
+      "Ris fra 150 g til 300 g (150 g handlet)",
     ]);
     expect(diff({ kind: "portions", id: "gryte", servings: 2 })).toEqual([]);
+  });
+
+  it("viser at kryssene flytter seg, også når mengdene er de samme", () => {
+    const swapped = [
+      dish("a", FRIDAY, { recipeId: "gryte" }),
+      dish("b", SUNDAY, { recipeId: "gryte" }),
+    ];
+    const options = { weekdays: [SATURDAY] };
+    const purchases = buy(build(swapped, options)[0], "ris");
+    const after = applyChange(swapped, {
+      kind: "move",
+      moves: [
+        { id: "a", recipeId: "gryte", from: FRIDAY, to: SUNDAY },
+        { id: "b", recipeId: "gryte", from: SUNDAY, to: FRIDAY },
+      ],
+    });
+    const trips = shoppingChanges(
+      build(swapped, { ...options, purchases }),
+      build(after, { ...options, purchases }),
+      true,
+    );
+    expect(trips.map(({ toBuy }) => toBuy.changed)).toEqual([
+      ["Ris 150 g: handlet før, ikke handlet nå"],
+      ["Ris 150 g: ikke handlet før, handlet nå"],
+    ]);
+  });
+
+  it("viser varene brukeren har hjemme for seg", () => {
+    const [trip] = diff({ kind: "portions", id: "gryte", servings: 4 }, { pantry: ["løk", "ris"] });
+    expect(trip!.toBuy).toEqual(none);
+    expect(trip!.atHome.changed).toEqual(["Løk fra 350 g til 500 g", "Ris fra 150 g til 300 g"]);
   });
 });

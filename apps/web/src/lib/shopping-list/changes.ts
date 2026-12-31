@@ -10,9 +10,10 @@ import {
   type IsoDate,
   type PlannedDish,
 } from "@etisk-mat/domain";
+import { fmtQty } from "@/lib/format-quantity";
 import { formatDay } from "@/lib/meal-calendar/dates";
 import { upperFirst } from "@/lib/text";
-import { shoppingAmount, type ShoppingItem } from "./aggregate";
+import { shoppingAmount, type ShoppingItem, type ShoppingListView } from "./aggregate";
 import { itemsOf, type CalendarTrip } from "./trips";
 
 /** En endring brukeren er i ferd med å gjøre i kalenderen. */
@@ -42,19 +43,19 @@ export function applyChange(dishes: readonly PlannedDish[], change: CalendarChan
   });
 }
 
-/** En vare som kommer på lista eller går ut av den. */
-export interface ItemChange {
-  name: string;
-  amount: string | null;
-  bought: boolean;
+/** Forskjellen på én av listene, som tekst for hver vare. */
+export interface ListChanges {
+  added: string[];
+  removed: string[];
+  changed: string[];
 }
 
 export interface TripChanges {
   from: IsoDate;
   title: string;
-  added: ItemChange[];
-  removed: ItemChange[];
-  changed: { name: string; before: string; after: string }[];
+  toBuy: ListChanges;
+  /** Varene brukeren har sagt at de har hjemme. */
+  atHome: ListChanges;
 }
 
 /** «Lørdag 2. januar», «Før lørdag 2. januar», eller «De neste sju dagene» uten handledager. */
@@ -67,11 +68,45 @@ export function tripTitle(
 }
 
 const amountOf = (item: ShoppingItem) => shoppingAmount(item) ?? "etter behov";
-const toChange = (item: ShoppingItem): ItemChange => ({
-  name: item.name,
-  amount: shoppingAmount(item),
-  bought: item.checked,
-});
+const boughtOf = ({ checked, boughtGrams }: ShoppingItem) =>
+  checked ? "handlet" : boughtGrams ? `${fmtQty(boughtGrams)} g handlet` : null;
+
+/** «Ris 150 g (handlet)» */
+function describe(item: ShoppingItem): string {
+  const bought = boughtOf(item);
+  return [item.name, shoppingAmount(item), bought && `(${bought})`].filter(Boolean).join(" ");
+}
+
+/** «Løk fra 350 g til 200 g (handlet)». Null når varen står likt på lista. */
+function describeChange(before: ShoppingItem, after: ShoppingItem): string | null {
+  const bought = boughtOf(after);
+  if (amountOf(before) !== amountOf(after)) {
+    const change = `${after.name} fra ${amountOf(before)} til ${amountOf(after)}`;
+    return bought ? `${change} (${bought})` : change;
+  }
+  if (boughtOf(before) === bought) return null;
+  const nothing = "ikke handlet";
+  return `${after.name} ${amountOf(after)}: ${boughtOf(before) ?? nothing} før, ${bought ?? nothing} nå`;
+}
+
+function listChanges(before?: ShoppingListView, after?: ShoppingListView): ListChanges {
+  const [old, next] = [before, after].map(
+    (list) => new Map((list ? itemsOf(list) : []).map((item) => [item.ingredientId, item])),
+  ) as [Map<string, ShoppingItem>, Map<string, ShoppingItem>];
+  const only = (items: typeof old, others: typeof old) =>
+    [...items.values()].filter(({ ingredientId }) => !others.has(ingredientId)).map(describe);
+  return {
+    added: only(next, old),
+    removed: only(old, next),
+    changed: [...next.values()].flatMap((item) => {
+      const was = old.get(item.ingredientId);
+      return (was && describeChange(was, item)) ?? [];
+    }),
+  };
+}
+
+export const hasChanges = ({ added, removed, changed }: ListChanges): boolean =>
+  added.length + removed.length + changed.length > 0;
 
 /** Forskjellen brukeren ville sett på lista. Det som avrundes bort der, er ingen forskjell. */
 export function shoppingChanges(
@@ -82,21 +117,14 @@ export function shoppingChanges(
   const trips = new Map([...before, ...after].map((trip) => [trip.from, trip]));
   return [...trips.values()]
     .sort((a, b) => a.from.localeCompare(b.from))
-    .flatMap((trip): TripChanges[] => {
-      const [old, next] = [before, after].map((side) => {
-        const same = side.find(({ from }) => from === trip.from);
-        return new Map((same ? itemsOf(same.list) : []).map((item) => [item.ingredientId, item]));
-      }) as [Map<string, ShoppingItem>, Map<string, ShoppingItem>];
-      const only = (items: typeof old, others: typeof old) =>
-        [...items.values()].filter(({ ingredientId }) => !others.has(ingredientId)).map(toChange);
-      const added = only(next, old);
-      const removed = only(old, next);
-      const changed = [...next.values()].flatMap((item) => {
-        const was = old.get(item.ingredientId);
-        if (!was || amountOf(was) === amountOf(item)) return [];
-        return [{ name: item.name, before: amountOf(was), after: amountOf(item) }];
-      });
-      if (added.length + removed.length + changed.length === 0) return [];
-      return [{ from: trip.from, title: tripTitle(trip, hasWeekdays), added, removed, changed }];
-    });
+    .map(({ from, to, shoppingDay }) => {
+      const [old, next] = [before, after].map((side) => side.find((trip) => trip.from === from));
+      return {
+        from,
+        title: tripTitle({ from, to, shoppingDay }, hasWeekdays),
+        toBuy: listChanges(old?.list, next?.list),
+        atHome: listChanges(old?.atHome, next?.atHome),
+      };
+    })
+    .filter(({ toBuy, atHome }) => hasChanges(toBuy) || hasChanges(atHome));
 }
