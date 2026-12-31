@@ -349,7 +349,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [ ] De eksisterende oppskriftene kjørt med nye steg og vist på nettstedet.
 - [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
   - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.
-  - [ ] Matlagingsmodus: flere tidtakere samtidig, som tåler at siden lastes på nytt.
+  - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
   - [ ] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).

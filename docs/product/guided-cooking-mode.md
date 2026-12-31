@@ -10,7 +10,9 @@
 > erstattet av situasjonsvurderinger. Notatet står igjen som bakgrunn.
 
 > **Oppdatert 31.12.2026 ([ADR 20261231-h4rj](../adr/20261231-h4rj-rolig-og-forutsigbar-arbeidsflyt-i-fremgangsmaten.md)):**
-> det en tidskritisk del trenger, er klart før den begynner, og tilbehør har eget oppstartssteg.
+> det en tidskritisk del trenger, er klart før den begynner, og tilbehør har eget oppstartssteg. Flere timere kan gå
+> samtidig. De vises på alle steg, et trykk går til steget, og de overlever at siden lastes på nytt. På steg der koketiden
+> står på pakken, setter kokken en egen timer.
 >
 > **Mulig videreutvikling, ikke bygget:** brukeren oppgir koketiden på sin egen ris eller pasta, og modusen flytter
 > oppstarten så alt blir ferdig samtidig. Det krever at hvert steg vet hvilken prosess det hører til, og hvor lang

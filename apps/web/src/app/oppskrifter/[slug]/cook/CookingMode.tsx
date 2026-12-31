@@ -9,6 +9,9 @@ import { commaList, lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
 import { CookedReceipt, useCookedRegistration, type PlannedCooking } from "./CookedReceipt";
+import { StepTimer } from "./StepTimer";
+import { TimerStrip } from "./TimerStrip";
+import { useCookingTimers } from "./useCookingTimers";
 
 /** Norske etiketter for steg-typene. */
 const KIND_LABELS_NB: Record<StepKind, string> = {
@@ -65,23 +68,6 @@ export interface GatherGroup {
   items: GatherItem[];
 }
 
-interface ActiveTimer {
-  key: string;
-  label: string;
-  totalSeconds: number;
-  /** Absolutt slutt-tidspunkt (ms). Nedtelling utledes fra veggklokken så den tar igjen ved strupning. */
-  endsAt: number;
-  remaining: number;
-  done: boolean;
-}
-
-function formatClock(seconds: number): string {
-  const safe = Math.max(0, seconds);
-  const m = Math.floor(safe / 60);
-  const s = safe % 60;
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
 /** Kort oppsummering av et steg til Forrige/Neste-knappene (hele teksten hvis den er kort). */
 function stepPreview(step: RecipeStep | undefined): string {
   if (step === undefined) return "";
@@ -130,28 +116,6 @@ function cancelSpeech(): void {
   }
 }
 
-/** Kort pip når en timer er ferdig (best-effort; feiler stille uten lyd-API). */
-function beep(): void {
-  try {
-    const Ctx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = 880;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.25);
-    osc.onended = () => ctx.close();
-  } catch {
-    // Ingen lyd tilgjengelig – stille degradering.
-  }
-}
-
 interface SavedProgress {
   /** Når matlagingen startet (millisekunder), så tiden kan foreslås når retten er ferdig. */
   startedAt?: number;
@@ -196,7 +160,7 @@ export function CookingMode({
 }) {
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
   const [current, setCurrent] = useState(0);
-  const [timers, setTimers] = useState<ActiveTimer[]>([]);
+  const { timers, now, isRunning, start, dismiss } = useCookingTimers(`${storageKey}:timere`);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const [gatheredEquipment, setGatheredEquipment] = useState<ReadonlySet<number>>(new Set());
   const [equipmentHidden, setEquipmentHidden] = useState(false);
@@ -208,7 +172,6 @@ export function CookingMode({
   const { register } = registration;
   const [readAloud, setReadAloud] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const counter = useRef(0);
   const startedAt = useRef<number | null>(null);
   const [measuredMinutes, setMeasuredMinutes] = useState<number | null>(null);
   // Hvilke steg-indekser som allerede har gått automatisk videre (så man fritt kan navigere tilbake).
@@ -315,36 +278,14 @@ export function CookingMode({
     }
   }, [storageKey]);
 
-  // Teller ned alle løpende timere hvert sekund ut fra VEGGKLOKKEN (tar igjen ved bakgrunns-strupning).
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setTimers((prev) => {
-        let anyDone = false;
-        const next = prev.map((timer) => {
-          if (timer.done) return timer;
-          const remaining = Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000));
-          if (remaining <= 0) {
-            anyDone = true;
-            return { ...timer, remaining: 0, done: true };
-          }
-          return { ...timer, remaining };
-        });
-        if (anyDone) beep();
-        return next;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
   // Tastatur-navigasjon: pil opp/venstre + backspace = forrige, pil ned/høyre + mellomrom = neste.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (finished) return;
       const target = event.target as HTMLElement | null;
-      const inControl =
-        target instanceof HTMLButtonElement ||
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement;
+      // Den som skriver i et felt, blar ikke i stegene.
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      const inControl = target instanceof HTMLButtonElement;
       switch (event.key) {
         case "ArrowLeft":
         case "ArrowUp":
@@ -376,7 +317,7 @@ export function CookingMode({
 
   // Hold skjermen våken mens man lager mat, og etterpå så lenge en timer går (best-effort; ignoreres der det ikke
   // støttes).
-  const keepAwake = !finished || timers.some((timer) => !timer.done);
+  const keepAwake = !finished || isRunning;
   useEffect(() => {
     if (!keepAwake) return;
     const nav = navigator as Navigator & {
@@ -474,52 +415,19 @@ export function CookingMode({
     });
   }, []);
 
-  const startTimer = useCallback((target: RecipeStep) => {
-    if (!target.timer) return;
-    counter.current += 1;
-    const { durationSeconds, label } = target.timer;
-    setTimers((prev) => [
-      ...prev,
-      {
-        key: `${target.id}-${counter.current}`,
-        label,
-        totalSeconds: durationSeconds,
-        endsAt: Date.now() + durationSeconds * 1000,
-        remaining: durationSeconds,
-        done: false,
-      },
-    ]);
-  }, []);
-
-  const dismissTimer = useCallback((key: string) => {
-    setTimers((prev) => prev.filter((timer) => timer.key !== key));
-  }, []);
-
+  const openStep = (stepId: string) => {
+    const index = steps.findIndex(({ id }) => id === stepId);
+    if (index !== -1) setCurrent(index);
+  };
   // Står også på avslutningen, så en timer som piper der, har et navn og kan lukkes.
-  const timerStrip =
-    timers.length > 0 ? (
-      <div className="emd-cook__timers">
-        <div className="emd-cook__timersinner">
-          {timers.map((timer) => (
-            <div key={timer.key} className={`emd-timerchip${timer.done ? " is-done" : ""}`}>
-              <Icon name="clock" size={14} />
-              <span className="emd-timerchip__label">{timer.label}</span>
-              <span className="em-mono emd-timerchip__clock">
-                {timer.done ? "Ferdig!" : formatClock(timer.remaining)}
-              </span>
-              <button
-                type="button"
-                className="emd-timerchip__x"
-                aria-label="Lukk timer"
-                onClick={() => dismissTimer(timer.key)}
-              >
-                <Icon name="close" size={12} />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    ) : null;
+  const timerStrip = (
+    <TimerStrip
+      timers={timers}
+      now={now}
+      onDismiss={dismiss}
+      {...(finished ? {} : { onOpen: openStep })}
+    />
+  );
 
   if (finished) {
     return (
@@ -560,7 +468,6 @@ export function CookingMode({
 
   const isLast = current === lastIndex;
   const progress = Math.round(((current + 1) / steps.length) * 100);
-  const runningTimer = timers.find((timer) => !timer.done);
   const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
   const showEquipmentChecklist = step.kind === "gather_equipment" && equipmentItems.length > 0;
 
@@ -766,23 +673,14 @@ export function CookingMode({
               </p>
             ) : null}
 
-            {step.timer ? (
-              runningTimer ? (
-                <button type="button" className="emd-cook__timerbtn is-disabled" disabled>
-                  <Icon name="clock" size={15} mono /> Vent til forrige timer er ferdig om{" "}
-                  {formatClock(runningTimer.remaining)}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="emd-cook__timerbtn"
-                  onClick={() => startTimer(step)}
-                >
-                  <Icon name="clock" size={15} mono /> Start timer (
-                  {formatClock(step.timer.durationSeconds)})
-                </button>
-              )
-            ) : null}
+            <StepTimer
+              key={step.id}
+              step={step}
+              title={stepPreview(step)}
+              timer={timers.find((timer) => timer.stepId === step.id)}
+              now={now}
+              onStart={start}
+            />
           </section>
 
           {isLast ? (

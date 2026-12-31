@@ -3122,12 +3122,44 @@ h2.emd-sectiontitle {
 .emd-cook__timerbtn:hover {
   filter: brightness(1.06);
 }
-.emd-cook__timerbtn.is-disabled {
-  background: var(--em-surface-sunken);
-  color: var(--em-ink-3);
-  border-color: var(--em-line);
-  cursor: not-allowed;
+.emd-cook__timerbtn:disabled {
+  opacity: 0.5;
   filter: none;
+}
+.emd-cook__timerbtn.is-running {
+  margin: 0;
+  border-color: var(--em-data);
+  background: var(--em-data-soft);
+  color: var(--em-data-ink);
+  font-variant-numeric: tabular-nums;
+  filter: none;
+}
+.emd-cook__owntimer {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r);
+  background: transparent;
+  color: var(--em-ink-2);
+  font: inherit;
+  font-size: 13.5px;
+}
+.emd-cook__owntimer:hover {
+  background: var(--em-surface-sunken);
+}
+.emd-cook__timerform {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.emd-cook__timerform input {
+  width: 76px;
+  height: 42px;
 }
 .emd-gather {
   display: flex;
@@ -3277,6 +3309,8 @@ h2.emd-sectiontitle {
 .emd-cook__timersinner {
   max-width: 760px;
   margin: 0 auto;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
@@ -3284,9 +3318,8 @@ h2.emd-sectiontitle {
 .emd-timerchip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 8px 0 13px;
+  min-height: 40px;
+  padding-right: 4px;
   border-radius: 999px;
   border: 1px solid var(--em-data);
   background: var(--em-data-soft);
@@ -3297,6 +3330,23 @@ h2.emd-sectiontitle {
   border-color: var(--em-warn-ink);
   background: var(--em-warn-soft);
   color: var(--em-warn-ink);
+}
+.emd-timerchip__open {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 13px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.emd-timerchip__open svg {
+  flex-shrink: 0;
 }
 .emd-timerchip__label {
   font-weight: 600;
@@ -3310,8 +3360,8 @@ h2.emd-sectiontitle {
   font-variant-numeric: tabular-nums;
 }
 .emd-timerchip__x {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -3416,15 +3466,20 @@ h2.emd-sectiontitle {
     background: var(--em-surface);
     border-top: 1px solid var(--em-line);
   }
+  /* Under hverandre, så alle som går, er synlige samtidig. */
   .emd-cook__timersinner {
+    flex-direction: column;
     flex-wrap: nowrap;
-    overflow-x: auto;
+    gap: 6px;
+    max-height: 30vh;
+    overflow-y: auto;
   }
   .emd-timerchip {
     flex-shrink: 0;
   }
   .emd-timerchip__label {
-    max-width: 150px;
+    flex: 1;
+    max-width: none;
   }
   /* Skjermen rundt ruller ikke, så avslutningen gjør det selv når den er høyere enn telefonen. */
   .emd-cook__end {
