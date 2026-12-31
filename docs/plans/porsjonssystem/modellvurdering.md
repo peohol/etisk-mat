@@ -17,8 +17,8 @@
 Middagene med tilbehør har en midterste verdi på 533 kcal i E. Det er litt under referansen på 600. Det er greit, for 600 er et
 sammenligningstall og ikke et mål hver rett skal treffe.
 
-**Fire retter ligger utenfor kontrollen også med E,** mot 11 i dag. Alle har en begrunnelse. Ris med svarte bønner og frittata har litt
-lite energi. Ris med tofu og arme riddere veier lite: den første er energitett, og hos den andre er pålegget ikke med.
+**Fire retter ligger utenfor kontrollen også med E,** mot 11 i dag. Alle har en begrunnelse. Ris med svarte bønner har
+314 kcal, rundt en femtedel under grensen på 400. Frittata har litt lite energi også med frukt til. Ris med tofu og arme riddere veier lite: den første er energitett, og hos den andre er pålegget ikke med.
 
 ## Det simuleringen ikke viser
 
@@ -41,7 +41,7 @@ lite energi. Ris med tofu og arme riddere veier lite: den første er energitett,
 1. **Kjent tilbehør trekkes fra måltidets energi: støttes.** Forutsetningen er at listen er fullstendig. Er bare salaten på 25 kcal ført opp til en fisk
    som også trenger poteter, venter regelen nesten et helt måltid av fisken og varsler feil. Den som vurderer, må føre opp det mettende tilbehøret også.
 2. **Øvre grenser foran nedre når ingenting passer: støttes.** Det hindrer både fire kilo suppe og 1300 kcal pasta.
-   For ris med svarte bønner foreslår regelen to porsjoner, som vi også valgte. Retten har fortsatt litt lite energi og får et begrunnet unntak.
+   For ris med svarte bønner foreslår regelen to porsjoner, som vi også valgte. Retten har fortsatt lite energi (314 kcal mot nedre grense på 400) og får et begrunnet unntak.
 3. **Vannrik mat godtas ned til 85 %: støttes,** med forbeholdet om overtilpasning over.
 
 ## Personlig kcal-mål
