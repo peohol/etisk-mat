@@ -1,3 +1,4 @@
+import { POSSIBLE_DENSITY } from "../ingredientLinePresentation";
 import { packageWeightGrant } from "../packageWeightNote";
 import {
   displayToCanonical,
@@ -326,20 +327,43 @@ function smallerPieces(line: CandidateLine, grams: number | undefined): Quantity
   );
 }
 
+/** Brukes væsken varen selges i? Sier ikke oppskriften det, kan regelen for ingrediensen gjøre det. */
+export const liquidOf = ({ liquid, rule }: CandidateLine): CandidateLine["liquid"] =>
+  liquid ?? (rule.weighedDrained ? "drained" : undefined);
+
+/** Antallet i oppskriften når det er pakningen selv som telles, og vekten ikke sier at den er av en annen størrelse. */
+function countedPacks(
+  line: CandidateLine,
+  scale: number,
+  { unit, netGrams, netMl }: IngredientPack,
+): number | null {
+  if (line.displayQuantity === undefined || line.countedUnit !== unit) return null;
+  const { grams, ml } = scaledMassAndVolume(line, 1 / line.displayQuantity);
+  const packGrams = netGrams ?? grams;
+  const packMl = netMl ?? ml;
+  const [lowest, highest] = POSSIBLE_DENSITY.liquid;
+  const isOtherSize =
+    packGrams !== undefined &&
+    packMl !== undefined &&
+    (packGrams / packMl < lowest || packGrams / packMl > highest);
+  return isOtherSize ? null : line.displayQuantity * scale;
+}
+
 /**
  * Hvor mange av hver pakning mengden tilsvarer, uavrundet. Regnes uten væske når væsken helles av, ellers i netto
  * mengde. En pakning som ikke kan sammenlignes med linjen, er `null`. Det gjelder også en vare i væske når vi ikke vet
- * om væsken brukes: en pakke mozzarella på 225 g har bare 125 g ost.
+ * om væsken brukes. Er den ene oppgitt i gram og den andre i ml, uten at tettheten er kjent, gjelder antallet når
+ * oppskriften selv teller pakninger: «1 boks» kokosmelk.
  */
-export function packShares(
-  line: CandidateLine,
-  { grams, ml }: { grams?: number; ml?: number },
-): (number | null)[] {
-  return (line.rule.packs ?? []).map(({ netGrams, netMl, drainedGrams }) => {
-    const drained = line.liquid === "drained" ? drainedGrams : undefined;
-    if (drainedGrams !== undefined && line.liquid === undefined) return null;
+export function packShares(line: CandidateLine, scale: number): (number | null)[] {
+  const { grams, ml } = measuredAmount(line, scale);
+  const liquid = liquidOf(line);
+  return (line.rule.packs ?? []).map((pack) => {
+    const { netGrams, netMl, drainedGrams } = pack;
+    const drained = liquid === "drained" ? drainedGrams : undefined;
+    if (drainedGrams !== undefined && liquid === undefined) return null;
     // Er vekten på linjen alt uten væske, kan den bare sammenlignes med en pakning der vi vet hva som er igjen.
-    if (line.liquid === "drained" && line.edibleFraction === undefined && drained === undefined)
+    if (liquid === "drained" && line.edibleFraction === undefined && drained === undefined)
       return null;
     const need =
       drained !== undefined && grams !== undefined
@@ -347,18 +371,16 @@ export function packShares(
         : netMl !== undefined
           ? ml
           : grams;
-    return need === undefined ? null : need / (drained ?? netGrams ?? netMl!);
+    return need === undefined
+      ? countedPacks(line, scale, pack)
+      : need / (drained ?? netGrams ?? netMl!);
   });
 }
 
-function wholePacks(
-  line: CandidateLine,
-  amount: { grams?: number; ml?: number },
-  cost: number,
-): QuantityCandidate[] {
+function wholePacks(line: CandidateLine, scale: number, cost: number): QuantityCandidate[] {
   // Et intervall sier at mengden er fri, så det vises i mengden selv og ikke som «1–2 pakker».
   if (line.displayQuantityMin !== undefined) return [];
-  return packShares(line, amount).flatMap((exact, index) =>
+  return packShares(line, scale).flatMap((exact, index) =>
     exact === null
       ? []
       : neighbours(exact, 1).map((quantity) => {
@@ -401,7 +423,7 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
   const switchCost = (unit: DisplayUnit) => (unit === measured ? 0 : COST.otherMeasure);
   const preference = (measure: NonNullable<LineQuantityRule["measure"]>) =>
     rule.measure === undefined || rule.measure === measure ? 0 : COST.unpreferredMeasure;
-  const packs = wholePacks(line, { grams, ml }, preference("count"));
+  const packs = wholePacks(line, scale, preference("count"));
   // Uten hele pakninger må noe veies, og resten av pakningen blir stående. Et intervall går aldri opp i pakninger.
   const opened =
     rule.packs?.length && line.displayQuantityMin === undefined

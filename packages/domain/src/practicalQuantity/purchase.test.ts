@@ -61,6 +61,38 @@ describe("det man må kjøpe", () => {
     expect(buy(grams(480, { packs: [box(400)] }, { liquid: "drained" }))).toBeNull();
   });
 
+  it("regner vekten av ost i lake som selve osten når oppskriften ikke sier noe om laken", () => {
+    const pack: IngredientPack = { ...box(225, 125), unit: "pakke" };
+    // 142 g ost er mer enn de 125 g i én pakke, selv om pakken veier 225 g med laken.
+    expect(buy(grams(142, { packs: [pack], weighedDrained: true }))).toBe("2×225");
+    expect(buy(grams(71, { packs: [pack], weighedDrained: true }))).toBe("1×225");
+    expect(buy(grams(71, { packs: [pack] }))).toBeNull();
+  });
+
+  it("bruker antallet når oppskriften teller bokser og tettheten er ukjent", () => {
+    const packs: IngredientPack[] = [{ unit: "boks", netMl: 400, basis: "judged" }];
+    const cans = (displayQuantity: number, change: Partial<CandidateLine>) =>
+      line({
+        displayUnit: "stk",
+        displayQuantity,
+        countedUnit: "boks",
+        rule: { packs },
+        ...change,
+      });
+    expect(buy(cans(1, { canonicalGrams: 380 }))).toBe("1×400");
+    expect(buy(cans(1.5, { canonicalGrams: 570 }), cans(1, {}))).toBe("3×400");
+    // En boks på 800 g er ikke en boks på 400 ml, og en pose er ikke en boks.
+    expect(buy(cans(1, { canonicalGrams: 800 }))).toBeNull();
+    expect(buy(cans(1, { countedUnit: "pose" }))).toBeNull();
+  });
+
+  it("velger samme størrelse som oppskriften når flere dekker behovet", () => {
+    const packs = [box(390), box(400)];
+    expect(buy(grams(400, { packs }))).toBe("1×400");
+    expect(buy(grams(390, { packs }))).toBe("1×390");
+    expect(buy(grams(1040, { packs }))).toBe("3×390");
+  });
+
   it("legger sammen delte stykker og regner vekt om med stykkvekten", () => {
     const rule = { loose: true } as const;
     const half = line({ displayUnit: "stk", displayQuantity: 0.5, gramPerPiece: 150, rule });

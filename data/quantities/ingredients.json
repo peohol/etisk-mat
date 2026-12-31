@@ -99,6 +99,7 @@
       "down": 0.25
     },
     "leftover": "high",
+    "weighedDrained": true,
     "packs": [
       {
         "unit": "pakke",

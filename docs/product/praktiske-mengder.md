@@ -87,13 +87,15 @@ Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler n
 | `pinchMl` | ml, høyst 0,6 | Er den så sterk at ⅛ ts er for mye når retten lages til få? Da vises den som «1 klype» under ⅛ ts, og tallet sier hvor mye en klype er |
 | `strictSpoon` | `true` | Er den et hevemiddel? Da gjelder toleransen også under ⅛ ts |
 | `leftover` | `none`, `low`, `medium`, `high` | Går resten av en oppskåret eller åpnet vare til spille? Basisvarer er `none` |
+| `weighedDrained` | `true` | Ligger varen i væske som oppskrifter aldri regner med, som laken rundt fersk mozzarella? |
 | `loose` | `true` | Kan den kjøpes enkeltvis? |
 | `packs` | `unit`, `netGrams` eller `netMl`, `drainedGrams`, `ean`, `checkedAt`, `basis` | Hvilke pakninger er vanlige, og er vekten kontrollert? |
 | `basis` | `documented`, `judged` | Fra en kilde, eller faglig skjønn? |
 
 En pakning som er `documented`, må ha strekkode, og vekten må stemme med prisraden. En pakning man ikke kjenner, oppgis
 ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto vekt når den brukes.
-Har pakningen `drainedGrams`, og oppskriften ikke sier om væsken brukes, velges den ikke.
+Har pakningen `drainedGrams`, og verken oppskriften eller `weighedDrained` sier om væsken brukes, velges den ikke.
+Er linjen i gram og pakningen i ml uten kjent tetthet, gjelder antallet når oppskriften selv teller pakninger («1 boks»).
 
 ### Faglige valg
 
