@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import { lasagneView, recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
- * Pico de gallo måler hovedråvaren i volum («2 cups chopped tomato»), og ingen godkjent kilde har vekt
- * for hakket, fersk tomat. Den gamle vekten (360 g) var anslått av modellen (#695). Da skal retten mangle
- * kcal-grunnlag, ikke få et tall. De andre ml-linjene veies fortsatt med FAO-tetthet (ADR 0127).
+ * Pico de gallo måler hovedråvaren i volum («2 cups chopped tomato»). Matvaretabellen og FAO har ingen vekt for hakket,
+ * fersk tomat, så retten manglet kcal-grunnlag til USDA ble godkjent som reserve (#695, ADR 20261231-d6v7).
  */
-describe("web-skårvisning: Pico de gallo uten vekt for tomaten (#695)", () => {
-  it("får ikke et kcal-grunnlag når hovedråvaren mangler kildebelagt vekt", () => {
-    const view = recipeViewBySlug("pico-de-gallo");
-    expect(view).toBeDefined();
-    expect(view!.energyPerServingKcal).toBeNull();
+describe("web-skårvisning: Pico de gallo med vekten av hakket tomat fra USDA", () => {
+  it("får et kcal-grunnlag når hovedråvaren har kildebelagt vekt", () => {
+    // Tomaten alene er 473 ml ÷ 236,588 ml × 180 g = 360 g, og 360 g × 12 kcal ÷ 100 = 43 kcal. De andre linjene
+    // gir 35 kcal, så retten har 78 kcal delt på 6 porsjoner.
+    expect(recipeViewBySlug("pico-de-gallo")!.energyPerServingKcal).toBe(13);
   });
 });
 

@@ -6,6 +6,7 @@ import {
   type UsdaNutrientId,
 } from "./usdaTable";
 import { type UsdaDataset, UsdaFoodRow } from "./usdaDataset";
+import type { UsdaWeightDataset } from "./usdaWeights";
 
 /** Filene i USDAs nedlastingspakke for SR Legacy som importen leser. */
 export const USDA_FILES = [
@@ -197,4 +198,51 @@ export function formatUsdaDataset({ foods, ...rest }: UsdaDataset): string {
   const head = JSON.stringify(rest, null, 2).replace(/\n\}$/, "");
   const lines = foods.map((food) => `    ${JSON.stringify(food)}`).join(",\n");
   return `${head},\n  "foods": [${lines ? `\n${lines}\n  ` : ""}]\n}\n`;
+}
+
+/** Filene `import-usda-weights` leser. */
+export const USDA_WEIGHT_FILES = ["food.csv", "food_portion.csv"] as const;
+
+/** Vektene for husholdningsmål, for de oppgitte matvarene. Mangler én av dem hos USDA, stopper importen. */
+export function buildUsdaWeights(
+  files: Record<(typeof USDA_WEIGHT_FILES)[number], string>,
+  fdcIds: readonly string[],
+  meta: { sourceFile: string; retrievedAt: string },
+): UsdaWeightDataset {
+  const names = new Map(
+    readCsv(files["food.csv"], "food.csv", ["fdc_id", "description"]).map((row) => [
+      row.fdc_id,
+      row.description,
+    ]),
+  );
+  const portions = readCsv(files["food_portion.csv"], "food_portion.csv", [
+    "fdc_id",
+    "amount",
+    "modifier",
+    "gram_weight",
+  ]);
+  const foods = [...fdcIds].sort().map((fdcId) => {
+    const measures = portions
+      .filter((row) => row.fdc_id === fdcId)
+      .map((row) => ({
+        amount: Number(row.amount),
+        measure: row.modifier,
+        grams: Number(row.gram_weight),
+      }));
+    const description = names.get(fdcId);
+    if (!description || measures.length === 0) {
+      throw new Error(`USDA har ingen vekter for matvare ${fdcId}.`);
+    }
+    return { fdcId, description, measures };
+  });
+  return {
+    _meta: {
+      description:
+        "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
+      sourceRecordId: USDA_SOURCE_RECORD_ID,
+      ...meta,
+      contentHash: computeSnapshotHash(foods),
+    },
+    foods,
+  };
 }

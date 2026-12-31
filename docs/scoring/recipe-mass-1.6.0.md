@@ -38,6 +38,7 @@ målet. Naturris har ingen egen tetthet hos FAO og bruker den for vanlig kokt ri
 
 ## Versjoner
 
+- **[1.7.0](recipe-mass-1.7.0.md) (31.12.2026):** USDA som reserve for vekt, og egen vekt for varianter.
 - **1.6.0 (28.12.2026):** ris og pasta målt ferdig kokt regnes om til tørr vekt.
 - **1.5.0 (28.12.2026):** det som er blandet i strøet, følger strøet.
 - **1.4.0 (28.12.2026):** store og små stykker får kildens vekt for størrelsen.

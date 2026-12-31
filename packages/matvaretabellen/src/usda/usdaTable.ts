@@ -6,7 +6,7 @@ import type { RawFood } from "../rawSchema";
 /**
  * USDA FoodData Central som reserve for næring når Matvaretabellen mangler matvaren (#941). Bare
  * utgaven SR Legacy brukes: laboratoriebaserte tall for vanlige matvarer, avsluttet i 2018, så tallene
- * endrer seg ikke. Kilden er godkjent bare for næring; vekt og spiselig andel hentes ikke herfra.
+ * endrer seg ikke. Vektene ligger for seg (`usdaWeights.ts`, ADR 20261231-d6v7). Spiselig andel hentes ikke herfra.
  */
 export const USDA_SOURCE_RECORD_ID = "src-usda-fooddata-central";
 export const USDA_TITLE = "USDA FoodData Central";

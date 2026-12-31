@@ -31,10 +31,10 @@ Kilder (samme som appen bruker, lest direkte fra råfilene i repoet):
 | Dill | 1 ss (15 ml) | 15 ml × 0,12 g/ml (06.120: 1 dl = 12 g) | 1,80 |
 | Olivenolje | 2 ss (30 ml) | 30 ml × 0,90 g/ml (08.019: 1 dl = 90 g) | 27,00 |
 | Sitronsaft (valgfri) | 4 ss (60 ml) | 60 ml × 1,00 g/ml (06.729: 1 dl = 100 g) | 60,00 |
-| Agurk | 2 stk (små) | 2 stk × 325 g (06.010: 1 stk = 325 g) | 650,00 |
+| Agurk | 2 stk (små) | 2 stk × 158 g (USDA 169225: 1 small = 158 g) | 316,00 |
 | Salt | 1 ts (5 ml) | 5 ml × 1,30 g/ml (12.022: 1 dl = 130 g) | 6,50 |
 | Pepper (valgfri) | ¼ ts (1,25 ml) | 1,25 ml × 0,60 g/ml (12.111: 1 ts = 3 g, 1 ts = 5 ml) | 0,75 |
-| **Sum** | | | **1 118,05** |
+| **Sum** | | | **784,05** |
 
 ## 2. Næring
 
@@ -60,12 +60,12 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Dill | 1,80 | 0,86 | 0,06 | 0,02 | 0,00 | 0,09 | 0,09 | 0,04 | 0,002 |
 | Olivenolje | 27,00 | 240,84 | 0,05 | 26,73 | 3,78 | 0,00 | 0,00 | 0,00 | 0,000 |
 | Sitronsaft (valgfri) | 60,00 | 4,80 | 0,18 | 0,00 | 0,00 | 0,96 | 0,96 | 0,06 | 0,000 |
-| Agurk | 650,00 | 58,50 | 5,20 | 0,00 | 0,00 | 8,45 | 8,45 | 2,60 | 0,000 |
+| Agurk | 316,00 | 28,44 | 2,53 | 0,00 | 0,00 | 4,11 | 4,11 | 1,26 | 0,000 |
 | Salt | 6,50 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 6,389 |
 | Pepper (valgfri) | 0,75 | 2,08 | 0,08 | 0,02 | 0,01 | 0,29 | 0,00 | 0,19 | 0,001 |
-| **Sum** | **1 118,05** | **568,20** | **20,92** | **39,09** | **11,72** | **31,90** | **29,85** | **3,12** | **6,752** |
-| **Per porsjon (÷ 4)** | **279,51** | **142,050** | **5,231** | **9,772** | **2,931** | **7,976** | **7,464** | **0,781** | **1,688** |
-| Vist (2 gjeldende siffer) | 280 | 140 | 5,2 | 9,8 | 2,9 | 8,0 | 7,5 | 0,78 | 1,7 |
+| **Sum** | **784,05** | **538,14** | **18,25** | **39,09** | **11,72** | **27,56** | **25,51** | **1,79** | **6,752** |
+| **Per porsjon (÷ 4)** | **196,01** | **134,535** | **4,563** | **9,772** | **2,931** | **6,891** | **6,378** | **0,447** | **1,688** |
+| Vist (2 gjeldende siffer) | 200 | 130 | 4,6 | 9,8 | 2,9 | 6,9 | 6,4 | 0,45 | 1,7 |
 
 ## 3. Klimaavtrykk
 
@@ -76,12 +76,12 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Dill | 1,80 | P&N «Other Vegetables» (stedfortreder for ferske urter) | 0,53 | 0,0010 |
 | Olivenolje | 27,00 | P&N «Olive Oil» | 5,42 | 0,1463 |
 | Sitronsaft (valgfri) | 60,00 | P&N «Citrus Fruit» | 0,39 | 0,0234 |
-| Agurk | 650,00 | P&N «Other Vegetables» | 0,53 | 0,3445 |
+| Agurk | 316,00 | P&N «Other Vegetables» | 0,53 | 0,1675 |
 | Salt | 6,50 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | Pepper (valgfri) | 0,75 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
-| **Sum** | | | | **1,6552** |
-| **Per porsjon (÷ 4)** | | | | **0,4138** (vist: 0,41 kg) |
-| Intensitet (sum ÷ masse med klimatall 1 110,80 g) | | | | 1,490 kg CO2e per kg |
+| **Sum** | | | | **1,4782** |
+| **Per porsjon (÷ 4)** | | | | **0,3695** (vist: 0,37 kg) |
+| Intensitet (sum ÷ masse med klimatall 776,80 g) | | | | 1,903 kg CO2e per kg |
 
 ## 4. Pris
 
@@ -96,25 +96,25 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 | Dill | 1,80 | Dill 40g pakke, SPAR, 34,90 kr / 0,04 kg | 26.12. | 872,50 | 90 % | 1,745 | 1,745 | 1,745 |
 | Olivenolje | 27,00 | Olivenolje 1l First Price, Meny, 89,90 kr / (1 l × 0,90 kg/l) | 26.12. | 99,89 | – | 2,697 | 2,697 | 5,994 |
 | Sitronsaft (valgfri) | 60,00 | Sitronsaft 115ml Sicilia, Meny, 25,90 kr / (0,115 l × 1,00 kg/l) | 26.12. | 225,22 | – | 13,513 | 5,988 | 13,513 |
-| Agurk | 650,00 | Agurk Norge, 1 stk, Oda, 34,90 kr / (1 stk × 0,325 kg) | 26.12. | 107,38 | – | 69,800 | 69,800 | 69,800 |
+| Agurk | 316,00 | Agurk Norge, 1 stk, Oda, 34,90 kr / (1 stk × 0,325 kg) | 26.12. | 107,38 | – | 33,934 | 33,934 | 33,934 |
 | Salt | 6,50 | HUSHOLDNINGSSALT M/jod 1 kg, Bunnpris, 16,90 kr / 1 kg | 26.12. | 16,90 | – | 0,110 | 0,110 | 0,216 |
 | Pepper (valgfri) | 0,75 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,456 | 0,213 | 0,536 |
-| **Sum** | 1 118,05 |  |  |  |  | **107,792** | 97,174 | 113,042 |
-| **Per porsjon (÷ 4)** |  |  |  |  |  | **26,948** | 24,294 | 28,261 |
+| **Sum** | 784,05 |  |  |  |  | **71,925** | 61,308 | 77,176 |
+| **Per porsjon (÷ 4)** |  |  |  |  |  | **17,981** | 15,327 | 19,294 |
 | Massedekning for pris | | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
 
 - **Sitronsaft og pepper er valgfrie**, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).
-- **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og pris.
+- **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker USDAs vekt av en liten agurk, 158 g (rettet 31.12.2026, [ADR 20261231-d6v7](../../adr/20261231-d6v7-usda-som-reserve-for-vekt.md)). Den gjelder skrelt agurk, for USDA har ingen liten agurk med skall, så vekten er heller lav enn høy.
 - **Salt:** Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.
 - Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.
 - **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får tallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e), så klimatallet er komplett. Klimabeviset ligger i databasen og er eksportert til [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json), så fasittesten ser det ([#635](https://github.com/peohol/etisk-mat/issues/635)).
-- **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 2 stk à 34,90 kr = 69,80 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645).
+- **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 316 g × 107,38 kr/kg = 33,93 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645).
 
 ## Sammenligning med appen
 
-Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f600bf`, 2026-12-13) etter at fasiten var ferdig.
+Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f600bf`, 2026-12-13) etter at fasiten var ferdig. Tabellen gjelder fasiten før agurkvekten ble rettet 31.12.2026; fasittesten sammenligner tallene som gjelder nå.
 
 | Størrelse per porsjon | Fasit | Appen | Vurdering |
 |---|---:|---:|---|

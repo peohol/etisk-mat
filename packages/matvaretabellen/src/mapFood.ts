@@ -16,6 +16,7 @@ import type { RawPortion, Snapshot, SnapshotRow } from "./rawSchema";
 import { MATVARETABELLEN_TITLE } from "./sourceInfo";
 import { cookedFormFor } from "./cookedForm";
 import { soldEdibleFractionByFoodId } from "./ediblePart";
+import { withReserveWeights } from "./reserveWeights";
 import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
@@ -770,7 +771,7 @@ export function mapRowWithSelection(
     description:
       `Næringsverdier fra ${table.title} (matvarekode ${raw.foodId}: ` +
       `«${raw.foodName}»), oppgitt per 100 g.`,
-    ...portionMeasures,
+    ...withReserveWeights(selection.canonicalName, portionMeasures),
     // Spiselig andel (issue #645). Sporbar til matvaren og kildekoden i den versjonerte tabellen. Kodene i
     // disse tabellene er Matvaretabellens.
     ...(fromMatvaretabellen

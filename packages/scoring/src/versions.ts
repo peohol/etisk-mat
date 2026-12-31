@@ -238,10 +238,11 @@ export const FORMULA_VERSIONS = {
    * (1.0.0). 1.2.0 (#869) regner bare med panering som fester seg. 1.3.0 (#910) trekker fra væsken i
    * hermetikk oppgitt med boksens vekt. 1.4.0 (#918) bruker kildens vekt for store og små stykker når
    * oppskriften oppgir størrelsen. 1.5.0 (#919) regner det som er blandet i strøet, med samme andel som
-   * strøet. 1.6.0 (#932) regner ris og pasta målt ferdig kokt om til tørr vekt. Se
-   * docs/scoring/recipe-mass-1.6.0.md.
+   * strøet. 1.6.0 (#932) regner ris og pasta målt ferdig kokt om til tørr vekt. 1.7.0 (ADR 20261231-d6v7)
+   * bruker USDA som reserve for vekt, og egen vekt for varianter som bakepotet og makaroni. Se
+   * docs/scoring/recipe-mass-1.7.0.md.
    */
-  recipeMass: "recipe-mass@1.6.0",
+  recipeMass: "recipe-mass@1.7.0",
 } as const;
 
 export type FormulaKey = keyof typeof FORMULA_VERSIONS;

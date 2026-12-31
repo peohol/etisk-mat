@@ -15,7 +15,8 @@
     "acquire-edible-part": "tsx src/scripts/acquireEdiblePart.ts",
     "acquire-animal-share": "tsx src/scripts/acquireAnimalShare.ts",
     "acquire-cooked-form": "tsx src/scripts/acquireCookedForm.ts",
-    "import-usda": "tsx src/scripts/importUsda.ts"
+    "import-usda": "tsx src/scripts/importUsda.ts",
+    "import-usda-weights": "tsx src/scripts/importUsdaWeights.ts"
   },
   "dependencies": {
     "@etisk-mat/density": "workspace:*",

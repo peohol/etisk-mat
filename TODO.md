@@ -58,7 +58,14 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([modell og simulering](docs/scoring/value-for-money-1.0.0.md)). P50 er i 2026-kroner og vurderes på nytt når
       matprisene har steget merkbart.
 - [ ] Et bedre porsjonssystem, bestilt av Peder: [utredning, simulering og plan](docs/plans/porsjonssystem/README.md)
-      er ferdig. Innføringen venter på Peders ja til retningen.
+      er vedtatt og innføres steg for steg.
+  - [x] Steg 1: USDA som reserve for vekt, og tolv rettede mengder
+        ([ADR 20261231-d6v7](docs/adr/20261231-d6v7-usda-som-reserve-for-vekt.md)). Når de nye versjonene er synlige på
+        nettstedet, regnes fasiten for falafel, ris med tofu og laks med chilisaus på nytt
+  - [ ] Steg 2: grunnmur for standardporsjonen
+  - [ ] Steg 3: standardporsjoner i alle rettene, ti med nytt antall, og samme regel for ris til servering i alle retter
+  - [ ] Steg 4: kcal-målet gjelder måltidet
+  - [ ] Steg 5: publisering krever vurdert standardporsjon
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
       prøvd i Safari.
 - [x] Mørk modus på hele nettstedet, bestilt av Peder. Teksturene fra materialverkstedet tas ikke i bruk

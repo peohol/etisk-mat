@@ -17,6 +17,7 @@ export * from "./snapshotHash";
 export * from "./provenance";
 export * from "./matchFood";
 export * from "./resolveMassFacts";
+export * from "./reserveWeights";
 export * from "./ingredientDataBorrows";
 export * from "./nutritionLenders";
 export * from "./acquireFood";

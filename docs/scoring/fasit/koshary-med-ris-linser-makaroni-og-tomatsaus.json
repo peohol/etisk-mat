@@ -1,12 +1,13 @@
 {
   "recipeSlug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av makaronien rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 05.212, 06.104",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
     "Klima der AGRIBALYSE er oppgitt: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
     "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt, for hermetikk uten væske",
-    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 937)"
+    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 937)",
+    "Vekten av makaroni: FAO/INFOODS Density Database 2.0, packages/density/src/fixtures/fao-infoods-density.json"
   ],
   "servings": 7,
   "tolerance": {
@@ -185,70 +186,70 @@
         "sourceLines": ["1 cup elbow macaroni"]
       },
       "grams": {
-        "value": 82.95,
-        "source": "Matvaretabellen 05.016 «Pasta, naturell, tørr»: 1 dl = 35 g",
-        "calculation": "1 cup = 237 ml; 237 ml × 35 g ÷ 100 ml = 82,95 g"
+        "value": 92.43,
+        "source": "FAO/INFOODS Density Database 2.0 «Pasta, short macaroni style, raw»: 0,39 g/ml",
+        "calculation": "1 cup = 237 ml; 237 ml × 0,39 g/ml = 92,43 g"
       },
       "values": {
         "kcal": {
-          "value": 287.8365,
+          "value": 320.7321,
           "source": "Matvaretabellen 05.016: 347 kcal per 100 g",
-          "calculation": "82,95 g × 347 ÷ 100 = 287,8365 kcal"
+          "calculation": "92,43 g × 347 ÷ 100 = 320,7321 kcal"
         },
         "g_protein": {
-          "value": 9.87105,
+          "value": 10.99917,
           "source": "Matvaretabellen 05.016: 11,9 g per 100 g",
-          "calculation": "82,95 g × 11,9 ÷ 100 = 9,87105 g"
+          "calculation": "92,43 g × 11,9 ÷ 100 = 10,99917 g"
         },
         "g_fat": {
-          "value": 1.07835,
+          "value": 1.20159,
           "source": "Matvaretabellen 05.016: 1,3 g per 100 g",
-          "calculation": "82,95 g × 1,3 ÷ 100 = 1,07835 g"
+          "calculation": "92,43 g × 1,3 ÷ 100 = 1,20159 g"
         },
         "g_saturated_fat": {
-          "value": 0.08295,
+          "value": 0.09243,
           "source": "Matvaretabellen 05.016: 0,1 g per 100 g",
-          "calculation": "82,95 g × 0,1 ÷ 100 = 0,08295 g"
+          "calculation": "92,43 g × 0,1 ÷ 100 = 0,09243 g"
         },
         "g_carbohydrate": {
-          "value": 57.8991,
+          "value": 64.51614,
           "source": "Matvaretabellen 05.016: 69,8 g per 100 g",
-          "calculation": "82,95 g × 69,8 ÷ 100 = 57,8991 g"
+          "calculation": "92,43 g × 69,8 ÷ 100 = 64,51614 g"
         },
         "g_sugar": {
-          "value": 0.41475,
+          "value": 0.46215,
           "source": "Matvaretabellen 05.016: 0,5 g per 100 g",
-          "calculation": "82,95 g × 0,5 ÷ 100 = 0,41475 g"
+          "calculation": "92,43 g × 0,5 ÷ 100 = 0,46215 g"
         },
         "g_fiber": {
-          "value": 3.318,
+          "value": 3.6972,
           "source": "Matvaretabellen 05.016: 4 g per 100 g",
-          "calculation": "82,95 g × 4 ÷ 100 = 3,318 g"
+          "calculation": "92,43 g × 4 ÷ 100 = 3,6972 g"
         },
         "g_salt": {
           "value": 0.0,
           "source": "Matvaretabellen 05.016: 0 g per 100 g",
-          "calculation": "82,95 g × 0 ÷ 100 = 0 g"
+          "calculation": "92,43 g × 0 ÷ 100 = 0 g"
         },
         "kg_co2e": {
-          "value": 0.1302315,
+          "value": 0.1451151,
           "source": "Poore & Nemecek (2018) Wheat & Rye (Bread): 1,57 kg CO2e per kg",
-          "calculation": "82,95 g × 1,57 ÷ 1000 = 0,130232 kg CO2e"
+          "calculation": "92,43 g × 1,57 ÷ 1000 = 0,145115 kg CO2e"
         },
         "nok": {
-          "value": 3.79911,
+          "value": 4.233294,
           "source": "DB-prisrad (ingredient_price_snapshots a164b9ed, Kassalapp 26.12.2026): «Pasta Penne 500g Eldorado», Meny, 22,9 kr (45,8 kr/kg)",
-          "calculation": "82,95 g × 45,8 kr/kg ÷ 1000 = 3,79911 kr"
+          "calculation": "92,43 g × 45,8 kr/kg ÷ 1000 = 4,233294 kr"
         },
         "nok_low": {
-          "value": 2.480205,
+          "value": 2.763657,
           "source": "DB-prisrad (ingredient_price_snapshots a164b9ed, Kassalapp 26.12.2026): nedre spenn i prisraden (29,9 kr/kg)",
-          "calculation": "82,95 g × 29,9 kr/kg ÷ 1000 = 2,480205 kr"
+          "calculation": "92,43 g × 29,9 kr/kg ÷ 1000 = 2,763657 kr"
         },
         "nok_high": {
-          "value": 7.44891,
+          "value": 8.300214,
           "source": "DB-prisrad (ingredient_price_snapshots a164b9ed, Kassalapp 26.12.2026): øvre spenn i prisraden (89,8 kr/kg)",
-          "calculation": "82,95 g × 89,8 kr/kg ÷ 1000 = 7,44891 kr"
+          "calculation": "92,43 g × 89,8 kr/kg ÷ 1000 = 8,300214 kr"
         }
       }
     },
@@ -819,39 +820,39 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 309.02,
+      "value": 313.71937143,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(650,328 + 529,8135 + 287,8365 + 255,012 + 24 + 240,84 + 141,12 + 25,68 + 8,31 + 0,2) ÷ 7 porsjoner = 309,02 kcal"
+      "calculation": "(650,328 + 529,8135 + 320,7321 + 255,012 + 24 + 240,84 + 141,12 + 25,68 + 8,31 + 0,2) ÷ 7 porsjoner = 313,719371 kcal"
     },
     "g_protein": {
-      "value": 13.4425,
+      "value": 13.60366,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(14,7888 + 41,29725 + 9,87105 + 17,8224 + 0,8 + 0,054 + 8,064 + 1,068 + 0,312 + 0,02) ÷ 7 porsjoner = 13,4425 g"
+      "calculation": "(14,7888 + 41,29725 + 10,99917 + 17,8224 + 0,8 + 0,054 + 8,064 + 1,068 + 0,312 + 0,02) ÷ 7 porsjoner = 13,60366 g"
     },
     "g_fat": {
-      "value": 5.72239286,
+      "value": 5.73999857,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,3272 + 4,029 + 1,07835 + 5,1192 + 0 + 26,73 + 0,336 + 1,338 + 0,099 + 0) ÷ 7 porsjoner = 5,722393 g"
+      "calculation": "(1,3272 + 4,029 + 1,20159 + 5,1192 + 0 + 26,73 + 0,336 + 1,338 + 0,099 + 0) ÷ 7 porsjoner = 5,739999 g"
     },
     "g_saturated_fat": {
-      "value": 0.72306429,
+      "value": 0.72441858,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,1896 + 0,4029 + 0,08295 + 0,474 + 0 + 3,78 + 0 + 0,09 + 0,042 + 0) ÷ 7 porsjoner = 0,723064 g"
+      "calculation": "(0,1896 + 0,4029 + 0,09243 + 0,474 + 0 + 3,78 + 0 + 0,09 + 0,042 + 0) ÷ 7 porsjoner = 0,724419 g"
     },
     "g_carbohydrate": {
-      "value": 45.18215714,
+      "value": 46.12744857,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(143,9064 + 58,8234 + 57,8991 + 24,5532 + 3,52 + 0 + 24,36 + 2,022 + 1,161 + 0,03) ÷ 7 porsjoner = 45,182157 g"
+      "calculation": "(143,9064 + 58,8234 + 64,51614 + 24,5532 + 3,52 + 0 + 24,36 + 2,022 + 1,161 + 0,03) ÷ 7 porsjoner = 46,127449 g"
     },
     "g_sugar": {
-      "value": 5.06238571,
+      "value": 5.06915714,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,1896 + 3,82755 + 0,41475 + 2,9388 + 3,52 + 0 + 24,36 + 0,138 + 0,018 + 0,03) ÷ 7 porsjoner = 5,062386 g"
+      "calculation": "(0,1896 + 3,82755 + 0,46215 + 2,9388 + 3,52 + 0 + 24,36 + 0,138 + 0,018 + 0,03) ÷ 7 porsjoner = 5,069157 g"
     },
     "g_fiber": {
-      "value": 11.3465,
+      "value": 11.40067143,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,896 + 46,3335 + 3,318 + 19,908 + 3,2 + 0 + 3,36 + 0,66 + 0,75 + 0) ÷ 7 porsjoner = 11,3465 g"
+      "calculation": "(1,896 + 46,3335 + 3,6972 + 19,908 + 3,2 + 0 + 3,36 + 0,66 + 0,75 + 0) ÷ 7 porsjoner = 11,400671 g"
     },
     "g_salt": {
       "value": 0.24385714,
@@ -859,24 +860,24 @@
       "calculation": "(0 + 0 + 0 + 0 + 0 + 0 + 1,68 + 0,024 + 0,003 + 0) ÷ 7 porsjoner = 0,243857 g"
     },
     "kg_co2e": {
-      "value": 0.292357,
+      "value": 0.29448323,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,84372 + 0,360596 + 0,130232 + 0,169692 + 0,04 + 0,14634 + 0,35112 + 0,0048) ÷ 7 porsjoner = 0,292357 kg CO2e"
+      "calculation": "(0,84372 + 0,360596 + 0,145115 + 0,169692 + 0,04 + 0,14634 + 0,35112 + 0,0048) ÷ 7 porsjoner = 0,294483 kg CO2e"
     },
     "nok": {
-      "value": 7.24883148,
+      "value": 7.31085777,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(3,40332 + 10,052355 + 3,79911 + 6,42744 + 2,970609 + 2,697 + 11,88 + 6,890909 + 1,823077 + 0,798) ÷ 7 porsjoner = 7,248831 kr"
+      "calculation": "(3,40332 + 10,052355 + 4,233294 + 6,42744 + 2,970609 + 2,697 + 11,88 + 6,890909 + 1,823077 + 0,798) ÷ 7 porsjoner = 7,310858 kr"
     },
     "nok_low": {
-      "value": 6.45613742,
+      "value": 6.49663056,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(3,40332 + 8,930278 + 2,480205 + 4,44612 + 2,970609 + 2,697 + 11,88 + 6,890909 + 0,85287 + 0,64165) ÷ 7 porsjoner = 6,456137 kr"
+      "calculation": "(3,40332 + 8,930278 + 2,763657 + 4,44612 + 2,970609 + 2,697 + 11,88 + 6,890909 + 0,85287 + 0,64165) ÷ 7 porsjoner = 6,496631 kr"
     },
     "nok_high": {
-      "value": 13.04394417,
+      "value": 13.16555903,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,94424 + 23,620012 + 7,44891 + 6,42744 + 4,186667 + 5,994 + 24,276 + 7,66668 + 2,14566 + 1,598) ÷ 7 porsjoner = 13,043944 kr"
+      "calculation": "(7,94424 + 23,620012 + 8,300214 + 6,42744 + 4,186667 + 5,994 + 24,276 + 7,66668 + 2,14566 + 1,598) ÷ 7 porsjoner = 13,165559 kr"
     }
   },
   "completeness": {
@@ -885,8 +886,8 @@
     "price": true
   },
   "notes": [
-    "Masse per porsjon: 156,4 g råvarer, med tørr ris, pasta og belgvekster, og bare vannet i sausen.",
-    "Pasta: Matvaretabellens 35 g per dl gjelder pasta generelt. Små albuemakaroni pakker seg tettere (en amerikansk kopp er vanligvis over 100 g), så pastamengden er trolig for lav.",
+    "Masse per porsjon: 157,8 g råvarer, med tørr ris, pasta og belgvekster, og bare vannet i sausen.",
+    "Pasta: Matvaretabellens 35 g per dl gjelder pasta generelt. Små albuemakaroni pakker seg tettere, så FAOs tall for makaroni brukes (39 g per dl).",
     "Linser: Matvaretabellen har ikke brune linser. Næring og vekt per dl er for grønne, tørre linser.",
     "Tomatpuré: klimatallet er for ferske tomater. Tomatpuré er konsentrert, så det egentlige tallet er trolig høyere (AGRIBALYSE har 2,42 for tomatkonsentrat).",
     "Hvitvinseddik: næring og vekt er lånt fra eplecidereddik, og prisen er for rødvinseddik.",

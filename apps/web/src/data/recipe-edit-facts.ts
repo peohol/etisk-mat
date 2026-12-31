@@ -6,14 +6,14 @@
 // korpuset, så en låne-tetthet regnes konservativt som «ikke oppløsbar» (sendes til agent) inntil
 // redigeringen ev. utvides til DB∪seed. Trygt: ingen stille tap, kun strengere gate.
 
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { matvaretabellenImport, withReserveWeights } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import type { IngredientEditFacts } from "@/data/recipe-edit-apply";
 
 const corpusIngredients = [
   ...matvaretabellenImport.ingredients,
   ...loadPipelineReference().ingredientDrafts,
-];
+].map((ingredient) => withReserveWeights(ingredient.canonicalName, ingredient));
 
 /** Kanonisk navn per korpus-ingrediens-id – for å gjengi ingredienslinjer med vanlige navn i editoren. */
 export const nameByIngredientId: ReadonlyMap<string, string> = new Map(
@@ -30,6 +30,9 @@ export const editFactsByIngredientId: ReadonlyMap<string, IngredientEditFacts> =
       ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
       ...(ingredient.gramPerPieceBySize !== undefined
         ? { gramPerPieceBySize: ingredient.gramPerPieceBySize }
+        : {}),
+      ...(ingredient.variantWeights !== undefined
+        ? { variantWeights: ingredient.variantWeights }
         : {}),
       ...(ingredient.gramPerCountedUnit !== undefined
         ? { gramPerCountedUnit: ingredient.gramPerCountedUnit }

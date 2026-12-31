@@ -1,12 +1,13 @@
 {
   "recipeSlug": "karrigryte-med-potet-og-kikerter",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av løken rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 05.212, 06.128, 06.701",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
     "Klima der AGRIBALYSE er oppgitt: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
     "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt, for hermetikk uten væske",
-    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 921)"
+    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 921)",
+    "Vekt der USDA er oppgitt: USDA FoodData Central, SR Legacy (april 2018), food_portion.csv, lest 31.12.2026 (ADR 20261231-d6v7)"
   ],
   "servings": 5,
   "tolerance": {
@@ -24,70 +25,70 @@
         "sourceLines": ["1 small onion"]
       },
       "grams": {
-        "value": 160.0,
-        "source": "Matvaretabellen 06.042 «Løk, gul, norsk, rå»: 1 stk = 160 g",
-        "calculation": "1 stk × 160 g = 160 g"
+        "value": 70,
+        "source": "USDA FoodData Central, SR Legacy (april 2018), FDC 170000 «Onions, raw»: 1 small = 70 g",
+        "calculation": "1 stk (liten) × 70 g = 70 g"
       },
       "values": {
         "kcal": {
-          "value": 48.0,
+          "value": 21.0,
           "source": "Matvaretabellen 06.042: 30 kcal per 100 g",
-          "calculation": "160 g × 30 ÷ 100 = 48 kcal"
+          "calculation": "70 g × 30 ÷ 100 = 21 kcal"
         },
         "g_protein": {
-          "value": 1.6,
+          "value": 0.7,
           "source": "Matvaretabellen 06.042: 1 g per 100 g",
-          "calculation": "160 g × 1 ÷ 100 = 1,6 g"
+          "calculation": "70 g × 1 ÷ 100 = 0,7 g"
         },
         "g_fat": {
           "value": 0.0,
           "source": "Matvaretabellen 06.042: 0 g per 100 g",
-          "calculation": "160 g × 0 ÷ 100 = 0 g"
+          "calculation": "70 g × 0 ÷ 100 = 0 g"
         },
         "g_saturated_fat": {
           "value": 0.0,
           "source": "Matvaretabellen 06.042: 0 g per 100 g",
-          "calculation": "160 g × 0 ÷ 100 = 0 g"
+          "calculation": "70 g × 0 ÷ 100 = 0 g"
         },
         "g_carbohydrate": {
-          "value": 7.04,
+          "value": 3.08,
           "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
-          "calculation": "160 g × 4,4 ÷ 100 = 7,04 g"
+          "calculation": "70 g × 4,4 ÷ 100 = 3,08 g"
         },
         "g_sugar": {
-          "value": 7.04,
+          "value": 3.08,
           "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
-          "calculation": "160 g × 4,4 ÷ 100 = 7,04 g"
+          "calculation": "70 g × 4,4 ÷ 100 = 3,08 g"
         },
         "g_fiber": {
-          "value": 6.4,
+          "value": 2.8,
           "source": "Matvaretabellen 06.042: 4 g per 100 g",
-          "calculation": "160 g × 4 ÷ 100 = 6,4 g"
+          "calculation": "70 g × 4 ÷ 100 = 2,8 g"
         },
         "g_salt": {
           "value": 0.0,
           "source": "Matvaretabellen 06.042: 0 g per 100 g",
-          "calculation": "160 g × 0 ÷ 100 = 0 g"
+          "calculation": "70 g × 0 ÷ 100 = 0 g"
         },
         "kg_co2e": {
-          "value": 0.08,
+          "value": 0.035,
           "source": "Poore & Nemecek (2018) Onions & Leeks: 0,5 kg CO2e per kg",
-          "calculation": "160 g × 0,5 ÷ 1000 = 0,08 kg CO2e"
+          "calculation": "70 g × 0,5 ÷ 1000 = 0,035 kg CO2e"
         },
         "nok": {
-          "value": 5.94121864,
+          "value": 2.59928315,
           "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): «Løk Gul 4stk 700g Strømpe», Meny, 25,9 kr (34,5333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
-          "calculation": "160 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 5,941219 kr"
+          "calculation": "70 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 2,599283 kr"
         },
         "nok_low": {
-          "value": 5.94121864,
+          "value": 2.59928315,
           "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): «Løk Gul 4stk 700g Strømpe», Meny, 25,9 kr (34,5333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
-          "calculation": "160 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 5,941219 kr"
+          "calculation": "70 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 2,599283 kr"
         },
         "nok_high": {
-          "value": 8.37333333,
+          "value": 3.66333333,
           "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): øvre spenn i prisraden (48,67 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
-          "calculation": "160 g ÷ 0,93 × 48,67 kr/kg ÷ 1000 = 8,373333 kr"
+          "calculation": "70 g ÷ 0,93 × 48,67 kr/kg ÷ 1000 = 3,663333 kr"
         }
       }
     },
@@ -645,14 +646,14 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 441.964,
+      "value": 436.564,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(48 + 6,36 + 44,6 + 27,09 + 794,2 + 132 + 214,32 + 943,25) ÷ 5 porsjoner = 441,964 kcal"
+      "calculation": "(21 + 6,36 + 44,6 + 27,09 + 794,2 + 132 + 214,32 + 943,25) ÷ 5 porsjoner = 436,564 kcal"
     },
     "g_protein": {
-      "value": 9.9384,
+      "value": 9.7584,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,6 + 0,474 + 0,01 + 1,287 + 7,6 + 3,135 + 14,136 + 21,45) ÷ 5 porsjoner = 9,9384 g"
+      "calculation": "(0,7 + 0,474 + 0,01 + 1,287 + 7,6 + 3,135 + 14,136 + 21,45) ÷ 5 porsjoner = 9,7584 g"
     },
     "g_fat": {
       "value": 18.904,
@@ -665,19 +666,19 @@
       "calculation": "(0 + 0,006 + 0,7 + 0,144 + 71,82 + 0 + 0,684 + 0,275) ÷ 5 porsjoner = 14,7258 g"
     },
     "g_carbohydrate": {
-      "value": 53.9212,
+      "value": 53.1292,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,04 + 0,978 + 0 + 0,252 + 5,7 + 28,215 + 18,696 + 208,725) ÷ 5 porsjoner = 53,9212 g"
+      "calculation": "(3,08 + 0,978 + 0 + 0,252 + 5,7 + 28,215 + 18,696 + 208,725) ÷ 5 porsjoner = 53,1292 g"
     },
     "g_sugar": {
-      "value": 3.2336,
+      "value": 2.4416,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,04 + 0,096 + 0 + 0,252 + 5,7 + 2,805 + 0 + 0,275) ÷ 5 porsjoner = 3,2336 g"
+      "calculation": "(3,08 + 0,096 + 0 + 0,252 + 5,7 + 2,805 + 0 + 0,275) ÷ 5 porsjoner = 2,4416 g"
     },
     "g_fiber": {
-      "value": 8.636,
+      "value": 7.916,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(6,4 + 0,12 + 0 + 4,77 + 7,6 + 3,3 + 18,24 + 2,75) ÷ 5 porsjoner = 8,636 g"
+      "calculation": "(2,8 + 0,12 + 0 + 4,77 + 7,6 + 3,3 + 18,24 + 2,75) ÷ 5 porsjoner = 7,916 g"
     },
     "g_salt": {
       "value": 0.1842,
@@ -685,24 +686,24 @@
       "calculation": "(0 + 0 + 0 + 0,009 + 0 + 0 + 0,912 + 0) ÷ 5 porsjoner = 0,1842 g"
     },
     "kg_co2e": {
-      "value": 0.434102,
+      "value": 0.425102,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,08 + 0,003 + 0,0271 + 0,25916 + 0,0759 + 0,5016 + 1,22375) ÷ 5 porsjoner = 0,434102 kg CO2e"
+      "calculation": "(0,035 + 0,003 + 0,0271 + 0,25916 + 0,0759 + 0,5016 + 1,22375) ÷ 5 porsjoner = 0,425102 kg CO2e"
     },
     "nok": {
-      "value": 13.10111273,
+      "value": 12.43272563,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(5,941219 + 1,131646 + 0,499444 + 8,973529 + 26,9 + 5,523476 + 11,6 + 4,93625) ÷ 5 porsjoner = 13,101113 kr"
+      "calculation": "(2,599283 + 1,131646 + 0,499444 + 8,973529 + 26,9 + 5,523476 + 11,6 + 4,93625) ÷ 5 porsjoner = 12,432726 kr"
     },
     "nok_low": {
-      "value": 10.83111158,
+      "value": 10.16272448,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(5,941219 + 1,131646 + 0,499444 + 6,24087 + 19,9006 + 4,014329 + 11,4912 + 4,93625) ÷ 5 porsjoner = 10,831112 kr"
+      "calculation": "(2,599283 + 1,131646 + 0,499444 + 6,24087 + 19,9006 + 4,014329 + 11,4912 + 4,93625) ÷ 5 porsjoner = 10,162724 kr"
     },
     "nok_high": {
-      "value": 17.0009847,
+      "value": 16.0589847,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(8,373333 + 2,015165 + 1,11 + 10,56177 + 27,9984 + 5,523476 + 17,90028 + 11,5225) ÷ 5 porsjoner = 17,000985 kr"
+      "calculation": "(3,663333 + 2,015165 + 1,11 + 10,56177 + 27,9984 + 5,523476 + 17,90028 + 11,5225) ÷ 5 porsjoner = 16,058985 kr"
     }
   },
   "completeness": {
@@ -711,10 +712,10 @@
     "price": true
   },
   "notes": [
-    "Masse per porsjon: 245,6 g råvarer, med tørr ris eller pasta og uten kokevann.",
+    "Masse per porsjon: 227,6 g råvarer, med tørr ris eller pasta og uten kokevann.",
     "Ris: kilden oppgir ingen mengde. Regnet med én standardporsjon tørr ris per person, 55 g (regel 797a9a19). Tallet er et anslag.",
     "Poteter: kilden sier bare «3 potatoes», så middels stykker brukes (55 g). Amerikanske poteter er ofte større, så potetmengden er trolig for lav.",
-    "Løk: kilden sier «1 small onion», men Matvaretabellen har bare én stykkvekt for løk (160 g). Løkmengden er derfor trolig litt for høy.",
+    "Løk: kilden sier «1 small onion». Matvaretabellen har bare én stykkvekt for løk (160 g), så vekten av en liten løk er fra USDA (70 g).",
     "Olivenolje: kilden oppgir ingen mengde. Anslått etter regelen for steking i panne.",
     "Boksene med kokosmelk og kikerter har ingen størrelse i kilden. En vanlig norsk boks brukes, og en amerikansk kan være større eller mindre.",
     "Karri har ikke klimatall; det er «ikke aktuelt» (regel a76136bb). Skjemålet brukes, for Matvaretabellen har ikke dl-mål."

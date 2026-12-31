@@ -101,7 +101,7 @@ export const lineWeightIncludesLiquid = (line: RecipeIngredient): boolean =>
 
 export type WeightFacts = Pick<
   Ingredient,
-  "edibleFraction" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
+  "edibleFraction" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit" | "variantWeights"
 >;
 
 /** Er grammene regnet ut fra stykkvekten i Matvaretabellen? Den er alltid uten skall og bein. */

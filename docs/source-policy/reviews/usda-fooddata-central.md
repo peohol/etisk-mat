@@ -1,13 +1,16 @@
-# Kildevurdering og beslutning: USDA FoodData Central (`nutrition`)
+# Kildevurdering og beslutning: USDA FoodData Central (`nutrition` og `density`)
 
 > **Beslutningsprotokoll.** USDA FoodData Central er **menneskelig godkjent** som reserve for næringsinnhold når
-> Matvaretabellen mangler matvaren (`approved` + `full`, `allowedForDimensions: ["nutrition"]`).
+> Matvaretabellen mangler matvaren, og som reserve for vekt når Matvaretabellen og FAO mangler den (`approved` +
+> `full`, `allowedForDimensions: ["nutrition", "density"]`).
 
 ## Beslutning (protokoll)
 
 - **Dato:** 2026-12-29, kl. 08:23 UTC.
 - **Beslutningstaker:** repo-eier, på et kort i prosjektet Kunnskap (valgt: «Ja, fast ved hull»). Kortet sa at en
   annen agent kontrollerer hvert valg. Svaret er gjengitt til Dev av koordinatoren.
+- **Utvidet til vekt:** 2026-12-31, kl. 22:48 UTC, av repo-eier på et kort i prosjektet Dev: «Kan USDAs vekter brukes,
+  bare i disse seks rettene eller fra nå av?» (valgt: «Ja, fra nå av»).
 - **Kilde-id:** `src-usda-fooddata-central`.
 - **Referanse:** U.S. Department of Agriculture, Agricultural Research Service. *FoodData Central*, SR Legacy,
   april 2018. <https://fdc.nal.usda.gov/>
@@ -21,12 +24,19 @@ Næringsinnhold per 100 g for én matvare om gangen, valgt med FDC-id. Tallene l
 CSV-pakken. Regler for valg, omregning og sikkerhet står i
 [ADR 20261229-364k](../../adr/20261229-364k-naering-fra-usda-nar-matvaretabellen-mangler-matvaren.md).
 
+Vekten av én cup eller ett stykk av en vare, når Matvaretabellen og FAO mangler den. Koblingene velges for hånd og ligger i
+koden, med FDC-id. Reglene står i [ADR 20261231-d6v7](../../adr/20261231-d6v7-usda-som-reserve-for-vekt.md).
+
 ## Forbehold
 
 - Amerikanske varer. Mel, frokostblandinger, melk og margarin er ofte beriket, og ferdige sauser kan ha andre
   oppskrifter enn norske.
 - Tallene er fra 2018 eller tidligere.
-- Bare næring. Vekt per mål, spiselig andel og andre opplysninger hos USDA er ikke godkjent.
+- Bare næring og vekt. Spiselig andel og andre opplysninger hos USDA er ikke godkjent.
+- Vekten av en liten agurk (158 g) gjelder skrelt agurk. USDA har ingen liten agurk med skall, så tallet er heller lavt
+  enn høyt.
+- Amerikanske stykker kan være større enn norske. Matvaretabellens vekt gjelder derfor når oppskriften ikke sier noe om
+  størrelsen.
 - `src-usda-canned-ripe-olives` er en egen, eldre godkjenning av en annen USDA-standard, bare for avrent vekt.
 
 ## Importen

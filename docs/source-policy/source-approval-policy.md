@@ -7,7 +7,7 @@ et menneske trygt kan avgjøre om en kilde kan brukes, og at status er synlig.
 > **Status i dette repoet:** Flyten finnes foreløpig som **fixture/admin-dev-visning**
 > (`/admin/sources`, data i pakken `@etisk-mat/sources`). Flere reelle kilder er menneskelig
 > godkjent (`approved + full`), dimensjons-avgrenset: **Matvaretabellen**, **Fineli**
-> og **USDA FoodData Central** (`nutrition`, USDA bare når Matvaretabellen mangler varen); **Poore & Nemecek 2018**, **AGRIBALYSE**, **DeDuCE** og
+> og **USDA FoodData Central** (`nutrition`, USDA bare når Matvaretabellen mangler varen, og da også for vekt (`density`)); **Poore & Nemecek 2018**, **AGRIBALYSE**, **DeDuCE** og
 > **Helsedirektoratet/Miljødirektoratet** (klima/miljø-kostråd) (`environment`);
 > **Veterinærinstituttets Fiskehelserapport**, **Animalia (Kjøttets tilstand)** og **Mattilsynet**
 > (åpne data/dyrevelferd) (`animal_welfare`); **NNR 2023-bakgrunnsartikler**, **Helsedirektoratet**
