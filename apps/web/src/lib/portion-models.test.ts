@@ -77,12 +77,12 @@ describe("porsjonsmodellene", () => {
   });
 
   it("lar en vannrik rett være energifattig, og en energitett være liten", () => {
-    // 100 kcal og 2 kg: 400 kcal ville krevd fire oppskrifter. Kildens fire tallerkener på 500 g står.
+    // 100 kcal og 2 kg: 400 kcal ville krevd fire oppskrifter. Med høyst 700 g blir det tre tallerkener på 667 g.
     const soup = dish({
       energy: { sharedKcal: 100, perPersonKcal: 0 },
       cookedGrams: { low: 2000, high: 2000 },
     });
-    expect(suggestedServings(soup, references)).toEqual({ servings: 4, accepted: ["lite energi"] });
+    expect(suggestedServings(soup, references)).toEqual({ servings: 3, accepted: ["lite energi"] });
     // 2400 kcal på 400 g: nok mat til én gir 2400 kcal, så energien bestemmer. 3 × 800 kcal er nærmest kilden.
     const dense = dish({
       servings: 1,
@@ -92,7 +92,7 @@ describe("porsjonsmodellene", () => {
     expect(suggestedServings(dense, references)).toEqual({ servings: 3, accepted: ["lite mat"] });
   });
 
-  it("velger færrest avvik når ingen antall går klar", () => {
+  it("kommer så nær de nedre grensene som det går når ingen antall går klar", () => {
     // 600 kcal på 300 g, delt på 3 i kilden (200 kcal og 100 g).
     const small = dish({
       servings: 3,

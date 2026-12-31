@@ -135,25 +135,48 @@ export function expectedKcal(
 
 export type PortionSignal = "lite energi" | "mye energi" | "lite mat" | "mye mat";
 
+/** Avviket oppgis som hvor langt utenfor grensen porsjonen er, som `distance`. */
+interface Deviation {
+  signal: PortionSignal;
+  size: number;
+}
+function deviationsAt(
+  portion: PortionCase,
+  references: PortionAssessment["references"],
+  servings: number,
+): Deviation[] {
+  const checks: [
+    PortionSignal,
+    PortionSignal,
+    number,
+    number,
+    Pick<ReferenceRange, "low" | "high">,
+  ][] = [];
+  const kcal = kcalPerServing(portion.energy, servings);
+  const energy = expectedKcal(portion, references);
+  if (energy) checks.push(["lite energi", "mye energi", kcal, kcal, energy]);
+  const weight = portion.typicalGrams ?? references.cookedGrams[portion.mealPart];
+  // Hele det anslåtte spennet må ligge utenfor. Et usikkert utbytte skal ikke alene gi et signal.
+  if (weight && portion.cookedGrams)
+    checks.push([
+      "lite mat",
+      "mye mat",
+      portion.cookedGrams.low / servings,
+      portion.cookedGrams.high / servings,
+      weight,
+    ]);
+  return checks.flatMap(([little, much, low, high, range]) => [
+    ...(high < range.low ? [{ signal: little, size: distance(high, range.low) }] : []),
+    ...(low > range.high ? [{ signal: much, size: distance(low, range.high) }] : []),
+  ]);
+}
+
 /** Kontrollen: hva som er uvanlig ved porsjonen. Et signal betyr «se på den», aldri at den er feil. */
-export function portionSignals(
+export const portionSignals = (
   portion: PortionCase,
   references: PortionAssessment["references"],
   servings: number = portion.servings,
-): PortionSignal[] {
-  const signals: PortionSignal[] = [];
-  const kcal = kcalPerServing(portion.energy, servings);
-  const energy = expectedKcal(portion, references);
-  if (energy && kcal < energy.low) signals.push("lite energi");
-  if (energy && kcal > energy.high) signals.push("mye energi");
-  const weight = portion.typicalGrams ?? references.cookedGrams[portion.mealPart];
-  if (weight && portion.cookedGrams) {
-    // Hele det anslåtte spennet må ligge utenfor. Et usikkert utbytte skal ikke alene gi et signal.
-    if (portion.cookedGrams.high / servings < weight.low) signals.push("lite mat");
-    if (portion.cookedGrams.low / servings > weight.high) signals.push("mye mat");
-  }
-  return signals;
-}
+): PortionSignal[] => deviationsAt(portion, references, servings).map(({ signal }) => signal);
 
 /** `accepted`: ikke noe antall går klar av alle grensene, så avviket må få en begrunnelse. */
 export interface SuggestedServings {
@@ -164,25 +187,29 @@ const isTooMuch = (signal: PortionSignal) => signal.startsWith("mye");
 
 /**
  * Det koden ville foreslått uten faglig vurdering. Kildens antall står når det ikke gir noe signal, ellers velges det
- * nærmeste som ikke gjør det. Finnes det ikke, gjelder de øvre grensene, med færrest mulig avvik under de nedre: en
- * vannrik rett får være energifattig, og en energitett får være liten.
+ * nærmeste som ikke gjør det. Finnes det ikke, gjelder de øvre grensene, og porsjonen kommer så nær de nedre som det går:
+ * en vannrik rett får være energifattig, og en energitett får være liten.
  */
 export function suggestedServings(
   portion: PortionCase,
   references: PortionAssessment["references"],
 ): SuggestedServings | undefined {
-  const all = COUNTS.map((count) => ({
-    servings: count,
-    accepted: portionSignals(portion, references, count),
-  }));
-  const possible = all.filter(({ accepted }) => !accepted.some(isTooMuch));
-  const fewest = Math.min(...possible.map(({ accepted }) => accepted.length));
-  const candidates = possible.filter(({ accepted }) => accepted.length === fewest);
+  const possible = COUNTS.map((servings) => {
+    const deviations = deviationsAt(portion, references, servings);
+    return {
+      servings,
+      accepted: deviations.map(({ signal }) => signal),
+      shortfall: deviations.reduce((sum, { size }) => sum + size, 0),
+    };
+  }).filter(({ accepted }) => !accepted.some(isTooMuch));
+  const least = Math.min(...possible.map(({ shortfall }) => shortfall));
+  const candidates = possible.filter(({ shortfall }) => shortfall === least);
   const servings = nearest(
     candidates.map((candidate) => candidate.servings),
     (count) => distance(count, portion.servings),
   );
-  return candidates.find((candidate) => candidate.servings === servings);
+  const chosen = candidates.find((candidate) => candidate.servings === servings);
+  return chosen && { servings: chosen.servings, accepted: chosen.accepted };
 }
 
 /**
