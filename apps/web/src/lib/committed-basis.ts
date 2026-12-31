@@ -84,7 +84,7 @@ const LIVE_CATALOG = fileURLToPath(
 const DELETED_ON_SITE: ReadonlySet<string> = new Set(["recipe-speilegg"]);
 
 /** Rettene leseren ser på nettstedet, med redaktørendringene som er eksportert. */
-export function committedSiteViews(): RecipeView[] {
+export function committedSiteRecipes(): Recipe[] {
   const { recipeIds } = JSON.parse(readFileSync(LIVE_CATALOG, "utf8")) as { recipeIds: string[] };
   const live = new Set(recipeIds.filter((id) => !DELETED_ON_SITE.has(id)));
   const editedBySlug = new Map(
@@ -94,17 +94,19 @@ export function committedSiteViews(): RecipeView[] {
     .filter(({ id }) => live.has(id))
     .map((recipe) => {
       const edited = editedBySlug.get(recipe.slug);
-      return committedRecipeView(
-        edited
-          ? {
-              ...recipe,
-              servings: edited.servings,
-              ingredients: edited.ingredients.map((line) => ({
-                ...line,
-                ingredientId: canonicalIngredientId(line.ingredientId),
-              })),
-            }
-          : recipe,
-      );
+      return edited
+        ? {
+            ...recipe,
+            servings: edited.servings,
+            ingredients: edited.ingredients.map((line) => ({
+              ...line,
+              ingredientId: canonicalIngredientId(line.ingredientId),
+            })),
+          }
+        : recipe;
     });
 }
+
+/** De samme rettene med appens tall. */
+export const committedSiteViews = (): RecipeView[] =>
+  committedSiteRecipes().map(committedRecipeView);

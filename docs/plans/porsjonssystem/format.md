@@ -28,6 +28,9 @@ Arbeidsnotat mellom Dev og Kunnskap i utredningen av porsjonssystemet. Skjemaet 
 - `mealPart`: `selvstendig`, `trenger_tilbehor`, `tilbehor` eller `annet`. Det handler om hvordan retten spises, ikke om den
   er sunn.
 - `cookedGrams`: ferdig vekt av hele oppskriften, som intervall. Utelates når den ikke kan anslås.
+- `typicalGrams` (valgfri): vanlig vekt per person for denne typen rett (`low`, `reference`, `high`, `basis`), fra tabellen i
+  del 3 i faggrunnlaget. Går foran gruppen i `references.cookedGrams`.
+- Har `eatenWith` kcal, trekkes de fra måltidets energi for retter som trenger tilbehør. Ellers brukes `mainPartShare`.
 - `references` gjelder alle rettene: energi per måltid, hoveddelens andel når retten trenger tilbehør, og gram ferdig mat.
 
 ## Eksempel

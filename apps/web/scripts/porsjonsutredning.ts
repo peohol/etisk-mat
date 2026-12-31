@@ -1,11 +1,18 @@
 // Verktøyet bak utredningen av porsjonssystemet (docs/plans/porsjonssystem/). Leser bare committede filer.
 //   pnpm porsjoner:utred uttrekk           beregnede tall per oppskrift → uttrekk.json
+//   pnpm porsjoner:utred simuler [fil]     simulering.md og revisjon.md fra vurderingen
 //   pnpm porsjoner:utred sjekk <fil>       kontrollerer formatet på en vurdering (standard: vurdering.json)
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { corpus, committedRecipeView, committedSiteViews } from "../src/lib/committed-basis";
+import {
+  committedRecipeView,
+  committedSiteRecipes,
+  committedSiteViews,
+  corpus,
+} from "../src/lib/committed-basis";
 import { PortionAssessment } from "../src/lib/portion-assessment";
+import { revisionTable, simulateDish, simulationReport } from "../src/lib/portion-simulation";
 import { portionFacts, sourceExtracts, type PortionFacts } from "../src/lib/portion-study";
 
 const DIR = fileURLToPath(new URL("../../../docs/plans/porsjonssystem/", import.meta.url));
@@ -41,7 +48,21 @@ if (command === "uttrekk") {
   console.log(`Formatet er riktig. ${assessed.size} oppskrifter er vurdert.`);
   if (missing.length > 0)
     console.log(`Mangler fra nettstedet: ${missing.map(({ title }) => title).join(", ")}.`);
+} else if (command === "simuler") {
+  const assessment = readAssessment();
+  const recipes = new Map(committedSiteRecipes().map((recipe) => [recipe.id, recipe]));
+  const dishes = assessment.recipes
+    .flatMap((assessed) => {
+      const recipe = recipes.get(assessed.recipeId);
+      return recipe ? [simulateDish(recipe, assessed, assessment, committedRecipeView)] : [];
+    })
+    .sort((a, b) => a.title.localeCompare(b.title, "nb"));
+  writeFileSync(
+    `${DIR}simulering.md`,
+    simulationReport(dishes, assessment.references, recipes, committedRecipeView),
+  );
+  writeFileSync(`${DIR}revisjon.md`, revisionTable(dishes));
 } else {
-  console.error("Bruk: pnpm porsjoner:utred uttrekk | sjekk [fil]");
+  console.error("Bruk: pnpm porsjoner:utred uttrekk | sjekk [fil] | simuler [fil]");
   process.exitCode = 1;
 }
