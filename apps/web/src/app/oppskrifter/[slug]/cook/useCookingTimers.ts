@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { parseTimers, withFinished, type CookingTimer } from "./timers";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { hasNewlyFinished, parseTimers, withFinished, type CookingTimer } from "./timers";
 
 /** Kort pip når en timer er ferdig (best-effort; feiler stille uten lyd-API). */
 function beep(): void {
@@ -25,42 +25,57 @@ function beep(): void {
   }
 }
 
-/** Timerne for én oppskrift, lagret i nettleseren så de overlever at siden lastes på nytt. */
+/**
+ * Timerne for én oppskrift, lagret i nettleseren så de overlever at siden lastes på nytt. Oppskriften kan være åpen i
+ * flere faner. Lagringen er fasiten: hver endring gjøres på det som ligger der nå, og en fane skriver aldri det den bare
+ * har fått vite. Da kan ikke en fane som har sovet, legge en gammel liste over en nyere.
+ */
 export function useCookingTimers(storageKey: string) {
   const [timers, setTimers] = useState<readonly CookingTimer[] | null>(null);
   const [now, setNow] = useState(0);
+  /** Timerne når nettleseren ikke kan lagre. */
+  const unsaved = useRef<readonly CookingTimer[] | null>(null);
 
-  useEffect(() => {
-    let raw: string | null = null;
+  const read = useCallback((): readonly CookingTimer[] => {
+    if (unsaved.current) return unsaved.current;
     try {
-      raw = window.localStorage.getItem(storageKey);
+      return parseTimers(window.localStorage.getItem(storageKey), Date.now());
     } catch {
-      // Ignorer utilgjengelig lagring.
+      return [];
     }
-    setNow(Date.now());
-    setTimers(parseTimers(raw, Date.now()));
   }, [storageKey]);
 
-  // Den samme oppskriften kan være åpen i flere faner. De deler timerne, så ingen fane overskriver en annens.
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== storageKey && event.key !== null) return;
+  const update = useCallback(
+    (change: (current: readonly CookingTimer[]) => readonly CookingTimer[]) => {
+      const current = read();
+      const next = change(current);
+      if (next !== current) {
+        try {
+          if (next.length === 0) window.localStorage.removeItem(storageKey);
+          else window.localStorage.setItem(storageKey, JSON.stringify(next));
+          unsaved.current = null;
+        } catch {
+          unsaved.current = next;
+        }
+      }
       setNow(Date.now());
-      setTimers(parseTimers(event.newValue, Date.now()));
+      setTimers(next);
+    },
+    [read, storageKey],
+  );
+
+  useEffect(() => {
+    const show = () => {
+      setNow(Date.now());
+      setTimers(read());
+    };
+    show();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === storageKey || event.key === null) show();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [storageKey]);
-
-  useEffect(() => {
-    if (timers === null) return;
-    try {
-      if (timers.length === 0) window.localStorage.removeItem(storageKey);
-      else window.localStorage.setItem(storageKey, JSON.stringify(timers));
-    } catch {
-      // Ignorer.
-    }
-  }, [timers, storageKey]);
+  }, [read, storageKey]);
 
   const isRunning = timers?.some((timer) => !timer.done) ?? false;
   useEffect(() => {
@@ -70,36 +85,43 @@ export function useCookingTimers(storageKey: string) {
   }, [isRunning]);
 
   useEffect(() => {
-    if (timers === null) return;
-    const next = withFinished(timers, now);
-    if (next === timers) return;
-    setTimers(next);
-    beep();
-  }, [now, timers]);
+    if (timers !== null && withFinished(timers, now) !== timers)
+      update((current) => withFinished(current, Date.now()));
+  }, [now, timers, update]);
 
-  const start = useCallback((stepId: string, label: string, seconds: number) => {
-    const startedAt = Date.now();
-    setNow(startedAt);
-    setTimers((previous) => [
-      // Et steg har én timer. En ny start erstatter den som er ferdig.
-      ...(previous ?? []).filter((timer) => timer.stepId !== stepId),
-      {
-        key: `${stepId}-${startedAt}`,
-        stepId,
-        label,
-        endsAt: startedAt + seconds * 1000,
-        done: false,
-      },
-    ]);
-  }, []);
+  // Hver fane piper selv: lyden kan være sperret i en fane kokken ikke har åpen.
+  const heard = useRef<readonly CookingTimer[]>([]);
+  useEffect(() => {
+    if (timers === null) return;
+    if (hasNewlyFinished(heard.current, timers)) beep();
+    heard.current = timers;
+  }, [timers]);
+
+  const start = useCallback(
+    (stepId: string, label: string, seconds: number) => {
+      const startedAt = Date.now();
+      update((current) => [
+        // Et steg har én timer. En ny start erstatter den som er ferdig.
+        ...current.filter((timer) => timer.stepId !== stepId),
+        {
+          key: `${stepId}-${startedAt}`,
+          stepId,
+          label,
+          endsAt: startedAt + seconds * 1000,
+          done: false,
+        },
+      ]);
+    },
+    [update],
+  );
   const dismiss = useCallback(
-    (key: string) => setTimers((previous) => (previous ?? []).filter((timer) => timer.key !== key)),
-    [],
+    (key: string) => update((current) => current.filter((timer) => timer.key !== key)),
+    [update],
   );
   /** De som går, får gå videre: maten står fortsatt på komfyren. */
   const dismissFinished = useCallback(
-    () => setTimers((previous) => (previous ?? []).filter((timer) => !timer.done)),
-    [],
+    () => update((current) => current.filter((timer) => !timer.done)),
+    [update],
   );
 
   return { timers: timers ?? [], now, isRunning, start, dismiss, dismissFinished };
