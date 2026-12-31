@@ -296,7 +296,7 @@ describe("Villfanget fisk (welfare-rubric-wild-fish@0.1.0, #1013)", () => {
     if (!result.applicable) throw new Error("Torsk skal ha skår");
     expect(result.score.value).toBeCloseTo(48.25, 10);
     expect(result.score.confidence).toBeCloseTo(0.2, 10);
-    expect(result.criticalFlags).toHaveLength(1);
+    expect(result.criticalFlags).toEqual([]);
     expect(result.score.explanation.notices).toEqual([NOTICE]);
   });
 
@@ -312,10 +312,17 @@ describe("Villfanget fisk (welfare-rubric-wild-fish@0.1.0, #1013)", () => {
     });
   });
 
-  it("et kritisk bevis har en påstand leseren kan forstå, for alle kildedyr", () => {
-    const critical = WelfareSourceAnimal.options
-      .flatMap((animal) => welfareEvidenceForSource("ing-test", animal))
-      .filter((ev) => ev.value! < WELFARE_CRITICAL_THRESHOLD);
-    expect(critical.map((ev) => ev.claim)).toEqual([NOTICE]);
+  it("bare slakt av villfisk er et godtatt kritisk funn, for alle kildedyr", () => {
+    const evidenceByAnimal = WelfareSourceAnimal.options.flatMap((animal) =>
+      welfareEvidenceForSource("ing-test", animal).map((ev) => ({ animal, ev })),
+    );
+    const ids = (rows: typeof evidenceByAnimal) =>
+      rows.map(({ animal, ev }) => `${animal} ${ev.valueUnit}`);
+    expect(ids(evidenceByAnimal.filter(({ ev }) => ev.acceptedCriticalFinding))).toEqual([
+      "villfisk wq_slaughter",
+    ]);
+    expect(
+      ids(evidenceByAnimal.filter(({ ev }) => ev.value! < WELFARE_CRITICAL_THRESHOLD)),
+    ).toEqual(["villfisk wq_slaughter"]);
   });
 });

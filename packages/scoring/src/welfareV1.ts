@@ -33,8 +33,8 @@ import type { WqUnit } from "./welfareRubric";
  *
  * SCENARIOER: Flere bevis per delskår tolkes som scenarioer (f.eks. ulike produksjonssystemer);
  * det KONSERVATIVE (laveste velferds-) scenarioet publiseres, spennet vises, og samsvar inngår i
- * confidence. Delskårer under kritisk terskel gir kritiske velferdsflagg som mater etikk-vetoet, og leseren
- * ser påstanden (`claim`) i beviset som en merknad under skåren. Den må derfor være skrevet for leseren.
+ * confidence. Delskårer under kritisk terskel gir kritiske velferdsflagg som mater etikk-vetoet. Har
+ * repo-eier godtatt funnet (`acceptedCriticalFinding`), får leseren en merknad under skåren i stedet.
  * Ingen velferdspåstand uten kildebelagt `EvidenceItem`.
  */
 
@@ -72,7 +72,8 @@ interface ObservationHit {
   value: number;
   evidenceId: string;
   confidence: number;
-  claim: string;
+  /** Merknaden leseren ser i stedet for et veto, når funnet er vurdert og godtatt. */
+  acceptedNotice?: string;
 }
 
 interface SubscoreObservations {
@@ -105,7 +106,7 @@ export type WelfareScoreV1Result =
   | {
       applicable: true;
       score: Score;
-      /** Kritiske velferdsflagg (delskår < terskel) – mater etikk-vetoet. */
+      /** Kritiske velferdsflagg (delskår < terskel, ikke godtatt av repo-eier) – mater etikk-vetoet. */
       criticalFlags: string[];
       /** Satt når bare den animalske delen av en sammensatt vare teller. */
       composite?: CompositeWelfarePart;
@@ -130,7 +131,7 @@ function selectObservations(input: IngredientScoringInput): Map<WelfareUnit, Sub
       value: clamp(evidence.value, 0, 100),
       evidenceId: evidence.id,
       confidence: evidence.confidence,
-      claim: evidence.claim,
+      acceptedNotice: evidence.acceptedCriticalFinding?.notice,
     });
     byUnit.set(unit, list);
   }
@@ -231,10 +232,12 @@ export function welfareScoreV1(
     agreements.push(obs.agreement);
     if (obs.agreement < 1) hasScenarioSpread = true;
     if (value < WELFARE_CRITICAL_THRESHOLD) {
-      criticalFlags.push(
-        `${def.label}: ${value}/100 er under kritisk terskel (${WELFARE_CRITICAL_THRESHOLD}).`,
-      );
-      notices.push(obs.conservative.claim);
+      const { acceptedNotice } = obs.conservative;
+      if (acceptedNotice !== undefined) notices.push(acceptedNotice);
+      else
+        criticalFlags.push(
+          `${def.label}: ${value}/100 er under kritisk terskel (${WELFARE_CRITICAL_THRESHOLD}).`,
+        );
     }
     const parts = [`${value}/100 (konservativt)`];
     if (obs.hits.length > 1) {

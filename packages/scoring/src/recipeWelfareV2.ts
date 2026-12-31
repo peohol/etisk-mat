@@ -145,7 +145,7 @@ interface IngredientWelfare {
   value: number;
   confidence: number;
   composite?: CompositeWelfarePart;
-  /** Merknadene leseren skal se: kritiske funn og hvor stor del av varen som er animalsk. */
+  /** Merknadene leseren skal se: godtatte kritiske funn og hvor stor del av varen som er animalsk. */
   notices?: string[];
   /** Skåren er lånt fra lignende dyr fordi ingrediensen mangler data. */
   borrowed?: true;

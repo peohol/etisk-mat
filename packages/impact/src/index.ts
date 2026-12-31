@@ -1068,9 +1068,11 @@ const WILD_FISH_SOURCE_REFS: Readonly<
   wq_feeding: { document: "whitePaper", reference: "s. 52 og 183 (ikke om mat eller sult)" },
 };
 
-/** Delskåren for slakt er under den kritiske grensen, så leseren ser denne påstanden under skåren. */
-const WILD_FISH_SLAUGHTER_CLAIM =
-  "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.";
+/** Slakt er under den kritiske grensen. Repo-eier har godtatt det for villfisk, så leseren får denne merknaden. */
+const WILD_FISH_ACCEPTED_SLAUGHTER = {
+  notice: "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.",
+  decision: "ADR 20261231-gx7y",
+};
 
 function wildFishSource(id: string, unit: WqUnit): SourceMetadata {
   const { document, reference } = WILD_FISH_SOURCE_REFS[unit];
@@ -1092,10 +1094,7 @@ function buildWildFishWelfareEvidence(ingredientId: string): EvidenceItem[] {
       id: `ev-wild-fish-${ingredientId}-${row.unit}`,
       subjectType: "ingredient",
       subjectId: ingredientId,
-      claim:
-        row.unit === "wq_slaughter"
-          ? WILD_FISH_SLAUGHTER_CLAIM
-          : `Villfanget fisk ${row.unit} = ${row.value}/100: ${row.rationale}`,
+      claim: `Villfanget fisk ${row.unit} = ${row.value}/100: ${row.rationale}`,
       dimension: "welfare",
       value: row.value,
       valueUnit: row.unit,
@@ -1104,6 +1103,9 @@ function buildWildFishWelfareEvidence(ingredientId: string): EvidenceItem[] {
       confidence: wildFishWelfareRubric.confidence,
       retrievedAt: WILD_FISH_READ_AT,
       notes: WILD_FISH_WELFARE_NOTE,
+      ...(row.unit === "wq_slaughter"
+        ? { acceptedCriticalFinding: WILD_FISH_ACCEPTED_SLAUGHTER }
+        : {}),
     }),
   );
 }

@@ -125,7 +125,7 @@ const SCORE_EXPLAINERS: ScoreExplainer[] = [
     ],
     technical: [
       "Vi bruker et såkalt geometrisk middel av de tre vurderingene – helse, miljø og dyrevelferd – med samme vekting for alle retter (helse teller rundt 30 %, miljø og dyrevelferd rundt 35 % hver). Forskjellen fra et vanlig snitt er at lave verdier straffes hardere – én svak side drar helheten mer ned enn en sterk side klarer å løfte den.",
-      "I tillegg har vi noen tak: er dyrevelferden svært dårlig, kan ikke etikkvurderingen bli høyere enn omtrent en firedel av skalaen, og er miljøbelastningen svært høy, settes et lignende tak. Et kritisk velferdsvarsel vurderes av oss før retten vises, og står som en merknad under skåren.",
+      "I tillegg har vi noen tak: er dyrevelferden svært dårlig, kan ikke etikkvurderingen bli høyere enn omtrent en firedel av skalaen, og er miljøbelastningen svært høy, settes et lignende tak. Et kritisk velferdsvarsel gir dessuten et eget «veto» som markerer at noe må vurderes nærmere før retten kan publiseres. Har vi vurdert og godtatt funnet, står det i stedet som en merknad under skåren.",
       "Pris og smak holdes bevisst utenfor etikkvurderingen – det er egne ting. Og er vi usikre på en av delene, blir vi tilsvarende usikre på helheten. Mangler dyrevelferdsvurderingen for en animalsk rett, beregner vi ingen samlet etikkskår – vi viser «ikke vurdert» framfor en skår som mangler en av delene.",
     ],
   },

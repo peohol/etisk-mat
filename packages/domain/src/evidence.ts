@@ -129,6 +129,14 @@ export const EvidenceItem = z
     confidence: Confidence,
     retrievedAt: IsoDateTime,
     notes: z.string().optional(),
+    /**
+     * Satt når repo-eier har vurdert og godtatt at akkurat dette kritiske velferdsfunnet (delskår under kritisk
+     * terskel) ikke stopper en rett. `notice` er merknaden leseren ser i stedet for det etiske vetoet, og
+     * `decision` er vedtaket (ADR). Uten feltet gir et kritisk funn veto som før (ADR 0035).
+     */
+    acceptedCriticalFinding: z
+      .object({ notice: z.string().min(1), decision: z.string().min(1) })
+      .optional(),
     /** Hvilken pipeline-kjøring som produserte/oppdaterte beviset (valgfri kobling). */
     provenanceRunId: Id.optional(),
   })
@@ -144,7 +152,10 @@ export const EvidenceItem = z
     (evidence) =>
       (evidence.valueLow === undefined && evidence.valueHigh === undefined) ||
       evidence.value !== undefined,
-    { message: "Et «typisk spenn» (valueLow/valueHigh) krever en hovedverdi (value).", path: ["value"] },
+    {
+      message: "Et «typisk spenn» (valueLow/valueHigh) krever en hovedverdi (value).",
+      path: ["value"],
+    },
   )
   .refine(
     (evidence) =>

@@ -18,9 +18,9 @@ oppdrettslaks har tall og får 38. Villfisk så dermed verst ut uten grunnlag, o
    [rubrikken](../scoring/welfare-rubric-wild-fish-0.1.0.md).
 2. Fôring og helse er skjønn uten direkte kilde. Det er et godkjent unntak fra regelen om at manglende fisketall
    settes til 20. Fisk uten kildedyr følger fortsatt den regelen.
-3. Et kritisk velferdsfunn (delskår under 20) vises som en merknad under skåren, i stedet for å holde retter med
-   villfanget fisk tilbake. Repo-eiers godkjenning er den manuelle vurderingen ADR 0035 krever. Teksten er
-   påstanden i beviset, så den må være skrevet for leseren. For andre dyr gjelder ADR 0035 uendret.
+3. Den lave delskåren for slakt gir villfanget fisk en merknad under skåren, i stedet for etisk veto. Repo-eiers
+   godkjenning er den manuelle vurderingen ADR 0035 krever. Unntaket står på selve beviset
+   (`acceptedCriticalFinding`, med merknaden og vedtaket). Alle andre kritiske funn gir veto som før.
 4. `oppdrettslaks` godtas bare for oppdrettet laks og ørret. `villfisk` avvises for skalldyr, bløtdyr, blandet sjømat
    og fisk som vanligvis er oppdrettet, med mindre navnet sier at den er villfanget (`welfareAnimalRejection`).
 5. Stortingsmeldingen om dyrevelferd og Havforskningsinstituttets innspill til den er godkjent som kilder for
