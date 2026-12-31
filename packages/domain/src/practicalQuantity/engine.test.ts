@@ -386,6 +386,35 @@ describe("hele retten", () => {
     // Alle tre som 3 stk ville gitt 15 % mer.
     expect(Math.abs(deviation)).toBeLessThan(0.12);
   });
+
+  it("lar den eneste væsken i retten bli én hel boks", () => {
+    // Som karrigryten til 6: 1,2 bokser kokosmelk. Én boks er 17 % for lite, innenfor de 20 % varen tåler.
+    const coconutMilk: PracticalLine = {
+      ...pieces(1, { tolerance: { up: 0.25, down: 0.2 }, leftover: "high" }, "boks"),
+      canonicalGrams: 380,
+      mass: 380,
+      isLiquid: true,
+    };
+    const others = [grams(500), grams(300)].map((line, index) => ({
+      ...line,
+      mass: index ? 300 : 500,
+    }));
+    const [can] = practicalQuantities([coconutMilk, ...others], 1.2);
+    expect(can).toMatchObject({ countedUnit: "boks", quantity: 1 });
+  });
+
+  it("gir samme mengder uansett hvilken rekkefølge linjene står i", () => {
+    const vegetable = (count: number, mass: number): PracticalLine => ({
+      ...pieces(count),
+      gramPerPiece: mass / count,
+      mass,
+    });
+    const lines = [vegetable(1, 150), vegetable(2, 400), vegetable(3, 300)];
+    for (const scale of [0.45, 0.85, 1.15, 1.3, 2.6]) {
+      const reversed = practicalQuantities([...lines].reverse(), scale).reverse();
+      expect(reversed).toEqual(practicalQuantities(lines, scale));
+    }
+  });
 });
 
 describe("egenskaper som alltid gjelder", () => {

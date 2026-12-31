@@ -58,7 +58,7 @@ const BALANCE = { unnoticed: 0.07, limit: 0.09, cost: 0.5, never: 0.12, neverCos
 const RATIO_LIMIT = 0.025;
 /** Så mange av de beste mengdene per linje vurderes når hele retten skal gå opp. */
 const CONSIDERED = 8;
-const MAX_ROUNDS = 5;
+const MAX_ADJUSTMENTS = 20;
 const EPSILON = 1e-9;
 /**
  * Hvor mye mer eller mindre som spises enn beregnet. Når en linje rundes opp fordi resten blir igjen (`wholeUp`), spises
@@ -257,10 +257,13 @@ function twins(choices: readonly Choice[]): Choice[][] {
 
 /** Justerer enkeltlinjer når retten samlet blir for stor, for liten eller får for mye eller lite energi. */
 function balance(all: readonly PracticalLine[], choices: Choice[]): void {
+  const liquidMass = ({ isLiquid, mass = 0 }: PracticalLine) => (isLiquid ? mass : 0);
+  // Er det bare én væske, gjelder toleransen på linjen. Ellers kunne den aldri rundes til én hel boks.
+  const hasSeveralLiquids = all.filter((line) => liquidMass(line) > 0).length > 1;
   const totals = [
     ({ mass = 0 }: PracticalLine) => mass,
     ({ energy = 0 }: PracticalLine) => energy,
-    ({ isLiquid, mass = 0 }: PracticalLine) => (isLiquid ? mass : 0),
+    ...(hasSeveralLiquids ? [liquidMass] : []),
   ].flatMap((measure) => {
     const total = all.reduce((sum, line) => sum + measure(line), 0);
     return total > 0 ? [{ measure, total }] : [];
@@ -283,22 +286,20 @@ function balance(all: readonly PracticalLine[], choices: Choice[]): void {
       );
     }, 0);
   const adjustable = twins(choices.filter(({ line }) => line.rule.ratioGroup === undefined));
-  for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    let changed = false;
+  // Den endringen som hjelper mest, tas først. Da er det ikke rekkefølgen i oppskriften som avgjør hvem som justeres.
+  for (let round = 0; round < MAX_ADJUSTMENTS; round += 1) {
+    let best: { gain: number; group: Choice[]; rank: number } | undefined;
     for (const group of adjustable) {
       const [{ selected, options }] = group as [Choice];
-      let lowest = group.length * selected.cost + imbalance(group, selected);
+      const current = group.length * selected.cost + imbalance(group, selected);
       for (const [rank, option] of options.slice(0, CONSIDERED).entries()) {
-        const cost = group.length * option.cost + imbalance(group, option);
-        if (cost < lowest - EPSILON) {
-          // Samme plass i listen er samme mengde, men hver linje beholder sin egen pakning.
-          for (const choice of group) choice.selected = choice.options[rank]!;
-          lowest = cost;
-          changed = true;
-        }
+        const gain = current - group.length * option.cost - imbalance(group, option);
+        if (gain > (best?.gain ?? 0) + EPSILON) best = { gain, group, rank };
       }
     }
-    if (!changed) return;
+    if (!best) return;
+    // Samme plass i listen er samme mengde, men hver linje beholder sin egen pakning.
+    for (const choice of best.group) choice.selected = choice.options[best.rank]!;
   }
 }
 
