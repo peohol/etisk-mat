@@ -1,0 +1,27 @@
+/** Flertall av det som telles. Ord som er like i entall og flertall («fedd», «blad», «brød»), står ikke her. */
+const PLURALS: Readonly<Record<string, string>> = {
+  bit: "biter",
+  boks: "bokser",
+  bunt: "bunter",
+  båt: "båter",
+  eske: "esker",
+  filet: "fileter",
+  flaske: "flasker",
+  hode: "hoder",
+  kartong: "kartonger",
+  kurv: "kurver",
+  kvist: "kvister",
+  pakke: "pakker",
+  pose: "poser",
+  skive: "skiver",
+  stang: "stenger",
+  stilk: "stilker",
+  tube: "tuber",
+};
+
+/** Enheten bøyd etter antallet: «1 boks», «3 bokser». */
+export function countedUnitText(unit: string, quantity: number): string;
+export function countedUnitText(unit: string | undefined, quantity: number): string | undefined;
+export function countedUnitText(unit: string | undefined, quantity: number): string | undefined {
+  return unit !== undefined && quantity > 1 ? (PLURALS[unit] ?? unit) : unit;
+}

@@ -32,14 +32,18 @@ export function fmtQty(value: number): string {
 }
 
 /** Enheten en mengde vises i, og om tallet er kildens eget. */
-type ShownIn = Pick<LineUnitOption, "unit" | "isExact">;
+type ShownIn = Pick<LineUnitOption, "unit" | "isExact" | "isPractical">;
 
 /**
  * Runder en mengde til noe man kan måle opp: to gjeldende siffer, og nærmeste 5 ml når den måles i målebeger. En halv
  * kopp er 118 ml, og ⅓ kopp er 79 ml, men ingen måler nøyaktigere enn 120 og 80. Oppgir kilden selv «575 ml»
  * (`isExact`), avrundes også store mengder bare til nærmeste 5. Skjeer og stykker kan være brøker (1⅛ ts).
  */
-export function roundDisplayQuantity(value: number, { unit, isExact }: ShownIn): number {
+export function roundDisplayQuantity(
+  value: number,
+  { unit, isExact, isPractical }: ShownIn,
+): number {
+  if (isPractical) return value;
   if (unit !== "g" && unit !== "ml" && fractionText(value) !== undefined) return value;
   return (unit === "ml" && value >= 20 && value < 100) || (isExact && value >= 100)
     ? Math.round(value / 5) * 5

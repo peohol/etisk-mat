@@ -8,6 +8,7 @@ import type {
   Score,
   SourceType,
   IngredientDisplayOverride,
+  LineQuantityRule,
   PracticalMeasure,
   RecipeAllergens,
   RecipeCategories,
@@ -89,6 +90,7 @@ import {
   loadPipelineReference,
   type PublishedPipelineData,
 } from "@/data/published-recipes";
+import { fixedAmountsOf, quantityRuleFor } from "@/data/quantity-rules";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
@@ -373,6 +375,17 @@ export interface IngredientContribution {
   priceEstimatedFrom?: string;
 }
 
+/** Hva som skjer med væsken i boksen, og hvor stor del av vekten på linjen som er uten væske (#910). */
+function liquidOfLine(
+  line: RecipeIngredient,
+): Pick<RecipeIngredientView, "liquid" | "drainedFraction"> {
+  if (line.edibleWeight?.productEan !== undefined)
+    return { liquid: "drained", drainedFraction: line.edibleWeight.fraction };
+  const note = line.note ?? "";
+  if (/(?<!\p{L})(?:uten væske|hell av|avrent)/iu.test(note)) return { liquid: "drained" };
+  return /(?<!\p{L})med væske/iu.test(note) ? { liquid: "used" } : {};
+}
+
 /**
  * Det som regnes med av linjen, når det er mindre enn oppskriften oppgir: panering som fester seg (#869), vekt
  * med bein, skall (#868) eller væske (#910), og den tørre vekten av noe målt kokt (#932). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
@@ -574,6 +587,12 @@ export interface RecipeIngredientView {
    */
   canonicalMl?: number;
   category: IngredientCategory;
+  /** Hvordan mengden kan justeres når retten skaleres (#998). */
+  quantityRule: LineQuantityRule;
+  /** Om væsken i boksen brukes eller helles av. Utelatt når varen ikke ligger i væske. */
+  liquid?: "used" | "drained";
+  /** Andelen av vekten på linjen som er uten væske. Utelatt når vekten alt er det. */
+  drainedFraction?: number;
   /**
    * Satt når vekten på linjen er med bein, skall (#868) eller væske (#910): det som spises, i gram ved oppskriftens base,
    * og hva som er trukket fra. Næring og klima er regnet av dette.
@@ -662,6 +681,8 @@ export interface RecipeView extends ServingsInfo {
   /** Måltid, serveringsrolle og rettstype (#825). */
   categories?: RecipeCategories;
   ingredients: RecipeIngredientView[];
+  /** Utdrag av notater og steg der tallene ikke følger porsjonene (`data/quantities/recipes.json`). */
+  fixedAmounts?: readonly string[];
   /**
    * Alle varene i retten, også dem i en underoppskrift og dem uten mengde. Brukes når noen vil unngå en vare,
    * så den aldri skjules av at den ligger i en underoppskrift.
@@ -1336,6 +1357,12 @@ export function pipelineRecipeView(
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
+      quantityRule: quantityRuleFor(recipe.id, {
+        ingredientId: line.ingredientId,
+        category: ingredient?.category ?? "annet",
+        countedUnit: line.countedUnit,
+      }),
+      ...liquidOfLine(line),
       ...edibleView(linesWithCoating[index] ?? line, ingredient, coatingIsSourced),
       ...(subRecipe !== undefined ? { subRecipe } : {}),
       ...(substitutions !== undefined ? { substitutions } : {}),
@@ -1383,6 +1410,7 @@ export function pipelineRecipeView(
     tags: recipe.tags,
     categories: recipe.categories,
     ingredients: ingredientViews,
+    ...fixedAmountsOf(recipe.id),
     allIngredients: [
       ...new Set([
         ...recipe.ingredients.map((line) => line.ingredientId),

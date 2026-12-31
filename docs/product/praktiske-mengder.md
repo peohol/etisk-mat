@@ -1,0 +1,108 @@
+# Praktiske mengder
+
+Hvordan mengdene velges når en oppskrift lages til et annet antall porsjoner. Beslutningen står i
+[ADR 20261231-jedn](../adr/20261231-jedn-praktiske-mengder-ved-endret-porsjonstall.md), koden i
+`packages/domain/src/practicalQuantity/`.
+
+## Hvem eier hva
+
+| Del | Hvor | Eier |
+|---|---|---|
+| Format, klasser og standard per kategori | `rules.ts` | Dev legger inn, Kunnskap avgjør det faglige |
+| Mulige mengder, og hva som er tungvint | `candidates.ts` | Dev |
+| Valget og kontrollen av hele retten | `engine.ts` | Dev |
+| Tall i notater og steg | `textAmounts.ts` | Dev |
+| Egenskaper per ingrediens | `data/quantities/ingredients.json` | Kunnskap |
+| Unntak per oppskrift | `data/quantities/recipes.json` | Kunnskap |
+
+Stykkvekt, tetthet og spiselig andel ligger der de alltid har ligget, og kopieres ikke hit.
+
+## Slik velges en mengde
+
+1. Oppskriftens egen mengde ganges med skalaen. Det skjer alltid fra originalen.
+2. Motoren lager praktiske mengder rundt den: runde vekter og volum, skjemål, hele, halve og kvarte stykker, og hele pakninger.
+3. Mengder utenfor toleransen forkastes. ⅛ ts regnes alltid som innenfor, fordi ingen måleskje er finere (unntatt i bakst).
+4. Den med lavest kostnad velges. Kostnaden er avviket, hvor tungvint målet er, og resten som kan gå til spille.
+   Er to like gode, vinner den med minst avvik.
+5. Er ingenting innenfor, byttes først mål (vekt i stedet for brøkdelen av en boks). Hjelper ikke det, brukes det
+   nærmeste, aldri null, og linjen telles i rapporten.
+6. Hele retten vurderes. Blir den mer enn 7 % større, mindre eller mer energirik enn beregnet, prøves andre mengder på
+   enkeltlinjer. Det blir raskt dyrere etter det, og over 12 % velges heller et tungvint mål.
+
+Runde steg for vekt og volum (g eller ml):
+
+| Mengde | Fineste vanlige steg |
+|---|---|
+| under 5 | 0,5 |
+| 5–20 | 1 |
+| 20–100 | 5 |
+| 100–250 | 10 |
+| 250–500 | 25 |
+| 500–1000 | 50 |
+| 1000–2000 | 100 |
+| over 2000 | 250 |
+
+Finere steg brukes bare når toleransen krever det. Skjemål går i ¼ ts (⅛ for de minste mengdene) og ½ ss. Blader og
+annet som telles, går mot nærmeste fem over 10 og nærmeste ti over 30.
+
+Et intervall («200–250 g») beholdes, med samme mål i begge ender. Høyeste verdi brukes i beregningene, som ellers.
+
+## Klassifisere en ingrediens
+
+Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler noe, gjelder standarden for kategorien.
+
+| Felt | Verdier | Spørsmålet å stille |
+|---|---|---|
+| `sensitivity` | `very_low` ±30 %, `low` ±20 %, `moderate` ±10 %, `high` ±5 %, `very_high` ±2 % | Hvor mye kan mengden avvike før en god kokk merker det? Det er en grense, ikke et mål |
+| `tolerance` | `up` og `down`, som andel | Tåler retten mer, men ikke mindre? Går foran klassen |
+| `counts` | enhet (`stk`, `fedd`, `blad` …) og `whole`, `half` eller `quarter` | Hva er den minste delen man gidder å bruke? |
+| `weightFrom` | enhet og antall | Fra hvilket antall veier man heller enn å telle? |
+| `measure` | `count`, `weight`, `spoon`, `volume` | Er ett mål alltid best, uansett hva kilden bruker? |
+| `leftover` | `none`, `low`, `medium`, `high` | Går resten av en oppskåret eller åpnet vare til spille? Basisvarer er `none` |
+| `loose` | `true` | Kan den kjøpes enkeltvis? |
+| `packs` | `unit`, `netGrams` eller `netMl`, `drainedGrams`, `ean`, `checkedAt`, `basis` | Hvilke pakninger er vanlige, og er vekten kontrollert? |
+| `basis` | `documented`, `judged` | Fra en kilde, eller faglig skjønn? |
+
+En pakning som er `documented`, må ha strekkode, og vekten må stemme med prisraden. En pakning man ikke kjenner, oppgis
+ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto vekt når den brukes.
+
+## Unntak i en oppskrift
+
+| Felt | Bruk |
+|---|---|
+| `precision` | Bakst: ingen linje avviker mer enn 5 %, forholdet mellom ingrediensene holdes, og vekt går foran runde mål |
+| `keepRatio` | Ingredienser som må følge hverandre, som mel og melk |
+| `lines` | Egen klasse, toleranse eller `exact` for en ingrediens, med begrunnelse. Går foran `precision` |
+| `fixedAmounts` | Ordrette utdrag der tallet ikke skal følge porsjonene |
+
+## Tall i notater og steg
+
+Skriv mengder med enhet («1,5 liter vann», «eller 2 små auberginer»). Da følger de porsjonene. Er mengden den samme
+som på ingredienslinjen, vises linjens mengde. Tid, temperatur, størrelse, «per filet» og forhold står fast. Stopper
+testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser skal ikke stå i
+notatet. Det regnes ut.
+
+## Legge til en ny oppskrift
+
+Ingenting er påkrevd. Vurder om nye ingredienser trenger klassifisering, om retten er bakst, og om noe i teksten skal
+stå fast. Kjør så rapporten for oppskriften og les den som en kokk: `pnpm mengder:rapport <del av tittelen>`.
+
+## Justere motoren
+
+Tallene som veier hensynene mot hverandre, er `COST`, `LEFTOVER_COST` og stegene i `candidates.ts`, og `BALANCE` i
+`engine.ts`. Endre ett om gangen, og sammenlign `pnpm mengder:rapport --ut <fil>` før og etter. Eksemplene fra
+bestillingen (auberginepannen ganget med 2,6) er tester og skal fortsatt gå opp.
+
+## Kontekst fra ukeplanen
+
+`practicalQuantities` tar imot en valgfri kontekst. `leftoverIsUsed` sier at resten av en vare alt har et bruk, så en
+halv squash kan stå i stedet for å rundes opp. Motoren slår aldri opp lager eller plan selv. Den som sender
+konteksten, må lagre den sammen med retten, ellers kan en planlagt rett endre seg i bakgrunnen.
+
+## Kjente begrensninger
+
+- Appen viser g, ml, ts, ss og stk. Desiliter brukes ikke, selv om det er vanlig i norske oppskrifter.
+- Salt og syre har noe videre toleranse enn 5 %, fordi ⅓ og ⅔ ts ikke finnes i vanlige skjesett.
+- Skaleringen er lineær. Krydder, salt og kokevann i store mengder justeres ikke ekstra.
+- Steketid og størrelse på formen endres ikke med porsjonstallet.
+- En linje uten kjent vekt kan ikke byttes til gram.

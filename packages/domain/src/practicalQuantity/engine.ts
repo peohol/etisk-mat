@@ -1,0 +1,328 @@
+import type { DisplayUnit } from "../units";
+import {
+  COST,
+  quantityCandidates,
+  type CandidateLine,
+  type QuantityCandidate,
+  type QuantityReason,
+} from "./candidates";
+import type { IngredientPack, LineQuantityRule } from "./rules";
+
+/**
+ * Den praktiske mengden på hver linje når en oppskrift lages til et annet antall porsjoner (#998). Motoren går alltid ut
+ * fra oppskriftens egne mengder, aldri fra en avrundet mengde, og samme oppskrift, skala og regler gir alltid samme svar.
+ *
+ * 1. Hver linje får sine praktiske mengder (`candidates.ts`) og en kostnad for avvik og tungvinthet.
+ * 2. Mengder utenfor linjens toleranse forkastes. Er ingen igjen, brukes den nærmeste, og linjen merkes.
+ * 3. Linjer som skal holde forholdet, velges samlet.
+ * 4. Til slutt vurderes hele retten: linjene justeres hvis summen eller energien ellers blir for skjev.
+ */
+
+export interface PracticalLine extends CandidateLine {
+  /** Skal ikke røres: anslag kokken ikke måler opp, og linjer uten mengde. */
+  isFixed?: true;
+  /** Det linjen veier i retten slik oppskriften er skrevet, i gram. Brukes bare til å vurdere hele retten. */
+  mass?: number;
+  /** Er det væske (melk, vann, kraft)? Da holdes også forholdet mellom væske og det andre. */
+  isLiquid?: true;
+  /** Energien fra linjen slik oppskriften er skrevet, i kcal. */
+  energy?: number;
+}
+
+/** Det motoren kan få vite om resten av kjøkkenet. Lagres av den som sender det, så en planlagt rett ikke endrer seg. */
+export interface QuantityContext {
+  /** Linjer der en rest av en oppskåret vare alt har et bruk, i en annen rett eller på lager. */
+  leftoverIsUsed?: ReadonlySet<number>;
+}
+
+export interface PracticalQuantity {
+  /** Det praktiske målet: enhet, og telt delenhet eller pakning når det er en. */
+  unit: DisplayUnit;
+  countedUnit?: string;
+  quantity: number;
+  /** Nedre verdi i samme mål når kilden oppgir et intervall. */
+  quantityMin?: number;
+  /** Valgt mengde delt på den nøyaktig skalerte. Næring, miljø og pris følger denne. */
+  factor: number;
+  reason: QuantityReason;
+  /** Hele pakninger mengden består av. */
+  pack?: IngredientPack;
+}
+
+/**
+ * Hele retten: opptil 7 % mer eller mindre mat, energi eller væske enn beregnet merkes ikke. Kostnaden øker raskt etter
+ * det, så retten normalt holder seg innenfor 8 %, og over 12 % velges heller et tungvint mål.
+ */
+const BALANCE = { unnoticed: 0.07, limit: 0.09, cost: 0.5, never: 0.12, neverCost: 5 } as const;
+/** Linjer som skal holde forholdet: så mye kan en linje avvike fra de andre før det koster som et fullt avvik. */
+const RATIO_LIMIT = 0.025;
+/** Så mange av de beste mengdene per linje vurderes når hele retten skal gå opp. */
+const CONSIDERED = 8;
+const MAX_ROUNDS = 5;
+const EPSILON = 1e-9;
+/** Mindre avvik enn dette er støy fra omregningen, ikke en annen mengde. */
+const SAME_AMOUNT = 0.005;
+
+/** Toleransen for en bestemt mengde. Skjeer får minst det avviket en måleskje uansett gir. */
+function toleranceFor(
+  { tolerance, precise }: LineQuantityRule,
+  { slack = 0 }: QuantityCandidate,
+): LineQuantityRule["tolerance"] {
+  return precise
+    ? tolerance
+    : { up: Math.max(tolerance.up, slack), down: Math.max(tolerance.down, slack) };
+}
+
+const isWithin = (rule: LineQuantityRule, option: QuantityCandidate): boolean => {
+  const { up, down } = toleranceFor(rule, option);
+  return option.factor <= 1 + up + EPSILON && option.factor >= 1 - down - EPSILON;
+};
+
+function deviationCost(rule: LineQuantityRule, option: QuantityCandidate): number {
+  const deviation = Math.abs(option.factor - 1);
+  if (deviation < SAME_AMOUNT) return 0;
+  const { up, down } = toleranceFor(rule, option);
+  const limit = Math.max(option.factor > 1 ? up : down, EPSILON);
+  return (
+    COST.anyDeviation +
+    COST.deviation * (deviation / limit) ** 2 +
+    COST.absoluteDeviation * deviation
+  );
+}
+
+/** Laveste kostnad først. Like gode: minst avvik, så partall, så det ikke alltid rundes samme vei. */
+const byCost = (a: QuantityCandidate, b: QuantityCandidate): number => {
+  const cost = a.cost - b.cost;
+  if (Math.abs(cost) > EPSILON) return cost;
+  const deviation = Math.abs(a.factor - 1) - Math.abs(b.factor - 1);
+  if (Math.abs(deviation) > EPSILON) return deviation;
+  return (a.quantity % 2) - (b.quantity % 2) || a.quantity - b.quantity;
+};
+
+/** Praktiske mengder innenfor toleransen, den beste først. Alltid minst én når linjen har mengde. */
+function ranked(line: PracticalLine, scale: number): QuantityCandidate[] {
+  const all = quantityCandidates(line, scale);
+  const { rule } = line;
+  const allowed = all
+    .filter((option) => isWithin(rule, option))
+    .map((option) => ({ ...option, cost: option.cost + deviationCost(rule, option) }))
+    .sort(byCost);
+  if (allowed.length > 0) return allowed;
+  // Ingen praktisk mengde er nær nok: 1 egg til 4 porsjoner, laget til 1. Da gjelder den nærmeste.
+  const distance = ({ factor, cost }: QuantityCandidate) => Math.abs(factor - 1) + cost / 20;
+  const nearest = all
+    .filter(
+      ({ reason }) => line.rule.precise || reason !== "fine_step" || line.displayUnit === "stk",
+    )
+    .reduce<QuantityCandidate | undefined>(
+      (best, option) => (best && distance(best) <= distance(option) ? best : option),
+      undefined,
+    );
+  return nearest ? [{ ...nearest, reason: "outside_tolerance" }] : [];
+}
+
+/** Nedre verdi i samme mål som den valgte, valgt etter de samme reglene. */
+function lowerBound(
+  line: PracticalLine,
+  scale: number,
+  chosen: QuantityCandidate,
+): number | undefined {
+  const { displayQuantity, displayQuantityMin } = line;
+  if (displayQuantity === undefined || displayQuantityMin === undefined) return undefined;
+  const share = displayQuantityMin / displayQuantity;
+  const exactMin = (chosen.quantity / chosen.factor) * share;
+  const sameMeasure = quantityCandidates(line, scale * share)
+    .filter(
+      ({ unit, countedUnit, quantity }) =>
+        unit === chosen.unit && countedUnit === chosen.countedUnit && quantity < chosen.quantity,
+    )
+    .map((option) => ({
+      ...option,
+      cost: option.cost + deviationCost(line.rule, option),
+    }));
+  const [best] = sameMeasure.filter((option) => isWithin(line.rule, option)).sort(byCost);
+  // Uten et praktisk tall innenfor toleransen er det nærmeste bedre enn å late som om intervallet er borte.
+  const nearest = sameMeasure.sort(
+    (a, b) => Math.abs(a.quantity - exactMin) - Math.abs(b.quantity - exactMin) || byCost(a, b),
+  )[0];
+  return (best ?? nearest)?.quantity;
+}
+
+/** Mengden kilden oppgir, uendret. */
+function unchanged(line: PracticalLine, scale: number, reason: QuantityReason): PracticalQuantity {
+  const { quantity, unit } = line.practicalMeasure ?? {
+    quantity: line.displayQuantity!,
+    unit: line.displayUnit!,
+  };
+  const share =
+    line.displayQuantityMin === undefined
+      ? undefined
+      : line.displayQuantityMin / line.displayQuantity!;
+  return {
+    unit,
+    ...(line.countedUnit !== undefined && unit === "stk" ? { countedUnit: line.countedUnit } : {}),
+    quantity: quantity * scale,
+    ...(share === undefined ? {} : { quantityMin: quantity * scale * share }),
+    factor: 1,
+    reason,
+  };
+}
+
+/**
+ * Ved oppskriftens eget antall porsjoner gjelder målet kilden selv bruker. Omregnede kopper og pund (237 ml, 454 g) er
+ * ikke kildens mål, og gjøres praktiske også der.
+ */
+function keepsSourceAmount(line: PracticalLine): boolean {
+  const measuresInSource =
+    line.practicalMeasure !== undefined ||
+    line.displayUnit === "stk" ||
+    line.displayUnit === "ts" ||
+    line.displayUnit === "ss";
+  return measuresInSource || line.isMetricInSource === true;
+}
+
+interface Choice {
+  line: PracticalLine;
+  options: QuantityCandidate[];
+  selected: QuantityCandidate;
+}
+
+/** Velger mengdene i en gruppe slik at de følger hverandre: like mye mer av melet som av melken. */
+function chooseTogether(group: Choice[]): void {
+  const factors = new Set(group.flatMap(({ options }) => options.map(({ factor }) => factor)));
+  let best: { cost: number; picks: QuantityCandidate[] } | undefined;
+  for (const common of [1, ...factors]) {
+    let cost = 0;
+    const picks = group.map(({ options }) => {
+      const costOf = (option: QuantityCandidate) =>
+        option.cost + ((option.factor - common) / RATIO_LIMIT) ** 2;
+      const pick = options.reduce((a, b) => (costOf(b) < costOf(a) - EPSILON ? b : a));
+      cost += costOf(pick);
+      return pick;
+    });
+    if (best === undefined || cost < best.cost - EPSILON) best = { cost, picks };
+  }
+  group.forEach((choice, index) => (choice.selected = best!.picks[index]!));
+}
+
+/** Justerer enkeltlinjer når retten samlet blir for stor, for liten eller får for mye eller lite energi. */
+function balance(all: readonly PracticalLine[], choices: Choice[]): void {
+  const totals = [
+    ({ mass = 0 }: PracticalLine) => mass,
+    ({ energy = 0 }: PracticalLine) => energy,
+    ({ isLiquid, mass = 0 }: PracticalLine) => (isLiquid ? mass : 0),
+  ].flatMap((measure) => {
+    const total = all.reduce((sum, line) => sum + measure(line), 0);
+    return total > 0 ? [{ measure, total }] : [];
+  });
+  const imbalance = (replaced?: Choice, option?: QuantityCandidate): number =>
+    totals.reduce((sum, { measure, total }) => {
+      const extra = choices.reduce((deviation, choice) => {
+        const { factor } = choice === replaced && option ? option : choice.selected;
+        return deviation + (factor - 1) * measure(choice.line);
+      }, 0);
+      const share = Math.abs(extra / total);
+      const noticed = Math.max(0, share - BALANCE.unnoticed);
+      return (
+        sum +
+        BALANCE.cost * (noticed / (BALANCE.limit - BALANCE.unnoticed)) ** 2 +
+        (share > BALANCE.never ? BALANCE.neverCost : 0)
+      );
+    }, 0);
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    let changed = false;
+    for (const choice of choices) {
+      if (choice.line.rule.ratioGroup !== undefined) continue;
+      let lowest = choice.selected.cost + imbalance();
+      for (const option of choice.options.slice(0, CONSIDERED)) {
+        const cost = option.cost + imbalance(choice, option);
+        if (cost < lowest - EPSILON) {
+          choice.selected = option;
+          lowest = cost;
+          changed = true;
+        }
+      }
+    }
+    if (!changed) return;
+  }
+}
+
+/** Skal mengden i linjen velges av motoren, eller stå? `null` når linjen ikke har mengde. */
+function fixedQuantity(line: PracticalLine, scale: number): PracticalQuantity | null | undefined {
+  if (!(line.displayQuantity! > 0) || line.displayUnit === undefined || !(scale > 0)) return null;
+  if (line.isFixed) return unchanged(line, scale, "exact");
+  if (line.rule.exact) {
+    // Nøyaktig nok for en god kjøkkenvekt, men uten flere siffer enn man kan lese av.
+    const exact = unchanged(line, scale, "exact");
+    const quantity = Number(exact.quantity.toPrecision(3));
+    return { ...exact, quantity, factor: quantity / exact.quantity };
+  }
+  if (Math.abs(scale - 1) < EPSILON && keepsSourceAmount(line))
+    return unchanged(line, scale, "source");
+  return undefined;
+}
+
+/**
+ * Mengdene kokken skal måle opp, i samme rekkefølge som linjene. `null` for linjer uten mengde. `scale` er forholdet
+ * mellom ønsket mengde mat og oppskriftens egen.
+ */
+export function practicalQuantities(
+  lines: readonly PracticalLine[],
+  scale: number,
+  context: QuantityContext = {},
+): (PracticalQuantity | null)[] {
+  const fixed = lines.map((line) => fixedQuantity(line, scale));
+  const choices = new Map<number, Choice>();
+  lines.forEach((original, index) => {
+    if (fixed[index] !== undefined) return;
+    const line: PracticalLine = context.leftoverIsUsed?.has(index)
+      ? { ...original, rule: { ...original.rule, leftover: "none" } }
+      : original;
+    const options = ranked(line, scale);
+    if (options[0]) choices.set(index, { line, options, selected: options[0] });
+  });
+
+  const groups = new Map<number, Choice[]>();
+  for (const choice of choices.values()) {
+    const { ratioGroup } = choice.line.rule;
+    if (ratioGroup === undefined) continue;
+    groups.set(ratioGroup, [...(groups.get(ratioGroup) ?? []), choice]);
+  }
+  for (const group of groups.values()) if (group.length > 1) chooseTogether(group);
+  balance(lines, [...choices.values()]);
+
+  return lines.map((line, index) => {
+    const kept = fixed[index];
+    if (kept !== undefined) return kept;
+    const choice = choices.get(index);
+    if (!choice) return unchanged(line, scale, "exact");
+    const { unit, countedUnit, quantity, factor, reason, pack } = choice.selected;
+    const quantityMin = lowerBound(line, scale, choice.selected);
+    return {
+      unit,
+      ...(countedUnit === undefined ? {} : { countedUnit }),
+      quantity,
+      ...(quantityMin === undefined ? {} : { quantityMin }),
+      factor,
+      reason,
+      ...(pack ? { pack } : {}),
+    };
+  });
+}
+
+/** Reglene for en mengde uten egen linje, som vannet i et steg. */
+const LOOSE_AMOUNT_RULE: LineQuantityRule = {
+  tolerance: { up: 0.15, down: 0.15 },
+  divisible: "half",
+  leftover: "none",
+};
+
+/** En praktisk mengde nær den oppgitte, for mengder i fritekst uten en ingredienslinje. */
+export function nearestPracticalAmount(
+  quantity: number,
+  unit: DisplayUnit,
+): { quantity: number; unit: DisplayUnit } {
+  const line = { displayQuantity: quantity, displayUnit: unit, rule: LOOSE_AMOUNT_RULE };
+  const [best] = ranked(line, 1);
+  return best ?? { quantity, unit };
+}
