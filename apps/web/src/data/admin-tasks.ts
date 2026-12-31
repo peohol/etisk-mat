@@ -1,13 +1,12 @@
 import "server-only";
 import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { loadIngredientGapState } from "@/data/ingredient-gaps";
-import { selectPublishedNotLive } from "@/data/live-catalog-status";
+import { liveVersions, selectPublishedNotLive } from "@/data/live-catalog-status";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
 import { loadNewVersions } from "@/data/new-recipe-versions";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
 import { countOpenClarifications } from "@/lib/supabase/clarifications";
 import { countPendingImageCandidates } from "@/lib/supabase/image-candidate";
-import { publishedRecipeViews } from "@/lib/recipe-data";
 
 /*
  * Antall ventende admin-oppgaver per seksjon (ADR 0152) – grunnlaget for tallindikatorene i
@@ -32,9 +31,9 @@ export interface AdminTaskCounts {
 }
 
 export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
-  const [gapState, views, questions, images] = await Promise.all([
+  const [gapState, live, questions, images] = await Promise.all([
     loadIngredientGapState(),
-    publishedRecipeViews(),
+    liveVersions(),
     countOpenClarifications(),
     countPendingImageCandidates(),
   ]);
@@ -45,7 +44,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   const publishedNotLive = selectPublishedNotLive(
     pipeline.candidates,
     loadCatalogReadiness(findPipelineDir()),
-    new Set(views.map((view) => view.id)),
+    new Set(live.keys()),
   );
   const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
     publishedNotLive.map((recipe) => recipe.candidateId),
@@ -58,7 +57,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   ).length;
 
   // Alle nye versjoner vises med ett klikk, så de er én oppgave.
-  const newVersions = (await loadNewVersions(gapState)).length > 0 ? 1 : 0;
+  const newVersions = (await loadNewVersions(gapState, live)).length > 0 ? 1 : 0;
 
   const gaps = readyForCatalog + newVersions;
 

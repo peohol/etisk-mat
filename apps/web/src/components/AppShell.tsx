@@ -13,7 +13,7 @@ import {
 import { AUTH_CHANGED_EVENT } from "@/lib/auth-events";
 import { BreathingLogo } from "./BreathingLogo";
 import { SuggestionGroup, SuggestionRow } from "./SearchSuggestion";
-import { startNavigationLoading } from "./NavigationLoader";
+import { onActionDone, startNavigationLoading } from "./NavigationLoader";
 import {
   ADMIN_LABEL,
   badgeCountForHref,
@@ -23,7 +23,11 @@ import {
   type AdminTaskCountsView,
   type NavGroup,
 } from "./app-nav";
-import { fetchAdminTaskCounts, onAdminTaskCounts } from "@/lib/admin-task-counts";
+import {
+  fetchAdminTaskCounts,
+  onAdminTaskCounts,
+  refreshAdminTaskCounts,
+} from "@/lib/admin-task-counts";
 
 /* Selve navigasjonsdataene (toppnav/bunnfaner) bor i ./app-nav, så de kan enhetstestes uten React
    og utvides ett sted. AppShell står for oppførselen rundt dem (nedtrekk, oppsprett, søk). */
@@ -388,6 +392,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => onAdminTaskCounts(setAdminCounts), []);
+
+  // En handling kan ha gjort ferdig en oppgave uten at siden byttes, så tallene telles på nytt med en
+  // gang. Gjelder alle handlinger med lasteindikator; nye handlinger trenger ikke gjøre noe selv.
+  useEffect(() => {
+    if (!isAdmin) return;
+    return onActionDone(() => void refreshAdminTaskCounts());
+  }, [isAdmin]);
 
   // Hent ved oppstart og ved hver navigasjon (avbryt forrige kall). En innlogget admin har som regel
   // en vedvarende økt, så lenka er på plass allerede ved første lasting.

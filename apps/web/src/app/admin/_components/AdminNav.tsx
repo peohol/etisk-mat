@@ -38,9 +38,9 @@ export function AdminNav() {
   const current = activeHref(pathname);
   const [counts, setCounts] = useState<AdminTaskCountsView>(EMPTY_ADMIN_TASK_COUNTS);
 
-  // Hent oppgavetallene ved oppstart og ved hver navigasjon i admin-flaten, så indikatorene følger
-  // med når admin godkjenner/avviser ting. Delt, kortlevd cache (samme kall som hovedmenyen bruker);
-  // feiler stille – tallene er pynt, ikke funksjon.
+  // Hent oppgavetallene ved oppstart og ved hver navigasjon i admin-flaten. Delt, kortlevd cache (samme
+  // kall som hovedmenyen bruker); feiler stille – tallene er pynt, ikke funksjon. Etter en handling
+  // henter AppShell dem på nytt, og de kommer hit gjennom `onAdminTaskCounts`.
   useEffect(() => {
     let active = true;
     fetchAdminTaskCounts().then((next) => {

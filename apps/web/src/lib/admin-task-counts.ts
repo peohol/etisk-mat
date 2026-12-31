@@ -18,7 +18,7 @@ export function onAdminTaskCounts(listener: (counts: AdminTaskCountsView) => voi
   return () => void listeners.delete(listener);
 }
 
-/** Henter tallene på nytt etter en handling som gjorde ferdig oppgaver på siden man står på. */
+/** Henter tallene på nytt etter en handling som kan ha gjort ferdig oppgaver på siden man står på. */
 export async function refreshAdminTaskCounts(): Promise<void> {
   // Et kall som alt er på vei, kan ha tallene fra før handlingen.
   await inflight;
