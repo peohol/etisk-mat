@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addDays } from "@etisk-mat/domain";
+import { NO_RECIPE_CATEGORIES, addDays, matchesRecipeCategories } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { BreathingLogo } from "@/components/BreathingLogo";
@@ -8,18 +8,12 @@ import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
 import { LEFTOVER_LOOKBACK_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import { frontPageDishes, loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
-import type { RecipeListItem } from "@/lib/recipe-list";
+import { sortRecipes } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { toServerPreferences } from "@/lib/preferences/types";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
-
-function ethicsPriceRatio(item: RecipeListItem): number {
-  const ethics = item.scores.find((s) => s.dimension === "ethics")?.value;
-  if (ethics == null || !item.pricePerServingNok || item.pricePerServingNok <= 0) return -Infinity;
-  return ethics / item.pricePerServingNok;
-}
 
 const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
   {
@@ -34,7 +28,7 @@ const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: "ethics",
-    title: "Få mest mulig etikk per krone",
+    title: "Få mest mulig for pengene",
     text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
   },
   {
@@ -70,12 +64,13 @@ export default async function HomePage() {
     loadPlannedDishes(addDays(today, -LEFTOVER_LOOKBACK_DAYS), LEFTOVER_LOOKBACK_DAYS + DAYS_SHOWN),
   ]);
   const calendar = planned && frontPageDishes(toCalendarDishes(planned, items), today);
-  // Alle synlige som listeelementer (med ekte vurderinger + allergener + miniatyrbilde), sortert
-  // etter etikk per krone. FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser
-  // og viser de tre øverste.
-  const ranked = (await withLiveRatings(items)).sort(
-    (a, b) => ethicsPriceRatio(b) - ethicsPriceRatio(a),
+  // Hovedrettene som gir mest for pengene, samme rekkefølge som i oppskriftslista. Dipper og annet tilbehør koster lite
+  // per porsjon og er ikke et måltid. FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser og viser
+  // de tre øverste.
+  const mains = items.filter(({ categories }) =>
+    matchesRecipeCategories(categories, { ...NO_RECIPE_CATEGORIES, servingRoles: ["hovedrett"] }),
   );
+  const ranked = sortRecipes(await withLiveRatings(mains), "value-for-money", "desc", null);
   const serverInitial = toServerPreferences(userPrefs);
   return (
     <div className="emd-page">
@@ -109,7 +104,7 @@ export default async function HomePage() {
 
       <section>
         <div className="emd-listbar emd-homehead">
-          <h2>Mest etikk per krone — Topp 3 oppskrifter</h2>
+          <h2>Mest for pengene — Topp 3 hovedretter</h2>
           <Link href="/oppskrifter" className="em-linkbtn">
             Se alle <Icon name="chevron" size={13} />
           </Link>

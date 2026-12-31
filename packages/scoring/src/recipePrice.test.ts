@@ -248,6 +248,40 @@ describe("estimateRecipePricePerServing", () => {
   });
 });
 
+describe("comparableNokPerServing", () => {
+  it("mangler når en vare med oppgitt mengde er uten pris, også over 90 %", () => {
+    const known = [line("a", "g", 950)];
+    const ingredients = [ing("a"), ing("safran")];
+    const partial = run([...known, line("safran", "g", 50)], ingredients, [price("a", 3)]);
+    // 950 g × 3/100 = 28,50 kr; / 2 porsjoner. Prisen vises, men er et minstemål.
+    expect(partial.price?.nokPerServing).toBeCloseTo(14.25, 10);
+    expect(partial.comparableNokPerServing).toBeUndefined();
+
+    const full = run(known, ingredients, [price("a", 3)]);
+    expect(full.comparableNokPerServing).toBeCloseTo(14.25, 10);
+    // «Etter smak» har ingen pris å savne.
+    const toTaste = { ingredientId: "safran", unspecifiedQuantity: true, optional: false };
+    expect(
+      run([...known, toTaste], ingredients, [price("a", 3)]).comparableNokPerServing,
+    ).toBeCloseTo(14.25, 10);
+    // Oppgitt i stykk uten vekt: ukjent hvor mye, og derfor ukjent pris.
+    const pieces = {
+      ingredientId: "safran",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      optional: false,
+    };
+    expect(
+      run([...known, pieces], ingredients, [price("a", 3)]).comparableNokPerServing,
+    ).toBeUndefined();
+    // Bare vann koster 0, og 0 er ikke en pris å rangere etter.
+    const water = run([line("a", "g", 500)], ingredients, [], 2, {
+      notApplicableIngredientIds: new Set(["a"]),
+    });
+    expect(water.comparableNokPerServing).toBeUndefined();
+  });
+});
+
 describe("estimateRecipePricePerServing – «ikke aktuelt» (springvann)", () => {
   it("vann koster 0, teller som dekket og gjør ikke summen til et minstemål", () => {
     // Linsesuppe-mønsteret: 1000 g vann + 200 g linser à 3 kr/100 g = 6 kr; 6 / 2 = 3 kr per porsjon.

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Score } from "@etisk-mat/domain";
-import { sortMetric, sortRecipes, type RecipeListItem } from "./recipe-list";
+import {
+  DEFAULT_FILTERS,
+  SORT_OPTIONS,
+  filterRecipes,
+  sortMetric,
+  sortRecipes,
+  type RecipeListItem,
+} from "./recipe-list";
 
 // Fasitverdiene er regnet for hånd fra de viste reglene: pris rundes til to gjeldende siffer med
 // nærmeste 5 på det andre (format-price.ts), skår vises som helt tall («~72»), og foreløpig =
@@ -56,11 +63,11 @@ describe("sortMetric", () => {
 
   it("ratio = vist skår per vist krone, rundet til to gjeldende siffer", () => {
     // 80 / 10 kr = 8.
-    const it1 = item({ pricePerServingNok: 10, scores: [score("health", 80)] });
-    expect(sortMetric(it1, "ratio-health", null)).toEqual({ value: 8, preliminary: false });
+    const it1 = item({ pricePerServingNok: 10, scores: [score("environment", 80)] });
+    expect(sortMetric(it1, "ratio-environment", null)).toEqual({ value: 8, preliminary: false });
     // 81 / 25 kr = 3,24 → 3,2.
-    const it2 = item({ pricePerServingNok: 24, scores: [score("health", 81, 0.1)] });
-    expect(sortMetric(it2, "ratio-health", null)).toEqual({ value: 3.2, preliminary: true });
+    const it2 = item({ pricePerServingNok: 24, scores: [score("environment", 81, 0.1)] });
+    expect(sortMetric(it2, "ratio-environment", null)).toEqual({ value: 3.2, preliminary: true });
   });
 
   it("sorterer på dyrevelferd, og holder retter uten vurdering utenfor", () => {
@@ -87,8 +94,9 @@ describe("sortMetric", () => {
   });
 
   it("ratio er null når skår eller pris mangler", () => {
-    expect(sortMetric(item({ scores: [score("health", 80)] }), "ratio-health", null)).toBeNull();
-    expect(sortMetric(item({ pricePerServingNok: 10 }), "ratio-health", null)).toBeNull();
+    const unpriced = item({ scores: [score("environment", 80)] });
+    expect(sortMetric(unpriced, "ratio-environment", null)).toBeNull();
+    expect(sortMetric(item({ pricePerServingNok: 10 }), "ratio-environment", null)).toBeNull();
   });
 
   it("rating krever minst én stemme og bruker snittet slik det vises", () => {
@@ -170,14 +178,97 @@ describe("sortRecipes", () => {
   it("skår per krone rangerer ikke på forskjeller under avrundingen", () => {
     // 80/25 = 3,2 og 81/25 = 3,24 → 3,2: lik rang.
     const list = [
-      item({ title: "B", pricePerServingNok: 25, scores: [score("ethics", 81)] }),
-      item({ title: "A", pricePerServingNok: 25, scores: [score("ethics", 80)] }),
+      item({ title: "B", pricePerServingNok: 25, scores: [score("welfare", 81)] }),
+      item({ title: "A", pricePerServingNok: 25, scores: [score("welfare", 80)] }),
     ];
-    expect(titles(sortRecipes(list, "ratio-ethics", "desc", null))).toEqual(["A", "B"]);
+    expect(titles(sortRecipes(list, "ratio-welfare", "desc", null))).toEqual(["A", "B"]);
   });
 
   it("relevans beholder rekkefølgen", () => {
     const list = [item({ title: "B" }), item({ title: "A" })];
     expect(sortRecipes(list, "relevance", "desc", null)).toBe(list);
+  });
+});
+
+describe("Mest for pengene", () => {
+  const sort = (list: RecipeListItem[], dir: "asc" | "desc" = "desc", kcal: number | null = null) =>
+    titles(sortRecipes(list, "value-for-money", dir, kcal));
+  const dish = (title: string, ethics: number, nok: number, rest: Partial<RecipeListItem> = {}) =>
+    item({ title, scores: [score("ethics", ethics)], comparablePriceNok: nok, ...rest });
+
+  it("er et valg, og har tatt over for etikk og helse per krone", () => {
+    const labels = SORT_OPTIONS.map(([, label]) => label);
+    expect(labels).toContain("Mest for pengene");
+    expect(labels).not.toContain("Etikk per krone");
+    expect(labels).not.toContain("Helse per krone");
+  });
+
+  it("belønner bedre etikk og lavere pris", () => {
+    expect(sort([dish("Dyr", 80, 60), dish("Billig", 80, 20)])).toEqual(["Billig", "Dyr"]);
+    expect(sort([dish("Svak", 50, 20), dish("God", 80, 20)])).toEqual(["God", "Svak"]);
+    // Prisen kan ikke kjøpe seg forbi mye bedre etikk når begge er billige, slik skår per krone gjorde.
+    expect(sort([dish("Nesten gratis", 60, 2), dish("God", 85, 10)])).toEqual([
+      "God",
+      "Nesten gratis",
+    ]);
+  });
+
+  it("skiller retter som ser like ut etter avrunding, og ordner helt like etter tittel", () => {
+    // Skårene vises begge som «~80» og prisene som «ca. 20 kr».
+    expect(sort([dish("A", 79.6, 20), dish("B", 80.4, 20)])).toEqual(["B", "A"]);
+    expect(sort([dish("A", 80, 20.4), dish("B", 80, 19.6)])).toEqual(["B", "A"]);
+    for (const list of [
+      [dish("A", 80, 20), dish("B", 80, 20)],
+      [dish("B", 80, 20), dish("A", 80, 20)],
+    ])
+      for (const dir of ["asc", "desc"] as const) expect(sort(list, dir)).toEqual(["A", "B"]);
+  });
+
+  it("setter retter uten sammenlignbar pris eller etikkskår nederst begge veier, etter de foreløpige", () => {
+    const list = [
+      // Har en pris som vises, men den er en delsum.
+      item({ title: "Uten full pris", scores: [score("ethics", 99)], pricePerServingNok: 5 }),
+      item({ title: "Uten etikk", comparablePriceNok: 5 }),
+      item({ title: "Foreløpig", scores: [score("ethics", 99, 0.1)], comparablePriceNok: 5 }),
+      dish("Lav", 40, 70),
+      dish("Høy", 80, 10),
+    ];
+    const last = ["Foreløpig", "Uten etikk", "Uten full pris"];
+    expect(sort(list)).toEqual(["Høy", "Lav", ...last]);
+    expect(sort(list, "asc")).toEqual(["Lav", "Høy", ...last]);
+  });
+
+  it("bruker prisen for porsjonen leseren ber om, og krever energi når den skal skaleres", () => {
+    const small = dish("Liten porsjon", 80, 15, { energyPerServingKcal: 200 });
+    const large = dish("Stor porsjon", 80, 25, { energyPerServingKcal: 600 });
+    const unknown = dish("Ukjent energi", 80, 1);
+    expect(sort([large, small, unknown])).toEqual([
+      "Ukjent energi",
+      "Liten porsjon",
+      "Stor porsjon",
+    ]);
+    // Til 600 kcal koster den lille 45 kr og den store fortsatt 25 kr.
+    expect(sort([small, unknown, large], "desc", 600)).toEqual([
+      "Stor porsjon",
+      "Liten porsjon",
+      "Ukjent energi",
+    ]);
+  });
+
+  it("gir samme innbyrdes rekkefølge når lista er filtrert", () => {
+    const list = [
+      dish("A", 60, 5),
+      dish("B", 85, 30, { diet: "vegansk" }),
+      dish("C", 70, 10, { diet: "vegansk" }),
+      dish("D", 82, 8, { diet: "vegansk" }),
+    ];
+    const { matching } = filterRecipes(list, {
+      query: "",
+      filters: { ...DEFAULT_FILTERS, diet: "vegansk" },
+      exclusion: { excludedAllergens: [], excludedIngredientIds: [] },
+      showExcluded: false,
+    });
+    expect(matching).toHaveLength(3);
+    expect(sort(matching)).toEqual(sort(list).filter((title) => title !== "A"));
   });
 });
