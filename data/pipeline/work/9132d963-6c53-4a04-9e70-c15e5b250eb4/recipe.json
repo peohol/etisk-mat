@@ -134,8 +134,8 @@
     "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken. Begynn på sausen mens den koker.",
     "Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.",
     "Tilsett pekannøttene, og stek i 2 minutter.",
-    "Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.",
-    "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
+    "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt. Blir pastaen ferdig før spinaten, heller du av vannet først.",
+    "Hell av vannet når pastaen er al dente. Er sausen ferdig først, tar du stekepannen av varmen så lenge.",
     "Ha sausen over pastaen, og server med feta om du vil."
   ],
   "structuredSteps": [
@@ -332,25 +332,7 @@
       "id": "s-5",
       "order": 7,
       "kind": "cook",
-      "text": "Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "stor kjele",
-        "dørslag"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-6",
-      "order": 8,
-      "kind": "cook",
-      "text": "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
+      "text": "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt. Blir pastaen ferdig før spinaten, heller du av vannet først.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 5
@@ -362,6 +344,24 @@
       "equipment": [
         "stekepanne",
         "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-6",
+      "order": 8,
+      "kind": "cook",
+      "text": "Hell av vannet når pastaen er al dente. Er sausen ferdig først, tar du stekepannen av varmen så lenge.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "dørslag"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -1097,5 +1097,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:58.687Z",
-  "updatedAt": "2026-12-31T05:47:27.302Z"
+  "updatedAt": "2026-12-31T05:57:21.233Z"
 }
