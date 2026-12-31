@@ -26,9 +26,14 @@ export function TodaysDishes({
         <h2 id="dagens-middag" className="em-display" style={{ fontSize: 22 }}>
           {heading}
         </h2>
-        <Link href="/kalender" className="em-linkbtn">
-          Kalender <Icon name="chevron" size={13} />
-        </Link>
+        <nav className="emd-weeknav" aria-label="Planlegging">
+          <Link href="/handleliste" className="em-linkbtn">
+            Handleliste
+          </Link>
+          <Link href="/kalender" className="em-linkbtn">
+            Kalender <Icon name="chevron" size={13} />
+          </Link>
+        </nav>
       </div>
       {todays.map((dish) => (
         <PlannedDishRow key={dish.id} dish={dish} today={today} large />

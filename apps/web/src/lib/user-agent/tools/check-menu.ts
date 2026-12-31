@@ -15,8 +15,12 @@ import {
 } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeView } from "@/lib/recipe-data";
-import { aggregateShoppingList, shoppingAmount } from "@/lib/shopping-list/aggregate";
-import { ingredientMeta, viewContributions } from "@/lib/shopping-list/shopping-list";
+import {
+  aggregateShoppingList,
+  scaleContribution,
+  shoppingAmount,
+} from "@/lib/shopping-list/aggregate";
+import { ingredientMeta, viewContributions } from "@/lib/shopping-list/contributions";
 import { ingredientName, type MenuData } from "../menu-data";
 import { energyText, priceText, recipePrice, recipeUrl } from "../present";
 import { menuTool } from "../tool";
@@ -158,10 +162,7 @@ function shoppingNeeds(data: MenuData, menu: readonly MenuEntry[], dates: readon
       .map(([day, dishes]) => {
         const list = aggregateShoppingList({
           contributions: dishes.flatMap(({ view, scale }) =>
-            viewContributions(view).map(({ ingredientId, grams, estimate }) => ({
-              ingredientId,
-              ...(grams === undefined ? {} : { grams: grams * scale, estimate }),
-            })),
+            viewContributions(view).map((line) => scaleContribution(line, scale)),
           ),
           metaById: ingredientMeta(dishes.map(({ view }) => view)),
           checkedIngredientIds: data.pantry,

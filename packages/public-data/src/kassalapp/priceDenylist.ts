@@ -1,3 +1,5 @@
+import { TAP_WATER_IDS } from "@etisk-mat/domain";
+
 /**
  * Ingredienser som ALDRI skal prises fra Kassalapp (ADR 0139), uavhengig av kaller eller kilde.
  *
@@ -13,4 +15,4 @@
  *
  * Egen modul (ikke i `acquireRunner.ts`/`priceList.ts`) for å unngå en import-sykel mellom dem.
  */
-export const KASSALAPP_PRICE_DENYLIST: ReadonlySet<string> = new Set(["ing-mvt-vann", "ing-vann"]);
+export const KASSALAPP_PRICE_DENYLIST: ReadonlySet<string> = TAP_WATER_IDS;

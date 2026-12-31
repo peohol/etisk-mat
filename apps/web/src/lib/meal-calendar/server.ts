@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   addDays,
   isUuid,
@@ -14,12 +15,20 @@ import { createMealCalendarStore, type CalendarSettings, type MealCalendarStore 
 
 /* Henter kalenderen til den som er innlogget. Brukeren kommer alltid fra økten, aldri fra klienten. */
 
-/** Null når ingen er innlogget, eller når kalenderen er slått av. */
-export async function mealCalendar(): Promise<MealCalendarStore | null> {
+/** Økten til den som bruker kalenderen. Null når ingen er innlogget, eller når kalenderen er slått av. */
+export async function calendarSession(): Promise<{
+  client: SupabaseClient;
+  userId: string;
+} | null> {
   const user = await getAuthenticatedUser();
   if (!user || !(await isFeatureEnabled("meal_calendar"))) return null;
   const client = await createSupabaseAuthClient();
-  return client && createMealCalendarStore(client, user.id);
+  return client && { client, userId: user.id };
+}
+
+export async function mealCalendar(): Promise<MealCalendarStore | null> {
+  const session = await calendarSession();
+  return session && createMealCalendarStore(session.client, session.userId);
 }
 
 /** Kalenderen er et tillegg på forsiden og oppskriftssidene. En feil her skal aldri stoppe resten av siden. */

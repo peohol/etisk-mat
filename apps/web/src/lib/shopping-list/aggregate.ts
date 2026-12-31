@@ -8,7 +8,7 @@
 // Fordi lista bygges på nytt fra de gjenværende rettenes bidrag hver gang, blir «fjern bare den
 // slettede rettens fraksjon» et rent biprodukt: kalleren utelater simpelthen den slettede retten.
 
-import type { IngredientCategory } from "@etisk-mat/domain";
+import { TAP_WATER_IDS, type IngredientCategory } from "@etisk-mat/domain";
 import { earliestIsoDate } from "@/lib/format-date";
 import { fmtQty } from "@/lib/format-quantity";
 
@@ -30,6 +30,18 @@ export interface ShoppingContribution {
   priceUncorrected?: true;
   /** Når den gamle butikkprisen gjaldt, når prisen er anslått fra den. */
   priceEstimatedFrom?: string;
+}
+
+/** Bidraget når retten lages i en annen størrelse enn oppskriften. */
+export function scaleContribution(line: ShoppingContribution, scale: number): ShoppingContribution {
+  const scaled = (value: number | undefined) => (value === undefined ? undefined : value * scale);
+  return {
+    ...line,
+    grams: scaled(line.grams),
+    priceCentralNok: scaled(line.priceCentralNok),
+    priceLowNok: scaled(line.priceLowNok),
+    priceHighNok: scaled(line.priceHighNok),
+  };
 }
 
 /** Navn og kategori for en ingrediens, til visning. */
@@ -58,6 +70,8 @@ export interface ShoppingItem {
   priceUncorrected?: true;
   priceEstimatedFrom?: string;
   checked: boolean;
+  /** Gram som er krysset av fra før, når det trengs mer. */
+  boughtGrams?: number;
 }
 
 export interface ShoppingGroup {
@@ -91,6 +105,8 @@ export interface AggregateShoppingListArgs {
   contributions: readonly ShoppingContribution[];
   metaById: ReadonlyMap<string, ShoppingIngredientMeta>;
   checkedIngredientIds: ReadonlySet<string>;
+  /** Gram som er krysset av for varene som ikke er dekket. */
+  boughtGramsById?: ReadonlyMap<string, number>;
   categoryOrder: readonly IngredientCategory[];
   categoryLabels: Readonly<Record<IngredientCategory, string>>;
 }
@@ -102,13 +118,14 @@ export function shoppingAmount(item: ShoppingItem): string | null {
   return `${prefix}${fmtQty(item.grams)} g`;
 }
 
-/** Bygger den utledede handlelista fra rettenes ingrediensbidrag. Ren funksjon (ingen I/O). */
+/** Bygger den utledede handlelista fra rettenes ingrediensbidrag, uten vann fra springen. Ren funksjon (ingen I/O). */
 export function aggregateShoppingList(args: AggregateShoppingListArgs): ShoppingListView {
   // 1–2. Summer masse og pris per ingrediens. Uspesifiserte bidrag teller ikke i summene, men
   // ingrediensen er med.
   const itemById = new Map<string, ShoppingItem>();
   for (const contribution of args.contributions) {
     const { ingredientId } = contribution;
+    if (TAP_WATER_IDS.has(ingredientId)) continue;
     const toBuy = contribution.estimate !== "calculation";
     const meta = args.metaById.get(ingredientId);
     const item = itemById.get(ingredientId) ?? {
@@ -116,6 +133,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
       name: meta?.name ?? ingredientId,
       category: meta?.category ?? FALLBACK_CATEGORY,
       checked: args.checkedIngredientIds.has(ingredientId),
+      boughtGrams: args.boughtGramsById?.get(ingredientId),
     };
     for (const field of ["grams", "priceCentralNok", "priceLowNok", "priceHighNok"] as const) {
       const value = contribution[field];

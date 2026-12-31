@@ -4,7 +4,7 @@ import { matvaretabellenTestSnapshot, nutritionSnapshotData } from "@etisk-mat/m
 import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
-import { ingredientMeta } from "@/lib/shopping-list/shopping-list";
+import { ingredientMeta } from "@/lib/shopping-list/contributions";
 import { ingredientLine } from "@/lib/user-agent/present";
 
 /** Mengder målt ferdig kokt, gjennom hele nettsiden (#932). Fasittallene er regnet for hånd. */

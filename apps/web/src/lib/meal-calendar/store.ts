@@ -347,11 +347,7 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
     },
 
     async setTracking(on) {
-      const { error } = on
-        ? await client
-            .from(SETTINGS)
-            .upsert({ user_id: userId, tracks_cooking: true }, { ignoreDuplicates: true })
-        : await client.from(SETTINGS).delete().eq("user_id", userId);
+      const { error } = await client.from(SETTINGS).upsert({ user_id: userId, tracks_cooking: on });
       check("Lagring av valget om statistikk", error);
     },
 
