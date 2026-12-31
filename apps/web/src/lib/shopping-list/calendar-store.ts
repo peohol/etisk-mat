@@ -17,7 +17,10 @@ export interface CalendarShoppingStore {
   weekdays(): Promise<number[]>;
   setWeekdays(weekdays: readonly number[]): Promise<void>;
   purchases(dishIds: readonly string[]): Promise<ShoppingPurchase[]>;
-  /** Krysser av alle eller ingen. False når en av rettene er tatt bort fra kalenderen. */
+  /**
+   * Krysser av alle eller ingen. False når en av rettene er tatt bort fra kalenderen. Mengden kan bare øke, så en
+   * telefon med en gammel liste ikke gjør et nyere innkjøp mindre.
+   */
   buy(needs: readonly ShoppingNeed[]): Promise<boolean>;
   undoBuy(ingredientId: string, dishIds: readonly string[]): Promise<void>;
   items(): Promise<OwnItem[]>;
@@ -81,9 +84,26 @@ export function createCalendarShoppingStore(
           ingredient_id: ingredientId,
           grams,
         })),
+        { ignoreDuplicates: true },
       );
       if (error?.code === FOREIGN_KEY_VIOLATION) return false;
       check("Lagring av et kryss på handlelista", error);
+      const increases = await Promise.all(
+        needs
+          .filter(({ grams }) => grams !== null)
+          .map(({ dishId, ingredientId, grams }) =>
+            client
+              .from(PURCHASES)
+              .update({ grams })
+              .eq("user_id", userId)
+              .eq("planned_dish_id", dishId)
+              .eq("ingredient_id", ingredientId)
+              .or(`grams.is.null,grams.lt.${grams}`),
+          ),
+      );
+      for (const increase of increases) {
+        check("Lagring av mengden på handlelista", increase.error);
+      }
       return true;
     },
 

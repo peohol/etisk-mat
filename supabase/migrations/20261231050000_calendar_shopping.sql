@@ -59,6 +59,7 @@ begin
     execute format('grant select, insert, delete on %I to authenticated', t);
   end loop;
   grant update (bought) on shopping_items to authenticated;
+  grant update (grams) on shopping_purchases to authenticated;
   -- En upsert setter hele raden på nytt. Eieren kan likevel ikke endres, for policyen krever egen bruker-id etterpå.
-  grant update on shopping_purchases, meal_calendar_settings to authenticated;
+  grant update on meal_calendar_settings to authenticated;
 end $$;

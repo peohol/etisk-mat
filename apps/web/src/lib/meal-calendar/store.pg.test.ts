@@ -98,8 +98,7 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
   const NOTE = `insert into dish_feedback (user_id, preparation_id, taste) values ($1, $2, 4)`;
   const BUY = `insert into shopping_purchases (user_id, planned_dish_id, ingredient_id, grams)
                values ($1, $2, 'løk', $3)
-               on conflict (user_id, planned_dish_id, ingredient_id) do update
-               set user_id = excluded.user_id, grams = excluded.grams`;
+               on conflict (user_id, planned_dish_id, ingredient_id) do nothing`;
   /** Alle de private tabellene har en rad: rester er kastet, og Anne har notert og valgt. */
   const fillTables = async () => {
     await client.query("update preparations set made_servings = 5, eaten_servings = 2");
@@ -158,7 +157,8 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
 
   it("lar et kryss på handlelista settes på nytt, og fjerner det sammen med retten", async () => {
     await client.query(BUY, [ANNE, DISH, 200]);
-    await client.query(BUY, [ANNE, DISH, 350]);
+    await client.query(BUY, [ANNE, DISH, 200]);
+    await client.query("update shopping_purchases set grams = 350 where grams < 350");
     const { rows } = await client.query("select grams from shopping_purchases");
     expect(rows).toEqual([{ grams: "350" }]);
     await client.query("delete from preparations");

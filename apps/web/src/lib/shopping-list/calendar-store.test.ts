@@ -1,0 +1,52 @@
+import { createClient } from "@supabase/supabase-js";
+import { describe, expect, it, vi } from "vitest";
+import { createCalendarShoppingStore } from "./calendar-store";
+
+vi.mock("server-only", () => ({}));
+
+const ANNE = "00000000-0000-4000-8000-00000000000a";
+const DISH = "00000000-0000-4000-8000-0000000000d1";
+const ONION = { dishId: DISH, ingredientId: "løk", grams: 200 };
+
+/** Lagringen mot en database som svarer med `body`, og forespørslene den fikk. */
+function storeWith(body: unknown = null, status = 200) {
+  const requests: { method: string; url: URL; prefer: string }[] = [];
+  const client = createClient("http://database.test", "nokkel", {
+    global: {
+      fetch: async (url, init) => {
+        requests.push({
+          method: init?.method ?? "GET",
+          url: new URL(String(url)),
+          prefer: new Headers(init?.headers).get("prefer") ?? "",
+        });
+        return new Response(JSON.stringify(body), { status });
+      },
+    },
+  });
+  return { store: createCalendarShoppingStore(client, ANNE), requests };
+}
+
+describe("kryssene på handlelista", () => {
+  it("gjør aldri et nyere innkjøp mindre når en gammel liste krysses av", async () => {
+    const { store, requests } = storeWith();
+    expect(await store.buy([ONION, { ...ONION, ingredientId: "salt", grams: null }])).toBe(true);
+    const [insert, increase, ...more] = requests;
+    expect(insert).toMatchObject({ method: "POST" });
+    expect(insert!.prefer).toContain("resolution=ignore-duplicates");
+    expect(increase).toMatchObject({ method: "PATCH" });
+    expect(Object.fromEntries(increase!.url.searchParams)).toEqual({
+      user_id: `eq.${ANNE}`,
+      planned_dish_id: `eq.${DISH}`,
+      ingredient_id: "eq.løk",
+      or: "(grams.is.null,grams.lt.200)",
+    });
+    expect(more).toEqual([]);
+  });
+
+  it("sier fra når retten er tatt bort, og kaster ved andre feil", async () => {
+    const gone = storeWith({ code: "23503", message: "mangler" }, 409);
+    expect(await gone.store.buy([ONION])).toBe(false);
+    expect(gone.requests).toHaveLength(1);
+    await expect(storeWith({ message: "nede" }, 500).store.buy([ONION])).rejects.toThrow(/nede/);
+  });
+});

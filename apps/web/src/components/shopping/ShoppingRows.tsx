@@ -23,8 +23,10 @@ function itemPrice(item: ShoppingItem): string | null {
 /** Mengden, og hva som mangler når noe er krysset av fra før. */
 function itemAmount(item: ShoppingItem): string {
   const amount = shoppingAmount(item) ?? "etter behov";
-  return item.boughtGrams === undefined || item.grams === undefined
-    ? amount
+  if (item.boughtGrams === undefined || item.grams === undefined) return amount;
+  // Oppgir ikke alle rettene en mengde, vet vi ikke hvor mye som mangler.
+  return item.gramsIncomplete
+    ? `${amount}, ${fmtQty(item.boughtGrams)} g er handlet`
     : `mangler ${fmtQty(item.grams - item.boughtGrams)} g av ${amount}`;
 }
 
