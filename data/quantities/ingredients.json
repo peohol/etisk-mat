@@ -581,15 +581,6 @@
       }
     ],
     "leftover": "low",
-    "packs": [
-      {
-        "unit": "pose",
-        "netGrams": 1000,
-        "ean": "7040513001753",
-        "checkedAt": "2026-12-26",
-        "basis": "documented"
-      }
-    ],
     "basis": "judged"
   },
   "ing-mvt-gurkemeie": {
@@ -1236,15 +1227,6 @@
       }
     ],
     "leftover": "none",
-    "packs": [
-      {
-        "unit": "pose",
-        "netGrams": 2000,
-        "ean": "7040512015447",
-        "checkedAt": "2026-12-26",
-        "basis": "documented"
-      }
-    ],
     "basis": "judged",
     "comment": "Ikke vekt fra et visst antall: stykkvekten er 55 g, men flere oppskrifter mener store poteter."
   },
@@ -1445,15 +1427,6 @@
       }
     ],
     "leftover": "medium",
-    "packs": [
-      {
-        "unit": "pakke",
-        "netGrams": 400,
-        "ean": "5016143222228",
-        "checkedAt": "2026-12-26",
-        "basis": "documented"
-      }
-    ],
     "basis": "judged"
   },
   "ing-mvt-sukker": {
@@ -1520,15 +1493,14 @@
     "leftover": "medium",
     "packs": [
       {
-        "unit": "tube",
+        "unit": "boks",
         "netGrams": 140,
         "ean": "7311040084794",
         "checkedAt": "2026-12-26",
         "basis": "documented"
       }
     ],
-    "basis": "judged",
-    "comment": "Tube holder seg lenge etter åpning. Resten gjelder hermetisert puré."
+    "basis": "judged"
   },
   "ing-mvt-torket-basilikum": {
     "name": "Tørket basilikum",
@@ -1625,15 +1597,6 @@
     "name": "Salat",
     "sensitivity": "very_low",
     "leftover": "high",
-    "packs": [
-      {
-        "unit": "pakke",
-        "netGrams": 300,
-        "ean": "7031540005319",
-        "checkedAt": "2026-12-28",
-        "basis": "documented"
-      }
-    ],
     "basis": "judged"
   },
   "ing-salsa": {
