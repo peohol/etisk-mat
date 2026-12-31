@@ -41,6 +41,17 @@ export function useCookingTimers(storageKey: string) {
     setTimers(parseTimers(raw, Date.now()));
   }, [storageKey]);
 
+  // Den samme oppskriften kan være åpen i flere faner. De deler timerne, så ingen fane overskriver en annens.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      setNow(Date.now());
+      setTimers(parseTimers(event.newValue, Date.now()));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [storageKey]);
+
   useEffect(() => {
     if (timers === null) return;
     try {
@@ -85,6 +96,11 @@ export function useCookingTimers(storageKey: string) {
     (key: string) => setTimers((previous) => (previous ?? []).filter((timer) => timer.key !== key)),
     [],
   );
+  /** De som går, får gå videre: maten står fortsatt på komfyren. */
+  const dismissFinished = useCallback(
+    () => setTimers((previous) => (previous ?? []).filter((timer) => !timer.done)),
+    [],
+  );
 
-  return { timers: timers ?? [], now, isRunning, start, dismiss };
+  return { timers: timers ?? [], now, isRunning, start, dismiss, dismissFinished };
 }
