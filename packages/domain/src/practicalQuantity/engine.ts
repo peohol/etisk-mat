@@ -60,6 +60,14 @@ const RATIO_LIMIT = 0.025;
 const CONSIDERED = 8;
 const MAX_ROUNDS = 5;
 const EPSILON = 1e-9;
+/**
+ * Hvor mye mer eller mindre som spises enn beregnet. Når en linje rundes opp fordi resten blir igjen (`wholeUp`), spises
+ * det ikke mer av den grunn. Næring og miljø følger dette tallet, og innkjøp og pris følger `factor`.
+ */
+export const eatenFactor = (
+  { rule }: Pick<PracticalLine, "rule">,
+  quantity: Pick<PracticalQuantity, "factor"> | null | undefined,
+): number => (rule.wholeUp ? 1 : (quantity?.factor ?? 1));
 /** Mindre avvik enn dette er støy fra omregningen, ikke en annen mengde. */
 const SAME_AMOUNT = 0.005;
 
@@ -108,8 +116,12 @@ function ranked(line: PracticalLine, scale: number): QuantityCandidate[] {
     .map((option) => ({ ...option, cost: option.cost + deviationCost(rule, option) }))
     .sort(byCost);
   if (allowed.length > 0) return allowed;
-  // Ingen praktisk mengde er nær nok: 1 egg til 4 porsjoner, laget til 1. Da gjelder den nærmeste.
-  const distance = ({ factor, cost }: QuantityCandidate) => Math.abs(factor - 1) + cost / 20;
+  // Ingen praktisk mengde er nær nok: 1 egg til 4 porsjoner, laget til 1. Da gjelder den nærmeste. Tåler retten mindre
+  // av noe bedre enn mer, teller for mye tyngst: ⅜ ts salt blir ¼ ts, for det kan ikke tas ut igjen.
+  const { up, down } = rule.tolerance;
+  const distance = ({ factor, cost }: QuantityCandidate) =>
+    (Math.abs(factor - 1) * (up + down)) / 2 / Math.max(factor > 1 ? up : down, EPSILON) +
+    cost / 20;
   const nearest = all
     .filter(
       ({ reason }) => line.rule.precise || reason !== "fine_step" || line.displayUnit === "stk",
@@ -256,7 +268,10 @@ function balance(all: readonly PracticalLine[], choices: Choice[]): void {
   const imbalance = (replaced: readonly Choice[], option: QuantityCandidate): number =>
     totals.reduce((sum, { measure, total }) => {
       const extra = choices.reduce((deviation, choice) => {
-        const { factor } = replaced.includes(choice) ? option : choice.selected;
+        const factor = eatenFactor(
+          choice.line,
+          replaced.includes(choice) ? option : choice.selected,
+        );
         return deviation + (factor - 1) * measure(choice.line);
       }, 0);
       const share = Math.abs(extra / total);

@@ -390,8 +390,8 @@ describe("check_menu: planens eksempel", () => {
       server,
     );
     expect(Object.keys(shopping)).toEqual([day(0), day(3)]);
-    // 250 g + 125 g = 375 g, vist med to gjeldende siffer.
-    expect(shopping[day(0)].buy).toContain("Tørkede røde linser: 380 g");
+    // 250 g + 125 g = 375 g.
+    expect(shopping[day(0)].buy).toContain("Tørkede røde linser: 375 g");
     expect(shopping[day(0)].checkAtHome.join()).toContain("Løk");
     expect(shopping[day(0)].buy.join()).not.toContain("Løk");
   });

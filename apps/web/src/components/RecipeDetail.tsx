@@ -458,7 +458,7 @@ export function RecipeDetail({
             per100gFactor(
               recipe.ingredientContributions.map(({ nutrients }) => nutrients[row.sourceUnit]),
               recipe.ingredientContributions.map(({ eatenGrams }) => eatenGrams),
-              lineFactors,
+              shown.lines.map((line) => line.eatenFactor),
             ),
           false,
         ),
@@ -484,9 +484,11 @@ export function RecipeDetail({
 
   // Pris (kr/porsjon): summer per-ingrediens-bidragene (indeks-justert, så gjentatte ingredienser
   // håndteres) med avrunding per linje. Samme korreksjon som nærings-/miljøtallene.
-  const priceCentralPerServing = perServingFromContributions((c) => c.priceCentralNok);
-  const priceLowPerServing = perServingFromContributions((c) => c.priceLowNok);
-  const priceHighPerServing = perServingFromContributions((c) => c.priceHighNok);
+  const pricePerServing = (pick: Parameters<typeof shownPerServing>[2]): number =>
+    shownPerServing(recipe, shown, pick, energyScale, "factor");
+  const priceCentralPerServing = pricePerServing((c) => c.priceCentralNok);
+  const priceLowPerServing = pricePerServing((c) => c.priceLowNok);
+  const priceHighPerServing = pricePerServing((c) => c.priceHighNok);
   // Kr-etikett (avrundet, lang tankestrek) – spenn når avrundede ender skiller seg, ellers ett tall.
   const moneyRange = (lowNok: number, highNok: number, withPrefix: boolean): string => {
     const low = roundPriceDisplay(lowNok);

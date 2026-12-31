@@ -136,6 +136,19 @@ describe("aggregateShoppingList", () => {
     expect(totalCentralNok).toBeCloseTo(2.515);
   });
 
+  it("runder opp prisen for det man kjøper, men ikke for et beregningsanslag", () => {
+    // 0,1 kg løk til 15 kr/kg blir én pakke på 200 g: 3 kr. Anslaget på 29 g er fortsatt 0,435 kr.
+    const pack = { unit: "pose", netGrams: 200, basis: "judged" as const };
+    const need = { packs: [pack], shares: [0.5], pieces: null, shortfall: 0.05 };
+    const { totalCentralNok } = build({
+      contributions: [
+        { ...onion(29), estimate: "calculation" },
+        { ...onion(100), need },
+      ],
+    });
+    expect(totalCentralNok).toBeCloseTo(3.435);
+  });
+
   it("en anslått porsjon sier omtrent hvor mye man trenger", () => {
     const { groups } = build({ contributions: [{ ...carrot(220), estimate: "portion" }] });
     expect(shoppingAmount(groups[0]!.items[0]!)).toBe("ca. 220 g");

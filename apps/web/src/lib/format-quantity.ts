@@ -38,6 +38,12 @@ export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
 }
 
+/** Vekten på handlelista. En rund vekt fra oppskriften beholdes: 425 g er 425 g, ikke 430. Andre får to siffer. */
+export const shoppingWeightText = (grams: number): string => {
+  const whole = Math.round(grams);
+  return Math.abs(grams - whole) < 1e-6 && whole % 25 === 0 ? String(whole) : fmtQty(grams);
+};
+
 /** Enheten en mengde vises i, og om tallet er kildens eget. */
 type ShownIn = Pick<LineUnitOption, "unit" | "isExact" | "isPractical">;
 
@@ -104,9 +110,10 @@ const NOTABLE_SURPLUS = 1.1;
 /**
  * Det man kjøper: «3 bokser à 400 g», «3 stk (ca. 450 g)». Blir en god del til overs, står behovet med, så man ser om
  * det man har hjemme er nok: «1 pose à 500 g (du trenger 300 g)». Behovet regnes på samme måte som vekten på
- * pakningen, altså med væsken i boksen. `grams` er behovet i gram, og utelates når bare antallet skal vises.
+ * pakningen. Helles væsken av, er det `grams` som gjelder, for det er ikke like mye væske i alle bokser. `grams` er
+ * behovet i gram, og utelates når bare antallet skal vises.
  */
-export function purchaseText({ units, ratio }: Purchase, grams?: number): string {
+export function purchaseText({ units, ratio, isDrained }: Purchase, grams?: number): string {
   const amount = units
     .map(({ count, pack }) =>
       pack ? `${count} ${countedUnitText(pack.unit, count)} ${packSizeText(pack)}` : `${count} stk`,
@@ -116,12 +123,13 @@ export function purchaseText({ units, ratio }: Purchase, grams?: number): string
   if (units.some(({ pack }) => pack === undefined))
     return `${amount} (${approximateAmountText(grams * ratio, "g")})`;
   if (ratio < NOTABLE_SURPLUS) return amount;
+  if (isDrained) return `${amount} (du trenger ${shoppingWeightText(grams)} g uten væske)`;
   const unit = units[0]?.pack?.netGrams === undefined ? "ml" : "g";
   const bought = units.reduce(
     (sum, { count, pack }) => sum + count * (pack?.netGrams ?? pack?.netMl ?? 0),
     0,
   );
-  return `${amount} (du trenger ${fmtQty(bought / ratio)} ${unit})`;
+  return `${amount} (du trenger ${shoppingWeightText(bought / ratio)} ${unit})`;
 }
 
 /** En anslått mengde: «ca. 220 g». */

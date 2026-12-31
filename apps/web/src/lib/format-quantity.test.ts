@@ -8,6 +8,7 @@ import {
   formatEnvironmentValue,
   formatNutritionValue,
   purchaseText,
+  shoppingWeightText,
   roundToSignificantDigits,
 } from "./format-quantity";
 
@@ -167,6 +168,17 @@ describe("purchaseText", () => {
     expect(purchaseText({ units: mixed, ratio: 1 }, 1400)).toBe(
       "3 bokser à 400 g og 1 boks à 200 g",
     );
+  });
+
+  it("sier hvor mye man trenger uten væske, og beholder en rund vekt fra oppskriften", () => {
+    // 600 g mais med 63 % mais er 378 g. Norske bokser har mindre lake, så «600 g» ville vært misvisende.
+    const corn = { units: [{ count: 2, pack: pack("boks", 340) }], ratio: 1.51 };
+    expect(purchaseText({ ...corn, isDrained: true }, 378)).toBe(
+      "2 bokser à 340 g (du trenger 380 g uten væske)",
+    );
+    const pasta = { units: [{ count: 1, pack: pack("pakke", 500) }], ratio: 500 / 425 };
+    expect(purchaseText(pasta, 425)).toBe("1 pakke à 500 g (du trenger 425 g)");
+    expect(shoppingWeightText(187)).toBe("190");
   });
 
   it("viser hele stykker med omtrentlig vekt når den er kjent", () => {

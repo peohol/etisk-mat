@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
-import { fmtQty } from "@/lib/format-quantity";
+import { shoppingWeightText } from "@/lib/format-quantity";
 import {
   boughtAmount,
   shoppingAmount,
@@ -29,7 +29,7 @@ function itemAmount(item: ShoppingItem, checked: boolean): string {
   // en mengde, vet vi heller ikke hvor mye som mangler.
   return item.purchase || item.gramsIncomplete
     ? `${amount}, ${boughtAmount(item)} er handlet`
-    : `mangler ${fmtQty(item.grams - item.boughtGrams)} g av ${amount}`;
+    : `mangler ${shoppingWeightText(item.grams - item.boughtGrams)} g av ${amount}`;
 }
 
 export function CheckRow({
