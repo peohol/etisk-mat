@@ -70,6 +70,18 @@ const parts = [
     .join("\n"),
   `Hele retten, vekt: ${summary(known("mass"))}`,
   `Hele retten, energi: ${summary(known("energy"))}`,
+  "## Retter der helheten avviker over 8 %",
+  table(
+    ["Oppskrift", "Porsjoner", "Vekt", "Energi"],
+    recipes
+      .filter(({ mass = 0, energy = 0 }) => Math.max(Math.abs(mass), Math.abs(energy)) > 0.08)
+      .map(({ recipe, servings, mass, energy }) => [
+        recipe,
+        String(servings),
+        percent(mass),
+        percent(energy),
+      ]),
+  ),
   "## Bør ses på",
   table(
     LINE_HEAD,

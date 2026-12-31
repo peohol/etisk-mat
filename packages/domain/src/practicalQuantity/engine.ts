@@ -321,7 +321,8 @@ export function practicalQuantities(
   const groups = new Map<number, Choice[]>();
   for (const choice of choices.values()) {
     const { ratioGroup } = choice.line.rule;
-    if (ratioGroup === undefined) continue;
+    // En linje som uansett er langt unna (⅛ ts der det trengs 0,04), skal ikke dra de andre med seg.
+    if (ratioGroup === undefined || choice.selected.reason === "outside_tolerance") continue;
     groups.set(ratioGroup, [...(groups.get(ratioGroup) ?? []), choice]);
   }
   for (const group of groups.values()) if (group.length > 1) chooseTogether(group);

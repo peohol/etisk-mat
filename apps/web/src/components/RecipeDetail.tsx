@@ -457,7 +457,7 @@ export function RecipeDetail({
           row.amountPer100g *
             per100gFactor(
               recipe.ingredientContributions.map(({ nutrients }) => nutrients[row.sourceUnit]),
-              recipe.ingredientContributions.map(({ grams }) => grams),
+              recipe.ingredientContributions.map(({ eatenGrams }) => eatenGrams),
               lineFactors,
             ),
           false,
@@ -585,7 +585,7 @@ export function RecipeDetail({
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6, alignItems: "center" }}>
       <Link
         href={cookHref(recipe.slug, {
-          ...(servings === recipe.servings ? {} : { servings }),
+          servings,
           ...(targetKcal === null ? {} : { targetKcal }),
           ...(quantityMode === "practical" ? {} : { quantityMode }),
         })}

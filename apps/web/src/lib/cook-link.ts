@@ -11,7 +11,7 @@ export interface CookChoices {
 
 type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
-/** Lenken til matlagingsmodusen. Valg som er oppskriftens egne, utelates. */
+/** Lenken til matlagingsmodusen, med valgene leseren ser på siden. */
 export function cookHref(
   slug: string,
   { servings, targetKcal, quantityMode }: CookChoices,
@@ -22,6 +22,21 @@ export function cookHref(
   if (quantityMode !== undefined) params.set("mengder", quantityMode);
   const query = params.toString();
   return `/oppskrifter/${slug}/cook${query ? `?${query}` : ""}`;
+}
+
+/**
+ * Porsjonene i matlagingsmodusen. En rett åpnet fra kalenderen lages som planlagt. Ellers gjelder det leseren valgte på
+ * oppskriftssiden, også når den samme retten står i kalenderen i dag.
+ */
+export function cookedServings(
+  { servings: chosen }: CookChoices,
+  planned: { servings: number | null | undefined; isOpenedFromCalendar: boolean } | null,
+  recipeServings: number,
+): number {
+  const ofTheDay = planned?.servings ?? undefined;
+  return (
+    (planned?.isOpenedFromCalendar ? ofTheDay : undefined) ?? chosen ?? ofTheDay ?? recipeServings
+  );
 }
 
 /** Valgene i adressen. Alt som ikke er gyldig, ses bort fra. */

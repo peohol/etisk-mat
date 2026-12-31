@@ -133,7 +133,7 @@ export function recipeStepGenerationSchemaFor(
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["steps"],
-          message: `Steg '${id}' har tallet «${amount}», og det er uklart om det skal følge antall porsjoner. Skriv mengden med enhet («1,5 liter vann»), størrelsen med det den gjelder («en form på 2 liter»), eller sløyf tallet.`,
+          message: `Steg '${id}' har tallet «${amount}», og det er uklart om det skal følge antall porsjoner. Skriv en mengde med enhet rett etter verbet («hell i 1,5 liter vann»), en størrelse med det den gjelder («en form på 2 liter»), eller sløyf tallet. Står «på» eller «over» foran en mengde, kan den leses som en størrelse.`,
         });
       }
     }

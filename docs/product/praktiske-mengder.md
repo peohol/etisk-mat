@@ -21,7 +21,7 @@ Stykkvekt, tetthet og spiselig andel ligger der de alltid har ligget, og kopiere
 
 1. Oppskriftens egen mengde ganges med skalaen. Det skjer alltid fra originalen.
 2. Motoren lager praktiske mengder rundt den: runde vekter og volum, skjemål, hele, halve og kvarte stykker, og hele pakninger.
-3. Mengder utenfor toleransen forkastes. ⅛ ts regnes alltid som innenfor, fordi ingen måleskje er finere (unntatt i bakst).
+3. Mengder utenfor toleransen forkastes. ⅛ ts regnes alltid som innenfor, fordi ingen måleskje er finere (unntatt i bakst, og for det som har `pinchMl`).
 4. Den med lavest kostnad velges. Kostnaden er avviket, hvor tungvint målet er, og resten som kan gå til spille.
    Er to like gode, vinner den med minst avvik.
 5. Er ingenting innenfor, byttes først mål (vekt i stedet for brøkdelen av en boks). Hjelper ikke det, brukes det
@@ -43,9 +43,11 @@ Runde steg for vekt og volum (g eller ml):
 | over 2000 | 250 |
 
 Finere steg brukes bare når toleransen krever det. Skjemål går i ¼ ts (⅛ for de minste mengdene) og ½ ss. Blader og
-annet som telles, går mot nærmeste fem over 10 og nærmeste ti over 30.
+andre små ting (inntil 5 g stykket) går mot nærmeste fem over 10 og nærmeste ti over 30. Egg, plater og fileter gjør det
+ikke. Det som er `whole`, deles bare i en rett med `precision`, også når én hel er mer enn toleransen. Under 1 g veies
+ikke, og under 5 ml måles i skje.
 
-Et intervall («200–250 g») beholdes, med samme mål i begge ender. Høyeste verdi brukes i beregningene, som ellers.
+Et intervall («200–250 g») beholdes, med samme mål i begge ender og aldri i hele pakninger. Høyeste verdi brukes i beregningene, som ellers.
 
 ## Hvor mengdene brukes
 
@@ -81,6 +83,7 @@ Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler n
 | `counts` | enhet (`stk`, `fedd`, `blad` …) og `whole`, `half` eller `quarter` | Hva er den minste delen man gidder å bruke? |
 | `weightFrom` | enhet og antall | Fra hvilket antall veier man heller enn å telle? |
 | `measure` | `count`, `weight`, `spoon`, `volume` | Er ett mål alltid best, uansett hva kilden bruker? |
+| `pinchMl` | ml, høyst 0,6 | Er den så sterk at ⅛ ts er for mye når retten lages til få? Da vises den som «1 klype» under ⅛ ts, og tallet sier hvor mye en klype er |
 | `leftover` | `none`, `low`, `medium`, `high` | Går resten av en oppskåret eller åpnet vare til spille? Basisvarer er `none` |
 | `loose` | `true` | Kan den kjøpes enkeltvis? |
 | `packs` | `unit`, `netGrams` eller `netMl`, `drainedGrams`, `ean`, `checkedAt`, `basis` | Hvilke pakninger er vanlige, og er vekten kontrollert? |
@@ -88,6 +91,7 @@ Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler n
 
 En pakning som er `documented`, må ha strekkode, og vekten må stemme med prisraden. En pakning man ikke kjenner, oppgis
 ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto vekt når den brukes.
+Har pakningen `drainedGrams`, og oppskriften ikke sier om væsken brukes, velges den ikke.
 
 ## Unntak i en oppskrift
 
@@ -131,3 +135,4 @@ konteksten, må lagre den sammen med retten, ellers kan en planlagt rett endre s
 - Handlelista viser pakninger bare for ingredienser med `packs`. Prisraden kjenner ofte en pakningsvekt, men ikke om
   varen selges i boks, pose eller løsvekt, og ikke om pakningen er vanlig.
 - En linje uten kjent vekt kan ikke byttes til gram.
+- Ett helt egg er mye i én porsjon. Pannekaker til 1 får 1 egg, ikke ⅓. Resten av retten endres ikke for å veie opp for det.

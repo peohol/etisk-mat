@@ -4,8 +4,8 @@ import { matvaretabellenTestSnapshot, nutritionSnapshotData } from "@etisk-mat/m
 import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
-import { ingredientMeta } from "@/lib/shopping-list/contributions";
-import { shownQuantities } from "@/lib/practical-quantities";
+import { ingredientMeta, recipeContributions } from "@/lib/shopping-list/contributions";
+import { practicalLinesOf, shownQuantities } from "@/lib/practical-quantities";
 import { ingredientLine } from "@/lib/user-agent/present";
 
 /** Mengder målt ferdig kokt, gjennom hele nettsiden (#932). Fasittallene er regnet for hånd. */
@@ -51,6 +51,22 @@ describe("pasta målt ferdig kokt", () => {
     );
     // I handlelisten er det den tørre varen som kjøpes.
     expect(ingredientMeta([view]).get(PASTA)?.name).toBe("Lasagneplater");
+  });
+
+  it("kjøper tørr vare, og måler aldri den kokte mengden i pakninger", () => {
+    const [line] = view.ingredients;
+    const rule = {
+      ...line!.quantityRule,
+      packs: [{ unit: "pakke", netGrams: 100, basis: "judged" as const }],
+    };
+    const packed = { ...view, ingredients: [{ ...line!, quantityRule: rule }] };
+    expect(practicalLinesOf(packed)[0]?.rule.packs).toBeUndefined();
+    expect(shownQuantities(packed, 2).lines[0]?.options[0]).toMatchObject({ unit: "ml" });
+    // To porsjoner er 2 × 113,07 = 226,1 g tørr, ikke 590 g kokt.
+    const [bought] = recipeContributions(packed, 2, undefined);
+    expect(bought?.grams).toBeCloseTo(226.1, 1);
+    // 226,1 g er 2,261 pakninger à 100 g.
+    expect(bought?.need?.shares[0]).toBeCloseTo(2.261, 3);
   });
 
   it("den samme mengden tørr pasta er uendret", () => {

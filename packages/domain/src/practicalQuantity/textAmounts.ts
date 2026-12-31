@@ -50,6 +50,8 @@ export interface TextAmountContext {
   ownLine?: number;
   /** Linjene steget bruker. De går foran de andre når samme mengde står på flere. */
   stepLines?: readonly number[];
+  /** Navnet på hver linje. Avgjør hvilken linje et tall hører til når flere har samme mengde. */
+  names?: readonly string[];
   /** Utdrag der tallene står fast, fra `data/quantities/recipes.json`. */
   fixedAmounts?: readonly string[] | undefined;
 }
@@ -67,9 +69,9 @@ const FIXED_BEFORE = new RegExp(
   String.raw`(?:[×x]|(?<!\p{L})(?:à|steg|trinn|nivå)|(?:koker|gryt|kjel|pann|form|boll|skål|mugg|kann|glass|boks|kul|kak|emn|bit|skiv|stykk|terning)(?:e|a|en|er|ene|et)?\s+på)\s*${ABOUT}`,
   "iu",
 );
-/** «Hell over 5 dl kokende vann», «spe på 2 ss kokevann», «i minst 3 liter vann». */
+/** «Hell over 5 dl kokende vann», «spe på 2 ss kokevann», «ta vare på 1 dl av kokevannet», «i minst 3 liter vann». */
 const POURED_BEFORE = new RegExp(
-  String.raw`(?<!\p{L})(?:over|minst|(?:hell|spe|slå|ha|øs|tøm|fyll|dryss|drypp|skvett)\s+(?:\p{L}+\s+)?på)\s*${ABOUT}`,
+  String.raw`(?<!\p{L})(?:over|minst|(?:hell|spe|slå|ha|øs|tøm|fyll|dryss|drypp|skvett|ta|legg|smør|bre|strø|fordel)\s+(?:\p{L}+\s+)?på)\s*${ABOUT}`,
   "iu",
 );
 /** Et tall etter disse ordene kan være både en mengde og en størrelse. */
@@ -140,9 +142,42 @@ function isInside(text: string, start: number, end: number, excerpts: readonly s
   });
 }
 
+/**
+ * Linjen tallet hører til, når flere har samme mengde: den som er nevnt nærmest. «Havsalt (1 ss) og pepper (1 ss)» er
+ * to linjer. Ord flere av linjene har («malt»), skiller dem ikke. Uten navn i teksten gjelder den første.
+ */
+function closestLine(
+  candidates: readonly number[],
+  names: readonly string[],
+  text: string,
+  start: number,
+  end: number,
+): number | undefined {
+  if (candidates.length < 2) return candidates[0];
+  const wordsOf = (words: string) => words.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+  const candidateWords = candidates.map((index) => new Set(wordsOf(names[index] ?? "")));
+  const mentions = [...text.toLowerCase().matchAll(/\p{L}{3,}/gu)];
+  const distances = candidateWords.map((own, position) =>
+    mentions
+      // «Pepperen» er pepper.
+      .filter(([mention]) =>
+        [...own].some(
+          (word) =>
+            mention.startsWith(word) &&
+            !candidateWords.some((other, index) => index !== position && other.has(word)),
+        ),
+      )
+      .reduce((nearest, { 0: mention, index }) => {
+        const distance = index >= end ? index - end : start - (index + mention.length);
+        return Math.min(nearest, Math.abs(distance));
+      }, Number.POSITIVE_INFINITY),
+  );
+  return candidates[distances.indexOf(Math.min(...distances))];
+}
+
 /** Hvert tall i teksten, og om det skal følge porsjonene. Ren funksjon. */
 export function findTextAmounts(text: string, context: TextAmountContext): TextAmount[] {
-  const { lines, ownLine, stepLines = [], fixedAmounts = [] } = context;
+  const { lines, ownLine, stepLines = [], names = [], fixedAmounts = [] } = context;
   return [...text.matchAll(AMOUNT)].map((match): TextAmount => {
     const start = match.index;
     const before = text.slice(0, start);
@@ -197,7 +232,9 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
       if (unitText === undefined || PER_ITEM.test(clauseAfter(afterNumber))) return role("fixed");
     }
     if (ownLine === undefined && unitText !== undefined) {
-      const index = [...stepLines, ...lines.keys()].find(matches);
+      const ofTheStep = [...new Set(stepLines)].filter(matches);
+      const candidates = ofTheStep.length > 0 ? ofTheStep : [...lines.keys()].filter(matches);
+      const index = closestLine(candidates, names, text, start, end);
       if (index !== undefined) return role("line", index);
     }
     if (FIXED_BEFORE.test(before) || (measure.unit === "stk" && DIVIDED_INTO.test(before)))

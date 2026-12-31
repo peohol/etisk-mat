@@ -146,7 +146,12 @@ function asPurchase(item: ShoppingItem, need: PurchaseNeed | undefined): Shoppin
   });
   const part = item.boughtGrams && item.grams ? item.boughtGrams / item.grams : 0;
   const bought = part > 0 ? purchaseFor(partOfNeed(need, part)) : null;
-  return { ...item, ...Object.fromEntries(prices), purchase, ...(bought ? { bought } : {}) };
+  const priced = { ...item, ...Object.fromEntries(prices), purchase };
+  if (!bought) return priced;
+  // Boksen fra den første retten kan ha nok til den neste også. Da er varen handlet.
+  return !item.purchaseIncomplete && bought.ratio * part >= 1 - need.shortfall
+    ? { ...priced, checked: true, boughtGrams: undefined }
+    : { ...priced, bought };
 }
 
 /** Bygger den utledede handlelista fra rettenes ingrediensbidrag, uten vann fra springen. Ren funksjon (ingen I/O). */

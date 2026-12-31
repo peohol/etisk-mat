@@ -19,7 +19,7 @@ import {
   type GlobalSubstitutionView,
 } from "@/lib/preferences/global-substitutions";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import { cookChoices } from "@/lib/cook-link";
+import { cookChoices, cookedServings } from "@/lib/cook-link";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { portionCount } from "@/lib/format-servings";
 import {
@@ -155,10 +155,18 @@ export default async function CookPage({
   );
 
   // Dagen låses når matlagingen starter, så en middag som blir ferdig etter midnatt, hører til riktig dag.
-  const plannedDish = await plannedDishFor(recipe.id, [query.rett].flat()[0]);
+  const calendarDishId = [query.rett].flat()[0];
+  const plannedDish = await plannedDishFor(recipe.id, calendarDishId);
   const settings = plannedDish && (await loadCalendarSettings());
   const chosen = cookChoices(query);
-  const servings = plannedDish?.portions.servings ?? chosen.servings ?? recipe.servings;
+  const servings = cookedServings(
+    chosen,
+    plannedDish && {
+      servings: plannedDish.portions.servings,
+      isOpenedFromCalendar: plannedDish.id === calendarDishId,
+    },
+    recipe.servings,
+  );
   const shown = shownQuantities(
     view,
     (servings / recipe.servings) *

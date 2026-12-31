@@ -54,11 +54,15 @@ export interface ShownQuantities {
 export function practicalLinesOf(recipe: QuantityRecipe): PracticalLine[] {
   return recipe.ingredients.map((line, index) => {
     const contribution = recipe.ingredientContributions[index];
-    const mass = line.edible?.grams ?? line.dryGrams ?? contribution?.grams;
+    const mass = contribution?.eatenGrams ?? contribution?.grams;
     const energy = contribution?.nutrients.kcal;
     return {
       ...cycleLineOf(line),
-      rule: line.quantityRule,
+      // Pakningen gjelder tørr vare, så den kan ikke måle opp noe som er oppgitt kokt (#932).
+      rule:
+        line.dryGrams === undefined
+          ? line.quantityRule
+          : { ...line.quantityRule, packs: undefined },
       ...(line.liquid === undefined ? {} : { liquid: line.liquid }),
       ...(line.drainedFraction === undefined ? {} : { edibleFraction: line.drainedFraction }),
       ...(mass === undefined ? {} : { mass }),
@@ -151,7 +155,11 @@ export function shownQuantities(
     mode === "practical"
       ? practicalQuantities(lines, scale)
       : lines.map((line) => (line.isFixed ? null : exactQuantity(line, scale)));
-  const context: TextAmountContext = { lines, fixedAmounts: recipe.fixedAmounts };
+  const context: TextAmountContext = {
+    lines,
+    names: recipe.ingredients.map(({ lineName }) => lineName),
+    fixedAmounts: recipe.fixedAmounts,
+  };
   const scaling = { scale, quantities };
   const lineText = (index: number, text: string) =>
     scaleTextAmounts(text, { ...context, ownLine: index }, scaling);

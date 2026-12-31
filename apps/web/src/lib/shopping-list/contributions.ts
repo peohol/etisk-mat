@@ -1,6 +1,11 @@
 // Fra oppskriftene til linjer på handlelista. Rene funksjoner, felles for alle handlelistene.
 
-import { purchaseNeed, type IngredientCategory, type QuantityMode } from "@etisk-mat/domain";
+import {
+  purchaseNeed,
+  type IngredientCategory,
+  type PracticalLine,
+  type QuantityMode,
+} from "@etisk-mat/domain";
 import { practicalLinesOf, shownQuantities, type QuantityRecipe } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import { ingredientNameList, upperFirst } from "@/lib/text";
@@ -31,6 +36,19 @@ export function ingredientMeta(
   );
 }
 
+/** Linjen slik varen kjøpes: «5 dl kokt ris» er 110 g tørr ris (#932). */
+const boughtLine = (
+  line: RecipeView["ingredients"][number] | undefined,
+  measured: PracticalLine,
+) =>
+  line?.dryGrams === undefined
+    ? measured
+    : {
+        displayUnit: "g" as const,
+        displayQuantity: line.dryGrams,
+        rule: line.quantityRule,
+      };
+
 /**
  * Det retten trenger av hver vare når den lages i `scale` ganger oppskriftens mengde: mengdene leseren får se på
  * oppskriften, i butikkvekt. Alle handlelister regnes herfra.
@@ -50,7 +68,7 @@ export function recipeContributions(
     return {
       ingredientId: contribution.ingredientId,
       grams: scaled(contribution.grams),
-      ...(lines[index] ? { need: purchaseNeed(lines[index], amount) } : {}),
+      ...(lines[index] ? { need: purchaseNeed(boughtLine(line, lines[index]), amount) } : {}),
       ...(line?.estimateBasis !== undefined
         ? { estimate: line.estimatedPortion ? ("portion" as const) : ("calculation" as const) }
         : {}),

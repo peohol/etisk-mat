@@ -78,6 +78,8 @@ export const IngredientQuantityRule = z
       .strict()
       .optional(),
     measure: z.enum(["count", "weight", "spoon", "volume"]).optional(),
+    /** Så mye er en klype, i ml. Bare for det som er så sterkt at ⅛ ts er for mye når retten lages til få. */
+    pinchMl: z.number().positive().max(0.6).optional(),
     leftover: LeftoverRisk.optional(),
     /** Kan kjøpes enkeltvis. */
     loose: z.literal(true).optional(),
@@ -125,6 +127,7 @@ interface CategoryDefault {
   sensitivity: QuantitySensitivity;
   divisible: Divisibility;
   leftover: LeftoverRisk;
+  measure?: IngredientQuantityRule["measure"];
 }
 
 const MAIN_FOOD: CategoryDefault = {
@@ -139,7 +142,7 @@ const SEASONING: CategoryDefault = { sensitivity: "high", divisible: "whole", le
 export const CATEGORY_QUANTITY_DEFAULTS: Readonly<Record<IngredientCategory, CategoryDefault>> = {
   grønnsak: PRODUCE,
   frukt: PRODUCE,
-  egg: { sensitivity: "low", divisible: "whole", leftover: "none" },
+  egg: { sensitivity: "low", divisible: "whole", leftover: "none", measure: "count" },
   korn: MAIN_FOOD,
   belgfrukt: MAIN_FOOD,
   nøtter_frø: MAIN_FOOD,
@@ -162,6 +165,7 @@ export interface LineQuantityRule {
   divisible: Divisibility;
   weightFrom?: number;
   measure?: IngredientQuantityRule["measure"];
+  pinchMl?: number;
   leftover: LeftoverRisk;
   loose?: true;
   packs?: readonly IngredientPack[];
@@ -206,7 +210,8 @@ export function lineQuantityRule(
     ingredientRule?.counts?.find((count) => count.unit === unit)?.divisible ??
     (line.countedUnit === undefined ? fallback.divisible : "whole");
   const ratioGroup = recipeRule?.keepRatio?.findIndex((ids) => ids.includes(line.ingredientId));
-  const { weightFrom, measure, loose, packs } = ingredientRule ?? {};
+  const { weightFrom, pinchMl, loose, packs } = ingredientRule ?? {};
+  const measure = ingredientRule?.measure ?? fallback.measure;
   const isPrecise =
     recipeRule?.precision === true ||
     Math.max(tolerance.up, tolerance.down) <= SENSITIVITY_TOLERANCE.very_high;
@@ -218,6 +223,7 @@ export function lineQuantityRule(
     ...(override?.exact ? { exact: true as const } : {}),
     ...(weightFrom?.unit === unit ? { weightFrom: weightFrom.count } : {}),
     ...(measure ? { measure } : {}),
+    ...(pinchMl ? { pinchMl } : {}),
     ...(loose ? { loose } : {}),
     ...(packs ? { packs } : {}),
     // En presisjonsrett uten egne grupper holder forholdet mellom alle ingrediensene.

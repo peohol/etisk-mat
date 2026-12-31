@@ -115,7 +115,11 @@ export function quantityReport(
       });
     }
     const six = shownQuantities(view, 6 / view.servings);
-    const context = { lines, fixedAmounts: view.fixedAmounts };
+    const context = {
+      lines,
+      names: view.ingredients.map(({ lineName }) => lineName),
+      fixedAmounts: view.fixedAmounts,
+    };
     view.ingredients.forEach(({ note }, index) => {
       if (note === undefined) return;
       for (const { text, role } of findTextAmounts(note, { ...context, ownLine: index }))

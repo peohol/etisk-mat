@@ -123,6 +123,15 @@ export function calendarTrips({
 
     const lines = known.flatMap((dish) => dish.lines);
     const isAtHome = ({ ingredientId }: ShoppingContribution) => pantry.has(ingredientId);
+    const list = summarize(
+      lines.filter((line) => !isAtHome(line)),
+      checked,
+      bought,
+    );
+    const atHome = summarize(lines.filter(isAtHome), checked, bought);
+    // Et kryss som alt gjelder hele varen, har ikke noe tidligere å gå tilbake til når det tas bort.
+    for (const { ingredientId, checked: isBought } of [...itemsOf(list), ...itemsOf(atHome)])
+      if (isBought) delete alreadyBought[ingredientId];
     return [
       {
         ...trip,
@@ -130,12 +139,8 @@ export function calendarTrips({
           const recipe = recipeById.get(recipeId);
           return { id, date, recipe: recipe ? { slug: recipe.slug, title: recipe.title } : null };
         }),
-        list: summarize(
-          lines.filter((line) => !isAtHome(line)),
-          checked,
-          bought,
-        ),
-        atHome: summarize(lines.filter(isAtHome), checked, bought),
+        list,
+        atHome,
         needs,
         alreadyBought,
       },
