@@ -4,20 +4,17 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { EmptyState } from "@etisk-mat/ui";
 import { ShoppingGroups, ShoppingNotes, ShoppingSummary } from "@/components/shopping/ShoppingRows";
-import { useChecks } from "@/components/shopping/useChecks";
-import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
+import { checkable, useChecks } from "@/components/shopping/useChecks";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
 
 /* Rettene brukeren har lagt til uten en dag (ADR 0086), med det de manglet. Fjernes en rett, regnes lista ut på nytt. */
 
-const check = ({ ingredientId, checked }: ShoppingItem) => ({ id: ingredientId, checked });
-
 export function MyShoppingList({ data }: { data: MyShoppingListData }) {
   const { plannedRecipes, list } = data;
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const items = useMemo(() => list.groups.flatMap((group) => group.items.map(check)), [list]);
+  const items = useMemo(() => list.groups.flatMap((group) => group.items.map(checkable)), [list]);
   const checks = useChecks(items, ({ id }, checked) => setShoppingItemChecked(id, checked));
   const error = removeError ?? checks.error;
 
@@ -83,8 +80,8 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
           <ShoppingSummary list={list} checkedCount={checks.checkedCount} />
           <ShoppingGroups
             list={list}
-            isChecked={(item) => checks.isChecked(check(item))}
-            onToggle={(item) => checks.toggle(check(item))}
+            isChecked={(item) => checks.isChecked(checkable(item))}
+            onToggle={(item) => checks.toggle(checkable(item))}
           />
 
           {/* Under lista, så ingenting flytter seg mens man krysser av. */}

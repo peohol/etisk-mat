@@ -6,12 +6,9 @@ import type { IsoDate, ShoppingNeed } from "@etisk-mat/domain";
 import { EmptyState } from "@etisk-mat/ui";
 import { setBought } from "@/app/handleliste/actions";
 import { relativeDay } from "@/lib/meal-calendar/dates";
-import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
 import type { CalendarTrip } from "@/lib/shopping-list/trips";
 import { ShoppingGroups, ShoppingNotes, ShoppingSummary } from "./ShoppingRows";
-import { useChecks } from "./useChecks";
-
-const check = ({ ingredientId, checked }: ShoppingItem) => ({ id: ingredientId, checked });
+import { checkable, useChecks } from "./useChecks";
 
 /** Varene til rettene som handles inn samlet. */
 export function CalendarTripList({
@@ -23,11 +20,14 @@ export function CalendarTripList({
   title: string;
   today: IsoDate;
 }) {
-  const { list, atHome, needs, dishes } = trip;
-  const toBuy = useMemo(() => list.groups.flatMap((group) => group.items.map(check)), [list]);
-  const toCheck = useMemo(() => atHome.groups.flatMap((group) => group.items.map(check)), [atHome]);
+  const { list, atHome, needs, alreadyBought, dishes } = trip;
+  const toBuy = useMemo(() => list.groups.flatMap((group) => group.items.map(checkable)), [list]);
+  const toCheck = useMemo(
+    () => atHome.groups.flatMap((group) => group.items.map(checkable)),
+    [atHome],
+  );
   const save = ({ id }: { id: string }, checked: boolean) =>
-    setBought(needs[id] as ShoppingNeed[], checked);
+    setBought(needs[id] as ShoppingNeed[], checked, alreadyBought[id]);
   const bought = useChecks(toBuy, save);
   const found = useChecks(toCheck, save);
   const error = bought.error ?? found.error;
@@ -64,8 +64,8 @@ export function CalendarTripList({
           <ShoppingSummary list={list} checkedCount={bought.checkedCount} />
           <ShoppingGroups
             list={list}
-            isChecked={(item) => bought.isChecked(check(item))}
-            onToggle={(item) => bought.toggle(check(item))}
+            isChecked={(item) => bought.isChecked(checkable(item))}
+            onToggle={(item) => bought.toggle(checkable(item))}
           />
         </>
       ) : null}
@@ -79,8 +79,8 @@ export function CalendarTripList({
           </div>
           <ShoppingGroups
             list={atHome}
-            isChecked={(item) => found.isChecked(check(item))}
-            onToggle={(item) => found.toggle(check(item))}
+            isChecked={(item) => found.isChecked(checkable(item))}
+            onToggle={(item) => found.toggle(checkable(item))}
           />
         </>
       ) : null}

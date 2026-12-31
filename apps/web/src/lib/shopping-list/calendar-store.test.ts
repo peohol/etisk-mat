@@ -10,7 +10,7 @@ const ONION = { dishId: DISH, ingredientId: "løk", grams: 200 };
 
 /** Lagringen mot en database som svarer med `body`, og forespørslene den fikk. */
 function storeWith(body: unknown = null, status = 200) {
-  const requests: { method: string; url: URL; prefer: string }[] = [];
+  const requests: { method: string; url: URL; prefer: string; body: unknown }[] = [];
   const client = createClient("http://database.test", "nokkel", {
     global: {
       fetch: async (url, init) => {
@@ -18,6 +18,7 @@ function storeWith(body: unknown = null, status = 200) {
           method: init?.method ?? "GET",
           url: new URL(String(url)),
           prefer: new Headers(init?.headers).get("prefer") ?? "",
+          body: init?.body ? JSON.parse(String(init.body)) : null,
         });
         return new Response(JSON.stringify(body), { status });
       },
@@ -41,6 +42,18 @@ describe("kryssene på handlelista", () => {
       or: "(grams.is.null,grams.lt.200)",
     });
     expect(more).toEqual([]);
+  });
+
+  it("går tilbake til det som var handlet før, når et nytt kryss angres", async () => {
+    const { store, requests } = storeWith();
+    const other = { ...ONION, dishId: "00000000-0000-4000-8000-0000000000d2" };
+    await store.undoBuy([ONION, other], [{ ...ONION, grams: 120 }]);
+    expect(requests.map(({ method, body }) => [method, body])).toEqual([
+      ["PATCH", { grams: 120 }],
+      ["DELETE", null],
+    ]);
+    expect(requests[0]!.url.searchParams.get("grams")).toBe("lte.200");
+    expect(requests[1]!.url.searchParams.get("planned_dish_id")).toBe(`eq.${other.dishId}`);
   });
 
   it("sier fra når retten er tatt bort, og kaster ved andre feil", async () => {

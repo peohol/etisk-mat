@@ -2,11 +2,24 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
 
-interface Checkable {
+export interface Checkable {
   id: string;
   checked: boolean;
+  /** Det krysset gjaldt. Endres det på serveren, er et kryss som bare er satt på siden, ikke lenger riktig. */
+  basis?: string;
 }
+
+/** Endres denne, gjelder tallene fra serveren foran det som er krysset av på siden. */
+export const serverState = (items: readonly Checkable[]): string =>
+  JSON.stringify(items.map(({ id, checked, basis }) => [id, checked, basis]));
+
+export const checkable = ({ ingredientId, checked, grams, boughtGrams }: ShoppingItem) => ({
+  id: ingredientId,
+  checked,
+  basis: `${boughtGrams ?? 0} av ${grams ?? "ukjent"}`,
+});
 
 /** Sant når noe er krysset av siden siden ble hentet. «Tilbake» i nettleseren viser den gamle siden, uten kryssene. */
 let outdated = false;
@@ -23,10 +36,7 @@ export function useChecks<Item extends Checkable>(
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  const fromServer = useMemo(
-    () => items.map(({ id, checked }) => `${id}:${checked ? 1 : 0}`).join("|"),
-    [items],
-  );
+  const fromServer = useMemo(() => serverState(items), [items]);
   useEffect(() => setChanged(new Map()), [fromServer]);
 
   const router = useRouter();

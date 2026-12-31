@@ -21,9 +21,9 @@ function itemPrice(item: ShoppingItem): string | null {
 }
 
 /** Mengden, og hva som mangler når noe er krysset av fra før. */
-function itemAmount(item: ShoppingItem): string {
+function itemAmount(item: ShoppingItem, checked: boolean): string {
   const amount = shoppingAmount(item) ?? "etter behov";
-  if (item.boughtGrams === undefined || item.grams === undefined) return amount;
+  if (checked || item.boughtGrams === undefined || item.grams === undefined) return amount;
   // Oppgir ikke alle rettene en mengde, vet vi ikke hvor mye som mangler.
   return item.gramsIncomplete
     ? `${amount}, ${fmtQty(item.boughtGrams)} g er handlet`
@@ -75,7 +75,7 @@ export function ShoppingGroups({
             }
           >
             {item.name}
-            <small className="em-faint">{itemAmount(item)}</small>
+            <small className="em-faint">{itemAmount(item, isChecked(item))}</small>
           </CheckRow>
         ))}
       </ul>

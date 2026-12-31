@@ -139,6 +139,9 @@ describe("handlelista fra kalenderen", () => {
     const [added] = build([dish("suppe", TODAY), more], { purchases });
     const onion = itemsOf(added!.list).find(({ name }) => name === "Løk");
     expect(onion).toMatchObject({ grams: 350, checked: false, boughtGrams: 200 });
+    expect(added!.alreadyBought).toEqual({
+      løk: [{ dishId: "suppe", ingredientId: "løk", grams: 200 }],
+    });
   });
 
   it("setter det brukeren har hjemme for seg, uten pris i summen", () => {

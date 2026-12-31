@@ -41,6 +41,8 @@ export interface CalendarTrip extends ShoppingTrip {
   atHome: ShoppingListView;
   /** Hva hver rett trenger, per vare. Det er dette et kryss gjelder. */
   needs: Record<string, ShoppingNeed[]>;
+  /** Kryssene på varer det trengs mer av. Dit går lista tilbake når et nytt kryss angres. */
+  alreadyBought: Record<string, ShoppingPurchase[]>;
 }
 
 export const itemsOf = ({ groups }: ShoppingListView): ShoppingItem[] =>
@@ -102,10 +104,20 @@ export function calendarTrips({
     }
     const checked = new Set<string>();
     const bought = new Map<string, number>();
+    const alreadyBought: Record<string, ShoppingPurchase[]> = {};
     for (const [ingredientId, needed] of Object.entries(needs)) {
       const { covered, grams } = purchased(needed, purchases);
-      if (covered) checked.add(ingredientId);
-      else if (grams > 0) bought.set(ingredientId, grams);
+      if (covered) {
+        checked.add(ingredientId);
+        continue;
+      }
+      if (grams > 0) bought.set(ingredientId, grams);
+      const earlier = purchases.filter(
+        (purchase) =>
+          purchase.ingredientId === ingredientId &&
+          needed.some(({ dishId }) => dishId === purchase.dishId),
+      );
+      if (earlier.length > 0) alreadyBought[ingredientId] = earlier;
     }
 
     const lines = known.flatMap((dish) => dish.lines);
@@ -124,6 +136,7 @@ export function calendarTrips({
         ),
         atHome: summarize(lines.filter(isAtHome), checked, bought),
         needs,
+        alreadyBought,
       },
     ];
   });

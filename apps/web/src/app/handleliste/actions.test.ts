@@ -34,7 +34,10 @@ describe("endringer på handlelista", () => {
     expect(await setBought(ONION, true)).toEqual({});
     expect(store.buy).toHaveBeenCalledWith(ONION);
     expect(await setBought(ONION, false)).toEqual({});
-    expect(store.undoBuy).toHaveBeenCalledWith("løk", [DISH, OTHER]);
+    expect(store.undoBuy).toHaveBeenCalledWith(ONION, []);
+    const before = [{ ...ONION[0]!, grams: 100 }];
+    expect(await setBought(ONION, false, before)).toEqual({});
+    expect(store.undoBuy).toHaveBeenLastCalledWith(ONION, before);
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
@@ -49,6 +52,7 @@ describe("endringer på handlelista", () => {
     for (const result of [
       setBought(mixed, true),
       setBought([], true),
+      setBought(ONION, false, [mixed[1]!]),
       saveShoppingWeekdays([0]),
       addOwnItem(DISH, "   "),
       addOwnItem("ikke-en-id", "Tørkerull"),

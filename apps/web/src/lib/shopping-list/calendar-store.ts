@@ -22,7 +22,8 @@ export interface CalendarShoppingStore {
    * telefon med en gammel liste ikke gjør et nyere innkjøp mindre.
    */
   buy(needs: readonly ShoppingNeed[]): Promise<boolean>;
-  undoBuy(ingredientId: string, dishIds: readonly string[]): Promise<void>;
+  /** Tar bort kryssene, eller går tilbake til det som var handlet `before`. */
+  undoBuy(needs: readonly ShoppingNeed[], before: readonly ShoppingPurchase[]): Promise<void>;
   items(): Promise<OwnItem[]>;
   /** `id` velges av klienten, så et nytt forsøk ikke gir varen to ganger. */
   addItem(item: Pick<OwnItem, "id" | "text">): Promise<void>;
@@ -107,14 +108,22 @@ export function createCalendarShoppingStore(
       return true;
     },
 
-    async undoBuy(ingredientId, dishIds) {
-      const { error } = await client
-        .from(PURCHASES)
-        .delete()
-        .eq("user_id", userId)
-        .eq("ingredient_id", ingredientId)
-        .in("planned_dish_id", [...dishIds]);
-      check("Fjerning av et kryss på handlelista", error);
+    async undoBuy(needs, before) {
+      const results = await Promise.all(
+        needs.map(({ dishId, ingredientId, grams }) => {
+          const earlier = before.find((purchase) => purchase.dishId === dishId);
+          const row = earlier
+            ? client.from(PURCHASES).update({ grams: earlier.grams })
+            : client.from(PURCHASES).delete();
+          const ofTheDish = row
+            .eq("user_id", userId)
+            .eq("planned_dish_id", dishId)
+            .eq("ingredient_id", ingredientId);
+          // Er det handlet mer fra en annen telefon imens, blir det stående.
+          return earlier && grams !== null ? ofTheDish.lte("grams", grams) : ofTheDish;
+        }),
+      );
+      for (const { error } of results) check("Fjerning av et kryss på handlelista", error);
     },
 
     async items() {

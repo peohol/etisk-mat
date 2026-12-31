@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { ShoppingNeed, ShoppingWeekdays, Uuid } from "@etisk-mat/domain";
+import { ShoppingNeed, ShoppingWeekdays, Uuid, type ShoppingPurchase } from "@etisk-mat/domain";
 import { calendarShopping } from "@/lib/shopping-list/calendar-shopping";
 import type { CalendarShoppingStore } from "@/lib/shopping-list/calendar-store";
 
@@ -21,6 +21,7 @@ const DISH_GONE = "Kalenderen er endret, så lista er oppdatert. Se over den og 
 const PATH = "/handleliste";
 const MAX_AT_ONCE = 100;
 const BoughtNeeds = z.array(ShoppingNeed).min(1).max(MAX_AT_ONCE);
+const EarlierPurchases = z.array(ShoppingNeed).max(MAX_AT_ONCE);
 const ItemText = z.string().trim().min(1).max(120);
 
 async function change(
@@ -36,19 +37,24 @@ async function change(
   }
 }
 
-/** Krysser av én vare, eller tar bort krysset. `needs` er det brukeren så: hvem som trenger varen, og hvor mye. */
-export async function setBought(needs: ShoppingNeed[], bought: boolean): Promise<ShoppingResult> {
+/**
+ * Krysser av én vare, eller tar bort krysset. `needs` er det brukeren så: hvem som trenger varen, og hvor mye. `before`
+ * er det som alt var handlet av den, når det trengtes mer.
+ */
+export async function setBought(
+  needs: ShoppingNeed[],
+  bought: boolean,
+  before: ShoppingPurchase[] = [],
+): Promise<ShoppingResult> {
   const parsed = BoughtNeeds.safeParse(needs);
-  if (!parsed.success || typeof bought !== "boolean") return { error: INVALID };
+  const earlier = EarlierPurchases.safeParse(before);
+  if (!parsed.success || !earlier.success || typeof bought !== "boolean") return { error: INVALID };
   const [{ ingredientId }] = parsed.data as [ShoppingNeed];
-  if (parsed.data.some((need) => need.ingredientId !== ingredientId)) return { error: INVALID };
+  if ([...parsed.data, ...earlier.data].some((need) => need.ingredientId !== ingredientId)) {
+    return { error: INVALID };
+  }
   return change(async (store) => {
-    if (!bought) {
-      return store.undoBuy(
-        ingredientId,
-        parsed.data.map(({ dishId }) => dishId),
-      );
-    }
+    if (!bought) return store.undoBuy(parsed.data, earlier.data);
     if (await store.buy(parsed.data)) return;
     revalidatePath(PATH);
     return { error: DISH_GONE };
