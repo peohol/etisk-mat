@@ -108,8 +108,8 @@ opplagt, står den i `comment`.
 | Hevemidler | `high`, ±15 %, `strictSpoon` | Virkningen følger mengden. De tas aldri i klype |
 | Tørre krydder | `low`, ±25 %, `pinchMl: 0.3` | Et skjemål opp eller ned merkes knapt. En klype er 1/16 ts, også for salt og sterke krydder. Pepper holdes på skje, for så små vekter er tungvinte å veie |
 | Grønnsaker | `low` eller videre, etter hvor mye stykkene varierer | En løk kan veie det dobbelte av en annen |
-| Hermetikk | `low`, +25/−15 %, `leftover: high` | Resten av en åpnet boks blir ofte kastet, så hele bokser er verdt litt avvik oppover |
-| Friske urter og salat | `very_low`, `leftover: high` | Mengden er smak og pynt |
+| Hermetikk | `low`, +25/−15 % (mais, sopp og kokosmelk −20 %), `leftover: high` | Resten av en åpnet boks blir ofte kastet, så hele bokser er verdt litt avvik oppover |
+| Friske urter og salat | `very_low` (dill ±25 %), `leftover: high` | Mengden er smak og pynt |
 | Olje og fett | `moderate`, olje ±25 % | Olje til steking tåler mye. I dressing strammes den inn i oppskriften |
 | Mel, ris, pasta, kjøtt og fisk | `moderate` | De bærer retten og energien |
 
