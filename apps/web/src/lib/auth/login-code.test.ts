@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { friendlyAuthError, isSendLimit, normalizeEmail, normalizeLoginCode } from "./login-code";
+import {
+  completesLoginCode,
+  friendlyAuthError,
+  isSendLimit,
+  normalizeEmail,
+  normalizeLoginCode,
+} from "./login-code";
 
 describe("normalizeLoginCode", () => {
   it("godtar koden med mellomrom og bindestrek, slik den kan bli limt inn", () => {
@@ -10,6 +16,27 @@ describe("normalizeLoginCode", () => {
 
   it.each(["", "12345", "12345678901", "12a456", null, undefined, 123456])("avviser %s", (raw) => {
     expect(normalizeLoginCode(raw)).toBeNull();
+  });
+});
+
+describe("completesLoginCode", () => {
+  it.each([
+    ["", "12345678"],
+    ["1234567", "12345678"],
+    ["", " 1234 5678 "],
+    ["12345678", "87654321"],
+  ])("fra «%s» til «%s» er koden komplett", (previous, current) => {
+    expect(completesLoginCode(previous, current)).toBe(true);
+  });
+
+  it.each([
+    ["123456", "1234567"],
+    ["12345678", "12345678 "],
+    ["12345678", "1234567"],
+    ["12345678", "123456789"],
+    ["", "1234567a"],
+  ])("fra «%s» til «%s» sendes ingenting", (previous, current) => {
+    expect(completesLoginCode(previous, current)).toBe(false);
   });
 });
 

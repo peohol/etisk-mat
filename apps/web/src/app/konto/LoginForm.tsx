@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { CODE_REMEMBERED_MS, RESEND_WAIT_SECONDS } from "@/lib/auth/login-code";
+import { CODE_REMEMBERED_MS, RESEND_WAIT_SECONDS, completesLoginCode } from "@/lib/auth/login-code";
 import { sendLoginCode, verifyLoginCode } from "./actions";
 import { CodeField } from "./CodeField";
 import { PasskeyLogin } from "./PasskeyLogin";
@@ -85,11 +85,11 @@ export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean
    * Ved suksess sender serveren brukeren videre, så vi får bare et svar når koden er feil. Steget glemmes derfor
    * før koden sjekkes, og huskes igjen hvis den ikke ble godtatt.
    */
-  function verify(current: SentCode) {
+  function verify(current: SentCode, enteredCode: string) {
     setError(null);
     startTransition(async () => {
       writeSentCode(null);
-      const result = await verifyLoginCode(current.email, code, next);
+      const result = await verifyLoginCode(current.email, enteredCode, next);
       if (!result?.error) return;
       writeSentCode(current);
       setError(result.error);
@@ -98,7 +98,7 @@ export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (sent) verify(sent);
+    if (sent) verify(sent, code);
     else send(email);
   }
 
@@ -125,7 +125,14 @@ export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean
             Vi har sendt en kode til <strong>{sent.email}</strong>. Finner du den ikke, se i
             søppelposten.
           </p>
-          <CodeField value={code} onChange={setCode} disabled={pending} />
+          <CodeField
+            value={code}
+            onChange={(value) => {
+              setCode(value);
+              if (completesLoginCode(code, value)) verify(sent, value);
+            }}
+            disabled={pending}
+          />
           {errorText}
           <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
             {pending ? "Vent litt …" : "Logg inn"}

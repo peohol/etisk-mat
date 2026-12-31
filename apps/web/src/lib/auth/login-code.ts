@@ -10,6 +10,12 @@ export const RESEND_WAIT_SECONDS = 60;
 export const CODE_REMEMBERED_MS = 10 * 60 * 1000;
 
 /**
+ * Antall sifre i koden, slik det er satt i Supabase (runbooken for innlogging). Brukes bare til å logge inn av seg
+ * selv når koden er komplett. Er tallet feil, virker knappen fortsatt.
+ */
+const LOGIN_CODE_LENGTH = 8;
+
+/**
  * Koden slik brukeren skrev eller limte den inn, uten mellomrom og bindestrek. Null hvis det ikke kan være en
  * kode. Lengden (6–10 siffer) velges i Supabase, så den er ikke låst her.
  */
@@ -17,6 +23,12 @@ export function normalizeLoginCode(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const code = raw.replace(/[\s-]/g, "");
   return /^\d{6,10}$/.test(code) ? code : null;
+}
+
+/** Ble koden komplett med denne endringen? Et nytt mellomrom i samme kode teller ikke, så den sendes bare én gang. */
+export function completesLoginCode(previous: string, current: string): boolean {
+  const code = normalizeLoginCode(current);
+  return code?.length === LOGIN_CODE_LENGTH && code !== normalizeLoginCode(previous);
 }
 
 /** Bare en grov sjekk mot skrivefeil. At adressen finnes, vises ved at koden kommer fram. */

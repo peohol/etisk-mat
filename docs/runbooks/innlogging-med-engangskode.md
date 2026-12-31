@@ -13,7 +13,8 @@ prosjekt.
 | | Email OTP Length | `8` |
 | Emails → SMTP Settings | Custom SMTP | på. Uten den sender Supabase bare noen få e-poster i timen, og bare til prosjektets egne medlemmer |
 
-Endres varigheten, må teksten i malen endres også.
+Endres varigheten, må teksten i malen endres også. Endres lengden, må `LOGIN_CODE_LENGTH` i
+`apps/web/src/lib/auth/login-code.ts` følge med, for siden logger inn av seg selv når koden er komplett.
 
 ## Passkey
 
