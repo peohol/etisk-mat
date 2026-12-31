@@ -25,7 +25,7 @@ Stykkvekt, tetthet og spiselig andel ligger der de alltid har ligget, og kopiere
 4. Den med lavest kostnad velges. Kostnaden er avviket, hvor tungvint målet er, og resten som kan gå til spille.
    Er to like gode, vinner den med minst avvik.
 5. Er ingenting innenfor, byttes først mål (vekt i stedet for brøkdelen av en boks). Hjelper ikke det, brukes det
-   nærmeste, aldri null, og linjen telles i rapporten.
+   nærmeste, aldri null, og linjen telles i rapporten. Er toleransen trangest oppover, som for salt, teller for mye tyngst.
 6. Hele retten vurderes. Blir den mer enn 7 % større, mindre eller mer energirik enn beregnet, prøves andre mengder på
    enkeltlinjer. Det blir raskt dyrere etter det, og over 12 % velges heller et tungvint mål.
 
@@ -101,7 +101,7 @@ Har pakningen `drainedGrams`, og oppskriften ikke sier om væsken brukes, velges
 |---|---|
 | `precision` | Bakst: ingen linje avviker mer enn 5 %, forholdet mellom ingrediensene holdes, og vekt går foran runde mål |
 | `keepRatio` | Ingredienser som må følge hverandre, som mel og melk |
-| `lines` | Egen klasse, toleranse, `exact` eller `wholeUp` (alltid hele, rundet opp) for en ingrediens, med begrunnelse. Går foran `precision` |
+| `lines` | Egen klasse, toleranse, `exact` eller `wholeUp` (alltid hele, rundet opp, og bare det beregnede regnes som spist) for en ingrediens, med begrunnelse. Går foran `precision` |
 | `fixedAmounts` | Ordrette utdrag der tallet ikke skal følge porsjonene |
 
 ## Tall i notater og steg

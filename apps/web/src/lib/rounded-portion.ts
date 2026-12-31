@@ -2,7 +2,7 @@ import type { ShownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 
 // Næring, miljø og pris følger mengdene leseren faktisk måler opp, ikke de nøyaktig skalerte. Hver linje har en faktor
-// (`ShownLine.factor`) som sier hvor mye mer eller mindre det er. Per porsjon:
+// (`ShownLine.eatenFactor`, og `factor` for prisen) som sier hvor mye mer eller mindre det er. Per porsjon:
 //   verdi = (energiskala / antall_porsjoner) × Σ_linje (linjebidrag_ved_oppskriftens_base × faktor_linje)
 
 /**
@@ -26,16 +26,20 @@ export function correctedPerServing(
   return (energyScale / baseServings) * total;
 }
 
-/** En verdi per porsjon for mengdene leseren måler opp. `energyScale` er større enn 1 når porsjonen er gjort større. */
+/**
+ * En verdi per porsjon for mengdene leseren måler opp. `energyScale` er større enn 1 når porsjonen er gjort større. Næring
+ * og miljø gjelder det som spises, og prisen alt som brukes, også egget som blir igjen i skålen.
+ */
 export const shownPerServing = (
   recipe: Pick<RecipeView, "ingredientContributions" | "servings">,
   shown: Pick<ShownQuantities, "lines">,
   pick: (contribution: RecipeView["ingredientContributions"][number]) => number | undefined,
   energyScale = 1,
+  basis: "eatenFactor" | "factor" = "eatenFactor",
 ): number =>
   correctedPerServing(
     recipe.ingredientContributions.map(pick),
-    shown.lines.map(({ factor }) => factor),
+    shown.lines.map((line) => line[basis]),
     energyScale,
     recipe.servings,
   );

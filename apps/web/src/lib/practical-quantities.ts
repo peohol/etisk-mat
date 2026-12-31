@@ -1,6 +1,7 @@
 import {
   countedUnitText,
   isLiquidName,
+  eatenFactor,
   practicalQuantities,
   scaleTextAmounts,
   type PracticalLine,
@@ -34,8 +35,10 @@ export interface ShownLine {
   options: LineUnitOption[];
   /** Mengden som skal brukes, delt på oppskriftens egen. */
   scale: number;
-  /** Mengden som skal brukes, delt på den nøyaktig skalerte. */
+  /** Mengden som skal brukes, delt på den nøyaktig skalerte. Pris og innkjøp følger denne. */
   factor: number;
+  /** Det som spises av den, delt på det samme. Næring og miljø følger denne. */
+  eatenFactor: number;
 }
 
 export interface ShownQuantities {
@@ -176,6 +179,7 @@ export function shownQuantities(
             : buildLineUnitCycle(line, scale),
         scale: scale * factor,
         factor,
+        eatenFactor: eatenFactor(line, chosen),
       };
     }),
     noteOf: (index) => {

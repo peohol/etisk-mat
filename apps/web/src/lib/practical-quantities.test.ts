@@ -47,6 +47,23 @@ describe("shownQuantities", () => {
     }
   });
 
+  it("lar prisen, men ikke næringen, følge egget som blir igjen i skålen", () => {
+    const line = viewOf("Ovnsbakt lysing").ingredients.find(({ name }) => /egg/iu.test(name))!;
+    const recipe = {
+      servings: 2,
+      ingredients: [line],
+      ingredientContributions: [
+        { nutrients: { kcal: 80 }, environment: {}, priceCentralNok: 5, eatenGrams: 55 },
+      ],
+    } as unknown as QuantityRecipe & (typeof recipeViews)[number];
+    // Til én brukes ett helt egg (5 kr), men det spises et halvt, som til to (40 kcal).
+    const shown = shownQuantities(recipe, 0.5);
+    expect(measuredAmountText(line, shown.lines[0]!)).toBe("1");
+    expect(shownPerServing(recipe, shown, ({ nutrients }) => nutrients.kcal)).toBeCloseTo(40);
+    const price = shownPerServing(recipe, shown, (c) => c.priceCentralNok, 1, "factor");
+    expect(price).toBeCloseTo(5);
+  });
+
   it("lar næringen følge det leseren måler opp", () => {
     const line = (grams: number, kcal: number) => ({
       view: { displayQuantity: grams, displayUnit: "g", isMetricInSource: true },

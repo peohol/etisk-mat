@@ -20,7 +20,7 @@ import {
   type PurchaseNeed,
 } from "@etisk-mat/domain";
 import { earliestIsoDate } from "@/lib/format-date";
-import { fmtQty, purchaseText } from "@/lib/format-quantity";
+import { purchaseText, shoppingWeightText } from "@/lib/format-quantity";
 
 /** Ett bidrag fra én planlagt rett til handlelista: en manglende ingrediens + dens masse (gram). */
 export interface ShoppingContribution {
@@ -127,22 +127,33 @@ export function shoppingAmount({
 }: ShoppingItem): string | null {
   if (purchase) return `${purchaseIncomplete ? "minst " : ""}${purchaseText(purchase, grams)}`;
   if (grams === undefined) return null;
-  return `${gramsIncomplete ? "minst " : gramsApproximate ? "ca. " : ""}${fmtQty(grams)} g`;
+  return `${gramsIncomplete ? "minst " : gramsApproximate ? "ca. " : ""}${shoppingWeightText(grams)} g`;
 }
 
 /** Det som er krysset av fra før, når det trengs mer: «1 boks à 400 g», «200 g». Null når ingenting er det. */
 export const boughtAmount = ({ boughtGrams, bought }: ShoppingItem): string | null =>
-  bought ? purchaseText(bought) : boughtGrams ? `${fmtQty(boughtGrams)} g` : null;
+  bought ? purchaseText(bought) : boughtGrams ? `${shoppingWeightText(boughtGrams)} g` : null;
 
 const PRICES = ["priceCentralNok", "priceLowNok", "priceHighNok"] as const;
 
-/** Gjør det summerte behovet om til det man må kjøpe, med prisen for det. */
-function asPurchase(item: ShoppingItem, need: PurchaseNeed | undefined): ShoppingItem {
+type Prices = Partial<Record<(typeof PRICES)[number], number>>;
+
+/**
+ * Gjør det summerte behovet om til det man må kjøpe, med prisen for det. `calculated` er delen av prisen som gjelder et
+ * beregningsanslag. Den er ikke med i behovet, og øker ikke når behovet rundes opp.
+ */
+function asPurchase(
+  item: ShoppingItem,
+  need: PurchaseNeed | undefined,
+  calculated: Prices = {},
+): ShoppingItem {
   const purchase = need && purchaseFor(need);
   if (!purchase) return item;
   const prices = PRICES.flatMap((field) => {
     const price = item[field];
-    return price === undefined ? [] : [[field, price * purchase.ratio] as const];
+    if (price === undefined) return [];
+    const { [field]: fixed = 0 } = calculated;
+    return [[field, (price - fixed) * purchase.ratio + fixed] as const];
   });
   const part = item.boughtGrams && item.grams ? item.boughtGrams / item.grams : 0;
   const bought = part > 0 ? purchaseFor(partOfNeed(need, part)) : null;
@@ -160,6 +171,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
   // ingrediensen er med.
   const itemById = new Map<string, ShoppingItem>();
   const needById = new Map<string, PurchaseNeed | undefined>();
+  const calculatedById = new Map<string, Prices>();
   for (const contribution of args.contributions) {
     const { ingredientId } = contribution;
     if (TAP_WATER_IDS.has(ingredientId)) continue;
@@ -188,6 +200,12 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
       if (field === "grams" && !toBuy) continue;
       if (value === undefined || !Number.isFinite(value)) continue;
       item[field] = (item[field] ?? 0) + value;
+      if (field === "grams" || toBuy) continue;
+      const calculated = calculatedById.get(ingredientId) ?? {};
+      calculatedById.set(ingredientId, {
+        ...calculated,
+        [field]: (calculated[field] ?? 0) + value,
+      });
     }
     if (contribution.estimate === "portion") item.gramsApproximate = true;
     if (contribution.grams === undefined) item.priceIncomplete = true;
@@ -200,7 +218,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
     itemById.set(ingredientId, item);
   }
   const items = [...itemById.values()].map((item) =>
-    asPurchase(item, needById.get(item.ingredientId)),
+    asPurchase(item, needById.get(item.ingredientId), calculatedById.get(item.ingredientId)),
   );
 
   // 4. Grupper på kategori (domene-rekkefølge), alfabetisk innen kategori.

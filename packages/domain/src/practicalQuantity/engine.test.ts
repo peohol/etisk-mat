@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { IngredientCategory } from "../ingredient";
-import { practicalQuantities, type PracticalLine, type PracticalQuantity } from "./engine";
+import {
+  eatenFactor,
+  practicalQuantities,
+  type PracticalLine,
+  type PracticalQuantity,
+} from "./engine";
 import { lineQuantityRule, type IngredientQuantityRule, type RecipeQuantityRule } from "./rules";
 
 const rule = (
@@ -239,6 +244,11 @@ describe("stykker", () => {
     expect(amount(egg(1, coating), 0.5)).toBe("1 stk");
     expect(amount(egg(1, coating), 2.5)).toBe("3 stk");
     expect(amount(egg(1, coating), 2)).toBe("2 stk");
+    // Det brukes dobbelt så mye egg, men det spises ikke mer.
+    const half = chosen(egg(1, coating), 0.5);
+    expect(half.factor).toBe(2);
+    expect(eatenFactor(egg(1, coating), half)).toBe(1);
+    expect(eatenFactor(egg(1), chosen(egg(1), 1.5))).toBeCloseTo(4 / 3, 9);
   });
 
   it("runder til fem og ti bare for små ting", () => {
@@ -508,6 +518,17 @@ describe("en klype av det som er sterkt", () => {
     expect(at(8)).toBe("0.25 ts");
     // 0,125 ts × 5 ml ÷ 2 = 0,3125 ml. En klype er 0,3 ml, altså 0,96 av det.
     expect(chosen(cayenne(0.3), 0.5).factor).toBeCloseTo(0.96, 6);
+  });
+
+  it("rundes ned når to mål er like langt unna, for det kan ikke tas ut igjen", () => {
+    // ½ ts × ¾ = ⅜ ts, midt mellom ¼ og ½.
+    const half = (tolerance: { up: number; down: number }): PracticalLine => ({
+      displayQuantity: 0.5,
+      displayUnit: "ts",
+      rule: rule("krydder_urter", { tolerance, pinchMl: 0.3 }),
+    });
+    expect(amount(half({ up: 0.15, down: 0.25 }), 0.75)).toBe("0.25 ts");
+    expect(amount(half({ up: 0.25, down: 0.15 }), 0.75)).toBe("0.5 ts");
   });
 
   it("gir ikke hevemidler noe slingringsmonn", () => {

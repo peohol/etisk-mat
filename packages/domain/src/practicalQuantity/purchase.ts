@@ -19,6 +19,8 @@ export interface PurchaseNeed {
   /** Antall hele stykker, når varen kan kjøpes enkeltvis. */
   pieces: number | null;
   shortfall: number;
+  /** Væsken helles av i alle rettene, så vekten av behovet er uten væske. */
+  isDrained?: true;
 }
 
 export interface Purchase {
@@ -26,6 +28,7 @@ export interface Purchase {
   units: { count: number; pack?: IngredientPack }[];
   /** Det man kjøper, delt på det man trenger. */
   ratio: number;
+  isDrained?: true;
 }
 
 /** Det linjen trenger når den lages i `scale` ganger oppskriftens mengde. */
@@ -45,6 +48,7 @@ export function purchaseNeed(line: CandidateLine, scale: number): PurchaseNeed {
     shares: packShares(line, amount),
     pieces,
     shortfall: Math.min(SHORTFALL, rule.tolerance.down),
+    ...(line.liquid === "drained" ? { isDrained: true as const } : {}),
   };
 }
 
@@ -61,6 +65,7 @@ export const addPurchaseNeeds = (a: PurchaseNeed, b: PurchaseNeed): PurchaseNeed
   shares: a.shares.map((share, index) => plus(share, b.shares[index])),
   pieces: plus(a.pieces, b.pieces),
   shortfall: Math.min(a.shortfall, b.shortfall),
+  ...(a.isDrained && b.isDrained ? { isDrained: true as const } : {}),
 });
 
 /** En del av behovet, for eksempel det som alt er handlet. */
@@ -115,6 +120,7 @@ export function purchaseFor(need: PurchaseNeed): Purchase | null {
     .map((units) => ({
       units,
       ratio: units.reduce((sum, { count, pack }) => sum + count * coverage.get(pack!)!, 0),
+      ...(need.isDrained ? { isDrained: true as const } : {}),
     }))
     .reduce<Purchase | null>(
       (best, option) => (best === null || cost(option) < cost(best) ? option : best),

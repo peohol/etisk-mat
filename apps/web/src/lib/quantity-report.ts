@@ -1,4 +1,9 @@
-import { findTextAmounts, practicalQuantities, type PracticalQuantity } from "@etisk-mat/domain";
+import {
+  eatenFactor,
+  findTextAmounts,
+  practicalQuantities,
+  type PracticalQuantity,
+} from "@etisk-mat/domain";
 import { amountText } from "@/lib/format-quantity";
 import { practicalLinesOf, shownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -57,7 +62,7 @@ function share(
   const total = lines.reduce((sum, line) => sum + (line[measure] ?? 0), 0);
   if (!(total > 0)) return undefined;
   const chosen = lines.reduce(
-    (sum, line, index) => sum + (line[measure] ?? 0) * (quantities[index]?.factor ?? 1),
+    (sum, line, index) => sum + (line[measure] ?? 0) * eatenFactor(line, quantities[index]),
     0,
   );
   return chosen / total - 1;
