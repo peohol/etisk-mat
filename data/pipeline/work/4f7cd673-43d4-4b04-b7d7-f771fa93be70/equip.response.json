@@ -94,10 +94,7 @@
       }
     },
     {
-      "id": "s-4",
-      "order": 4,
       "kind": "cook",
-      "text": "Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2
@@ -111,7 +108,10 @@
         "måleskjeer",
         "stekespade",
         "tallerken"
-      ]
+      ],
+      "id": "s-4",
+      "order": 4,
+      "text": "Varm olivenoljen i en stekepanne mens risen koker, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side."
     },
     {
       "id": "s-5",

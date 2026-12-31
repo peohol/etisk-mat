@@ -3,6 +3,16 @@
     {
       "id": "s-0",
       "order": 0,
+      "kind": "preheat",
+      "text": "Sett ovnen på 175 °C med grillelementet på.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
       "kind": "prep",
       "text": "Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.",
       "ingredientRefs": [
@@ -17,8 +27,8 @@
       ]
     },
     {
-      "id": "s-1",
-      "order": 1,
+      "id": "s-2",
+      "order": 2,
       "kind": "prep",
       "text": "Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.",
       "ingredientRefs": [
@@ -37,8 +47,8 @@
       ]
     },
     {
-      "id": "s-2",
-      "order": 2,
+      "id": "s-3",
+      "order": 3,
       "kind": "prep",
       "text": "Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.",
       "ingredientRefs": [
@@ -64,16 +74,6 @@
         "måleskjeer",
         "visp",
         "bolle"
-      ]
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "preheat",
-      "text": "Sett ovnen på 175 °C med grillelementet på.",
-      "ingredientRefs": [],
-      "equipment": [
-        "ovn"
       ]
     },
     {

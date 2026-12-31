@@ -163,7 +163,7 @@
       "Hakk cashewnøttene, og ha dem i en liten bolle sammen med mandlene og rosinene.",
       "Skyll risen i flere omganger med kaldt vann, og la den renne av.",
       "Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
-      "Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
+      "Varm olivenoljen i en stekepanne mens risen koker, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
       "Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.",
       "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.",
       "Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm."
@@ -374,7 +374,7 @@
         "id": "s-4",
         "order": 6,
         "kind": "cook",
-        "text": "Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
+        "text": "Varm olivenoljen i en stekepanne mens risen koker, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
@@ -1162,7 +1162,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:29:42.677Z",
-    "updatedAt": "2026-12-31T05:31:14.749Z"
+    "updatedAt": "2026-12-31T05:47:33.567Z"
   },
   "sourceIngredientLines": [
     "½ cup (120 g) Basmati rice",

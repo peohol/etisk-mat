@@ -73,7 +73,7 @@ Fremgangsmåte (ferdig tekst):
   2. Hakk cashewnøttene, og ha dem i en liten bolle sammen med mandlene og rosinene.
   3. Skyll risen i flere omganger med kaldt vann, og la den renne av.
   4. Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.
-  5. Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.
+  5. Varm olivenoljen i en stekepanne mens risen koker, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.
   6. Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.
   7. Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.
   8. Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm.

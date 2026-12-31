@@ -67,22 +67,18 @@
       ]
     },
     {
-      "id": "s-3",
-      "order": 3,
       "kind": "prep",
-      "text": "Riv mozzarellaen, hvis den ikke er revet fra før. Mål opp melken.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 20
-        },
-        {
-          "recipeIngredientPosition": 14
         }
       ],
       "equipment": [
-        "rivjern",
-        "målebeger"
-      ]
+        "rivjern"
+      ],
+      "id": "s-3",
+      "order": 3,
+      "text": "Riv mozzarellaen, hvis den ikke er revet fra før."
     },
     {
       "id": "s-4",
@@ -190,14 +186,19 @@
       }
     },
     {
+      "kind": "preheat",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 14
+        }
+      ],
+      "equipment": [
+        "ovn",
+        "målebeger"
+      ],
       "id": "s-8",
       "order": 8,
-      "kind": "preheat",
-      "text": "Sett ovnen på 225 °C over- og undervarme.",
-      "ingredientRefs": [],
-      "equipment": [
-        "ovn"
-      ]
+      "text": "Sett ovnen på 225 °C over- og undervarme. Mål opp melken til den hvite sausen."
     },
     {
       "id": "s-9",
