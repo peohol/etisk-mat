@@ -8,15 +8,16 @@ Hver verdi er merket med hva slags kunnskap den bygger på:
 - **[E] Empirisk:** hva folk faktisk spiser.
 - **[N] Normativ:** anbefaling eller planleggingstall fra en fagmyndighet.
 - **[K] Konvensjon:** vanlig praksis på kjøkkenet og ved bordet.
-- **[M] Modellvalg:** vårt eget valg. Kan endres uten at noen kilde tar feil.
+- **[M] Modellvalg:** vårt eget valg. Kan endres uten at noen kilde tar feil. **Alle regler og grenser i del 5–8 er [M]** når ikke annet står.
 
 ## Kort svar
 
-1. **Referansene på 400, 500 og 600 kcal for frokost, lunsj og middag kan beholdes.** 600 kcal til middag ligger mellom en vanlig
-   norsk middagstallerken (350–590 kcal) og 30 % av appens dagsreferanse (675 kcal).
+1. **Referansene på 400, 500 og 600 kcal for frokost, lunsj og middag kan beholdes.** De er
+   modellvalg, ikke målte porsjoner. 600 kcal til middag ligger i nedre del av det kildene spenner over: 344–588 kcal for tallerkener vi har satt
+   sammen av Matvaretabellens porsjoner, 675 for 30 % av appens dagsreferanse, og ca. 890 for middagen nordmenn oppga i Norkost 3, medregnet drikke og dessert.
 2. **Energi alene kan ikke bestemme porsjonen.** Skulle grønnsaksuppen gitt 600 kcal, måtte porsjonen vært på 4 kg.
    Vekten på ferdig mat må telle like mye, og ingen av delene skal rette noe automatisk.
-3. **En middagsrett er ofte ikke et helt måltid.** Hoveddelen står for rundt 55 % av energien på tallerkenen. Uten det
+3. **En middagsrett er ofte ikke et helt måltid.** I tallerkenene vi har satt sammen, står hoveddelen for rundt 55 % av energien. Uten det
    skillet ser vanlige retter med kjøtt og fisk feilaktig for små ut.
 4. **Det finnes gode norske porsjonsvekter i en kilde vi alt bruker.** Matvaretabellen oppgir gram per porsjon for 560 matvarer og retter.
 5. **Bare ett nytt fagfelt trengs på en oppskrift:** hvilke måltider hovedretten er et helt måltid til alene. Resten kan
@@ -26,7 +27,7 @@ Hver verdi er merket med hva slags kunnskap den bygger på:
 
 | Kilde | Type | Brukt til | Lest |
 |---|---|---|---|
-| [Matvaretabellen](https://www.matvaretabellen.no/) (Mattilsynet), porsjonsvekter i [foods.json](https://www.matvaretabellen.no/api/nb/foods.json) | [E] | Gram per porsjon, energi, utbytte | Direkte, 31.12.2026 |
+| [Matvaretabellen](https://www.matvaretabellen.no/) (Mattilsynet), porsjonsvekter i [foods.json](https://www.matvaretabellen.no/api/nb/foods.json) | [E], [K] | Gram per porsjon, energi, utbytte | Direkte, 31.12.2026 |
 | [Mål, vekt og porsjonsstørrelser for matvarer](https://www.mattilsynet.no/mat-og-drikke/matvaretabellen/mal-vekt-og-porsjonsstorleikar) (Mattilsynet, UiO og Helsedirektoratet, 2015) | [E] | Hva porsjonsvektene bygger på | Omtalen direkte. Heftet bare i søkeutdrag |
 | [Norkost 4](https://www.helsedirektoratet.no/rapporter/norkost-4/resultater/inntak-av-energi-og-naeringsstoffer) (Helsedirektoratet), 1964 voksne | [E] | Faktisk energiinntak per dag | Direkte (API) |
 | Norkost 3 (2010–11), i [Myhre m.fl.](https://doi.org/10.1017/S1368980014002481) | [E] | Andel av energien per måltid | Bare søkeutdrag |
@@ -38,7 +39,7 @@ Hver verdi er merket med hva slags kunnskap den bygger på:
 Verdier fra kilder vi bare har sett i søkeutdrag, er brukt som støtte. Ingen av våre tall hviler på dem alene. Selve NNR 2023
 og heftet fra 2015 er ikke lest i sin helhet, fordi nettstedene er sperret i arbeidsmiljøet.
 
-**Svakheter.** Porsjonsvektene er gjennomsnitt for voksne og bygger på Norkost 3 og kokebøker. De er over ti år gamle, og folk
+**Svakheter.** Porsjonsvektene er gjennomsnitt for voksne og bygger på Norkost 3 og kokebøker, så de er dels målt og dels konvensjon. De er over ti år gamle, og folk
 oppgir ofte å spise mindre enn de gjør. Fordelingen på måltider er laget for skoleelever. Vi fant ingen kilde som sier
 hvor mange kcal en middagsoppskrift «skal» ha per porsjon.
 
@@ -58,19 +59,24 @@ hvor mange kcal en middagsoppskrift «skal» ha per porsjon.
 
 | Måltid | Skoleretningslinjen [N] | av 2250 kcal | Norkost 3 [E] | Forslag [M] | Kontrollintervall [M] |
 |---|---:|---:|---:|---:|---:|
-| Frokost | 20 % | 450 | ca. 21 % | **400** | 250–550 |
-| Lunsj | 25 % | 563 | ca. 32 % | **500** | 350–700 |
-| Middag | 30 % | 675 | ca. 40 % | **600** | 400–800 |
+| Frokost | 20 % | 450 | ca. 21 % (470 kcal) | **400** | 250–550 |
+| Lunsj | 25 % | 563 | ca. 32 % (710 kcal) | **500** | 350–700 |
+| Middag | 30 % | 675 | ca. 40 % (890 kcal) | **600** | 400–800 |
 | Kveldsmat | 10 % | 225 | – | **250** | 150–450 |
-| Mellommåltid | 15 % | 338 | ca. 11 % | **200** | 100–350 |
+| Mellommåltid | 15 % | 338 | ca. 11 % (240 kcal) | **200** | 100–350 |
 
-Prosentene fra Norkost 3 summerer til mer enn 100, trolig fordi hvert måltid er regnet blant dem som spiste det. De omfatter også drikke og
-dessert og er derfor høyere enn det en oppskrift skal dekke.
+Kaloriene for Norkost 3 er prosenten av dagens inntak i Norkost 4 (2220 kcal), altså en blanding av to undersøkelser. Prosentene summerer til
+mer enn 100, trolig fordi hvert måltid er regnet blant dem som spiste det.
 
-### Kontroll mot vanlige tallerkener
+**Det folk oppgir å spise, ligger høyere enn forslagene,** og for middag og lunsj også over de øvre grensene på 800 og 700. Drikke, dessert og annet ved siden av
+er med i tallene og forklarer noe av forskjellen, men vi vet ikke hvor mye. Vi legger oss likevel lavere, fordi en
+oppskrift sjelden dekker alt i måltidet, og fordi en retning mot større porsjoner gir mer mat og mer svinn. Det er et valg, ikke et funn.
+
+### Kontroll mot tallerkener vi har satt sammen
 
 Satt sammen av Matvaretabellens porsjoner: hoveddel, potet 170 g, ris 160 g eller brød 80 g, og i flere av dem gulrot 100 g og
-saus 75 g. Sammensetningen er vårt valg [K]. Drikke, smør og dessert er ikke med.
+saus 75 g. Vektene er kildens, men sammensetningen er vår [M]. Drikke,
+smør, dessert og i de fleste også saus mangler, så energien er trolig for lav. Dette er en rimelighetskontroll, ikke en måling av norske middager.
 
 | Middag | Gram | kcal | Hoveddelens andel |
 |---|---:|---:|---:|
@@ -90,17 +96,21 @@ saus 75 g. Sammensetningen er vårt valg [K]. Drikke, smør og dessert er ikke m
 | Laks, potet, gulrot og hvit saus | 495 | 563 | 0,55 |
 | Fiskegrateng, potet og gulrot | 545 | 588 | 0,72 |
 
-Tre ferdigmiddager i samme tabell veier 490–590 g og har 466, 514 og 779 kcal. DTU oppgir ifølge søkeutdraget 2000–2400 kJ
-(ca. 480–570 kcal) per varmrett til voksne.
+Tre ferdigmiddager i samme tabell veier 490–590 g og har 466, 514 og 779 kcal. Søkeutdrag fra DTU antyder 2000–2430 kJ (ca. 480–580
+kcal) for et varmt måltid, men målgruppen er uklar og tallet er ikke bekreftet i originalen. Public Health England har 600 kcal til middag.
 
 ### Vurdering av arbeidshypotesene
 
-- **Middag 600 (400–800): beholdes.** Vanlige tallerkener ligger under og dagsreferansen over. 400 fanger de letteste, og 800
-  dekker den tyngste ferdigmiddagen. 600 er også 30 % av 2000 kcal, energinivået på matvareetiketter.
-- **Lunsj 500 og frokost 400: beholdes.** De er 25 og 20 % av 2000 kcal. En porsjon havregrøt med melk (350 g) har 262 kcal,
+- **Middag 600 (400–800): beholdes.** Tallerkenene over ligger under, og dagsreferansen og Norkost 3 over. 800
+  dekker den tyngste ferdigmiddagen. Seks av de 15 tallerkenene ligger under 400, og derfor trengs regelen for vannrik mat under. 600 er også 30 % av 2000 kcal, energinivået på matvareetiketter.
+- **Lunsj 500 og frokost 400: beholdes.** De er 25 og 20 % av 2000 kcal. Public Health England har også 400 til frokost, men 600 til lunsj. Vi velger 500
+  fordi den norske retningslinjen gir lunsj en mindre andel enn middag. En porsjon havregrøt med melk (350 g) har 262 kcal,
   så nedre grense på 250 passer.
 - **Mellommåltid 200: beholdes, men øvre grense settes til 350.** Et vanlig kakestykke på 80 g har rundt 200–350 kcal.
 - **Kveldsmat manglet.** Kategorien finnes i appen og trenger egne tall. 250 er nær 10 % av dagen og en porsjon grøt.
+- **Vannrik mat får lavere nedre grense.** Et helt måltid med minst vanlig vekt (450 g ferdig mat) godtas ned til 85 % av nedre energigrense uten
+  unntak: 340 kcal til middag, omtrent som den letteste tallerkenen. Ellers ville bønnegryte med ris trengt et unntak, og modellen ville
+  straffet mat med mye grønnsaker.
 - **Valget er lite følsomt.** Med 650 i stedet for 600 kcal får 6 av 20 hovedretter til middag ett helt porsjonstall mindre når
   hver rett regnes som et helt måltid. De andre er uendret.
 
@@ -130,13 +140,15 @@ Til simuleringen er dette samlet i fire grupper. Grensene er [M]:
 
 | Hva retten er | Lav | Vanlig | Høy | Hvorfor |
 |---|---:|---:|---:|---|
-| Selvstendig | 300 | 450 | 600 | Fra én porsjon pastarett til den tyngste ferdigmiddagen (590 g) |
+| Selvstendig | 300 | 450 | 600 | Fra én porsjon pastarett til den tyngste ferdigmiddagen (590 g). Elggryte med potet (620 g) er så vidt over |
 | Trenger tilbehør | 150 | 300 | 450 | Fra et stykke fisk eller kjøtt til en stor gryte |
 | Tilbehør | 25 | 150 | 200 | Fra dressing til potetmos |
 | Annet | 40 | 100 | 350 | Fra en bakst til en tallerken suppe som forrett |
 
-**Bruk tabellen per type når retten passer der.** Gruppene er grove. En omelett på 125 g er ikke for liten selv om den er under 300 g.
-Hoveddelens andel av energien i måltidet settes til 0,55, med 0,45–0,70 som vanlig spenn, etter tabellen i del 2.
+**Bruk tabellen per type når retten passer der,** med ±50 % som spenn [M]. Gruppene er grove. En omelett på 125 g er ikke for liten selv om den er under 300 g.
+Hoveddelens andel av energien i måltidet settes til 0,55, medianen av de 15 tallerkenene i del 2, med 0,45–0,70 som spenn [M].
+
+**Volum** brukes ikke som eget mål. For supper og gryter følger det vekten, og for salat og bakst er vekten sikrere.
 
 ## 4. Fra rå til ferdig vekt
 
@@ -209,11 +221,13 @@ Gå gjennom reglene i rekkefølge og stopp når porsjonstallet er bestemt.
    energien dekket, settes ingen ny standardporsjon på energien.
 2. **Finn hva retten er:** hovedmåltid, og om den er et helt måltid.
 3. **Finn intervallet.** Helt måltid: måltidets kcal. Trenger tilbehør: måltidets kcal minus kjent tilbehør, ellers 0,45 × nedre og 0,70 × øvre grense
-   (middag: ca. 180–560 kcal). Tilbehør og annet: bare gram.
+   (middag: ca. 180–560 kcal). Tilbehør og annet: bare gram. Regelen for vannrik mat i del 2 gjelder hele måltider.
+   Kjent tilbehør trekkes bare fra når det mettende tilbehøret også er ført opp.
 4. **Behold kildens antall når både energi og vekt er innenfor.** Ikke flytt en porsjon bare for å komme nærmere midten.
-5. **Ellers velges nærmeste hele antall som er innenfor begge.** Er det flere, velges det som passer med hele enheter (egg, fileter, bokser).
-6. **Finnes det ikke, avgjør energitettheten.** For vannrik mat gjelder øvre grense for vekt, og retten får være energifattig. For energitett
-   mat gjelder øvre grense for energi, og retten får være liten. Begge får et begrunnet unntak.
+5. **Ellers velges det hele antallet nærmest kildens som er innenfor begge.** Er kildens antall vårt eget anslag, er det ikke noe å bevare. Da
+   velges et antall som passer med hele enheter (egg, fileter, bokser) og ligger godt innenfor.
+6. **Finnes det ikke, går de øvre grensene foran de nedre.** Vannrik mat får da være energifattig, og energitett mat får være liten. Det
+   trengs ingen egen grense for energitetthet. Avviket får et begrunnet unntak.
 7. **Kan ikke retten deles fornuftig,** beholdes kildens antall med unntak.
 
 **Eksempler på regel 6.** Grønnsaksuppen har 46 kcal og ca. 310 g råvarer per porsjon. Vekten er som en vanlig tallerken suppe, og den er
@@ -246,6 +260,10 @@ Usikkerhet registreres som lav, middels eller høy og stopper ikke arbeidet. Ved
 - en enkelt råvare over ca. 1,5 ganger vanlig porsjon: tørr pasta over 110 g, tørr ris over 85 g, rå hvit fisk over 400 g, rå laks over
   260 g, rått kjøtt eller kylling over 300 g
 - porsjonsantallet er anslått av oss, eller kilden oppgir et intervall
+- enhet eller tilstand kan være misforstått. Dette er feilene revisjonen faktisk fant:
+  - gram som er likt milliliter, for eksempel ½ kopp ris som 120 g
+  - «large» eller «small» uten egen vekt, eller en stykkvekt fra et annet land enn kilden
+  - tørr vare regnet som kokt eller omvendt, og skrelt vare uten spiselig andel
 
 At avviket stopper publisering uten begrunnet unntak, betyr at det må være **vurdert**, ikke at det må rettes.
 
