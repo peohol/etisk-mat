@@ -1,0 +1,119 @@
+# Revisjon av porsjonene i de publiserte oppskriftene
+
+Laget av Etisk mat Kunnskap 31.12.2026. Alle 38 rettene på nettstedet er lest mot kildeteksten som er lagret i `data/pipeline/work/`
+(fire av sidene er hentet på nytt, og var uendret). Begrunnelsene for hver rett, og rettelsene i maskinlesbar form, står i
+[`vurdering.json`](vurdering.json). Referansene og beslutningsreglene står i `faggrunnlag.md`. Ingen data er endret.
+
+## Hovedfunn
+
+1. **Porsjonstallene er stort sett riktig gjengitt fra kildene.** Ingen porsjonstall er feil avskrift. De store
+   forskjellene kommer av at kildene mener ulike ting med «porsjon», og av at noen retter mangler tilbehør.
+2. **11 av 38 retter bør få et annet standardtall, 7 av dem hovedretter.** De tydeligste er spagetti med laks (2 → 4), ris med tofu
+   (1 → 2), ris med svarte bønner (4 → 2) og koshary (7 → 5).
+3. **14 retter har minst én mengde som bør rettes**, i alt 16 linjer. Bare få betyr noe for porsjonen: poteten i fiskegryten og karrigryten,
+   risen i tofuretten, osten i omeletten og agurken i tzatzikien. Rettelsene løser ikke forskjellene i energi.
+4. **Lav energi betyr oftest manglende tilbehør eller mye vann, ikke for liten porsjon.** Det gjelder rød linsesuppe, kylling i
+   folie, lysing, frikadeller, frittata og kyllinggryte. De bør beholde porsjonstallet og merkes som retter som trenger tilbehør.
+5. **Ris til servering behandles ulikt.** Den er regnet med i auberginepanne, karrigryte og kikertgryte (ca. 190 kcal per person), men ikke
+   i kylling i folie, selv om kilden foreslår ris i alle fire. Det påvirker pris, næring og skårer.
+
+## Dette må simuleringen og modellen ta hensyn til
+
+- **Tilbehør per person må følge antall personer.** I åtte retter er en linje lagt inn som «én vanlig porsjon per person» av dagens
+  porsjonstall: ris i auberginepanne, karrigryte og kikertgryte, pitabrød i falafel, brød i fiskegryte, frittata og gazpacho, og salat i
+  lysing. Endres porsjonstallet, må mengden på disse linjene regnes på nytt. Ellers får hver person for mye eller for lite tilbehør. Tallene i
+  tabellen holder linjene uendret. I modell E gjelder dette bare gazpacho; i modell D også auberginepanne, kikertgryte, frittata og lysing.
+- **Antall ting er ikke antall personer.** Arme riddere (skiver), bananbrød (skiver), bruschetta (skiver) og pannekaker (stykker) bør ha antall
+  enheter som en egen opplysning. For arme riddere er kildens «porsjon» én skive.
+- **Skår per 100 g eller per ingrediens** endres ikke av nytt porsjonstall, men rettelsene i mengder kan endre dem.
+
+## Hovedretter
+
+A = datafeil, B = lite egnet porsjon i kilden, C = trenger eller forutsetter tilbehør, D = kategori, E = rimelig variasjon, F = for svakt grunnlag.
+«Kilde» betyr at kilden oppgir tallet, «anslag» at vi har satt det. Ferdig vekt er et grovt anslag. **Fet** skrift er endret antall.
+
+| Rett | Porsjoner nå (grunnlag) | kcal nå | kcal rettet | Funn | Forslag (modell E) | kcal | Ferdig vekt | Usikkerhet |
+|---|---|---:|---:|---|---:|---:|---:|---|
+| Spagetti med laks, fløtesaus og dill | 2 (kilde) | 1309 | 1296 | A, B, F | **4** | 648 | ca. 280 g | lav |
+| Ris med tofu, mandler og cashewnøtter | 1 (kilde) | 1216 | 1122 | A, B, F | **2** | 561 | ca. 260 g | lav |
+| Lasagne | 4 (kilde) | 891 | – | B, E | **5** | 713 | ca. 440 g | lav |
+| Ris med svarte bønner, tomat og chili | 4 (kilde) | 157 | – | B, D, E | **2** | 314 | ca. 410 g | lav |
+| Rød linsesuppe | 4 (kilde) | 238 | – | C, E | 4 | 238 | ca. 450 g | lav |
+| Kylling i folie med appelsin, spinat og cherrytomater | 4 (kilde) | 284 | – | C, E, F | 4 | 284 | ca. 360 g | lav |
+| Amerikanske pannekaker | 3 (kilde) | 222 | – | B, C, E | **2** | 333 | ca. 190 g | lav |
+| Arme riddere | 3 (intervall) | 167 | – | B, C | **2** | 250 | ca. 110 g | lav |
+| Auberginepanne med kikerter og brokkoli | 4 (kilde) | 347 | – | C, E | 4 | 347 | ca. 480 g | lav |
+| Kikertgryte med squash og peanøttsmør | 6 (kilde) | 393 | – | C, E | 6 | 393 | ca. 480 g | lav |
+| Koshary med ris, linser, makaroni og tomatsaus | 7 (kilde) | 309 | 328 | A, B | **5** | 460 | ca. 380 g | middels |
+| Osteomelett | 2 (anslag) | 421 | 499 | A, E | 2 | 499 | ca. 160 g | middels |
+| Fiskegryte med potet, paprika og tomat | 4 (anslag) | 475 | 555 | A, E | 4 | 555 | ca. 510 g | lav |
+| Karrigryte med potet og kikerter | 5 (kilde) | 442 | 512 | A, C | 5 | 512 | ca. 390 g | middels |
+| Falafel | 6 (anslag) | 587 | 551 | A, C, F | 6 | 551 | ca. 240 g | middels |
+| Ovnsbakt lysing med urter og pinjekjerner | 2 (kilde) | 301 | – | C, F | 2 | 301 | ca. 230 g | middels |
+| Italiensk kyllinggryte med tomat og sopp | 4 (kilde) | 368 | – | B, C, F | 4 | 368 | ca. 480 g | middels |
+| Frikadeller av kalv og svin | 4 (anslag) | 378 | – | C, E | 4 | 378 | ca. 160 g | lav |
+| Frittata med asparges | 4 (kilde) | 325 | – | C, E | 4 | 325 | ca. 180 g | lav |
+| Sprø ovnsbakt laks med panko | 4 (anslag) | 509 | – | C, E | 4 | 509 | ca. 170 g | lav |
+| Ovnsbakt laks med chilisaus, ris og grønnsaker | 3 (kilde) | 604 | 603 | A, E | 3 | 603 | ca. 440 g | lav |
+| Pasta med spinat og pekannøtter | 5 (anslag) | 637 | – | E, F | 5 | 637 | ca. 400 g | lav |
+| Pasta med svarte bønner, mais og tacokrydder | 4 (kilde) | 517 | – | E | 4 | 517 | ca. 520 g | lav |
+
+## Andre retter
+
+| Rett | Porsjoner nå (grunnlag) | kcal nå | kcal rettet | Funn | Forslag (modell E) | kcal | Ferdig vekt | Usikkerhet |
+|---|---|---:|---:|---|---:|---:|---:|---|
+| Gresk salat med vannmelon og feta | 2 (anslag) | 634 | – | D, F | **4** | 317 | ca. 150 g | middels |
+| Gazpacho | 4 (anslag) | 250 | – | E | **5** | 200 | ca. 330 g | lav |
+| Grønnsaksuppe | 7 (intervall) | 46 | 68 | A, E | 7 | 68 | ca. 310 g | middels |
+| Gulrotsuppe | 6 (anslag) | 126 | 122 | A, E | 6 | 122 | ca. 330 g | middels |
+| Bruschetta | 8 (anslag) | 105 | – | C, F | 8 | 105 | ca. 35 g | middels |
+| Caprese-salat | 2 (intervall) | 126 | – | E, F | 2 | 126 | ca. 85 g | lav |
+| Guacamole | 6 (anslag) | 254 | – | E | **8** | 190 | ca. 100 g | middels |
+| Salsa | 10 (anslag) | 14 | – | E | 10 | 14 | ca. 60 g | lav |
+| Pico de gallo | 6 (anslag) | 11 | 13 | A, E | 6 | 13 | ca. 75 g | lav |
+| Potetmos | 4 (kilde) | 318 | 282 | A, E | 4 | 282 | ca. 230 g | lav |
+| Søtpotetfries med lønnesirup | 4 (anslag) | 381 | – | E, F | 4 | 381 | ca. 180 g | middels |
+| Tabbouleh | 8 (kilde) | 201 | – | E | 8 | 201 | ca. 150 g | lav |
+| Timatim fitfit (etiopisk tomatsalat) | 4 (kilde) | 91 | 84 | A, E | 4 | 84 | ca. 130 g | lav |
+| Tzatziki | 4 (anslag) | 142 | 134 | A, B | **6** | 90 | ca. 100 g | middels |
+| Bananbrød | 12 (anslag) | 251 | – | E | 12 | 251 | ca. 85 g | lav |
+
+## Foreslåtte rettelser av mengder
+
+| Rett | Ingrediens | Nå | Forslag | Grunnlag | Sikkerhet |
+|---|---|---:|---:|---|---|
+| Spagetti med laks, fløtesaus og dill | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels |
+| Ris med tofu, mandler og cashewnøtter | ris | 120 g | 92,5 g | Kildens eget volummål (½ kopp) og USDA FoodData Central, SR Legacy: 185 g per kopp tørr langkornet ris | middels |
+| Koshary med ris, linser, makaroni og tomatsaus | pasta | 82,9 g | 122 g | USDA FoodData Central, SR Legacy: 122 g per kopp tørr albuemakaroni | høy |
+| Osteomelett | gulost, Pepper Jack | 25 g | 70 g | USDA FoodData Central, SR Legacy: Monterey-ost, 1 skive = 28 g | middels |
+| Fiskegryte med potet, paprika og tomat | potet | 200 g | 600 g | Bakepotet i norske butikker: 250 g (4 stk per kg) til 360 g, lest i Kassalapp 31.12.2026. 300 g er valgt som rund verdi. USDA FoodData Central, SR Legacy: stor potet 369 g | middels |
+| Karrigryte med potet og kikerter | potet | 165 g | 639 g | USDA FoodData Central, SR Legacy: middels potet med skall 213 g. Kilden ber ikke om å skrelle | middels |
+| Karrigryte med potet og kikerter | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels |
+| Falafel | tørkede kikerter | 480 g | 400 g | Kildens eget volummål (2 kopper) og USDA FoodData Central, SR Legacy: 200 g per kopp tørre kikerter | middels |
+| Ovnsbakt laks med chilisaus, ris og grønnsaker | gulrot | 100 g | 89 g | Matvaretabellen: 89 % av gulroten er spiselig. Kilden sier «Peel the carrots» | middels |
+| Grønnsaksuppe | potet | 55 g | 213 g | USDA FoodData Central, SR Legacy: middels potet 213 g | lav |
+| Grønnsaksuppe | nepe | 40 g | 122 g | USDA FoodData Central, SR Legacy: middels nepe 122 g | lav |
+| Gulrotsuppe | gulrot | 800 g | 712 g | Matvaretabellen: 89 % av gulroten er spiselig. Oppskriften sier at den skal skrelles | middels |
+| Pico de gallo | hakket tomat | 260,2 g | 360 g | USDA FoodData Central, SR Legacy: 180 g per kopp hakket tomat | middels |
+| Potetmos | potet | 1000 g | 820 g | Matvaretabellen: 82 % av poteten er spiselig. Kilden sier «Peel the potatoes» | middels |
+| Timatim fitfit (etiopisk tomatsalat) | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels |
+| Tzatziki | små agurker | 650 g | 316 g | USDA FoodData Central, SR Legacy: liten agurk 158 g | middels |
+
+Et felles mønster er at norske stykkvekter brukes på amerikanske oppskrifter: Matvaretabellens middels potet er 55 g, USDAs er 213 g. Det rammer
+også nye oppskrifter. Matvaretabellen har dessuten bare én vekt for løk og agurk, så «small» får vekten til en vanlig.
+
+## Kontrollert og funnet i orden
+
+- **Hermetikk (#910):** bønner, kikerter og mais er regnet uten væske.
+- **Ris med svarte bønner:** 2 kopper kokt ris er regnet som kokt (ca. 316 g), som svarer til 112 g tørr ris.
+- **Panering:** mel og panko på laksen og strøet på lysingen er regnet som det som fester seg.
+- **Næringskoblinger:** energien per 100 g er sjekket for alle ingredienser over 20 g. Ingen er koblet til en åpenbart feil matvare eller
+  forveksler tørr og kokt vare.
+- **Laks med chilisaus** er en god referanse. Kilden oppgir 450 g ferdig mat og 26 g protein per porsjon. Vi får ca. 440 g og 25 g.
+
+## Kan ikke avgjøres fra kildene
+
+- Lysing: om 200 g er for én eller to fileter.
+- Olje i falafel, ris med tofu og gresk salat: hvor mye som blir igjen i pannen eller bollen.
+- Spagetti med laks: om «cream» er kremfløte eller matfløte.
+- Pakker, bunter og brød uten oppgitt størrelse.

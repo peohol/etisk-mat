@@ -284,7 +284,8 @@ function rankingSection(dishes: readonly SimulatedDish[]): string {
   );
 }
 
-const shortTitle = (title: string) => title.split(/ (?:med|\()/u)[0]!;
+/** «Ris med svarte bønner, tomat og chili» blir «Ris med svarte bønner». */
+const shortTitle = (title: string) => title.split(/,| \(/u)[0]!;
 
 function dishSection(dishes: readonly SimulatedDish[], references: References): string {
   const rank = { A: rankIn(dishes, "A"), E: rankIn(dishes, "E") };
@@ -319,7 +320,7 @@ function scoreSection(
   recipes: ReadonlyMap<string, Recipe>,
   viewOf: ViewOf,
 ): string {
-  const rows = MODEL_KEYS.filter((model) => model !== "A").map((model) => {
+  const rows = MODEL_KEYS.filter((model) => model !== "A" && model !== "B").map((model) => {
     const change = (dimension: "health" | "ethics") => {
       const values = dishes.map(
         ({ models }) => (models[model][dimension] ?? 0) - (models.B[dimension] ?? 0),
@@ -469,29 +470,91 @@ function bought(view: RecipeView, scale: number): { need: number; cost: number }
 
 /** Er energien i retten feil med så mye, i hvor mange retter endres svaret? */
 const ENERGY_ERRORS = [0.1, 0.2, 0.3];
+/** Et tall kan være feil med denne andelen, i begge retninger. */
+interface Scenario {
+  label: string;
+  error: number;
+  shift: (
+    portion: PortionCase,
+    references: References,
+    factor: number,
+  ) => [PortionCase, References];
+}
+const scaled = <T extends object>(values: T, factor: number): T =>
+  Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [
+      key,
+      typeof value === "number" ? value * factor : value,
+    ]),
+  ) as T;
+const eachScaled = <T extends object>(ranges: T, factor: number): T =>
+  Object.fromEntries(
+    Object.entries(ranges).map(([key, range]) => [key, scaled(range as object, factor)]),
+  ) as T;
+const SCENARIOS: readonly Scenario[] = [
+  ...ENERGY_ERRORS.map((error) => ({
+    label: "Energien i retten",
+    error,
+    shift: ((portion, references, factor) => [
+      { ...portion, energy: scaled(portion.energy, factor) },
+      references,
+    ]) satisfies Scenario["shift"],
+  })),
+  {
+    label: "Ferdig vekt",
+    error: 0.2,
+    shift: (portion, references, factor) => [
+      { ...portion, cookedGrams: portion.cookedGrams && scaled(portion.cookedGrams, factor) },
+      references,
+    ],
+  },
+  {
+    label: "Alle referansene for energi og vekt",
+    error: 0.1,
+    shift: (portion, references, factor) => [
+      portion,
+      {
+        ...references,
+        meals: eachScaled(references.meals, factor),
+        cookedGrams: eachScaled(references.cookedGrams, factor),
+      },
+    ],
+  },
+];
+
 function robustnessSection(dishes: readonly SimulatedDish[], references: References): string {
-  const changed = (error: number, answer: (portion: PortionCase, dish: SimulatedDish) => unknown) =>
-    dishes.filter((dish) => {
-      const off = (factor: number): PortionCase => ({
-        ...dish.portionCase,
-        energy: {
-          sharedKcal: dish.portionCase.energy.sharedKcal * factor,
-          perPersonKcal: dish.portionCase.energy.perPersonKcal * factor,
-        },
-      });
-      const now = answer(dish.portionCase, dish);
-      return [1 - error, 1 + error].some((factor) => answer(off(factor), dish) !== now);
-    }).length;
-  const energyNormalized = ({ energy, primaryMeal }: PortionCase) => {
-    const meal = primaryMeal && references.meals[primaryMeal];
+  const energyNormalized = ({ energy, primaryMeal }: PortionCase, given: References) => {
+    const meal = primaryMeal && given.meals[primaryMeal];
     return meal ? energyNormalizedServings(energy, meal) : null;
   };
+  const changed = (
+    { shift, error }: Scenario,
+    answer: (portion: PortionCase, given: References, dish: SimulatedDish) => unknown,
+  ) =>
+    `${
+      dishes.filter((dish) => {
+        const now = answer(dish.portionCase, references, dish);
+        return [1 - error, 1 + error].some(
+          (factor) => answer(...shift(dish.portionCase, references, factor), dish) !== now,
+        );
+      }).length
+    } av ${dishes.length}`;
   return table(
-    ["Feil i energien", "C gir et annet porsjonstall", "Kontrollen på E gir et annet signal"],
-    ENERGY_ERRORS.map((error) => [
-      `±${percent(error)}`,
-      `${changed(error, energyNormalized)} av ${dishes.length}`,
-      `${changed(error, (portion, dish) => portionSignals(portion, references, dish.models.E.servings).join())} av ${dishes.length}`,
+    [
+      "Hva som er feil",
+      "Hvor mye",
+      "C: annet porsjonstall",
+      "Regelen i E: annet porsjonstall",
+      "Kontrollen på E: annet signal",
+    ],
+    SCENARIOS.map((scenario) => [
+      scenario.label,
+      `±${percent(scenario.error)}`,
+      changed(scenario, energyNormalized),
+      changed(scenario, (portion, given) => suggestedServings(portion, given)?.servings),
+      changed(scenario, (portion, given, dish) =>
+        portionSignals(portion, given, dish.models.E.servings).join(),
+      ),
     ]),
   );
 }
@@ -502,30 +565,37 @@ const suggestionText = (suggested: SuggestedServings | undefined) =>
     : `${suggested.servings}${suggested.accepted.length > 0 ? ` (unntak: ${suggested.accepted.join(", ")})` : ""}`;
 
 function ruleSection(dishes: readonly SimulatedDish[], references: References): string {
-  const rows = dishes.flatMap((dish) => {
-    const { modelE } = dish.assessment;
-    const { suggested } = dish;
-    const agrees =
-      suggested !== undefined &&
-      suggested.servings >= modelE.low &&
-      suggested.servings <= modelE.high;
-    return agrees
-      ? []
-      : [
-          [
-            dish.title,
-            dish.portionCase.servings,
-            suggestionText(suggested),
-            `${modelE.servings} (${modelE.low}–${modelE.high})`,
-            modelE.exception ?? modelE.reason,
-          ],
-        ];
-  });
-  const flagged = dishes.filter((dish) => signalsIn(dish, "B", references).length > 0).length;
-  return `Kontrollen gir signal på **${flagged} av ${dishes.length}** retter med dagens porsjoner. Regelens eget forslag ligger innenfor det
-Kunnskap regner som rimelig, i **${dishes.length - rows.length} av ${dishes.length}** retter. Uenighetene:
+  const isWithinSpan = ({ suggested, assessment: { modelE } }: SimulatedDish) =>
+    suggested !== undefined &&
+    suggested.servings >= modelE.low &&
+    suggested.servings <= modelE.high;
+  const different = dishes.filter(
+    ({ suggested, assessment }) => suggested?.servings !== assessment.modelE.servings,
+  );
+  const flagged = (model: ModelKey) =>
+    dishes.filter((dish) => signalsIn(dish, model, references).length > 0).length;
+  const of = (count: number) => `**${count} av ${dishes.length}**`;
+  return `Kontrollen gir signal på ${of(flagged("B"))} retter med dagens porsjoner, og på ${of(flagged("E"))} med modell E, der avviket er begrunnet.
 
-${table(["Rett", "Porsjoner i dag", "Regelens forslag", "Kunnskap (rimelig spenn)", "Kunnskaps begrunnelse"], rows)}`;
+Regelens eget forslag er likt Kunnskaps valg i ${of(dishes.length - different.length)} retter, og ligger innenfor det Kunnskap regner som
+rimelig, i ${of(dishes.filter(isWithinSpan).length)}. Samsvaret er ikke et uavhengig bevis: Kunnskap har brukt de samme grensene. Ulikt antall:
+
+${table(
+  [
+    "Rett",
+    "Porsjoner i dag",
+    "Regelens forslag",
+    "Kunnskap (rimelig spenn)",
+    "Kunnskaps begrunnelse",
+  ],
+  different.map(({ title, portionCase, suggested, assessment: { modelE } }) => [
+    title,
+    portionCase.servings,
+    suggestionText(suggested),
+    `${modelE.servings} (${modelE.low}–${modelE.high})`,
+    modelE.exception ? `${modelE.reason} ${modelE.exception}` : modelE.reason,
+  ]),
+)}`;
 }
 
 /** Oppdiktede retter som prøver tilfeller biblioteket ikke har. Tallene er omtrentlige og valgt for å være realistiske. */
