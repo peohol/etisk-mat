@@ -234,9 +234,9 @@
       "Hakk løken, og ha den i en stor gryte. Grønnsakene kan du hakke mens kikertene koker.",
       "Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i en stor bolle.",
       "Bruker du fersk koriander, finhakker du den og holder den for seg.",
-      "Ta vare på like mye kokevann som du skal bruke av kraften, og la kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
+      "Hell like mye kokevann som du skal bruke av kraften, rett i gryten med løken. La kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
       "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
-      "Tilsett grønnsakskraften og eventuelt kokevannet i gryten med løken, og kok løken myk.",
+      "Tilsett grønnsakskraften i gryten med løken, og kok løken myk.",
       "Sett risen til koking etter anvisningen på pakken. Gryten trenger 15–25 minutter til sammen fra neste steg.",
       "Tilsett squash, tomater, paprika, chili og hvitløk i gryten, og kok i 10–15 minutter, til paprikaen og squashen er myke.",
       "Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.",
@@ -482,7 +482,7 @@
         "id": "s-5",
         "order": 7,
         "kind": "prep",
-        "text": "Ta vare på like mye kokevann som du skal bruke av kraften, og la kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
+        "text": "Hell like mye kokevann som du skal bruke av kraften, rett i gryten med løken. La kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -491,7 +491,8 @@
         "equipment": [
           "målebeger",
           "dørslag",
-          "kjele eller trykkoker"
+          "kjele eller trykkoker",
+          "stor gryte"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -519,7 +520,7 @@
         "id": "s-7",
         "order": 9,
         "kind": "cook",
-        "text": "Tilsett grønnsakskraften og eventuelt kokevannet i gryten med løken, og kok løken myk.",
+        "text": "Tilsett grønnsakskraften i gryten med løken, og kok løken myk.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
@@ -1896,7 +1897,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T04:22:11.896Z",
-    "updatedAt": "2026-12-31T05:31:35.213Z"
+    "updatedAt": "2026-12-31T05:47:29.427Z"
   },
   "sourceIngredientLines": [
     "150 g of dry or 500 g of cooked chickpeas",

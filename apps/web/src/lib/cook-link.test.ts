@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cookChoices, cookHref } from "./cook-link";
+import { cookChoices, cookedServings, cookHref } from "./cook-link";
 
 describe("valgene som følger med til matlagingsmodusen", () => {
   it("er de samme på begge sider av lenken", () => {
@@ -10,6 +10,15 @@ describe("valgene som følger med til matlagingsmodusen", () => {
 
   it("utelates når oppskriften lages som den er", () => {
     expect(cookHref("frittata", {})).toBe("/oppskrifter/frittata/cook");
+  });
+
+  it("lar porsjonene leseren valgte, gå foran kalenderen, men ikke når retten er åpnet derfra", () => {
+    const today = { servings: 2, isOpenedFromCalendar: false };
+    expect(cookedServings({ servings: 6 }, today, 4)).toBe(6);
+    expect(cookedServings({ servings: 6 }, { ...today, isOpenedFromCalendar: true }, 4)).toBe(2);
+    expect(cookedServings({}, today, 4)).toBe(2);
+    expect(cookedServings({}, { servings: null, isOpenedFromCalendar: true }, 4)).toBe(4);
+    expect(cookedServings({ servings: 6 }, null, 4)).toBe(6);
   });
 
   it("ser bort fra ugyldige valg", () => {

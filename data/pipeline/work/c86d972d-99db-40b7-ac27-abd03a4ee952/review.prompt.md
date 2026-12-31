@@ -104,16 +104,16 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [9] Loff (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «crusty bread» [koblingen er kontrollert]
 
 Fremgangsmåten slik leseren ser den:
-1. Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.
-2. Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.
-3. Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.
-4. Sett ovnen på 175 °C med grillelementet på.
+1. Sett ovnen på 175 °C med grillelementet på.
+2. Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.
+3. Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.
+4. Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.
 5. Varm olivenoljen på middels varme i en stekepanne på omtrent 30 cm som tåler ovn. Stek hvitløken i omtrent 1 minutt, til den dufter.
 6. Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.
 7. Hell i eggeblandingen, og stek i omtrent 4 minutter, til det begynner å boble i midten.
 8. Dryss over parmesanen, og sett pannen rett i ovnen. Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.
 9. Ta pannen ut med grytekluter, for skaftet er varmt. Del frittataen i trekanter, og server med en gang med brød og gjerne frisk frukt.
-Utstyrsoversikten: kniv, skjærefjøl, 2 boller, rivjern, måleskjeer, visp, ovn, stekepanne (omtrent 30 cm, tåler ovn), stekespade, 2 grytekluter.
+Utstyrsoversikten: ovn, kniv, skjærefjøl, 2 boller, rivjern, måleskjeer, visp, stekepanne (omtrent 30 cm, tåler ovn), stekespade, 2 grytekluter.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 7): Kilden sier «1 pinch of salt», altså en klype uten tall. Den avgjorte regelen om salt og pepper (6b54d4c1) tillater linjen uten mengde. Notatet «en klype» beholdes, så leseren ser kildens ord. Kontroll: Kilden sier «pinch of salt», uten tall. Reglene om salt og krydder uten mengde dekker det, og «en klype» beholdes.

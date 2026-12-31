@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjeder er fulgt: Linjen har 237 ml grønnsakskraft, og stegene ber leseren ta vare på like mye av kokevannet før resten helles av. Risen er regnet med 330 g tørr vekt, som er én vanlig porsjon per person for 6 personer."
+      "detail": "Redaksjonens beskjeder er fulgt: Linjen har 237 ml grønnsakskraft, og i steg 6 går like mye av kokevannet rett i gryten før kikertene renner av. Risen er regnet med 330 g tørr vekt, som er én vanlig porsjon per person for 6 personer."
     },
     {
       "category": "skjult_usikkerhet",
@@ -17,10 +17,6 @@
     {
       "category": "enhetskonvertering",
       "detail": "Squashen er oppgitt i volum, og vekten er lånt fra en annen matvare. Den avhenger også av hvor fint squashen er hakket."
-    },
-    {
-      "category": "arbeidsflyt",
-      "detail": "I steg 6 tas kokevannet fra kikertene vare på, uten at teksten sier hvor. Det naturlige er målebegeret, men det trengs i steg 7 til ris og vann og i steg 8 til kraften. Hell heller kokevannet rett i gryten med løken i steg 6, eller gjør klar risen før kikertene helles av."
     }
   ],
   "requiredActions": [],

@@ -351,7 +351,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Praktiske mengder ved endret porsjonstall
       ([#998](https://github.com/peohol/etisk-mat/issues/998), høy, ADR 20261231-jedn):
   - [x] Motoren, filformatet med kontroll, og rapporten over alle publiserte oppskrifter.
-  - [ ] Kunnskap: egenskaper for ingrediensene og unntak for oppskriftene i `data/quantities/`.
+  - [x] Kunnskap: egenskaper for ingrediensene og unntak for oppskriftene i `data/quantities/`.
   - [x] Oppskriftssiden, matlagingsmodusen, notater, steg, næring, miljø, pris og brukerens KI-agent bruker de praktiske
         mengdene, og leseren kan velge nøyaktige mengder under Konto.
   - [x] Handlelisten viser hele pakninger og stykker.

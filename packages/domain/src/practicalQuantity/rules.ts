@@ -77,9 +77,23 @@ export const IngredientQuantityRule = z
       .object({ unit: z.string().min(1), count: z.number().positive() })
       .strict()
       .optional(),
+    /**
+     * Under dette antallet veies varen, til nærmeste 5 g, i stedet for å bli til én hel. `form` sier hvordan den må være
+     * for å kunne deles: «20 g egg, vispet».
+     */
+    weightBelow: z
+      .object({
+        unit: z.string().min(1),
+        count: z.number().positive().max(1),
+        form: z.string().min(1).optional(),
+      })
+      .strict()
+      .optional(),
     measure: z.enum(["count", "weight", "spoon", "volume"]).optional(),
     /** Så mye er en klype, i ml. Bare for det som er så sterkt at ⅛ ts er for mye når retten lages til få. */
     pinchMl: z.number().positive().max(0.6).optional(),
+    /** Toleransen gjelder også under ⅛ ts. For hevemidler. */
+    strictSpoon: z.literal(true).optional(),
     leftover: LeftoverRisk.optional(),
     /** Kan kjøpes enkeltvis. */
     loose: z.literal(true).optional(),
@@ -100,6 +114,8 @@ export const RecipeLineQuantityRule = z
     tolerance: QuantityTolerance.optional(),
     /** Vises nøyaktig skalert, uten praktisk justering. */
     exact: z.literal(true).optional(),
+    /** Alltid hele, rundet opp, fordi noe uansett blir igjen: egget maten vendes i. */
+    wholeUp: z.literal(true).optional(),
     reason: z.string().min(1),
   })
   .strict();
@@ -166,6 +182,9 @@ export interface LineQuantityRule {
   weightFrom?: number;
   measure?: IngredientQuantityRule["measure"];
   pinchMl?: number;
+  strictSpoon?: true;
+  weightBelow?: { count: number; form?: string | undefined };
+  wholeUp?: true;
   leftover: LeftoverRisk;
   loose?: true;
   packs?: readonly IngredientPack[];
@@ -210,7 +229,7 @@ export function lineQuantityRule(
     ingredientRule?.counts?.find((count) => count.unit === unit)?.divisible ??
     (line.countedUnit === undefined ? fallback.divisible : "whole");
   const ratioGroup = recipeRule?.keepRatio?.findIndex((ids) => ids.includes(line.ingredientId));
-  const { weightFrom, pinchMl, loose, packs } = ingredientRule ?? {};
+  const { weightFrom, weightBelow, pinchMl, strictSpoon, loose, packs } = ingredientRule ?? {};
   const measure = ingredientRule?.measure ?? fallback.measure;
   const isPrecise =
     recipeRule?.precision === true ||
@@ -223,7 +242,12 @@ export function lineQuantityRule(
     ...(override?.exact ? { exact: true as const } : {}),
     ...(weightFrom?.unit === unit ? { weightFrom: weightFrom.count } : {}),
     ...(measure ? { measure } : {}),
+    ...(weightBelow?.unit === unit && !override?.wholeUp
+      ? { weightBelow: { count: weightBelow.count, form: weightBelow.form } }
+      : {}),
+    ...(override?.wholeUp ? { wholeUp: true as const } : {}),
     ...(pinchMl ? { pinchMl } : {}),
+    ...(strictSpoon ? { strictSpoon } : {}),
     ...(loose ? { loose } : {}),
     ...(packs ? { packs } : {}),
     // En presisjonsrett uten egne grupper holder forholdet mellom alle ingrediensene.

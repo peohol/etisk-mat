@@ -93,6 +93,8 @@ const SMALLEST_MEASURED_ML = 5;
 const SMALLEST_REPLACEMENT_GRAMS = 15;
 /** Så lite veies ikke når linjen telles. Da er en bit av varen like godt. */
 const SMALLEST_REPLACED_COUNT_GRAMS = 5;
+/** En del av noe som ellers er helt, veies i så store steg. Et egg varierer mer. */
+const PART_OF_WHOLE_STEP_GRAMS = 5;
 
 export type QuantityReason =
   /** Mengden kilden selv oppgir. */
@@ -204,6 +206,8 @@ function counts(
 ): QuantityCandidate[] {
   const { exact } = measure;
   const usual = DIVISION_STEPS[rule.divisible];
+  // Mangler det mindre enn dette, trengs ikke en til.
+  if (rule.wholeUp) return [candidate(measure, Math.max(1, Math.ceil(exact - 0.05)), 0)];
   const quantities = new Set<number>();
   const isPack = isContainer(measure.countedUnit);
   const isSmall =
@@ -243,7 +247,8 @@ function counts(
 function spoons(
   ml: number,
   costOf: (unit: "ts" | "ss") => number,
-  pinchMl: number | undefined,
+  pinchMl?: number,
+  isStrict?: true,
 ): QuantityCandidate[] {
   const teaspoons: Measure = {
     unit: "ts",
@@ -289,6 +294,7 @@ function spoons(
     const awkward = quantity < 1 ? 0.15 : quantity > 3 ? 0.25 : 0;
     found.push(candidate(tablespoons, quantity, fractionCost(quantity) + awkward));
   }
+  if (isStrict) return found;
   return found.map((option) => ({ ...option, slack: (pinchMl ?? SPOON_SLACK_ML) / ml }));
 }
 
@@ -396,8 +402,11 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
   const preference = (measure: NonNullable<LineQuantityRule["measure"]>) =>
     rule.measure === undefined || rule.measure === measure ? 0 : COST.unpreferredMeasure;
   const packs = wholePacks(line, { grams, ml }, preference("count"));
-  // Uten hele pakninger må noe veies, og resten av pakningen blir stående.
-  const opened = rule.packs?.length ? COST.weighing + LEFTOVER_COST[rule.leftover] : 0;
+  // Uten hele pakninger må noe veies, og resten av pakningen blir stående. Et intervall går aldri opp i pakninger.
+  const opened =
+    rule.packs?.length && line.displayQuantityMin === undefined
+      ? COST.weighing + LEFTOVER_COST[rule.leftover]
+      : 0;
   const weight = (cost: number): QuantityCandidate[] =>
     grams === undefined
       ? []
@@ -412,19 +421,33 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
     const count = displayQuantity * scale;
     const isMany = rule.weightFrom !== undefined && count >= rule.weightFrom && grams !== undefined;
     const prefersWeight = isMany || rule.measure === "weight";
+    if (
+      rule.weightBelow &&
+      !rule.precise &&
+      grams !== undefined &&
+      count < rule.weightBelow.count
+    ) {
+      const part: Measure = { unit: "g", exact: grams, cost: 0, reason: "round_number" };
+      return neighbours(grams, PART_OF_WHOLE_STEP_GRAMS).map((quantity) =>
+        candidate(part, quantity, 0),
+      );
+    }
     const replaces = grams !== undefined && grams >= SMALLEST_REPLACED_COUNT_GRAMS;
     return [
-      ...counts(
-        {
-          unit: "stk",
-          ...(countedUnit === undefined ? {} : { countedUnit }),
-          exact: count,
-          cost: prefersWeight ? COST.unpreferredMeasure : 0,
-          reason: "count",
-        },
-        rule,
-        grams === undefined ? undefined : grams / count,
-      ),
+      // Så mange telles ikke: 300–375 g sjampinjong, ikke 16–21 stykker.
+      ...(isMany
+        ? []
+        : counts(
+            {
+              unit: "stk",
+              ...(countedUnit === undefined ? {} : { countedUnit }),
+              exact: count,
+              cost: prefersWeight ? COST.unpreferredMeasure : 0,
+              reason: "count",
+            },
+            rule,
+            grams === undefined ? undefined : grams / count,
+          )),
       ...(prefersWeight || rule.precise || (replaces && rule.measure !== "count")
         ? weight(
             prefersWeight ? 0 : isContainer(countedUnit) ? COST.weightForPack : COST.weightForCount,
@@ -471,6 +494,7 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
           (unit) => switchCost(unit) + preference("spoon"),
           // Et intervall trenger to tall i samme mål, og det finnes bare én klype.
           line.displayQuantityMin === undefined ? rule.pinchMl : undefined,
+          rule.strictSpoon,
         )
       : []),
     ...volume,

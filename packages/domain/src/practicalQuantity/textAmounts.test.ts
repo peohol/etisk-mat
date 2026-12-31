@@ -5,6 +5,7 @@ import {
   findTextAmounts,
   quantityNumberText,
   scaleTextAmounts,
+  unclearTextAmounts,
   type TextAmountContext,
 } from "./textAmounts";
 
@@ -113,6 +114,30 @@ describe("steg", () => {
   it("viser den samme mengden som ingredienslinjen", () => {
     expect(shown("Ha i tomatene (400 g).", 2.62)).toBe("Ha i tomatene (1000 g).");
     expect(practicalQuantities(LINES, 2.62)[1]!.quantity).toBe(1000);
+  });
+
+  it("følger linjen som er nevnt nærmest, når flere har samme mengde", () => {
+    const tablespoon = (quantity: number): PracticalLine => ({
+      displayQuantity: quantity,
+      displayUnit: "ts",
+      rule,
+    });
+    const names = ["havsalt", "malt pepper", "malt kanel"];
+    const lines = names.map(() => tablespoon(1));
+    const lineOf = (text: string, stepLines?: number[]) =>
+      findTextAmounts(text, { lines, names, ...(stepLines ? { stepLines } : {}) }).map(
+        ({ lineIndex }) => lineIndex,
+      );
+    expect(lineOf("Dryss havsalt (1 ts) og pepper (1 ts) over.")).toEqual([0, 1]);
+    expect(lineOf("Bland 1 ts malt pepper og 1 ts malt kanel.")).toEqual([1, 2]);
+    // Steget bruker bare kanel, og uten navn i teksten gjelder den første av stegets linjer.
+    expect(lineOf("Rør inn 1 ts.", [2])).toEqual([2]);
+  });
+
+  it("kjenner igjen en mengde etter «ta vare på» og «legg på»", () => {
+    expect(unclearTextAmounts("Ta vare på 1 dl av kokevannet.")).toEqual([]);
+    expect(unclearTextAmounts("Smør på 2 ss smør.")).toEqual([]);
+    expect(unclearTextAmounts("Velg en laks på 1 kg.")).toEqual(["1 kg"]);
   });
 
   it("lar tall fra unntakslista stå", () => {

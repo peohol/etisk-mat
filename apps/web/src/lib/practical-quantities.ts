@@ -180,7 +180,17 @@ export function shownQuantities(
     }),
     noteOf: (index) => {
       const note = recipe.ingredients[index]?.note;
-      return note === undefined ? undefined : lineText(index, note) || undefined;
+      const line = lines[index];
+      // Skal noe som ellers telles, veies, må det kunne deles: «20 g egg, vispet».
+      const form =
+        mode === "practical" && line?.displayUnit === "stk" && quantities[index]?.unit === "g"
+          ? line.rule.weightBelow?.form
+          : undefined;
+      const parts = [
+        note?.includes(form ?? "") ? undefined : form,
+        note === undefined ? undefined : lineText(index, note),
+      ];
+      return parts.filter(Boolean).join(", ") || undefined;
     },
     lineText,
     stepText,

@@ -214,6 +214,33 @@ describe("stykker", () => {
     expect(amount(precise, 0.5)).toBe("0.5 stk");
   });
 
+  it("veier en liten del av et egg, men lar det være helt fra ⅔ og opp", () => {
+    const egg = (quantity: number, recipe?: RecipeQuantityRule): PracticalLine => ({
+      ...pieces(quantity),
+      gramPerPiece: 57,
+      rule: rule(
+        "egg",
+        { weightBelow: { unit: "stk", count: 0.66, form: "vispet" } },
+        undefined,
+        recipe,
+      ),
+    });
+    // 57 g × ⅓ = 19 g, × ¼ = 14,25 g og × ½ = 28,5 g, til nærmeste 5.
+    expect(amount(egg(1), 1 / 3)).toBe("20 g");
+    expect(amount(egg(1), 1 / 4)).toBe("15 g");
+    expect(amount(egg(1), 1 / 2)).toBe("30 g");
+    expect(amount(egg(1), 2 / 3)).toBe("1 stk");
+    expect(amount(egg(1), 1.5)).toBe("2 stk");
+    // Det maten vendes i, er alltid hele egg, rundet opp.
+    const coating: RecipeQuantityRule = {
+      title: "Panert fisk",
+      lines: { "ing-a": { wholeUp: true, reason: "Resten blir igjen i skålen." } },
+    };
+    expect(amount(egg(1, coating), 0.5)).toBe("1 stk");
+    expect(amount(egg(1, coating), 2.5)).toBe("3 stk");
+    expect(amount(egg(1, coating), 2)).toBe("2 stk");
+  });
+
   it("runder til fem og ti bare for små ting", () => {
     const whole = { counts: [{ unit: "stk", divisible: "whole" as const }] };
     expect(amount({ ...pieces(4, whole), gramPerPiece: 60 }, 6)).toBe("24 stk");
@@ -481,6 +508,17 @@ describe("en klype av det som er sterkt", () => {
     expect(at(8)).toBe("0.25 ts");
     // 0,125 ts × 5 ml ÷ 2 = 0,3125 ml. En klype er 0,3 ml, altså 0,96 av det.
     expect(chosen(cayenne(0.3), 0.5).factor).toBeCloseTo(0.96, 6);
+  });
+
+  it("gir ikke hevemidler noe slingringsmonn", () => {
+    // ⅓ ts bakepulver: ¼ ts er 25 % for lite. Toleransen på 15 % gjelder, så mengden telles som utenfor.
+    const powder = (strictSpoon?: true): PracticalLine => ({
+      displayQuantity: 1,
+      displayUnit: "ts",
+      rule: rule("tørrvarer_bakevarer", { tolerance: { up: 0.15, down: 0.15 }, strictSpoon }),
+    });
+    expect(chosen(powder(), 1 / 3).reason).toBe("spoon");
+    expect(chosen(powder(true), 1 / 3).reason).toBe("outside_tolerance");
   });
 
   it("finnes ikke uten et mål på klypen, og ikke i et intervall", () => {

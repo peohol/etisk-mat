@@ -1,1 +1,174 @@
-{}
+{
+  "recipe-amerikanske-pannekaker": {
+    "title": "Amerikanske pannekaker",
+    "keepRatio": [["ing-mvt-hvetemel", "ing-mvt-melk", "ing-mvt-bakepulver"]],
+    "lines": {
+      "ing-mvt-egg": {
+        "tolerance": {
+          "up": 0.35,
+          "down": 0.35
+        },
+        "reason": "Røren tåler ett helt egg litt fra eller til"
+      }
+    }
+  },
+  "recipe-arme-riddere": {
+    "title": "Arme riddere",
+    "lines": {
+      "ing-mvt-egg": {
+        "tolerance": {
+          "up": 0.35,
+          "down": 0.35
+        },
+        "reason": "Brødet trekker det det trekker"
+      }
+    }
+  },
+  "recipe-bananbrod": {
+    "title": "Bananbrød",
+    "precision": true,
+    "keepRatio": [
+      [
+        "ing-mvt-sukker",
+        "ing-mvt-smor",
+        "ing-mvt-egg",
+        "ing-mvt-hvetemel",
+        "ing-mvt-natron",
+        "ing-kjernemelk"
+      ]
+    ],
+    "lines": {
+      "ing-mvt-banan": {
+        "tolerance": {
+          "up": 0.2,
+          "down": 0.2
+        },
+        "reason": "Bananer varierer mer enn dette i størrelse"
+      },
+      "ing-mvt-salt": {
+        "tolerance": {
+          "up": 0.5,
+          "down": 0.5
+        },
+        "reason": "Bare smak, og for lite til å måles nøyaktig"
+      },
+      "ing-vaniljeekstrakt": {
+        "tolerance": {
+          "up": 0.25,
+          "down": 0.25
+        },
+        "reason": "Bare smak"
+      }
+    }
+  },
+  "recipe-falafel": {
+    "title": "Falafel",
+    "fixedAmounts": ["baller på omtrent 1 ss"]
+  },
+  "recipe-frikadeller-av-kalv-og-svin": {
+    "title": "Frikadeller av kalv og svin",
+    "lines": {
+      "ing-mvt-egg": {
+        "tolerance": {
+          "up": 0.5,
+          "down": 0.5
+        },
+        "reason": "Egget binder bare farsen"
+      }
+    }
+  },
+  "recipe-gresk-salat": {
+    "title": "Gresk salat med vannmelon og feta",
+    "keepRatio": [["ing-mvt-olivenolje", "ing-mvt-balsamicoeddik"]],
+    "lines": {
+      "ing-mvt-olivenolje": {
+        "tolerance": {
+          "up": 0.1,
+          "down": 0.1
+        },
+        "reason": "Oljen er en stor del av energien i retten"
+      }
+    }
+  },
+  "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus": {
+    "title": "Koshary med ris, linser, makaroni og tomatsaus",
+    "fixedAmounts": ["omtrent 355 ml av risblandingen i hver skål", "topp med 1 ss stekt løk"]
+  },
+  "recipe-lasagne-etisk-mat": {
+    "title": "Lasagne",
+    "lines": {
+      "ing-mvt-hvetemel": {
+        "tolerance": {
+          "up": 0.15,
+          "down": 0.15
+        },
+        "reason": "Hvit saus tåler litt tykkere eller tynnere, men ikke mer"
+      }
+    }
+  },
+  "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker": {
+    "title": "Ovnsbakt laks med chilisaus, ris og grønnsaker",
+    "keepRatio": [["ing-kokt-ris", "ing-mvt-vann"]]
+  },
+  "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner": {
+    "title": "Ovnsbakt lysing med urter og pinjekjerner",
+    "lines": {
+      "ing-mvt-egg": {
+        "tolerance": {
+          "up": 1,
+          "down": 0.5
+        },
+        "reason": "Fisken vendes i egget, og resten blir igjen i skålen",
+        "wholeUp": true
+      }
+    }
+  },
+  "recipe-ris-med-tofu-mandler-og-cashewnotter": {
+    "title": "Ris med tofu, mandler og cashewnøtter",
+    "keepRatio": [["ing-kokt-ris", "ing-mvt-vann"]],
+    "lines": {
+      "ing-mvt-pepper": {
+        "tolerance": {
+          "up": 0.5,
+          "down": 0.5
+        },
+        "reason": "Hele pepperkorn, telles"
+      },
+      "ing-mvt-kanel": {
+        "tolerance": {
+          "up": 0.5,
+          "down": 0.5
+        },
+        "reason": "Hel kanelbit, telles"
+      }
+    }
+  },
+  "recipe-spagetti-med-laks-flotesaus-og-dill": {
+    "title": "Spagetti med laks, fløtesaus og dill",
+    "lines": {
+      "ing-mvt-sitron": {
+        "tolerance": {
+          "up": 1,
+          "down": 0.5
+        },
+        "reason": "Bare pynt"
+      }
+    }
+  },
+  "recipe-spro-ovnsbakt-laks-med-panko": {
+    "title": "Sprø ovnsbakt laks med panko",
+    "keepRatio": [["ing-mvt-hvetemel", "ing-mvt-salt", "ing-mvt-pepper"]]
+  },
+  "recipe-tabbouleh": {
+    "title": "Tabbouleh",
+    "lines": {
+      "ing-mvt-olivenolje": {
+        "tolerance": {
+          "up": 0.1,
+          "down": 0.1
+        },
+        "reason": "Oljen er en stor del av energien i retten"
+      }
+    }
+  }
+}

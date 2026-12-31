@@ -187,6 +187,21 @@ describe("handlelista fra kalenderen", () => {
     expect(boughtAmount(partly!.list.groups[0]!.items[0]!)).toBe("1 boks à 400 g");
   });
 
+  it("regner varen som handlet når det som er kjøpt til én rett, dekker den neste også", () => {
+    const portions = { servings: 1, eating: null, leftovers: [] };
+    const first = dish("bønnesalat", TODAY, { portions });
+    const second = dish("salat-igjen", FRIDAY, { recipeId: "bønnesalat", portions });
+    const [one] = build([first]);
+    // 125 g til den første retten ga en boks på 400 g. Den neste trenger også 125 g.
+    const [both] = build([first, second], { purchases: buy(one, "bønner") });
+    const beans = itemsOf(both!.list).find(({ name }) => name === "Bønner")!;
+    expect(beans).toMatchObject({ grams: 250, checked: true });
+    expect(boughtAmount(beans)).toBeNull();
+    // Tas krysset bort, er alt borte, og ikke bare det siste.
+    expect(both!.alreadyBought).toEqual({});
+    expect(both!.list.checkedCount).toBe(1);
+  });
+
   it("setter det brukeren har hjemme for seg, uten pris i summen", () => {
     const [trip] = build([dish("suppe", TODAY)], { pantry: ["linser"] });
     expect(rows(trip)).toEqual(["Løk 200 g", "Salt -"]);

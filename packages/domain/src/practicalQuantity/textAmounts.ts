@@ -142,6 +142,9 @@ function isInside(text: string, start: number, end: number, excerpts: readonly s
   });
 }
 
+/** Skillet mellom to ting i en oppramsing. */
+const NEXT_ITEM = /[,.;)]|(?<!\p{L})(?:og|eller)(?!\p{L})/iu;
+
 /**
  * Linjen tallet hører til, når flere har samme mengde: den som er nevnt nærmest. «Havsalt (1 ss) og pepper (1 ss)» er
  * to linjer. Ord flere av linjene har («malt»), skiller dem ikke. Uten navn i teksten gjelder den første.
@@ -168,8 +171,13 @@ function closestLine(
         ),
       )
       .reduce((nearest, { 0: mention, index }) => {
-        const distance = index >= end ? index - end : start - (index + mention.length);
-        return Math.min(nearest, Math.abs(distance));
+        const isAfter = index >= end;
+        const between = isAfter
+          ? text.slice(end, index)
+          : text.slice(index + mention.length, start);
+        // «1 ts malt pepper og 1 ts malt kanel»: det siste tallet står nærmest pepperen, men hører til kanelen.
+        const distance = between.length + (NEXT_ITEM.test(between) ? text.length : 0);
+        return Math.min(nearest, distance);
       }, Number.POSITIVE_INFINITY),
   );
   return candidates[distances.indexOf(Math.min(...distances))];
@@ -366,7 +374,8 @@ export function scaleTextAmounts(
   let position = 0;
   for (const amount of findTextAmounts(text, context)) {
     if (amount.start < position) continue;
-    if (isOriginal) break;
+    // Viser linjen selv «1 boks», skal ikke notatet si det en gang til.
+    if (isOriginal && !(amount.role === "pack" && own?.pack)) continue;
     if (amount.role === "pack") {
       result += text.slice(position, amount.start);
       position = amount.end + (/^\s*[,;]?\s*/u.exec(text.slice(amount.end))?.[0].length ?? 0);

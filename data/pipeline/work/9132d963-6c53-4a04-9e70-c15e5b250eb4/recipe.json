@@ -122,18 +122,19 @@
     "bolle",
     "kjøkkenvekt",
     "stor kjele",
-    "dørslag",
     "stekespade",
-    "målebeger"
+    "målebeger",
+    "dørslag"
   ],
   "preparationSteps": [],
   "cookingSteps": [],
   "steps": [
     "Hakk hvitløken, og ha den i en kald stekepanne sammen med olivenoljen og chiliflakene.",
     "Skjær løken i skiver, og ha den i en bolle.",
-    "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.",
+    "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken. Begynn på sausen mens den koker.",
     "Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.",
     "Tilsett pekannøttene, og stek i 2 minutter.",
+    "Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.",
     "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
     "Ha sausen over pastaen, og server med feta om du vil."
   ],
@@ -205,9 +206,9 @@
         "bolle",
         "kjøkkenvekt",
         "stor kjele",
-        "dørslag",
         "stekespade",
-        "målebeger"
+        "målebeger",
+        "dørslag"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -262,7 +263,7 @@
       "id": "s-2",
       "order": 4,
       "kind": "cook",
-      "text": "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.",
+      "text": "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken. Begynn på sausen mens den koker.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -270,8 +271,7 @@
       ],
       "equipment": [
         "kjøkkenvekt",
-        "stor kjele",
-        "dørslag"
+        "stor kjele"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -332,6 +332,24 @@
       "id": "s-5",
       "order": 7,
       "kind": "cook",
+      "text": "Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "dørslag"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-6",
+      "order": 8,
+      "kind": "cook",
       "text": "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
       "ingredientRefs": [
         {
@@ -350,8 +368,8 @@
       "dependsOn": []
     },
     {
-      "id": "s-6",
-      "order": 8,
+      "id": "s-7",
+      "order": 9,
       "kind": "serve",
       "text": "Ha sausen over pastaen, og server med feta om du vil.",
       "ingredientRefs": [
@@ -1079,5 +1097,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:58.687Z",
-  "updatedAt": "2026-12-31T05:31:28.424Z"
+  "updatedAt": "2026-12-31T05:47:27.302Z"
 }
