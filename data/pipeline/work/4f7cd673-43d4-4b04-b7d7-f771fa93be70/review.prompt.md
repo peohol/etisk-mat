@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.3.0)
+# Oppgave (versjon skeptic-review@0.4.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,17 +21,39 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
-- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
-  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
-  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
-  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
-  underveis er ikke feil, og fett uten mengde skal ikke veies.
+- en fremgangsmåte som ikke holder i praksis (se den praktiske gjennomgangen under)
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
 - konflikt mellom kilder
 - logiske feil i etikk-/skåringssammenslåing
 - tall som ser mer presise ut enn grunnlaget tillater
+
+## Praktisk gjennomgang av fremgangsmåten
+Målet er å minimere den samlede praktiske og mentale belastningen for den som lager maten: arbeid, tidspress, ting å
+huske, ting som kan gå galt, uventede oppgaver, rot på benken og oppvask. Oppmerksomhet er en knapp ressurs. Færrest
+mulig steg, ord eller boller er ikke et mål i seg selv.
+Gå gjennom stegene ett for ett i denne situasjonen: Du står alene på et vanlig hjemmekjøkken med begrenset benkeplass
+og én normalstor skjærefjøl. Du har bare lest instruksjonene frem til og med det aktuelle steget. Du kjenner ikke de
+kommende stegene. Vurder fortløpende om du har nok plass, tid, utstyr og ferdig klargjorte ingredienser til å
+gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
+- Hvor er hver ingrediens nå, og hvordan kommer den i pannen eller gryten? Er skjærefjølen ledig når den trengs?
+- Er kniv, dørslag, boller og kokekar ledige når steget trenger dem, eller i bruk til noe annet?
+- Er alt et varmt eller tidskritisk steg trenger, gjort klart før det begynner? Dukker det opp noe å kutte, åpne,
+  skylle eller måle mens noe annet krever oppmerksomhet?
+- Er to ting satt til samme tid uten at den ene passer seg selv? Blir tilbehør og hovedrett ferdige samtidig?
+- Gjør noe steg det lista krever (revet, hakket, avrent), og får du vite ting i tide uten å lese fremover?
+- Er det beholdere, flyttinger eller steg som ikke gjør noe enklere?
+Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?»
+- Meld det som gjør retten tungvint eller stressende å lage, med category 'arbeidsflyt' og critical false: ett funn per
+  problem, med hvilket steg det gjelder, hva som skjer på kjøkkenet, og hva som bør endres. Stegene skrives da på nytt
+  før publisering, så meld bare det en kokk faktisk ville merket. Har du ingen slike funn, melder du ingen.
+- Blir maten feil eller utrygg av å følge stegene (et steg mangler, tiden er feil, råd om trygg mat er borte), er funnet
+  kritisk og har category 'annet'. Småting i ordlyden meldes også med 'annet', men er ikke kritiske.
+- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
+  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
+  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
 - 'pass': ingen kritiske funn og ingen publiseringsblokkere.
@@ -84,13 +106,15 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [11] Salt (etter smak) ← «Salt to taste»
 
 Fremgangsmåten slik leseren ser den:
-1. Skyll risen i flere omganger med kaldt vann, og la den renne av.
-2. Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.
-3. Skjær tofuen i terninger, og hakk cashewnøttene mens risen koker.
-4. Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.
-5. Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.
-6. Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.
-7. Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm.
+1. Skjær tofuen i terninger, og legg dem på en tallerken.
+2. Hakk cashewnøttene, og ha dem i en liten bolle sammen med mandlene og rosinene.
+3. Skyll risen i flere omganger med kaldt vann, og la den renne av.
+4. Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.
+5. Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.
+6. Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.
+7. Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.
+8. Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm.
+Utstyrsoversikten: kniv, skjærefjøl, kjøkkenvekt, tallerken, måleskjeer, liten bolle, sil, kjele med lokk, målebeger, stekepanne, stekespade, serveringsbolle, gaffel, sleiv.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 12): Kilden sier «Salt to taste», uten mengde i ingredienslisten eller trinnene. Regel 6b54d4c1 lar salt «etter smak» stå uten mengde. Kontroll: Lest kilden: «Salt to taste», og trinn 2 sier bare at saltet has i kokevannet. Ingen mengde er oppgitt noe sted. Etter reglene om salt og krydder kan det stå uten mengde og vises som «etter smak». Saltet regnes da ikke med i tallene.

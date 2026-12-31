@@ -179,7 +179,8 @@
       "Pisk egget lett i en annen dyp tallerken.",
       "Vend filetene først i egget og så i urteblandingen, til de er jevnt dekket.",
       "Legg filetene i en ildfast form, og drypp over litt olivenolje. Stek i 20 minutter, til paneringen er brun.",
-      "Drypp litt sitronsaft over fisken, og server med salat med dressing."
+      "Gjør klar salaten og dressingen mens fisken steker.",
+      "Drypp litt sitronsaft over fisken, og server med salaten."
     ],
     "structuredSteps": [
       {
@@ -276,7 +277,7 @@
       {
         "id": "s-1",
         "order": 3,
-        "kind": "combine",
+        "kind": "prep",
         "text": "Hakk persillen. Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor. Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig. Ha den i en dyp tallerken.",
         "ingredientRefs": [
           {
@@ -331,7 +332,7 @@
       {
         "id": "s-3",
         "order": 5,
-        "kind": "combine",
+        "kind": "prep",
         "text": "Vend filetene først i egget og så i urteblandingen, til de er jevnt dekket.",
         "ingredientRefs": [
           {
@@ -375,8 +376,23 @@
       {
         "id": "s-5",
         "order": 7,
+        "kind": "prep",
+        "text": "Gjør klar salaten og dressingen mens fisken steker.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
         "kind": "serve",
-        "text": "Drypp litt sitronsaft over fisken, og server med salat med dressing.",
+        "text": "Drypp litt sitronsaft over fisken, og server med salaten.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 8
@@ -1164,7 +1180,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T19:18:20.357Z",
-    "updatedAt": "2026-12-29T10:36:05.398Z"
+    "updatedAt": "2026-12-31T05:31:32.713Z"
   },
   "sourceIngredientLines": [
     "1 cup breadcrumbs",

@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.12.0)
+# Oppgave (versjon guided-step-generation@0.13.0)
 Fremgangsmåten for oppskriften under er skrevet og kontrollert. Gjør den om til strukturerte steg uten å endre
 teksten: ett steg per tekst, i samme rekkefølge, og `text` gjengitt ordrett. Oppgaven er å sette `kind`,
 ingrediensene, utstyret og nedtellingene riktig. Utelat `sensoryCue`. Produser ETT JSON-objekt med formen
@@ -23,7 +23,7 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
 - Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte
   størrelser nevnes når de betyr noe.
 - Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk
-  samme ord som i teksten. Appen setter kategorien ut fra navnet.
+  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,
@@ -33,8 +33,8 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
   være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.
 - `equipment`: utstyret steget bruker.
 - `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et
-  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`
-  skal også stå i fremgangsmåten.
+  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av
+  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i
   teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.
 - `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.
@@ -64,7 +64,8 @@ Ingredienser (posisjon i klammer):
   [6] 1 stk laurbærblad
 
 Fremgangsmåte (ferdig tekst):
-  1. Skyll linsene godt, og fjern eventuelt rusk. Skjær løken og gulrøttene i terninger, og finhakk hvitløken.
-  2. Varm olivenoljen i en stor kjele på middels varme. Surr løk og gulrot i noen minutter, til de begynner å bli myke, og tilsett hvitløken.
-  3. Tilsett linsene, laurbærbladet og vannet. La suppen småkoke på lav til middels varme i 20–30 minutter, til linsene er møre.
-  4. Ta ut laurbærbladet, og server suppen varm.
+  1. Skyll linsene godt i en sil, og fjern eventuelt rusk. La dem renne av.
+  2. Skjær løken og gulrøttene i terninger, og ha dem i en bolle. Finhakk hvitløken, og hold den for seg.
+  3. Varm olivenoljen i en stor kjele på middels varme. Surr løk og gulrot i noen minutter, til de begynner å bli myke, og tilsett hvitløken.
+  4. Tilsett linsene, laurbærbladet og vannet. La suppen småkoke på lav til middels varme i 20–30 minutter, til linsene er møre.
+  5. Ta ut laurbærbladet, og server suppen varm.

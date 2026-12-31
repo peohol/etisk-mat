@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.12.0)
+# Oppgave (versjon guided-step-generation@0.13.0)
 Fremgangsmåten for oppskriften under er skrevet og kontrollert. Gjør den om til strukturerte steg uten å endre
 teksten: ett steg per tekst, i samme rekkefølge, og `text` gjengitt ordrett. Oppgaven er å sette `kind`,
 ingrediensene, utstyret og nedtellingene riktig. Utelat `sensoryCue`. Produser ETT JSON-objekt med formen
@@ -23,7 +23,7 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
 - Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte
   størrelser nevnes når de betyr noe.
 - Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk
-  samme ord som i teksten. Appen setter kategorien ut fra navnet.
+  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,
@@ -33,8 +33,8 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
   være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.
 - `equipment`: utstyret steget bruker.
 - `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et
-  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`
-  skal også stå i fremgangsmåten.
+  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av
+  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i
   teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.
 - `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.
@@ -74,11 +74,15 @@ Ingredienser (posisjon i klammer):
   [16] ris til servering
 
 Fremgangsmåte (ferdig tekst):
-  1. Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, begynner du med å hakke grønnsakene.
-  2. Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Ta vare på like mye kokevann som du skal bruke av kraften, og hell av resten.
-  3. Hakk løken, squashen, tomatene og paprikaen, og finhakk chilien og hvitløken.
-  4. Kok løken myk i grønnsakskraften og eventuelt kokevannet i en stor gryte.
-  5. Sett risen til koking.
-  6. Tilsett squash, tomater, paprika, chili og hvitløk, og kok i 10–15 minutter, til paprikaen og squashen er myke.
-  7. Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.
-  8. Dryss over fersk koriander om du vil, og server med risen.
+  1. Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, hopper du over dette og neste steg.
+  2. Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.
+  3. Hakk løken, og ha den i en stor gryte. Grønnsakene kan du hakke mens kikertene koker.
+  4. Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i en stor bolle.
+  5. Bruker du fersk koriander, finhakker du den og holder den for seg.
+  6. Ta vare på like mye kokevann som du skal bruke av kraften, og la kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.
+  7. Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.
+  8. Tilsett grønnsakskraften og eventuelt kokevannet i gryten med løken, og kok løken myk.
+  9. Sett risen til koking etter anvisningen på pakken. Gryten trenger 15–25 minutter til sammen fra neste steg.
+  10. Tilsett squash, tomater, paprika, chili og hvitløk i gryten, og kok i 10–15 minutter, til paprikaen og squashen er myke.
+  11. Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.
+  12. Dryss over fersk koriander om du vil, og server med risen.

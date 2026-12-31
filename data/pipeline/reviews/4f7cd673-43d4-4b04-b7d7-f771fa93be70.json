@@ -27,6 +27,10 @@
       {
         "category": "skjult_usikkerhet",
         "detail": "Tofu regnes som belgvekst her, men som «annet» på nettstedet. Helseskåren kan derfor være omtrent ett poeng høyere her enn det leseren ser. Kjent fra sak #942."
+      },
+      {
+        "category": "annet",
+        "detail": "Steg 5 sier ikke at tofuen kan stekes mens risen koker. Den som leser ett steg om gangen, kan vente til risen er ferdig. Det gir bare litt lengre tid, og maten blir like god."
       }
     ],
     "requiredActions": [],

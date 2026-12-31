@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.12.0)
+# Oppgave (versjon guided-step-generation@0.13.0)
 Fremgangsmåten for oppskriften under er skrevet og kontrollert. Gjør den om til strukturerte steg uten å endre
 teksten: ett steg per tekst, i samme rekkefølge, og `text` gjengitt ordrett. Oppgaven er å sette `kind`,
 ingrediensene, utstyret og nedtellingene riktig. Utelat `sensoryCue`. Produser ETT JSON-objekt med formen
@@ -23,7 +23,7 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
 - Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte
   størrelser nevnes når de betyr noe.
 - Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk
-  samme ord som i teksten. Appen setter kategorien ut fra navnet.
+  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,
@@ -33,8 +33,8 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
   være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.
 - `equipment`: utstyret steget bruker.
 - `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et
-  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`
-  skal også stå i fremgangsmåten.
+  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av
+  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i
   teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.
 - `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.
@@ -75,10 +75,11 @@ Ingredienser (posisjon i klammer):
   [17] fersk koriander (valgfritt)
 
 Fremgangsmåte (ferdig tekst):
-  1. Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Klem det tørt.
-  2. Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Del tomatene til suppen i båter. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene.
-  3. Ha brødet, grønnsakene til suppen, hvitløk, vineddik, olivenolje og iskaldt vann i en blender, og eventuelt chili og koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.
-  4. Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.
-  5. Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret.
-  6. Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha brødterningene og grønnsakene i hver sin lille skål.
-  7. Server suppen kald, og la hver enkelt strø over garnityr.
+  1. Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Gjør klar grønnsakene mens det ligger.
+  2. Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Hold av tomaten til garnityret.
+  3. Del tomatene til suppen i båter, og ha dem i en blender. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene. Ha alt i blenderen.
+  4. Klem brødet tørt, og ha det i blenderen sammen med hvitløk, vineddik, olivenolje og iskaldt vann, og eventuelt koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.
+  5. Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.
+  6. Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha grønnsakene i hver sin lille skål.
+  7. Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret. Ha dem i en egen skål.
+  8. Server suppen kald, og la hver enkelt strø over garnityr.

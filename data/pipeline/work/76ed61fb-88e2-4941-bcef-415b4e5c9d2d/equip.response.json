@@ -4,10 +4,26 @@
       "id": "s-0",
       "order": 0,
       "kind": "prep",
-      "text": "Hakk løken og dillen, og riv pepperroten. Skjær laksen i biter til slutt.",
+      "text": "Hakk løken, og ha den i en bolle.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "prep",
+      "text": "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
         },
         {
           "recipeIngredientPosition": 6
@@ -16,22 +32,37 @@
           "recipeIngredientPosition": 7
         },
         {
-          "recipeIngredientPosition": 2
+          "recipeIngredientPosition": 11
         }
       ],
       "equipment": [
         "kniv",
         "skjærefjøl",
         "rivjern",
-        "måleskjeer",
+        "måleskjeer"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Skjær laksen i biter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
         "kjøkkenvekt"
       ]
     },
     {
-      "id": "s-1",
-      "order": 1,
+      "id": "s-3",
+      "order": 3,
       "kind": "cook",
-      "text": "Kok spagettien, og hell av vannet. Lag sausen imens.",
+      "text": "Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 10
@@ -39,13 +70,12 @@
       ],
       "equipment": [
         "stor kjele",
-        "dørslag",
         "kjøkkenvekt"
       ]
     },
     {
-      "id": "s-2",
-      "order": 2,
+      "id": "s-4",
+      "order": 4,
       "kind": "cook",
       "text": "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
       "ingredientRefs": [
@@ -68,8 +98,8 @@
       }
     },
     {
-      "id": "s-3",
-      "order": 3,
+      "id": "s-5",
+      "order": 5,
       "kind": "cook",
       "text": "Tilsett laksen, og stek i 3 minutter til.",
       "ingredientRefs": [
@@ -88,10 +118,10 @@
       }
     },
     {
-      "id": "s-4",
-      "order": 4,
+      "id": "s-6",
+      "order": 6,
       "kind": "cook",
-      "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+      "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
@@ -119,10 +149,26 @@
       }
     },
     {
-      "id": "s-5",
-      "order": 5,
+      "id": "s-7",
+      "order": 7,
       "kind": "cook",
-      "text": "La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+      "text": "Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "dørslag",
+        "stor stekepanne"
+      ]
+    },
+    {
+      "id": "s-8",
+      "order": 8,
+      "kind": "cook",
+      "text": "Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 6
@@ -140,8 +186,8 @@
       ]
     },
     {
-      "id": "s-6",
-      "order": 6,
+      "id": "s-9",
+      "order": 9,
       "kind": "serve",
       "text": "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.",
       "ingredientRefs": [
@@ -156,8 +202,6 @@
         }
       ],
       "equipment": [
-        "kniv",
-        "skjærefjøl",
         "tallerkener"
       ]
     }

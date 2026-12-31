@@ -41,11 +41,12 @@
         "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
+          "målebeger",
+          "kjele",
           "dørslag",
           "middels stor kjele",
           "måleskjeer",
-          "sleiv",
-          "målebeger"
+          "sleiv"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -54,6 +55,24 @@
       {
         "id": "s-0",
         "order": 2,
+        "kind": "cook",
+        "text": "Kok risen etter anvisningen på pakken, hvis du ikke har ferdigkokt ris.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "målebeger",
+          "kjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
         "kind": "cook",
         "text": "Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.",
         "ingredientRefs": [
@@ -78,18 +97,16 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
-        "order": 3,
+        "id": "s-2",
+        "order": 4,
         "kind": "serve",
-        "text": "Server over varm, ferdigkokt ris.",
+        "text": "Server over den varme risen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
           }
         ],
-        "equipment": [
-          "målebeger"
-        ],
+        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []

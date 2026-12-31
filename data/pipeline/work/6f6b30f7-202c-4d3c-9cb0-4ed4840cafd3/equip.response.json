@@ -3,16 +3,16 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "wait",
-      "text": "Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Klem det tørt.",
+      "kind": "prep",
+      "text": "Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Gjør klar grønnsakene mens det ligger.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
         }
       ],
       "equipment": [
-        "bolle",
-        "kjøkkenvekt"
+        "kjøkkenvekt",
+        "liten bolle"
       ],
       "timer": {
         "durationSeconds": 1800,
@@ -24,13 +24,30 @@
       "id": "s-1",
       "order": 1,
       "kind": "prep",
-      "text": "Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Del tomatene til suppen i båter. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene.",
+      "text": "Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Hold av tomaten til garnityret.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
         },
         {
           "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "kjele",
+        "hullsleiv",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Del tomatene til suppen i båter, og ha dem i en blender. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene. Ha alt i blenderen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
         },
         {
           "recipeIngredientPosition": 2
@@ -46,35 +63,21 @@
         }
       ],
       "equipment": [
-        "kjele",
-        "bolle",
-        "hullsleiv",
         "kjøkkenvekt",
         "potetskreller",
         "kniv",
-        "skjærefjøl"
+        "skjærefjøl",
+        "blender"
       ]
     },
     {
-      "id": "s-2",
-      "order": 2,
+      "id": "s-3",
+      "order": 3,
       "kind": "combine",
-      "text": "Ha brødet, grønnsakene til suppen, hvitløk, vineddik, olivenolje og iskaldt vann i en blender, og eventuelt chili og koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.",
+      "text": "Klem brødet tørt, og ha det i blenderen sammen med hvitløk, vineddik, olivenolje og iskaldt vann, og eventuelt koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        },
-        {
-          "recipeIngredientPosition": 3
-        },
-        {
-          "recipeIngredientPosition": 5
         },
         {
           "recipeIngredientPosition": 4
@@ -89,21 +92,18 @@
           "recipeIngredientPosition": 9
         },
         {
-          "recipeIngredientPosition": 8
-        },
-        {
           "recipeIngredientPosition": 17
         }
       ],
       "equipment": [
         "blender",
-        "målebeger",
-        "måleskjeer"
+        "måleskjeer",
+        "målebeger"
       ]
     },
     {
-      "id": "s-3",
-      "order": 3,
+      "id": "s-4",
+      "order": 4,
       "kind": "combine",
       "text": "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
       "ingredientRefs": [
@@ -120,30 +120,10 @@
       ]
     },
     {
-      "id": "s-4",
-      "order": 4,
-      "kind": "cook",
-      "text": "Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 15
-        },
-        {
-          "recipeIngredientPosition": 16
-        }
-      ],
-      "equipment": [
-        "brødkniv",
-        "skjærefjøl",
-        "stekepanne",
-        "stekespade"
-      ]
-    },
-    {
       "id": "s-5",
       "order": 5,
       "kind": "prep",
-      "text": "Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha brødterningene og grønnsakene i hver sin lille skål.",
+      "text": "Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha grønnsakene i hver sin lille skål.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 14
@@ -159,15 +139,49 @@
         "potetskreller",
         "kniv",
         "skjærefjøl",
-        "små skåler"
+        "4 små skåler"
       ]
     },
     {
       "id": "s-6",
       "order": 6,
+      "kind": "cook",
+      "text": "Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret. Ha dem i en egen skål.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 15
+        },
+        {
+          "recipeIngredientPosition": 16
+        }
+      ],
+      "equipment": [
+        "brødkniv",
+        "skjærefjøl",
+        "stekepanne",
+        "stekespade",
+        "4 små skåler"
+      ]
+    },
+    {
+      "id": "s-7",
+      "order": 7,
       "kind": "serve",
       "text": "Server suppen kald, og la hver enkelt strø over garnityr.",
-      "ingredientRefs": [],
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 14
+        },
+        {
+          "recipeIngredientPosition": 15
+        }
+      ],
       "equipment": [
         "øse"
       ]

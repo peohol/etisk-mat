@@ -86,7 +86,7 @@
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
-      "Skjær tomaten i omtrent 5 skiver, og skjær mozzarellaen i skiver.",
+      "Skjær omtrent 5 skiver per tomat, og skjær mozzarellaen i skiver.",
       "Legg en skive mozzarella på hver tomatskive, og legg et basilikumblad oppå.",
       "Dryss eventuelt over krydder. Drypp over olivenolje og balsamicoeddik uten å blande dem på forhånd, og server med en gang."
     ],
@@ -145,7 +145,7 @@
         "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Skjær tomaten i omtrent 5 skiver, og skjær mozzarellaen i skiver.",
+        "text": "Skjær omtrent 5 skiver per tomat, og skjær mozzarellaen i skiver.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -170,10 +170,10 @@
         "text": "Legg en skive mozzarella på hver tomatskive, og legg et basilikumblad oppå.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0
+            "recipeIngredientPosition": 2
           },
           {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 0
           },
           {
             "recipeIngredientPosition": 1
@@ -665,7 +665,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-02T12:42:07.056Z",
-    "updatedAt": "2026-12-29T10:36:11.428Z"
+    "updatedAt": "2026-12-31T05:31:42.266Z"
   },
   "sourceIngredientLines": [
     "1 medium tomato",
