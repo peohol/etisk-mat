@@ -9,6 +9,7 @@ import {
   detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
+  lineGrams,
   matchChoicePayload,
   Recipe,
   RecipeStep,
@@ -993,6 +994,39 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("gir kokt makaroni vekten til kokt pasta, og tørr makaroni sin egen", async () => {
+    const pasta = { ingredientId: "ing-pasta", name: "Pasta" };
+    const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === "05.016")!;
+    const stored = {
+      id: "00000000-0000-4000-8000-000000001029",
+      ingredientId: pasta.ingredientId,
+      ingredientName: pasta.name,
+      foodId: "05.016",
+      row,
+      lookupKey: "mvt:05.016",
+      rationale: "Test.",
+      nutritionMatch: "same_food",
+      usedFor: "nutrition",
+    } as const;
+    databaseRows.push({
+      id: stored.id,
+      ingredientId: pasta.ingredientId,
+      ...nutritionSnapshotData(stored),
+    });
+    const macaroni = async (cooked: { measuredCooked?: true }) => {
+      const facts = await createWebRecipeIssuePort().portionMassFacts!({ ...pasta, ...cooked });
+      const quantity = { displayQuantity: 237, displayUnit: "ml", countedUnit: null };
+      return lineGrams({ ...quantity, note: "makaroni" }, facts);
+    };
+    try {
+      // Tørr: 237 ml × 0,39 g/ml (FAO). Kokt: 237 ml × 0,59 g/ml (Matvaretabellen 05.130).
+      expect(await macaroni({})).toBeCloseTo(92.43, 2);
+      expect(await macaroni({ measuredCooked: true })).toBeCloseTo(139.83, 2);
+    } finally {
+      databaseRows.length = 0;
     }
   });
 

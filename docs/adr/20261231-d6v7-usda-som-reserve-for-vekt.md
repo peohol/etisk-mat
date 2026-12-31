@@ -25,7 +25,9 @@ pasta har samme vekt per volum, selv om FAO har et eget tall for makaroni.
    standardløken (160 g).
 4. **Varianter gjelder bare linjer som nevner dem.** En ingrediens kan ha `variantWeights`: bakepotet (170, 213 og 369 g) og
    makaroni (0,39 g/ml). Vekten brukes når linjens merknad eller kildelinje nevner nettopp én variant med hele ord. Næring,
-   miljø og pris følger fortsatt ingrediensen. Uten ordet i oppskriften gjelder den vanlige vekten.
+   miljø og kilopris følger fortsatt ingrediensen. Uten ordet i oppskriften gjelder den vanlige vekten. Bakepoteten er
+   veid med skallet og spises slik, så prisen gjelder hele vekten
+   ([recipe-price@1.6.0](../scoring/recipe-price-1.6.0.md)).
 5. **Sikkerhet 0,7**, som for næring fra USDA. Ingredienssiden viser tallene og kilden.
 6. **Utledes, lagres ikke.** `variantWeights` er ikke i databasen. Nettstedet, oppskriftsrettingene og pipelinen kaller den
    samme funksjonen.
@@ -36,4 +38,8 @@ pasta har samme vekt per volum, selv om FAO har et eget tall for makaroni.
   godtar fortsatt bare næring fra USDA.
 - Når kilden er amerikansk og ikke oppgir størrelsen på en potet, bruker vi fortsatt Matvaretabellens 55 g. Det er et eget
   spørsmål om metode, og er ikke avgjort her.
+- USDAs tetthet går også foran tettheten i en lagret næringsrad i databasen. I dag er den eneste slike raden (tomat) lånt fra
+  agurk, så det er riktig. Får en vare en rad for seg selv med tetthet, skal den ikke ha en tetthet fra USDA.
+- `assessMassProvenanceCoverage` ser bare ingrediensens egen vekt, ikke variantens. Den brukes ikke ved publisering i dag, og
+  rettes når publiseringskravet strammes inn (steg 5 i planen).
 - Spiselig andel hentes fortsatt ikke fra USDA.

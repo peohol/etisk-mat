@@ -147,16 +147,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const densityText = (gramPerMl: number): string =>
+  `${String(Number(gramPerMl.toFixed(2))).replace(".", ",")} g/ml`;
+
 function conversionsFor(
   ingredient: Ingredient,
   reserveNotes: ReserveWeightNote[],
 ): [string, string][] {
   const rows: [string, string][] = [];
   if (ingredient.densityGramPerMl) {
-    rows.push([
-      "Tetthet",
-      `${String(Number(ingredient.densityGramPerMl.toFixed(2))).replace(".", ",")} g/ml`,
-    ]);
+    rows.push(["Tetthet", densityText(ingredient.densityGramPerMl)]);
     rows.push(["1 ts (5 ml)", `${fmtQty(5 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 ss (15 ml)", `${fmtQty(15 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
@@ -584,7 +584,7 @@ export default async function IngredientDetailPage({
       </Chip>
       {ingredient.densityGramPerMl ? (
         <Chip kind="neutral" icon="info">
-          {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
+          {densityText(ingredient.densityGramPerMl)}
         </Chip>
       ) : null}
     </>

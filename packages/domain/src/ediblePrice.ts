@@ -6,7 +6,7 @@ import type { PriceObservation } from "./priceSnapshot";
  * hel vare også gjelder skall, stein, skrell og bein. Derfor deles kiloprisen for en hel vare på
  * matvarens spiselige andel fra Matvaretabellen. Regelen står bare her og brukes av prisberegningen,
  * nettsiden og agentenes prisoppslag. Oppgir oppskriften vekten med bein eller skall, regnes den om til
- * spiselig vekt først (`lineEdibleWeight`).
+ * spiselig vekt først (`lineEdibleWeight`). Spises varen med skallet, er andelen 1 (`lineEdibleFraction`).
  */
 
 /**

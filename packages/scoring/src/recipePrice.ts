@@ -40,7 +40,7 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * `uncorrectedPriceIngredientIds`. Er vekten i oppskriften oppgitt med bein eller skall, prises vekten man
  * kjøper (issue #868, `recipe-price@1.3.0`), med skinnet når oppskriften bruker kjøttet uten (issue #886,
  * `recipe-price@1.4.0`). Panering prises i sin helhet, også det som ikke fester seg (issue #869,
- * `recipe-price@1.5.0`).
+ * `recipe-price@1.5.0`). En vare som veies og spises med skallet, prises etter vekten den har (`recipe-price@1.6.0`).
  *
  * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
  * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er

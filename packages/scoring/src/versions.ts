@@ -224,9 +224,10 @@ export const FORMULA_VERSIONS = {
    * 1.2.0 justerer butikkpriser over 90 døgn med SSBs prisindeks og bruker ikke priser over tre år.
    * 1.3.0 (#868) priser vekten man kjøper når oppskriften oppgir den med bein eller skall. 1.4.0 (#886)
    * regner med skinnet når kjøttet er uten skinn, men selges med. 1.5.0 (#869) regner prisen av all
-   * paneringen oppskriften oppgir, også det som ikke spises. Se docs/scoring/recipe-price-1.5.0.md.
+   * paneringen oppskriften oppgir, også det som ikke spises. 1.6.0 (ADR 20261231-d6v7) trekker ikke fra
+   * skallet på en vare som veies og spises med det (bakepotet). Se docs/scoring/recipe-price-1.6.0.md.
    */
-  recipePrice: "recipe-price@1.5.0",
+  recipePrice: "recipe-price@1.6.0",
   /**
    * Sorteringen «Mest for pengene»: vektet geometrisk middel av etikkskåren og en prisskår som flater ut for billig mat.
    * Et sorteringstall, ikke en skår som vises. Se docs/scoring/value-for-money-1.0.0.md.

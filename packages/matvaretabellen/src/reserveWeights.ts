@@ -16,10 +16,16 @@ import { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable"
  *
  * - En vekt ingrediensen alt har fra Matvaretabellen eller FAO, endres aldri. Reserven går foran et lån fra en annen vare.
  * - Vekten av en liten vare brukes bare når den er lavere enn standardvekten, så målene fra to land ikke motsier hverandre.
- * - En variant (bakepotet, makaroni) gjelder bare linjer der oppskriften nevner den.
+ * - En variant (bakepotet, makaroni) gjelder bare linjer der oppskriften nevner den. Veier USDA den med skall, gjelder også
+ *   prisen vekten med skall.
+ * - Begrensning: USDAs tetthet (`cup`) går foran tettheten i en lagret næringsrad i databasen, også når raden gjelder varen
+ *   selv. Sjekk at varen ikke har en slik rad før du legger til en `cup`.
  *
  * Mangler en vekt: finn raden, legg FDC-id-en i `usdaWeightFoods.ts`, kjør `import-usda-weights`, og legg til en linje her.
  */
+
+/** USDAs navn på en vare som er veid med skallet. */
+const WITH_PEEL = /\b(?:flesh and skin|with (?:peel|skin))\b/i;
 
 /** Amerikansk «cup» i ml. */
 const ML_PER_US_CUP = 236.588;
@@ -82,8 +88,17 @@ const cupDensity = (cup: UsdaRef) => {
   return { value: round4(grams / ML_PER_US_CUP), grams, foodName };
 };
 
+function variantPieces({ fdcId, liten, middels, stor }: NonNullable<VariantRef["pieces"]>) {
+  const { grams: gramPerPiece, foodName } = usdaMeasure(fdcId, middels);
+  const grams = (measure: string) => usdaMeasure(fdcId, measure).grams;
+  return {
+    gramPerPiece,
+    gramPerPieceBySize: { liten: grams(liten), stor: grams(stor) },
+    ...(WITH_PEEL.test(foodName) ? { eatenWithPeel: true as const } : {}),
+  };
+}
+
 function variantWeight({ name, words, pieces, faoDensity }: VariantRef): VariantWeight {
-  const grams = (measure: string) => usdaMeasure(pieces!.fdcId, measure).grams;
   const densityGramPerMl =
     faoDensity === undefined ? undefined : findFaoDensityRow(faoDensity)?.densityGramPerMl;
   if (faoDensity !== undefined && densityGramPerMl === undefined) {
@@ -93,12 +108,7 @@ function variantWeight({ name, words, pieces, faoDensity }: VariantRef): Variant
     name,
     words,
     ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
-    ...(pieces
-      ? {
-          gramPerPiece: grams(pieces.middels),
-          gramPerPieceBySize: { liten: grams(pieces.liten), stor: grams(pieces.stor) },
-        }
-      : {}),
+    ...(pieces ? variantPieces(pieces) : {}),
   };
 }
 

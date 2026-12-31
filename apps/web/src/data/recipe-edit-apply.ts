@@ -13,6 +13,7 @@ import {
   gramPerPieceFor,
   measuredFormToKeep,
   minimumOfRange,
+  weightFactsOfLine,
   type DisplayUnit,
   type GramPerPieceBySize,
   type VariantWeight,
@@ -240,7 +241,7 @@ export function buildEditedIngredientLine(
         isSameAmount(
           original,
           { quantity: canonicalQuantity, unit: canonicalUnit },
-          facts.densityGramPerMl,
+          weightFactsOfLine(original, facts).densityGramPerMl,
         )));
 
   return RecipeIngredient.parse({

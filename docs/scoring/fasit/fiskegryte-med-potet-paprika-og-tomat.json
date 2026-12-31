@@ -76,19 +76,19 @@
           "calculation": "738 g × 0,46 ÷ 1000 = 0,33948 kg CO2e"
         },
         "nok": {
-          "value": 24.705,
-          "source": "DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): «Potet 2kg Asterix», Meny, 54,9 kr (27,45 kr/kg); hel vare, spiselig andel 82 % (Matvaretabellen 06.004)",
-          "calculation": "738 g ÷ 0,82 × 27,45 kr/kg ÷ 1000 = 24,705 kr"
+          "value": 20.2581,
+          "source": "DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): «Potet 2kg Asterix», Meny, 54,9 kr (27,45 kr/kg); hel vare, veid og spist med skall, så skallet trekkes ikke fra",
+          "calculation": "738 g × 27,45 kr/kg ÷ 1000 = 20,2581 kr"
         },
         "nok_low": {
-          "value": 17.95500001,
-          "source": "DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): nedre spenn i prisraden (19,95 kr/kg); hel vare, spiselig andel 82 % (Matvaretabellen 06.004)",
-          "calculation": "738 g ÷ 0,82 × 19,95 kr/kg ÷ 1000 = 17,955 kr"
+          "value": 14.7231,
+          "source": "DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): nedre spenn i prisraden (19,95 kr/kg); hel vare, veid og spist med skall, så skallet trekkes ikke fra",
+          "calculation": "738 g × 19,95 kr/kg ÷ 1000 = 14,7231 kr"
         },
         "nok_high": {
-          "value": 24.705,
-          "source": "DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): «Potet 2kg Asterix», Meny, 54,9 kr (27,45 kr/kg); hel vare, spiselig andel 82 % (Matvaretabellen 06.004)",
-          "calculation": "738 g ÷ 0,82 × 27,45 kr/kg ÷ 1000 = 24,705 kr"
+          "value": 20.2581,
+          "source": "DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots f1f89632, Kassalapp 26.12.2026): «Potet 2kg Asterix», Meny, 54,9 kr (27,45 kr/kg); hel vare, veid og spist med skall, så skallet trekkes ikke fra",
+          "calculation": "738 g × 27,45 kr/kg ÷ 1000 = 20,2581 kr"
         }
       }
     },
@@ -894,19 +894,19 @@
       "calculation": "(0,33948 + 0,20735 + 0,0075 + 0,01001 + 8,172 + 0,59565 + 0,012206 + 0,385362 + 0,2512) ÷ 4 porsjoner = 2,495189 kg CO2e"
     },
     "nok": {
-      "value": 63.22303414,
+      "value": 62.11130914,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(24,705 + 37,188235 + 2,829114 + 7,578261 + 118,32375 + 7,4025 + 17,0715 + 12,163676 + 7,1021 + 18,528) ÷ 4 porsjoner = 63,223034 kr"
+      "calculation": "(20,2581 + 37,188235 + 2,829114 + 7,578261 + 118,32375 + 7,4025 + 17,0715 + 12,163676 + 7,1021 + 18,528) ÷ 4 porsjoner = 62,111309 kr"
     },
     "nok_low": {
-      "value": 52.74709679,
+      "value": 51.93912179,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(17,955 + 27,464706 + 2,829114 + 7,578261 + 98,57475 + 3,03228 + 15,7605 + 12,163676 + 7,1021 + 18,528) ÷ 4 porsjoner = 52,747097 kr"
+      "calculation": "(14,7231 + 27,464706 + 2,829114 + 7,578261 + 98,57475 + 3,03228 + 15,7605 + 12,163676 + 7,1021 + 18,528) ÷ 4 porsjoner = 51,939122 kr"
     },
     "nok_high": {
-      "value": 81.02596483,
+      "value": 79.91423983,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(24,705 + 45,376471 + 5,037911 + 7,578261 + 163,0995 + 7,61184 + 21,147 + 12,163676 + 15,7842 + 21,6) ÷ 4 porsjoner = 81,025965 kr"
+      "calculation": "(20,2581 + 45,376471 + 5,037911 + 7,578261 + 163,0995 + 7,61184 + 21,147 + 12,163676 + 15,7842 + 21,6) ÷ 4 porsjoner = 79,914240 kr"
     }
   },
   "completeness": {
@@ -918,7 +918,7 @@
     "Masse per porsjon: 628,0 g råvarer, med vannet som tilsettes.",
     "Salt til å krydre med og grovt salt på toppen har ingen mengde (regel 6b54d4c1), så næring og pris er delsummer.",
     "Fisken: kilden lar leseren velge sjøtunge, kveite eller torsk. Torsk brukes, og klimatallet er for rå torsk i AGRIBALYSE.",
-    "Poteter: kilden sier «2 large baking potatoes». Matvaretabellens største stykkvekt er 100 g og gjelder vanlige poteter, så vekten av en stor bakepotet er fra USDA (369 g, med skall).",
+    "Poteter: kilden sier «2 large baking potatoes». Matvaretabellens største stykkvekt er 100 g og gjelder vanlige poteter, så vekten av en stor bakepotet er fra USDA (369 g, med skall). Oppskriften sier ikke at de skal skrelles, så prisen gjelder de samme 738 g.",
     "Challah: kilden oppgir ingen mengde og Matvaretabellen har ikke varen. Næring og skivevekt er lånt fra loff, og prisen er for brioche og lignende brød. Challah kan være skåret tykkere enn 40 g.",
     "Paprikapulver har ikke klimatall; det er «ikke aktuelt» (regel a76136bb).",
     "Vannet teller i vekten, men gir ingen næring, klima eller pris."

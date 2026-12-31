@@ -65,7 +65,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [ ] Steg 2: grunnmur for standardporsjonen
   - [ ] Steg 3: standardporsjoner i alle rettene, ti med nytt antall, og samme regel for ris til servering i alle retter
   - [ ] Steg 4: kcal-målet gjelder måltidet
-  - [ ] Steg 5: publisering krever vurdert standardporsjon
+  - [ ] Steg 5: publisering krever vurdert standardporsjon, og kildesjekken av vekter ser også vekten til varianter og
+        små og store stykker
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
       prøvd i Safari.
 - [x] Mørk modus på hele nettstedet, bestilt av Peder. Teksturene fra materialverkstedet tas ikke i bruk

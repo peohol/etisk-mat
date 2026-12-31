@@ -1,7 +1,9 @@
 import {
   isCoatingRole,
+  isEatenWithPeel,
   lineEdibleWeight,
   RecipeIngredient,
+  variantOfLine,
   withoutCoating,
   type Ingredient,
   type Recipe,
@@ -281,6 +283,10 @@ function flattenLines(
         const weight = lineEdibleWeight(subLine, ingredient);
         const fraction = weight.basis === "gross" ? weight.fraction : undefined;
         const { coating } = subLine;
+        // Navnet på varianten følger med, så prisen fortsatt gjelder vekten med skall.
+        const variant = isEatenWithPeel(subLine, ingredient)
+          ? variantOfLine(subLine, ingredient)
+          : undefined;
         const grams = (subGrams * scaleFactor) / (fraction ?? 1) / (coating?.fraction ?? 1);
         ingredients.push(
           RecipeIngredient.parse({
@@ -293,6 +299,7 @@ function flattenLines(
               ? { edibleWeight: { ...subLine.edibleWeight, fraction } }
               : {}),
             ...(coating ? { coating } : {}),
+            ...(variant ? { note: variant.name } : {}),
           }),
         );
         origins.push(lineIndex);

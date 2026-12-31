@@ -53,6 +53,15 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(pieces("ing-mvt-potet", 1, "", "1 small baking potato")).toBe(170);
   });
 
+  it("vet hvilke varer USDA har veid med skallet", () => {
+    const variant = (name: string) =>
+      withReserveWeights(name, { ...corpus("ing-mvt-gulrot"), variantWeights: undefined })
+        .variantWeights?.[0];
+    expect(variant("Potet")).toMatchObject({ name: "bakepotet", eatenWithPeel: true });
+    expect(variant("Pasta")).toMatchObject({ name: "makaroni" });
+    expect(variant("Pasta")).not.toHaveProperty("eatenWithPeel");
+  });
+
   it("regner hakket tomat fra 180 g per cup", () => {
     // 473 ml ÷ 236,588 ml × 180 g = 359,9 g
     const tomat = { displayQuantity: 473, displayUnit: "ml", canonicalQuantity: 473 };

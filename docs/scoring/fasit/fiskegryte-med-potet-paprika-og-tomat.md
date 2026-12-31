@@ -5,7 +5,7 @@ Utregning til [`fiskegryte-med-potet-paprika-og-tomat.json`](fiskegryte-med-pote
 
 | Linje | Gram | kcal | Protein (g) | Salt (g) | kg CO2e | Pris (kr) |
 |---|---|---|---|---|---|---|
-| potet | 738,0 | 590,4 | 14,02 | 0,000 | 0,3395 | 24,70 |
+| potet | 738,0 | 590,4 | 14,02 | 0,000 | 0,3395 | 20,26 |
 | paprika | 290,0 | 75,4 | 2,32 | 0,000 | 0,2074 | 37,19 |
 | hvitlok | 15,0 | 15,9 | 1,19 | 0,000 | 0,0075 | 2,83 |
 | jalape-o | 14,0 | 4,1 | 0,13 | 0,000 | 0,0100 | 7,58 |
@@ -18,16 +18,16 @@ Utregning til [`fiskegryte-med-potet-paprika-og-tomat.json`](fiskegryte-med-pote
 | olivenolje | 71,1 | 634,2 | 0,14 | 0,000 | 0,3854 | 7,10 |
 | salt | uten mengde | – | – | – | – | – |
 | challah | 160,0 | 408,0 | 13,60 | 1,760 | 0,2512 | 18,53 |
-| **Per porsjon** | 628,0 | 582,9 | 38,65 | 0,788 | 2,4952 | 63,22 |
+| **Per porsjon** | 628,0 | 582,9 | 38,65 | 0,788 | 2,4952 | 62,11 |
 
-Prisspenn per porsjon: 52,75–81,03 kr.
+Prisspenn per porsjon: 51,94–79,91 kr.
 
 ## Merknader
 
 - Masse per porsjon: 628,0 g råvarer, med vannet som tilsettes.
 - Salt til å krydre med og grovt salt på toppen har ingen mengde (regel 6b54d4c1), så næring og pris er delsummer.
 - Fisken: kilden lar leseren velge sjøtunge, kveite eller torsk. Torsk brukes, og klimatallet er for rå torsk i AGRIBALYSE.
-- Poteter: kilden sier «2 large baking potatoes». Matvaretabellens største stykkvekt er 100 g og gjelder vanlige poteter, så vekten av en stor bakepotet er fra USDA (369 g, med skall).
+- Poteter: kilden sier «2 large baking potatoes». Matvaretabellens største stykkvekt er 100 g og gjelder vanlige poteter, så vekten av en stor bakepotet er fra USDA (369 g, med skall). Oppskriften sier ikke at de skal skrelles, så prisen gjelder de samme 738 g.
 - Challah: kilden oppgir ingen mengde og Matvaretabellen har ikke varen. Næring og skivevekt er lånt fra loff, og prisen er for brioche og lignende brød. Challah kan være skåret tykkere enn 40 g.
 - Paprikapulver har ikke klimatall; det er «ikke aktuelt» (regel a76136bb).
 - Vannet teller i vekten, men gir ingen næring, klima eller pris.

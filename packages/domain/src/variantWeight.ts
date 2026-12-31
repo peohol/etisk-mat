@@ -19,6 +19,11 @@ export const VariantWeight = z
     densityGramPerMl: z.number().positive().optional(),
     gramPerPiece: z.number().positive().optional(),
     gramPerPieceBySize: GramPerPieceBySize.optional(),
+    /**
+     * Varianten veies og spises med skallet, så vekten er den man kjøper (en bakepotet). Ellers er en stykkvekt alltid
+     * uten skall. Sier oppskriften at den er skrelt, trekkes skallet fra (`lineEdibleWeight`).
+     */
+    eatenWithPeel: z.literal(true).optional(),
   })
   .strict();
 export type VariantWeight = z.infer<typeof VariantWeight>;
@@ -47,17 +52,25 @@ const mentions = (text: string, words: readonly string[]): boolean => {
   });
 };
 
+/** Varianten linjen gjelder, når oppskriften nevner nettopp én. */
+export function variantOfLine(
+  line: VariantText,
+  facts: Pick<VariantWeightFacts, "variantWeights"> | undefined,
+): VariantWeight | undefined {
+  const texts = [line.note ?? "", ...(line.sourceLines ?? [])];
+  const [variant, ...others] = (facts?.variantWeights ?? []).filter(({ words }) =>
+    texts.some((text) => mentions(text, words)),
+  );
+  return others.length > 0 ? undefined : variant;
+}
+
 /**
  * Vektene som gjelder linjen: variantens egne når oppskriften nevner nettopp én variant, ellers ingrediensens. Har
  * varianten stykkvekt, følger målene for små og store stykker med den, så to varer aldri blandes. Ren funksjon.
  */
 export function weightFactsOfLine<T extends VariantWeightFacts>(line: VariantText, facts: T): T {
-  if (!facts.variantWeights?.length) return facts;
-  const texts = [line.note ?? "", ...(line.sourceLines ?? [])];
-  const [variant, ...others] = facts.variantWeights.filter(({ words }) =>
-    texts.some((text) => mentions(text, words)),
-  );
-  if (variant === undefined || others.length > 0) return facts;
+  const variant = variantOfLine(line, facts);
+  if (variant === undefined) return facts;
   const { densityGramPerMl, gramPerPiece, gramPerPieceBySize } = variant;
   return {
     ...facts,

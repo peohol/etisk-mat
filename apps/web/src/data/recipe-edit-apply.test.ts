@@ -162,6 +162,26 @@ describe("buildEditedIngredientLine", () => {
     expect(minimum(30, "g")).toBeUndefined();
   });
 
+  it("beholder intervallet når en variant regnes om med sin egen tetthet", () => {
+    const macaroni = RecipeIngredient.parse({
+      ingredientId: "ing-pasta",
+      displayQuantity: 200,
+      displayQuantityMin: 100,
+      displayUnit: "ml",
+      canonicalQuantity: 200,
+      canonicalUnit: "ml",
+      note: "makaroni",
+    });
+    const variantWeights = [{ name: "makaroni", words: ["makaroni"], densityGramPerMl: 0.39 }];
+    const facts = { densityGramPerMl: 0.35, variantWeights };
+    const minimum = (displayQuantity: number) =>
+      buildEditedIngredientLine(macaroni, { displayQuantity, displayUnit: "g" }, facts)
+        .displayQuantityMin;
+    // 200 ml × 0,39 g/ml = 78 g. Med tettheten til annen pasta ville det vært 70 g.
+    expect(minimum(78)).toBe(39);
+    expect(minimum(70)).toBeUndefined();
+  });
+
   it("en ny vekt er fortsatt med bein, men ikke antall med kjent stykkvekt (#868)", () => {
     const edibleWeight = { fraction: 0.74, foodId: "03.332" };
     const original = RecipeIngredient.parse({

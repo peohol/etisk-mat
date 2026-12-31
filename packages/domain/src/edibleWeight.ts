@@ -3,6 +3,7 @@ import type { Ingredient } from "./ingredient";
 import { hasPackageWeightNote } from "./packageWeightNote";
 import { gramPerPieceFor } from "./pieceSize";
 import type { RecipeIngredient } from "./recipe";
+import { variantOfLine } from "./variantWeight";
 
 /**
  * Vekt oppgitt med bein, skall (issue #868) eller væske i boksen (#910). Næring, klima, dyrevelferd og etikk
@@ -104,7 +105,15 @@ export type WeightFacts = Pick<
   "edibleFraction" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit" | "variantWeights"
 >;
 
-/** Er grammene regnet ut fra stykkvekten i Matvaretabellen? Den er alltid uten skall og bein. */
+const PEELED = /(?<!\p{L})(?<!(?:not|ikke)\s+)(?:skrel(?:te?|let|lede|les)|peeled)(?!\p{L})/iu;
+const isPeeled = (line: RecipeIngredient): boolean =>
+  lineTexts(line).some((text) => PEELED.test(text));
+
+/** Er varen på linjen en variant som veies og spises med skallet? Da er vekten den man kjøper. */
+export const isEatenWithPeel = (line: RecipeIngredient, facts: WeightFacts | undefined): boolean =>
+  variantOfLine(line, facts)?.eatenWithPeel === true && !isPeeled(line);
+
+/** Er grammene regnet ut fra stykkvekten i kilden? Den er uten skall og bein, bortsett fra for `eatenWithPeel`. */
 function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefined): boolean {
   if (line.displayUnit !== "stk" || line.canonicalUnit !== "g") return false;
   const perPiece =
@@ -122,8 +131,8 @@ function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefine
  *   vekten ukjent. Den settes aldri til 100 %.
  *
  * Avgjørelsen på linjen går foran. Uten den gjelder ingrediensens andel når oppskriften selv sier at
- * vekten er med bein eller skall. Er ingrediensens andel 100 %, gjelder den en renset vare, og sier
- * ingenting om en linje med bein. Er vekten med væske, er andelen ukjent til den er avgjort.
+ * vekten er med bein eller skall, eller at en vare veid med skall er skrelt. Er ingrediensens andel 100 %, gjelder den
+ * en renset vare, og sier ingenting om en linje med bein. Er vekten med væske, er andelen ukjent til den er avgjort.
  */
 export function lineEdibleWeight(
   line: RecipeIngredient,
@@ -134,8 +143,10 @@ export function lineEdibleWeight(
     return fraction === 1 ? { basis: "edible" } : { basis: "gross", fraction };
   }
   if (lineWeightIncludesLiquid(line)) return { basis: "gross" };
-  if (!lineWeightIncludesInedible(line) || isFromPieceWeight(line, facts))
-    return { basis: "edible" };
+  const includesInedible = isFromPieceWeight(line, facts)
+    ? variantOfLine(line, facts)?.eatenWithPeel === true && isPeeled(line)
+    : lineWeightIncludesInedible(line);
+  if (!includesInedible) return { basis: "edible" };
   const fraction = standInEdibleFraction(facts?.edibleFraction);
   return { basis: "gross", ...(fraction !== undefined ? { fraction } : {}) };
 }
@@ -155,7 +166,7 @@ export const lineNoteText = ({
 /**
  * Andelen prisen per kilo skal rettes med for linjen (se `ediblePrice`): hvor mye av varen, slik den selges,
  * som spises. Er vekten avgjort med en matvare uten skinn, må man kjøpe mer enn oppskriften oppgir (#886).
- * `soldFractionByFoodId` er andelene fra Matvaretabellen.
+ * Spises varen med skallet, kjøper man akkurat det man spiser. `soldFractionByFoodId` er andelene fra Matvaretabellen.
  */
 export function lineEdibleFraction(
   line: RecipeIngredient,
@@ -165,6 +176,7 @@ export function lineEdibleFraction(
   const weight = lineEdibleWeight(line, facts);
   // Kiloprisen for hermetikk er alt uten væske, så vekten skal ikke rettes en gang til (#910).
   const isDrained = line.edibleWeight?.productEan !== undefined;
+  if (weight.basis === "edible" && isEatenWithPeel(line, facts)) return 1;
   if (weight.basis === "edible" || isDrained) return facts?.edibleFraction;
   const foodId = line.edibleWeight?.foodId;
   return (foodId && soldFractionByFoodId.get(foodId)) || weight.fraction;

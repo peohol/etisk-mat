@@ -732,10 +732,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         "gramPerCountedUnit.skive",
       );
       // Et volum målt ferdig kokt har vekten til den kokte varen.
-      const densityGramPerMl =
-        (line.measuredCooked ? cooked?.densityGramPerMl : undefined) ??
-        facts?.densityGramPerMl ??
-        borrowed?.value;
+      const cookedDensity = line.measuredCooked ? cooked?.densityGramPerMl : undefined;
+      const densityGramPerMl = cookedDensity ?? facts?.densityGramPerMl ?? borrowed?.value;
+      // Variantene er veid tørre, så de gjelder ikke et mål av den kokte varen.
+      const variantWeights = cookedDensity === undefined ? facts?.variantWeights : undefined;
       const gramPerBreadSlice = lookupGramPerBreadSlice(line.name);
       if (
         gramPerPiece === undefined &&
@@ -749,7 +749,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       return {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
         ...(facts?.gramPerPieceBySize ? { gramPerPieceBySize: facts.gramPerPieceBySize } : {}),
-        ...(facts?.variantWeights ? { variantWeights: facts.variantWeights } : {}),
+        ...(variantWeights ? { variantWeights } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
         ...(sliceStandIn !== undefined ? { sliceStandIn } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
