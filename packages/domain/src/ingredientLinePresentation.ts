@@ -322,6 +322,9 @@ const SPOON_RATHER_THAN_SCALE_GRAMS = 15;
 /** Det man heller måler i et målebeger enn på en vekt. */
 const LIQUID = /(?:melk|fløte|vann|juice|saft|kraft|buljong|vin|eddik)$/iu;
 
+/** Er varen flytende (melk, vann, kraft)? Bestemt av navnet, som også brukes når tettheten mangler. */
+export const isLiquidName = (name: string): boolean => LIQUID.test(name);
+
 /** Gram per ml som er mulig for det vi måler slik, når tettheten er ukjent: tørkede urter til sirup og salt. */
 const POSSIBLE_DENSITY = { liquid: [0.85, 1.35], other: [0.1, 1.6] } as const;
 /** Så mye kan vekten avvike fra målet når tettheten er kjent. Skjemål er runde tall. */
@@ -359,7 +362,7 @@ export function practicalMeasure(
   if (displayUnit !== "g" || displayQuantity === undefined || sourceLines.length !== 1)
     return undefined;
   const measure = sourceMeasure(sourceLines[0]!);
-  const isLiquid = LIQUID.test(canonicalName);
+  const isLiquid = isLiquidName(canonicalName);
   if (measure === undefined) return undefined;
   const { quantity, unit, ml } = measure;
   const isEasier = isLiquid || (unit !== "ml" && displayQuantity < SPOON_RATHER_THAN_SCALE_GRAMS);

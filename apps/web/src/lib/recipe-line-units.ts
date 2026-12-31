@@ -12,38 +12,17 @@
  */
 
 import {
+  countedUnitText,
   displayUnitOptions,
-  ML_PER_SS,
-  ML_PER_TS,
-  type CanonicalQuantity,
+  scaledCanonical,
   type DisplayUnit,
   type DisplayUnitOption,
-  type PracticalMeasure,
+  type IngredientPack,
+  type QuantityLine,
 } from "@etisk-mat/domain";
 
 /** Minimal linjeform veksleren trenger (strukturell delmengde av `RecipeIngredientView`). */
-export interface CycleLine {
-  displayUnit?: DisplayUnit;
-  displayQuantity?: number;
-  /** Nedre verdi når kilden oppgir et intervall («2–3 skiver»). */
-  displayQuantityMin?: number;
-  /** Telt delenhet, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
-  countedUnit?: string;
-  /** Linjens egen kanoniske masse i gram (oppgitt direkte, canonicalUnit «g»). */
-  canonicalGrams?: number;
-  /** Linjens egen kanoniske VOLUM i ml (oppgitt direkte, canonicalUnit «ml»). */
-  canonicalMl?: number;
-  /** Standardvekt per HEL vare (ingrediensnivå). */
-  gramPerPiece?: number;
-  /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123). */
-  gramPerCountedUnit?: Record<string, number>;
-  /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-veksling. */
-  densityGramPerMl?: number;
-  /** Et mål som er lettere å bruke enn vekten, når kilden oppgir det (`practicalMeasure`). Vises først. */
-  practicalMeasure?: PracticalMeasure;
-  /** Mengden er kildens egen, i metriske mål (`isMetricInSource`). */
-  isMetricInSource?: boolean;
-}
+export type CycleLine = QuantityLine;
 
 /** Grov enhetstype, brukt til å finne det komplementære målet (masse↔volum). */
 export type UnitKind = "mass" | "volume" | "count";
@@ -69,6 +48,10 @@ export interface LineUnitOption {
   derived: boolean;
   /** Kildens eget metriske mål, som ikke avrundes slik en omregnet mengde gjør. */
   isExact?: true;
+  /** Mengden er alt valgt av motoren for praktiske mengder (#998), og avrundes ikke en gang til. */
+  isPractical?: true;
+  /** Hele pakninger mengden består av. */
+  pack?: IngredientPack;
   kind: UnitKind;
 }
 
@@ -81,47 +64,6 @@ function kindOf(unit: DisplayUnit): UnitKind {
   if (unit === "stk") return "count";
   if (unit === "g") return "mass";
   return "volume";
-}
-
-/** Kanonisk mengde for en ikke-`stk`-linje (g beholdes; ts/ss → ml). */
-function nonStkCanonical(
-  unit: Exclude<DisplayUnit, "stk">,
-  scaledQuantity: number,
-): CanonicalQuantity {
-  switch (unit) {
-    case "g":
-      return { quantity: scaledQuantity, unit: "g" };
-    case "ml":
-      return { quantity: scaledQuantity, unit: "ml" };
-    case "ts":
-      return { quantity: scaledQuantity * ML_PER_TS, unit: "ml" };
-    case "ss":
-      return { quantity: scaledQuantity * ML_PER_SS, unit: "ml" };
-  }
-}
-
-/**
- * Kanonisk mengde for en `stk`-linje, skalert med porsjonene. Følger SAMME prioritering som skåringen
- * (`mass.ts`): linjens egen kanoniske mengde (gram ELLER volum, oppgitt direkte) går FORAN standardvekt
- * per HEL vare (`gramPerPiece`) – ellers ville en stk-linje med kanonisk volum og en urelatert hel-
- * vare-vekt vist/avrundet mot feil masse (Codex P2). `gramPerPiece` gjelder KUN hele stykker, aldri en
- * telt delenhet (`countedUnit`) uten eksplisitt mengde (ADR 0099). `null` ⇒ ingen mengde kjent.
- */
-function stkCanonical(line: CycleLine, scale: number): CanonicalQuantity | null {
-  if (line.canonicalGrams != null) return { quantity: line.canonicalGrams * scale, unit: "g" };
-  if (line.canonicalMl != null) return { quantity: line.canonicalMl * scale, unit: "ml" };
-  if (line.countedUnit == null && line.gramPerPiece != null && line.displayQuantity != null) {
-    return { quantity: line.displayQuantity * scale * line.gramPerPiece, unit: "g" };
-  }
-  // Telt delenhet (ADR 0099/0123): kildebelagt standardvekt PER DELENHET (aldri hel-vare-vekten). Speiler
-  // masselagets delenhet-gren, så «2 fedd» veksler til «6 g» (2 × 3 g/fedd) ved gjeldende skala.
-  if (line.countedUnit != null && line.displayQuantity != null) {
-    const gramsPerCountedUnit = line.gramPerCountedUnit?.[line.countedUnit];
-    if (gramsPerCountedUnit != null && gramsPerCountedUnit > 0) {
-      return { quantity: line.displayQuantity * scale * gramsPerCountedUnit, unit: "g" };
-    }
-  }
-  return null;
 }
 
 /** Flytter den oppgitte (authored) enheten først i lista, så standardvisningen matcher kilden. */
@@ -159,7 +101,7 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
     unit: option.unit,
     key: lineUnitKey(option.unit, option.countedUnit),
     countedUnit: option.countedUnit,
-    label: option.countedUnit ?? option.unit,
+    label: countedUnitText(option.countedUnit, option.quantity) ?? option.unit,
     quantity: option.quantity,
     ...minimumOf(option.quantity),
     derived: option.derived,
@@ -171,13 +113,13 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
       unit: "stk",
       key: lineUnitKey("stk", line.countedUnit),
       countedUnit: line.countedUnit,
-      label: line.countedUnit ?? "stk",
+      label: countedUnitText(line.countedUnit, scaledQuantity) ?? "stk",
       quantity: scaledQuantity,
       ...minimumOf(scaledQuantity),
       derived: false,
       kind: "count",
     };
-    const canonical = stkCanonical(line, scale);
+    const canonical = scaledCanonical(line, scale);
     if (canonical == null) return [authored];
     const options = displayUnitOptions(canonical, { densityGramPerMl: line.densityGramPerMl });
     return [authored, ...options.filter((option) => option.unit !== "stk").map(toOption)];
@@ -186,7 +128,7 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
   // Masse-/volum-skrevet linje: send også delenhet-standardvektene (ADR 0123), så en linje skrevet i
   // gram («6 g» hvitløk) får «fedd»-alternativet ved siden av g. De to strukturelt-`stk`-visningene –
   // hel vare (`gramPerPiece`) og delenhet (`gramPerCountedUnit`) – skilles nå på `countedUnit`-nøkkelen.
-  const canonical = nonStkCanonical(authoredUnit, scaledQuantity);
+  const canonical = scaledCanonical(line, scale)!;
   const options = displayUnitOptions(canonical, {
     densityGramPerMl: line.densityGramPerMl,
     gramPerPiece: line.gramPerPiece,

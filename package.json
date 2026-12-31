@@ -36,6 +36,7 @@
     "agent": "pnpm --filter @etisk-mat/worker run agent",
     "pipeline": "pnpm --filter @etisk-mat/worker run pipeline",
     "kall": "pnpm --silent --filter @etisk-mat/agent-api run kall",
+    "mengder:rapport": "vite-node -c vitest.config.ts apps/web/scripts/mengderapport.ts --",
     "adr:ny": "pnpm --silent --filter @etisk-mat/adr run ny"
   },
   "devDependencies": {
@@ -48,6 +49,7 @@
     "prettier": "^3.9.1",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.1",
+    "vite-node": "^2.1.9",
     "vitest": "^2.1.8"
   }
 }

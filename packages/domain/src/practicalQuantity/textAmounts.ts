@@ -1,0 +1,354 @@
+import {
+  fractionText,
+  lookupUnit,
+  normalizeQuantityText,
+  NUMBER,
+  RANGE_LINK,
+  readLeadingNumber,
+  SINGLE,
+} from "../quantityNotation";
+import type { DisplayUnit } from "../units";
+import { countedUnitOf, countedUnitText } from "./countedUnits";
+import { nearestPracticalAmount, type PracticalQuantity } from "./engine";
+import type { QuantityLine } from "./line";
+
+/**
+ * Mengder skrevet i notater og steg: «eller 2 små italienske auberginer», «kok opp 1,5 liter vann» (#998). Teksten i
+ * oppskriften beholdes. Her får hvert tall ett av tre svar, og de som avhenger av porsjonene, regnes om når teksten
+ * vises. Et tall ingen regel kjenner, er `unknown`: da står teksten urørt, og testen over alle oppskriftene stopper.
+ */
+export type TextAmountRole =
+  /** Regnes om med porsjonene. */
+  | "scales"
+  /** Er mengden på en ingredienslinje, og viser det linjen viser. */
+  | "line"
+  /** Antall pakninger. Regnes fra mengden på linjen, så teksten viser det ikke. */
+  | "pack"
+  /** Tid, størrelse, forhold og mengde per stykk eller person. */
+  | "fixed"
+  | "unknown";
+
+export interface TextAmount {
+  start: number;
+  /** Slutten på tallet og enheten. */
+  end: number;
+  /** Teksten fra tallet og ut enheten: «1,5 liter». */
+  text: string;
+  value: number;
+  /** Nedre verdi når teksten oppgir et intervall. */
+  valueMin?: number;
+  /** Enheten slik den står. */
+  unitText?: string;
+  role: TextAmountRole;
+  /** Linjen tallet følger. */
+  lineIndex?: number;
+}
+
+export interface TextAmountContext {
+  lines: readonly QuantityLine[];
+  /** Linjen notatet står på. Utelatt for et steg. */
+  ownLine?: number;
+  /** Linjene steget bruker. De går foran de andre når samme mengde står på flere. */
+  stepLines?: readonly number[];
+  /** Utdrag der tallene står fast, fra `data/quantities/recipes.json`. */
+  fixedAmounts?: readonly string[] | undefined;
+}
+
+const AMOUNT = new RegExp(NUMBER, "gu");
+const RANGE = new RegExp(`^(${SINGLE})\\s*${RANGE_LINK}\\s*(${SINGLE})$`, "u");
+const PACK_WORD =
+  /^(?:boks(?:er)?|pakker?|poser?|kartong(?:er)?|begre?|flasker?|tuber?|bunt(?:er)?|esker?|kurver?|nett)(?!\p{L})/iu;
+/** Tid, temperatur, størrelse, andel og energi. */
+const NOT_AN_AMOUNT =
+  /^\s*(?:cm|mm|centimeter|millimeter|min(?:utt(?:er|ene)?)?|sek(?:und(?:er)?)?|timer?|døgn|dager?|uker?|°|grader|%|prosent|[×x]|kcal|watt|w)(?!\p{L})|^\s*[°%×]/iu;
+const ABOUT = String.raw`(?:(?:minst|omtrent|ca\.?|cirka|rundt|drøyt|knapt)\s*)?$`;
+/** «25 × 35 cm», «à 400 g», «steg 3», og størrelsen på utstyr og emner: «saktekoker på 3,5 liter», «boller på 1 ss». */
+const FIXED_BEFORE = new RegExp(
+  String.raw`(?:[×x]|(?<!\p{L})(?:à|steg|trinn|nivå)|(?:koker|gryt|kjel|pann|form|boll|skål|mugg|kann|glass|boks|kul|kak|emn|bit|skiv|stykk|terning)(?:e|a|en|er|ene|et)?\s+på)\s*${ABOUT}`,
+  "iu",
+);
+/** «Hell over 5 dl kokende vann», «spe på 2 ss kokevann», «i minst 3 liter vann». */
+const POURED_BEFORE = new RegExp(
+  String.raw`(?<!\p{L})(?:over|minst|(?:hell|spe|slå|ha|øs|tøm|fyll|dryss|drypp|skvett)\s+(?:\p{L}+\s+)?på)\s*${ABOUT}`,
+  "iu",
+);
+/** Et tall etter disse ordene kan være både en mengde og en størrelse. */
+const UNCLEAR_BEFORE = new RegExp(String.raw`(?<!\p{L})(?:på|over|minst)\s*${ABOUT}`, "iu");
+/** «Skjær i omtrent 5 skiver» er en deling. «Kok i 1,5 liter vann» er en mengde. */
+const DIVIDED_INTO = /(?<!\p{L})i\s+(?:(?:omtrent|ca\.?|cirka)\s*)?$/iu;
+/** Mengden gjelder ett stykke, én person eller én skål. */
+const PER_ITEM = /(?<!\p{L})(?:per|pr\.?|hver|hvert)(?!\p{L})/iu;
+/** «¾ av tomatens vekt», «halvparten av …». */
+const SHARE_OF = /^\s*(?:av|of)\s/iu;
+const PACK_CONTENT = /vanlig norsk[t]? \p{L}+,\s*$/iu;
+/** Ord foran et antall som sier at det er en mengde: «eller 2», «start med 3», «saft av ½ lime». */
+const AMOUNT_BEFORE =
+  /(?<!\p{L})(?:eller|og|med|av|begynn|start|til|ta|bruk|vei opp|mål opp|klipp|ca\.?|omtrent)\s*$/iu;
+/** Notatet sier hvor stor del av varen antallet er: «halvt hode». */
+const PART_OF_ITEM = /^(halvt?|halv|helt?|hel)\s+(hode|brød|knoll|bunt)$/iu;
+
+const numberOf = (text: string): number | undefined => {
+  const read = readLeadingNumber(normalizeQuantityText(text));
+  return read && read.rest.trim() === "" ? read.value : undefined;
+};
+
+interface Measured {
+  unit: DisplayUnit;
+  /** Så mange av `unit` det er i én av enhetene i teksten: 1 liter er 1000 ml. */
+  factor: number;
+  /** Delen som telles, i entall: «skive» for «skiver». */
+  countedUnit?: string;
+}
+
+function measureOf(unitText: string | undefined): Measured {
+  const unit = unitText?.toLowerCase();
+  if (unit === "ts" || unit === "ss") return { unit, factor: 1 };
+  const known = unit === undefined ? undefined : lookupUnit(unit);
+  if (known) return { unit: known.unit, factor: known.factor };
+  const countedUnit = unit === "stk" ? undefined : countedUnitOf(unit);
+  return { unit: "stk", factor: 1, ...(countedUnit === undefined ? {} : { countedUnit }) };
+}
+
+const same = (a: number | undefined, b: number | undefined): boolean =>
+  a === b || (a !== undefined && b !== undefined && Math.abs(a - b) < 0.011 * Math.max(a, b));
+
+/** Er mengden i teksten den samme som linjens egen? */
+function isLineAmount(
+  line: QuantityLine | undefined,
+  { unit, factor, countedUnit }: Measured,
+  value: number,
+  valueMin: number | undefined,
+): boolean {
+  if (line?.displayQuantity === undefined || line.displayUnit !== unit) return false;
+  if (line.countedUnit !== countedUnit) return false;
+  return (
+    same(value * factor, line.displayQuantity) &&
+    (valueMin === undefined || same(valueMin * factor, line.displayQuantityMin))
+  );
+}
+
+/** Leddet tallet står i, frem til neste punktum, semikolon eller komma. */
+const clauseAfter = (text: string): string =>
+  /^(?:[^.;,]|(?<=\d)[.,](?=\d))*/u.exec(text)?.[0] ?? "";
+
+function isInside(text: string, start: number, end: number, excerpts: readonly string[]): boolean {
+  return excerpts.some((excerpt) => {
+    for (let at = text.indexOf(excerpt); at >= 0; at = text.indexOf(excerpt, at + 1)) {
+      if (at <= start && end <= at + excerpt.length) return true;
+    }
+    return false;
+  });
+}
+
+/** Hvert tall i teksten, og om det skal følge porsjonene. Ren funksjon. */
+export function findTextAmounts(text: string, context: TextAmountContext): TextAmount[] {
+  const { lines, ownLine, stepLines = [], fixedAmounts = [] } = context;
+  return [...text.matchAll(AMOUNT)].map((match): TextAmount => {
+    const start = match.index;
+    const before = text.slice(0, start);
+    const afterNumber = text.slice(start + match[0].length);
+    const range = RANGE.exec(match[0]);
+    const value = numberOf(range?.[2] ?? match[0]) ?? Number.NaN;
+    const valueMin = range ? numberOf(range[1]!) : undefined;
+    const word = /^\s*(\p{L}+)/u.exec(afterNumber);
+    const isUnit =
+      word !== null &&
+      (lookupUnit(word[1]!) !== undefined ||
+        /^(?:stk|fedd)$/iu.test(word[1]!) ||
+        // «4 skiver» er bare en enhet når en linje telles i skiver. Ellers kan det være noe man lager.
+        (!PACK_WORD.test(word[1]!) &&
+          lines.some(({ countedUnit }) => countedUnit === countedUnitOf(word[1]))));
+    const end = start + match[0].length + (isUnit ? word[0].length : 0);
+    const unitText = isUnit ? word[1] : undefined;
+    const amount = {
+      start,
+      end,
+      text: text.slice(start, end),
+      value,
+      ...(valueMin === undefined ? {} : { valueMin }),
+      ...(unitText === undefined ? {} : { unitText }),
+    };
+    const role = (kind: TextAmountRole, lineIndex?: number): TextAmount => ({
+      ...amount,
+      role: kind,
+      ...(lineIndex === undefined ? {} : { lineIndex }),
+    });
+
+    if (isInside(text, start, end, fixedAmounts)) return role("fixed");
+    if (!Number.isFinite(value)) return role("unknown");
+    if (NOT_AN_AMOUNT.test(afterNumber) || PACK_CONTENT.test(before)) return role("fixed");
+
+    const measure = measureOf(unitText);
+    const matches = (index: number) => isLineAmount(lines[index], measure, value, valueMin);
+    // «til sammen 200 g» og «4 ss» alene i et ledd er linjens egen mengde i et annet mål.
+    if (ownLine !== undefined) {
+      const segment = (/[^;]*$/u.exec(before)?.[0] ?? "").trim();
+      const rest = /^[^;]*/u.exec(text.slice(end))![0].trim();
+      const isWholeSegment = /^(?:til sammen)?$/u.test(segment) && /^(?:til sammen)?$/u.test(rest);
+      if (unitText !== undefined && (isWholeSegment || matches(ownLine)))
+        return role("line", ownLine);
+      if (segment === "" && PACK_WORD.test(afterNumber.trimStart())) {
+        const pack = /^\s*\p{L}+/u.exec(afterNumber)![0];
+        return { ...role("pack", ownLine), end: start + match[0].length + pack.length };
+      }
+    }
+    if (PER_ITEM.test(clauseAfter(afterNumber)) || SHARE_OF.test(afterNumber)) {
+      // «1 ts av dillblandingen» er en mengde. «¾ av tomatens vekt» er et forhold.
+      if (unitText === undefined || PER_ITEM.test(clauseAfter(afterNumber))) return role("fixed");
+    }
+    if (ownLine === undefined && unitText !== undefined) {
+      const index = [...stepLines, ...lines.keys()].find(matches);
+      if (index !== undefined) return role("line", index);
+    }
+    if (FIXED_BEFORE.test(before) || (measure.unit === "stk" && DIVIDED_INTO.test(before)))
+      return role("fixed");
+    if (UNCLEAR_BEFORE.test(before))
+      return role(unitText !== undefined && POURED_BEFORE.test(before) ? "scales" : "unknown");
+    if (unitText !== undefined) return role("scales");
+    return AMOUNT_BEFORE.test(before) ||
+      /^\s*(?:ark|stykker|porsjoner)(?!\p{L})/iu.test(afterNumber)
+      ? role("scales")
+      : role("unknown");
+  });
+}
+
+/** Tallet slik det skrives i løpende tekst: «1½», «0,5», «250». */
+export function quantityNumberText(
+  quantity: number,
+  unit: DisplayUnit | "liter" | "kg" | "dl",
+): string {
+  const usesFraction = unit === "ts" || unit === "ss" || unit === "stk";
+  return (
+    (usesFraction ? fractionText(quantity) : undefined) ??
+    String(Number(quantity.toPrecision(4))).replace(".", ",")
+  );
+}
+
+/** Flertall til entall for det som telles i teksten: «2 små auberginer» → «1 liten aubergine». */
+function inSingular(words: string): string {
+  return words
+    .replace(/(?<!\p{L})små(?!\p{L})/u, "liten")
+    .replace(/(?<!\p{L})store(?!\p{L})/u, "stor")
+    .replace(/(\p{L}{3,}sk)e(?!\p{L})/u, "$1")
+    .replace(/(\p{L}*(?:chili))er(?!\p{L})/u, "$1")
+    .replace(/(\p{L}{3,}(?:gin|rot))er(?!\p{L})/u, (_, stem: string) =>
+      stem.endsWith("gin") ? `${stem}e` : stem,
+    );
+}
+
+export interface TextScaling {
+  /** Ønsket mengde mat delt på oppskriftens egen. */
+  scale: number;
+  /** De valgte mengdene, i samme rekkefølge som linjene. `null` for linjer uten mengde. */
+  quantities: readonly (PracticalQuantity | null)[];
+}
+
+const BIG_UNITS = ["liter", "l", "dl", "kg"] as const;
+
+/** Mengden i teksten ved valgt porsjonstall, med enheten. */
+function amountTextFor(
+  amount: TextAmount,
+  { scale, quantities }: TextScaling,
+  ownFactor: number,
+): string {
+  const { value, valueMin, unitText, role, lineIndex } = amount;
+  const chosen = lineIndex === undefined ? null : (quantities[lineIndex] ?? null);
+  const { unit, factor, countedUnit } = measureOf(unitText);
+  const labelFor = (quantity: number) =>
+    unitText === undefined ? "" : ` ${countedUnitText(countedUnit, quantity) ?? unitText}`;
+  const isMeasure = (other: DisplayUnit) => other === "ml" || other === "ts" || other === "ss";
+  if (
+    role === "line" &&
+    chosen &&
+    chosen.countedUnit === countedUnit &&
+    (chosen.unit === unit || (isMeasure(chosen.unit) && isMeasure(unit)))
+  ) {
+    const sameUnit = chosen.unit === unit;
+    const convert = (quantity: number) =>
+      quantityNumberText(
+        sameUnit ? quantity / factor : quantity,
+        sameUnit ? displayUnitFor(unitText, unit) : chosen.unit,
+      );
+    const low = valueMin === undefined ? undefined : chosen.quantityMin;
+    return `${low === undefined ? "" : `${convert(low)}–`}${convert(chosen.quantity)}${sameUnit ? labelFor(chosen.quantity) : ` ${chosen.unit}`}`;
+  }
+  const lineFactor = role === "line" ? (chosen?.factor ?? 1) : ownFactor;
+  const scaled = (quantity: number) => {
+    const near = nearestPracticalAmount(quantity * factor * scale * lineFactor, unit);
+    // «3 ss» blir «90 ml» først når det er mye. Teksten beholder enheten sin når den kan.
+    const inTextUnit = near.unit === unit;
+    return {
+      number: quantityNumberText(
+        inTextUnit ? near.quantity / factor : near.quantity,
+        inTextUnit ? displayUnitFor(unitText, unit) : near.unit,
+      ),
+      label: inTextUnit ? labelFor(near.quantity) : ` ${near.unit}`,
+    };
+  };
+  const high = scaled(value);
+  const low = valueMin === undefined ? undefined : scaled(valueMin);
+  if (low === undefined || (low.number === high.number && low.label === high.label))
+    return `${high.number}${high.label}`;
+  return low.label === high.label
+    ? `${low.number}–${high.number}${high.label}`
+    : `${low.number}${low.label}–${high.number}${high.label}`;
+}
+
+const displayUnitFor = (
+  unitText: string | undefined,
+  unit: DisplayUnit,
+): DisplayUnit | "liter" | "kg" | "dl" => {
+  const big = BIG_UNITS.find((candidate) => candidate === unitText?.toLowerCase());
+  return big === "l" ? "liter" : (big ?? unit);
+};
+
+/**
+ * Teksten med mengdene for valgt porsjonstall. Uendret når ingenting er skalert, bortsett fra at antall pakninger ikke
+ * vises: «1 boks, med væsken» blir «med væsken». Ren funksjon.
+ */
+export function scaleTextAmounts(
+  text: string,
+  context: TextAmountContext,
+  scaling: TextScaling,
+): string {
+  const { ownLine } = context;
+  const own = ownLine === undefined ? null : (scaling.quantities[ownLine] ?? null);
+  const isOriginal = Math.abs(scaling.scale - 1) < 1e-9;
+  let result = "";
+  let position = 0;
+  for (const amount of findTextAmounts(text, context)) {
+    if (amount.start < position) continue;
+    if (amount.role === "pack") {
+      result += text.slice(position, amount.start);
+      position = amount.end + (/^\s*[,;]?\s*/u.exec(text.slice(amount.end))?.[0].length ?? 0);
+      continue;
+    }
+    if (isOriginal || (amount.role !== "scales" && amount.role !== "line")) continue;
+    const shown = amountTextFor(amount, scaling, own?.factor ?? 1);
+    result += `${text.slice(position, amount.start)}${shown}`;
+    position = amount.end;
+    const becameOne =
+      amount.unitText === undefined && amount.value > 1 && /^(?:1|[½¼¾⅛])$/u.test(shown);
+    if (becameOne) {
+      const words = /^(?:\s\p{L}+){1,3}/u.exec(text.slice(position))?.[0] ?? "";
+      result += inSingular(words);
+      position += words.length;
+    }
+  }
+  result += text.slice(position);
+  if (own === null || isOriginal) return result.trim();
+  return result
+    .split("; ")
+    .map((segment) => partOfItemText(segment, own.quantity))
+    .join("; ")
+    .trim();
+}
+
+/** «Halvt hode» ved siden av «2 stk» blir «hele hoder». */
+function partOfItemText(segment: string, quantity: number): string {
+  const [, , item] = PART_OF_ITEM.exec(segment.trim()) ?? [];
+  if (item === undefined) return segment;
+  if (quantity === 0.5) return `halvt ${item}`;
+  if (quantity === 1) return `helt ${item}`;
+  return quantity > 1 ? `hele ${item === "brød" ? item : `${item}r`}` : item;
+}

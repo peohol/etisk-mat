@@ -113,8 +113,8 @@ describe("buildLineUnitCycle", () => {
       buildLineUnitCycle(bread, scale).map(
         (o) => `${quantityText(o.quantity, o.quantityMin, fmtQty)} ${o.label}`,
       );
-    expect(shown(1)).toEqual(["2–3 skive", "80–120 g"]);
-    expect(shown(2)).toEqual(["4–6 skive", "160–240 g"]);
+    expect(shown(1)).toEqual(["2–3 skiver", "80–120 g"]);
+    expect(shown(2)).toEqual(["4–6 skiver", "160–240 g"]);
     expect(lineComplementaryAside(buildLineUnitCycle(bread, 1), "stk:skive")).toEqual({
       value: 120,
       minimum: 80,
