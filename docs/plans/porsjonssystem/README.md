@@ -260,7 +260,7 @@ Risikoen er høyest i steg 3, der tall på nettstedet endres. Derfor full kontro
 
 ## 12. Beslutninger for Peder
 
-Vi anbefaler ja til alle fire. De kan besvares samlet.
+Vi anbefaler ja til alle fire. Punkt 1, 2 og 4 trengs før byggingen starter. Punkt 3 gjelder nye oppskrifter og kan vente til agentflyten er bygget (steg 3). De ti rettene her dekkes av punkt 1.
 
 1. **Retningen (modell E).** Appen bruker sin egen standardporsjon, og kildens tall bevares og vises. *Alternativet er å beholde kildens tall og bare rette feil. Da består forskjellene.*
 2. **Referansene og regelen** i del 4 og 6 blir vedtatt metode, med versjonsnummer. 600 kcal til middag er et valg i nedre del av spennet i kildene. *Valget av referanse betyr lite, men grensene betyr noe: Med 650 og uendrede grenser endres ingen forslag. Flyttes grensene i
