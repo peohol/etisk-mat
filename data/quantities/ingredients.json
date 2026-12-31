@@ -1,1 +1,1731 @@
-{}
+{
+  "ing-bonnespirer": {
+    "name": "Bønnespirer",
+    "sensitivity": "low",
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-brodsmuler": {
+    "name": "Brødsmuler",
+    "sensitivity": "low",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-brune-linser": {
+    "name": "Brune linser",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-brunt-sukker": {
+    "name": "Brunt sukker",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-challah": {
+    "name": "Challah",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-chili": {
+    "name": "Chilipepper",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "For mye kan ikke tas ut igjen. Styrken varierer uansett mye."
+  },
+  "ing-chiliflak": {
+    "name": "Chiliflak",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterke krydder: heller litt for lite."
+  },
+  "ing-creme-fraiche": {
+    "name": "Crème fraîche",
+    "sensitivity": "low",
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "beger",
+        "netGrams": 300,
+        "ean": "7038010004926",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-dijonsennep": {
+    "name": "Dijonsennep",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-fersk-mozzarella": {
+    "name": "Fersk mozzarella",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "high",
+    "basis": "judged",
+    "comment": "Restene ligger i lake og holder seg kort."
+  },
+  "ing-frosne-erter": {
+    "name": "Frosne erter",
+    "sensitivity": "low",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-gronnsakskraft": {
+    "name": "Grønnsakskraft",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-hermetisk-sopp": {
+    "name": "Hermetisk sopp",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.2
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "boks",
+        "netGrams": 184,
+        "drainedGrams": 114.08,
+        "ean": "7311041084380",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged",
+    "comment": "Avrent vekt er regnet av andelen produsenten oppgir i ingredienslisten, og er en tilnærming."
+  },
+  "ing-hermetiske-kikerter": {
+    "name": "Hermetiske kikerter",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.15
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "boks",
+        "netGrams": 380,
+        "drainedGrams": 228,
+        "ean": "7311041085028",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged",
+    "comment": "Avrent vekt er regnet av andelen produsenten oppgir i ingredienslisten, og er en tilnærming."
+  },
+  "ing-hvitvin": {
+    "name": "Hvitvin",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-italiensk-krydder": {
+    "name": "Italiensk krydder",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-kajennepepper": {
+    "name": "Kajennepepper",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterke krydder: heller litt for lite."
+  },
+  "ing-kalvekjott": {
+    "name": "Kalvekjøtt",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
+  },
+  "ing-kjernemelk": {
+    "name": "Kjernemelk",
+    "sensitivity": "moderate",
+    "leftover": "medium",
+    "packs": [
+      {
+        "unit": "kartong",
+        "netMl": 500,
+        "ean": "7090058690523",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-kokosmelk": {
+    "name": "Kokosmelk",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.2
+    },
+    "counts": [
+      {
+        "unit": "boks",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-kokt-ris": {
+    "name": "Ris",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-krydder-til-stekt-ris": {
+    "name": "Krydder til stekt ris",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-kylling": {
+    "name": "Kylling",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
+  },
+  "ing-kyllingfilet": {
+    "name": "Kyllingfilet",
+    "sensitivity": "moderate",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Én filet per person. Hele fileter foran rund vekt."
+  },
+  "ing-laks": {
+    "name": "Laks",
+    "sensitivity": "moderate",
+    "counts": [
+      {
+        "unit": "filet",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "basis": "judged",
+    "comment": "Én filet per person når oppskriften teller fileter, ellers vekt."
+  },
+  "ing-limesaft": {
+    "name": "Limesaft",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Syre: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-lonnesirup": {
+    "name": "Lønnesirup",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-lysing": {
+    "name": "Lysing",
+    "sensitivity": "moderate",
+    "counts": [
+      {
+        "unit": "filet",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "basis": "judged",
+    "comment": "Én filet per person når oppskriften teller fileter, ellers vekt."
+  },
+  "ing-mozzarella": {
+    "name": "Mozzarella",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.2
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-agurk": {
+    "name": "Agurk",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-appelsinskall": {
+    "name": "Appelsinskall",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-asparges": {
+    "name": "Asparges",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "bunt",
+        "divisible": "half"
+      },
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-mvt-aubergine": {
+    "name": "Aubergine",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "high",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-avokado": {
+    "name": "Avokado",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.3,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "high",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-bakepulver": {
+    "name": "Bakepulver",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "±5 % lar seg ikke måle med skje. I bakst gjelder oppskriftens presisjon."
+  },
+  "ing-mvt-balsamicoeddik": {
+    "name": "Balsamicoeddik",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-mvt-banan": {
+    "name": "Banan",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-basilikum": {
+    "name": "Basilikum",
+    "sensitivity": "very_low",
+    "counts": [
+      {
+        "unit": "blad",
+        "divisible": "whole"
+      },
+      {
+        "unit": "bunt",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "high",
+    "basis": "judged",
+    "comment": "Rund av til 5 blader over 10, og til 10 over 30."
+  },
+  "ing-mvt-brokkoli": {
+    "name": "Brokkoli",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-mvt-bulgurgryn": {
+    "name": "Bulgurgryn",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-cashewnotter": {
+    "name": "Cashewnøtter",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-cherrytomat": {
+    "name": "Cherrytomat",
+    "sensitivity": "low",
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-dill": {
+    "name": "Dill",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-mvt-egg": {
+    "name": "Egg",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Alltid hele egg, også stort eller lite."
+  },
+  "ing-mvt-eplecidereddik": {
+    "name": "Eplecidereddik",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-mvt-erter": {
+    "name": "Erter",
+    "sensitivity": "low",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-estragon": {
+    "name": "Estragon",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-feta": {
+    "name": "Feta",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.2
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-gulost": {
+    "name": "Gulost",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.2
+    },
+    "leftover": "low",
+    "basis": "judged",
+    "counts": [
+      {
+        "unit": "skive",
+        "divisible": "half"
+      }
+    ]
+  },
+  "ing-mvt-gulrot": {
+    "name": "Gulrot",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.35,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-gurkemeie": {
+    "name": "Gurkemeie",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-havregryn": {
+    "name": "Havregryn",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-havsalt": {
+    "name": "Havsalt",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "For mye kan ikke tas ut igjen, for lite rettes ved bordet. Uten ⅓ og ⅔ ts trengs dette spillerommet for å treffe et skjemål."
+  },
+  "ing-mvt-hermetisk-mais": {
+    "name": "Hermetisk mais",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.2
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "boks",
+        "netGrams": 340,
+        "drainedGrams": 285.6,
+        "ean": "7311041013601",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged",
+    "comment": "Avrent vekt er regnet av andelen produsenten oppgir i ingredienslisten, og er en tilnærming."
+  },
+  "ing-mvt-hermetiske-tomater": {
+    "name": "Hermetiske tomater",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.15
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "boks",
+        "netGrams": 390,
+        "ean": "7311041049228",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      },
+      {
+        "unit": "boks",
+        "netGrams": 400,
+        "ean": "7032069716182",
+        "checkedAt": "2026-12-31",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged",
+    "comment": "Hele bokser tåles i gryter og sauser. For lite gir en tørr rett, derfor strengere nedover."
+  },
+  "ing-mvt-hodekal": {
+    "name": "Hodekål",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-honning": {
+    "name": "Honning",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-hvetemel": {
+    "name": "Hvetemel",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Strengere i bakst, der oppskriften er merket med presisjon."
+  },
+  "ing-mvt-hvitlok": {
+    "name": "Hvitløk",
+    "sensitivity": "very_low",
+    "counts": [
+      {
+        "unit": "fedd",
+        "divisible": "half"
+      },
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Fedd varierer svært mye i størrelse. Stk er et helt hode."
+  },
+  "ing-mvt-hvitlokspulver": {
+    "name": "Hvitløkspulver",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-jalape-o": {
+    "name": "Jalapeño",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "For mye kan ikke tas ut igjen. Styrken varierer uansett mye."
+  },
+  "ing-mvt-kalrot": {
+    "name": "Kålrot",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-kanel": {
+    "name": "Kanel",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "bit",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-karri": {
+    "name": "Karri",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-kidneybonner": {
+    "name": "Kidneybønner",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.15
+    },
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-mvt-kikerter": {
+    "name": "Kikerter",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-koriander": {
+    "name": "Koriander",
+    "sensitivity": "very_low",
+    "counts": [
+      {
+        "unit": "bunt",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-mvt-korianderfro": {
+    "name": "Korianderfrø",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-kremflote": {
+    "name": "Kremfløte",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "kartong",
+        "netMl": 300,
+        "ean": "7038010041914",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-mvt-lasagneplater": {
+    "name": "Lasagneplater",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-laurbaerblad": {
+    "name": "Laurbærblad",
+    "sensitivity": "very_low",
+    "tolerance": {
+      "up": 1,
+      "down": 0.5
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Hele blader som tas ut igjen. Aldri mindre enn ett."
+  },
+  "ing-mvt-loff": {
+    "name": "Loff",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "counts": [
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      },
+      {
+        "unit": "brød",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-lok": {
+    "name": "Løk",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.35,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged",
+    "comment": "Løk varierer mer i størrelse enn dette. Kvart løk bare når det trengs mindre enn én hel."
+  },
+  "ing-mvt-mais": {
+    "name": "Mais",
+    "sensitivity": "low",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-majones": {
+    "name": "Majones",
+    "sensitivity": "low",
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-mandler": {
+    "name": "Mandler",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-matflote": {
+    "name": "Matfløte",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "kartong",
+        "netMl": 300,
+        "ean": "7038010043291",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-mvt-melk": {
+    "name": "Melk",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-miso": {
+    "name": "Miso",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-mvt-muskatnott": {
+    "name": "Muskatnøtt",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterke krydder: heller litt for lite."
+  },
+  "ing-mvt-natron": {
+    "name": "Natron",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "±5 % lar seg ikke måle med skje. I bakst gjelder oppskriftens presisjon."
+  },
+  "ing-mvt-nellik": {
+    "name": "Nellik",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.5,
+      "down": 0.5
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Hele nelliker telles, og én mer eller mindre lar seg ikke unngå."
+  },
+  "ing-mvt-nepe": {
+    "name": "Nepe",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.35,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-oliven": {
+    "name": "Oliven",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-olivenolje": {
+    "name": "Olivenolje",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Romsligere enn klassen fordi halve spiseskjeer ellers ikke går opp for små mengder. Strengere der oljen er en stor del av retten."
+  },
+  "ing-mvt-oregano": {
+    "name": "Oregano",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-paprika": {
+    "name": "Paprika",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-paprika-gronn": {
+    "name": "Paprika, grønn",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-paprikapulver": {
+    "name": "Paprikapulver",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-parmesan": {
+    "name": "Parmesan",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.2
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-pastinakk": {
+    "name": "Pastinakk",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-peanottsmor": {
+    "name": "Peanøttsmør",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-pekannotter": {
+    "name": "Pekannøtter",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-pepper": {
+    "name": "Pepper",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-pepperrot": {
+    "name": "Pepperrot",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-persille": {
+    "name": "Persille",
+    "sensitivity": "very_low",
+    "counts": [
+      {
+        "unit": "bunt",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-mvt-pinjekjerner": {
+    "name": "Pinjekjerner",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-pitabrod": {
+    "name": "Pitabrød",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 480,
+        "ean": "5701014063658",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-mvt-plantebasert-middagsdeig": {
+    "name": "Plantebasert middagsdeig",
+    "sensitivity": "moderate",
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-mvt-potet": {
+    "name": "Potet",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.2
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Ikke vekt fra et visst antall: stykkvekten er 55 g, men flere oppskrifter mener store poteter."
+  },
+  "ing-mvt-rapsolje": {
+    "name": "Rapsolje",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Romsligere enn klassen fordi halve spiseskjeer ellers ikke går opp for små mengder. Strengere der oljen er en stor del av retten."
+  },
+  "ing-mvt-reker": {
+    "name": "Reker",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-mvt-rode-linser": {
+    "name": "Røde linser",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-rosiner": {
+    "name": "Rosiner",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-salt": {
+    "name": "Salt",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "For mye kan ikke tas ut igjen, for lite rettes ved bordet. Uten ⅓ og ⅔ ts trengs dette spillerommet for å treffe et skjemål."
+  },
+  "ing-mvt-sitron": {
+    "name": "Sitron",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-sitronsaft": {
+    "name": "Sitronsaft",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Syre: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-mvt-sjampinjong": {
+    "name": "Sjampinjong",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "whole"
+      }
+    ],
+    "weightFrom": {
+      "unit": "stk",
+      "count": 12
+    },
+    "leftover": "medium",
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 250,
+        "ean": "5905279573000",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-mvt-smor": {
+    "name": "Smør",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-solsikkeolje": {
+    "name": "Solsikkeolje",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Romsligere enn klassen fordi halve spiseskjeer ellers ikke går opp for små mengder. Strengere der oljen er en stor del av retten."
+  },
+  "ing-mvt-sotpotet": {
+    "name": "Søtpotet",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-soyasaus": {
+    "name": "Soyasaus",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-mvt-spisskummen": {
+    "name": "Spisskummen",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-squash": {
+    "name": "Squash",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "high",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-stangselleri": {
+    "name": "Stangselleri",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-mvt-sukker": {
+    "name": "Sukker",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-svarte-bonner": {
+    "name": "Svarte bønner",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.15
+    },
+    "leftover": "high",
+    "packs": [
+      {
+        "unit": "boks",
+        "netGrams": 380,
+        "drainedGrams": 231.8,
+        "ean": "7035620055928",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged",
+    "comment": "Avrent vekt er regnet av andelen produsenten oppgir i ingredienslisten, og er en tilnærming."
+  },
+  "ing-mvt-tofu": {
+    "name": "Tofu",
+    "sensitivity": "moderate",
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-mvt-tomat": {
+    "name": "Tomat",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      },
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-mvt-tomatpure": {
+    "name": "Tomatpuré",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.2,
+      "down": 0.2
+    },
+    "leftover": "medium",
+    "packs": [
+      {
+        "unit": "boks",
+        "netGrams": 140,
+        "ean": "7311040084794",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-mvt-torket-basilikum": {
+    "name": "Tørket basilikum",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-vann": {
+    "name": "Vann",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mvt-vannmelon": {
+    "name": "Vannmelon",
+    "sensitivity": "low",
+    "counts": [
+      {
+        "unit": "skive",
+        "divisible": "whole"
+      }
+    ],
+    "leftover": "medium",
+    "loose": true,
+    "basis": "judged"
+  },
+  "ing-oksekjott": {
+    "name": "Oksekjøtt",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
+  },
+  "ing-pak-choi": {
+    "name": "Pak choi",
+    "sensitivity": "low",
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-panko": {
+    "name": "Panko",
+    "sensitivity": "low",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-pasta": {
+    "name": "Pasta",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 500,
+        "ean": "7035620018930",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged"
+  },
+  "ing-pico-de-gallo": {
+    "name": "Pico de gallo",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-rodlok": {
+    "name": "Rødløk",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.35,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "quarter"
+      }
+    ],
+    "leftover": "low",
+    "loose": true,
+    "basis": "judged",
+    "comment": "Løk varierer mer i størrelse enn dette. Kvart løk bare når det trengs mindre enn én hel."
+  },
+  "ing-salat": {
+    "name": "Salat",
+    "sensitivity": "very_low",
+    "leftover": "high",
+    "basis": "judged"
+  },
+  "ing-salsa": {
+    "name": "Salsa",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-sjomat": {
+    "name": "Sjømat",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-sopp": {
+    "name": "Sopp",
+    "sensitivity": "low",
+    "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-spinat": {
+    "name": "Spinat",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "counts": [
+      {
+        "unit": "pakke",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Resten gjelder frossen spinat. Fersk spinat bør få egen ingrediens, med høy rest."
+  },
+  "ing-sterk-chilisaus": {
+    "name": "Sterk chilisaus",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-sukkerkulor": {
+    "name": "Sukkerkulør",
+    "sensitivity": "very_low",
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Bare farge."
+  },
+  "ing-svin-char-siu": {
+    "name": "Char siu (svin)",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
+  },
+  "ing-svinekjott": {
+    "name": "Svinekjøtt",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
+  },
+  "ing-tacokrydder": {
+    "name": "Tacokrydder",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-torsk": {
+    "name": "Torsk",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged"
+  },
+  "ing-vaniljeekstrakt": {
+    "name": "Vaniljeekstrakt",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "measure": "spoon",
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-vineddik": {
+    "name": "Vineddik",
+    "sensitivity": "high",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.25
+    },
+    "leftover": "none",
+    "basis": "judged",
+    "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
+  },
+  "ing-yoghurt": {
+    "name": "Yoghurt naturell",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "medium",
+    "packs": [
+      {
+        "unit": "beger",
+        "netGrams": 500,
+        "ean": "7038010055652",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
+    "basis": "judged",
+    "comment": "Ingen lest kilde gir dager etter åpning (#836)."
+  }
+}
