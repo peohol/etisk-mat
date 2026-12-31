@@ -187,6 +187,9 @@ export default async function CalendarPage({
             <Link href={`/kalender?fra=${addDays(first, DAYS_SHOWN)}`} className="em-linkbtn">
               Neste uke
             </Link>
+            <Link href="/handleliste" className="em-linkbtn">
+              Handleliste
+            </Link>
           </nav>
         ) : null}
       </div>

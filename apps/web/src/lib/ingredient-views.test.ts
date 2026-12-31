@@ -4,7 +4,7 @@ import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "./recipe-data";
 
 vi.mock("server-only", () => ({}));
-const { ingredientMeta } = await import("./shopping-list/shopping-list");
+const { ingredientMeta } = await import("./shopping-list/contributions");
 
 const recipe = (slug: string): Recipe => loadFallbackRecipes().find((r) => r.slug === slug)!;
 const viewWith = (slug: string, overrides: IngredientDisplayOverride[] = []) =>

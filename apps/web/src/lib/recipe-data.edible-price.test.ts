@@ -11,7 +11,7 @@ import { edibleFractionOf, SEED_BORROW_EXPANSION } from "@/data/ingredient-data-
 import { ingredientEdiblePrice, ingredientPriceView } from "@/data/ingredient-price";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
-import { shoppingContributions } from "@/lib/shopping-list/shopping-list";
+import { shoppingContributions } from "@/lib/shopping-list/contributions";
 
 /** Pris per spiselig kilo gjennom hele nettsiden (issue #645). Fasittallene er regnet for hånd. */
 const base = loadFallbackRecipes().find((recipe) => recipe.slug === "speilegg")!;

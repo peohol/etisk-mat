@@ -1691,6 +1691,102 @@ html[data-theme="dark"] {
   border-bottom: 1px solid var(--em-line);
   border-radius: 0;
 }
+/* Handlelista. Hele raden er trykkflate, så den er lett å treffe i butikken. */
+.emd-shop,
+.emd-shop__part {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.emd-shop__part > h2 {
+  font-size: 22px;
+}
+.emd-shop__part + .emd-shop__part,
+.emd-shop__part + .emd-shop {
+  margin-top: 36px;
+}
+.emd-shop__dishes,
+.emd-shoplist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.emd-shop__dishes {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.emd-shoplist .em-checkrow {
+  min-height: 44px;
+}
+.emd-shoprow__name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.emd-shoprow__name small {
+  font-size: 12.5px;
+  margin-left: 8px;
+}
+.em-checkrow :checked + .emd-shoprow__name {
+  text-decoration: line-through;
+  color: var(--em-ink-3);
+}
+.emd-shoprow__price {
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+/* Følger med nedover lista, så den synes der man krysser av. */
+.emd-shop__error {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 0;
+  background: var(--em-bg);
+}
+.em-card > .emd-shop__error {
+  background: inherit;
+}
+@media (min-width: 861px) {
+  .emd-shop__error {
+    top: 66px;
+  }
+}
+.emd-shop__part .em-listtitle + .em-muted {
+  font-size: 14px;
+}
+.emd-shopsum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 13.5px;
+}
+.emd-shop__add {
+  display: flex;
+  gap: 10px;
+}
+.emd-shop__add .em-input {
+  flex: 1;
+  min-width: 0;
+}
+.emd-shop__clear {
+  align-self: flex-start;
+  min-height: 44px;
+}
+.emd-shopdays {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 28px;
+  font-size: 14px;
+}
+.emd-shopdays .em-linkbtn {
+  min-height: 44px;
+}
+.emd-shopdays .em-seg {
+  max-width: 420px;
+  margin-bottom: 10px;
+}
 /* Forklaringer bak en knapp. */
 .em-notes__toggle {
   display: inline-flex;

@@ -14,6 +14,7 @@ const MIGRATIONS = [
   "20261228060000_meal_calendar_moves.sql",
   "20261228080000_meal_calendar_portions.sql",
   "20261228100000_meal_calendar_feedback.sql",
+  "20261231050000_calendar_shopping.sql",
 ].map((name) => new URL(`../../../../../supabase/migrations/${name}`, import.meta.url));
 const ANNE = "00000000-0000-4000-8000-00000000000a";
 const BO = "00000000-0000-4000-8000-00000000000b";
@@ -26,6 +27,8 @@ const PRIVATE_TABLES = [
   "dish_feedback",
   "dish_blocks",
   "meal_calendar_settings",
+  "shopping_purchases",
+  "shopping_items",
 ];
 const SERVER_TABLES = ["feature_switches", "recipe_snapshots"];
 
@@ -93,6 +96,10 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
   });
 
   const NOTE = `insert into dish_feedback (user_id, preparation_id, taste) values ($1, $2, 4)`;
+  const BUY = `insert into shopping_purchases (user_id, planned_dish_id, ingredient_id, grams)
+               values ($1, $2, 'løk', $3)
+               on conflict (user_id, planned_dish_id, ingredient_id) do update
+               set user_id = excluded.user_id, grams = excluded.grams`;
   /** Alle de private tabellene har en rad: rester er kastet, og Anne har notert og valgt. */
   const fillTables = async () => {
     await client.query("update preparations set made_servings = 5, eaten_servings = 2");
@@ -105,6 +112,10 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     await client.query(NOTE, [ANNE, rows[0].id]);
     await client.query("insert into dish_blocks (user_id, recipe_id) values ($1, 'rec-x')", [ANNE]);
     await client.query("insert into meal_calendar_settings values ($1, true)", [ANNE]);
+    await client.query(BUY, [ANNE, DISH, 200]);
+    await client.query("insert into shopping_items (user_id, text) values ($1, 'Tørkerull')", [
+      ANNE,
+    ]);
   };
 
   it("viser brukeren sine egne rader", async () => {
@@ -121,6 +132,8 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     expect(await rejection(use, [BO, rows[0].id])).toBe("23503");
     expect(await rejection(use, [ANNE, rows[0].id])).toBe("42501");
     expect(await rejection(NOTE, [BO, rows[0].id])).toBe("23503");
+    expect(await rejection(BUY, [BO, DISH, 200])).toBe("23503");
+    expect(await rejection(BUY, [ANNE, DISH, 100])).toBe("42501");
     for (const table of PRIVATE_TABLES) {
       expect(await count(table)).toBe(0);
       expect((await client.query(`delete from ${table}`)).rowCount).toBe(0);
@@ -143,7 +156,32 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     expect(await rejection(COOK, [BO, DISH, FINGERPRINT])).toBe("23503");
   });
 
+  it("lar et kryss på handlelista settes på nytt, og fjerner det sammen med retten", async () => {
+    await client.query(BUY, [ANNE, DISH, 200]);
+    await client.query(BUY, [ANNE, DISH, 350]);
+    const { rows } = await client.query("select grams from shopping_purchases");
+    expect(rows).toEqual([{ grams: "350" }]);
+    await client.query("delete from preparations");
+    await client.query("delete from planned_dishes");
+    expect(await count("shopping_purchases")).toBe(0);
+  });
+
+  it("beholder statistikkvalget når handledagene endres, og omvendt", async () => {
+    const set = (column: string) =>
+      `insert into meal_calendar_settings (user_id, ${column}) values ($1, $2)
+       on conflict (user_id) do update set ${column} = excluded.${column}`;
+    await client.query(set("shopping_weekdays"), [ANNE, [2, 6]]);
+    await client.query(set("tracks_cooking"), [ANNE, true]);
+    await client.query(set("shopping_weekdays"), [ANNE, [6]]);
+    const { rows } = await client.query(
+      "select tracks_cooking, shopping_weekdays from meal_calendar_settings",
+    );
+    expect(rows).toEqual([{ tracks_cooking: true, shopping_weekdays: [6] }]);
+    expect(await rejection(set("shopping_weekdays"), [ANNE, [8]])).toBe("23514");
+  });
+
   it("lar ingen endre eieren av en rad, heller ikke sin egen", async () => {
+    await fillTables();
     for (const table of PRIVATE_TABLES) {
       expect(await rejection(`update ${table} set user_id = $1`, [BO])).toBe("42501");
     }
