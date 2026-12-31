@@ -103,10 +103,7 @@
       ]
     },
     {
-      "id": "s-5",
-      "order": 5,
       "kind": "prep",
-      "text": "Ta vare på like mye kokevann som du skal bruke av kraften, og la kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -115,8 +112,12 @@
       "equipment": [
         "målebeger",
         "dørslag",
-        "kjele eller trykkoker"
-      ]
+        "kjele eller trykkoker",
+        "stor gryte"
+      ],
+      "id": "s-5",
+      "order": 5,
+      "text": "Hell like mye kokevann som du skal bruke av kraften, rett i gryten med løken. La kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av."
     },
     {
       "id": "s-6",
@@ -134,10 +135,7 @@
       ]
     },
     {
-      "id": "s-7",
-      "order": 7,
       "kind": "cook",
-      "text": "Tilsett grønnsakskraften og eventuelt kokevannet i gryten med løken, og kok løken myk.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2
@@ -150,7 +148,10 @@
         "stor gryte",
         "målebeger",
         "sleiv"
-      ]
+      ],
+      "id": "s-7",
+      "order": 7,
+      "text": "Tilsett grønnsakskraften i gryten med løken, og kok løken myk."
     },
     {
       "id": "s-8",

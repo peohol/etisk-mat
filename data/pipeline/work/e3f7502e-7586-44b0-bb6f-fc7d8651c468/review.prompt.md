@@ -118,19 +118,19 @@ Fremgangsmåten slik leseren ser den:
 1. Hakk løken, og ha den i en bolle. Hakk hvitløken, og hold den for seg.
 2. Riv gulroten, og ha den i en annen bolle. Plukk bladene av basilikumen. Åpne boksen med tomater.
 3. Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen. Ha alt i en liten bolle sammen med saltet til den hvite sausen.
-4. Riv mozzarellaen, hvis den ikke er revet fra før. Mål opp melken.
+4. Riv mozzarellaen, hvis den ikke er revet fra før.
 5. Stek den veganske kjøttdeigen i litt av olivenoljen i en stor stekepanne, og legg den over på en tallerken.
 6. Stek løken i resten av olivenoljen i omtrent 5 minutter, til den har fått godt med farge.
 7. Ha i hvitløken, og stek i 1 minutt. Rør inn tomatpureen, og stek i 1 minutt til.
 8. Tilsett kjøttdeigen, gulroten, de hermetiske tomatene, misopastaen, vannet, basilikumen, saltet og pepperen. La tomatsausen småkoke i 10 minutter, til den begynner å tykne. Ta den av varmen.
-9. Sett ovnen på 225 °C over- og undervarme.
+9. Sett ovnen på 225 °C over- og undervarme. Mål opp melken til den hvite sausen.
 10. Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.
 11. Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.
 12. Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.
 13. Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø mozzarellaen over.
 14. Stek lasagnen midt i ovnen i 25 minutter.
 15. La lasagnen hvile i 20 minutter før du serverer den.
-Utstyrsoversikten: kniv, skjærefjøl, 2 boller, rivjern, pepperkvern, måleskjeer, liten bolle, målebeger, stor stekepanne, stekespade, tallerken, ovn, kjele, visp, ildfast form, øse.
+Utstyrsoversikten: kniv, skjærefjøl, 2 boller, rivjern, pepperkvern, måleskjeer, liten bolle, stor stekepanne, målebeger, stekespade, tallerken, ovn, kjele, visp, ildfast form, øse.
 
 Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
-- Steg 4 klargjør ting som brukes til ulik tid, uten å si hvor de legges: melk i steg 10; mozzarella i steg 13.
+- Steg 9 har klargjøring etter at varmebehandlingen er i gang: «Mål opp».

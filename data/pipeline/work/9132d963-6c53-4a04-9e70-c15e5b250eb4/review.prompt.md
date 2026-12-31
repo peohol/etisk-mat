@@ -105,12 +105,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 Fremgangsmåten slik leseren ser den:
 1. Hakk hvitløken, og ha den i en kald stekepanne sammen med olivenoljen og chiliflakene.
 2. Skjær løken i skiver, og ha den i en bolle.
-3. Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.
+3. Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken. Begynn på sausen mens den koker.
 4. Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.
 5. Tilsett pekannøttene, og stek i 2 minutter.
-6. Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.
-7. Ha sausen over pastaen, og server med feta om du vil.
-Utstyrsoversikten: kniv, skjærefjøl, stekepanne, måleskjeer, bolle, kjøkkenvekt, stor kjele, dørslag, stekespade, målebeger.
+6. Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.
+7. Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.
+8. Ha sausen over pastaen, og server med feta om du vil.
+Utstyrsoversikten: kniv, skjærefjøl, stekepanne, måleskjeer, bolle, kjøkkenvekt, stor kjele, stekespade, målebeger, dørslag.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 7): Regel 1170f1de (avgjort av repo-eier 26.12.2026): tørkede krydder kan stå uten mengde når kilden sier «etter smak» uten tall. Kildelinjen er «Crushed red pepper flakes, to taste». Chiliflak er et tørket krydder (kategori krydder og urter) og smakstilsetning, ikke hovedingrediens. Det brukes i steg 3 (varmes i oljen med hvitløken), så linjen skal ikke fjernes. Kilden oppgir ingen mengde noe sted i linjen. Kontroll: Godkjent. Kilden (Cookbook:Pecan_Spinach_Pasta) er lest direkte 26.12.2026: «Crushed red pepper flakes, to taste». Verken ingredienslinjen, stegene eller notatene oppgir en mengde. Chiliflak er et tørket krydder som varmes i oljen med hvitløken, og er smakstilsetning, ikke hovedingrediens. Regel 1170f1de (avgjort 26.12.2026) lar slike linjer stå uten mengde når kilden sier «etter smak». Linjen vises som «etter smak» og er ikke med i skårene.

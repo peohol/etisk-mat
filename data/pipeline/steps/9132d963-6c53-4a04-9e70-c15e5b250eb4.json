@@ -69,9 +69,9 @@
           "bolle",
           "kjøkkenvekt",
           "stor kjele",
-          "dørslag",
           "stekespade",
-          "målebeger"
+          "målebeger",
+          "dørslag"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -126,7 +126,7 @@
         "id": "s-2",
         "order": 4,
         "kind": "cook",
-        "text": "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.",
+        "text": "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken. Begynn på sausen mens den koker.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -134,8 +134,7 @@
         ],
         "equipment": [
           "kjøkkenvekt",
-          "stor kjele",
-          "dørslag"
+          "stor kjele"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -196,6 +195,24 @@
         "id": "s-5",
         "order": 7,
         "kind": "cook",
+        "text": "Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "dørslag"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
+        "kind": "cook",
         "text": "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
         "ingredientRefs": [
           {
@@ -214,8 +231,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 8,
+        "id": "s-7",
+        "order": 9,
         "kind": "serve",
         "text": "Ha sausen over pastaen, og server med feta om du vil.",
         "ingredientRefs": [

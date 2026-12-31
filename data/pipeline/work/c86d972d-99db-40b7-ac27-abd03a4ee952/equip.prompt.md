@@ -67,10 +67,10 @@ Ingredienser (posisjon i klammer):
   [9] loff til servering
 
 Fremgangsmåte (ferdig tekst):
-  1. Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.
-  2. Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.
-  3. Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.
-  4. Sett ovnen på 175 °C med grillelementet på.
+  1. Sett ovnen på 175 °C med grillelementet på.
+  2. Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.
+  3. Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.
+  4. Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.
   5. Varm olivenoljen på middels varme i en stekepanne på omtrent 30 cm som tåler ovn. Stek hvitløken i omtrent 1 minutt, til den dufter.
   6. Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.
   7. Hell i eggeblandingen, og stek i omtrent 4 minutter, til det begynner å boble i midten.

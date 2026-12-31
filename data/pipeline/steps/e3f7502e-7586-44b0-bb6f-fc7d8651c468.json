@@ -133,8 +133,8 @@
           "pepperkvern",
           "måleskjeer",
           "liten bolle",
-          "målebeger",
           "stor stekepanne",
+          "målebeger",
           "stekespade",
           "tallerken",
           "ovn",
@@ -226,18 +226,14 @@
         "id": "s-3",
         "order": 5,
         "kind": "prep",
-        "text": "Riv mozzarellaen, hvis den ikke er revet fra før. Mål opp melken.",
+        "text": "Riv mozzarellaen, hvis den ikke er revet fra før.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 20
-          },
-          {
-            "recipeIngredientPosition": 14
           }
         ],
         "equipment": [
-          "rivjern",
-          "målebeger"
+          "rivjern"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -364,10 +360,15 @@
         "id": "s-8",
         "order": 10,
         "kind": "preheat",
-        "text": "Sett ovnen på 225 °C over- og undervarme.",
-        "ingredientRefs": [],
+        "text": "Sett ovnen på 225 °C over- og undervarme. Mål opp melken til den hvite sausen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
         "equipment": [
-          "ovn"
+          "ovn",
+          "målebeger"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],

@@ -79,9 +79,9 @@ Fremgangsmåte (ferdig tekst):
   3. Hakk løken, og ha den i en stor gryte. Grønnsakene kan du hakke mens kikertene koker.
   4. Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i en stor bolle.
   5. Bruker du fersk koriander, finhakker du den og holder den for seg.
-  6. Ta vare på like mye kokevann som du skal bruke av kraften, og la kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.
+  6. Hell like mye kokevann som du skal bruke av kraften, rett i gryten med løken. La kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.
   7. Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.
-  8. Tilsett grønnsakskraften og eventuelt kokevannet i gryten med løken, og kok løken myk.
+  8. Tilsett grønnsakskraften i gryten med løken, og kok løken myk.
   9. Sett risen til koking etter anvisningen på pakken. Gryten trenger 15–25 minutter til sammen fra neste steg.
   10. Tilsett squash, tomater, paprika, chili og hvitløk i gryten, og kok i 10–15 minutter, til paprikaen og squashen er myke.
   11. Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.
