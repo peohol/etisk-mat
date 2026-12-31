@@ -98,6 +98,12 @@
         "high": 1250,
         "basis": "Pastaen blir 2,2–2,6 ganger tyngre. Vin og fløte koker noe inn."
       },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for pastarett. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "liten løk",
@@ -122,8 +128,7 @@
         "servings": 4,
         "low": 3,
         "high": 4,
-        "reason": "Ca. 650 kcal og 280 g ferdig mat, med 62 g tørr pasta og 62 g laks. Tre gir 375 g, men ca. 860 kcal.",
-        "exception": "Vekten er litt under 300 g fordi retten er energitett. Med tre porsjoner blir energien for høy."
+        "reason": "Ca. 650 kcal og 280 g ferdig mat, med 62 g tørr pasta og 62 g laks. Tre gir 375 g, men ca. 860 kcal."
       }
     },
     {
@@ -167,6 +172,12 @@
         "high": 550,
         "basis": "Tørr ris blir ca. 2,8 ganger tyngre. Tofu mister litt vann ved steking. Kokevannet er ikke regnet med."
       },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for gryte og pytt i panne, den nærmeste typen. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "ris",
@@ -191,8 +202,7 @@
         "servings": 2,
         "low": 2,
         "high": 2,
-        "reason": "Ca. 560 kcal og 260 g ferdig mat. Én porsjon er alt for energirik.",
-        "exception": "Vekten er under 300 g fordi retten er energitett."
+        "reason": "Ca. 560 kcal og 260 g ferdig mat. Én porsjon er alt for energirik."
       }
     },
     {
@@ -230,6 +240,12 @@
         "low": 2150,
         "high": 2300,
         "basis": "Sum av råvarer og 2 dl vann, minus 8–15 % som koker og steker bort. Platene tar opp væske fra sausene."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for lasagne. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 5,
@@ -278,6 +294,13 @@
           "kcalPerServing": 25,
           "inSource": false,
           "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        },
+        {
+          "name": "avokado, ost eller lignende",
+          "gramsPerServing": 50,
+          "kcalPerServing": 95,
+          "inSource": false,
+          "basis": "En fjerdedels avokado, ca. 191 kcal per 100 g (Matvaretabellen). Mengden er skjønn"
         }
       ],
       "cookedGrams": {
@@ -334,6 +357,12 @@
         "high": 1900,
         "basis": "1440 ml vann og ca. 580 g råvarer. 5–15 % koker bort på 20–30 minutter."
       },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 2,
         "low": 2,
@@ -387,6 +416,12 @@
         "low": 1350,
         "high": 1500,
         "basis": "Bakt i lukket folie, så det meste av saften blir igjen. 7–16 % tap."
+      },
+      "typicalGrams": {
+        "low": 125,
+        "reference": 250,
+        "high": 375,
+        "basis": "Matvaretabellens porsjon for kylling (150 g) og 100 g grønnsaker. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 2,
@@ -537,7 +572,7 @@
         "servings": 3,
         "low": 2,
         "high": 3,
-        "reason": "Tre gir ca. 465 kcal, det nærmeste antallet innenfor intervallet."
+        "reason": "Tre gir ca. 400 kcal, akkurat på grensen. Risen følger antall personer."
       },
       "modelE": {
         "servings": 4,
@@ -578,7 +613,7 @@
         "servings": 5,
         "low": 3,
         "high": 5,
-        "reason": "Fem gir ca. 470 kcal, det nærmeste antallet innenfor intervallet."
+        "reason": "Fem gir ca. 435 kcal, det nærmeste antallet innenfor intervallet. Risen følger antall personer."
       },
       "modelE": {
         "servings": 6,
@@ -687,6 +722,12 @@
         "high": 340,
         "basis": "Ca. 350 g råvarer. Litt vann fordamper ved steking."
       },
+      "typicalGrams": {
+        "low": 62,
+        "reference": 125,
+        "high": 188,
+        "basis": "Matvaretabellens porsjon for omelett. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "gulost, Pepper Jack",
@@ -711,8 +752,7 @@
         "servings": 2,
         "low": 1,
         "high": 2,
-        "reason": "Ca. 500 kcal og 160 g per halve omelett.",
-        "exception": "Vekten er lav fordi retten nesten bare er ost og egg. Én porsjon gir ca. 1000 kcal."
+        "reason": "Ca. 500 kcal og 160 g per halve omelett."
       }
     },
     {
@@ -890,6 +930,12 @@
         "high": 1500,
         "basis": "Kikertene dobler omtrent vekten i bløt. 10–20 % fordamper ved steking."
       },
+      "typicalGrams": {
+        "low": 112,
+        "reference": 225,
+        "high": 338,
+        "basis": "Matvaretabellens porsjon for kjøttkaker (150 g), den nærmeste typen, og ett pitabrød (75 g). Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "tørkede kikerter",
@@ -914,8 +960,7 @@
         "servings": 6,
         "low": 5,
         "high": 6,
-        "reason": "Ca. 550 kcal og 240 g med pita. Fem gir ca. 660 kcal og 285 g.",
-        "exception": "Vekten er under 300 g fordi retten er stekt og energitett."
+        "reason": "Ca. 550 kcal og 240 g med pita. Fem gir ca. 630 kcal."
       }
     },
     {
@@ -953,6 +998,12 @@
         "low": 440,
         "high": 490,
         "basis": "Fisken mister 15–20 % ved steking. Salaten er med (200 g)."
+      },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for hvit fisk (200 g) og 100 g salat. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 1,
@@ -1008,6 +1059,12 @@
         "high": 2000,
         "basis": "Uten bein. Lite damp slipper ut av en saktekoker, 5–15 % tap."
       },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for kyllinggryte. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 3,
         "low": 2,
@@ -1018,8 +1075,7 @@
         "servings": 4,
         "low": 4,
         "high": 6,
-        "reason": "Ca. 370 kcal og 475 g. Med ris ca. 550 kcal. Kyllingen rekker også til 5–6.",
-        "exception": "Vekten er litt over 450 g, men avviket er mindre enn usikkerheten."
+        "reason": "Ca. 370 kcal og 475 g. Med ris ca. 550 kcal. Kyllingen rekker også til 5–6."
       }
     },
     {
@@ -1065,6 +1121,12 @@
         "high": 700,
         "basis": "Ca. 815 g farse og smør. 15–25 % steker bort."
       },
+      "typicalGrams": {
+        "low": 75,
+        "reference": 150,
+        "high": 225,
+        "basis": "Matvaretabellens porsjon for kjøttkaker. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 3,
         "low": 2,
@@ -1107,6 +1169,13 @@
           "kcalPerServing": 25,
           "inSource": false,
           "basis": "Grønnsaksporsjon på 100 g, se faggrunnlag.md"
+        },
+        {
+          "name": "frukt",
+          "gramsPerServing": 120,
+          "kcalPerServing": 60,
+          "inSource": true,
+          "basis": "Én frukt. Mengden og energien er skjønn"
         }
       ],
       "cookedGrams": {
@@ -1114,11 +1183,17 @@
         "high": 750,
         "basis": "Ca. 785 g råvarer med brødet. 5–12 % fordamper."
       },
+      "typicalGrams": {
+        "low": 82,
+        "reference": 165,
+        "high": 248,
+        "basis": "Matvaretabellens porsjon for omelett (125 g) og én skive brød (40 g). Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 3,
         "low": 2,
         "high": 3,
-        "reason": "Tre gir ca. 435 kcal, det nærmeste antallet innenfor intervallet."
+        "reason": "Tre gir ca. 400 kcal, akkurat på grensen. Brødet følger antall personer."
       },
       "modelE": {
         "servings": 4,
@@ -1174,6 +1249,12 @@
         "low": 630,
         "high": 700,
         "basis": "Ca. 790 g med det som fester seg av panering. Fisken mister 12–20 %."
+      },
+      "typicalGrams": {
+        "low": 75,
+        "reference": 150,
+        "high": 225,
+        "basis": "Matvaretabellens porsjon for ovnsstekt laks. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 4,
@@ -1269,6 +1350,12 @@
         "high": 2100,
         "basis": "Pastaen blir 2,2–2,6 ganger tyngre. 10–15 % av spinat og løk koker bort."
       },
+      "typicalGrams": {
+        "low": 150,
+        "reference": 300,
+        "high": 450,
+        "basis": "Matvaretabellens porsjon for pastarett. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 5,
         "low": 4,
@@ -1344,6 +1431,12 @@
         "high": 630,
         "basis": "Ingen varmebehandling. Litt dressing kan bli igjen."
       },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 2,
         "low": 2,
@@ -1371,13 +1464,19 @@
         }
       ],
       "uncertainty": "lav",
-      "followUp": "Vurder 5 som forrett. Anslaget på 4 er vårt eget.",
+      "followUp": "Behold 4.",
       "primaryMeal": "lunsj",
       "mealPart": "annet",
       "cookedGrams": {
         "low": 1600,
         "high": 1670,
         "basis": "Ingen koking. Isbiter er ikke regnet med."
+      },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 4,
@@ -1387,10 +1486,10 @@
         "exception": "Måltidsintervallet gjelder et helt måltid. Retten er bare en del av det."
       },
       "modelE": {
-        "servings": 5,
+        "servings": 4,
         "low": 4,
         "high": 6,
-        "reason": "Ca. 200 kcal og 325 g. Fire gir over 400 g, som er mye til en forrett."
+        "reason": "Ca. 250 kcal og 410 g. En vanlig tallerken suppe er 350 g."
       }
     },
     {
@@ -1429,6 +1528,12 @@
         "high": 2300,
         "basis": "1420 ml vann og ca. 1 kg råvarer etter retting. 5–15 % koker bort."
       },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "potet",
@@ -1466,8 +1571,7 @@
         "servings": 7,
         "low": 6,
         "high": 8,
-        "reason": "Ca. 300 g suppe per person som forrett.",
-        "exception": "Energifattig suppe. Volumet, ikke energien, bestemmer porsjonen."
+        "reason": "Ca. 300 g suppe per person som forrett."
       }
     },
     {
@@ -1506,6 +1610,12 @@
         "high": 2050,
         "basis": "1 liter vann og ca. 1,1 kg råvarer. 3–10 % koker bort under koking."
       },
+      "typicalGrams": {
+        "low": 175,
+        "reference": 350,
+        "high": 525,
+        "basis": "Matvaretabellens porsjon for suppe. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "gulrot",
@@ -1531,8 +1641,7 @@
         "servings": 6,
         "low": 4,
         "high": 6,
-        "reason": "Ca. 330 g suppe per person.",
-        "exception": "Energifattig suppe. Volumet bestemmer porsjonen."
+        "reason": "Ca. 330 g suppe per person."
       }
     },
     {
@@ -1562,6 +1671,12 @@
         "high": 285,
         "basis": "Brødet mister litt vann ved risting."
       },
+      "typicalGrams": {
+        "low": 20,
+        "reference": 40,
+        "high": 60,
+        "basis": "Én brødskive i Matvaretabellen. Pålegget er ikke med. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 8,
         "low": 8,
@@ -1573,8 +1688,7 @@
         "servings": 8,
         "low": 6,
         "high": 10,
-        "reason": "Ca. 34 g, én til to små skiver per person som forrett, slik kilden sier.",
-        "exception": "Vekten er lav fordi pålegget ikke er med."
+        "reason": "Ca. 34 g, én til to små skiver per person som forrett, slik kilden sier."
       }
     },
     {
@@ -1604,6 +1718,12 @@
         "low": 170,
         "high": 176,
         "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 2,
@@ -1641,6 +1761,12 @@
         "high": 805,
         "basis": "Ingen varmebehandling."
       },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 6,
         "low": 6,
@@ -1677,6 +1803,12 @@
         "high": 617,
         "basis": "Ingen varmebehandling."
       },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 10,
         "low": 10,
@@ -1688,8 +1820,7 @@
         "servings": 10,
         "low": 8,
         "high": 12,
-        "reason": "Ca. 60 g per person.",
-        "exception": "Energien sier ingenting om porsjonen for en slik dip."
+        "reason": "Ca. 60 g per person."
       }
     },
     {
@@ -1719,6 +1850,12 @@
         "high": 457,
         "basis": "Ingen varmebehandling."
       },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "hakket tomat",
@@ -1744,8 +1881,7 @@
         "servings": 6,
         "low": 6,
         "high": 8,
-        "reason": "Ca. 75 g per person.",
-        "exception": "Energien sier ingenting om porsjonen for en slik salsa."
+        "reason": "Ca. 75 g per person."
       }
     },
     {
@@ -1775,6 +1911,12 @@
         "high": 950,
         "basis": "820 g skrelt potet, 60 g smør og 60 ml melk. Lite endring i vekt."
       },
+      "typicalGrams": {
+        "low": 100,
+        "reference": 200,
+        "high": 300,
+        "basis": "Matvaretabellens porsjon for potetmos. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "potet",
@@ -1800,8 +1942,7 @@
         "servings": 4,
         "low": 4,
         "high": 5,
-        "reason": "Ca. 280 kcal og 230 g. Matvaretabellens porsjon er 200 g.",
-        "exception": "Litt over grensen på 200 g, men kilden oppgir 4 og avviket er lite."
+        "reason": "Ca. 280 kcal og 230 g. Matvaretabellens porsjon er 200 g."
       }
     },
     {
@@ -1831,6 +1972,12 @@
         "high": 760,
         "basis": "Ca. 825 g råvarer med olje som trekkes opp. Vann fordamper ved frityrsteking."
       },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for pommes frites. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "modelD": {
         "servings": 4,
         "low": 4,
@@ -1842,8 +1989,7 @@
         "servings": 4,
         "low": 4,
         "high": 6,
-        "reason": "Én søtpotet, ca. 175 g og 380 kcal.",
-        "exception": "Mer energi enn vanlig tilbehør på grunn av sirupen."
+        "reason": "Én søtpotet, ca. 175 g og 380 kcal."
       }
     },
     {
@@ -1867,6 +2013,12 @@
         "low": 1050,
         "high": 1280,
         "basis": "Bulguren blir 2–3 ganger tyngre. Den trekker bare i 5 minutter, så opptaket er usikkert."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 8,
@@ -1908,6 +2060,12 @@
         "low": 500,
         "high": 520,
         "basis": "Ingen varmebehandling."
+      },
+      "typicalGrams": {
+        "low": 68,
+        "reference": 135,
+        "high": 202,
+        "basis": "Matvaretabellens porsjon for gresk salat. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "corrections": [
         {
@@ -1964,6 +2122,12 @@
         "high": 700,
         "basis": "Yoghurt og agurk renner av og mister væske. Hvor mye er usikkert."
       },
+      "typicalGrams": {
+        "low": 38,
+        "reference": 75,
+        "high": 112,
+        "basis": "Matvaretabellens porsjon for saus. Laveste og høyeste er 50 % under og over, et modellvalg."
+      },
       "corrections": [
         {
           "field": "små agurker",
@@ -2013,6 +2177,12 @@
         "low": 975,
         "high": 1010,
         "basis": "Ca. 1120 g røre. 10–13 % fordamper."
+      },
+      "typicalGrams": {
+        "low": 40,
+        "reference": 80,
+        "high": 120,
+        "basis": "Matvaretabellens porsjon for gulrotkake, den nærmeste typen. Laveste og høyeste er 50 % under og over, et modellvalg."
       },
       "modelD": {
         "servings": 12,

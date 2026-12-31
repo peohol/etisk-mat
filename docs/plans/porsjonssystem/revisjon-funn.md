@@ -2,13 +2,13 @@
 
 Laget av Etisk mat Kunnskap 31.12.2026. Alle 38 rettene på nettstedet er lest mot kildeteksten som er lagret i `data/pipeline/work/`
 (fire av sidene er hentet på nytt, og var uendret). Begrunnelsene for hver rett, og rettelsene i maskinlesbar form, står i
-[`vurdering.json`](vurdering.json). Referansene og beslutningsreglene står i `faggrunnlag.md`. Ingen data er endret.
+[`vurdering.json`](vurdering.json). Referansene og beslutningsreglene står i [`faggrunnlag.md`](faggrunnlag.md). Ingen data er endret.
 
 ## Hovedfunn
 
 1. **Porsjonstallene er stort sett riktig gjengitt fra kildene.** Ingen porsjonstall er feil avskrift. De store
    forskjellene kommer av at kildene mener ulike ting med «porsjon», og av at noen retter mangler tilbehør.
-2. **11 av 38 retter bør få et annet standardtall, 7 av dem hovedretter.** De tydeligste er spagetti med laks (2 → 4), ris med tofu
+2. **10 av 38 retter bør få et annet standardtall, 7 av dem hovedretter.** De tydeligste er spagetti med laks (2 → 4), ris med tofu
    (1 → 2), ris med svarte bønner (4 → 2) og koshary (7 → 5).
 3. **14 retter har minst én mengde som bør rettes**, i alt 16 linjer. Bare få betyr noe for porsjonen: poteten i fiskegryten og karrigryten,
    risen i tofuretten, osten i omeletten og agurken i tzatzikien. Rettelsene løser ikke forskjellene i energi.
@@ -19,10 +19,9 @@ Laget av Etisk mat Kunnskap 31.12.2026. Alle 38 rettene på nettstedet er lest m
 
 ## Dette må simuleringen og modellen ta hensyn til
 
-- **Tilbehør per person må følge antall personer.** I åtte retter er en linje lagt inn som «én vanlig porsjon per person» av dagens
-  porsjonstall: ris i auberginepanne, karrigryte og kikertgryte, pitabrød i falafel, brød i fiskegryte, frittata og gazpacho, og salat i
-  lysing. Endres porsjonstallet, må mengden på disse linjene regnes på nytt. Ellers får hver person for mye eller for lite tilbehør. Tallene i
-  tabellen holder linjene uendret. I modell E gjelder dette bare gazpacho; i modell D også auberginepanne, kikertgryte, frittata og lysing.
+- **Noe tilbehør er regnet per person.** I åtte retter er ris, brød, pita eller salat lagt inn som én porsjon per person, og appen lar mengden
+  følge antall personer. Energien per person endres derfor mindre enn antallet tilsier. Auberginepannen går bare fra ca. 350 til 400 kcal når den
+  deles på tre i stedet for fire. Av disse får ingen nytt antall i modell E.
 - **Antall ting er ikke antall personer.** Arme riddere (skiver), bananbrød (skiver), bruschetta (skiver) og pannekaker (stykker) bør ha antall
   enheter som en egen opplysning. For arme riddere er kildens «porsjon» én skive.
 - **Skår per 100 g eller per ingrediens** endres ikke av nytt porsjonstall, men rettelsene i mengder kan endre dem.
@@ -63,7 +62,7 @@ A = datafeil, B = lite egnet porsjon i kilden, C = trenger eller forutsetter til
 | Rett | Porsjoner nå (grunnlag) | kcal nå | kcal rettet | Funn | Forslag (modell E) | kcal | Ferdig vekt | Usikkerhet |
 |---|---|---:|---:|---|---:|---:|---:|---|
 | Gresk salat med vannmelon og feta | 2 (anslag) | 634 | – | D, F | **4** | 317 | ca. 150 g | middels |
-| Gazpacho | 4 (anslag) | 250 | – | E | **5** | 200 | ca. 330 g | lav |
+| Gazpacho | 4 (anslag) | 250 | – | E | 4 | 250 | ca. 410 g | lav |
 | Grønnsaksuppe | 7 (intervall) | 46 | 68 | A, E | 7 | 68 | ca. 310 g | middels |
 | Gulrotsuppe | 6 (anslag) | 126 | 122 | A, E | 6 | 122 | ca. 330 g | middels |
 | Bruschetta | 8 (anslag) | 105 | – | C, F | 8 | 105 | ca. 35 g | middels |
