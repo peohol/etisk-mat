@@ -228,6 +228,11 @@ export const FORMULA_VERSIONS = {
    */
   recipePrice: "recipe-price@1.5.0",
   /**
+   * Sorteringen «Mest for pengene»: vektet geometrisk middel av etikkskåren og en prisskår som flater ut for billig mat.
+   * Et sorteringstall, ikke en skår som vises. Se docs/scoring/value-for-money-1.0.0.md.
+   */
+  valueForMoney: "value-for-money@1.0.0",
+  /**
    * Massen til en oppskriftslinje (faktatall), grunnlaget for næring, klima, dyrevelferd og etikk. 1.1.0
    * (#868) regner en vekt oppgitt med bein eller skall om til spiselig vekt. Før det var regelen uversjonert
    * (1.0.0). 1.2.0 (#869) regner bare med panering som fester seg. 1.3.0 (#910) trekker fra væsken i

@@ -13,6 +13,7 @@ import {
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
 import {
   dataMassCoverage,
+  isNegligibleMassLine,
   meetsMassDataCoverage,
   normalizeMinCoverage,
   withoutNotApplicableLines,
@@ -117,6 +118,12 @@ export interface RecipePricePerServing {
    * «mangler», aldri 0.
    */
   price?: PricePerServing;
+  /**
+   * Kr per porsjon til å rangere retter etter. Udefinert når en ingrediens med oppgitt mengde mangler pris, også over
+   * dekningsgaten: lette varer kan være dyre, og en ukjent pris skal ikke få retten til å se billig ut. Varer uten
+   * oppgitt mengde («etter smak», pynt) og laurbærblad har ingen pris å savne.
+   */
+  comparableNokPerServing?: number;
   /**
    * Ingredienser i retten uten pris (masse-løste linjer uten prisbevis og linjer uten masse),
    * hver ingrediens én gang. Lar visningen si hva som mangler.
@@ -283,6 +290,9 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       }
     : undefined;
 
+  const comparable =
+    price?.complete && price.nokPerServing > 0 && blockingUnresolved.every(isNegligibleMassLine);
+
   const caveats: string[] = [
     "Faktabasert kostnad per porsjon (ikke en normalisert prisskår). Foreløpig, ikke validert. " +
       "Kun masse-baserte priser (per_100g/per_kg); per-stk/absolutt pris håndteres ikke.",
@@ -330,6 +340,7 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
     unresolvedMassLines,
     priceMassCoverage,
     price,
+    comparableNokPerServing: comparable ? price.nokPerServing : undefined,
     missingPriceIngredientIds: [...missing],
     uncorrectedPriceIngredientIds: [...uncorrected],
     lineItems,

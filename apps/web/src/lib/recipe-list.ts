@@ -36,6 +36,8 @@ export interface RecipeListItem {
   /** Typisk kr/porsjon-spenn (lav/høy) – vises som spenn på kortene når båndet finnes. */
   priceRangeLowNok?: number;
   priceRangeHighNok?: number;
+  /** Kr per porsjon uten avrunding, til «Mest for pengene» (`RecipeView.comparablePriceNok`). */
+  comparablePriceNok?: number;
   /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
   energyPerServingKcal: number | null;
   /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */

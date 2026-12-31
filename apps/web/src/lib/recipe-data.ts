@@ -669,6 +669,8 @@ export interface RecipeView extends ServingsInfo {
   priceRangeLowNok?: number;
   /** Typisk kr/porsjon-spenn (høy). */
   priceRangeHighNok?: number;
+  /** Kr per porsjon til å rangere retter etter: ikke avrundet, og bare når alt med oppgitt mengde har pris. */
+  comparablePriceNok?: number;
   /** True hvis ALLE linjer har masse og prisbevis (ellers er kr/porsjon en delsum, et minstemål). */
   priceComplete?: boolean;
   /** Navn på ingrediensene uten pris (tom når alt har pris). */
@@ -1403,6 +1405,7 @@ export function pipelineRecipeView(
     pricePerServingNok,
     priceRangeLowNok,
     priceRangeHighNok,
+    comparablePriceNok: priceResult.comparableNokPerServing,
     // Fullstendig bare når ALLE linjer har både masse og pris: en linje uten masse har heller ingen
     // kostnad, så summen er da et minstemål (samme regel som næring og klima, issue #603).
     priceComplete: hasPrice ? priceResult.complete : undefined,
