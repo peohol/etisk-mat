@@ -96,6 +96,30 @@ describe("timesAndTemperaturesNotIn (#689)", () => {
   });
 });
 
+describe("summen av kildens egne tider (ADR 20261231-h4rj)", () => {
+  const source = [
+    "Cover and simmer for 10–12 minutes.",
+    "Add broccoli, simmer 8–10 minutes.",
+    "Rest 5 minutes.",
+  ];
+
+  it("godtar en sum av steg etter hverandre når setningen sier at den er det", () => {
+    // 10 + 8 = 18 og 12 + 10 = 22, regnet for hånd.
+    expect(
+      timesAndTemperaturesNotIn(["Gryten trenger 18–22 minutter til sammen."], source),
+    ).toEqual([]);
+    expect(timesAndTemperaturesNotIn(["Det er 23–27 minutter igjen."], source)).toEqual([]);
+  });
+
+  it("avviser summen uten slike ord, en annen sum og steg som ikke følger etter hverandre", () => {
+    const wrong = (text: string) => timesAndTemperaturesNotIn([text], source);
+    expect(wrong("La det småkoke i 18–22 minutter.")).toHaveLength(1);
+    expect(wrong("La det småkoke i 18–22 minutter. Tell til sammen seks boller.")).toHaveLength(1);
+    expect(wrong("Gryten trenger 20 minutter til sammen.")).toHaveLength(1);
+    expect(wrong("Gryten trenger 15–17 minutter til sammen.")).toHaveLength(1);
+  });
+});
+
 describe("gassmerke", () => {
   // Fasit: tabellen i https://en.wikipedia.org/wiki/Gas_mark, avlest for hånd (celsius er avrundet der).
   it.each([

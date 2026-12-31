@@ -18,7 +18,7 @@ import {
 } from "./fileStores";
 import { writeEquipPrompt } from "./pipelineCli";
 import { readStepDraft, stepDraftPath } from "./stepDrafts";
-import { advanceCandidate, type PipelineStores } from "./steps";
+import { advanceCandidate, recipeWorkflowSignals, type PipelineStores } from "./steps";
 
 /**
  * Bestillinger av nye steg uten ny skåring (ADR 20261229-st09). Oppskriften går tilbake til rett før stegene lages, med
@@ -120,6 +120,20 @@ export async function listOutdatedSteps(baseDir: string): Promise<string[]> {
     outdated.push(`${id}  ${recipeId} (${status}${draft})`);
   }
   return outdated;
+}
+
+/** Oppskriftene der stegene har merker for arbeidsflyten (ADR 20261231-h4rj). Merkene er tips, ikke feil. */
+export async function listWorkflowSignals(
+  baseDir: string,
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<string[]> {
+  const listed = await Promise.all(
+    (await listImportedRecipes(baseDir)).map(async ({ recipe }) => {
+      const signals = await recipeWorkflowSignals(recipe, stores);
+      return signals.length > 0 ? [recipe.id, ...signals.map((signal) => `  - ${signal}`)] : [];
+    }),
+  );
+  return listed.flat();
 }
 
 /** Behandler bestillingene og gir linjene som skal vises. Tom når ingenting venter. */

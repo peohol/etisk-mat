@@ -22,6 +22,8 @@ export const SkepticFindingCategory = z.enum([
   "konflikt_mellom_kilder",
   "skjult_usikkerhet",
   "formell_inkonsistens",
+  /** Fremgangsmåten er riktig, men tungvint å følge. Stegene skrives på nytt før publisering (ADR 20261231-h4rj). */
+  "arbeidsflyt",
   "annet",
 ]);
 export type SkepticFindingCategory = z.infer<typeof SkepticFindingCategory>;

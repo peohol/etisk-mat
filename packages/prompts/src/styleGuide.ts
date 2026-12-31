@@ -7,7 +7,7 @@
  */
 export const RECIPE_STYLE_RULES = [
   "Skriv på norsk bokmål, i du-form med imperativ («Hakk løken», ikke «Løken hakkes»).",
-  "Ett trinn er en naturlig arbeidsøkt på én til tre korte, konkrete setninger. Slå sammen det som gjøres i ett, og del opp når det skifter hva man holder på med. Ingen egne trinn for å måle opp eller finne frem.",
+  "Ett trinn har ett naturlig arbeidsmål, vanligvis på én til tre korte, konkrete setninger. Slå sammen det som hører til samme arbeid, og del opp når det skifter hva man holder på med. Tilbehør og andre deler som lages ved siden av, får egne trinn, aldri en bisetning som «kok risen imens». Ingen egne trinn bare for å finne frem ting.",
   "Omtal maten, ikke det den ligger i («Tilsett løken», ikke «tilsett innholdet i skålen»). Ta med det kilden sier om beholdere, størrelser og tykkelser når det betyr noe for resultatet.",
   "Skriv om alt med egne ord. ALDRI gjenbruk kildens formuleringer, anekdoter, historier eller markedsføring.",
   "Fjern kulturelle markører og personlige referanser («slik bestemor lagde den», «vår families favoritt»).",

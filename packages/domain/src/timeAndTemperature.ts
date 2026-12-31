@@ -170,10 +170,36 @@ function isSameTemperature(stated: StatedTemperature, source: StatedTemperature)
 
 const sameMinutes = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
 
+/** «Gryten småkoker i 18–22 minutter til sammen»: setningen legger sammen flere steg. */
+const SUM_WORDS = /(?<!\p{L})(?:til sammen|i alt|totalt|igjen)(?!\p{L})/iu;
+
+/**
+ * Er tiden summen av to eller flere tider som følger etter hverandre i kilden? Den som skal starte risen, må vite hvor
+ * lenge gryten står, og det følger av kildens egne tider (10–12 og 8–10 minutter er 18–22).
+ */
+function isSumOfConsecutive(
+  stated: StatedRange,
+  sourceTimes: readonly (readonly StatedRange[])[],
+): boolean {
+  return sourceTimes.some((times) =>
+    times.some((first, start) => {
+      let { low, high } = first;
+      return times.slice(start + 1).some((next) => {
+        low += next.low;
+        high += next.high;
+        return sameMinutes(low, stated.low) && sameMinutes(high, stated.high);
+      });
+    }),
+  );
+}
+
+const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/u);
+
 /**
  * Tidene og temperaturene i `texts` som ikke finnes i `sourceTexts`, slik de står i teksten. Tider
  * sammenlignes på tvers av enheter («90 min» er «1½ time»), og grader regnes om fra Fahrenheit og
- * gassmerke. Et intervall må gjengis helt. Ren funksjon.
+ * gassmerke. Et intervall må gjengis helt. En setning som sier at den legger sammen («til sammen», «igjen»), kan oppgi
+ * summen av tider som følger etter hverandre. Ren funksjon.
  */
 export function timesAndTemperaturesNotIn(
   texts: readonly string[],
@@ -181,15 +207,19 @@ export function timesAndTemperaturesNotIn(
 ): string[] {
   const durations = sourceTexts.flatMap(statedDurations);
   const temperatures = sourceTexts.flatMap(statedTemperatures);
+  const isStated = (stated: StatedRange) =>
+    durations.some(
+      (source) => sameMinutes(source.low, stated.low) && sameMinutes(source.high, stated.high),
+    );
+  // Rekkefølgen gjelder både innenfor én kildetekst og fra steg til steg.
+  const inOrder = [durations, ...sourceTexts.map(statedDurations)];
+  const isAllowedSum = (stated: StatedRange, text: string) =>
+    sentencesOf(text).some(
+      (sentence) => SUM_WORDS.test(sentence) && sentence.includes(stated.text),
+    ) && isSumOfConsecutive(stated, inOrder);
   return texts.flatMap((text) => [
     ...statedDurations(text)
-      .filter(
-        (stated) =>
-          !durations.some(
-            (source) =>
-              sameMinutes(source.low, stated.low) && sameMinutes(source.high, stated.high),
-          ),
-      )
+      .filter((stated) => !isStated(stated) && !isAllowedSum(stated, text))
       .map((stated) => stated.text),
     ...statedTemperatures(text)
       .filter((stated) => !temperatures.some((source) => isSameTemperature(stated, source)))
