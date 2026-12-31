@@ -15,6 +15,7 @@ import type {
   Score,
   ScoreDimension,
 } from "@etisk-mat/domain";
+import { valueForMoney } from "@etisk-mat/scoring";
 import { displayedRatingAverage, displayedScoreValue, scoreState } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { energyScaleFactor } from "@/lib/energy-scaling";
@@ -36,6 +37,8 @@ export interface RecipeListItem {
   /** Typisk kr/porsjon-spenn (lav/høy) – vises som spenn på kortene når båndet finnes. */
   priceRangeLowNok?: number;
   priceRangeHighNok?: number;
+  /** Kr per porsjon uten avrunding, til «Mest for pengene» (`RecipeView.comparablePriceNok`). */
+  comparablePriceNok?: number;
   /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
   energyPerServingKcal: number | null;
   /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */
@@ -98,9 +101,8 @@ export const DEFAULT_FILTERS: Filters = {
 };
 
 /**
- * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone («mest mulig
- * helse/miljø/dyrevelferd/etikk for pengene»). Pris og ratioene bruker det kcal-skalerte kr/porsjon-estimatet,
- * så de følger kcal-målet i søket.
+ * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone. Alle sorteringer med pris bruker det
+ * kcal-skalerte kr/porsjon-estimatet, så de følger kcal-målet i søket.
  */
 export type SortKey = RecipeSortKey;
 type SortDir = RecipeSortDirection;
@@ -113,20 +115,27 @@ export const SORT_OPTIONS: [SortKey, string][] = [
   ["environment", "Miljøskår"],
   ["welfare", "Dyrevelferdsskår"],
   ["ethics", "Etikkskår"],
-  ["ratio-health", "Helse per krone"],
+  ["value-for-money", "Mest for pengene"],
   ["ratio-environment", "Miljø per krone"],
   ["ratio-welfare", "Dyrevelferd per krone"],
-  ["ratio-ethics", "Etikk per krone"],
 ];
 
-/** Forbehold som vises når man sorterer på skår per krone. */
-export const RATIO_CAVEAT =
+/** Forbehold når man sorterer på skår per krone. */
+const RATIO_CAVEAT =
   "Grovt anslag: skåren deles på en usikker pris, så små forskjeller i rekkefølgen betyr lite.";
+
+/** Kort forklaring under sorteringsvalget, der navnet ikke sier nok. */
+export const SORT_NOTES: Partial<Record<SortKey, string>> = {
+  "value-for-money":
+    "Prioriterer retter med høy etikkskår og lav pris. Prisforskjeller betyr mindre når rettene allerede er billige. Prisene er anslag, så små forskjeller i rekkefølgen betyr lite.",
+  "ratio-environment": RATIO_CAVEAT,
+  "ratio-welfare": RATIO_CAVEAT,
+};
 
 /**
  * Verdien en oppskrift sorteres på. `value` er det AVRUNDEDE tallet slik det vises (ingen falsk
- * presisjon: to oppskrifter som vises likt, rangeres likt). `preliminary` = bygger på en foreløpig
- * skår (lav sikkerhet) og sorteres etter de sikre.
+ * presisjon: to oppskrifter som vises likt, rangeres likt). Unntaket er «Mest for pengene», som ikke vises som tall
+ * og regnes uten avrunding. `preliminary` = bygger på en foreløpig skår (lav sikkerhet) og sorteres etter de sikre.
  */
 export interface SortValue {
   value: number;
@@ -152,6 +161,21 @@ function displayedPrice(item: RecipeListItem, targetKcal: number | null): number
   return shown == null ? null : (shown.low + shown.high) / 2;
 }
 
+/** «Mest for pengene», av etikkskåren og prisen uten avrunding. Null når ett av dem mangler. */
+function valueForMoneySortValue(item: RecipeListItem, targetKcal: number | null): SortValue | null {
+  const ethics = item.scores.find((s) => s.dimension === "ethics");
+  // Uten energi kan porsjonen ikke skaleres til kcal-målet, og prisen kan ikke sammenlignes med de andres.
+  if (targetKcal !== null && !item.energyPerServingKcal) return null;
+  const scale = energyScaleFactor(targetKcal, item.energyPerServingKcal);
+  const value = valueForMoney({
+    ethics: ethics?.value,
+    nokPerServing: item.comparablePriceNok && item.comparablePriceNok * scale,
+  });
+  return value === undefined
+    ? null
+    : { value, preliminary: scoreState(ethics).kind === "preliminary" };
+}
+
 /** Tallet en oppskrift sorteres på for en gitt nøkkel. `null` = mangler → havner bakerst. */
 export function sortMetric(
   item: RecipeListItem,
@@ -172,10 +196,10 @@ export function sortMetric(
     case "welfare":
     case "ethics":
       return dimensionSortValue(item, key);
-    case "ratio-health":
+    case "value-for-money":
+      return valueForMoneySortValue(item, targetKcal);
     case "ratio-environment":
-    case "ratio-welfare":
-    case "ratio-ethics": {
+    case "ratio-welfare": {
       // Skår per krone deler to usikre anslag. Vi deler de viste tallene og runder kvotienten grovt
       // (to gjeldende siffer), så bare tydelige forskjeller gir ulik rang (se RATIO_CAVEAT).
       const score = dimensionSortValue(item, key.slice("ratio-".length) as ScoreDimension);
@@ -200,7 +224,7 @@ function sortTier(value: SortValue | null): number {
 const titleCollator = new Intl.Collator("nb-NO");
 
 /**
- * Sorterer etter valgt nøkkel/retning på de viste (avrundede) verdiene. Sikre verdier kommer før
+ * Sorterer etter valgt nøkkel/retning på verdiene fra `sortMetric`. Sikre verdier kommer før
  * foreløpige og manglende uansett retning; like verdier ordnes etter tittel (stabil rekkefølge).
  * «relevance» beholder rekkefølgen.
  */

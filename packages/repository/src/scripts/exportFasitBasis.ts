@@ -7,6 +7,8 @@
  * - `ingredienser`: datalån, Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser
  *   (`ingredient_data_borrows`, `ingredient_nutrition_snapshots`, `ingredient_gap_not_applicable` og
  *   `ingredient_admin_state`, issue #884)
+ * - `velferd`: kildedyrene dyrevelferden regnes med (`ingredient_welfare_sources`), til simuleringen av «Mest for
+ *   pengene»
  * Fasittesten legger pris, klima og ingrediensdata foran de committede filene, slik live-appen gjør, og sammenligner
  * fasitens linjer med oppskriftene. Én fil per slag, så de kan oppdateres hver for seg.
  *
@@ -16,6 +18,7 @@
  *   pnpm fasit:klimagrunnlag            # oppdater klimabevisene
  *   pnpm fasit:oppskriftsgrunnlag       # oppdater oppskriftene
  *   pnpm fasit:ingrediensgrunnlag       # oppdater ingrediensdataene
+ *   pnpm fasit:velferdsgrunnlag         # oppdater kildedyrene
  *   pnpm fasit:klimagrunnlag -- --sjekk # bare sjekk; avslutter med feil hvis fila er utdatert
  *   pnpm fasit:sjekk                    # sjekk alle
  *
@@ -27,12 +30,15 @@ import {
   FasitClimateBasis,
   FasitPriceBasis,
   FasitRecipeBasis,
+  FasitWelfareBasis,
   buildFasitClimateBasis,
   buildFasitPriceBasis,
+  buildFasitWelfareBasis,
   deletedIngredientKeys,
   diffFasitClimateBasis,
   diffFasitPriceBasis,
   diffFasitRecipeBasis,
+  diffFasitWelfareBasis,
   fasitSiteRecipes,
   relevantDbAdminEvidence,
   type FasitBasisDiff,
@@ -52,6 +58,7 @@ import { SupabaseIngredientDataBorrowRepository } from "../supabase/ingredientDa
 import { listApprovedNotApplicableGaps } from "../supabase/ingredientGapNotApplicable";
 import { SupabaseIngredientNutritionSnapshotRepository } from "../supabase/ingredientNutritionSnapshotRepository";
 import { SupabaseIngredientPriceSnapshotRepository } from "../supabase/ingredientPriceSnapshotRepository";
+import { SupabaseIngredientWelfareSourceRepository } from "../supabase/ingredientWelfareSourceRepository";
 import { SupabaseRecipeOverrideRepository } from "../supabase/recipeOverrideRepository";
 import { SupabaseRecipeRepository } from "../supabase/recipeRepository";
 
@@ -156,6 +163,27 @@ const KINDS: Record<string, BasisKind> = {
             current,
             exportedAt,
             "Datalån, gjeldende Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser (DEV-databasen), eksportert med pnpm fasit:ingrediensgrunnlag",
+          ),
+      };
+    },
+  },
+  velferd: {
+    file: "dyrevelferd.json",
+    name: "Dyrevelferdsgrunnlaget",
+    command: "pnpm fasit:velferdsgrunnlag",
+    async load(client, committed) {
+      const current =
+        await SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list();
+      const before =
+        committed === undefined ? [] : FasitWelfareBasis.parse(committed).welfareSources;
+      return {
+        diff: diffFasitWelfareBasis(before, current),
+        count: current.length,
+        build: (exportedAt) =>
+          buildFasitWelfareBasis(
+            current,
+            exportedAt,
+            "Kildedyrene i ingredient_welfare_sources (DEV-databasen), eksportert med pnpm fasit:velferdsgrunnlag",
           ),
       };
     },

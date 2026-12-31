@@ -43,15 +43,24 @@ describe("RecipeFilterPreferences", () => {
 
   it("husker sortering, sorteringsretning og kcal-mål", () => {
     const p = RecipeFilterPreferences.parse({
-      sort: "ratio-health",
+      sort: "value-for-money",
       sortDir: "asc",
       targetKcal: 600,
       applyTargetKcalAsDefault: true,
     });
-    expect(p.sort).toBe("ratio-health");
+    expect(p.sort).toBe("value-for-money");
     expect(p.sortDir).toBe("asc");
     expect(p.targetKcal).toBe(600);
     expect(p.applyTargetKcalAsDefault).toBe(true);
+  });
+
+  it("leser sorteringer som er tatt ut, som den som har overtatt", () => {
+    for (const sort of ["ratio-ethics", "ratio-health"])
+      expect(RecipeFilterPreferences.parse({ sort, sortDir: "asc" })).toMatchObject({
+        sort: "value-for-money",
+        sortDir: "asc",
+      });
+    expect(RecipeFilterPreferences.parse({ sort: "ratio-welfare" }).sort).toBe("ratio-welfare");
   });
 
   it("avviser ugyldig sortering/retning og ikke-positivt kcal-mål", () => {

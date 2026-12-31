@@ -5,6 +5,7 @@ import {
   Id,
   RecipeDiet,
   RecipeSortDirection,
+  currentSortKey,
   matchRecipesByPantry,
   recipeCategoryIds,
   type RecipeSortKey,
@@ -67,7 +68,10 @@ const Input = Criteria.extend({
     .default(false)
     .describe("Tar med retter profilen skjuler. Bare når brukeren uttrykkelig ber om det."),
   excludeRecipeIds: z.array(Id).max(60).default([]).describe("Retter du alt har vurdert."),
-  sort: z.enum(SORTS.map(([key]) => key) as [SearchSort, ...SearchSort[]]).default("relevance"),
+  sort: z.preprocess(
+    currentSortKey,
+    z.enum(SORTS.map(([key]) => key) as [SearchSort, ...SearchSort[]]).default("relevance"),
+  ),
   sortDirection: RecipeSortDirection.optional().describe("Standard: billigst eller best først."),
   limit: z.number().int().min(1).max(25).default(10),
   offset: z.number().int().min(0).default(0),

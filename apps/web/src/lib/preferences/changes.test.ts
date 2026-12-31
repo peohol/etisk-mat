@@ -1,6 +1,6 @@
 import { UserPreferences } from "@etisk-mat/domain";
 import { describe, expect, it } from "vitest";
-import { applyChange, diffPreferences, withDeviceChanges } from "./changes";
+import { applyChange, currentRecipeFilters, diffPreferences, withDeviceChanges } from "./changes";
 import { DEFAULT_PREFERENCES, type PersistedPreferences } from "./types";
 
 const prefs: PersistedPreferences = {
@@ -36,6 +36,16 @@ describe("endringer i preferansene", () => {
     expect(applyChange(empty, diffPreferences(empty, prefs))).toEqual(prefs);
     expect(applyChange(prefs, diffPreferences(prefs, empty))).toEqual(empty);
     expect(diffPreferences(prefs, prefs)).toEqual({});
+  });
+
+  it("bytter en sortering som er tatt ut, når valget kommer fra en gammel fane eller enhet", () => {
+    const change = { "filter:sort": "ratio-ethics", "filter:sortDir": "asc" };
+    expect(applyChange(DEFAULT_PREFERENCES, change).recipeFilters).toMatchObject({
+      sort: "value-for-money",
+      sortDir: "asc",
+    });
+    expect(currentRecipeFilters({ sort: "ratio-health" as never }).sort).toBe("value-for-money");
+    expect(currentRecipeFilters(undefined)).toEqual(DEFAULT_PREFERENCES.recipeFilters);
   });
 
   it("gir en gyldig konto med nyere tidspunkt, også når tjenerens klokke går etter", () => {

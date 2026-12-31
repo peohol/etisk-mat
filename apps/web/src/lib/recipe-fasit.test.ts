@@ -1,28 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import {
-  FasitClimateBasis,
-  FasitPriceBasis,
-  FasitRecipeBasis,
-  RecipeFasit,
-  canonicalizeDataBorrows,
-  withCoatingRoles,
-  type Recipe,
-} from "@etisk-mat/domain";
-import { FasitIngredientBasis } from "@etisk-mat/matvaretabellen";
-import { activePrices } from "@/data/active-prices";
-import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
-import { expandStoredBorrows } from "@/data/ingredient-data-borrow";
-import {
-  canonicalIngredientId,
-  ingredientIdentity,
-  onCanonicalIngredientId,
-} from "@/data/ingredient-id-bridge";
-import { loadFallbackRecipes } from "@/data/pipeline-corpus";
-import { pipelineRecipeView } from "@/lib/recipe-data";
-import { closedGapKeys } from "@/lib/supabase/gap-not-applicable";
-import { toNutritionSnapshotEntries } from "@/lib/supabase/ingredient-nutrition-snapshots";
+import { RecipeFasit, withCoatingRoles, type Recipe } from "@etisk-mat/domain";
+import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
+import { FASIT_DIR, committedRecipeView, corpus, siteRecipes } from "@/lib/committed-basis";
 import {
   compareWithFasit,
   compareWithSiteRecipe,
@@ -46,8 +26,6 @@ import {
  * linjene leseren får, med redaktørendringer (`grunnlag/oppskrifter.json`, #649).
  */
 
-const FASIT_DIR = fileURLToPath(new URL("../../../../docs/scoring/fasit/", import.meta.url));
-
 const fasitFiles = readdirSync(FASIT_DIR)
   .filter((name) => name.endsWith(".json"))
   .sort()
@@ -56,29 +34,6 @@ const fasitFiles = readdirSync(FASIT_DIR)
     fasit: RecipeFasit.parse(JSON.parse(readFileSync(`${FASIT_DIR}${name}`, "utf8"))),
   }));
 
-function readBasis(name: string): unknown {
-  return JSON.parse(readFileSync(`${FASIT_DIR}grunnlag/${name}`, "utf8"));
-}
-const priceBasis = FasitPriceBasis.parse(readBasis("prisrader.json"));
-// Prisene gjelder dagen de ble eksportert, så nye måneder i SSB-indeksen ikke endrer fasiten.
-const prices = activePrices(priceBasis.snapshots, { now: new Date(priceBasis.exportedAt) });
-const adminEvidence = appAdminEvidenceExpansion(
-  FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
-);
-const ingredientBasis = FasitIngredientBasis.parse(readBasis("ingredienser.json"));
-const borrowExpansion = expandStoredBorrows({
-  borrows: canonicalizeDataBorrows(ingredientBasis.dataBorrows, ingredientIdentity),
-  deletedIngredientIds: new Set(ingredientBasis.deletedIngredientIds.map(canonicalIngredientId)),
-  nutritionSnapshots: toNutritionSnapshotEntries(
-    onCanonicalIngredientId(ingredientBasis.nutritionSnapshots, (row) => row.usedFor),
-  ),
-});
-const closedGaps = closedGapKeys(ingredientBasis.notApplicableGaps);
-const siteRecipes = FasitRecipeBasis.parse(readBasis("oppskrifter.json")).recipes;
-
-const corpus = loadFallbackRecipes();
-const recipesById = new Map<string, Recipe>(corpus.map((recipe) => [recipe.id, recipe]));
-
 function viewFor(fasit: RecipeFasit) {
   const base = corpus.find((recipe) => recipe.slug === fasit.recipeSlug);
   if (base === undefined) {
@@ -86,22 +41,7 @@ function viewFor(fasit: RecipeFasit) {
       `Fant ikke den publiserte oppskriften «${fasit.recipeSlug}» i data/pipeline/. Er den avpublisert eller har den fått ny slug? Oppdater eller fjern fasitfila.`,
     );
   }
-  return viewOf(fasitRecipe(base, fasit));
-}
-
-/** Appens beregning med databasegrunnlaget. */
-function viewOf(recipe: Recipe) {
-  return pipelineRecipeView(
-    recipe,
-    borrowExpansion,
-    recipesById,
-    undefined,
-    undefined,
-    prices,
-    adminEvidence,
-    undefined,
-    closedGaps,
-  );
+  return committedRecipeView(fasitRecipe(base, fasit));
 }
 
 describe("uavhengig fasit for hele oppskrifter", () => {
@@ -288,7 +228,7 @@ describe("panert laks: bare det som fester seg, regnes som spist (#869)", () => 
     ml("ing-panko", 237),
   ];
   const view = (ingredients: Recipe["ingredients"]) =>
-    viewOf({
+    committedRecipeView({
       ...corpus[0]!,
       id: "panert-laks",
       slug: "panert-laks",
@@ -353,7 +293,7 @@ describe("panert laks: bare det som fester seg, regnes som spist (#869)", () => 
 describe("en vare som bare finnes i databasen, får dyrevelferd som andre varer", () => {
   // For hånd (#928): 17,18 % av kaloriene er egg med 62, så brødet får 100·(0,8282 + 0,1718·√0,62)² = 92,83.
   it("bare egget i challah teller", () => {
-    const view = viewOf({
+    const view = committedRecipeView({
       ...corpus[0]!,
       ingredients: [
         {

@@ -21,8 +21,8 @@ export const UserProfile = z.object({
 export type UserProfile = z.infer<typeof UserProfile>;
 
 /**
- * Sorteringsvalg for oppskriftslisten (speiler web-filtrene i RecipesList).
- * «ratio-*» = skår per krone.
+ * Sorteringsvalg for oppskriftslisten (speiler web-filtrene i RecipesList). «value-for-money» = «Mest for pengene»
+ * (docs/scoring/value-for-money-1.0.0.md), «ratio-*» = skår per krone.
  */
 export const RecipeSortKey = z.enum([
   "relevance",
@@ -32,12 +32,23 @@ export const RecipeSortKey = z.enum([
   "environment",
   "welfare",
   "ethics",
-  "ratio-health",
+  "value-for-money",
   "ratio-environment",
   "ratio-welfare",
-  "ratio-ethics",
 ]);
 export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
+
+/** Sorteringer som er tatt ut, og valget som har overtatt for dem. */
+const RETIRED_SORT_KEYS: ReadonlyMap<unknown, RecipeSortKey> = new Map([
+  ["ratio-health", "value-for-money"],
+  ["ratio-ethics", "value-for-money"],
+]);
+
+/**
+ * Sorteringen et lagret eller innsendt valg betyr i dag. Gamle valg ligger på kontoer og enheter, og kan komme fra
+ * faner og KI-agenter som ikke har fått med seg endringen. Alt annet slippes uendret videre til valideringen.
+ */
+export const currentSortKey = (value: unknown): unknown => RETIRED_SORT_KEYS.get(value) ?? value;
 
 /** Sorteringsretning: høy→lav (desc) eller lav→høy (asc). */
 export const RecipeSortDirection = z.enum(["desc", "asc"]);
@@ -52,7 +63,7 @@ export type QuantityMode = z.infer<typeof QuantityMode>;
 
 /** Lagrede standardvalg for oppskriftsfiltrering (speiler filtrene i RecipesList). */
 export const RecipeFilterPreferences = z.object({
-  sort: RecipeSortKey.default("relevance"),
+  sort: z.preprocess(currentSortKey, RecipeSortKey.default("relevance")),
   /** Sorteringsretning for valgt sortering (ignoreres for "relevance"). */
   sortDir: RecipeSortDirection.default("desc"),
   /** Mål-kalorier per porsjon (skalerer pris-/ratio-tall). `null` = naturlig (ingen skalering). */
