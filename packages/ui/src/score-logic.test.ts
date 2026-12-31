@@ -91,8 +91,19 @@ describe("describeScoreFactor", () => {
   });
 
   it("grensene 20/40/60/80 hører til øvre bøtte", () => {
-    expect(describe1("ethics", "Helse (rett)", 60)).toBe("Helse: ganske god.");
-    expect(describe1("ethics", "Helse (rett)", 40)).toBe("Helse: middels.");
+    expect(describe1("health", "Balanse", 60)).toBe("Balanse: ganske god.");
+    expect(describe1("health", "Balanse", 40)).toBe("Balanse: middels.");
+  });
+
+  it.each([
+    [39.9, "lav"],
+    [40, "middels"],
+    [62, "middels"],
+    [64.9, "middels"],
+    [65, "god"],
+  ])("etikk: %d heter %s, som når skåren står for seg selv på siden", (value, word) => {
+    expect(describe1("ethics", "Miljø (rett)", value)).toBe(`Miljø: ${word}.`);
+    expect(scoreState({ value, confidence: 0.6 }).bandLabel.toLowerCase()).toBe(word);
   });
 });
 
