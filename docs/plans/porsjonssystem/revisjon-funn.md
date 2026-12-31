@@ -79,6 +79,9 @@ A = datafeil, B = lite egnet porsjon i kilden, C = trenger eller forutsetter til
 
 ## Foreslåtte rettelser av mengder
 
+**De ti rettelsene som viser til USDA, venter på Peders godkjenning.** USDA er bare godkjent for næring, og Kassalapp (poteten i fiskegryten) bare for pris. Se
+beslutning 5 i [utredningen](README.md#12-beslutninger-for-peder). De tre med Matvaretabellens spiselige andel kan gjøres uten: gulrot i laksen med chilisaus og i gulrotsuppen, og poteten i potetmosen.
+
 | Rett | Ingrediens | Nå | Forslag | Grunnlag | Sikkerhet |
 |---|---|---:|---:|---|---|
 | Spagetti med laks, fløtesaus og dill | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels |

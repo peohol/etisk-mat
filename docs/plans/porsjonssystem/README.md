@@ -42,7 +42,7 @@ kcal og kroner er per porsjon. «Etter» er med rettede mengder. Alle rettene st
 |---|---:|---:|---:|---|
 | Spagetti med laks | 2 → **4** | 1309 → 648 | 79 → 39 | Kilden regner 125 g tørr pasta og 1,25 dl fløte per person |
 | Ris med tofu | 1 → **2** | 1216 → 561 | 53 → 26 | Kilden regner den som én hovedrett eller to tilbehør |
-| Lasagne | 4 → **5** | 891 → 713 | 62 → 50 | |
+| Lasagne | 4 → **5** | 891 → 713 | 62 → 50 | Peders egen oppskrift. Han har oppgitt 4, og det bevares som kildens tall |
 | Koshary | 7 → **5** | 309 → 460 | 7 → 11 | |
 | Ris med svarte bønner | 4 → **2** | 157 → 314 | 8 → 17 | 410 g mat. Vannrik, så den når ikke 600 kcal |
 | Amerikanske pannekaker | 3 → **2** | 222 → 333 | 4 → 6 | |
@@ -59,6 +59,9 @@ kcal og kroner er per porsjon. «Etter» er med rettede mengder. Alle rettene st
 
 **Dokumenterte feil** [F]: 13 mengder i 13 retter. Listen med kilde står i [funnene](revisjon-funn.md#foreslåtte-rettelser-av-mengder). De som betyr mest, er poteten i fiskegryten
 (200 → 600 g), osten i omeletten (25 → 70 g) og agurken i tzatzikien (650 → 316 g).
+
+**Ti av de 13 rettelsene krever Peders ja** (beslutning 5). De bygger på vekter fra amerikanske USDA, som bare er godkjent for næring hos oss. Poteten i fiskegryten bygger også på en vekt lest i Kassalapp, som bare
+er godkjent for pris. De tre som bygger på Matvaretabellens spiselige andel (gulrot i to retter og potetmosen), kan gjøres uten. **Alle ti nye porsjonstall holder også uten de ti rettelsene.** [F]
 
 **To årsaker vil gi nye feil hvis de ikke rettes** [F]:
 
@@ -189,7 +192,7 @@ Kunnskap fastsetter taket når dette bygges.
 ### Avrunding, innkjøp og rester
 
 Ingen endring i motoren for [praktiske mengder](../../product/praktiske-mengder.md). Den regner alltid fra originalmengdene og runder én gang, så feil hoper seg ikke opp. I simuleringen var 4 av 312 mengder utenfor
-toleransen for fire personer, mot 2 i dag, og hele retten avvek 1,7 % i vekt, mot 1,8 %. For én person kjøper man fortsatt mye mer enn man bruker. Det
+toleransen for fire personer, mot 2 med dagens porsjonstall, og hele retten avvek 1,7 % i vekt, mot 1,8 %. Begge er regnet med rettede mengder. For én person kjøper man fortsatt mye mer enn man bruker. Det
 skyldes pakkene i butikken og må løses av menymotoren, ikke av porsjonene.
 
 ## 7. Hva brukeren merker
@@ -235,12 +238,14 @@ Hvert steg er en egen leveranse som kan stå alene. Rekkefølgen følger av at d
 
 | Steg | Innhold | Ansvar | Synlig? | Kan angres |
 |---|---|---|---|---|
-| 1. Rett feilene | De 13 mengdene, valg av stykkvekt for utenlandske kilder, vekt for små løk og agurker, og samme regel for ris til servering | Kunnskap, Dev | Litt, i 13 retter | Ja |
+| 1. Rett feilene | De tre mengdene som bygger på Matvaretabellen, og de ti andre når beslutning 5 er tatt. Valg av stykkvekt for utenlandske kilder, vekt for små løk og agurker, og samme regel for ris til servering | Kunnskap, Dev | Litt, i 13 retter | Ja |
 | 2. Grunnmur | Nye felt, referansene med versjon, kontrollen og lagring av kildens ordlyd. Gamle felt beholdes. Kontrollen melder bare fra | Dev | Nei | Ja |
 | 3. Standardporsjoner | Agentflyt for å foreslå og kontrollere. De 38 vurderingene inn, sammen med linjen «Kilden oppgir …» og ny fasit | Dev, Kunnskap | **Ja, ti retter** | Ja, kildens tall er bevart |
 | 4. Kcal-målet gjelder måltidet | Én felles skaleringsfunksjon for oppskrift, matlaging, oversikt, kalender, handleliste og MCP | Dev | Ja, for dem som har satt et mål | Ja |
 | 5. Stram inn | Kontrollen stopper publisering. Gamle felt fjernes | Dev | Nei | Ja, til feltene er fjernet |
 | 6. Menymotoren | Bruker `completeFor`, `servedWith`, komponenter og hele måltider. Egen bestilling | Begge | – | – |
+
+**Etter steg 1 og 3** må Peder gjøre de nye versjonene synlige, med én knapp i admin som tar alle samlet. Til da viser nettstedet de gamle. For de ti rettene med nytt antall skjer det i samme runde som koden er ute.
 
 **Ved steg 3** sjekkes framtidige planer i kalenderen. Planer med de ti rettene beholder antall personer, og brukeren ser forskjellen på handlelista på samme måte som ved andre endringer.
 Handlelister som er delvis handlet, viser bare det som mangler.
@@ -260,13 +265,16 @@ Risikoen er høyest i steg 3, der tall på nettstedet endres. Derfor full kontro
 
 ## 12. Beslutninger for Peder
 
-Vi anbefaler ja til alle fire. Punkt 1, 2 og 4 trengs før byggingen starter. Punkt 3 gjelder nye oppskrifter og kan vente til agentflyten er bygget (steg 3). De ti rettene her dekkes av punkt 1.
+Vi anbefaler ja til alle fem. Punkt 1, 2 og 4 trengs før byggingen starter. Punkt 3 gjelder nye oppskrifter og kan vente til agentflyten er bygget (steg 3). De ti rettene her dekkes av punkt 1. Punkt 5
+gjelder bare rettelser av mengder og holder ikke igjen resten.
 
 1. **Retningen (modell E).** Appen bruker sin egen standardporsjon, og kildens tall bevares og vises. *Alternativet er å beholde kildens tall og bare rette feil. Da består forskjellene.*
 2. **Referansene og regelen** i del 4 og 6 blir vedtatt metode, med versjonsnummer. 600 kcal til middag er et valg i nedre del av spennet i kildene. *Valget av referanse betyr lite, men grensene betyr noe: Med 650 og uendrede grenser endres ingen forslag. Flyttes grensene i
    samme forhold (433–867), endres 2 av 38, og med 450–850 endres 3.*
 3. **Agentene får sette et annet porsjonstall enn kilden** når regelen tilsier det, med kontroll av en annen agent ved større endringer. I dag er det sperret.
 4. **Kcal-målet gjelder måltidet**, ikke hver rett.
+5. **USDAs vekter kan brukes som reserve** for vekt per stykk og volummål når Matvaretabellen mangler den. I dag er kilden bare godkjent for næring. Kan godkjennes bare for de ti rettelsene, eller fra nå av. *Ved nei
+   beholdes dagens ti mengder, og rettene merkes som usikre. Porsjonstallene i modellen er de samme. For fiskegryten brukes i så fall heller ikke vekten fra Kassalapp.*
 
 Alt annet i planen kan avgjøres av Dev og Kunnskap underveis.
 
