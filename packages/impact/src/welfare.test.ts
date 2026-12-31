@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem, Ingredient, IngredientWelfareSource } from "@etisk-mat/domain";
-import { welfareScoreV1 } from "@etisk-mat/scoring";
+import {
+  EvidenceItem,
+  Ingredient,
+  IngredientWelfareSource,
+  WelfareSourceAnimal,
+} from "@etisk-mat/domain";
+import { WELFARE_CRITICAL_THRESHOLD, welfareScoreV1 } from "@etisk-mat/scoring";
 import {
   animaliaHenWelfareEvidence,
   cattleWelfareEvidenceByIngredientId,
@@ -270,5 +275,47 @@ describe("Storfe til kjøtt (welfare-rubric-beef@0.1.0, #760)", () => {
     const milk = welfareEvidenceForSource("ing-mvt-melk", "melkeku");
     expect(score("Oksekjøtt", "kjøtt", evidence)).toBeCloseTo(51.75, 10);
     expect(score("Melk", "meieri", milk)).toBeCloseTo(58.5, 10);
+  });
+});
+
+describe("Villfanget fisk (welfare-rubric-wild-fish@0.1.0, #1013)", () => {
+  const NOTICE = "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.";
+  const cod = Ingredient.parse({
+    id: "ing-torsk",
+    slug: "torsk",
+    canonicalName: "Torsk",
+    category: "fisk_skalldyr",
+    createdAt: "2026-12-31T00:00:00.000Z",
+    updatedAt: "2026-12-31T00:00:00.000Z",
+  });
+  const evidence = welfareEvidenceForSource(cod.id, "villfisk");
+
+  // Regnet for hånd i #1013: 0,15·50 + 0,20·60 + 0,30·45 + 0,20·65 + 0,15·15 = 48,25.
+  it("får 48,25 med sikkerhet 0,2, og leseren får vite at fisken sjelden bedøves", () => {
+    const result = welfareScoreV1({ ingredient: cod, evidence });
+    if (!result.applicable) throw new Error("Torsk skal ha skår");
+    expect(result.score.value).toBeCloseTo(48.25, 10);
+    expect(result.score.confidence).toBeCloseTo(0.2, 10);
+    expect(result.criticalFlags).toHaveLength(1);
+    expect(result.score.explanation.notices).toEqual([NOTICE]);
+  });
+
+  it("siterer stortingsmeldingen og Havforskningsinstituttet, ikke Fiskehelserapporten", () => {
+    expect(
+      Object.fromEntries(evidence.map((ev) => [ev.valueUnit, ev.source.sourceRecordId])),
+    ).toEqual({
+      wq_environment: "src-meld-st-8-dyrevelferd",
+      wq_health: "src-havforskningsinstituttet-dyrevelferd",
+      wq_behaviour: "src-meld-st-8-dyrevelferd",
+      wq_slaughter: "src-meld-st-8-dyrevelferd",
+      wq_feeding: "src-meld-st-8-dyrevelferd",
+    });
+  });
+
+  it("et kritisk bevis har en påstand leseren kan forstå, for alle kildedyr", () => {
+    const critical = WelfareSourceAnimal.options
+      .flatMap((animal) => welfareEvidenceForSource("ing-test", animal))
+      .filter((ev) => ev.value! < WELFARE_CRITICAL_THRESHOLD);
+    expect(critical.map((ev) => ev.claim)).toEqual([NOTICE]);
   });
 });

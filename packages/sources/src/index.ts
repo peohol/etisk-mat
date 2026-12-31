@@ -380,6 +380,44 @@ const rawSourceRecords = [
     updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
+    id: "src-meld-st-8-dyrevelferd",
+    title: "Meld. St. 8 (2024–2025) Dyrevelferd",
+    sourceType: "other",
+    publisher: "Landbruks- og matdepartementet og Nærings- og fiskeridepartementet",
+    url: "https://www.regjeringen.no/contentassets/c7a5163695754c3b948139760dd14b59/no/pdfs/stm202420250008000dddpdfs.pdf",
+    license:
+      "Offentlig dokument på regjeringen.no. Korte faktaopplysninger gjengis med kildeangivelse og sidetall. Godkjent av repo-eier 2026-12-31 (kort i prosjektet Kunnskap, #1013).",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["animal_welfare"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "static",
+    notes:
+      "Hvordan villfanget fisk lever, fanges og avlives (s. 52, 141–143 og 183). Grunnlag for `welfare-rubric-wild-fish`. Verdier leses manuelt. Se docs/source-policy/reviews/villfanget-fisk.md.",
+    createdAt: "2026-12-31T00:00:00.000Z",
+    updatedAt: "2026-12-31T00:00:00.000Z",
+  },
+  {
+    id: "src-havforskningsinstituttet-dyrevelferd",
+    title: "Havforskningsinstituttet – innspill om dyrevelferd for fisk",
+    sourceType: "other",
+    publisher: "Havforskningsinstituttet",
+    url: "https://www.regjeringen.no/contentassets/e539497b3bdb410da11a693bbbefb50a/havforskningsinstituttet.pdf",
+    license:
+      "Offentlig dokument på regjeringen.no. Korte faktaopplysninger gjengis med kildeangivelse og sidetall. Godkjent av repo-eier 2026-12-31 (kort i prosjektet Kunnskap, #1013).",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["animal_welfare"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "static",
+    notes:
+      "Hva fangsten gjør med fisken (s. 6). Grunnlag for helse i `welfare-rubric-wild-fish`. Se docs/source-policy/reviews/villfanget-fisk.md.",
+    createdAt: "2026-12-31T00:00:00.000Z",
+    updatedAt: "2026-12-31T00:00:00.000Z",
+  },
+  {
     id: "src-deduce-deforestation",
     title: "DeDuCE / DeforestationFootprint",
     sourceType: "scientific_publication",
@@ -602,6 +640,8 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-angor-2023-falafel",
   "src-usda-canned-ripe-olives",
   "src-mattilsynet-opendata",
+  "src-meld-st-8-dyrevelferd",
+  "src-havforskningsinstituttet-dyrevelferd",
   "src-gbd-ihme",
 ] as const;
 
@@ -982,6 +1022,41 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/mattilsynet.md",
+  },
+  {
+    sourceRecordId: "src-meld-st-8-dyrevelferd",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["welfare", "animal_welfare"],
+    licenseNotes:
+      "Offentlig dokument, gjengis kort med kildeangivelse. Godkjent av repo-eier 2026-12-31.",
+    qualityNotes:
+      "Regjeringens gjennomgang av dyrevelferden i Norge, med kunnskapsgrunnlag per dyregruppe.",
+    caveats: [
+      "Beskriver fangst og avliving i ord. Ingen tall for hvor mye fisk som bedøves, eller for tid til død.",
+      "Gjelder norske fiskerier. Importert fisk kan være fanget på andre måter.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (kort 2026-12-31)",
+    lastReviewedAt: "2026-12-31T00:00:00.000Z",
+    nextReviewDueAt: "2027-12-01",
+    reviewDoc: "docs/source-policy/reviews/villfanget-fisk.md",
+  },
+  {
+    sourceRecordId: "src-havforskningsinstituttet-dyrevelferd",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["welfare", "animal_welfare"],
+    licenseNotes:
+      "Offentlig dokument, gjengis kort med kildeangivelse. Godkjent av repo-eier 2026-12-31.",
+    qualityNotes:
+      "Faglig innspill til stortingsmeldingen fra det statlige forskningsinstituttet for havet.",
+    caveats: [
+      "Kort oversikt uten tall. Instituttet skriver selv at det er forsket lite på fiskevelferd i fangsten.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (kort 2026-12-31)",
+    lastReviewedAt: "2026-12-31T00:00:00.000Z",
+    nextReviewDueAt: "2027-12-01",
+    reviewDoc: "docs/source-policy/reviews/villfanget-fisk.md",
   },
   {
     sourceRecordId: "src-deduce-deforestation",

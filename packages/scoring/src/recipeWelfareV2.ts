@@ -145,6 +145,8 @@ interface IngredientWelfare {
   value: number;
   confidence: number;
   composite?: CompositeWelfarePart;
+  /** Merknadene leseren skal se: kritiske funn og hvor stor del av varen som er animalsk. */
+  notices?: string[];
   /** Skåren er lånt fra lignende dyr fordi ingrediensen mangler data. */
   borrowed?: true;
 }
@@ -288,6 +290,7 @@ export function computeRecipeWelfareV2(
       value: result.score.value,
       confidence: result.score.confidence,
       ...(result.composite ? { composite: result.composite } : {}),
+      notices: result.score.explanation.notices,
     });
     usedEvidenceIds.push(...result.score.explanation.evidenceIds);
     if (result.criticalFlags.length > 0) {
@@ -521,7 +524,7 @@ export function computeRecipeWelfareV2(
       : [],
   );
   const notices = [
-    ...new Set([...welfareByIngredientId.values()].flatMap((w) => w.composite?.notice ?? [])),
+    ...new Set([...welfareByIngredientId.values()].flatMap((w) => w.notices ?? [])),
     ...(gap ? welfareGapNotices(gap) : []),
     ...unknownAnimalShareNotice(countedWhole),
   ];

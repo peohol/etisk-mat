@@ -33,7 +33,8 @@ import type { WqUnit } from "./welfareRubric";
  *
  * SCENARIOER: Flere bevis per delskår tolkes som scenarioer (f.eks. ulike produksjonssystemer);
  * det KONSERVATIVE (laveste velferds-) scenarioet publiseres, spennet vises, og samsvar inngår i
- * confidence. Delskårer under kritisk terskel gir kritiske velferdsflagg som mater etikk-vetoet.
+ * confidence. Delskårer under kritisk terskel gir kritiske velferdsflagg som mater etikk-vetoet, og leseren
+ * ser påstanden (`claim`) i beviset som en merknad under skåren. Den må derfor være skrevet for leseren.
  * Ingen velferdspåstand uten kildebelagt `EvidenceItem`.
  */
 
@@ -71,6 +72,7 @@ interface ObservationHit {
   value: number;
   evidenceId: string;
   confidence: number;
+  claim: string;
 }
 
 interface SubscoreObservations {
@@ -128,6 +130,7 @@ function selectObservations(input: IngredientScoringInput): Map<WelfareUnit, Sub
       value: clamp(evidence.value, 0, 100),
       evidenceId: evidence.id,
       confidence: evidence.confidence,
+      claim: evidence.claim,
     });
     byUnit.set(unit, list);
   }
@@ -167,6 +170,7 @@ export function welfareScoreV1(
   const allConfidences: number[] = [];
   const agreements: number[] = [];
   const criticalFlags: string[] = [];
+  const notices: string[] = [];
   const caveats: string[] = [];
 
   // Dekning teller bare delskårer med faktiske bevis. For fisk får manglende delskårer en streng
@@ -230,6 +234,7 @@ export function welfareScoreV1(
       criticalFlags.push(
         `${def.label}: ${value}/100 er under kritisk terskel (${WELFARE_CRITICAL_THRESHOLD}).`,
       );
+      notices.push(obs.conservative.claim);
     }
     const parts = [`${value}/100 (konservativt)`];
     if (obs.hits.length > 1) {
@@ -265,6 +270,7 @@ export function welfareScoreV1(
         { calories: composite.animalCalorieShare, welfare: animalValue },
       ])!
     : animalValue;
+  if (composite) notices.push(composite.notice);
   if (shareEvidence) {
     usedEvidenceIds.push(shareEvidence.id);
     if (shareEvidence.notes) caveats.push(shareEvidence.notes);
@@ -315,7 +321,7 @@ export function welfareScoreV1(
     factors,
     evidenceIds: usedEvidenceIds,
     caveats,
-    ...(composite ? { notices: [composite.notice] } : {}),
+    ...(notices.length > 0 ? { notices } : {}),
   };
 
   const score = Score.parse({

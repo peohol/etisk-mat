@@ -10,6 +10,7 @@ import {
   IngredientGapDimension,
   NutritionMatch,
   welfareAnimalRejection,
+  type WelfareAnimalSubject,
   WelfareSourceAnimal,
   parseMarkedPriceLookupKey,
   PRICE_LOOKUP_KEY_MAX_LENGTH,
@@ -321,13 +322,13 @@ function presentGap(gap: OpenGap, mark: GapNotApplicableMark | undefined) {
  */
 function gapLookupOptions(
   dimension: FillableGapDimension,
-  category?: IngredientCategory,
+  ingredient: WelfareAnimalSubject = {},
 ): string[] {
   if (dimension === "price") return []; // Ingen fast liste: strekkoder fra price_candidates.
   if (dimension === "environment") return pooreNemecekProducts.map((product) => product.product);
   if (dimension === "nutrition") return NUTRITION_LENDERS.map((lender) => lender.id);
   return WelfareSourceAnimal.options.filter(
-    (animal) => welfareAnimalRejection(category, animal) === null,
+    (animal) => welfareAnimalRejection(ingredient, animal) === null,
   );
 }
 
@@ -692,7 +693,10 @@ export const ACTIONS = [
           : null;
       return ok({
         dimension: input.dimension,
-        options: gapLookupOptions(input.dimension, input.category),
+        options: gapLookupOptions(input.dimension, {
+          category: input.category,
+          canonicalName: input.ingredientName,
+        }),
         ...(input.dimension === "nutrition" ? { lenders: NUTRITION_LENDERS } : {}),
         ...(input.dimension === "environment" ? { products: POORE_NEMECEK_OPTIONS } : {}),
         suggested,

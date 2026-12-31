@@ -176,6 +176,7 @@ const RUBRIC_BY_ANIMAL: Record<WelfareSourceAnimal, string> = {
   kalkun: "welfare-rubric-turkey@0.1.0",
   and: "welfare-rubric-duck@0.1.0",
   storfe: "welfare-rubric-beef@0.1.0",
+  villfisk: "welfare-rubric-wild-fish@0.1.0",
 };
 
 /**

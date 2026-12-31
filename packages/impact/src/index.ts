@@ -1030,6 +1030,84 @@ function buildBeefWelfareEvidence(ingredientId: string): EvidenceItem[] {
   );
 }
 
+// --- Villfanget fisk via welfare-rubric-wild-fish@0.1.0 (#1013) ---
+const wildFishWelfareRubric = SOURCE_ANIMAL_WELFARE.villfisk;
+const WILD_FISH_READ_AT = "2026-12-31T00:00:00.000Z";
+const WILD_FISH_WELFARE_NOTE =
+  `Avbildet med ${wildFishWelfareRubric.formulaVersion} fra Meld. St. 8 (2024–2025) Dyrevelferd og innspill fra ` +
+  "Havforskningsinstituttet og Mattilsynet. Delskårene er godkjent av repo-eier 31.12.2026. Tidlig rubrikk: " +
+  "nivåene er skjønn, og kildene har ingen tall for sykdom, sult eller dødelighet i havet.";
+
+const WILD_FISH_DOCUMENTS = {
+  whitePaper: {
+    sourceRecordId: "src-meld-st-8-dyrevelferd",
+    title: "Meld. St. 8 (2024–2025) Dyrevelferd",
+    url: "https://www.regjeringen.no/contentassets/c7a5163695754c3b948139760dd14b59/no/pdfs/stm202420250008000dddpdfs.pdf",
+  },
+  marineResearch: {
+    sourceRecordId: "src-havforskningsinstituttet-dyrevelferd",
+    title: "Havforskningsinstituttet – innspill til stortingsmelding om dyrevelferd",
+    url: "https://www.regjeringen.no/contentassets/e539497b3bdb410da11a693bbbefb50a/havforskningsinstituttet.pdf",
+  },
+} as const;
+
+const WILD_FISH_SOURCE_REFS: Readonly<
+  Record<WqUnit, { document: keyof typeof WILD_FISH_DOCUMENTS; reference: string }>
+> = {
+  wq_environment: { document: "whitePaper", reference: "s. 52 og 183" },
+  wq_health: {
+    document: "marineResearch",
+    reference: "s. 6 (og Meld. St. 8 (2024–2025), s. 142–143)",
+  },
+  wq_behaviour: { document: "whitePaper", reference: "s. 52 og 183" },
+  wq_slaughter: {
+    document: "whitePaper",
+    reference: "s. 141–143 og 183 (og Mattilsynets innspill om akvatiske dyr, s. 16)",
+  },
+  // Kilden sier bare at fisken lever fritt. Den har ingenting om mat eller sult.
+  wq_feeding: { document: "whitePaper", reference: "s. 52 og 183 (ikke om mat eller sult)" },
+};
+
+/** Delskåren for slakt er under den kritiske grensen, så leseren ser denne påstanden under skåren. */
+const WILD_FISH_SLAUGHTER_CLAIM =
+  "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.";
+
+function wildFishSource(id: string, unit: WqUnit): SourceMetadata {
+  const { document, reference } = WILD_FISH_SOURCE_REFS[unit];
+  return {
+    id,
+    ...WILD_FISH_DOCUMENTS[document],
+    sourceType: "other",
+    retrievedAt: WILD_FISH_READ_AT,
+    retrievalMethod: "manual",
+    sourceVersion: `Lest 31.12.2026, ${reference}`,
+    reliabilityTier: "high",
+    license: "Offentlig dokument på regjeringen.no, gjengitt kort med kildeangivelse.",
+  };
+}
+
+function buildWildFishWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return wildFishWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-wild-fish-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim:
+        row.unit === "wq_slaughter"
+          ? WILD_FISH_SLAUGHTER_CLAIM
+          : `Villfanget fisk ${row.unit} = ${row.value}/100: ${row.rationale}`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: wildFishSource(`srcm-wild-fish-${ingredientId}-${row.unit}`, row.unit),
+      confidence: wildFishWelfareRubric.confidence,
+      retrievedAt: WILD_FISH_READ_AT,
+      notes: WILD_FISH_WELFARE_NOTE,
+    }),
+  );
+}
+
 /**
  * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136/0137). Velferd følger
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
@@ -1074,6 +1152,8 @@ function rubricEvidenceForSource(
       return buildDuckWelfareEvidence(ingredientId);
     case "storfe":
       return buildBeefWelfareEvidence(ingredientId);
+    case "villfisk":
+      return buildWildFishWelfareEvidence(ingredientId);
   }
 }
 

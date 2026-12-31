@@ -60,6 +60,7 @@ export {
   mapPigWelfareRubric,
   mapSheepWelfareRubric,
   mapTurkeyWelfareRubric,
+  mapWildFishWelfareRubric,
   mortalityToHealthSubscore,
 } from "./welfareRubric";
 export { mapDeforestationRisk } from "./deforestationRubric";

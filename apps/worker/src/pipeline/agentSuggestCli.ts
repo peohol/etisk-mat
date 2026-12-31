@@ -317,9 +317,12 @@ export async function handleWelfareSourceSubmit(
     };
   }
 
-  // Samme regel som lagringen på nettstedet (#760): kjøtt og melk fra storfe har hver sin rubrikk.
+  // Samme regel som lagringen på nettstedet (#760): kildedyret må passe til varen.
   const rejection = welfareAnimalRejection(
-    IngredientCategory.safeParse(context.category).data,
+    {
+      category: IngredientCategory.safeParse(context.category).data,
+      canonicalName: context.name,
+    },
     suggestion.sourceAnimal,
   );
   if (rejection) return { ok: false, message: `AVVIST: «${context.name}». ${rejection}` };

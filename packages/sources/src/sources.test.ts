@@ -223,6 +223,15 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-fineli", "environment")).toBe(false);
   });
 
+  it.each(["src-meld-st-8-dyrevelferd", "src-havforskningsinstituttet-dyrevelferd"])(
+    "%s er bare godkjent for dyrevelferd (#1013)",
+    (id) => {
+      expect([...APPROVED_REAL_SOURCE_IDS]).toContain(id);
+      expect(publishable(id, "animal_welfare")).toBe(true);
+      expect(publishable(id, "environment")).toBe(false);
+    },
+  );
+
   it("USDA FoodData Central er bare godkjent for næring (#941)", () => {
     expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-usda-fooddata-central");
     expect(publishable("src-usda-fooddata-central", "nutrition")).toBe(true);

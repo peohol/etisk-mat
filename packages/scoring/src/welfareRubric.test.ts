@@ -10,6 +10,7 @@ import {
   mapPigWelfareRubric,
   mapSheepWelfareRubric,
   mapTurkeyWelfareRubric,
+  mapWildFishWelfareRubric,
   mortalityToHealthSubscore,
 } from "./welfareRubric";
 
@@ -478,6 +479,21 @@ describe("mapBeefWelfareRubric (welfare-rubric-beef@0.1.0, #760)", () => {
       wq_health: 55,
       wq_behaviour: 40,
       wq_slaughter: 50,
+    });
+  });
+});
+
+describe("mapWildFishWelfareRubric (welfare-rubric-wild-fish@0.1.0, #1013)", () => {
+  // Fasiten er delskårene repo-eier godkjente i #1013, ikke lest ut av koden.
+  it("treffer de godkjente delskårene", () => {
+    const result = mapWildFishWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-wild-fish@0.1.0");
+    expect(Object.fromEntries(result.subscores.map((s) => [s.unit, s.value]))).toEqual({
+      wq_feeding: 50,
+      wq_environment: 60,
+      wq_health: 45,
+      wq_behaviour: 65,
+      wq_slaughter: 15,
     });
   });
 });

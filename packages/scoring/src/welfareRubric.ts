@@ -318,7 +318,9 @@ const SHEEP_FEEDING = 58; // beite + tilleggsfôr om vinteren
 const SHEEP_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
 
 /** Beregner de fem `wq_*`-delskårene for sau/lam fra norske velferdsfakta. Ren funksjon. */
-export function mapSheepWelfareRubric(input: SheepWelfareRubricInput = {}): FishWelfareRubricResult {
+export function mapSheepWelfareRubric(
+  input: SheepWelfareRubricInput = {},
+): FishWelfareRubricResult {
   const outfieldGrazing = input.outfieldGrazing ?? true;
   const dvpEnrolled = input.dvpEnrolled ?? true;
   const dvp = dvpEnrolled ? SHEEP_DVP_BONUS : 0;
@@ -326,7 +328,11 @@ export function mapSheepWelfareRubric(input: SheepWelfareRubricInput = {}): Fish
   const subscores: FishWelfareRubricSubscore[] = [
     {
       unit: "wq_environment",
-      value: clamp((outfieldGrazing ? SHEEP_OUTFIELD_ENVIRONMENT : SHEEP_INDOOR_ENVIRONMENT) + dvp, 0, 100),
+      value: clamp(
+        (outfieldGrazing ? SHEEP_OUTFIELD_ENVIRONMENT : SHEEP_INDOOR_ENVIRONMENT) + dvp,
+        0,
+        100,
+      ),
       rationale: outfieldGrazing
         ? "Omfattende utmarksbeite i beitesesongen: sterk bevegelsesfrihet/naturlig miljø (sjablong)"
         : "I hovedsak oppstallet (forskrift om hold av småfe) (sjablong)",
@@ -339,7 +345,11 @@ export function mapSheepWelfareRubric(input: SheepWelfareRubricInput = {}): Fish
     },
     {
       unit: "wq_behaviour",
-      value: clamp((outfieldGrazing ? SHEEP_BEHAVIOUR_OUTFIELD : SHEEP_BEHAVIOUR_INDOOR) + dvp, 0, 100),
+      value: clamp(
+        (outfieldGrazing ? SHEEP_BEHAVIOUR_OUTFIELD : SHEEP_BEHAVIOUR_INDOOR) + dvp,
+        0,
+        100,
+      ),
       rationale: outfieldGrazing
         ? "Utstrakt naturlig atferd på utmark (beiting/flokk/bevegelse) (sjablong)"
         : "Begrenset atferd ved oppstalling (sjablong)",
@@ -478,7 +488,11 @@ export function mapPigWelfareRubric(input: PigWelfareRubricInput = {}): FishWelf
   const subscores: FishWelfareRubricSubscore[] = [
     {
       unit: "wq_environment",
-      value: clamp((outdoorAccess ? PIG_OUTDOOR_ENVIRONMENT : PIG_INDOOR_ENVIRONMENT) + dvp, 0, 100),
+      value: clamp(
+        (outdoorAccess ? PIG_OUTDOOR_ENVIRONMENT : PIG_INDOOR_ENVIRONMENT) + dvp,
+        0,
+        100,
+      ),
       rationale: outdoorAccess
         ? "Frilandsgris med utegang (sjablong)"
         : "Intensiv innendørs oppstalling; løsdrift for purker + rotemateriale-krav trekker opp (sjablong)",
@@ -499,7 +513,8 @@ export function mapPigWelfareRubric(input: PigWelfareRubricInput = {}): FishWelf
     {
       unit: "wq_slaughter",
       value: clamp(PIG_SLAUGHTER, 0, 100),
-      rationale: "Transport/bedøving regulert; CO2-bedøving er en kjent velferdsbekymring (sjablong)",
+      rationale:
+        "Transport/bedøving regulert; CO2-bedøving er en kjent velferdsbekymring (sjablong)",
     },
     {
       unit: "wq_feeding",
@@ -562,14 +577,22 @@ export function mapBroilerWelfareRubric(
     },
     {
       unit: "wq_health",
-      value: clamp((slowerGrowingBreed ? BROILER_HEALTH_SLOWER : BROILER_HEALTH_STANDARD) + dvp, 0, 100),
+      value: clamp(
+        (slowerGrowingBreed ? BROILER_HEALTH_SLOWER : BROILER_HEALTH_STANDARD) + dvp,
+        0,
+        100,
+      ),
       rationale: slowerGrowingBreed
         ? "Saktevoksende rase bedrer beinhelse/dødelighet; lav norsk dødelighet (sjablong)"
         : "Lav norsk dødelighet (velferdsløft), men hurtigvoksende hybrid gir beinhelse/hjerte-kar-belastning (sjablong)",
     },
     {
       unit: "wq_behaviour",
-      value: clamp((slowerGrowingBreed ? BROILER_BEHAVIOUR_SLOWER : BROILER_BEHAVIOUR_STANDARD) + dvp, 0, 100),
+      value: clamp(
+        (slowerGrowingBreed ? BROILER_BEHAVIOUR_SLOWER : BROILER_BEHAVIOUR_STANDARD) + dvp,
+        0,
+        100,
+      ),
       rationale: slowerGrowingBreed
         ? "Saktevoksende rase gir mer naturlig atferd; store flokker begrenser (sjablong)"
         : "Store flokker + hurtigvoksende hybrider begrenser naturlig atferd; ingen utgang (sjablong)",
@@ -782,6 +805,48 @@ export function mapBeefWelfareRubric(input: BeefWelfareRubricInput = {}): FishWe
         value: clamp(BEEF_FEEDING, 0, 100),
         rationale:
           "Trenger mye grovfôr; vi har ingen kilde om fôringen av okser, derfor lavere enn melkeku (sjablong)",
+      },
+    ],
+  };
+}
+
+/**
+ * Velferdsrubrikk `welfare-rubric-wild-fish@0.1.0` (villfanget fisk), #1013.
+ *
+ * Fisken lever fritt til den fanges, men fangsten gir trengsel, utmattelse og skader, og fisken blir sjelden
+ * bedøvet. Kildene har ingen tall for sykdom, sult eller dødelighet i havet, så fôring og helse er skjønn og
+ * et bevisst unntak fra at manglende fisketall settes til 20. Gjelder ikke skalldyr, bløtdyr eller oppdrett.
+ * Rubrikken har ingen valg: oppskriftene sier ikke hvordan fisken er fanget.
+ */
+export function mapWildFishWelfareRubric(): FishWelfareRubricResult {
+  return {
+    formulaVersion: FORMULA_VERSIONS.welfareRubricWildFish,
+    subscores: [
+      {
+        unit: "wq_environment",
+        value: 60,
+        rationale: "Lever fritt i sitt naturlige miljø til den fanges (sjablong)",
+      },
+      {
+        unit: "wq_health",
+        value: 45,
+        rationale:
+          "Fangsten gir skader og utmattelse; ingen tall for sykdom og dødelighet i havet (sjablong)",
+      },
+      {
+        unit: "wq_behaviour",
+        value: 65,
+        rationale: "Kan følge naturlig atferd til den fanges (sjablong)",
+      },
+      {
+        unit: "wq_slaughter",
+        value: 15,
+        rationale: "Sjelden bedøvet; kan dø av kvelning, kulde eller bløgging (sjablong)",
+      },
+      {
+        unit: "wq_feeding",
+        value: 50,
+        rationale: "Finner maten selv; ingen kilde om sult i havet (sjablong)",
       },
     ],
   };

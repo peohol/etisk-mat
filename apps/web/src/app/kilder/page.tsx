@@ -41,11 +41,15 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
   "src-klima-kostrad":
     "Råd fra norske helse- og miljømyndigheter om hvilke matvalg som er bra for klima og miljø. Vi bruker dem som faglig grunnlag for miljøvurderingen.",
   "src-veterinaerinstituttet-fiskehelse":
-    "Veterinærinstituttets årlige rapport om hvordan oppdrettsfisk i Norge har det. Vi bruker den når vi vurderer dyrevelferd for fisk.",
+    "Veterinærinstituttets årlige rapport om hvordan oppdrettsfisk i Norge har det. Vi bruker den når vi vurderer dyrevelferd for oppdrettsfisk.",
   "src-animalia-kjottets-tilstand":
     "En årlig rapport om norsk husdyrhold (storfe, gris, fjørfe og egg). Den er laget av kjøtt- og eggbransjen selv, så vi bruker den med et kritisk blikk – som ett av grunnlagene for dyrevelferd for landdyr.",
   "src-mattilsynet-opendata":
     "Mattilsynets åpne data og regelverk om dyrevelferd. Vi bruker det som grunnlag for å vurdere dyrevelferd for landdyr, sammen med rapporten fra Animalia.",
+  "src-meld-st-8-dyrevelferd":
+    "Regjeringens gjennomgang av hvordan dyr har det i Norge. Vi bruker den når vi vurderer dyrevelferd for villfanget fisk.",
+  "src-havforskningsinstituttet-dyrevelferd":
+    "Havforskningsinstituttets innspill til stortingsmeldingen om dyrevelferd. Vi bruker det til å vurdere hva fangsten gjør med fisken.",
   "src-ssb":
     "Statistisk sentralbyrå – Norges offisielle statistikkbyrå. Når vi ikke har en fersk butikkpris, justerer vi den siste prisen med tall derfra om hvordan matprisene har utviklet seg. Slike priser er merket «anslått».",
   "src-kassalapp":
