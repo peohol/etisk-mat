@@ -22,6 +22,7 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     pricePerServingNok: recipe.pricePerServingNok,
     priceRangeLowNok: recipe.priceRangeLowNok,
     priceRangeHighNok: recipe.priceRangeHighNok,
+    comparablePriceNok: recipe.comparablePriceNok,
     energyPerServingKcal: recipe.energyPerServingKcal,
     categories: recipe.categories,
     scores: recipe.scores,

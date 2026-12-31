@@ -8,9 +8,11 @@ import {
   FasitPriceBasis,
   buildFasitClimateBasis,
   buildFasitPriceBasis,
+  buildFasitWelfareBasis,
   diffFasitClimateBasis,
   diffFasitPriceBasis,
   diffFasitRecipeBasis,
+  diffFasitWelfareBasis,
   fasitSiteRecipes,
 } from "./recipeFasit";
 
@@ -141,6 +143,30 @@ describe("klimagrunnlaget fasiten regnes mot (#635)", () => {
         [climate("ing-mvt-dill", 0.6), climate("ing-lime", 0.39)],
       ),
     ).toEqual({ added: ["ing-lime"], changed: ["ing-mvt-dill"], removed: ["ing-chili"] });
+  });
+});
+
+describe("dyrevelferdsgrunnlaget til «Mest for pengene»", () => {
+  const animal = (ingredientId: string, rationale = "x") => ({
+    ingredientId,
+    sourceAnimal: "melkeku" as const,
+    rationale,
+  });
+
+  it("sorterer på ingrediens og ser hva som er nytt, endret og fjernet", () => {
+    const { welfareSources } = buildFasitWelfareBasis(
+      [animal("ing-c"), animal("ing-b"), animal("ing-a")],
+      "t",
+      "DB",
+    );
+    expect(welfareSources.map((row) => row.ingredientId)).toEqual(["ing-a", "ing-b", "ing-c"]);
+    expect(
+      diffFasitWelfareBasis(welfareSources, [
+        animal("ing-b", "y"),
+        animal("ing-c"),
+        animal("ing-d"),
+      ]),
+    ).toEqual({ added: ["ing-d"], changed: ["ing-b"], removed: ["ing-a"] });
   });
 });
 

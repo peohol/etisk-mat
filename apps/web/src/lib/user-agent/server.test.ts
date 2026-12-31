@@ -4,9 +4,10 @@ import { RecipeStep, type UserPreferences } from "@etisk-mat/domain";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { partitionByExclusions } from "@/lib/exclusions";
+import { committedSiteViews } from "@/lib/committed-basis";
 import { pipelineRecipeView } from "@/lib/recipe-data";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
-import { DEFAULT_FILTERS, filterRecipes, sortRecipes } from "@/lib/recipe-list";
+import { DEFAULT_FILTERS, SORT_OPTIONS, filterRecipes, sortRecipes } from "@/lib/recipe-list";
 import { toRecipeListItem } from "@/lib/search-data";
 import { DEFAULT_PREFERENCES } from "@/lib/preferences/types";
 import { createMenuData } from "./menu-data";
@@ -128,6 +129,30 @@ describe("search_recipes", () => {
     expect(result.recipes.map(({ title }: { title: string }) => title)).toEqual(expected);
     expect(result.total).toBe(expected.length);
     expect(result.hiddenByProfile).toBe(hidden.length);
+  });
+
+  it("sorterer «Mest for pengene» som nettstedet, og forstår de gamle valgene uten å tilby dem", async () => {
+    // Rettene i repoet har ikke priser. Dette grunnlaget har dem.
+    const views = committedSiteViews();
+    const expected = sortRecipes(views.map(toRecipeListItem), "value-for-money", "desc", null).map(
+      ({ id }) => id,
+    );
+    const server = serverFor(null, views);
+    for (const sort of ["value-for-money", "ratio-ethics", "ratio-health"])
+      expect(ids(await call("search_recipes", { sort, limit: 25 }, server))).toEqual(
+        expected.slice(0, 25),
+      );
+
+    const tools = await server.listTools();
+    const { properties } = tools.find(({ name }) => name === "search_recipes")!.inputSchema as {
+      properties: { sort: { enum: string[]; default: string } };
+    };
+    expect(properties.sort.default).toBe("relevance");
+    expect(properties.sort.enum).toEqual([
+      ...SORT_OPTIONS.map(([key]) => key).filter((key) => key !== "rating"),
+      "at-home",
+    ]);
+    expect(properties.sort.enum).not.toContain("ratio-ethics");
   });
 
   it("filtrerer og sorterer på dyrevelferd", async () => {

@@ -1,3 +1,4 @@
+import { currentSortKey } from "@etisk-mat/domain";
 import type {
   DeviceChange,
   IngredientPreferences,
@@ -51,11 +52,16 @@ function fromChoices(choices: Choices): PersistedPreferences {
       ) as Pick<IngredientPreferences, (typeof AVOIDED)[keyof typeof AVOIDED]>),
       substitutions: named("swap").map(([, rule]) => rule as SubstitutionRule),
     },
-    recipeFilters: {
-      ...DEFAULT_PREFERENCES.recipeFilters,
-      ...(Object.fromEntries(named("filter")) as Partial<RecipeFilterPreferences>),
-    },
+    recipeFilters: currentRecipeFilters(Object.fromEntries(named("filter"))),
   };
+}
+
+/** Lagrede filtervalg slik de leses i dag: nye felt får standardverdien, og sorteringer som er tatt ut, byttes. */
+export function currentRecipeFilters(
+  saved: Partial<RecipeFilterPreferences> | undefined,
+): RecipeFilterPreferences {
+  const filters = { ...DEFAULT_PREFERENCES.recipeFilters, ...saved };
+  return { ...filters, sort: currentSortKey(filters.sort) as RecipeFilterPreferences["sort"] };
 }
 
 /** Filtre har alltid en verdi (også `null`, «ikke satt»); alt annet er enten valgt eller ikke. */

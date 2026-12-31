@@ -25,7 +25,7 @@ import {
   DEFAULT_FILTERS,
   DIET_OPTIONS,
   MIN_SCORE_FILTERS,
-  RATIO_CAVEAT,
+  SORT_NOTES,
   SORT_OPTIONS,
   filterRecipes,
   sortRecipes,
@@ -242,9 +242,9 @@ function FilterFields({
             {sortDir === "desc" ? "Høy–lav" : "Lav–høy"}
           </button>
         </div>
-        {sortKey.startsWith("ratio-") ? (
+        {SORT_NOTES[sortKey] ? (
           <p className="em-faint" style={{ fontSize: 12, margin: "6px 0 0" }}>
-            {RATIO_CAVEAT}
+            {SORT_NOTES[sortKey]}
           </p>
         ) : null}
       </div>

@@ -148,12 +148,13 @@ samme med committede eksporter, så den regner som live-appen (#628, #635, #884)
 | [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json) | klimabevisene skåringen bruker (`ingredient_admin_evidence`) | `pnpm fasit:klimagrunnlag` |
 | [`grunnlag/ingredienser.json`](grunnlag/ingredienser.json) | datalån, Matvaretabellen-rader (næring og vekt), godkjente «ikke aktuelt» og slettede ingredienser (`ingredient_data_borrows`, `ingredient_nutrition_snapshots`, `ingredient_gap_not_applicable`, `ingredient_admin_state`) | `pnpm fasit:ingrediensgrunnlag` |
 | [`grunnlag/oppskrifter.json`](grunnlag/oppskrifter.json) | de publiserte oppskriftene med fasit, med redaktørendringer lagt på | `pnpm fasit:oppskriftsgrunnlag` |
+| [`grunnlag/dyrevelferd.json`](grunnlag/dyrevelferd.json) | kildedyrene dyrevelferden regnes med (`ingredient_welfare_sources`). Brukes ikke av fasittesten, men av simuleringen av [«Mest for pengene»](../value-for-money-1.0.0.md) | `pnpm fasit:velferdsgrunnlag` |
 
 - Gamle butikkpriser justeres til dagen prisgrunnlaget ble eksportert (`exportedAt`), så en ny måned i SSBs
   prisindeks ikke endrer fasiten ([ADR 20261226-8ene](../../adr/20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)).
 - Kommandoene leser databasen (krever `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` i miljøet) og
   skriver fila bare når innholdet er endret.
-- `pnpm fasit:sjekk` sier om alle fire fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
+- `pnpm fasit:sjekk` sier om alle fem fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
   kjør sjekken før du leverer en fasit, og når en oppskrift, en pris, et klimatall eller et
   datahull er endret.
 - Er en oppskrift endret på nettstedet: kjør `pnpm fasit:oppskriftsgrunnlag`. Testen feiler da og viser

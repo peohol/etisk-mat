@@ -268,6 +268,10 @@ export type {
   RecipePriceLineItem,
 } from "./recipePrice";
 
+// Sorteringen «Mest for pengene» (docs/scoring/value-for-money-1.0.0.md).
+export { VALUE_FOR_MONEY_PARAMETERS, priceScore, valueForMoney } from "./valueForMoney";
+export type { ValueForMoneyParameters } from "./valueForMoney";
+
 // Provenance-dekning for masse-faktatall (ren sjekk, ingen håndheving). Se ADR 0022.
 export {
   assessMassProvenanceCoverage,

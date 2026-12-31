@@ -15,7 +15,8 @@
     "leser": [
       "data/pipeline/",
       "data/quantities/",
-      "docs/scoring/fasit/"
+      "docs/scoring/fasit/",
+      "docs/scoring/value-for-money-simulation.md"
     ]
   },
   "dependencies": {

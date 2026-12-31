@@ -1,7 +1,7 @@
 "use client";
 
 import type { PreferenceChange } from "@etisk-mat/domain";
-import { applyChange } from "./changes";
+import { applyChange, currentRecipeFilters } from "./changes";
 import { DEFAULT_PREFERENCES, type PersistedPreferences } from "./types";
 
 export const LOCAL_PREFERENCES_KEY = "etiskmat.preferences.v1";
@@ -78,7 +78,7 @@ export function readLocalPreferences(): PersistedPreferences | null {
       pantryIngredientIds: parsed.pantryIngredientIds ?? [],
       // Slå sammen med standardene, så eldre lagrede data får nye felt (f.eks. excludedAllergens).
       ingredients: { ...DEFAULT_PREFERENCES.ingredients, ...parsed.ingredients },
-      recipeFilters: { ...DEFAULT_PREFERENCES.recipeFilters, ...parsed.recipeFilters },
+      recipeFilters: currentRecipeFilters(parsed.recipeFilters),
     };
   } catch {
     return null;

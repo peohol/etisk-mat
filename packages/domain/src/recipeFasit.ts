@@ -5,6 +5,7 @@ import { IngredientPriceSnapshot } from "./priceSnapshot";
 import { RecipeIngredient, type Recipe } from "./recipe";
 import { applyRecipeOverrideIfAny, type RecipeOverride } from "./recipeOverride";
 import { stableJson } from "./stableJson";
+import { IngredientWelfareSource } from "./welfareSource";
 
 /**
  * Uavhengig fasit for beregningene på hele oppskrifter (issue #603, AGENTS.md «Uavhengig fasit»).
@@ -280,6 +281,45 @@ export const FasitClimateBasis = z
     }
   });
 export type FasitClimateBasis = z.infer<typeof FasitClimateBasis>;
+
+/**
+ * Kildedyrene dyrevelferden regnes med (`ingredient_welfare_sources`), eksportert og committet. Live-appen legger dem
+ * foran kodelista. Fasittesten måler ikke skårer, men simuleringen av «Mest for pengene» trenger etikkskåren leseren ser.
+ * Fil: `docs/scoring/fasit/grunnlag/dyrevelferd.json`.
+ */
+export const FasitWelfareBasis = z
+  .object({
+    /** Når eksporten ble tatt (ISO). */
+    exportedAt: z.string().min(1),
+    /** Hvor radene kom fra. */
+    source: z.string().min(1),
+    /** Ett kildedyr per ingrediens, sortert på ingrediens-id. */
+    welfareSources: z.array(IngredientWelfareSource),
+  })
+  .strict();
+export type FasitWelfareBasis = z.infer<typeof FasitWelfareBasis>;
+
+/** Sammenligner kildedyrene per ingrediens. */
+export function diffFasitWelfareBasis(
+  committed: readonly IngredientWelfareSource[],
+  current: readonly IngredientWelfareSource[],
+): FasitBasisDiff {
+  const versions = (rows: readonly IngredientWelfareSource[]) =>
+    new Map(rows.map((row) => [row.ingredientId, stableJson(row)] as const));
+  return diffFasitVersions(versions(committed), versions(current));
+}
+
+/** Bygger et dyrevelferdsgrunnlag, sortert så samme rader alltid gir samme fil. */
+export function buildFasitWelfareBasis(
+  current: readonly IngredientWelfareSource[],
+  exportedAt: string,
+  source: string,
+): FasitWelfareBasis {
+  const welfareSources = [...current].sort((a, b) =>
+    a.ingredientId < b.ingredientId ? -1 : a.ingredientId > b.ingredientId ? 1 : 0,
+  );
+  return FasitWelfareBasis.parse({ exportedAt, source, welfareSources });
+}
 
 /** DB-bevisene som hører hjemme i klimagrunnlaget, sortert så samme bevis alltid gir samme fil. */
 function climateBasisEvidence(dbEvidence: readonly EvidenceItem[]): EvidenceItem[] {

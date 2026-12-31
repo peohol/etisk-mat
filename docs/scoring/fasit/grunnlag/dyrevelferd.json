@@ -1,0 +1,76 @@
+{
+  "exportedAt": "2026-12-31T11:00:00.000Z",
+  "source": "Kildedyrene i ingredient_welfare_sources (DEV-databasen), eksportert med pnpm fasit:velferdsgrunnlag",
+  "welfareSources": [
+    {
+      "ingredientId": "ing-creme-fraiche",
+      "sourceAnimal": "melkeku",
+      "rationale": "Crème fraîche lages av fløte fra kumelk, så dyret bak er melkekua. Kremfløte og de andre meierivarene bruker samme vurdering. Crème fraîche i norske butikker er stort sett norsk (Tine og Q)."
+    },
+    {
+      "ingredientId": "ing-fersk-mozzarella",
+      "sourceAnimal": "melkeku",
+      "rationale": "Fersk mozzarella i norske butikker lages av kumelk (ingredienslistene hos Tine, Eldorado, Galbani og Valgrande sier melk eller kumelk). Bøffelmozzarella er en egen vare og dekkes ikke. Kildedyret er melkeku. Mye av den ferske mozzarellaen er importert (Italia, Tyskland, Polen), så vurderingen for norsk melkeku brukes som stedfortreder etter repo-eiers regel 8aa092ba om importert ost og meieri av kumelk."
+    },
+    {
+      "ingredientId": "ing-kalvekjott",
+      "sourceAnimal": "storfe",
+      "rationale": "Kalv er ungt storfe, og Peder har avgjort at storfekjøtt skal ha en egen vurdering (52, «Foreløpig», regel d828e5ce). Vurderingen er laget for storfekjøtt generelt. Kildene skiller ikke ut slaktekalver, så forhold som er særskilte for kalv, som tidlig skille fra kua, er ikke vurdert for seg."
+    },
+    {
+      "ingredientId": "ing-kjernemelk",
+      "sourceAnimal": "melkeku",
+      "rationale": "Kjernemelk er en norsk meierivare laget av kumelk (syrnet lettmelk fra norske meierier), så kildedyret er melkeku, og de norske velferdsvurderingene for melkeku gjelder."
+    },
+    {
+      "ingredientId": "ing-kylling",
+      "sourceAnimal": "slaktekylling",
+      "rationale": "Kylling i norske butikker er kjøtt fra slaktekylling. Velferdsregisteret har slaktekylling som eget kildedyr. Verpehøne gjelder egg, og kalkun og and er andre arter."
+    },
+    {
+      "ingredientId": "ing-kyllingfilet",
+      "sourceAnimal": "slaktekylling",
+      "rationale": "Kyllingfilet kommer fra slaktekylling, samme kildedyr som for «Kylling» i korpuset."
+    },
+    {
+      "ingredientId": "ing-laks",
+      "sourceAnimal": "oppdrettslaks",
+      "rationale": "Registeret har oppdrettslaks som eget kildedyr. Pris, næring og klima foreslås også for oppdrettslaks, som er det norske butikker i all hovedsak selger. Kilden sier villaks; det må fremgå av notatet i oppskriften at tallene gjelder oppdrettslaks."
+    },
+    {
+      "ingredientId": "ing-lysing",
+      "sourceAnimal": "villfisk",
+      "rationale": "Lysing er villfanget. Prisen bygger på varen «Lysing Filet Vill pr Kg» (Meny). Vurderingen for villfanget fisk er godkjent av Peder 31.12.2026 (#1013). Kildene gjelder norske fiskerier. Hvor lysingen er fanget, er ikke kjent."
+    },
+    {
+      "ingredientId": "ing-mozzarella",
+      "sourceAnimal": "melkeku",
+      "rationale": "Mozzarella i norske butikker lages av kumelk, også de norske variantene fra Tine og Synnøve (Kassalapp: «Norsk Mozzarella 250g Tine»). Kildedyret er derfor melkeku. Ingrediensen er ikke merket som utenlandsk meieri, og bøffelmozzarella er en egen vare."
+    },
+    {
+      "ingredientId": "ing-mvt-feta",
+      "sourceAnimal": "sau",
+      "rationale": "Fetaost lages av sauemelk."
+    },
+    {
+      "ingredientId": "ing-mvt-parmesan",
+      "sourceAnimal": "melkeku",
+      "rationale": "Stedfortreder: importert meieri av kumelk vurdert som norsk melkeku etter regel fra redaksjonen. Parmesan (Parmigiano Reggiano) lages av kumelk. Etter regel 8aa092ba fra repo-eier brukes norsk melkeku som stedfortreder for importert ost av kumelk."
+    },
+    {
+      "ingredientId": "ing-svinekjott",
+      "sourceAnimal": "gris",
+      "rationale": "Svinekjøtt kommer fra gris, og registeret har en egen vurdering for gris. Den gjelder vanlig norsk svineproduksjon, som er det svinekjøttdeigen i butikken bygger på. Oppskriften navngir ingen særskilt driftsform."
+    },
+    {
+      "ingredientId": "ing-torsk",
+      "sourceAnimal": "villfisk",
+      "rationale": "Torsk er regnet som villfanget, fordi torsk i norske butikker stort sett er det. Fangstmåten er ikke oppgitt på varene prisen bygger på. Vurderingen for villfanget fisk er godkjent av Peder 31.12.2026 (#1013). Den gjelder ikke oppdrettstorsk, som må ha eget navn og egen vurdering."
+    },
+    {
+      "ingredientId": "ing-yoghurt",
+      "sourceAnimal": "melkeku",
+      "rationale": "Yoghurt naturell lages av vanlig kumelk."
+    }
+  ]
+}
