@@ -1,7 +1,171 @@
 {
-  "exportedAt": "2026-12-29T09:54:24.956Z",
+  "exportedAt": "2026-12-31T11:17:39.959Z",
   "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
   "recipes": [
+    {
+      "slug": "auberginepanne-med-kikerter-og-brokkoli",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "1 tbsp olive oil"
+          ]
+        },
+        {
+          "ingredientId": "b4e2d551-c972-5ea3-afbc-57b65303cc9d",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "i terninger",
+          "sourceLines": [
+            "1 green bell pepper, diced"
+          ]
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "hakket",
+          "sourceLines": [
+            "2 cloves garlic, chopped"
+          ]
+        },
+        {
+          "ingredientId": "bf825af2-c7b7-575e-9392-b19df412c316",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "note": "liten, eller 2 små italienske auberginer",
+          "optional": false,
+          "form": "delt i fire og skåret i skiver",
+          "sourceLines": [
+            "1 small eggplant (aubergine) or 2 Italian eggplants, quartered and sliced"
+          ]
+        },
+        {
+          "ingredientId": "dd89a5db-fdfb-5a26-9425-d391df96fe2a",
+          "displayQuantity": 8,
+          "displayQuantityMin": 6,
+          "displayUnit": "stk",
+          "note": "eller annen sopp",
+          "optional": false,
+          "form": "i skiver",
+          "sourceLines": [
+            "6–8 mushrooms, sliced"
+          ]
+        },
+        {
+          "ingredientId": "5c126782-2051-5c5a-b321-afda5c1cf533",
+          "displayQuantity": 400,
+          "displayUnit": "g",
+          "canonicalQuantity": 400,
+          "canonicalUnit": "g",
+          "note": "1 boks, med væsken",
+          "optional": false,
+          "form": "i terninger",
+          "condition": "hermetisert",
+          "sourceLines": [
+            "1 can (15 oz / 400 g) diced tomatoes"
+          ]
+        },
+        {
+          "ingredientId": "3cab8304-0a6a-5e5a-9a49-34d3704d343e",
+          "displayQuantity": 400,
+          "displayUnit": "g",
+          "canonicalQuantity": 400,
+          "canonicalUnit": "g",
+          "note": "1 boks, uten væsken",
+          "optional": false,
+          "condition": "hermetisert",
+          "sourceLines": [
+            "1 can (15 oz / 400 g) chickpeas, drained"
+          ],
+          "edibleWeight": {
+            "fraction": 0.6,
+            "productEan": "7035620024795"
+          }
+        },
+        {
+          "ingredientId": "3d515140-436d-5e94-bb1f-ca300d1aa5de",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "½ tsp tarragon"
+          ]
+        },
+        {
+          "ingredientId": "6d032f63-cd8f-5642-824c-f053b0e484ef",
+          "displayQuantity": 250,
+          "displayQuantityMin": 200,
+          "displayUnit": "g",
+          "canonicalQuantity": 250,
+          "canonicalUnit": "g",
+          "optional": false,
+          "form": "i små buketter",
+          "sourceLines": [
+            "2–3 cups (200–250 g) broccoli, cut into small florets"
+          ]
+        },
+        {
+          "ingredientId": "39f9ef91-1d0a-519d-983c-2292fc64065a",
+          "displayQuantity": 12,
+          "displayQuantityMin": 8,
+          "displayUnit": "stk",
+          "countedUnit": "blad",
+          "note": "gjerne thaibasilikum",
+          "optional": false,
+          "condition": "fersk",
+          "sourceLines": [
+            "8–12 fresh basil leaves (preferably Thai basil)"
+          ]
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak",
+          "optional": false,
+          "sourceLines": [
+            "salt"
+          ]
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak",
+          "optional": false,
+          "form": "nykvernet",
+          "sourceLines": [
+            "freshly ground black pepper"
+          ]
+        },
+        {
+          "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
+          "displayQuantity": 220,
+          "displayUnit": "g",
+          "canonicalQuantity": 220,
+          "canonicalUnit": "g",
+          "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller couscous",
+          "optional": false,
+          "isGarnish": true,
+          "sourceLines": [
+            "rice or couscous"
+          ]
+        }
+      ]
+    },
     {
       "slug": "falafel",
       "servings": 6,
@@ -13,8 +177,12 @@
           "displayUnit": "g",
           "canonicalQuantity": 480,
           "canonicalUnit": "g",
-          "note": "tørre, bløtlagt over natten",
-          "optional": false
+          "note": "bløtlagt over natten",
+          "optional": false,
+          "condition": "tørket",
+          "sourceLines": [
+            "2 cups (480 g) chickpeas, drained"
+          ]
         },
         {
           "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
@@ -22,7 +190,10 @@
           "displayUnit": "stk",
           "countedUnit": "fedd",
           "optional": false,
-          "form": "i skiver"
+          "form": "i skiver",
+          "sourceLines": [
+            "4 cloves of garlic, peeled and sliced"
+          ]
         },
         {
           "ingredientId": "68c19ff5-474f-57b7-82df-8aea21447849",
@@ -31,14 +202,20 @@
           "canonicalQuantity": 60,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "sourceLines": [
+            "4 tablespoon parsley, chopped"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
           "displayQuantity": 1,
           "displayUnit": "stk",
           "optional": false,
-          "form": "i biter"
+          "form": "i biter",
+          "sourceLines": [
+            "1 onion, cut into chunks"
+          ]
         },
         {
           "ingredientId": "bec89123-8854-57b1-8c43-7e77933e33f3",
@@ -47,7 +224,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "malt"
+          "form": "malt",
+          "sourceLines": [
+            "1 teaspoon (0.25 g) ground coriander"
+          ]
         },
         {
           "ingredientId": "464477d1-2551-5e7b-a86b-074da48abe02",
@@ -56,7 +236,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "malt"
+          "form": "malt",
+          "sourceLines": [
+            "1 teaspoon (0.75 g) ground cumin"
+          ]
         },
         {
           "ingredientId": "edc2b489-6c4d-5090-b441-923d4efa8179",
@@ -64,7 +247,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 teaspoon (0.46 g) cayenne pepper"
+          ]
         },
         {
           "ingredientId": "82f196f3-a6d4-585b-9c8f-95dd38198c61",
@@ -72,7 +258,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 teaspoon baking powder"
+          ]
         },
         {
           "ingredientId": "bbda7188-d6c0-5150-9f05-64dea896bc6d",
@@ -80,7 +269,10 @@
           "displayUnit": "ss",
           "canonicalQuantity": 90,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "6 tablespoon flour"
+          ]
         },
         {
           "ingredientId": "8471cc96-1112-51ee-99ae-65e768c3d1b7",
@@ -89,7 +281,10 @@
           "canonicalQuantity": 118,
           "canonicalUnit": "ml",
           "note": "til steking (solsikke- eller maisolje)",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "½ cup vegetable oil (sunflower or corn oil) for frying"
+          ]
         },
         {
           "ingredientId": "6828aa71-57b3-5e14-8da7-47ee7132b8de",
@@ -98,7 +293,166 @@
           "canonicalQuantity": 450,
           "canonicalUnit": "g",
           "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
-          "optional": false
+          "optional": false,
+          "isGarnish": true
+        }
+      ]
+    },
+    {
+      "slug": "fiskegryte-med-potet-paprika-og-tomat",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "b355e413-1226-5208-8f28-676db0dfeb93",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "note": "store bakepoteter",
+          "optional": false,
+          "form": "i skiver",
+          "sourceLines": [
+            "2 large baking potatoes"
+          ]
+        },
+        {
+          "ingredientId": "259f10d5-a5de-534d-86c5-a868e4fdf665",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "note": "middels store, uten frø",
+          "optional": false,
+          "form": "i båter",
+          "sourceLines": [
+            "2 medium red bell peppers, cored, seeded, and cut into ½-inch thick wedges"
+          ]
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 5,
+          "displayUnit": "stk",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "knust",
+          "sourceLines": [
+            "5 garlic cloves, peeled and smashed"
+          ]
+        },
+        {
+          "ingredientId": "919b4062-7873-5fae-9d06-4ef95e7275c4",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "note": "liten, uten frø, eller en annen sterk chili",
+          "optional": false,
+          "form": "delt i fire",
+          "sourceLines": [
+            "1 small jalapeño or other hot chili pepper, quartered and seeded"
+          ]
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak",
+          "optional": false,
+          "sourceLines": [
+            "Salt, to taste"
+          ]
+        },
+        {
+          "ingredientId": "4c080142-de88-50e1-badf-10b0d6d88bb3",
+          "displayQuantity": 681,
+          "displayQuantityMin": 568,
+          "displayUnit": "g",
+          "canonicalQuantity": 681,
+          "canonicalUnit": "g",
+          "note": "eller annen hvit fisk, for eksempel kveite eller tunge",
+          "optional": false,
+          "form": "filet",
+          "sourceLines": [
+            "1¼–1½ pounds of white fish fillets (e.g. sole, halibut, or cod)"
+          ]
+        },
+        {
+          "ingredientId": "204085b3-3146-5f04-af89-ed4e9e757dfb",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "note": "mildt",
+          "optional": false,
+          "sourceLines": [
+            "1 tablespoon sweet paprika"
+          ]
+        },
+        {
+          "ingredientId": "026e6f38-64ac-5edf-9b6d-6d227fae43e0",
+          "displayQuantity": 3,
+          "displayUnit": "stk",
+          "note": "modne",
+          "optional": false,
+          "form": "grovhakket",
+          "sourceLines": [
+            "3 ripe tomatoes, coarsely chopped"
+          ]
+        },
+        {
+          "ingredientId": "33bc4c6a-4c8a-522e-87fe-b064e0025dea",
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "canonicalQuantity": 237,
+          "canonicalUnit": "ml",
+          "note": "eller fersk persille",
+          "optional": false,
+          "form": "hakket",
+          "condition": "fersk",
+          "sourceLines": [
+            "1 cup chopped fresh cilantro or parsley"
+          ]
+        },
+        {
+          "ingredientId": "b1abe277-cc3f-5d47-b233-7aad2fc99aa5",
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "canonicalQuantity": 237,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "1 cup water"
+          ]
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 79,
+          "displayUnit": "ml",
+          "canonicalQuantity": 79,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "⅓ cup olive oil"
+          ]
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak, til å strø over",
+          "optional": false,
+          "form": "grovt",
+          "sourceLines": [
+            "Coarse salt, to taste"
+          ]
+        },
+        {
+          "ingredientId": "fd453e77-7d4a-5e63-9ca3-69e533e07b83",
+          "displayQuantity": 160,
+          "displayUnit": "g",
+          "canonicalQuantity": 160,
+          "canonicalUnit": "g",
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering",
+          "optional": false,
+          "isGarnish": true,
+          "sourceLines": [
+            "challah"
+          ]
         }
       ]
     },
@@ -115,7 +469,9 @@
           "canonicalUnit": "g",
           "optional": false,
           "form": "kvernet",
-          "sourceLines": ["250 grams (about 0.5 lb) ground veal"]
+          "sourceLines": [
+            "250 grams (about 0.5 lb) ground veal"
+          ]
         },
         {
           "ingredientId": "88f97264-c50f-5d4a-893b-61b0d8f768aa",
@@ -125,7 +481,9 @@
           "canonicalUnit": "g",
           "optional": false,
           "form": "kvernet",
-          "sourceLines": ["250 grams ground pork"]
+          "sourceLines": [
+            "250 grams ground pork"
+          ]
         },
         {
           "ingredientId": "38fd52ea-ad19-5aa5-bf4e-837188c8c055",
@@ -133,7 +491,9 @@
           "displayUnit": "stk",
           "note": "stort",
           "optional": false,
-          "sourceLines": ["1 large egg"]
+          "sourceLines": [
+            "1 large egg"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
@@ -141,7 +501,9 @@
           "displayUnit": "stk",
           "optional": false,
           "form": "finhakket",
-          "sourceLines": ["1 onion, finely chopped"]
+          "sourceLines": [
+            "1 onion, finely chopped"
+          ]
         },
         {
           "ingredientId": "d007f3f3-ed32-5bf0-8cb7-be4c6cc6217b",
@@ -149,9 +511,10 @@
           "displayUnit": "ml",
           "canonicalQuantity": 178,
           "canonicalUnit": "ml",
-          "note": "omtrent 20 % av volumet",
           "optional": false,
-          "sourceLines": ["20% by volume (about ¾ cup) of bread crumbs"]
+          "sourceLines": [
+            "20% by volume (about ¾ cup) of bread crumbs"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -159,7 +522,9 @@
           "unspecifiedAccepted": true,
           "note": "etter smak",
           "optional": false,
-          "sourceLines": ["Pepper to taste"]
+          "sourceLines": [
+            "Pepper to taste"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
@@ -167,7 +532,9 @@
           "unspecifiedAccepted": true,
           "note": "etter smak",
           "optional": false,
-          "sourceLines": ["Salt to taste"]
+          "sourceLines": [
+            "Salt to taste"
+          ]
         },
         {
           "ingredientId": "68c19ff5-474f-57b7-82df-8aea21447849",
@@ -175,8 +542,10 @@
           "unspecifiedAccepted": true,
           "note": "etter smak",
           "optional": false,
-          "form": "malt",
-          "sourceLines": ["Ground parsley to taste"]
+          "condition": "tørket",
+          "sourceLines": [
+            "Ground parsley to taste"
+          ]
         },
         {
           "ingredientId": "50699eef-d251-5eba-9a20-484068fdfcf2",
@@ -186,7 +555,19 @@
           "canonicalUnit": "g",
           "note": "anslått mengde; rikelig, til steking",
           "optional": false,
-          "sourceLines": ["Butter"]
+          "sourceLines": [
+            "Butter"
+          ]
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "optional": true,
+          "form": "finhakket",
+          "sourceLines": [
+            "Minced garlic (optional)"
+          ]
         }
       ]
     },
@@ -201,7 +582,10 @@
           "displayUnit": "ss",
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 tablespoon olive oil"
+          ]
         },
         {
           "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
@@ -209,7 +593,10 @@
           "displayUnit": "stk",
           "countedUnit": "fedd",
           "optional": false,
-          "form": "finhakket"
+          "form": "finhakket",
+          "sourceLines": [
+            "2 garlic cloves, minced"
+          ]
         },
         {
           "ingredientId": "9b65f058-9e75-546b-8cb9-6bcaeb5947ac",
@@ -220,14 +607,21 @@
           "countedUnit": "bunt",
           "note": "vanlig norsk bunt, 133 g spiselig vekt",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "condition": "fersk",
+          "sourceLines": [
+            "1 bunch of fresh asparagus, trimmed and chopped"
+          ]
         },
         {
           "ingredientId": "38fd52ea-ad19-5aa5-bf4e-837188c8c055",
           "displayQuantity": 8,
           "displayUnit": "stk",
           "note": "store",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "8 large eggs"
+          ]
         },
         {
           "ingredientId": "aa147b2f-6c10-55d9-aea6-16f954dfa686",
@@ -236,7 +630,10 @@
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
           "note": "helst helmelk",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "3 teaspoons milk (whole fat milk is best, but part skim would be fine)"
+          ]
         },
         {
           "ingredientId": "39f9ef91-1d0a-519d-983c-2292fc64065a",
@@ -246,20 +643,32 @@
           "canonicalUnit": "ml",
           "note": "eller 1 ts tørket basilikum",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "condition": "fersk",
+          "sourceLines": [
+            "2 teaspoons chopped fresh basil or 1 teaspoon dried basil"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
           "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
           "note": "en klype",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 pinch of salt"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
           "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
           "note": "en klype",
           "optional": false,
-          "form": "malt"
+          "form": "malt",
+          "sourceLines": [
+            "1 pinch of ground black pepper"
+          ]
         },
         {
           "ingredientId": "6328e840-2be9-57f3-99b4-2686f26b3c21",
@@ -268,7 +677,10 @@
           "canonicalQuantity": 45,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "revet"
+          "form": "revet",
+          "sourceLines": [
+            "3 tablespoons grated Parmesan cheese"
+          ]
         },
         {
           "ingredientId": "3190548b-67b7-5b32-a1d1-574a1ea39690",
@@ -277,7 +689,11 @@
           "canonicalQuantity": 160,
           "canonicalUnit": "g",
           "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
-          "optional": false
+          "optional": false,
+          "isGarnish": true,
+          "sourceLines": [
+            "crusty bread"
+          ]
         }
       ]
     },
@@ -356,7 +772,10 @@
           "canonicalQuantity": 360,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "sourceLines": [
+            "1 ½ cups (360 ml), chopped onion"
+          ]
         },
         {
           "ingredientId": "ccd7aea8-ee97-59bc-88a6-237b8533a7da",
@@ -367,6 +786,9 @@
           "note": "uten skinn",
           "optional": false,
           "form": "i deler",
+          "sourceLines": [
+            "3 lbs (1350 g), chicken parts with skin removed"
+          ],
           "edibleWeight": {
             "fraction": 0.74,
             "foodId": "03.332"
@@ -379,7 +801,11 @@
           "canonicalQuantity": 400,
           "canonicalUnit": "g",
           "note": "1 boks, med væsken",
-          "optional": false
+          "optional": false,
+          "condition": "hermetisert",
+          "sourceLines": [
+            "14 oz (400 g) can of tomatoes with juice"
+          ]
         },
         {
           "ingredientId": "96f107a7-80f7-56f2-bba2-d2e5048748eb",
@@ -388,7 +814,10 @@
           "canonicalQuantity": 155,
           "canonicalUnit": "g",
           "note": "1 boks",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "5 ½ oz (155 g) can of tomato paste"
+          ]
         },
         {
           "ingredientId": "d42323b0-0af5-57aa-b87d-9e112794f71d",
@@ -399,6 +828,10 @@
           "note": "1 boks, uten væsken",
           "optional": false,
           "form": "i biter",
+          "condition": "hermetisert",
+          "sourceLines": [
+            "10 oz (280 g) can of mushroom pieces, drained"
+          ],
           "edibleWeight": {
             "fraction": 1
           }
@@ -407,7 +840,10 @@
           "ingredientId": "57d8d0cd-a6a4-59cb-8ec0-a59168f966d7",
           "displayQuantity": 1,
           "displayUnit": "stk",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 bay leaf"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
@@ -415,7 +851,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 tsp salt"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -423,7 +862,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 1.25,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "¼ tsp pepper"
+          ]
         },
         {
           "ingredientId": "1d7d0d0c-9904-56fb-949d-140db8d86696",
@@ -431,7 +873,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 1.25,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "¼ tsp garlic powder"
+          ]
         },
         {
           "ingredientId": "d0446f1a-8f6a-5b2a-95e1-cabf4a122b84",
@@ -439,7 +884,11 @@
           "displayUnit": "ts",
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "condition": "tørket",
+          "sourceLines": [
+            "1 tsp dried whole oregano"
+          ]
         },
         {
           "ingredientId": "251ef173-0880-5b0e-a363-58678f2348ab",
@@ -447,7 +896,11 @@
           "displayUnit": "ts",
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "condition": "tørket",
+          "sourceLines": [
+            "½ tsp dried sweet basil"
+          ]
         },
         {
           "ingredientId": "b659dc57-5da7-58c7-8ffa-3bfa92baea44",
@@ -456,7 +909,10 @@
           "canonicalQuantity": 60,
           "canonicalUnit": "ml",
           "note": "eller kyllingkraft eller alkoholfri hvitvin",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"
+          ]
         },
         {
           "ingredientId": "ea4d6449-3450-500a-bea1-c84e8491c31a",
@@ -465,7 +921,10 @@
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
           "note": "flytende",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "½ tsp liquid gravy browner"
+          ]
         },
         {
           "ingredientId": "107cfa8c-2a71-56f5-ab21-427995589d3e",
@@ -473,7 +932,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 tsp granulated sugar"
+          ]
         }
       ]
     },
@@ -489,7 +951,9 @@
           "note": "liten",
           "optional": false,
           "form": "hakket",
-          "sourceLines": ["1 small onion"]
+          "sourceLines": [
+            "1 small onion"
+          ]
         },
         {
           "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
@@ -498,7 +962,9 @@
           "countedUnit": "fedd",
           "optional": false,
           "form": "finhakket",
-          "sourceLines": ["2 cloves of garlic"]
+          "sourceLines": [
+            "2 cloves of garlic"
+          ]
         },
         {
           "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
@@ -508,7 +974,9 @@
           "canonicalUnit": "g",
           "note": "anslått mengde; til steking",
           "optional": false,
-          "sourceLines": ["Olive oil"]
+          "sourceLines": [
+            "Olive oil"
+          ]
         },
         {
           "ingredientId": "f7dbdfe7-4304-57b7-99b5-76bc7b150926",
@@ -518,7 +986,9 @@
           "canonicalUnit": "ml",
           "optional": false,
           "form": "malt",
-          "sourceLines": ["1 tbsp curry powder"]
+          "sourceLines": [
+            "1 tbsp curry powder"
+          ]
         },
         {
           "ingredientId": "5e7af467-3ba8-593e-9396-2c63bf00632e",
@@ -530,7 +1000,9 @@
           "note": "vanlig norsk boks, 380 g",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["1 can coconut milk"]
+          "sourceLines": [
+            "1 can coconut milk"
+          ]
         },
         {
           "ingredientId": "b355e413-1226-5208-8f28-676db0dfeb93",
@@ -538,7 +1010,9 @@
           "displayUnit": "stk",
           "optional": false,
           "form": "i biter",
-          "sourceLines": ["3 potatoes, chopped (Yukon gold are good, but use whatever you like)"]
+          "sourceLines": [
+            "3 potatoes, chopped (Yukon gold are good, but use whatever you like)"
+          ]
         },
         {
           "ingredientId": "3cab8304-0a6a-5e5a-9a49-34d3704d343e",
@@ -550,7 +1024,9 @@
           "note": "vanlig norsk boks, 228 g avrent; helst usaltede",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["1 can chickpeas (unsalted, if available)"]
+          "sourceLines": [
+            "1 can chickpeas (unsalted, if available)"
+          ]
         },
         {
           "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
@@ -561,7 +1037,9 @@
           "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller annet tilbehør",
           "optional": false,
           "isGarnish": true,
-          "sourceLines": ["basmati rice"]
+          "sourceLines": [
+            "basmati rice"
+          ]
         }
       ]
     },
@@ -577,7 +1055,11 @@
           "canonicalQuantity": 150,
           "canonicalUnit": "g",
           "note": "eller 500 g kokte kikerter",
-          "optional": false
+          "optional": false,
+          "condition": "tørket",
+          "sourceLines": [
+            "150 g of dry or 500 g of cooked chickpeas"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
@@ -586,7 +1068,10 @@
           "displayUnit": "stk",
           "note": "middels store",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "sourceLines": [
+            "2–3 ea. (2–3 cups) chopped medium onions"
+          ]
         },
         {
           "ingredientId": "2a4cde75-a550-5004-8616-1624a484dccf",
@@ -594,8 +1079,12 @@
           "displayUnit": "ml",
           "canonicalQuantity": 237,
           "canonicalUnit": "ml",
-          "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du 474 ml kraft og ikke kokevann",
-          "optional": false
+          "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du dobbelt så mye kraft og ikke kokevann",
+          "optional": false,
+          "sourceLines": [
+            "2 cups of vegetable broth",
+            "If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth."
+          ]
         },
         {
           "ingredientId": "adfa3b4c-4451-5cbf-a5e2-84fd5e4fd3b5",
@@ -605,7 +1094,10 @@
           "canonicalQuantity": 711,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "sourceLines": [
+            "2–3 cups chopped zucchini"
+          ]
         },
         {
           "ingredientId": "026e6f38-64ac-5edf-9b6d-6d227fae43e0",
@@ -614,21 +1106,30 @@
           "displayUnit": "stk",
           "note": "middels store, eller hermetiserte tomater",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "sourceLines": [
+            "6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes"
+          ]
         },
         {
           "ingredientId": "b4e2d551-c972-5ea3-afbc-57b65303cc9d",
           "displayQuantity": 1,
           "displayUnit": "stk",
           "optional": false,
-          "form": "hakket"
+          "form": "hakket",
+          "sourceLines": [
+            "1 green bell pepper, chopped"
+          ]
         },
         {
           "ingredientId": "c6bfd293-c45f-515e-b60b-b5c8fb47657c",
           "displayQuantity": 1,
           "displayUnit": "stk",
           "optional": false,
-          "form": "finhakket"
+          "form": "finhakket",
+          "sourceLines": [
+            "1 chile pepper, finely chopped"
+          ]
         },
         {
           "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
@@ -637,7 +1138,10 @@
           "displayUnit": "stk",
           "countedUnit": "fedd",
           "optional": false,
-          "form": "finhakket"
+          "form": "finhakket",
+          "sourceLines": [
+            "4–6 cloves garlic, minced"
+          ]
         },
         {
           "ingredientId": "03854780-2a68-54f8-94a6-6806a28ba8c0",
@@ -646,7 +1150,10 @@
           "canonicalQuantity": 60,
           "canonicalUnit": "ml",
           "note": "usøtet, med biter",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "4 Tbsp crunchy, unsweetened peanut butter"
+          ]
         },
         {
           "ingredientId": "bec89123-8854-57b1-8c43-7e77933e33f3",
@@ -655,7 +1162,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "malt"
+          "form": "malt",
+          "sourceLines": [
+            "1 tsp coriander"
+          ]
         },
         {
           "ingredientId": "a7b82f4c-7915-596f-8564-a48e4f69dcdd",
@@ -664,7 +1174,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "malt"
+          "form": "malt",
+          "sourceLines": [
+            "1 tsp turmeric"
+          ]
         },
         {
           "ingredientId": "464477d1-2551-5e7b-a86b-074da48abe02",
@@ -673,7 +1186,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "optional": false,
-          "form": "malt"
+          "form": "malt",
+          "sourceLines": [
+            "1 tsp cumin"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
@@ -681,7 +1197,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "½ tsp salt"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -689,7 +1208,10 @@
           "displayUnit": "ts",
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "½ tsp black pepper"
+          ]
         },
         {
           "ingredientId": "d76ab366-6477-56fb-a377-42d78ce7a69b",
@@ -698,7 +1220,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "note": "eller salt",
-          "optional": true
+          "optional": true,
+          "sourceLines": [
+            "1 tsp soy sauce (optional, can use salt)"
+          ]
         },
         {
           "ingredientId": "33bc4c6a-4c8a-522e-87fe-b064e0025dea",
@@ -708,7 +1233,12 @@
           "canonicalUnit": "ml",
           "note": "til pynt",
           "optional": true,
-          "form": "finhakket"
+          "form": "finhakket",
+          "condition": "fersk",
+          "isGarnish": true,
+          "sourceLines": [
+            "2 Tbsp cilantro sprig, finely chopped (optional, for garnish)"
+          ]
         },
         {
           "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
@@ -717,7 +1247,11 @@
           "canonicalQuantity": 330,
           "canonicalUnit": "g",
           "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
-          "optional": false
+          "optional": false,
+          "isGarnish": true,
+          "sourceLines": [
+            "rice"
+          ]
         }
       ]
     },
@@ -734,7 +1268,9 @@
           "canonicalUnit": "ml",
           "section": "Ris, linser og pasta",
           "optional": false,
-          "sourceLines": ["1 cup basmati rice"]
+          "sourceLines": [
+            "1 cup basmati rice"
+          ]
         },
         {
           "ingredientId": "e3d9aca1-8a3b-5b2c-a7c5-a30016035c9c",
@@ -745,7 +1281,9 @@
           "section": "Ris, linser og pasta",
           "optional": false,
           "condition": "tørket",
-          "sourceLines": ["1 cup brown lentils"]
+          "sourceLines": [
+            "1 cup brown lentils"
+          ]
         },
         {
           "ingredientId": "4028cae3-c4e8-5268-ad4e-381caf2f6365",
@@ -756,7 +1294,9 @@
           "note": "albuemakaroni",
           "section": "Ris, linser og pasta",
           "optional": false,
-          "sourceLines": ["1 cup elbow macaroni"]
+          "sourceLines": [
+            "1 cup elbow macaroni"
+          ]
         },
         {
           "ingredientId": "0a114c6f-373b-5526-a646-e5ee8678784a",
@@ -767,7 +1307,9 @@
           "section": "Ris, linser og pasta",
           "optional": false,
           "condition": "tørket",
-          "sourceLines": ["½ cup chickpeas"]
+          "sourceLines": [
+            "½ cup chickpeas"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
@@ -776,7 +1318,9 @@
           "section": "Tomatsaus",
           "optional": false,
           "form": "i terninger",
-          "sourceLines": ["½ onion, diced"]
+          "sourceLines": [
+            "½ onion, diced"
+          ]
         },
         {
           "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
@@ -786,7 +1330,9 @@
           "canonicalUnit": "ml",
           "section": "Tomatsaus",
           "optional": false,
-          "sourceLines": ["2 tablespoons olive oil"]
+          "sourceLines": [
+            "2 tablespoons olive oil"
+          ]
         },
         {
           "ingredientId": "96f107a7-80f7-56f2-bba2-d2e5048748eb",
@@ -797,7 +1343,9 @@
           "section": "Tomatsaus",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["6 oz canned tomato paste"]
+          "sourceLines": [
+            "6 oz canned tomato paste"
+          ]
         },
         {
           "ingredientId": "b1abe277-cc3f-5d47-b233-7aad2fc99aa5",
@@ -807,7 +1355,9 @@
           "canonicalUnit": "ml",
           "section": "Tomatsaus",
           "optional": false,
-          "sourceLines": ["1 cup water"]
+          "sourceLines": [
+            "1 cup water"
+          ]
         },
         {
           "ingredientId": "464477d1-2551-5e7b-a86b-074da48abe02",
@@ -817,7 +1367,9 @@
           "canonicalUnit": "ml",
           "section": "Tomatsaus",
           "optional": false,
-          "sourceLines": ["2 teaspoons cumin"]
+          "sourceLines": [
+            "2 teaspoons cumin"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -829,7 +1381,9 @@
           "section": "Tomatsaus",
           "optional": false,
           "form": "malt",
-          "sourceLines": ["1 teaspoon ground black pepper, more to taste"]
+          "sourceLines": [
+            "1 teaspoon ground black pepper, more to taste"
+          ]
         },
         {
           "ingredientId": "62edfdfb-4757-553c-b5cd-a6eef44dc2c1",
@@ -837,10 +1391,374 @@
           "displayUnit": "ts",
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
-          "note": "mer etter smak",
+          "note": "hvitvinseddik; mer etter smak",
           "section": "Tomatsaus",
           "optional": false,
-          "sourceLines": ["1 teaspoon white wine vinegar, more to taste"]
+          "sourceLines": [
+            "1 teaspoon white wine vinegar, more to taste"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "1395d672-0b84-534b-b41c-19ec19fcef24",
+          "displayQuantity": 4,
+          "displayUnit": "ss",
+          "canonicalQuantity": 60,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "finhakket",
+          "condition": "fersk",
+          "sourceLines": [
+            "4 tbsp minced fresh dill"
+          ]
+        },
+        {
+          "ingredientId": "eb114432-d288-5de1-983e-00d56db06629",
+          "displayQuantity": 4,
+          "displayUnit": "ts",
+          "canonicalQuantity": 20,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "revet",
+          "sourceLines": [
+            "4 tsp grated orange peel"
+          ]
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 3,
+          "displayUnit": "ts",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "finhakket",
+          "sourceLines": [
+            "3 tsp minced garlic"
+          ]
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "displayQuantity": 0.75,
+          "displayUnit": "ts",
+          "canonicalQuantity": 3.75,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "¾ tsp salt"
+          ]
+        },
+        {
+          "ingredientId": "975626d9-8c87-5431-862f-7bcb7f3208db",
+          "displayQuantity": 948,
+          "displayUnit": "ml",
+          "canonicalQuantity": 948,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "delt i to",
+          "sourceLines": [
+            "4 cup cherry tomatoes, halved"
+          ]
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "1 tbsp olive oil"
+          ]
+        },
+        {
+          "ingredientId": "57b5bec9-e5bb-5409-a991-f96a5d453c95",
+          "displayQuantity": 4,
+          "displayUnit": "stk",
+          "canonicalQuantity": 780,
+          "canonicalUnit": "g",
+          "note": "anslått vekt, 195 g per filet; brystfileter uten skinn og bein",
+          "optional": false,
+          "form": "i tynne skiver",
+          "sourceLines": [
+            "4 skinless boneless chicken breast halves, thinly sliced crosswise"
+          ]
+        },
+        {
+          "ingredientId": "158e16c4-2e27-5ebd-830c-1f9a55b24f68",
+          "displayQuantity": 224,
+          "displayUnit": "g",
+          "canonicalQuantity": 224,
+          "canonicalUnit": "g",
+          "optional": false,
+          "form": "revet i biter",
+          "condition": "fersk",
+          "sourceLines": [
+            "4 cups firmly packed torn fresh spinach leaves (about 8 ounces)"
+          ]
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak",
+          "optional": false,
+          "sourceLines": [
+            "pepper"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "servings": 3,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "796a7983-9fda-526e-983c-a57a34dd5812",
+          "displayQuantity": 250,
+          "displayUnit": "g",
+          "canonicalQuantity": 250,
+          "canonicalUnit": "g",
+          "note": "fersk eller tint",
+          "optional": false,
+          "form": "filet",
+          "sourceLines": [
+            "250 g Atlantic salmon fillet (fresh or thawed)"
+          ]
+        },
+        {
+          "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
+          "displayQuantity": 300,
+          "displayUnit": "ml",
+          "canonicalQuantity": 300,
+          "canonicalUnit": "ml",
+          "note": "jasminris",
+          "optional": false,
+          "condition": "tørr",
+          "sourceLines": [
+            "3 dl (300 ml) uncooked jasmine rice"
+          ]
+        },
+        {
+          "ingredientId": "b1abe277-cc3f-5d47-b233-7aad2fc99aa5",
+          "displayQuantity": 575,
+          "displayUnit": "ml",
+          "canonicalQuantity": 575,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "5.75 dl (575 ml) water"
+          ]
+        },
+        {
+          "ingredientId": "0eaec5d9-fff2-5340-944f-8c252f0420c9",
+          "displayQuantity": 100,
+          "displayUnit": "ml",
+          "canonicalQuantity": 100,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "1 dl (100 ml) crème fraîche"
+          ]
+        },
+        {
+          "ingredientId": "1d196082-ae8f-5218-a628-5f32bde7e02f",
+          "displayQuantity": 50,
+          "displayUnit": "ml",
+          "canonicalQuantity": 50,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "sourceLines": [
+            "0.5 dl (50 ml) hot sauce"
+          ]
+        },
+        {
+          "ingredientId": "900668b4-4a7e-595e-91d6-5fa954403fb5",
+          "displayQuantity": 100,
+          "displayUnit": "g",
+          "canonicalQuantity": 100,
+          "canonicalUnit": "g",
+          "optional": false,
+          "form": "i staver",
+          "sourceLines": [
+            "100 g carrots"
+          ]
+        },
+        {
+          "ingredientId": "c3c7dfa8-7441-5cab-8313-7cab5fbecb09",
+          "displayQuantity": 100,
+          "displayUnit": "g",
+          "canonicalQuantity": 100,
+          "canonicalUnit": "g",
+          "optional": false,
+          "condition": "frossen",
+          "sourceLines": [
+            "100 g frozen peas"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+      "servings": 2,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "d007f3f3-ed32-5bf0-8cb7-be4c6cc6217b",
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "canonicalQuantity": 237,
+          "canonicalUnit": "ml",
+          "section": "Urtepanering",
+          "optional": false,
+          "sourceLines": [
+            "1 cup breadcrumbs"
+          ],
+          "coating": {
+            "role": "crumb"
+          }
+        },
+        {
+          "ingredientId": "68c19ff5-474f-57b7-82df-8aea21447849",
+          "displayQuantity": 118,
+          "displayUnit": "ml",
+          "canonicalQuantity": 118,
+          "canonicalUnit": "ml",
+          "note": "eller andre urter, for eksempel estragon",
+          "section": "Urtepanering",
+          "optional": false,
+          "form": "hakket",
+          "sourceLines": [
+            "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
+          ],
+          "coating": {
+            "role": "crumb"
+          }
+        },
+        {
+          "ingredientId": "f1a5ee12-d5b1-5d4d-84fb-ca7a069bb0be",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "section": "Urtepanering",
+          "optional": false,
+          "sourceLines": [
+            "1 tablespoon pine nuts"
+          ],
+          "coating": {
+            "role": "crumb"
+          }
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 2,
+          "displayUnit": "ss",
+          "canonicalQuantity": 30,
+          "canonicalUnit": "ml",
+          "note": "eller avokadoolje",
+          "section": "Urtepanering",
+          "optional": false,
+          "sourceLines": [
+            "2 tablespoons avocado oil or olive oil"
+          ],
+          "coating": {
+            "role": "crumb_mix"
+          }
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak",
+          "section": "Urtepanering",
+          "optional": false,
+          "sourceLines": [
+            "Salt to taste"
+          ]
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "etter smak",
+          "section": "Urtepanering",
+          "optional": false,
+          "sourceLines": [
+            "Pepper to taste"
+          ]
+        },
+        {
+          "ingredientId": "8f3701df-181e-5045-9328-e1375a759311",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "canonicalQuantity": 200,
+          "canonicalUnit": "g",
+          "countedUnit": "filet",
+          "note": "til sammen 200 g",
+          "section": "Fisk",
+          "optional": false,
+          "sourceLines": [
+            "2 ea. (200 g) hake fillets"
+          ],
+          "coating": {
+            "role": "coated"
+          }
+        },
+        {
+          "ingredientId": "38fd52ea-ad19-5aa5-bf4e-837188c8c055",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "section": "Fisk",
+          "optional": false,
+          "form": "pisket",
+          "sourceLines": [
+            "1 egg, beaten"
+          ]
+        },
+        {
+          "ingredientId": "7c09a72f-9a32-5968-a6dd-82853e7c95a0",
+          "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
+          "note": "litt, til å dryppe over",
+          "section": "Fisk",
+          "optional": false,
+          "sourceLines": [
+            "Lemon juice"
+          ]
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 8,
+          "displayUnit": "g",
+          "canonicalQuantity": 8,
+          "canonicalUnit": "g",
+          "note": "anslått mengde; litt, til å dryppe over fisken før steking",
+          "section": "Fisk",
+          "optional": false,
+          "sourceLines": [
+            "a little oil"
+          ]
+        },
+        {
+          "ingredientId": "9f172102-2dc5-5ced-85a3-cae2cbb40feb",
+          "displayQuantity": 200,
+          "displayUnit": "g",
+          "canonicalQuantity": 200,
+          "canonicalUnit": "g",
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; med dressing, til servering; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med",
+          "section": "Fisk",
+          "optional": false,
+          "isGarnish": true,
+          "sourceLines": [
+            "dressed salad"
+          ]
         }
       ]
     },
@@ -857,7 +1775,9 @@
           "canonicalUnit": "g",
           "note": "skjellpasta eller annen pasta",
           "optional": false,
-          "sourceLines": ["12 oz seashell (or other) pasta"]
+          "sourceLines": [
+            "12 oz seashell (or other) pasta"
+          ]
         },
         {
           "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
@@ -866,7 +1786,9 @@
           "canonicalQuantity": 30,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["2 tbsp olive oil"]
+          "sourceLines": [
+            "2 tbsp olive oil"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
@@ -874,7 +1796,9 @@
           "displayUnit": "stk",
           "optional": false,
           "form": "hakket",
-          "sourceLines": ["1 onion, chopped"]
+          "sourceLines": [
+            "1 onion, chopped"
+          ]
         },
         {
           "ingredientId": "b4e2d551-c972-5ea3-afbc-57b65303cc9d",
@@ -882,7 +1806,9 @@
           "displayUnit": "stk",
           "optional": false,
           "form": "hakket",
-          "sourceLines": ["1 green bell pepper, chopped"]
+          "sourceLines": [
+            "1 green bell pepper, chopped"
+          ]
         },
         {
           "ingredientId": "7c874931-0206-5389-b08d-7ff5f7dfee77",
@@ -893,7 +1819,9 @@
           "note": "1 boks, uten væsken",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["1 can (15 oz) sweet corn kernels, drained"],
+          "sourceLines": [
+            "1 can (15 oz) sweet corn kernels, drained"
+          ],
           "edibleWeight": {
             "fraction": 0.63,
             "productEan": "7311041048290"
@@ -908,7 +1836,9 @@
           "note": "1 boks, uten væsken",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["1 can (15 oz) black beans, drained"],
+          "sourceLines": [
+            "1 can (15 oz) black beans, drained"
+          ],
           "edibleWeight": {
             "fraction": 0.61,
             "productEan": "7035620045745"
@@ -924,7 +1854,9 @@
           "optional": false,
           "form": "i terninger",
           "condition": "hermetisert",
-          "sourceLines": ["1 can (14.5 oz) peeled and diced tomatoes with juice"]
+          "sourceLines": [
+            "1 can (14.5 oz) peeled and diced tomatoes with juice"
+          ]
         },
         {
           "ingredientId": "d50c13e0-2dbf-535b-9213-dfe0a372cb84",
@@ -933,7 +1865,9 @@
           "canonicalQuantity": 59,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["¼ cup salsa"]
+          "sourceLines": [
+            "¼ cup salsa"
+          ]
         },
         {
           "ingredientId": "124107aa-83ba-508e-8ec3-4f6dedc37d00",
@@ -944,7 +1878,9 @@
           "note": "svarte, uten væsken",
           "optional": false,
           "form": "i skiver",
-          "sourceLines": ["¼ cup sliced black olives, drained"]
+          "sourceLines": [
+            "¼ cup sliced black olives, drained"
+          ]
         },
         {
           "ingredientId": "e988f748-dde2-5da6-b46c-48fc19f262ae",
@@ -953,7 +1889,9 @@
           "canonicalQuantity": 22.5,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["1 ½ tbsp taco seasoning mix"]
+          "sourceLines": [
+            "1 ½ tbsp taco seasoning mix"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
@@ -961,7 +1899,9 @@
           "unspecifiedAccepted": true,
           "note": "etter smak",
           "optional": false,
-          "sourceLines": ["Salt, to taste"]
+          "sourceLines": [
+            "Salt, to taste"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -969,7 +1909,9 @@
           "unspecifiedAccepted": true,
           "note": "etter smak",
           "optional": false,
-          "sourceLines": ["Pepper, to taste"]
+          "sourceLines": [
+            "Pepper, to taste"
+          ]
         }
       ]
     },
@@ -986,7 +1928,9 @@
           "canonicalUnit": "ml",
           "optional": false,
           "condition": "kokt",
-          "sourceLines": ["2 cups cooked rice"]
+          "sourceLines": [
+            "2 cups cooked rice"
+          ]
         },
         {
           "ingredientId": "ed2b0c83-e5d2-59df-8016-7ce54971caab",
@@ -997,7 +1941,9 @@
           "note": "1 boks, uten væsken",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["15 ounce can black beans, drained"],
+          "sourceLines": [
+            "15 ounce can black beans, drained"
+          ],
           "edibleWeight": {
             "fraction": 0.61,
             "productEan": "7035620045745"
@@ -1012,7 +1958,9 @@
           "note": "1 boks, med grønn chili",
           "optional": false,
           "condition": "hermetisert",
-          "sourceLines": ["10 ounce can tomatoes and green chiles"]
+          "sourceLines": [
+            "10 ounce can tomatoes and green chiles"
+          ]
         },
         {
           "ingredientId": "464477d1-2551-5e7b-a86b-074da48abe02",
@@ -1021,7 +1969,9 @@
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["½ tsp cumin"]
+          "sourceLines": [
+            "½ tsp cumin"
+          ]
         }
       ]
     },
@@ -1037,7 +1987,9 @@
           "canonicalQuantity": 120,
           "canonicalUnit": "g",
           "optional": false,
-          "sourceLines": ["½ cup (120 g) Basmati rice"]
+          "sourceLines": [
+            "½ cup (120 g) Basmati rice"
+          ]
         },
         {
           "ingredientId": "f80dcf68-dbf7-5f76-898f-d56bd45ed8d2",
@@ -1048,7 +2000,9 @@
           "note": "fast",
           "optional": false,
           "form": "i terninger",
-          "sourceLines": ["1 cup (240 g) diced firm tofu"]
+          "sourceLines": [
+            "1 cup (240 g) diced firm tofu"
+          ]
         },
         {
           "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
@@ -1057,7 +2011,9 @@
           "canonicalQuantity": 30,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["2 tbsp olive oil"]
+          "sourceLines": [
+            "2 tbsp olive oil"
+          ]
         },
         {
           "ingredientId": "d2a4317a-f529-552b-9cb5-3637419eaaaa",
@@ -1068,7 +2024,9 @@
           "note": "skåldede",
           "optional": false,
           "form": "i staver",
-          "sourceLines": ["2 tbsp blanched slivered almonds"]
+          "sourceLines": [
+            "2 tbsp blanched slivered almonds"
+          ]
         },
         {
           "ingredientId": "6a2e2649-293f-5928-8f96-f66584672131",
@@ -1078,7 +2036,9 @@
           "canonicalUnit": "ml",
           "optional": false,
           "form": "hakket",
-          "sourceLines": ["2 tbsp chopped cashews"]
+          "sourceLines": [
+            "2 tbsp chopped cashews"
+          ]
         },
         {
           "ingredientId": "8449f761-8495-5024-99f9-403ee91a3b4a",
@@ -1087,14 +2047,18 @@
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["1 tbsp raisins"]
+          "sourceLines": [
+            "1 tbsp raisins"
+          ]
         },
         {
           "ingredientId": "57d8d0cd-a6a4-59cb-8ec0-a59168f966d7",
           "displayQuantity": 1,
           "displayUnit": "stk",
           "optional": false,
-          "sourceLines": ["1 bay leaf"]
+          "sourceLines": [
+            "1 bay leaf"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -1103,7 +2067,9 @@
           "countedUnit": "pepperkorn",
           "optional": false,
           "form": "hele",
-          "sourceLines": ["4 peppercorns"]
+          "sourceLines": [
+            "4 peppercorns"
+          ]
         },
         {
           "ingredientId": "6c7dbbe5-1fe8-5786-b56f-60a67b290144",
@@ -1112,7 +2078,9 @@
           "countedUnit": "bit",
           "note": "omtrent 2,5 cm lang",
           "optional": false,
-          "sourceLines": ["1-inch piece cinnamon stick"]
+          "sourceLines": [
+            "1-inch piece cinnamon stick"
+          ]
         },
         {
           "ingredientId": "cd7eb2da-5596-55d2-b5cf-dd6e4fd9cb11",
@@ -1120,7 +2088,9 @@
           "displayUnit": "stk",
           "optional": false,
           "form": "hele",
-          "sourceLines": ["2 whole cloves"]
+          "sourceLines": [
+            "2 whole cloves"
+          ]
         },
         {
           "ingredientId": "b1abe277-cc3f-5d47-b233-7aad2fc99aa5",
@@ -1129,7 +2099,9 @@
           "canonicalQuantity": 480,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["2 cups (480 ml) water"]
+          "sourceLines": [
+            "2 cups (480 ml) water"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
@@ -1137,7 +2109,9 @@
           "unspecifiedAccepted": true,
           "note": "etter smak",
           "optional": false,
-          "sourceLines": ["Salt to taste"]
+          "sourceLines": [
+            "Salt to taste"
+          ]
         }
       ]
     },
@@ -1153,21 +2127,30 @@
           "displayUnit": "ss",
           "canonicalQuantity": 30,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1–2 tablespoons olive oil"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
           "displayQuantity": 1,
           "displayUnit": "stk",
           "optional": false,
-          "form": "i terninger"
+          "form": "i terninger",
+          "sourceLines": [
+            "1 onion, diced"
+          ]
         },
         {
           "ingredientId": "900668b4-4a7e-595e-91d6-5fa954403fb5",
           "displayQuantity": 2,
           "displayUnit": "stk",
           "optional": false,
-          "form": "i terninger"
+          "form": "i terninger",
+          "sourceLines": [
+            "2 carrots, diced"
+          ]
         },
         {
           "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
@@ -1175,7 +2158,10 @@
           "displayUnit": "stk",
           "countedUnit": "fedd",
           "optional": false,
-          "form": "finhakket"
+          "form": "finhakket",
+          "sourceLines": [
+            "2 cloves garlic, minced"
+          ]
         },
         {
           "ingredientId": "8e6a733b-b62f-5b66-9e38-eab822a32136",
@@ -1183,7 +2169,11 @@
           "displayUnit": "g",
           "canonicalQuantity": 225,
           "canonicalUnit": "g",
-          "optional": false
+          "optional": false,
+          "condition": "tørket",
+          "sourceLines": [
+            "½ lb dry red lentils"
+          ]
         },
         {
           "ingredientId": "b1abe277-cc3f-5d47-b233-7aad2fc99aa5",
@@ -1191,14 +2181,20 @@
           "displayUnit": "ml",
           "canonicalQuantity": 1440,
           "canonicalUnit": "ml",
-          "note": "vann eller kraft",
-          "optional": false
+          "note": "eller kraft",
+          "optional": false,
+          "sourceLines": [
+            "6 cups water or stock"
+          ]
         },
         {
           "ingredientId": "57d8d0cd-a6a4-59cb-8ec0-a59168f966d7",
           "displayQuantity": 1,
           "displayUnit": "stk",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 bay leaf"
+          ]
         }
       ]
     },
@@ -1214,7 +2210,9 @@
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["1 tbsp olive oil"]
+          "sourceLines": [
+            "1 tbsp olive oil"
+          ]
         },
         {
           "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
@@ -1223,7 +2221,9 @@
           "note": "liten",
           "optional": false,
           "form": "hakket",
-          "sourceLines": ["1 small onion, chopped"]
+          "sourceLines": [
+            "1 small onion, chopped"
+          ]
         },
         {
           "ingredientId": "796a7983-9fda-526e-983c-a57a34dd5812",
@@ -1234,7 +2234,9 @@
           "note": "fersk, eller røkelaks",
           "optional": false,
           "form": "i biter",
-          "sourceLines": ["250 g smoked or fresh salmon, chopped"]
+          "sourceLines": [
+            "250 g smoked or fresh salmon, chopped"
+          ]
         },
         {
           "ingredientId": "b659dc57-5da7-58c7-8ffa-3bfa92baea44",
@@ -1243,7 +2245,9 @@
           "canonicalQuantity": 125,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["½ cup (125 ml) white wine"]
+          "sourceLines": [
+            "½ cup (125 ml) white wine"
+          ]
         },
         {
           "ingredientId": "65fa9d15-46f9-5d12-8d06-46e9bee79965",
@@ -1252,7 +2256,9 @@
           "canonicalQuantity": 250,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["1 cup (250 ml) cream"]
+          "sourceLines": [
+            "1 cup (250 ml) cream"
+          ]
         },
         {
           "ingredientId": "0eaec5d9-fff2-5340-944f-8c252f0420c9",
@@ -1261,7 +2267,9 @@
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
           "optional": false,
-          "sourceLines": ["1 tbsp crème fraîche"]
+          "sourceLines": [
+            "1 tbsp crème fraîche"
+          ]
         },
         {
           "ingredientId": "1395d672-0b84-534b-b41c-19ec19fcef24",
@@ -1272,7 +2280,9 @@
           "optional": false,
           "form": "hakket",
           "condition": "fersk",
-          "sourceLines": ["1 tbsp fresh dill, chopped"]
+          "sourceLines": [
+            "1 tbsp fresh dill, chopped"
+          ]
         },
         {
           "ingredientId": "89f937b4-8143-543b-bcb9-07a03c3970ca",
@@ -1283,24 +2293,30 @@
           "optional": false,
           "form": "nyrevet",
           "condition": "fersk",
-          "sourceLines": ["1 tsp horseradish, freshly grated"]
+          "sourceLines": [
+            "1 tsp horseradish, freshly grated"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
           "unspecifiedQuantity": true,
           "unspecifiedAccepted": true,
-          "note": "etter smak, en klype",
+          "note": "en klype, etter smak",
           "optional": false,
           "form": "nykvernet",
-          "sourceLines": ["1 pinch of black pepper, freshly ground"]
+          "sourceLines": [
+            "1 pinch of black pepper, freshly ground"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
           "unspecifiedQuantity": true,
           "unspecifiedAccepted": true,
-          "note": "etter smak, en klype",
+          "note": "en klype, etter smak",
           "optional": false,
-          "sourceLines": ["1 pinch of salt"]
+          "sourceLines": [
+            "1 pinch of salt"
+          ]
         },
         {
           "ingredientId": "4028cae3-c4e8-5268-ad4e-381caf2f6365",
@@ -1309,7 +2325,9 @@
           "canonicalQuantity": 250,
           "canonicalUnit": "g",
           "optional": false,
-          "sourceLines": ["9 oz (250 g) spaghetti"]
+          "sourceLines": [
+            "9 oz (250 g) spaghetti"
+          ]
         },
         {
           "ingredientId": "794e86f5-5f12-586e-9ce2-3609bf3bbf37",
@@ -1319,17 +2337,21 @@
           "note": "til pynt",
           "optional": false,
           "isGarnish": true,
-          "sourceLines": ["a slice of lemon"]
+          "sourceLines": [
+            "a slice of lemon"
+          ]
         },
         {
           "ingredientId": "1395d672-0b84-534b-b41c-19ec19fcef24",
           "unspecifiedQuantity": true,
           "unspecifiedAccepted": true,
-          "note": "til pynt, noen blader til pynt",
+          "note": "noen blader, til pynt",
           "optional": false,
           "condition": "fersk",
           "isGarnish": true,
-          "sourceLines": ["some dill leaves"]
+          "sourceLines": [
+            "some dill leaves"
+          ]
         }
       ]
     },
@@ -1377,6 +2399,9 @@
           "countedUnit": "filet",
           "note": "uten skinn og bein. Kilden bruker villaks, men næring, klima og dyrevelferd er regnet for oppdrettslaks",
           "optional": false,
+          "sourceLines": [
+            "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
+          ],
           "coating": {
             "role": "coated"
           }
@@ -1388,6 +2413,9 @@
           "canonicalQuantity": 237,
           "canonicalUnit": "ml",
           "optional": false,
+          "sourceLines": [
+            "1 cup panko breadcrumbs"
+          ],
           "coating": {
             "role": "crumb"
           }
@@ -1399,7 +2427,10 @@
           "canonicalQuantity": 23,
           "canonicalUnit": "g",
           "note": "anslått mengde; til å dekke laksen med",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "Olive oil"
+          ]
         },
         {
           "ingredientId": "bbda7188-d6c0-5150-9f05-64dea896bc6d",
@@ -1408,6 +2439,9 @@
           "canonicalQuantity": 237,
           "canonicalUnit": "ml",
           "optional": false,
+          "sourceLines": [
+            "1 cup all-purpose flour"
+          ],
           "coating": {
             "role": "flour"
           }
@@ -1419,6 +2453,9 @@
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
           "optional": false,
+          "sourceLines": [
+            "1 tbsp salt"
+          ],
           "coating": {
             "role": "flour_mix"
           }
@@ -1431,6 +2468,9 @@
           "canonicalUnit": "ml",
           "optional": false,
           "form": "nykvernet",
+          "sourceLines": [
+            "1 tbsp freshly-ground black pepper"
+          ],
           "coating": {
             "role": "flour_mix"
           }
@@ -1438,9 +2478,13 @@
         {
           "ingredientId": "7c09a72f-9a32-5968-a6dd-82853e7c95a0",
           "unspecifiedQuantity": true,
+          "unspecifiedAccepted": true,
           "note": "til å vende laksen i",
           "optional": false,
-          "form": "nypresset"
+          "form": "nypresset",
+          "sourceLines": [
+            "Freshly-squeezed lemon juice"
+          ]
         }
       ]
     },
@@ -1455,17 +2499,22 @@
           "displayUnit": "ml",
           "canonicalQuantity": 360,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "condition": "naturell",
+          "sourceLines": [
+            "1½ cups yogurt"
+          ]
         },
         {
           "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
           "displayQuantity": 4,
           "displayUnit": "stk",
-          "canonicalQuantity": 12,
-          "canonicalUnit": "g",
           "countedUnit": "fedd",
           "optional": false,
-          "form": "finhakket"
+          "form": "finhakket",
+          "sourceLines": [
+            "4 cloves garlic, minced"
+          ]
         },
         {
           "ingredientId": "1395d672-0b84-534b-b41c-19ec19fcef24",
@@ -1474,7 +2523,10 @@
           "canonicalQuantity": 15,
           "canonicalUnit": "ml",
           "note": "kan byttes med ¼ ss estragon",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "1 tablespoon dill (sub. ¼ tablespoon of tarragon if no dill is available)"
+          ]
         },
         {
           "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
@@ -1482,7 +2534,10 @@
           "displayUnit": "ss",
           "canonicalQuantity": 30,
           "canonicalUnit": "ml",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "2 tablespoons olive oil"
+          ]
         },
         {
           "ingredientId": "7c09a72f-9a32-5968-a6dd-82853e7c95a0",
@@ -1490,7 +2545,10 @@
           "displayUnit": "ss",
           "canonicalQuantity": 60,
           "canonicalUnit": "ml",
-          "optional": true
+          "optional": true,
+          "sourceLines": [
+            "4 tablespoons lemon juice (optional)"
+          ]
         },
         {
           "ingredientId": "064f7062-bd23-5337-a029-a3ff77010e88",
@@ -1498,7 +2556,10 @@
           "displayUnit": "stk",
           "note": "små",
           "optional": false,
-          "form": "i terninger"
+          "form": "i terninger",
+          "sourceLines": [
+            "2 small cucumbers, diced"
+          ]
         },
         {
           "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
@@ -1507,7 +2568,10 @@
           "canonicalQuantity": 5,
           "canonicalUnit": "ml",
           "note": "etter smak",
-          "optional": false
+          "optional": false,
+          "sourceLines": [
+            "Salt"
+          ]
         },
         {
           "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
@@ -1516,7 +2580,10 @@
           "canonicalQuantity": 1.25,
           "canonicalUnit": "ml",
           "note": "etter smak",
-          "optional": false
+          "optional": true,
+          "sourceLines": [
+            "White pepper, to taste (optional)"
+          ]
         }
       ]
     }
