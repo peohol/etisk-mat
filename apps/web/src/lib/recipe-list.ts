@@ -21,7 +21,6 @@ import type { RecipeCardChip } from "@/components/RecipeCard";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { partitionByExclusions, type ExclusionPrefs } from "@/lib/exclusions";
 import { priceEstimateDisplay } from "@/lib/format-price";
-import { roundToSignificantDigits } from "@/lib/format-quantity";
 
 /* Filtrering og sortering av oppskrifter, felles for oppskriftslista og verktøyene brukerens egen KI-agent har
    (#835). Ren logikk uten React, så begge får de samme treffene. */
@@ -101,7 +100,7 @@ export const DEFAULT_FILTERS: Filters = {
 };
 
 /**
- * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone. Alle sorteringer med pris bruker det
+ * Sorteringsnøkler (domenet er kilde til sannhet). Alle sorteringer med pris bruker det
  * kcal-skalerte kr/porsjon-estimatet, så de følger kcal-målet i søket.
  */
 export type SortKey = RecipeSortKey;
@@ -116,20 +115,12 @@ export const SORT_OPTIONS: [SortKey, string][] = [
   ["welfare", "Dyrevelferdsskår"],
   ["ethics", "Etikkskår"],
   ["value-for-money", "Mest for pengene"],
-  ["ratio-environment", "Miljø per krone"],
-  ["ratio-welfare", "Dyrevelferd per krone"],
 ];
-
-/** Forbehold når man sorterer på skår per krone. */
-const RATIO_CAVEAT =
-  "Grovt anslag: skåren deles på en usikker pris, så små forskjeller i rekkefølgen betyr lite.";
 
 /** Kort forklaring under sorteringsvalget, der navnet ikke sier nok. */
 export const SORT_NOTES: Partial<Record<SortKey, string>> = {
   "value-for-money":
     "Prioriterer retter med høy etikkskår og lav pris. Prisforskjeller betyr mindre når rettene allerede er billige. Prisene er anslag, så små forskjeller i rekkefølgen betyr lite.",
-  "ratio-environment": RATIO_CAVEAT,
-  "ratio-welfare": RATIO_CAVEAT,
 };
 
 /**
@@ -198,18 +189,6 @@ export function sortMetric(
       return dimensionSortValue(item, key);
     case "value-for-money":
       return valueForMoneySortValue(item, targetKcal);
-    case "ratio-environment":
-    case "ratio-welfare": {
-      // Skår per krone deler to usikre anslag. Vi deler de viste tallene og runder kvotienten grovt
-      // (to gjeldende siffer), så bare tydelige forskjeller gir ulik rang (se RATIO_CAVEAT).
-      const score = dimensionSortValue(item, key.slice("ratio-".length) as ScoreDimension);
-      const price = displayedPrice(item, targetKcal);
-      if (score == null || price == null || price <= 0) return null;
-      return {
-        value: roundToSignificantDigits(score.value / price, 2),
-        preliminary: score.preliminary,
-      };
-    }
     default:
       return null;
   }

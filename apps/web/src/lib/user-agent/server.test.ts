@@ -138,7 +138,7 @@ describe("search_recipes", () => {
       ({ id }) => id,
     );
     const server = serverFor(null, views);
-    for (const sort of ["value-for-money", "ratio-ethics", "ratio-health"])
+    for (const sort of ["value-for-money", "ratio-ethics", "ratio-welfare"])
       expect(ids(await call("search_recipes", { sort, limit: 25 }, server))).toEqual(
         expected.slice(0, 25),
       );
@@ -152,7 +152,7 @@ describe("search_recipes", () => {
       ...SORT_OPTIONS.map(([key]) => key).filter((key) => key !== "rating"),
       "at-home",
     ]);
-    expect(properties.sort.enum).not.toContain("ratio-ethics");
+    expect(properties.sort.enum.filter((key) => key.startsWith("ratio-"))).toEqual([]);
   });
 
   it("filtrerer og sorterer på dyrevelferd", async () => {

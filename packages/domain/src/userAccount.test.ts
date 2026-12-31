@@ -55,12 +55,11 @@ describe("RecipeFilterPreferences", () => {
   });
 
   it("leser sorteringer som er tatt ut, som den som har overtatt", () => {
-    for (const sort of ["ratio-ethics", "ratio-health"])
+    for (const sort of ["ratio-ethics", "ratio-health", "ratio-environment", "ratio-welfare"])
       expect(RecipeFilterPreferences.parse({ sort, sortDir: "asc" })).toMatchObject({
         sort: "value-for-money",
         sortDir: "asc",
       });
-    expect(RecipeFilterPreferences.parse({ sort: "ratio-welfare" }).sort).toBe("ratio-welfare");
   });
 
   it("avviser ugyldig sortering/retning og ikke-positivt kcal-mål", () => {

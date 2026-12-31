@@ -24,10 +24,11 @@ Helse ble dessuten vektet for seg, selv om den inngår i etikkskåren.
    preferansene lagres.
 5. Forsiden bruker samme sortering, men bare på hovedretter. Dipper og annet tilbehør koster lite per porsjon og ville
    ellers fylt de tre plassene.
+6. «Miljø per krone» og «Dyrevelferd per krone» hadde samme svakhet og er også fjernet (Peders valg 31.12.2026). Lagrede
+   valg av dem leses på samme måte.
 
 ## Konsekvenser
 
 - Å ta ut flere sorteringer senere krever bare en linje i `RETIRED_SORT_KEYS`, så lagrede valg fortsatt virker.
 - P50 er et kronebeløp og må vurderes på nytt når prisnivået endrer seg.
-- «Miljø per krone» og «Dyrevelferd per krone» har samme svakhet som de to som er fjernet, men var ikke en del av
-  bestillingen.
+- Den som bare bryr seg om miljø eller dyrevelferd, kan ikke lenger veie det mot prisen. Begge inngår i etikkskåren.

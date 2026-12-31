@@ -61,20 +61,9 @@ describe("sortMetric", () => {
     expect(sortMetric(it1, "health", null)).toBeNull();
   });
 
-  it("ratio = vist skår per vist krone, rundet til to gjeldende siffer", () => {
-    // 80 / 10 kr = 8.
-    const it1 = item({ pricePerServingNok: 10, scores: [score("environment", 80)] });
-    expect(sortMetric(it1, "ratio-environment", null)).toEqual({ value: 8, preliminary: false });
-    // 81 / 25 kr = 3,24 → 3,2.
-    const it2 = item({ pricePerServingNok: 24, scores: [score("environment", 81, 0.1)] });
-    expect(sortMetric(it2, "ratio-environment", null)).toEqual({ value: 3.2, preliminary: true });
-  });
-
   it("sorterer på dyrevelferd, og holder retter uten vurdering utenfor", () => {
     const scored = item({ pricePerServingNok: 10, scores: [score("welfare", 61.8)] });
     expect(sortMetric(scored, "welfare", null)).toEqual({ value: 62, preliminary: false });
-    // 62 / 10 kr = 6,2.
-    expect(sortMetric(scored, "ratio-welfare", null)?.value).toBe(6.2);
     // Uvurdert er ukjent, ikke dårlig: nederst begge veier.
     const list = [
       item({ title: "Uvurdert" }),
@@ -91,12 +80,6 @@ describe("sortMetric", () => {
       "Vegansk",
       "Uvurdert",
     ]);
-  });
-
-  it("ratio er null når skår eller pris mangler", () => {
-    const unpriced = item({ scores: [score("environment", 80)] });
-    expect(sortMetric(unpriced, "ratio-environment", null)).toBeNull();
-    expect(sortMetric(item({ pricePerServingNok: 10 }), "ratio-environment", null)).toBeNull();
   });
 
   it("rating krever minst én stemme og bruker snittet slik det vises", () => {
@@ -175,15 +158,6 @@ describe("sortRecipes", () => {
     expect(titles(sortRecipes(list, "price", "asc", null))).toEqual(["Med pris", "Uten pris"]);
   });
 
-  it("skår per krone rangerer ikke på forskjeller under avrundingen", () => {
-    // 80/25 = 3,2 og 81/25 = 3,24 → 3,2: lik rang.
-    const list = [
-      item({ title: "B", pricePerServingNok: 25, scores: [score("welfare", 81)] }),
-      item({ title: "A", pricePerServingNok: 25, scores: [score("welfare", 80)] }),
-    ];
-    expect(titles(sortRecipes(list, "ratio-welfare", "desc", null))).toEqual(["A", "B"]);
-  });
-
   it("relevans beholder rekkefølgen", () => {
     const list = [item({ title: "B" }), item({ title: "A" })];
     expect(sortRecipes(list, "relevance", "desc", null)).toBe(list);
@@ -196,11 +170,10 @@ describe("Mest for pengene", () => {
   const dish = (title: string, ethics: number, nok: number, rest: Partial<RecipeListItem> = {}) =>
     item({ title, scores: [score("ethics", ethics)], comparablePriceNok: nok, ...rest });
 
-  it("er et valg, og har tatt over for etikk og helse per krone", () => {
+  it("er et valg, og har tatt over for skår per krone", () => {
     const labels = SORT_OPTIONS.map(([, label]) => label);
     expect(labels).toContain("Mest for pengene");
-    expect(labels).not.toContain("Etikk per krone");
-    expect(labels).not.toContain("Helse per krone");
+    expect(labels.filter((label) => label.endsWith("per krone"))).toEqual([]);
   });
 
   it("belønner bedre etikk og lavere pris", () => {
