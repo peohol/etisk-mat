@@ -184,20 +184,12 @@ export function SourceTag({ source }: { source: SourceLike }) {
   );
   if (source.id) {
     return (
-      <a
-        className="em-chip em-chip--data em-srctag"
-        href={`/kilder#${source.id}`}
-        style={{ height: 22 }}
-      >
+      <a className="em-chip em-chip--data em-srctag" href={`/kilder#${source.id}`}>
         {body}
       </a>
     );
   }
-  return (
-    <span className="em-chip em-chip--data" style={{ height: 22 }}>
-      {body}
-    </span>
-  );
+  return <span className="em-chip em-chip--data em-srctag">{body}</span>;
 }
 
 export function EmptyInline({

@@ -1859,6 +1859,17 @@ html[data-theme="dark"] {
 }
 
 /* klikkbar kildemerkelapp (ikon + navn) → lenker til kildekortet på /kilder */
+/* Kildenavnene kan være lange, så merket bryter over flere linjer på smale skjermer. */
+.em-srctag {
+  min-width: 0;
+  min-height: 22px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.em-srctag > svg {
+  flex: none;
+}
 a.em-srctag {
   text-decoration: underline;
   cursor: pointer;
