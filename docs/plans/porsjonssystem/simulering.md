@@ -220,13 +220,16 @@ selges enkeltvis, for én rett alene.
 
 ## Når tallene er usikre
 
-| Hva som er feil | Hvor mye | C: annet porsjonstall | Regelen i E: annet porsjonstall | Kontrollen på E: annet signal |
+| Hva som er annerledes | Hvor mye | C: annet porsjonstall | Regelen i E: annet porsjonstall | Kontrollen på E: annet signal |
 | --- | --- | --- | --- | --- |
 | Energien i retten | ±10 % | 19 av 38 | 6 av 38 | 3 av 38 |
 | Energien i retten | ±20 % | 26 av 38 | 8 av 38 | 8 av 38 |
 | Energien i retten | ±30 % | 30 av 38 | 11 av 38 | 16 av 38 |
 | Ferdig vekt | ±20 % | 0 av 38 | 12 av 38 | 8 av 38 |
 | Alle referansene for energi og vekt | ±10 % | 19 av 38 | 7 av 38 | 7 av 38 |
+| Middag: bare referansen | referanse 650 kcal | 6 av 38 | 0 av 38 | 0 av 38 |
+| Middag: referansen, og grensene i samme forhold | referanse 650 kcal | 6 av 38 | 2 av 38 | 2 av 38 |
+| Middag: referansen, og begge grensene 50 kcal opp | referanse 650 kcal | 6 av 38 | 3 av 38 | 4 av 38 |
 
 ## Kan regelen gjøre jobben alene?
 

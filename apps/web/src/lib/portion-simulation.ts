@@ -7,6 +7,7 @@ import {
   type MealPart,
   type PortionAssessment,
   type RecipePortionAssessment,
+  type ReferenceRange,
 } from "@/lib/portion-assessment";
 import {
   corrected,
@@ -482,15 +483,12 @@ function bought(view: RecipeView, scale: number): { need: number; cost: number }
 
 /** Er energien i retten feil med så mye, i hvor mange retter endres svaret? */
 const ENERGY_ERRORS = [0.1, 0.2, 0.3];
-/** Et tall kan være feil med denne andelen, i begge retninger. */
+type Shift = (portion: PortionCase, references: References) => [PortionCase, References];
+/** Noe som kan være annerledes. Retten teller når minst én av variantene gir et annet svar. */
 interface Scenario {
   label: string;
-  error: number;
-  shift: (
-    portion: PortionCase,
-    references: References,
-    factor: number,
-  ) => [PortionCase, References];
+  amount: string;
+  variants: readonly Shift[];
 }
 const scaled = <T extends object>(values: T, factor: number): T =>
   Object.fromEntries(
@@ -503,35 +501,54 @@ const eachScaled = <T extends object>(ranges: T, factor: number): T =>
   Object.fromEntries(
     Object.entries(ranges).map(([key, range]) => [key, scaled(range as object, factor)]),
   ) as T;
+const bothWays = (label: string, error: number, shift: (factor: number) => Shift): Scenario => ({
+  label,
+  amount: `±${percent(error)}`,
+  variants: [1 - error, 1 + error].map(shift),
+});
+const dinnerRange = (label: string, change: (now: ReferenceRange) => ReferenceRange): Scenario => ({
+  label,
+  amount: `referanse ${OTHER_DINNER} kcal`,
+  variants: [
+    (portion, references) => {
+      const now = references.meals[TARGET_MEAL];
+      return [
+        portion,
+        now
+          ? { ...references, meals: { ...references.meals, [TARGET_MEAL]: change(now) } }
+          : references,
+      ];
+    },
+  ],
+});
+const OTHER_DINNER = 650;
 const SCENARIOS: readonly Scenario[] = [
-  ...ENERGY_ERRORS.map((error) => ({
-    label: "Energien i retten",
-    error,
-    shift: ((portion, references, factor) => [
+  ...ENERGY_ERRORS.map((error) =>
+    bothWays("Energien i retten", error, (factor) => (portion, references) => [
       { ...portion, energy: scaled(portion.energy, factor) },
       references,
-    ]) satisfies Scenario["shift"],
-  })),
-  {
-    label: "Ferdig vekt",
-    error: 0.2,
-    shift: (portion, references, factor) => [
-      { ...portion, cookedGrams: portion.cookedGrams && scaled(portion.cookedGrams, factor) },
-      references,
-    ],
-  },
-  {
-    label: "Alle referansene for energi og vekt",
-    error: 0.1,
-    shift: (portion, references, factor) => [
-      portion,
-      {
-        ...references,
-        meals: eachScaled(references.meals, factor),
-        cookedGrams: eachScaled(references.cookedGrams, factor),
-      },
-    ],
-  },
+    ]),
+  ),
+  bothWays("Ferdig vekt", 0.2, (factor) => (portion, references) => [
+    { ...portion, cookedGrams: portion.cookedGrams && scaled(portion.cookedGrams, factor) },
+    references,
+  ]),
+  bothWays("Alle referansene for energi og vekt", 0.1, (factor) => (portion, references) => [
+    portion,
+    {
+      ...references,
+      meals: eachScaled(references.meals, factor),
+      cookedGrams: eachScaled(references.cookedGrams, factor),
+    },
+  ]),
+  dinnerRange("Middag: bare referansen", (now) => ({ ...now, reference: OTHER_DINNER })),
+  dinnerRange("Middag: referansen, og grensene i samme forhold", (now) =>
+    scaled(now, OTHER_DINNER / now.reference),
+  ),
+  dinnerRange("Middag: referansen, og begge grensene 50 kcal opp", ({ low, reference, high }) => {
+    const step = OTHER_DINNER - reference;
+    return { low: low + step, reference: OTHER_DINNER, high: high + step };
+  }),
 ];
 
 function robustnessSection(dishes: readonly SimulatedDish[], references: References): string {
@@ -540,20 +557,20 @@ function robustnessSection(dishes: readonly SimulatedDish[], references: Referen
     return meal ? energyNormalizedServings(energy, meal) : null;
   };
   const changed = (
-    { shift, error }: Scenario,
+    { variants }: Scenario,
     answer: (portion: PortionCase, given: References, dish: SimulatedDish) => unknown,
   ) =>
     `${
       dishes.filter((dish) => {
         const now = answer(dish.portionCase, references, dish);
-        return [1 - error, 1 + error].some(
-          (factor) => answer(...shift(dish.portionCase, references, factor), dish) !== now,
+        return variants.some(
+          (shift) => answer(...shift(dish.portionCase, references), dish) !== now,
         );
       }).length
     } av ${dishes.length}`;
   return table(
     [
-      "Hva som er feil",
+      "Hva som er annerledes",
       "Hvor mye",
       "C: annet porsjonstall",
       "Regelen i E: annet porsjonstall",
@@ -561,7 +578,7 @@ function robustnessSection(dishes: readonly SimulatedDish[], references: Referen
     ],
     SCENARIOS.map((scenario) => [
       scenario.label,
-      `±${percent(scenario.error)}`,
+      scenario.amount,
       changed(scenario, energyNormalized),
       changed(scenario, (portion, given) => suggestedServings(portion, given)?.servings),
       changed(scenario, (portion, given, dish) =>

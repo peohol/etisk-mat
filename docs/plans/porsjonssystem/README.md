@@ -27,7 +27,7 @@ og endres bare når energi eller vekt er urimelig for den typen rett. Kildens op
 | | I dag | Med anbefalingen |
 |---|---:|---:|
 | Hovedretter til middag, laveste og høyeste energi | 157–1309 kcal | 238–713 kcal |
-| Samme middager med tilbehøret de trenger | 157–1334 kcal | 314–738 kcal |
+| Samme middager med vanlig tilbehør | 157–1334 kcal | 314–738 kcal |
 | Retter som får nytt porsjonstall | – | 10 av 38 |
 | Retter kontrollen reagerer på | 11 av 38 | 4 av 38, alle begrunnet |
 | Største endring i helse- og etikkskår på grunn av porsjonene | – | 0,8 og 0,3 poeng |
@@ -68,7 +68,7 @@ kcal og kroner er per porsjon. «Etter» er med rettede mengder. Alle rettene st
 **Åpent metodefunn** [V]: Hvilken stykkvekt gjelder når en amerikansk kilde bare sier «3 potatoes»? En middels potet er 55 g hos Matvaretabellen og 213 g hos amerikanske USDA. Kilden er lest riktig, så dette er
 et valg og ikke en feil. Det bør avgjøres én gang for alle oppskrifter. Med USDAs vekter ville karrigryten gått fra 437 til 512 kcal, men ingen porsjonstall endres.
 
-**Usikkert** [V]: Ferdig vekt er et grovt anslag, særlig for gryter og supper. For 11 retter er noe i kilden for uklart til å konkludere, blant annet oljen som blir igjen i pannen.
+**Usikkert** [V]: Ferdig vekt er et grovt anslag, særlig for gryter og supper. For 15 retter er noe i kilden for uklart til å konkludere, blant annet oljen som blir igjen i pannen.
 Norkost 3-artikkelen, det danske porsjonsheftet (DTU) og Public Health England er bare sett i søkeutdrag, fordi sidene var sperret. Ingen av tallene våre hviler på dem alene.
 
 ## 4. Faglig grunnlag
@@ -98,15 +98,15 @@ Hva som er målt, anbefalt, vanlig praksis og vårt eget valg, er merket tall fo
 | | A. Dagens | B. Bare feilretting | C. Lik energi | D. Energiintervall | **E. Kombinert** |
 |---|---|---|---|---|---|
 | Middager, høyest delt på lavest (kcal) | 8,3 | 8,3 | 1,4 | 1,8 | **3,0** |
-| Med nødvendig tilbehør | 8,5 | 8,4 | 1,7 | 1,9 | **2,4** |
+| Med vanlig tilbehør | 8,5 | 8,4 | 1,7 | 1,9 | **2,4** |
 | Nytt porsjonstall | – | 0 | 34 av 38 | 15 av 38 | **10 av 38** |
 | Utenfor kontrollen | 11 | 11 | 23 | 9 | **4** |
 | Dyreste middag per porsjon | 79 kr | 79 kr | 146 kr | 146 kr | **79 kr** |
 | Annet antall ved ±10 % feil i energien | – | – | 19 av 38 | ikke målt | **6 av 38** (regelen alene) |
-| Vannrike retter | Urørt | Urørt | Grønnsaksuppe på over 2 kg | Noen for store | Beholder normal tallerken |
+| Vannrike retter | Urørt | Urørt | Grønnsaksuppe på rundt 2 kg | Noen for store | Beholder normal tallerken |
 | Fisk og kjøtt uten tilbehør | Ser små ut | Ser små ut | For store | For store | Vurderes som hoveddel |
 | Kildens hensikt | Bevart | Bevart | Tapt | Delvis | Bevart når den er rimelig |
-| Arbeid per ny rett | Ingen | Ingen | Ingen | Middels | Ett felt og én setning |
+| Arbeid per ny rett | Ingen | Ingen | Ingen | Middels | Helt måltid, tilbehør, type rett og én setning |
 
 - **C frarådes.** Den ser ryddigst ut fordi den måles på det samme tallet den er laget for å treffe. Den gjør grønnsaksuppen sju ganger større, og straffer mat med mye vann og grønnsaker.
 - **D** er bedre, men gjør lysingen fra to porsjoner til én fordi potetene ikke er regnet med.
@@ -137,15 +137,21 @@ mellommåltid oppfyller kravet.)
 |---|---|
 | `servings` | Beholdes, men betyr nå standardporsjoner. All deling, pris, næring og skalering virker videre uten endring |
 | `sourceServings` | Nytt: kildens ordlyd, antall eller intervall, og enheter. Erstatter `servingsRange` og `servingsNotInSource` |
-| `portionReview` | Nytt: begrunnelse, sikkerhet, anslått ferdig vekt, godtatte avvik og versjonen av referansene. Erstatter `servingsEstimateApproved` |
+| `portionReview` | Nytt: begrunnelse, sikkerhet, anslått ferdig vekt, typen rett den er veid mot (en rad i vekttabellen), godtatte avvik og versjonen av referansene. Erstatter `servingsEstimateApproved` |
 | `completeFor` | Nytt, bare på hovedretter: måltidene retten er et helt måltid til alene, for eksempel lunsj, men ikke middag |
+| `servedWith` | Nytt: det retten vanligvis spises med. Matvare, gram per person og om kilden nevner det. Energien regnes ut fra matvaren |
 
 Vi foreslår å la `servings` bytte betydning fremfor å lage et felt ved siden av. [R] Da kan ikke to porsjonstall komme i konflikt, og ingen beregning kan bruke feil felt.
 Referansene legges ett sted med versjonsnummer, slik skåringsformlene er.
 
 ### Er retten et helt måltid?
 
-`completeFor` er **det eneste nye fagfeltet**. Resten følger av serveringsrollene vi har: bare tilbehør er tilbehør, og forrett, dessert og snacks uten hovedrett er noe annet.
+Tre ting må vurderes og lagres: **om hovedretten er et helt måltid** (`completeFor`), **hva den spises med** (`servedWith`) og **hvilken type rett den er veid mot**. Resten kan utledes:
+
+- **Rollen** følger av serveringsrollene vi har. Bare tilbehør er tilbehør, og forrett, dessert og snacks uten hovedrett er noe annet.
+- **Hovedmåltidet** er det av rettens måltider som har høyest referanse. Det stemte for alle hovedrettene. Agenten kan velge et annet med begrunnelse.
+
+For `completeFor` gjelder:
 
 - Det handler om hvordan retten serveres, **ikke om den er næringsrik**. Protein og grønnsaker regnes ut for seg.
 - Kcal per porsjon brukes ikke i vurderingen. Ellers går den i ring, for porsjonen bestemmes etterpå.
@@ -156,10 +162,16 @@ Referansene legges ett sted med versjonsnummer, slik skåringsformlene er.
 1. Rett feil i mengdene først.
 2. Finn hovedmåltidet og om retten er et helt måltid.
 3. **Behold kildens antall når energi og vekt er innenfor.** Ikke flytt noe bare for å komme nærmere midten.
-4. Ellers: nærmeste hele antall som er innenfor begge.
+4. Ellers: nærmeste hele antall som er innenfor begge. Er tallet appens eget anslag, er det ikke noe kildetall å bevare. Da velges et antall som passer med hele enheter og ligger godt innenfor. Det gjelder
+   gresk salat, guacamole og tzatziki.
 5. Finnes det ikke, går de øvre grensene foran. En suppe får være energifattig, og en energitett rett får være liten. Avviket begrunnes.
 
-Tilbehør og forretter vurderes bare på vekt.
+Tillegg til regelen:
+
+- Tilbehør og forretter vurderes bare på vekt.
+- Tilbehøret trekkes fra måltidets energi bare når det mettende (ris, poteter, brød) er ført opp. Ellers brukes hoveddelens vanlige andel, 45–70 %.
+- Et helt måltid på minst 450 g godtas ned til 85 % av nedre energigrense.
+- Er under 90 % av energien i retten kjent, settes ingen ny standardporsjon.
 
 ### Personlig kcal-mål
 
@@ -206,15 +218,15 @@ mellom retter med samme rolle og måltid. Forsiden viser alt bare hovedretter i 
 
 | | Hva | Hvem avgjør |
 |---|---|---|
-| **Stopper publisering** | Porsjonstall mangler eller har ikke grunnlag. Enheter er brukt som personer uten vurdering. Kjent datafeil er åpen. Hovedrett mangler `completeFor`. Avvik uten begrunnelse | Koden |
-| **Gir en vurdering** | Energi eller vekt utenfor intervallet. En enkelt råvare over ca. 1,5 ganger vanlig porsjon. Gram som er likt milliliter, eller stykkvekt fra et annet land enn kilden | Agent, én setning |
+| **Stopper publisering** | Porsjonstall mangler eller har ikke grunnlag. Enheter er brukt som personer uten vurdering. Kjent datafeil er åpen. Hovedrett mangler `completeFor`, eller mettende tilbehør når den ikke er et helt måltid. Avvik uten begrunnelse | Koden |
+| **Gir en vurdering** | Energi eller vekt utenfor intervallet. En enkelt råvare over ca. 1,5 ganger vanlig porsjon. Gram som er likt milliliter. Tørr vare regnet som kokt, eller omvendt. Skrelt vare uten spiselig andel. Under 90 % av energien kjent. Stykkvekt fra et annet land enn kilden | Agent, én setning |
 | **Trenger to agenter** | Mer enn én porsjon endring, unntak, eller nytt hovedmåltid | Agent og kontrollør |
 | **Går til Peder** | Referanser, intervaller eller selve regelen | Peder |
 
 - Kontrollen er én funksjon som brukes ved registrering, i agentkøen, i admin og før publisering.
 - Et avvik godtas ved navn («lite energi»). Kommer et *nytt* avvik senere, åpnes saken på nytt. Det samme avviket gir ikke ny sak.
 - Når næring, vekt eller mengder endres, regnes alle berørte retter om. Sak lages bare når en grense krysses eller energien endres mer enn 15 %.
-- **Skala:** Kontrollen reagerte på 11 av 38 gamle retter. Resten trenger bare ett felt og én setning. Ved mange like unntak suppleres tabellen over retttyper, ikke unntakslisten.
+- **Skala:** Kontrollen reagerte på 11 av 38 gamle retter. Resten trenger bare de tre opplysningene og én setning. Ved mange like unntak suppleres tabellen over retttyper, ikke unntakslisten.
 - Instruksene til kunnskapsagentene får regelen, tre eksempler og beskjed om at kildens tall står ved tvil.
 
 ## 10. Plan for innføring
@@ -228,7 +240,7 @@ Hvert steg er en egen leveranse som kan stå alene. Rekkefølgen følger av at d
 | 3. Standardporsjoner | Agentflyt for å foreslå og kontrollere. De 38 vurderingene inn, sammen med linjen «Kilden oppgir …» og ny fasit | Dev, Kunnskap | **Ja, ti retter** | Ja, kildens tall er bevart |
 | 4. Kcal-målet gjelder måltidet | Én felles skaleringsfunksjon for oppskrift, matlaging, oversikt, kalender, handleliste og MCP | Dev | Ja, for dem som har satt et mål | Ja |
 | 5. Stram inn | Kontrollen stopper publisering. Gamle felt fjernes | Dev | Nei | Ja, til feltene er fjernet |
-| 6. Menymotoren | Bruker `completeFor`, komponenter og hele måltider. Egen bestilling | Begge | – | – |
+| 6. Menymotoren | Bruker `completeFor`, `servedWith`, komponenter og hele måltider. Egen bestilling | Begge | – | – |
 
 **Ved steg 3** sjekkes framtidige planer i kalenderen. Planer med de ti rettene beholder antall personer, og brukeren ser forskjellen på handlelista på samme måte som ved andre endringer.
 Handlelister som er delvis handlet, viser bare det som mangler.
@@ -251,7 +263,8 @@ Risikoen er høyest i steg 3, der tall på nettstedet endres. Derfor full kontro
 Vi anbefaler ja til alle fire. De kan besvares samlet.
 
 1. **Retningen (modell E).** Appen bruker sin egen standardporsjon, og kildens tall bevares og vises. *Alternativet er å beholde kildens tall og bare rette feil. Da består forskjellene.*
-2. **Referansene og regelen** i del 4 og 6 blir vedtatt metode, med versjonsnummer. 600 kcal til middag er et valg i nedre del av spennet i kildene. *Med 650 ville koden foreslått et annet antall for 2 av 38 retter.*
+2. **Referansene og regelen** i del 4 og 6 blir vedtatt metode, med versjonsnummer. 600 kcal til middag er et valg i nedre del av spennet i kildene. *Valget av referanse betyr lite, men grensene betyr noe: Med 650 og uendrede grenser endres ingen forslag. Flyttes grensene i
+   samme forhold (433–867), endres 2 av 38, og med 450–850 endres 3.*
 3. **Agentene får sette et annet porsjonstall enn kilden** når regelen tilsier det, med kontroll av en annen agent ved større endringer. I dag er det sperret.
 4. **Kcal-målet gjelder måltidet**, ikke hver rett.
 
@@ -259,8 +272,10 @@ Alt annet i planen kan avgjøres av Dev og Kunnskap underveis.
 
 ## 13. Begrensninger
 
-- Ferdig vekt er anslått, ikke veid.
-- 38 retter, de fleste fra samme kilde (Wikibooks). Andre kilder kan ha andre vaner.
+- Ferdig vekt er anslått, ikke veid. 20 % feil ville endret forslaget for 12 av 38 retter.
+- Grensene er satt med kjennskap til de samme 38 rettene som de er prøvd på.
+- Norkost 3-artikkelen, DTU og Public Health England er bare sett i søkeutdrag.
+- De fleste rettene er fra samme kilde (Wikibooks). Andre kilder kan ha andre vaner.
 - Referansene gjelder voksne. Barneporsjoner er ikke vurdert.
 - Prisen på tilbehør som ikke står i oppskriften, er ikke regnet med. En hoveddel ser derfor billigere ut enn et helt måltid til menymotoren regner med tilbehøret.
 - Ingenting er prøvd med ekte brukere.
