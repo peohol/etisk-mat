@@ -64,8 +64,15 @@ test.describe("U3 – oppskriftssiden", () => {
     expect(response?.ok()).toBe(true);
     await expect(page.getByRole("heading", { name: "Ingredienser" })).toBeVisible();
     await expect(page.getByText(/Fremgangsmåte|Forberedelser|Tilbereding/).first()).toBeVisible();
-    // Skår-seksjonen (B1: reelle vurderinger ELLER ærlig «ikke vurdert»).
-    await expect(page.getByText(/Slik skårer|Ikke vurdert/i).first()).toBeVisible();
+    // Skår-seksjonen (B1: reelle vurderinger ELLER ærlig «ikke vurdert»), lest slik skjermleseren får den.
+    const scores = page.locator("#vurderinger");
+    await expect(scores.getByRole("heading", { name: "Vurderinger" })).toBeVisible();
+    const unscored = scores.getByText("Ikke vurdert ennå");
+    const each = scores.getByText(
+      /^(Helse|Miljø|Dyrevelferd|Etikk): (ikke vurdert|.+, omtrent \d+ av 100\. .+)$/,
+    );
+    await expect(unscored.or(each.first())).toBeVisible();
+    if (!(await unscored.isVisible())) await expect(each).toHaveCount(4);
   });
 });
 
