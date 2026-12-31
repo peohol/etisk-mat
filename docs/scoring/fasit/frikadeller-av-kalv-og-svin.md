@@ -14,6 +14,7 @@ Utregning til [`frikadeller-av-kalv-og-svin.json`](frikadeller-av-kalv-og-svin.j
 | salt | uten mengde | – | – | – | – | – |
 | persille | uten mengde | – | – | – | – | – |
 | smor | 29,0 | 215,8 | 0,29 | 0,319 | 0,2285 | 4,00 |
+| hvitlok | uten mengde | – | – | – | – | – |
 | **Per porsjon** | 203,8 | 378,1 | 28,91 | 0,563 | 3,0199 | 41,86 |
 
 Prisspenn per porsjon: 37,01–45,21 kr.
@@ -27,5 +28,5 @@ Prisspenn per porsjon: 37,01–45,21 kr.
 - Kalvekjøtt, pris: raden er fra 13.09.2025 og er justert med prisindeksen for «Storfe- og kalvekjøtt». Varen er kalvesnitzel med en pose panering, vekten («ca. 500 g») er lest fra navnet, og det finnes ingen annen vare å lage spenn av. Prisen er derfor usikker.
 - Brødsmuler: næringen er lånt fra lyst knekkebrød og vekten per dl fra kavring.
 - Smør: kilden sier «lots of butter» uten mengde. Tallet anslår det som blir med i maten, ikke alt som er i pannen.
-- Hvitløken er valgfri uten mengde i kilden og er tatt ut.
+- Hvitløken er valgfri uten mengde i kilden. Den vises på nettstedet, men regnes ikke med.
 - Tilbehøret kilden foreslår (poteter, brun saus og rødkål) er ikke med.

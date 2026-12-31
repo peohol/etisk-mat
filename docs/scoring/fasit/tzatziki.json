@@ -1,6 +1,6 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702).",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702). Linjene for hvitløk og pepper er oppdatert 31.12.2026, så de er like nettstedets; ingen tall er endret.",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -96,15 +96,13 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 4,
         "displayUnit": "stk",
-        "canonicalQuantity": 12,
-        "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
         "form": "finhakket"
       },
       "grams": {
         "value": 12,
-        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g (linjen oppgir også 12 g eksplisitt)",
+        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g",
         "calculation": "4 fedd × 3 g = 12 g"
       },
       "values": {
@@ -564,7 +562,7 @@
         "canonicalQuantity": 1.25,
         "canonicalUnit": "ml",
         "note": "etter smak",
-        "optional": false
+        "optional": true
       },
       "grams": {
         "value": 0.75,
@@ -705,7 +703,7 @@
     "Agurklinjen har notatet «små», men Matvaretabellen har bare én stk-vekt (325 g). Fasiten følger kilden; om «små» bør gi lavere vekt er et faglig spørsmål (Kunnskap, #602).",
     "Matvaretabellens skjemål avviker fra dl-målet for sitronsaft (1 ss = 11 g mot 15 g), olivenolje (10 g mot 13,5 g) og salt (1 ts = 7 g mot 6,5 g). Regelen i ADR 0126 gir dl-målet forrang.",
     "Masse per porsjon: 279,5125 g. Prisdekning (andel av massen med pris): 100 %.",
-    "Sitronsaft er valgfri, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).",
+    "Sitronsaft og pepper er valgfrie, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).",
     "«2 små agurker»: Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og pris.",
     "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",
     "Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.",

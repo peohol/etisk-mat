@@ -1,6 +1,6 @@
 {
   "recipeSlug": "frikadeller-av-kalv-og-svin",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Linjen for hvitløk er lagt til 31.12.2026; ingen tall er endret.",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 03.348, 03.397, 05.069",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -525,6 +525,20 @@
           "calculation": "29 g × 183,6 kr/kg ÷ 1000 = 5,3244 kr"
         }
       }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hvitlok",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "optional": true,
+        "form": "finhakket",
+        "sourceLines": ["Minced garlic (optional)"]
+      },
+      "grams": {
+        "missing": true,
+        "reason": "Valgfri, uten mengde i kilden"
+      }
     }
   ],
   "perServing": {
@@ -602,7 +616,7 @@
     "Kalvekjøtt, pris: raden er fra 13.09.2025 og er justert med prisindeksen for «Storfe- og kalvekjøtt». Varen er kalvesnitzel med en pose panering, vekten («ca. 500 g») er lest fra navnet, og det finnes ingen annen vare å lage spenn av. Prisen er derfor usikker.",
     "Brødsmuler: næringen er lånt fra lyst knekkebrød og vekten per dl fra kavring.",
     "Smør: kilden sier «lots of butter» uten mengde. Tallet anslår det som blir med i maten, ikke alt som er i pannen.",
-    "Hvitløken er valgfri uten mengde i kilden og er tatt ut.",
+    "Hvitløken er valgfri uten mengde i kilden. Den vises på nettstedet, men regnes ikke med.",
     "Tilbehøret kilden foreslår (poteter, brun saus og rødkål) er ikke med."
   ]
 }

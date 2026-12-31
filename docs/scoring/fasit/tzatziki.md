@@ -33,7 +33,7 @@ Kilder (samme som appen bruker, lest direkte fra råfilene i repoet):
 | Sitronsaft (valgfri) | 4 ss (60 ml) | 60 ml × 1,00 g/ml (06.729: 1 dl = 100 g) | 60,00 |
 | Agurk | 2 stk (små) | 2 stk × 325 g (06.010: 1 stk = 325 g) | 650,00 |
 | Salt | 1 ts (5 ml) | 5 ml × 1,30 g/ml (12.022: 1 dl = 130 g) | 6,50 |
-| Pepper | ¼ ts (1,25 ml) | 1,25 ml × 0,60 g/ml (12.111: 1 ts = 3 g, 1 ts = 5 ml) | 0,75 |
+| Pepper (valgfri) | ¼ ts (1,25 ml) | 1,25 ml × 0,60 g/ml (12.111: 1 ts = 3 g, 1 ts = 5 ml) | 0,75 |
 | **Sum** | | | **1 118,05** |
 
 ## 2. Næring
@@ -49,7 +49,7 @@ Kildeverdier per 100 g (Matvaretabellen):
 | Sitronsaft (valgfri) | Sitronsaft, flaske (06.729) | 8 | 0,3 | 0,0 | 0,0 | 1,6 | 1,6 | 0,1 | 0,00 |
 | Agurk | Agurk, norsk, rå (06.010) | 9 | 0,8 | 0,0 | 0,0 | 1,3 | 1,3 | 0,4 | 0,00 |
 | Salt | Salt, bordsalt (12.022) | 0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 98,30 |
-| Pepper | Pepper, sort (12.111) | 277 | 10,4 | 3,3 | 1,4 | 38,7 | 0,6 | 25,0 | 0,10 |
+| Pepper (valgfri) | Pepper, sort (12.111) | 277 | 10,4 | 3,3 | 1,4 | 38,7 | 0,6 | 25,0 | 0,10 |
 
 Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
@@ -62,7 +62,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Sitronsaft (valgfri) | 60,00 | 4,80 | 0,18 | 0,00 | 0,00 | 0,96 | 0,96 | 0,06 | 0,000 |
 | Agurk | 650,00 | 58,50 | 5,20 | 0,00 | 0,00 | 8,45 | 8,45 | 2,60 | 0,000 |
 | Salt | 6,50 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 6,389 |
-| Pepper | 0,75 | 2,08 | 0,08 | 0,02 | 0,01 | 0,29 | 0,00 | 0,19 | 0,001 |
+| Pepper (valgfri) | 0,75 | 2,08 | 0,08 | 0,02 | 0,01 | 0,29 | 0,00 | 0,19 | 0,001 |
 | **Sum** | **1 118,05** | **568,20** | **20,92** | **39,09** | **11,72** | **31,90** | **29,85** | **3,12** | **6,752** |
 | **Per porsjon (÷ 4)** | **279,51** | **142,050** | **5,231** | **9,772** | **2,931** | **7,976** | **7,464** | **0,781** | **1,688** |
 | Vist (2 gjeldende siffer) | 280 | 140 | 5,2 | 9,8 | 2,9 | 8,0 | 7,5 | 0,78 | 1,7 |
@@ -78,7 +78,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Sitronsaft (valgfri) | 60,00 | P&N «Citrus Fruit» | 0,39 | 0,0234 |
 | Agurk | 650,00 | P&N «Other Vegetables» | 0,53 | 0,3445 |
 | Salt | 6,50 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
-| Pepper | 0,75 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
+| Pepper (valgfri) | 0,75 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | **Sum** | | | | **1,6552** |
 | **Per porsjon (÷ 4)** | | | | **0,4138** (vist: 0,41 kg) |
 | Intensitet (sum ÷ masse med klimatall 1 110,80 g) | | | | 1,490 kg CO2e per kg |
@@ -98,14 +98,14 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 | Sitronsaft (valgfri) | 60,00 | Sitronsaft 115ml Sicilia, Meny, 25,90 kr / (0,115 l × 1,00 kg/l) | 26.12. | 225,22 | – | 13,513 | 5,988 | 13,513 |
 | Agurk | 650,00 | Agurk Norge, 1 stk, Oda, 34,90 kr / (1 stk × 0,325 kg) | 26.12. | 107,38 | – | 69,800 | 69,800 | 69,800 |
 | Salt | 6,50 | HUSHOLDNINGSSALT M/jod 1 kg, Bunnpris, 16,90 kr / 1 kg | 26.12. | 16,90 | – | 0,110 | 0,110 | 0,216 |
-| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,456 | 0,213 | 0,536 |
+| Pepper (valgfri) | 0,75 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,456 | 0,213 | 0,536 |
 | **Sum** | 1 118,05 |  |  |  |  | **107,792** | 97,174 | 113,042 |
 | **Per porsjon (÷ 4)** |  |  |  |  |  | **26,948** | 24,294 | 28,261 |
 | Massedekning for pris | | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
 
-- **Sitronsaft er valgfri**, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).
+- **Sitronsaft og pepper er valgfrie**, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).
 - **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og pris.
 - **Salt:** Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.
 - Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.
