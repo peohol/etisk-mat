@@ -5,7 +5,7 @@ Arbeidsnotat mellom Dev og Kunnskap i utredningen av porsjonssystemet. Skjemaet 
 
 | Fil | Hvem | Innhold |
 |---|---|---|
-| `uttrekk.json` | Dev, laget av `pnpm porsjoner:utred uttrekk` | Beregnede tall per oppskrift og per ingredienslinje. Rettes aldri for hånd |
+| `uttrekk.generated.json` | Dev, laget av `pnpm porsjoner:utred uttrekk` | Beregnede tall per oppskrift og per ingredienslinje. Rettes aldri for hånd |
 | `vurdering.json` | Kunnskap | Funn, tilbehør, ferdig vekt, rettelser og standardporsjoner. Kontrolleres med `pnpm porsjoner:utred sjekk` |
 | `faggrunnlag.md` | Kunnskap | Kilder til porsjoner, måltider og tilberedningsutbytte, og hva som er skjønn |
 

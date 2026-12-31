@@ -140,7 +140,6 @@ describe("porsjonsmodellene", () => {
     expect(factor({ mealPart: "tilbehor" })).toBeCloseTo(1.2);
   });
 });
-});
 
 describe("rettede og omdelte oppskrifter", () => {
   const recipes = committedSiteRecipes();

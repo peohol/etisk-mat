@@ -1,5 +1,5 @@
 import { valueForMoney } from "@etisk-mat/scoring";
-import type { Recipe } from "@etisk-mat/domain";
+import { RECIPE_CATEGORY_DIMENSIONS, type Recipe } from "@etisk-mat/domain";
 import {
   FINDING_CATEGORIES,
   MEAL_PARTS,
@@ -140,6 +140,9 @@ const number = (value: number | null | undefined, digits = 0) =>
         maximumFractionDigits: digits,
         useGrouping: false,
       });
+const MEALS = RECIPE_CATEGORY_DIMENSIONS.find(({ key }) => key === "meals")!.categories;
+const mealLabel = (id: string | undefined) =>
+  MEALS.find((meal) => meal.id === id)?.label.toLowerCase() ?? "–";
 const percent = (value: number) => `${number(value * 100)} %`;
 const table = (head: readonly string[], rows: readonly (readonly (string | number)[])[]) =>
   [head, head.map(() => "---"), ...rows].map((row) => `| ${row.join(" | ")} |`).join("\n");
@@ -713,7 +716,10 @@ function referenceSection({ meals, mainPartShare, cookedGrams }: References): st
   return table(
     ["Mål", "Lavest", "Referanse", "Høyest"],
     [
-      ...Object.entries(meals).map(([meal, value]) => [`Energi, ${meal} (kcal)`, ...range(value!)]),
+      ...Object.entries(meals).map(([meal, value]) => [
+        `Energi, ${mealLabel(meal)} (kcal)`,
+        ...range(value!),
+      ]),
       ["Hoveddelens andel når retten trenger tilbehør", ...range(mainPartShare, 2)],
       ...Object.entries(cookedGrams).map(([part, value]) => [
         `Ferdig mat, ${MEAL_PARTS[part as MealPart].toLowerCase()} (g)`,
@@ -852,7 +858,7 @@ ${table(
       number((100 * A.kcal * A.servings) / grams),
       number(protein / A.servings),
       number(A.nok),
-      assessment.primaryMeal ?? "–",
+      mealLabel(assessment.primaryMeal),
       MEAL_PARTS[assessment.mealPart],
     ];
   }),

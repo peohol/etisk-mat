@@ -2,7 +2,7 @@
 
 31. desember 2026 · Etisk mat Kunnskap · Status: utredning, ikke vedtatt metode
 
-Del av utredningen av porsjonssystemet. Tallene per oppskrift står i `vurdering.json` og `uttrekk.json`.
+Del av utredningen av porsjonssystemet. Tallene per oppskrift står i `vurdering.json` og `uttrekk.generated.json`.
 Hver verdi er merket med hva slags kunnskap den bygger på:
 
 - **[E] Empirisk:** hva folk faktisk spiser.

@@ -1,5 +1,5 @@
 // Verktøyet bak utredningen av porsjonssystemet (docs/plans/porsjonssystem/). Leser bare committede filer.
-//   pnpm porsjoner:utred uttrekk           beregnede tall per oppskrift → uttrekk.json
+//   pnpm porsjoner:utred uttrekk           beregnede tall per oppskrift → uttrekk.generated.json
 //   pnpm porsjoner:utred simuler [fil]     simulering.md og revisjon.md fra vurderingen
 //   pnpm porsjoner:utred sjekk <fil>       kontrollerer formatet på en vurdering (standard: vurdering.json)
 import { readFileSync, writeFileSync } from "node:fs";
@@ -41,7 +41,10 @@ function readAssessment(): PortionAssessment {
 }
 
 if (command === "uttrekk") {
-  writeFileSync(`${DIR}uttrekk.json`, `${JSON.stringify({ recipes: allFacts() }, null, 2)}\n`);
+  writeFileSync(
+    `${DIR}uttrekk.generated.json`,
+    `${JSON.stringify({ recipes: allFacts() }, null, 2)}\n`,
+  );
 } else if (command === "sjekk") {
   const assessed = new Set(readAssessment().recipes.map(({ recipeId }) => recipeId));
   const missing = allFacts().filter(({ recipeId, onSite }) => onSite && !assessed.has(recipeId));

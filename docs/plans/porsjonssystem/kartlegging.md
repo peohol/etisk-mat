@@ -12,7 +12,7 @@ Oppskriften har ett tall, `servings`, som både er kildens opplysning og det alt
 | Et intervall | Midten, rundet opp, og intervallet (`servingsRange`) | «6–8 porsjoner» | 3 |
 | Ingenting | Et anslag én agent har foreslått og en annen godkjent (`servingsNotInSource`, `servingsEstimateApproved`) | «ca. 4 porsjoner (anslått)» | 16 |
 
-- Reglene står i `packages/domain/src/recipeServings.ts` og [ADR 20261226-a2bw](../../adr/20261226-a2bw-porsjoner-og-stykkvekter-uten-kildedekning-er-anslag.md).
+- Reglene står i `packages/domain/src/recipeServings.ts` og [ADR 20261226-a2bw](../../adr/20261226-a2bw-tall-i-importerte-oppskrifter-kommer-fra-kilden-aldri-fra-mo.md).
 - **Kildens ord blir ikke med på oppskriften.** De ligger bare i arbeidsfilen fra uthentingen. For to av de synlige rettene (rød linsesuppe og
   timatim fitfit) er heller ikke ordlyden lagret der, bare tallet.
 - **Agentene kan ikke endre et tall kilden oppgir.** `set_servings` er bare lov når kilden er taus. En administrator kan overstyre i
