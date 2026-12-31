@@ -141,16 +141,17 @@
       }
     ],
     "equipment": [
+      "kniv",
+      "skjærefjøl",
       "kjøkkenvekt",
+      "tallerken",
+      "måleskjeer",
+      "liten bolle",
       "sil",
       "kjele med lokk",
       "målebeger",
-      "kniv",
-      "skjærefjøl",
       "stekepanne",
-      "måleskjeer",
       "stekespade",
-      "tallerken",
       "serveringsbolle",
       "gaffel",
       "sleiv"
@@ -158,9 +159,10 @@
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
+      "Skjær tofuen i terninger, og legg dem på en tallerken.",
+      "Hakk cashewnøttene, og ha dem i en liten bolle sammen med mandlene og rosinene.",
       "Skyll risen i flere omganger med kaldt vann, og la den renne av.",
       "Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
-      "Skjær tofuen i terninger, og hakk cashewnøttene mens risen koker.",
       "Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
       "Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.",
       "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.",
@@ -244,16 +246,17 @@
         "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
+          "kniv",
+          "skjærefjøl",
           "kjøkkenvekt",
+          "tallerken",
+          "måleskjeer",
+          "liten bolle",
           "sil",
           "kjele med lokk",
           "målebeger",
-          "kniv",
-          "skjærefjøl",
           "stekepanne",
-          "måleskjeer",
           "stekespade",
-          "tallerken",
           "serveringsbolle",
           "gaffel",
           "sleiv"
@@ -265,6 +268,52 @@
       {
         "id": "s-0",
         "order": 2,
+        "kind": "prep",
+        "text": "Skjær tofuen i terninger, og legg dem på en tallerken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "kjøkkenvekt",
+          "tallerken"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 3,
+        "kind": "prep",
+        "text": "Hakk cashewnøttene, og ha dem i en liten bolle sammen med mandlene og rosinene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "måleskjeer",
+          "liten bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
         "kind": "prep",
         "text": "Skyll risen i flere omganger med kaldt vann, og la den renne av.",
         "ingredientRefs": [
@@ -281,8 +330,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
-        "order": 3,
+        "id": "s-3",
+        "order": 5,
         "kind": "cook",
         "text": "Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
         "ingredientRefs": [
@@ -322,30 +371,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-2",
-        "order": 4,
-        "kind": "prep",
-        "text": "Skjær tofuen i terninger, og hakk cashewnøttene mens risen koker.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 4
-          }
-        ],
-        "equipment": [
-          "kniv",
-          "skjærefjøl",
-          "kjøkkenvekt"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-3",
-        "order": 5,
+        "id": "s-4",
+        "order": 6,
         "kind": "cook",
         "text": "Varm olivenoljen i en stekepanne, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
         "ingredientRefs": [
@@ -367,8 +394,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 6,
+        "id": "s-5",
+        "order": 7,
         "kind": "cook",
         "text": "Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.",
         "ingredientRefs": [
@@ -380,11 +407,13 @@
           },
           {
             "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
           "stekepanne",
-          "måleskjeer",
           "stekespade"
         ],
         "introducesContainers": [],
@@ -392,11 +421,23 @@
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 7,
-        "kind": "prep",
+        "id": "s-6",
+        "order": 8,
+        "kind": "combine",
         "text": "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
           {
             "recipeIngredientPosition": 0
           }
@@ -410,8 +451,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 8,
+        "id": "s-7",
+        "order": 9,
         "kind": "serve",
         "text": "Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm.",
         "ingredientRefs": [
@@ -426,6 +467,9 @@
           },
           {
             "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 0
           }
         ],
         "equipment": [
@@ -1118,7 +1162,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:29:42.677Z",
-    "updatedAt": "2026-12-29T10:35:54.455Z"
+    "updatedAt": "2026-12-31T05:31:14.749Z"
   },
   "sourceIngredientLines": [
     "½ cup (120 g) Basmati rice",

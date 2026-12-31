@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.3.0)
+# Oppgave (versjon skeptic-review@0.4.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,17 +21,39 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
-- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
-  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
-  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
-  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
-  underveis er ikke feil, og fett uten mengde skal ikke veies.
+- en fremgangsmåte som ikke holder i praksis (se den praktiske gjennomgangen under)
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
 - konflikt mellom kilder
 - logiske feil i etikk-/skåringssammenslåing
 - tall som ser mer presise ut enn grunnlaget tillater
+
+## Praktisk gjennomgang av fremgangsmåten
+Målet er å minimere den samlede praktiske og mentale belastningen for den som lager maten: arbeid, tidspress, ting å
+huske, ting som kan gå galt, uventede oppgaver, rot på benken og oppvask. Oppmerksomhet er en knapp ressurs. Færrest
+mulig steg, ord eller boller er ikke et mål i seg selv.
+Gå gjennom stegene ett for ett i denne situasjonen: Du står alene på et vanlig hjemmekjøkken med begrenset benkeplass
+og én normalstor skjærefjøl. Du har bare lest instruksjonene frem til og med det aktuelle steget. Du kjenner ikke de
+kommende stegene. Vurder fortløpende om du har nok plass, tid, utstyr og ferdig klargjorte ingredienser til å
+gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
+- Hvor er hver ingrediens nå, og hvordan kommer den i pannen eller gryten? Er skjærefjølen ledig når den trengs?
+- Er kniv, dørslag, boller og kokekar ledige når steget trenger dem, eller i bruk til noe annet?
+- Er alt et varmt eller tidskritisk steg trenger, gjort klart før det begynner? Dukker det opp noe å kutte, åpne,
+  skylle eller måle mens noe annet krever oppmerksomhet?
+- Er to ting satt til samme tid uten at den ene passer seg selv? Blir tilbehør og hovedrett ferdige samtidig?
+- Gjør noe steg det lista krever (revet, hakket, avrent), og får du vite ting i tide uten å lese fremover?
+- Er det beholdere, flyttinger eller steg som ikke gjør noe enklere?
+Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?»
+- Meld det som gjør retten tungvint eller stressende å lage, med category 'arbeidsflyt' og critical false: ett funn per
+  problem, med hvilket steg det gjelder, hva som skjer på kjøkkenet, og hva som bør endres. Stegene skrives da på nytt
+  før publisering, så meld bare det en kokk faktisk ville merket. Har du ingen slike funn, melder du ingen.
+- Blir maten feil eller utrygg av å følge stegene (et steg mangler, tiden er feil, råd om trygg mat er borte), er funnet
+  kritisk og har category 'annet'. Småting i ordlyden meldes også med 'annet', men er ikke kritiske.
+- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
+  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
+  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
 - 'pass': ingen kritiske funn og ingen publiseringsblokkere.
@@ -85,13 +107,17 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [12] Dill (noen blader, til pynt) ← «some dill leaves»
 
 Fremgangsmåten slik leseren ser den:
-1. Hakk løken og dillen, og riv pepperroten. Skjær laksen i biter til slutt.
-2. Kok spagettien, og hell av vannet. Lag sausen imens.
-3. Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.
-4. Tilsett laksen, og stek i 3 minutter til.
-5. Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.
-6. La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.
-7. Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.
+1. Hakk løken, og ha den i en bolle.
+2. Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.
+3. Skjær laksen i biter.
+4. Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.
+5. Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.
+6. Tilsett laksen, og stek i 3 minutter til.
+7. Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.
+8. Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.
+9. Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.
+10. Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.
+Utstyrsoversikten: kniv, skjærefjøl, bolle, rivjern, måleskjeer, kjøkkenvekt, stor kjele, stor stekepanne, stekespade, målebeger, sleiv, dørslag, tallerkener.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden sier «1 pinch of black pepper, freshly ground», og steget smaker til med pepper. En klype er ikke en målbar mengde. Regel 6b54d4c1 dekker pepper som smakes til, og en klype salt er tidligere godkjent under den. Kontroll: Kilden sier «1 pinch», og steget er å smake til med pepper. En klype er ingen målbar mengde, og bidraget er ubetydelig. Notatet beholder «en klype». Dekket av regel 6b54d4c1.

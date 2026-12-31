@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.12.0)
+# Oppgave (versjon guided-step-generation@0.13.0)
 Fremgangsmåten for oppskriften under er skrevet og kontrollert. Gjør den om til strukturerte steg uten å endre
 teksten: ett steg per tekst, i samme rekkefølge, og `text` gjengitt ordrett. Oppgaven er å sette `kind`,
 ingrediensene, utstyret og nedtellingene riktig. Utelat `sensoryCue`. Produser ETT JSON-objekt med formen
@@ -23,7 +23,7 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
 - Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte
   størrelser nevnes når de betyr noe.
 - Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk
-  samme ord som i teksten. Appen setter kategorien ut fra navnet.
+  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,
@@ -33,8 +33,8 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
   være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.
 - `equipment`: utstyret steget bruker.
 - `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et
-  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`
-  skal også stå i fremgangsmåten.
+  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av
+  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i
   teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.
 - `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.
@@ -66,10 +66,10 @@ Ingredienser (posisjon i klammer):
   [8] 237 ml feta (valgfritt; eller et alternativ til feta)
 
 Fremgangsmåte (ferdig tekst):
-  1. Hakk hvitløken, og skjær løken i skiver.
-  2. Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.
-  3. Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.
-  4. Tilsett løken etter kort tid, og stek den til den er lett brunet.
+  1. Hakk hvitløken, og ha den i en kald stekepanne sammen med olivenoljen og chiliflakene.
+  2. Skjær løken i skiver, og ha den i en bolle.
+  3. Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.
+  4. Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.
   5. Tilsett pekannøttene, og stek i 2 minutter.
   6. Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.
   7. Ha sausen over pastaen, og server med feta om du vil.

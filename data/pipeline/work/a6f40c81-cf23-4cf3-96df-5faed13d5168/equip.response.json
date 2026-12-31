@@ -3,7 +3,7 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "wait",
+      "kind": "prep",
       "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
       "ingredientRefs": [
         {
@@ -14,61 +14,93 @@
         }
       ],
       "equipment": [
-        "2 boller",
-        "målebeger"
+        "målebeger",
+        "2 boller"
       ]
     },
     {
       "id": "s-1",
       "order": 1,
       "kind": "cook",
-      "text": "Kok kikertene, linsene og risen møre hver for seg, og kok makaronien al dente. Begynn med kikertene, for de tar lengst tid. Hell av vannet.",
+      "text": "Hell av vannet kikertene og linsene lå i. Kok kikertene møre i nytt vann i en kjele. De tar lengst tid av det som skal kokes.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
-        "3 kjeler",
-        "målebeger",
+        "kjele",
         "dørslag"
       ]
     },
     {
       "id": "s-2",
       "order": 2,
-      "kind": "combine",
-      "text": "Legg ris, linser og makaroni lagvis i en stor boks, med kikertene øverst.",
+      "kind": "cook",
+      "text": "Kok risen mør i en annen kjele mens kikertene koker. Hell av vannet, og legg risen i bunnen av en stor boks.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        },
-        {
-          "recipeIngredientPosition": 3
         }
       ],
       "equipment": [
+        "målebeger",
+        "kjele",
+        "dørslag",
         "stor boks"
       ]
     },
     {
       "id": "s-3",
       "order": 3,
+      "kind": "cook",
+      "text": "Kok linsene møre i samme kjele som risen. Hell av vannet, og legg dem oppå risen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "dørslag",
+        "stor boks"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "cook",
+      "text": "Kok makaronien al dente i den samme kjelen. Hell av vannet, og legg den oppå linsene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "målebeger",
+        "kjele",
+        "dørslag",
+        "stor boks"
+      ]
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "combine",
+      "text": "Hell av vannet når kikertene er møre, og legg dem øverst i boksen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "stor boks"
+      ]
+    },
+    {
+      "id": "s-6",
+      "order": 6,
       "kind": "cook",
       "text": "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
       "ingredientRefs": [
@@ -88,8 +120,8 @@
       ]
     },
     {
-      "id": "s-4",
-      "order": 4,
+      "id": "s-7",
+      "order": 7,
       "kind": "cook",
       "text": "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
       "ingredientRefs": [
@@ -118,8 +150,8 @@
       ]
     },
     {
-      "id": "s-5",
-      "order": 5,
+      "id": "s-8",
+      "order": 8,
       "kind": "cook",
       "text": "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
       "ingredientRefs": [],
@@ -130,11 +162,26 @@
       ]
     },
     {
-      "id": "s-6",
-      "order": 6,
+      "id": "s-9",
+      "order": 9,
       "kind": "serve",
       "text": "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper.",
       "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
         {
           "recipeIngredientPosition": 10
         },

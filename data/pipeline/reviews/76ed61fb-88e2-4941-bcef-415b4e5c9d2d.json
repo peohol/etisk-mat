@@ -19,6 +19,10 @@
       {
         "category": "skjult_usikkerhet",
         "detail": "Alkoholen i hvitvinen koker delvis bort. Skårene er regnet fra råvarene og tar ikke hensyn til det."
+      },
+      {
+        "category": "formell_inkonsistens",
+        "detail": "Steg 2 ber om en sitronskive til hver tallerken, altså to for to porsjoner, mens ingredienslisten sier 1 skive. Kilden sier «a slice of lemon». Det betyr nesten ingenting for skårene."
       }
     ],
     "requiredActions": [],

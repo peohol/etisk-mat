@@ -21,6 +21,10 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Koriander er satt inn som valgfri ingrediens uten mengde, slik kilden har den. Den er ikke med i skårene, og forklaringen nevner bare salt og pepper."
+    },
+    {
+      "category": "annet",
+      "detail": "Steg 5 bruker litt is, og kilden har isbiter på ingredienslisten («Ice cubes»). Vår liste nevner bare iskaldt vann, så leseren får ikke vite på forhånd at det trengs isbiter."
     }
   ],
   "requiredActions": [],

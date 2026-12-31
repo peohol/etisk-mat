@@ -61,11 +61,12 @@
         "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "kjøkkenvekt",
-          "potetskreller",
           "kniv",
           "skjærefjøl",
           "stor gryte",
+          "kjøkkenvekt",
+          "potetskreller",
+          "bolle",
           "måleskjeer",
           "sleiv",
           "målebeger",
@@ -79,11 +80,8 @@
         "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Skrell gulrøttene, og del dem i grove biter. Hakk løken grovt, og finhakk hvitløken.",
+        "text": "Hakk løken grovt, og finhakk hvitløken. Ha begge deler i en stor gryte.",
         "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0
-          },
           {
             "recipeIngredientPosition": 1
           },
@@ -92,10 +90,9 @@
           }
         ],
         "equipment": [
-          "kjøkkenvekt",
-          "potetskreller",
           "kniv",
-          "skjærefjøl"
+          "skjærefjøl",
+          "stor gryte"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -104,17 +101,38 @@
       {
         "id": "s-1",
         "order": 3,
-        "kind": "cook",
-        "text": "Fres løk og hvitløk i olivenoljen i en stor gryte på middels varme til de er blanke.",
+        "kind": "prep",
+        "text": "Skrell gulrøttene, og del dem i grove biter. Ha dem i en bolle.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "kjøkkenvekt",
+          "potetskreller",
+          "kniv",
+          "skjærefjøl",
+          "bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "cook",
+        "text": "Tilsett olivenoljen i gryten, og fres løk og hvitløk på middels varme til de er blanke.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
           {
             "recipeIngredientPosition": 1
           },
           {
             "recipeIngredientPosition": 2
-          },
-          {
-            "recipeIngredientPosition": 3
           }
         ],
         "equipment": [
@@ -127,8 +145,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-2",
-        "order": 4,
+        "id": "s-3",
+        "order": 5,
         "kind": "cook",
         "text": "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i omtrent 20 minutter, til gulrøttene er møre.",
         "ingredientRefs": [
@@ -153,8 +171,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-3",
-        "order": 5,
+        "id": "s-4",
+        "order": 6,
         "kind": "combine",
         "text": "Kjør suppen helt glatt med en stavmikser.",
         "ingredientRefs": [],
@@ -167,8 +185,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 6,
+        "id": "s-5",
+        "order": 7,
         "kind": "cook",
         "text": "Rør inn matfløten, og varm opp suppen igjen. Smak til med salt og pepper.",
         "ingredientRefs": [

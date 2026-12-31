@@ -4,37 +4,83 @@
       "id": "s-0",
       "order": 0,
       "kind": "prep",
-      "text": "Hakk løken, finhakk hvitløken, og skjær potetene i biter.",
+      "text": "Hakk løken, og finhakk hvitløken. Ha begge deler i en bolle.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
         },
         {
           "recipeIngredientPosition": 1
-        },
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "prep",
+      "text": "Skjær potetene i biter, og ha dem i en annen bolle.",
+      "ingredientRefs": [
         {
           "recipeIngredientPosition": 5
         }
       ],
       "equipment": [
         "kniv",
-        "skjærefjøl"
+        "skjærefjøl",
+        "bolle"
       ]
     },
     {
-      "id": "s-1",
-      "order": 1,
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Hell kikertene i et dørslag, og la dem renne av. Åpne boksen med kokosmelk.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "dørslag"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "measure",
+      "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "målebeger",
+        "gryte eller kjele til risen"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
       "kind": "cook",
       "text": "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
       "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
         {
           "recipeIngredientPosition": 0
         },
         {
           "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
@@ -48,8 +94,8 @@
       }
     },
     {
-      "id": "s-2",
-      "order": 2,
+      "id": "s-5",
+      "order": 5,
       "kind": "cook",
       "text": "Tilsett karrien, og stek i et par minutter til.",
       "ingredientRefs": [
@@ -64,8 +110,8 @@
       ]
     },
     {
-      "id": "s-3",
-      "order": 3,
+      "id": "s-6",
+      "order": 6,
       "kind": "cook",
       "text": "Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.",
       "ingredientRefs": [
@@ -87,22 +133,18 @@
       }
     },
     {
-      "id": "s-4",
-      "order": 4,
+      "id": "s-7",
+      "order": 7,
       "kind": "cook",
-      "text": "Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.",
+      "text": "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 6
-        },
-        {
-          "recipeIngredientPosition": 7
         }
       ],
       "equipment": [
-        "dørslag",
         "gryte eller kjele med lokk",
-        "kjele"
+        "sleiv"
       ],
       "timer": {
         "durationSeconds": 1200,
@@ -111,8 +153,22 @@
       }
     },
     {
-      "id": "s-5",
-      "order": 5,
+      "id": "s-8",
+      "order": 8,
+      "kind": "cook",
+      "text": "Sett risen til koking mens gryten småkoker. Følg anvisningen på pakken. Blir gryten ferdig først, tar du den av varmen og lar lokket ligge på.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "gryte eller kjele til risen"
+      ]
+    },
+    {
+      "id": "s-9",
+      "order": 9,
       "kind": "serve",
       "text": "Server gryten med risen.",
       "ingredientRefs": [

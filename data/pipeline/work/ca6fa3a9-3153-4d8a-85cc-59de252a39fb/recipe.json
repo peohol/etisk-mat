@@ -83,11 +83,12 @@
     }
   ],
   "equipment": [
-    "sil",
     "kjøkkenvekt",
+    "sil",
     "potetskreller",
     "kniv",
     "skjærefjøl",
+    "bolle",
     "stor kjele",
     "måleskjeer",
     "sleiv",
@@ -97,7 +98,8 @@
   "preparationSteps": [],
   "cookingSteps": [],
   "steps": [
-    "Skyll linsene godt, og fjern eventuelt rusk. Skjær løken og gulrøttene i terninger, og finhakk hvitløken.",
+    "Skyll linsene godt i en sil, og fjern eventuelt rusk. La dem renne av.",
+    "Skjær løken og gulrøttene i terninger, og ha dem i en bolle. Finhakk hvitløken, og hold den for seg.",
     "Varm olivenoljen i en stor kjele på middels varme. Surr løk og gulrot i noen minutter, til de begynner å bli myke, og tilsett hvitløken.",
     "Tilsett linsene, laurbærbladet og vannet. La suppen småkoke på lav til middels varme i 20–30 minutter, til linsene er møre.",
     "Ta ut laurbærbladet, og server suppen varm."
@@ -157,11 +159,12 @@
       "text": "Finn frem utstyret.",
       "ingredientRefs": [],
       "equipment": [
-        "sil",
         "kjøkkenvekt",
+        "sil",
         "potetskreller",
         "kniv",
         "skjærefjøl",
+        "bolle",
         "stor kjele",
         "måleskjeer",
         "sleiv",
@@ -176,11 +179,26 @@
       "id": "s-0",
       "order": 2,
       "kind": "prep",
-      "text": "Skyll linsene godt, og fjern eventuelt rusk. Skjær løken og gulrøttene i terninger, og finhakk hvitløken.",
+      "text": "Skyll linsene godt i en sil, og fjern eventuelt rusk. La dem renne av.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 4
-        },
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "sil"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 3,
+      "kind": "prep",
+      "text": "Skjær løken og gulrøttene i terninger, og ha dem i en bolle. Finhakk hvitløken, og hold den for seg.",
+      "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
         },
@@ -192,19 +210,18 @@
         }
       ],
       "equipment": [
-        "sil",
-        "kjøkkenvekt",
         "potetskreller",
         "kniv",
-        "skjærefjøl"
+        "skjærefjøl",
+        "bolle"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-1",
-      "order": 3,
+      "id": "s-2",
+      "order": 4,
       "kind": "cook",
       "text": "Varm olivenoljen i en stor kjele på middels varme. Surr løk og gulrot i noen minutter, til de begynner å bli myke, og tilsett hvitløken.",
       "ingredientRefs": [
@@ -231,8 +248,8 @@
       "dependsOn": []
     },
     {
-      "id": "s-2",
-      "order": 4,
+      "id": "s-3",
+      "order": 5,
       "kind": "cook",
       "text": "Tilsett linsene, laurbærbladet og vannet. La suppen småkoke på lav til middels varme i 20–30 minutter, til linsene er møre.",
       "ingredientRefs": [
@@ -261,8 +278,8 @@
       "dependsOn": []
     },
     {
-      "id": "s-3",
-      "order": 5,
+      "id": "s-4",
+      "order": 6,
       "kind": "serve",
       "text": "Ta ut laurbærbladet, og server suppen varm.",
       "ingredientRefs": [
@@ -898,5 +915,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-01T12:13:43.623Z",
-  "updatedAt": "2026-12-29T10:36:10.849Z"
+  "updatedAt": "2026-12-31T05:31:39.954Z"
 }

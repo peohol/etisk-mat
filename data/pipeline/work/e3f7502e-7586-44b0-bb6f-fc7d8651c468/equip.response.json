@@ -1,32 +1,94 @@
 {
   "steps": [
     {
-      "id": "recipe-lasagne-etisk-mat-step-0",
+      "id": "s-0",
       "order": 0,
       "kind": "prep",
-      "text": "Hakk løken og hvitløken, og riv gulroten.",
+      "text": "Hakk løken, og ha den i en bolle. Hakk hvitløken, og hold den for seg.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
         },
         {
           "recipeIngredientPosition": 2
-        },
-        {
-          "recipeIngredientPosition": 3
         }
       ],
       "equipment": [
         "kniv",
         "skjærefjøl",
-        "rivjern"
+        "bolle"
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-1",
+      "id": "s-1",
       "order": 1,
+      "kind": "prep",
+      "text": "Riv gulroten, og ha den i en annen bolle. Plukk bladene av basilikumen. Åpne boksen med tomater.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "rivjern",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen. Ha alt i en liten bolle sammen med saltet til den hvite sausen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 15
+        },
+        {
+          "recipeIngredientPosition": 18
+        },
+        {
+          "recipeIngredientPosition": 17
+        },
+        {
+          "recipeIngredientPosition": 16
+        }
+      ],
+      "equipment": [
+        "rivjern",
+        "pepperkvern",
+        "måleskjeer",
+        "liten bolle"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Riv mozzarellaen, hvis den ikke er revet fra før. Mål opp melken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 20
+        },
+        {
+          "recipeIngredientPosition": 14
+        }
+      ],
+      "equipment": [
+        "rivjern",
+        "målebeger"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
       "kind": "cook",
-      "text": "Stek middagsdeigen i litt av olivenoljen i en stor stekepanne. Legg den over på en tallerken.",
+      "text": "Stek den veganske kjøttdeigen i litt av olivenoljen i en stor stekepanne, og legg den over på en tallerken.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -37,15 +99,16 @@
       ],
       "equipment": [
         "stor stekepanne",
+        "målebeger",
         "stekespade",
         "tallerken"
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-2",
-      "order": 2,
+      "id": "s-5",
+      "order": 5,
       "kind": "cook",
-      "text": "Stek løken i resten av olivenoljen i samme panne i omtrent 5 minutter, til den har fått godt med farge.",
+      "text": "Stek løken i resten av olivenoljen i omtrent 5 minutter, til den har fått godt med farge.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
@@ -60,15 +123,15 @@
       ],
       "timer": {
         "durationSeconds": 300,
-        "label": "Stek løken",
-        "optional": false
+        "label": "Stek løken (omtrent 5 minutter)",
+        "optional": true
       }
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-3",
-      "order": 3,
+      "id": "s-6",
+      "order": 6,
       "kind": "cook",
-      "text": "Tilsett hvitløken og stek i 1 minutt. Rør inn tomatpureen og stek i 1 minutt til.",
+      "text": "Ha i hvitløken, og stek i 1 minutt. Rør inn tomatpureen, og stek i 1 minutt til.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2
@@ -84,10 +147,10 @@
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-4",
-      "order": 4,
+      "id": "s-7",
+      "order": 7,
       "kind": "cook",
-      "text": "Ha middagsdeigen tilbake i pannen, og tilsett gulroten, hermetiske tomater, miso, vann, basilikum, salt og pepper. La tomatsausen småkoke i 10 minutter, til den begynner å tykne.",
+      "text": "Tilsett kjøttdeigen, gulroten, de hermetiske tomatene, misopastaen, vannet, basilikumen, saltet og pepperen. La tomatsausen småkoke i 10 minutter, til den begynner å tykne. Ta den av varmen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -123,34 +186,22 @@
       "timer": {
         "durationSeconds": 600,
         "label": "Småkok tomatsausen",
-        "optional": false
+        "optional": true
       }
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-5",
-      "order": 5,
+      "id": "s-8",
+      "order": 8,
       "kind": "preheat",
-      "text": "Sett ovnen på 225 °C over- og undervarme mens tomatsausen småkoker. Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 15
-        },
-        {
-          "recipeIngredientPosition": 17
-        },
-        {
-          "recipeIngredientPosition": 18
-        }
-      ],
+      "text": "Sett ovnen på 225 °C over- og undervarme.",
+      "ingredientRefs": [],
       "equipment": [
-        "rivjern",
-        "pepperkvern",
-        "måleskjeer"
+        "ovn"
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-6",
-      "order": 6,
+      "id": "s-9",
+      "order": 9,
       "kind": "cook",
       "text": "Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.",
       "ingredientRefs": [
@@ -172,8 +223,8 @@
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-7",
-      "order": 7,
+      "id": "s-10",
+      "order": 10,
       "kind": "cook",
       "text": "Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
       "ingredientRefs": [
@@ -188,8 +239,8 @@
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-8",
-      "order": 8,
+      "id": "s-11",
+      "order": 11,
       "kind": "combine",
       "text": "Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.",
       "ingredientRefs": [
@@ -208,15 +259,14 @@
       ],
       "equipment": [
         "kjele",
-        "visp",
-        "måleskjeer"
+        "visp"
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-9",
-      "order": 9,
+      "id": "s-12",
+      "order": 12,
       "kind": "combine",
-      "text": "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø revet mozzarella på toppen.",
+      "text": "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø mozzarellaen over.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 19
@@ -231,34 +281,37 @@
       ]
     },
     {
-      "id": "recipe-lasagne-etisk-mat-step-10",
-      "order": 10,
+      "id": "s-13",
+      "order": 13,
       "kind": "bake",
       "text": "Stek lasagnen midt i ovnen i 25 minutter.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ildfast form",
+        "ovn"
+      ],
+      "timer": {
+        "durationSeconds": 1500,
+        "label": "Stek lasagnen",
+        "optional": true
+      }
+    },
+    {
+      "id": "s-14",
+      "order": 14,
+      "kind": "rest",
+      "text": "La lasagnen hvile i 20 minutter før du serverer den.",
       "ingredientRefs": [],
       "equipment": [
         "ildfast form"
       ],
       "timer": {
-        "durationSeconds": 1500,
-        "label": "Stek lasagnen",
-        "optional": false
-      }
-    },
-    {
-      "id": "recipe-lasagne-etisk-mat-step-11",
-      "order": 11,
-      "kind": "rest",
-      "text": "La lasagnen hvile i 20 minutter før du serverer den.",
-      "ingredientRefs": [],
-      "equipment": [],
-      "timer": {
         "durationSeconds": 1200,
         "label": "La lasagnen hvile",
-        "optional": false
+        "optional": true
       }
     }
   ],
-  "confidence": 0.92,
+  "confidence": 0.9,
   "status": "needs_review"
 }

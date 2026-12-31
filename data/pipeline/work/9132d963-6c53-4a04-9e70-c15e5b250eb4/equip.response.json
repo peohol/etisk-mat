@@ -4,63 +4,72 @@
       "id": "s-0",
       "order": 0,
       "kind": "prep",
-      "text": "Hakk hvitløken, og skjær løken i skiver.",
+      "text": "Hakk hvitløken, og ha den i en kald stekepanne sammen med olivenoljen og chiliflakene.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2
         },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "stekepanne",
+        "måleskjeer"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "prep",
+      "text": "Skjær løken i skiver, og ha den i en bolle.",
+      "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
         }
       ],
       "equipment": [
         "kniv",
-        "skjærefjøl"
-      ]
-    },
-    {
-      "id": "s-1",
-      "order": 1,
-      "kind": "cook",
-      "text": "Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "kjele",
-        "kjøkkenvekt",
-        "dørslag"
+        "skjærefjøl",
+        "bolle"
       ]
     },
     {
       "id": "s-2",
       "order": 2,
       "kind": "cook",
-      "text": "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
+      "text": "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 6
-        },
-        {
-          "recipeIngredientPosition": 2
+          "recipeIngredientPosition": 0
         }
       ],
       "equipment": [
-        "stekepanne",
-        "måleskjeer"
+        "kjøkkenvekt",
+        "stor kjele",
+        "dørslag"
       ]
     },
     {
       "id": "s-3",
       "order": 3,
       "kind": "cook",
-      "text": "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+      "text": "Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.",
       "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
         {
           "recipeIngredientPosition": 3
         }
@@ -115,6 +124,9 @@
       "kind": "serve",
       "text": "Ha sausen over pastaen, og server med feta om du vil.",
       "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
         {
           "recipeIngredientPosition": 8
         }

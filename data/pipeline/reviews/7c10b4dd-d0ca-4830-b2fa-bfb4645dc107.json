@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "enhetskonvertering",
-        "detail": "420 g svarte bønner er vekten av boksen med væske, og steg 1 sier at væsken helles av. Skårene regner med omtrent 256 g bønner (61 %), så de er riktige. Notatet i dataene sier fortsatt «uten væsken», som kan misforstås. Kjent fra sak #910."
+        "detail": "420 g svarte bønner er vekten av boksen med væske, og steg 2 sier at væsken helles av. Skårene regner med omtrent 256 g bønner (61 %), så de er riktige. Kjent fra sak #910."
       },
       {
         "category": "enhetskonvertering",
@@ -15,6 +15,10 @@
       {
         "category": "skjult_usikkerhet",
         "detail": "Kilden bruker en ferdig blanding av tomater og grønn chili på boks. Skårene bygger på vanlige hermetiske tomater. Chilien er ikke regnet for seg, og saltinnholdet i blandingen kan være et annet."
+      },
+      {
+        "category": "annet",
+        "detail": "Listen oppgir 474 ml ferdigkokt ris. Steg 1 sier at risen kan kokes først, men ikke hvor mye tørr ris som trengs."
       }
     ],
     "requiredActions": [],
