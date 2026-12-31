@@ -1,0 +1,47 @@
+// Verktøyet bak utredningen av porsjonssystemet (docs/plans/porsjonssystem/). Leser bare committede filer.
+//   pnpm porsjoner:utred uttrekk           beregnede tall per oppskrift → uttrekk.json
+//   pnpm porsjoner:utred sjekk <fil>       kontrollerer formatet på en vurdering (standard: vurdering.json)
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { corpus, committedRecipeView, committedSiteViews } from "../src/lib/committed-basis";
+import { PortionAssessment } from "../src/lib/portion-assessment";
+import { portionFacts, sourceExtracts, type PortionFacts } from "../src/lib/portion-study";
+
+const DIR = fileURLToPath(new URL("../../../docs/plans/porsjonssystem/", import.meta.url));
+const [command, file] = process.argv.slice(2).filter((arg) => arg !== "--");
+
+function allFacts(): PortionFacts[] {
+  const siteViews = new Map(committedSiteViews().map((view) => [view.id, view]));
+  const extracts = sourceExtracts();
+  return corpus
+    .map((recipe) =>
+      portionFacts(
+        siteViews.get(recipe.id) ?? committedRecipeView(recipe),
+        recipe,
+        extracts.get(recipe.id),
+        siteViews.has(recipe.id),
+      ),
+    )
+    .sort((a, b) => Number(b.onSite) - Number(a.onSite) || a.title.localeCompare(b.title, "nb"));
+}
+
+function readAssessment(): PortionAssessment {
+  const from = file
+    ? path.resolve(process.env.INIT_CWD ?? process.cwd(), file)
+    : `${DIR}vurdering.json`;
+  return PortionAssessment.parse(JSON.parse(readFileSync(from, "utf8")));
+}
+
+if (command === "uttrekk") {
+  writeFileSync(`${DIR}uttrekk.json`, `${JSON.stringify({ recipes: allFacts() }, null, 2)}\n`);
+} else if (command === "sjekk") {
+  const assessed = new Set(readAssessment().recipes.map(({ recipeId }) => recipeId));
+  const missing = allFacts().filter(({ recipeId, onSite }) => onSite && !assessed.has(recipeId));
+  console.log(`Formatet er riktig. ${assessed.size} oppskrifter er vurdert.`);
+  if (missing.length > 0)
+    console.log(`Mangler fra nettstedet: ${missing.map(({ title }) => title).join(", ")}.`);
+} else {
+  console.error("Bruk: pnpm porsjoner:utred uttrekk | sjekk [fil]");
+  process.exitCode = 1;
+}
