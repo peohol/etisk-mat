@@ -128,5 +128,5 @@ gjøres én gang for alle oppskrifter, fordi det også rammer nye. Matvaretabell
 - Pakker, bunter og brød uten oppgitt størrelse.
 - Osteomelett: hvor tykke osteskivene er.
 - Poteter og neper uten oppgitt størrelse, se metodefunnet.
-- Antall porsjoner av guacamole og tzatziki. Kildene oppgir ikke noe, så 8 og 6 er våre anslag.
+- Antall porsjoner av guacamole og tzatziki. Kildene oppgir ikke noe, så 8 og 6 er våre anslag. For tzatzikien: Uten USDA-vekten regnes agurken som 650 g. Da passer 8 porsjoner bedre enn 6.
 - Lasagne: Peder har selv oppgitt 4. Det bevares som kildens tall, også om standardporsjonen blir 5.
