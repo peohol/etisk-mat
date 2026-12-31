@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.3.0)
+# Oppgave (versjon skeptic-review@0.4.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,17 +21,39 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
-- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
-  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
-  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
-  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
-  underveis er ikke feil, og fett uten mengde skal ikke veies.
+- en fremgangsmåte som ikke holder i praksis (se den praktiske gjennomgangen under)
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
 - konflikt mellom kilder
 - logiske feil i etikk-/skåringssammenslåing
 - tall som ser mer presise ut enn grunnlaget tillater
+
+## Praktisk gjennomgang av fremgangsmåten
+Målet er å minimere den samlede praktiske og mentale belastningen for den som lager maten: arbeid, tidspress, ting å
+huske, ting som kan gå galt, uventede oppgaver, rot på benken og oppvask. Oppmerksomhet er en knapp ressurs. Færrest
+mulig steg, ord eller boller er ikke et mål i seg selv.
+Gå gjennom stegene ett for ett i denne situasjonen: Du står alene på et vanlig hjemmekjøkken med begrenset benkeplass
+og én normalstor skjærefjøl. Du har bare lest instruksjonene frem til og med det aktuelle steget. Du kjenner ikke de
+kommende stegene. Vurder fortløpende om du har nok plass, tid, utstyr og ferdig klargjorte ingredienser til å
+gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
+- Hvor er hver ingrediens nå, og hvordan kommer den i pannen eller gryten? Er skjærefjølen ledig når den trengs?
+- Er kniv, dørslag, boller og kokekar ledige når steget trenger dem, eller i bruk til noe annet?
+- Er alt et varmt eller tidskritisk steg trenger, gjort klart før det begynner? Dukker det opp noe å kutte, åpne,
+  skylle eller måle mens noe annet krever oppmerksomhet?
+- Er to ting satt til samme tid uten at den ene passer seg selv? Blir tilbehør og hovedrett ferdige samtidig?
+- Gjør noe steg det lista krever (revet, hakket, avrent), og får du vite ting i tide uten å lese fremover?
+- Er det beholdere, flyttinger eller steg som ikke gjør noe enklere?
+Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?»
+- Meld det som gjør retten tungvint eller stressende å lage, med category 'arbeidsflyt' og critical false: ett funn per
+  problem, med hvilket steg det gjelder, hva som skjer på kjøkkenet, og hva som bør endres. Stegene skrives da på nytt
+  før publisering, så meld bare det en kokk faktisk ville merket. Har du ingen slike funn, melder du ingen.
+- Blir maten feil eller utrygg av å følge stegene (et steg mangler, tiden er feil, råd om trygg mat er borte), er funnet
+  kritisk og har category 'annet'. Småting i ordlyden meldes også med 'annet', men er ikke kritiske.
+- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
+  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
+  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
 - 'pass': ingen kritiske funn og ingen publiseringsblokkere.
@@ -93,15 +115,22 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [20] Mozzarella ← «200 g revet mozzarella»
 
 Fremgangsmåten slik leseren ser den:
-1. Hakk løken og hvitløken, og riv gulroten.
-2. Stek middagsdeigen i litt av olivenoljen i en stor stekepanne. Legg den over på en tallerken.
-3. Stek løken i resten av olivenoljen i samme panne i omtrent 5 minutter, til den har fått godt med farge.
-4. Tilsett hvitløken og stek i 1 minutt. Rør inn tomatpureen og stek i 1 minutt til.
-5. Ha middagsdeigen tilbake i pannen, og tilsett gulroten, hermetiske tomater, miso, vann, basilikum, salt og pepper. La tomatsausen småkoke i 10 minutter, til den begynner å tykne.
-6. Sett ovnen på 225 °C over- og undervarme mens tomatsausen småkoker. Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen.
-7. Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.
-8. Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.
-9. Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.
-10. Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø revet mozzarella på toppen.
-11. Stek lasagnen midt i ovnen i 25 minutter.
-12. La lasagnen hvile i 20 minutter før du serverer den.
+1. Hakk løken, og ha den i en bolle. Hakk hvitløken, og hold den for seg.
+2. Riv gulroten, og ha den i en annen bolle. Plukk bladene av basilikumen. Åpne boksen med tomater.
+3. Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen. Ha alt i en liten bolle sammen med saltet til den hvite sausen.
+4. Riv mozzarellaen, hvis den ikke er revet fra før. Mål opp melken.
+5. Stek den veganske kjøttdeigen i litt av olivenoljen i en stor stekepanne, og legg den over på en tallerken.
+6. Stek løken i resten av olivenoljen i omtrent 5 minutter, til den har fått godt med farge.
+7. Ha i hvitløken, og stek i 1 minutt. Rør inn tomatpureen, og stek i 1 minutt til.
+8. Tilsett kjøttdeigen, gulroten, de hermetiske tomatene, misopastaen, vannet, basilikumen, saltet og pepperen. La tomatsausen småkoke i 10 minutter, til den begynner å tykne. Ta den av varmen.
+9. Sett ovnen på 225 °C over- og undervarme.
+10. Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.
+11. Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.
+12. Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.
+13. Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø mozzarellaen over.
+14. Stek lasagnen midt i ovnen i 25 minutter.
+15. La lasagnen hvile i 20 minutter før du serverer den.
+Utstyrsoversikten: kniv, skjærefjøl, 2 boller, rivjern, pepperkvern, måleskjeer, liten bolle, målebeger, stor stekepanne, stekespade, tallerken, ovn, kjele, visp, ildfast form, øse.
+
+Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
+- Steg 4 klargjør ting som brukes til ulik tid, uten å si hvor de legges: melk i steg 10; mozzarella i steg 13.

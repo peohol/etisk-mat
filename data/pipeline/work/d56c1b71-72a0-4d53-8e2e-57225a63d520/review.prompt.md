@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.3.0)
+# Oppgave (versjon skeptic-review@0.4.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,17 +21,39 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
-- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
-  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
-  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
-  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
-  underveis er ikke feil, og fett uten mengde skal ikke veies.
+- en fremgangsmåte som ikke holder i praksis (se den praktiske gjennomgangen under)
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
 - konflikt mellom kilder
 - logiske feil i etikk-/skåringssammenslåing
 - tall som ser mer presise ut enn grunnlaget tillater
+
+## Praktisk gjennomgang av fremgangsmåten
+Målet er å minimere den samlede praktiske og mentale belastningen for den som lager maten: arbeid, tidspress, ting å
+huske, ting som kan gå galt, uventede oppgaver, rot på benken og oppvask. Oppmerksomhet er en knapp ressurs. Færrest
+mulig steg, ord eller boller er ikke et mål i seg selv.
+Gå gjennom stegene ett for ett i denne situasjonen: Du står alene på et vanlig hjemmekjøkken med begrenset benkeplass
+og én normalstor skjærefjøl. Du har bare lest instruksjonene frem til og med det aktuelle steget. Du kjenner ikke de
+kommende stegene. Vurder fortløpende om du har nok plass, tid, utstyr og ferdig klargjorte ingredienser til å
+gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
+- Hvor er hver ingrediens nå, og hvordan kommer den i pannen eller gryten? Er skjærefjølen ledig når den trengs?
+- Er kniv, dørslag, boller og kokekar ledige når steget trenger dem, eller i bruk til noe annet?
+- Er alt et varmt eller tidskritisk steg trenger, gjort klart før det begynner? Dukker det opp noe å kutte, åpne,
+  skylle eller måle mens noe annet krever oppmerksomhet?
+- Er to ting satt til samme tid uten at den ene passer seg selv? Blir tilbehør og hovedrett ferdige samtidig?
+- Gjør noe steg det lista krever (revet, hakket, avrent), og får du vite ting i tide uten å lese fremover?
+- Er det beholdere, flyttinger eller steg som ikke gjør noe enklere?
+Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?»
+- Meld det som gjør retten tungvint eller stressende å lage, med category 'arbeidsflyt' og critical false: ett funn per
+  problem, med hvilket steg det gjelder, hva som skjer på kjøkkenet, og hva som bør endres. Stegene skrives da på nytt
+  før publisering, så meld bare det en kokk faktisk ville merket. Har du ingen slike funn, melder du ingen.
+- Blir maten feil eller utrygg av å følge stegene (et steg mangler, tiden er feil, råd om trygg mat er borte), er funnet
+  kritisk og har category 'annet'. Småting i ordlyden meldes også med 'annet', men er ikke kritiske.
+- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
+  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
+  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
 - 'pass': ingen kritiske funn og ingen publiseringsblokkere.
@@ -80,12 +102,17 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [7] Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller annet tilbehør) ← «basmati rice»
 
 Fremgangsmåten slik leseren ser den:
-1. Hakk løken, finhakk hvitløken, og skjær potetene i biter.
-2. Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.
-3. Tilsett karrien, og stek i et par minutter til.
-4. Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.
-5. Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.
-6. Server gryten med risen.
+1. Hakk løken, og finhakk hvitløken. Ha begge deler i en bolle.
+2. Skjær potetene i biter, og ha dem i en annen bolle.
+3. Hell kikertene i et dørslag, og la dem renne av. Åpne boksen med kokosmelk.
+4. Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.
+5. Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.
+6. Tilsett karrien, og stek i et par minutter til.
+7. Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.
+8. Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.
+9. Sett risen til koking mens gryten småkoker. Følg anvisningen på pakken. Blir gryten ferdig først, tar du den av varmen og lar lokket ligge på.
+10. Server gryten med risen.
+Utstyrsoversikten: kniv, skjærefjøl, 2 boller, dørslag, målebeger, gryte eller kjele til risen, gryte eller kjele med lokk, sleiv, måleskjeer.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Mangler vekt (linje 5): Kilden sier bare én boks kokosmelk, uten størrelse. Regelen 553684c7 sier at «1 boks» da regnes med vekten av butikkvaren prisen bygger på. Mengden er uendret, og koden henter vekten. Originalen kan ha ment en annen størrelse. Kontroll: Kilden sier «1 can coconut milk» uten størrelse, så regelen om vanlig norsk pakke gjelder. Kokosmelk på boks, 400 ml (380 g), er samme slags vare, vanlig og ikke lett. Alt innholdet går i gryten.

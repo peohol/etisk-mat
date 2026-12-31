@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.12.0)
+# Oppgave (versjon guided-step-generation@0.13.0)
 Fremgangsmåten for oppskriften under er skrevet og kontrollert. Gjør den om til strukturerte steg uten å endre
 teksten: ett steg per tekst, i samme rekkefølge, og `text` gjengitt ordrett. Oppgaven er å sette `kind`,
 ingrediensene, utstyret og nedtellingene riktig. Utelat `sensoryCue`. Produser ETT JSON-objekt med formen
@@ -23,7 +23,7 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
 - Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte
   størrelser nevnes når de betyr noe.
 - Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk
-  samme ord som i teksten. Appen setter kategorien ut fra navnet.
+  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,
@@ -33,8 +33,8 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
   være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.
 - `equipment`: utstyret steget bruker.
 - `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et
-  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`
-  skal også stå i fremgangsmåten.
+  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av
+  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i
   teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.
 - `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.
@@ -65,9 +65,12 @@ Ingredienser (posisjon i klammer):
 
 Fremgangsmåte (ferdig tekst):
   1. Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.
-  2. Forvarm ovnen til 170 °C over- og undervarme.
-  3. Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk. Kok opp på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.
-  4. Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Tilbered ertene som det står på pakken.
-  5. Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Rør crème fraîche og chilisaus sammen til en jevn saus, og hell den over, så laksen er helt dekket.
-  6. Stek laksen i ovnen i 15 minutter.
-  7. Server laksen med ris, gulrøtter og erter.
+  2. Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Legg dem på et serveringsfat.
+  3. Forvarm ovnen til 170 °C over- og undervarme.
+  4. Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk.
+  5. Rør crème fraîche og chilisaus sammen til en jevn saus i en liten bolle.
+  6. Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Hell sausen over, så laksen er helt dekket.
+  7. Kok opp risen på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.
+  8. Stek laksen i ovnen i 15 minutter mens risen koker.
+  9. Tilbered ertene som det står på pakken.
+  10. Server laksen med ris, gulrøtter og erter.

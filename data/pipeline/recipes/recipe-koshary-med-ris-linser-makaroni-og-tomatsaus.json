@@ -146,8 +146,8 @@
       }
     ],
     "equipment": [
-      "2 boller",
       "målebeger",
+      "2 boller",
       "3 kjeler",
       "dørslag",
       "stor boks",
@@ -156,7 +156,6 @@
       "stekepanne",
       "måleskjeer",
       "stekespade",
-      "kjele",
       "kjøkkenvekt",
       "sleiv",
       "stavmikser",
@@ -166,8 +165,11 @@
     "cookingSteps": [],
     "steps": [
       "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
-      "Kok kikertene, linsene og risen møre hver for seg, og kok makaronien al dente. Begynn med kikertene, for de tar lengst tid. Hell av vannet.",
-      "Legg ris, linser og makaroni lagvis i en stor boks, med kikertene øverst.",
+      "Hell av vannet kikertene og linsene lå i. Kok kikertene møre i nytt vann i en kjele. De tar lengst tid av det som skal kokes.",
+      "Kok risen mør i en annen kjele mens kikertene koker. Hell av vannet, og legg risen i bunnen av en stor boks.",
+      "Kok linsene møre i samme kjele som risen. Hell av vannet, og legg dem oppå risen.",
+      "Kok makaronien al dente i den samme kjelen. Hell av vannet, og legg den oppå linsene.",
+      "Hell av vannet når kikertene er møre, og legg dem øverst i boksen.",
       "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
       "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
       "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
@@ -248,8 +250,8 @@
         "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "2 boller",
           "målebeger",
+          "2 boller",
           "3 kjeler",
           "dørslag",
           "stor boks",
@@ -258,7 +260,6 @@
           "stekepanne",
           "måleskjeer",
           "stekespade",
-          "kjele",
           "kjøkkenvekt",
           "sleiv",
           "stavmikser",
@@ -271,7 +272,7 @@
       {
         "id": "s-0",
         "order": 2,
-        "kind": "wait",
+        "kind": "prep",
         "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
         "ingredientRefs": [
           {
@@ -282,8 +283,8 @@
           }
         ],
         "equipment": [
-          "2 boller",
-          "målebeger"
+          "målebeger",
+          "2 boller"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -293,24 +294,14 @@
         "id": "s-1",
         "order": 3,
         "kind": "cook",
-        "text": "Kok kikertene, linsene og risen møre hver for seg, og kok makaronien al dente. Begynn med kikertene, for de tar lengst tid. Hell av vannet.",
+        "text": "Hell av vannet kikertene og linsene lå i. Kok kikertene møre i nytt vann i en kjele. De tar lengst tid av det som skal kokes.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
-          },
-          {
-            "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 0
-          },
-          {
-            "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
-          "3 kjeler",
-          "målebeger",
+          "kjele",
           "dørslag"
         ],
         "introducesContainers": [],
@@ -320,23 +311,17 @@
       {
         "id": "s-2",
         "order": 4,
-        "kind": "combine",
-        "text": "Legg ris, linser og makaroni lagvis i en stor boks, med kikertene øverst.",
+        "kind": "cook",
+        "text": "Kok risen mør i en annen kjele mens kikertene koker. Hell av vannet, og legg risen i bunnen av en stor boks.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
-          },
-          {
-            "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 2
-          },
-          {
-            "recipeIngredientPosition": 3
           }
         ],
         "equipment": [
+          "målebeger",
+          "kjele",
+          "dørslag",
           "stor boks"
         ],
         "introducesContainers": [],
@@ -346,6 +331,63 @@
       {
         "id": "s-3",
         "order": 5,
+        "kind": "cook",
+        "text": "Kok linsene møre i samme kjele som risen. Hell av vannet, og legg dem oppå risen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "dørslag",
+          "stor boks"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
+        "kind": "cook",
+        "text": "Kok makaronien al dente i den samme kjelen. Hell av vannet, og legg den oppå linsene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "målebeger",
+          "kjele",
+          "dørslag",
+          "stor boks"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "combine",
+        "text": "Hell av vannet når kikertene er møre, og legg dem øverst i boksen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "dørslag",
+          "stor boks"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
         "kind": "cook",
         "text": "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
         "ingredientRefs": [
@@ -368,8 +410,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 6,
+        "id": "s-7",
+        "order": 9,
         "kind": "cook",
         "text": "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
         "ingredientRefs": [
@@ -401,8 +443,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 7,
+        "id": "s-8",
+        "order": 10,
         "kind": "cook",
         "text": "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
         "ingredientRefs": [],
@@ -416,11 +458,26 @@
         "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 8,
+        "id": "s-9",
+        "order": 11,
         "kind": "serve",
         "text": "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
           {
             "recipeIngredientPosition": 10
           },
@@ -1340,7 +1397,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:17:38.289Z",
-    "updatedAt": "2026-12-29T11:07:49.165Z"
+    "updatedAt": "2026-12-31T05:31:30.592Z"
   },
   "sourceIngredientLines": [
     "1 cup basmati rice",

@@ -4,6 +4,21 @@
       "id": "s-0",
       "order": 0,
       "kind": "cook",
+      "text": "Kok risen etter anvisningen på pakken, hvis du ikke har ferdigkokt ris.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "målebeger",
+        "kjele"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "cook",
       "text": "Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.",
       "ingredientRefs": [
         {
@@ -24,18 +39,16 @@
       ]
     },
     {
-      "id": "s-1",
-      "order": 1,
+      "id": "s-2",
+      "order": 2,
       "kind": "serve",
-      "text": "Server over varm, ferdigkokt ris.",
+      "text": "Server over den varme risen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
         }
       ],
-      "equipment": [
-        "målebeger"
-      ]
+      "equipment": []
     }
   ],
   "confidence": 0.9,

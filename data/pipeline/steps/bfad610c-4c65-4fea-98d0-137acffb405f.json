@@ -108,13 +108,13 @@
           "dørslag",
           "stor bolle",
           "kjele eller trykkoker",
-          "målebeger",
           "kniv",
           "skjærefjøl",
           "stor gryte",
-          "sleiv",
+          "målebeger",
+          "måleskjeer",
           "kjele",
-          "måleskjeer"
+          "sleiv"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -123,8 +123,8 @@
       {
         "id": "s-0",
         "order": 2,
-        "kind": "wait",
-        "text": "Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, begynner du med å hakke grønnsakene.",
+        "kind": "prep",
+        "text": "Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, hopper du over dette og neste steg.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -148,7 +148,7 @@
         "id": "s-1",
         "order": 3,
         "kind": "cook",
-        "text": "Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Ta vare på like mye kokevann som du skal bruke av kraften, og hell av resten.",
+        "text": "Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -156,7 +156,6 @@
         ],
         "equipment": [
           "kjele eller trykkoker",
-          "målebeger",
           "dørslag"
         ],
         "timer": {
@@ -172,11 +171,27 @@
         "id": "s-2",
         "order": 4,
         "kind": "prep",
-        "text": "Hakk løken, squashen, tomatene og paprikaen, og finhakk chilien og hvitløken.",
+        "text": "Hakk løken, og ha den i en stor gryte. Grønnsakene kan du hakke mens kikertene koker.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
-          },
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor gryte"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "prep",
+        "text": "Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i en stor bolle.",
+        "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
           },
@@ -196,23 +211,80 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
-          "målebeger"
+          "målebeger",
+          "stor bolle"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-3",
-        "order": 5,
-        "kind": "cook",
-        "text": "Kok løken myk i grønnsakskraften og eventuelt kokevannet i en stor gryte.",
+        "id": "s-4",
+        "order": 6,
+        "kind": "prep",
+        "text": "Bruker du fersk koriander, finhakker du den og holder den for seg.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 1
-          },
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "prep",
+        "text": "Ta vare på like mye kokevann som du skal bruke av kraften, og la kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "målebeger",
+          "dørslag",
+          "kjele eller trykkoker"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 8,
+        "kind": "measure",
+        "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 16
+          }
+        ],
+        "equipment": [
+          "målebeger",
+          "kjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 9,
+        "kind": "cook",
+        "text": "Tilsett grønnsakskraften og eventuelt kokevannet i gryten med løken, og kok løken myk.",
+        "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 1
           }
         ],
         "equipment": [
@@ -225,10 +297,10 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 6,
+        "id": "s-8",
+        "order": 10,
         "kind": "cook",
-        "text": "Sett risen til koking.",
+        "text": "Sett risen til koking etter anvisningen på pakken. Gryten trenger 15–25 minutter til sammen fra neste steg.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 16
@@ -242,10 +314,10 @@
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 7,
+        "id": "s-9",
+        "order": 11,
         "kind": "cook",
-        "text": "Tilsett squash, tomater, paprika, chili og hvitløk, og kok i 10–15 minutter, til paprikaen og squashen er myke.",
+        "text": "Tilsett squash, tomater, paprika, chili og hvitløk i gryten, og kok i 10–15 minutter, til paprikaen og squashen er myke.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
@@ -277,8 +349,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 8,
+        "id": "s-10",
+        "order": 12,
         "kind": "cook",
         "text": "Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.",
         "ingredientRefs": [
@@ -322,8 +394,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-7",
-        "order": 9,
+        "id": "s-11",
+        "order": 13,
         "kind": "serve",
         "text": "Dryss over fersk koriander om du vil, og server med risen.",
         "ingredientRefs": [
@@ -334,10 +406,7 @@
             "recipeIngredientPosition": 16
           }
         ],
-        "equipment": [
-          "kniv",
-          "skjærefjøl"
-        ],
+        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []

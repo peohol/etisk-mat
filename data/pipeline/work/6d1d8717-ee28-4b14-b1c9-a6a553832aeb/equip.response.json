@@ -4,20 +4,46 @@
       "id": "s-0",
       "order": 0,
       "kind": "prep",
-      "text": "Skjær paprikaen i terninger, og hakk hvitløken. Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver, og del brokkolien i små buketter.",
+      "text": "Skjær paprikaen i terninger, og hakk hvitløken. Ha begge deler i en bolle.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
         },
         {
           "recipeIngredientPosition": 2
-        },
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "prep",
+      "text": "Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver. Ha begge deler i en annen bolle.",
+      "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
         },
         {
           "recipeIngredientPosition": 4
-        },
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Del brokkolien i små buketter, og ha dem i en egen bolle.",
+      "ingredientRefs": [
         {
           "recipeIngredientPosition": 8
         }
@@ -25,12 +51,59 @@
       "equipment": [
         "kniv",
         "skjærefjøl",
-        "kjøkkenvekt"
+        "kjøkkenvekt",
+        "bolle"
       ]
     },
     {
-      "id": "s-1",
-      "order": 1,
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Skyll kikertene i et dørslag, og la dem renne av. Åpne boksen med tomater.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "dørslag"
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "measure",
+      "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "målebeger",
+        "kjele"
+      ]
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "cook",
+      "text": "Når grønnsakene er stekt, skal retten småkoke i 18–22 minutter til sammen. Trenger risen lengre tid enn det, setter du den på nå.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "kjele"
+      ]
+    },
+    {
+      "id": "s-6",
+      "order": 6,
       "kind": "cook",
       "text": "Fres paprika og hvitløk i olivenoljen i en stor stekepanne på middels varme i noen minutter.",
       "ingredientRefs": [
@@ -51,16 +124,16 @@
       ]
     },
     {
-      "id": "s-2",
-      "order": 2,
+      "id": "s-7",
+      "order": 7,
       "kind": "cook",
-      "text": "Tilsett sjampinjong og aubergine, og stek i 5 minutter. Rør ofte.",
+      "text": "Tilsett auberginen og sjampinjongene, og stek i 5 minutter. Rør ofte.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 4
+          "recipeIngredientPosition": 3
         },
         {
-          "recipeIngredientPosition": 3
+          "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
@@ -69,15 +142,15 @@
       ],
       "timer": {
         "durationSeconds": 300,
-        "label": "Stek sjampinjong og aubergine",
+        "label": "Stek aubergine og sjampinjong",
         "optional": true
       }
     },
     {
-      "id": "s-3",
-      "order": 3,
+      "id": "s-8",
+      "order": 8,
       "kind": "cook",
-      "text": "Hell væsken av kikertene. Rør dem inn sammen med tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk. Kok risen imens.",
+      "text": "Rør inn kikertene, tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 6
@@ -87,17 +160,12 @@
         },
         {
           "recipeIngredientPosition": 7
-        },
-        {
-          "recipeIngredientPosition": 12
         }
       ],
       "equipment": [
-        "dørslag",
         "stor stekepanne med lokk",
         "måleskjeer",
-        "stekespade",
-        "kjele"
+        "stekespade"
       ],
       "timer": {
         "durationSeconds": 600,
@@ -106,10 +174,24 @@
       }
     },
     {
-      "id": "s-4",
-      "order": 4,
+      "id": "s-9",
+      "order": 9,
       "kind": "cook",
-      "text": "Rør inn basilikum og brokkoli, og la det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+      "text": "Sett risen til koking mens retten småkoker, hvis den ikke alt er i gang. Følg anvisningen på pakken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "kjele"
+      ]
+    },
+    {
+      "id": "s-10",
+      "order": 10,
+      "kind": "cook",
+      "text": "Rør inn basilikum og brokkoli. La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 9
@@ -129,8 +211,8 @@
       }
     },
     {
-      "id": "s-5",
-      "order": 5,
+      "id": "s-11",
+      "order": 11,
       "kind": "serve",
       "text": "Smak til med salt og pepper, og server med risen.",
       "ingredientRefs": [

@@ -56,7 +56,7 @@
         "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Skjær tomaten i omtrent 5 skiver, og skjær mozzarellaen i skiver.",
+        "text": "Skjær omtrent 5 skiver per tomat, og skjær mozzarellaen i skiver.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -81,10 +81,10 @@
         "text": "Legg en skive mozzarella på hver tomatskive, og legg et basilikumblad oppå.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0
+            "recipeIngredientPosition": 2
           },
           {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 0
           },
           {
             "recipeIngredientPosition": 1

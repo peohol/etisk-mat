@@ -132,13 +132,13 @@
       "ing-frukt"
     ],
     "equipment": [
-      "ovn",
       "kniv",
       "skjærefjøl",
+      "2 boller",
       "rivjern",
       "måleskjeer",
-      "bolle",
       "visp",
+      "ovn",
       "stekepanne (omtrent 30 cm, tåler ovn)",
       "stekespade",
       "2 grytekluter"
@@ -146,9 +146,10 @@
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
-      "Sett ovnen på 175 °C med grillelementet på.",
-      "Finhakk hvitløken, og riv parmesanen. Skjær bort de harde endene på aspargesen, og hakk resten.",
+      "Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.",
+      "Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.",
       "Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.",
+      "Sett ovnen på 175 °C med grillelementet på.",
       "Varm olivenoljen på middels varme i en stekepanne på omtrent 30 cm som tåler ovn. Stek hvitløken i omtrent 1 minutt, til den dufter.",
       "Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
       "Hell i eggeblandingen, og stek i omtrent 4 minutter, til det begynner å boble i midten.",
@@ -219,13 +220,13 @@
         "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "ovn",
           "kniv",
           "skjærefjøl",
+          "2 boller",
           "rivjern",
           "måleskjeer",
-          "bolle",
           "visp",
+          "ovn",
           "stekepanne (omtrent 30 cm, tåler ovn)",
           "stekespade",
           "2 grytekluter"
@@ -237,11 +238,17 @@
       {
         "id": "s-0",
         "order": 2,
-        "kind": "preheat",
-        "text": "Sett ovnen på 175 °C med grillelementet på.",
-        "ingredientRefs": [],
+        "kind": "prep",
+        "text": "Skjær bort de harde endene på aspargesen, og hakk resten. Ha den i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
         "equipment": [
-          "ovn"
+          "kniv",
+          "skjærefjøl",
+          "bolle"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -251,16 +258,13 @@
         "id": "s-1",
         "order": 3,
         "kind": "prep",
-        "text": "Finhakk hvitløken, og riv parmesanen. Skjær bort de harde endene på aspargesen, og hakk resten.",
+        "text": "Finhakk hvitløken, og riv parmesanen. Hold dem hver for seg.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
           },
           {
             "recipeIngredientPosition": 8
-          },
-          {
-            "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
@@ -276,7 +280,7 @@
       {
         "id": "s-2",
         "order": 4,
-        "kind": "combine",
+        "kind": "prep",
         "text": "Hakk basilikumen. Visp den sammen med egg, melk, en klype salt og en klype pepper i en bolle.",
         "ingredientRefs": [
           {
@@ -298,9 +302,9 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
-          "bolle",
+          "måleskjeer",
           "visp",
-          "måleskjeer"
+          "bolle"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -309,6 +313,19 @@
       {
         "id": "s-3",
         "order": 5,
+        "kind": "preheat",
+        "text": "Sett ovnen på 175 °C med grillelementet på.",
+        "ingredientRefs": [],
+        "equipment": [
+          "ovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
         "kind": "cook",
         "text": "Varm olivenoljen på middels varme i en stekepanne på omtrent 30 cm som tåler ovn. Stek hvitløken i omtrent 1 minutt, til den dufter.",
         "ingredientRefs": [
@@ -334,8 +351,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 6,
+        "id": "s-5",
+        "order": 7,
         "kind": "cook",
         "text": "Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
         "ingredientRefs": [
@@ -357,11 +374,27 @@
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 7,
+        "id": "s-6",
+        "order": 8,
         "kind": "cook",
         "text": "Hell i eggeblandingen, og stek i omtrent 4 minutter, til det begynner å boble i midten.",
-        "ingredientRefs": [],
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
         "equipment": [
           "stekepanne (omtrent 30 cm, tåler ovn)"
         ],
@@ -375,8 +408,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-6",
-        "order": 8,
+        "id": "s-7",
+        "order": 9,
         "kind": "bake",
         "text": "Dryss over parmesanen, og sett pannen rett i ovnen. Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.",
         "ingredientRefs": [
@@ -398,8 +431,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-7",
-        "order": 9,
+        "id": "s-8",
+        "order": 10,
         "kind": "serve",
         "text": "Ta pannen ut med grytekluter, for skaftet er varmt. Del frittataen i trekanter, og server med en gang med brød og gjerne frisk frukt.",
         "ingredientRefs": [
@@ -1217,7 +1250,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T04:22:02.958Z",
-    "updatedAt": "2026-12-29T11:01:19.198Z"
+    "updatedAt": "2026-12-31T05:31:37.587Z"
   },
   "sourceIngredientLines": [
     "1 tablespoon olive oil",

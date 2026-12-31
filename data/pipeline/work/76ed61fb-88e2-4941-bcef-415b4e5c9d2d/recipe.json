@@ -159,26 +159,30 @@
   "equipment": [
     "kniv",
     "skjærefjøl",
+    "bolle",
     "rivjern",
     "måleskjeer",
     "kjøkkenvekt",
     "stor kjele",
-    "dørslag",
     "stor stekepanne",
     "stekespade",
     "målebeger",
     "sleiv",
+    "dørslag",
     "tallerkener"
   ],
   "preparationSteps": [],
   "cookingSteps": [],
   "steps": [
-    "Hakk løken og dillen, og riv pepperroten. Skjær laksen i biter til slutt.",
-    "Kok spagettien, og hell av vannet. Lag sausen imens.",
+    "Hakk løken, og ha den i en bolle.",
+    "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.",
+    "Skjær laksen i biter.",
+    "Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.",
     "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
     "Tilsett laksen, og stek i 3 minutter til.",
-    "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
-    "La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+    "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
+    "Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.",
+    "Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
     "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang."
   ],
   "structuredSteps": [
@@ -262,15 +266,16 @@
       "equipment": [
         "kniv",
         "skjærefjøl",
+        "bolle",
         "rivjern",
         "måleskjeer",
         "kjøkkenvekt",
         "stor kjele",
-        "dørslag",
         "stor stekepanne",
         "stekespade",
         "målebeger",
         "sleiv",
+        "dørslag",
         "tallerkener"
       ],
       "introducesContainers": [],
@@ -281,27 +286,16 @@
       "id": "s-0",
       "order": 2,
       "kind": "prep",
-      "text": "Hakk løken og dillen, og riv pepperroten. Skjær laksen i biter til slutt.",
+      "text": "Hakk løken, og ha den i en bolle.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 6
-        },
-        {
-          "recipeIngredientPosition": 7
-        },
-        {
-          "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
         "kniv",
         "skjærefjøl",
-        "rivjern",
-        "måleskjeer",
-        "kjøkkenvekt"
+        "bolle"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -310,17 +304,27 @@
     {
       "id": "s-1",
       "order": 3,
-      "kind": "cook",
-      "text": "Kok spagettien, og hell av vannet. Lag sausen imens.",
+      "kind": "prep",
+      "text": "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 10
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 11
         }
       ],
       "equipment": [
-        "stor kjele",
-        "dørslag",
-        "kjøkkenvekt"
+        "kniv",
+        "skjærefjøl",
+        "rivjern",
+        "måleskjeer"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -329,6 +333,43 @@
     {
       "id": "s-2",
       "order": 4,
+      "kind": "prep",
+      "text": "Skjær laksen i biter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-3",
+      "order": 5,
+      "kind": "cook",
+      "text": "Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "kjøkkenvekt"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-4",
+      "order": 6,
       "kind": "cook",
       "text": "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
       "ingredientRefs": [
@@ -354,8 +395,8 @@
       "dependsOn": []
     },
     {
-      "id": "s-3",
-      "order": 5,
+      "id": "s-5",
+      "order": 7,
       "kind": "cook",
       "text": "Tilsett laksen, og stek i 3 minutter til.",
       "ingredientRefs": [
@@ -377,10 +418,10 @@
       "dependsOn": []
     },
     {
-      "id": "s-4",
-      "order": 6,
+      "id": "s-6",
+      "order": 8,
       "kind": "cook",
-      "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+      "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
@@ -411,10 +452,29 @@
       "dependsOn": []
     },
     {
-      "id": "s-5",
-      "order": 7,
+      "id": "s-7",
+      "order": 9,
       "kind": "cook",
-      "text": "La sausen småkoke til den tykner. Rør inn dillen, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+      "text": "Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "dørslag",
+        "stor stekepanne"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-8",
+      "order": 10,
+      "kind": "cook",
+      "text": "Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 6
@@ -435,8 +495,8 @@
       "dependsOn": []
     },
     {
-      "id": "s-6",
-      "order": 8,
+      "id": "s-9",
+      "order": 11,
       "kind": "serve",
       "text": "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.",
       "ingredientRefs": [
@@ -451,8 +511,6 @@
         }
       ],
       "equipment": [
-        "kniv",
-        "skjærefjøl",
         "tallerkener"
       ],
       "introducesContainers": [],
@@ -1385,5 +1443,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:17:38.222Z",
-  "updatedAt": "2026-12-29T10:35:58.451Z"
+  "updatedAt": "2026-12-31T05:31:24.094Z"
 }

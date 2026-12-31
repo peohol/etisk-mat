@@ -3,6 +3,7 @@ import {
   byEnd,
   enteredSeconds,
   formatClock,
+  hasNewlyFinished,
   parseTimers,
   secondsLeft,
   withFinished,
@@ -28,6 +29,15 @@ describe("timerne i matlagingsmodusen", () => {
     expect(withFinished(timers, later).map(({ done }) => done)).toEqual([false, true]);
     expect(secondsLeft(timers[0]!, later)).toBe(8 * 60);
     expect(secondsLeft(timers[1]!, later)).toBe(0);
+  });
+
+  it("sier fra i alle faner som så timeren gå, men bare én gang", () => {
+    const running = [timer("ris", 1)];
+    const done = [timer("ris", 1, { done: true })];
+    expect(hasNewlyFinished(running, done)).toBe(true);
+    expect(hasNewlyFinished(done, done)).toBe(false);
+    expect(hasNewlyFinished([], done)).toBe(false);
+    expect(hasNewlyFinished(running, [])).toBe(false);
   });
 
   it("husker timerne når siden lastes på nytt, men ikke dem fra i går", () => {

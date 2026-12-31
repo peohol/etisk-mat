@@ -17,6 +17,10 @@
     {
       "category": "enhetskonvertering",
       "detail": "Squashen er oppgitt i volum, og vekten er lånt fra en annen matvare. Den avhenger også av hvor fint squashen er hakket."
+    },
+    {
+      "category": "arbeidsflyt",
+      "detail": "I steg 6 tas kokevannet fra kikertene vare på, uten at teksten sier hvor. Det naturlige er målebegeret, men det trengs i steg 7 til ris og vann og i steg 8 til kraften. Hell heller kokevannet rett i gryten med løken i steg 6, eller gjør klar risen før kikertene helles av."
     }
   ],
   "requiredActions": [],

@@ -23,6 +23,10 @@
       {
         "category": "annet",
         "detail": "Frukt er tatt ut av ingredienslisten, men siste steg foreslår «gjerne frisk frukt» ved servering. Det følger kilden («Serve immediately with crusty bread and fresh fruit») og er et frivillig tips, ikke en del av retten. Frukten er derfor ikke med i mengder eller skårer."
+      },
+      {
+        "category": "annet",
+        "detail": "Redaksjonen ba tidligere om at ovnen settes på helt først. Nå settes den på i steg 4, etter klargjøringen og rett før oljen varmes, slik kilden gjør. Stekingen på komfyren tar omtrent 10 minutter, så ovnen skal normalt rekke å bli varm. Med en treg ovn må man vente litt."
       }
     ],
     "requiredActions": [],

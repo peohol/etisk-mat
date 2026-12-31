@@ -118,21 +118,22 @@
     "equipment": [
       "kniv",
       "skjærefjøl",
-      "kjele",
-      "kjøkkenvekt",
-      "dørslag",
       "stekepanne",
       "måleskjeer",
+      "bolle",
+      "kjøkkenvekt",
+      "stor kjele",
+      "dørslag",
       "stekespade",
       "målebeger"
     ],
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
-      "Hakk hvitløken, og skjær løken i skiver.",
-      "Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
-      "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
-      "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+      "Hakk hvitløken, og ha den i en kald stekepanne sammen med olivenoljen og chiliflakene.",
+      "Skjær løken i skiver, og ha den i en bolle.",
+      "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.",
+      "Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.",
       "Tilsett pekannøttene, og stek i 2 minutter.",
       "Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.",
       "Ha sausen over pastaen, og server med feta om du vil."
@@ -200,11 +201,12 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
-          "kjele",
-          "kjøkkenvekt",
-          "dørslag",
           "stekepanne",
           "måleskjeer",
+          "bolle",
+          "kjøkkenvekt",
+          "stor kjele",
+          "dørslag",
           "stekespade",
           "målebeger"
         ],
@@ -216,18 +218,23 @@
         "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Hakk hvitløken, og skjær løken i skiver.",
+        "text": "Hakk hvitløken, og ha den i en kald stekepanne sammen med olivenoljen og chiliflakene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
           },
           {
-            "recipeIngredientPosition": 3
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 6
           }
         ],
         "equipment": [
           "kniv",
-          "skjærefjøl"
+          "skjærefjøl",
+          "stekepanne",
+          "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -236,17 +243,17 @@
       {
         "id": "s-1",
         "order": 3,
-        "kind": "cook",
-        "text": "Kok pastaen al dente i rikelig med vann. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
+        "kind": "prep",
+        "text": "Skjær løken i skiver, og ha den i en bolle.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0
+            "recipeIngredientPosition": 3
           }
         ],
         "equipment": [
-          "kjele",
-          "kjøkkenvekt",
-          "dørslag"
+          "kniv",
+          "skjærefjøl",
+          "bolle"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -256,21 +263,16 @@
         "id": "s-2",
         "order": 4,
         "kind": "cook",
-        "text": "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
+        "text": "Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er al dente. Begynn på sausen mens pastaen koker.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 6
-          },
-          {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 0
           }
         ],
         "equipment": [
-          "stekepanne",
-          "måleskjeer"
+          "kjøkkenvekt",
+          "stor kjele",
+          "dørslag"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -280,8 +282,17 @@
         "id": "s-3",
         "order": 5,
         "kind": "cook",
-        "text": "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+        "text": "Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
           {
             "recipeIngredientPosition": 3
           }
@@ -345,6 +356,9 @@
         "kind": "serve",
         "text": "Ha sausen over pastaen, og server med feta om du vil.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
           {
             "recipeIngredientPosition": 8
           }
@@ -1066,7 +1080,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-26T06:31:58.687Z",
-    "updatedAt": "2026-12-29T10:36:00.803Z"
+    "updatedAt": "2026-12-31T05:31:28.424Z"
   },
   "sourceIngredientLines": [
     "500 grams pasta (ideally penne)",

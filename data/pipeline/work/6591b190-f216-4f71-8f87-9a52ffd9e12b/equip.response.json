@@ -4,7 +4,7 @@
       "id": "s-0",
       "order": 0,
       "kind": "prep",
-      "text": "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele. Hakk løken og paprikaen imens.",
+      "text": "Hakk løken og paprikaen, og ha begge deler i en bolle.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2
@@ -14,15 +14,52 @@
         }
       ],
       "equipment": [
-        "stor kjele",
-        "målebeger",
         "kniv",
-        "skjærefjøl"
+        "skjærefjøl",
+        "bolle"
       ]
     },
     {
       "id": "s-1",
       "order": 1,
+      "kind": "prep",
+      "text": "La maisen, de svarte bønnene og olivenene renne av i et dørslag. Skjær olivenene i skiver, hvis de er hele. Ha alt i en annen bolle. Åpne boksen med tomater.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "målebeger",
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "cook",
+      "text": "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stor kjele",
+        "målebeger"
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
       "kind": "cook",
       "text": "Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
       "ingredientRefs": [
@@ -48,8 +85,8 @@
       }
     },
     {
-      "id": "s-2",
-      "order": 2,
+      "id": "s-4",
+      "order": 4,
       "kind": "cook",
       "text": "Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.",
       "ingredientRefs": [
@@ -58,8 +95,8 @@
         }
       ],
       "equipment": [
-        "stor kjele",
         "kjøkkenvekt",
+        "stor kjele",
         "dørslag"
       ],
       "timer": {
@@ -69,10 +106,10 @@
       }
     },
     {
-      "id": "s-3",
-      "order": 3,
+      "id": "s-5",
+      "order": 5,
       "kind": "cook",
-      "text": "Hell væsken av maisen, de svarte bønnene og olivenene. Rør dem inn i pannen sammen med tomatene med væsken, salsaen, tacokrydderet, salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.",
+      "text": "Rør maisen, bønnene, olivenene, tomatene med væsken, salsaen og tacokrydderet inn i pannen sammen med salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 4
@@ -100,7 +137,6 @@
         }
       ],
       "equipment": [
-        "dørslag",
         "stor stekepanne",
         "målebeger",
         "måleskjeer",
@@ -113,11 +149,15 @@
       }
     },
     {
-      "id": "s-4",
-      "order": 4,
+      "id": "s-6",
+      "order": 6,
       "kind": "serve",
       "text": "Vend grønnsakene godt inn i pastaen. Server varm eller kald.",
-      "ingredientRefs": [],
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
       "equipment": [
         "stor kjele",
         "sleiv"

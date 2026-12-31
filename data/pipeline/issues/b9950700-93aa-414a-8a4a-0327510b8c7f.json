@@ -11,7 +11,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-29T10:36:05.111Z",
+      "detectedAt": "2026-12-31T05:31:32.581Z",
       "context": {
         "sourceLines": [
           "2 ea. (200 g) hake fillets"

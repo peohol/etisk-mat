@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.12.0)
+# Oppgave (versjon guided-step-generation@0.13.0)
 Fremgangsmåten for oppskriften under er skrevet og kontrollert. Gjør den om til strukturerte steg uten å endre
 teksten: ett steg per tekst, i samme rekkefølge, og `text` gjengitt ordrett. Oppgaven er å sette `kind`,
 ingrediensene, utstyret og nedtellingene riktig. Utelat `sensoryCue`. Produser ETT JSON-objekt med formen
@@ -23,7 +23,7 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
 - Selvsagt utstyr skrives ikke i `text`: ikke «hakk løken med kniv på skjærefjøl». Spesialutstyr og bestemte
   størrelser nevnes når de betyr noe.
 - Bruk vanlige navn i ubestemt form, med antall og størrelse foran: «stor bolle», «2 stekebrett», «kjele». Bruk
-  samme ord som i teksten. Appen setter kategorien ut fra navnet.
+  samme ord som i teksten. Appen setter kategorien ut fra navnet, og teller selv hvor mange boller teksten tar i bruk.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, prep, measure, combine, cook, bake,
@@ -33,8 +33,8 @@ beskrevet under «Utdata-form», der hvert element i `steps` validerer mot Recip
   være med i minst ett steg. Oppgi `displayQuantity` og `displayUnit` sammen bare når steget bruker en del av mengden.
 - `equipment`: utstyret steget bruker.
 - `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge steget varer. Ved et
-  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden. Tider og grader i `text`
-  skal også stå i fremgangsmåten.
+  intervall brukes den korteste tiden, og etiketten sier hele intervallet. Anslå ALDRI tiden, og bruk aldri en sum av
+  flere steg. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `sensoryCue`: et tegn på at det er klart, bare når det sier noe `text` ikke alt sier. Vanligvis hører tegnet hjemme i
   teksten («til løken er blank»), og da utelates feltet. Ikke finn på tegn, tider eller temperaturer kilden ikke har.
 - `dependsOn`: id-er til steg som må være ferdige først, når det ikke følger av rekkefølgen.
@@ -65,9 +65,13 @@ Ingredienser (posisjon i klammer):
   [7] ris til servering (eller annet tilbehør)
 
 Fremgangsmåte (ferdig tekst):
-  1. Hakk løken, finhakk hvitløken, og skjær potetene i biter.
-  2. Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.
-  3. Tilsett karrien, og stek i et par minutter til.
-  4. Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.
-  5. Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.
-  6. Server gryten med risen.
+  1. Hakk løken, og finhakk hvitløken. Ha begge deler i en bolle.
+  2. Skjær potetene i biter, og ha dem i en annen bolle.
+  3. Hell kikertene i et dørslag, og la dem renne av. Åpne boksen med kokosmelk.
+  4. Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.
+  5. Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.
+  6. Tilsett karrien, og stek i et par minutter til.
+  7. Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.
+  8. Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.
+  9. Sett risen til koking mens gryten småkoker. Følg anvisningen på pakken. Blir gryten ferdig først, tar du den av varmen og lar lokket ligge på.
+  10. Server gryten med risen.
