@@ -134,7 +134,8 @@ export function describeScoreFactor(
     return `${factor.label}: dyra ser ut til å ha hatt det ${WELFARE_LEVEL[b]}.`;
   }
   if (dimension === "ethics") {
-    return `${factor.label.replace(" (rett)", "")}: ${LEVEL[b]}.`;
+    // Delene av etikken er skårene leseren ellers ser på siden, så de får de samme ordene.
+    return `${factor.label.replace(" (rett)", "")}: ${bandOf(factor.value ?? 0).label.toLowerCase()}.`;
   }
   return `${factor.label}: ${LEVEL[b]}.`;
 }
@@ -146,6 +147,10 @@ export const SCORE_BANDS = [
   { from: 65, band: "high", label: "God" },
 ] as const satisfies readonly { from: number; band: ScoreBand; label: string }[];
 
+/** Nivået en skårverdi ligger på. */
+const bandOf = (value: number) =>
+  SCORE_BANDS.filter(({ from }) => value >= from).at(-1) ?? SCORE_BANDS[0];
+
 export function scoreState(score: Pick<Score, "value" | "confidence"> | undefined): ScoreState {
   if (!score || score.value == null) {
     return { kind: "unscored", band: "missing", bandLabel: "Ikke vurdert" };
@@ -154,7 +159,7 @@ export function scoreState(score: Pick<Score, "value" | "confidence"> | undefine
   if (confidence < 0.2) {
     return { kind: "preliminary", band: "prelim", bandLabel: "Foreløpig", value };
   }
-  const { band, label } = SCORE_BANDS.filter(({ from }) => value >= from).at(-1) ?? SCORE_BANDS[0];
+  const { band, label } = bandOf(value);
   return { kind: "scored", band, bandLabel: label, value };
 }
 
