@@ -18,7 +18,7 @@ Påstandene er merket der det betyr noe: **[F]** dokumentert funn, **[V]** fagli
 **Problemet er ikke at kildene er lest feil. Det er at «porsjon» betyr forskjellige ting i kildene, og at appen bruker tallet som om det var sammenlignbart.** [F]
 
 - Alle 38 porsjonstall stemmer med kilden eller er kontrollerte anslag. [F]
-- 13 retter har en mengde som bør rettes, men det gjør ikke forskjellene mindre: Middagene går fra 157 til 1309 kcal før og fra 157 til 1296 etter. [F]
+- 12 retter har en mengde som bør rettes, men det gjør ikke forskjellene mindre: Middagene går fra 157 til 1309 kcal før og fra 157 til 1296 etter. [F]
 - Mange «små» middager er hoveddelen av et måltid. Kylling i folie har 284 kcal, men ca. 465 med risen kilden foreslår. [F/V]
 
 **Anbefaling: modell E, kombinert.** [R] Appen får sin egen **standardporsjon**, et helt antall voksenporsjoner som hele oppskriften gir. Kildens tall er utgangspunktet
@@ -41,9 +41,9 @@ kcal og kroner er per porsjon. «Etter» er med rettede mengder. Alle rettene st
 | Rett | Porsjoner | kcal | Kroner | Hva som skjer |
 |---|---:|---:|---:|---|
 | Spagetti med laks | 2 → **4** | 1309 → 648 | 79 → 39 | Kilden regner 125 g tørr pasta og 1,25 dl fløte per person |
-| Ris med tofu | 1 → **2** | 1216 → 561 | 53 → 26 | Kilden regner den som én hovedrett eller to tilbehør |
+| Ris med tofu | 1 → **2** | 1216 → 565 | 53 → 26 | Kilden regner den som én hovedrett eller to tilbehør |
 | Lasagne | 4 → **5** | 891 → 713 | 62 → 50 | Peders egen oppskrift. Han har oppgitt 4, og det bevares som kildens tall |
-| Koshary | 7 → **5** | 309 → 460 | 7 → 11 | |
+| Koshary | 7 → **5** | 309 → 439 | 7 → 10 | |
 | Ris med svarte bønner | 4 → **2** | 157 → 314 | 8 → 17 | 410 g mat. Vannrik, så den når ikke 600 kcal |
 | Amerikanske pannekaker | 3 → **2** | 222 → 333 | 4 → 6 | |
 | Arme riddere | 3 → **2** | 167 → 251 | 7 → 10 | Kildens «porsjon» er én brødskive |
@@ -57,11 +57,13 @@ kcal og kroner er per porsjon. «Etter» er med rettede mengder. Alle rettene st
 
 ## 3. Feil og usikkerhet i dataene
 
-**Dokumenterte feil** [F]: 13 mengder i 13 retter. Listen med kilde står i [funnene](revisjon-funn.md#foreslåtte-rettelser-av-mengder). De som betyr mest, er poteten i fiskegryten
-(200 → 600 g), osten i omeletten (25 → 70 g) og agurken i tzatzikien (650 → 316 g).
+**Dokumenterte feil** [F]: 12 mengder i 12 retter. Listen med kilde står i [funnene](revisjon-funn.md#foreslåtte-rettelser-av-mengder). De som betyr mest, er poteten i fiskegryten
+(200 → 738 g), agurken i tzatzikien (650 → 316 g) og risen i tofuretten (120 → 95 g).
 
-**Ti av de 13 rettelsene krever Peders ja** (beslutning 5). De bygger på vekter fra amerikanske USDA, som bare er godkjent for næring hos oss. Poteten i fiskegryten bygger også på en vekt lest i Kassalapp, som bare
-er godkjent for pris. De tre som bygger på Matvaretabellens spiselige andel (gulrot i to retter og potetmosen), kan gjøres uten. **Alle ti nye porsjonstall holder også uten de ti rettelsene.** [F]
+**Seks av de 12 rettelsene krever Peders ja** (beslutning 5), fordi de bygger på vekter fra amerikanske USDA, som bare er godkjent for næring hos oss: liten løk i spagetti med laks, karrigryte og timatim fitfit,
+potet i fiskegryten, tomat i pico de gallo og agurk i tzatziki. De seks andre kan gjøres uten. Ris, kikerter og makaroni bygger på Matvaretabellen og FAO/INFOODS, som er godkjent for tetthet. Gulrot i to retter og poteten
+i potetmosen bygger på Matvaretabellens spiselige andel, som alt brukes på mengder ([ADR 20261228-7bss](../../adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)). **Alle ti nye porsjonstall
+holder også uten USDA.** [F]
 
 **To årsaker vil gi nye feil hvis de ikke rettes** [F]:
 
@@ -116,7 +118,7 @@ Hva som er målt, anbefalt, vanlig praksis og vårt eget valg, er merket tall fo
 - **E** har større spredning enn C og D. Den spredningen er reell: En suppe og en lasagne *er* ulike. Med tilbehør synker den til 2,4.
 - **B er ikke et alternativ, men første steg.** Feilene bør rettes uansett.
 - **Bare automatikk?** Vi prøvde også regelen i E uten faglig vurdering. Den ga samme tall som Kunnskap i 34 av 38 retter, og et tall de regner som rimelig, i alle. **Det er ikke et uavhengig bevis,** for
-  Kunnskap brukte de samme reglene. Ferdig vekt er dessuten så usikker at regelen kunne gitt et annet antall for 12 retter. Koden bør derfor foreslå og en agent avgjøre.
+  Kunnskap brukte de samme reglene. Ferdig vekt er dessuten så usikker at regelen kunne gitt et annet antall for 13 retter. Koden bør derfor foreslå og en agent avgjøre.
 
 **Overtilpasning:** 38 retter er lite, og grensene er satt med kjennskap til rettene. [V] Regelen for vannrik mat kom til etter første simulering, og tar bort varselet på to av dem. Den ekte prøven er de neste ti nye oppskriftene, som Kunnskap vurderer før de ser forslaget fra koden.
 Åtte oppdiktede retter er også prøvd, tydelig merket i simuleringen.
@@ -238,7 +240,7 @@ Hvert steg er en egen leveranse som kan stå alene. Rekkefølgen følger av at d
 
 | Steg | Innhold | Ansvar | Synlig? | Kan angres |
 |---|---|---|---|---|
-| 1. Rett feilene | De tre mengdene som bygger på Matvaretabellen, og de ti andre når beslutning 5 er tatt. Valg av stykkvekt for utenlandske kilder, vekt for små løk og agurker, og samme regel for ris til servering | Kunnskap, Dev | Litt, i 13 retter | Ja |
+| 1. Rett feilene | De seks mengdene som bygger på godkjente vektkilder, og de seks andre når beslutning 5 er tatt. Valg av stykkvekt for utenlandske kilder, vekt for små løk og agurker, og samme regel for ris til servering | Kunnskap, Dev | Litt, i 12 retter | Ja |
 | 2. Grunnmur | Nye felt, referansene med versjon, kontrollen og lagring av kildens ordlyd. Gamle felt beholdes. Kontrollen melder bare fra | Dev | Nei | Ja |
 | 3. Standardporsjoner | Agentflyt for å foreslå og kontrollere. De 38 vurderingene inn, sammen med linjen «Kilden oppgir …» og ny fasit | Dev, Kunnskap | **Ja, ti retter** | Ja, kildens tall er bevart |
 | 4. Kcal-målet gjelder måltidet | Én felles skaleringsfunksjon for oppskrift, matlaging, oversikt, kalender, handleliste og MCP | Dev | Ja, for dem som har satt et mål | Ja |
@@ -270,17 +272,17 @@ gjelder bare rettelser av mengder og holder ikke igjen resten.
 
 1. **Retningen (modell E).** Appen bruker sin egen standardporsjon, og kildens tall bevares og vises. *Alternativet er å beholde kildens tall og bare rette feil. Da består forskjellene.*
 2. **Referansene og regelen** i del 4 og 6 blir vedtatt metode, med versjonsnummer. 600 kcal til middag er et valg i nedre del av spennet i kildene. *Valget av referanse betyr lite, men grensene betyr noe: Med 650 og uendrede grenser endres ingen forslag. Flyttes grensene i
-   samme forhold (433–867), endres 2 av 38, og med 450–850 endres 3.*
+   samme forhold (433–867), endres 2 av 38, og med 450–850 endres 4.*
 3. **Agentene får sette et annet porsjonstall enn kilden** når regelen tilsier det, med kontroll av en annen agent ved større endringer. I dag er det sperret.
 4. **Kcal-målet gjelder måltidet**, ikke hver rett.
-5. **USDAs vekter kan brukes som reserve** for vekt per stykk og volummål når Matvaretabellen mangler den. I dag er kilden bare godkjent for næring. Kan godkjennes bare for de ti rettelsene, eller fra nå av. *Ved nei
-   beholdes dagens ti mengder, og rettene merkes som usikre. Porsjonstallene i modellen er de samme. For fiskegryten brukes i så fall heller ikke vekten fra Kassalapp.*
+5. **USDAs vekter kan brukes som reserve** for vekt per stykk og volummål når Matvaretabellen mangler den. I dag er kilden bare godkjent for næring. Kan godkjennes bare for de seks rettelsene, eller fra nå av. *Ved nei
+   beholdes dagens seks mengder, og rettene merkes som usikre. Porsjonstallene er de samme.*
 
 Alt annet i planen kan avgjøres av Dev og Kunnskap underveis.
 
 ## 13. Begrensninger
 
-- Ferdig vekt er anslått, ikke veid. 20 % feil ville endret forslaget for 12 av 38 retter.
+- Ferdig vekt er anslått, ikke veid. 20 % feil ville endret forslaget for 13 av 38 retter.
 - Grensene er satt med kjennskap til de samme 38 rettene som de er prøvd på.
 - Norkost 3-artikkelen, DTU og Public Health England er bare sett i søkeutdrag.
 - De fleste rettene er fra samme kilde (Wikibooks). Andre kilder kan ha andre vaner.

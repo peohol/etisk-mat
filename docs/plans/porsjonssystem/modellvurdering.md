@@ -28,7 +28,7 @@ sammenligningstall og ikke et mål hver rett skal treffe.
 - **38 retter er lite,** og grensene er satt med kjennskap til dem. Regelen for vannrik mat (85 % av nedre energigrense) kom til etter den
   første simuleringen, og tar bort varselet på to av de samme rettene, auberginepannen og kikertgryten. Den er faglig rimelig, men ikke
   prøvd på nye retter. Grensene bør ikke finjusteres mer nå. En ekte prøve er de neste ti oppskriftene, vurdert før regelen kjøres.
-- **Vekten er det svakeste leddet.** ±20 % feil i ferdig vekt endrer regelens forslag på 12 av 38 retter. Derfor skal regelen foreslå og en
+- **Vekten er det svakeste leddet.** ±20 % feil i ferdig vekt endrer regelens forslag på 13 av 38 retter. Derfor skal regelen foreslå og en
   agent avgjøre.
 - **E gjør ikke alle retter sammenlignbare.** Salsa, pico de gallo og grønnsaksuppe ligger fortsatt øverst i «Mest for pengene» når alt sorteres
   sammen. Det er riktig oppførsel for porsjonene, for en dipp skal være liten. Rettferdig sammenligning krever samme måltid

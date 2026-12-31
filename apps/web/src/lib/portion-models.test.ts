@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { committedSiteRecipes } from "@/lib/committed-basis";
 import type { PortionAssessment } from "@/lib/portion-assessment";
 import {
+  cookedGramsPerServing,
   corrected,
   energyNormalizedServings,
   expectedKcal,
@@ -78,6 +79,14 @@ describe("porsjonsmodellene", () => {
     expect(stew(341, { cookedGrams: { low: 430, high: 460 } })).toEqual(["lite energi"]);
     // Uten kjent vekt gjelder den vanlige grensen.
     expect(stew(341, { cookedGrams: undefined })).toEqual(["lite energi"]);
+  });
+
+  it("lar tilbehøret per person følge antallet når den ferdige maten veies", () => {
+    // 1500 g til fire, med 150 g ris til hver: 900 g gryte deles, og risen følger personen.
+    const portion = dish({ cookedGrams: { low: 1500, high: 1700 }, cookedPerPersonGrams: 150 });
+    expect(cookedGramsPerServing(portion, 4)).toEqual({ low: 375, high: 425 });
+    // 900 / 2 + 150 = 600 og 1100 / 2 + 150 = 700.
+    expect(cookedGramsPerServing(portion, 2)).toEqual({ low: 600, high: 700 });
   });
 
   it("gir ikke signal på vekt når bare en del av anslaget er utenfor", () => {

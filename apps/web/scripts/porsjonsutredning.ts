@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  committedCookedForm,
   committedRecipeView,
   committedSiteRecipes,
   committedSiteViews,
@@ -57,7 +58,9 @@ if (command === "uttrekk") {
   const dishes = assessment.recipes
     .flatMap((assessed) => {
       const recipe = recipes.get(assessed.recipeId);
-      return recipe ? [simulateDish(recipe, assessed, assessment, committedRecipeView)] : [];
+      return recipe
+        ? [simulateDish(recipe, assessed, assessment, committedRecipeView, committedCookedForm)]
+        : [];
     })
     .sort((a, b) => a.title.localeCompare(b.title, "nb"));
   writeFileSync(

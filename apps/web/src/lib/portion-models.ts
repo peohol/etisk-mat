@@ -99,6 +99,8 @@ export interface PortionCase {
   energy: EnergyBasis;
   /** Ferdig vekt av hele oppskriften, når den kan anslås. */
   cookedGrams?: { low: number; high: number } | undefined;
+  /** Den delen av `cookedGrams` hver person får uansett antall (tilbehør med `gramPerServing`). */
+  cookedPerPersonGrams?: number | undefined;
   mealPart: MealPart;
   primaryMeal?: RecipePortionAssessment["primaryMeal"];
   /** Energien i det retten spises med, når det er kjent. */
@@ -135,21 +137,32 @@ export function expectedKcal(
 
 export type PortionSignal = "lite energi" | "mye energi" | "lite mat" | "mye mat";
 
+/** Ferdig vekt per porsjon. Tilbehør regnet per person følger antallet, som energien. */
+export function cookedGramsPerServing(
+  { cookedGrams, cookedPerPersonGrams = 0, servings: current }: PortionCase,
+  servings: number,
+): { low: number; high: number } | undefined {
+  const perServing = (total: number) =>
+    (total - cookedPerPersonGrams * current) / servings + cookedPerPersonGrams;
+  return cookedGrams && { low: perServing(cookedGrams.low), high: perServing(cookedGrams.high) };
+}
+
 /** Vannrik mat: et helt måltid som veier minst det vanlige, godtas ned til denne delen av nedre energigrense. */
 const WATER_RICH_SHARE = 0.85;
 
 function lowestKcal(
-  { mealPart, cookedGrams }: PortionCase,
+  portion: PortionCase,
   references: PortionAssessment["references"],
   energy: ReferenceRange,
   servings: number,
 ): number {
   const usual = references.cookedGrams.selvstendig?.reference;
+  const cooked = cookedGramsPerServing(portion, servings);
   const isWaterRich =
-    mealPart === "selvstendig" &&
-    cookedGrams !== undefined &&
+    portion.mealPart === "selvstendig" &&
+    cooked !== undefined &&
     usual !== undefined &&
-    (cookedGrams.low + cookedGrams.high) / 2 / servings >= usual;
+    (cooked.low + cooked.high) / 2 >= usual;
   return isWaterRich ? energy.low * WATER_RICH_SHARE : energy.low;
 }
 
@@ -166,10 +179,11 @@ export function portionSignals(
     signals.push("lite energi");
   if (energy && kcal > energy.high) signals.push("mye energi");
   const weight = portion.typicalGrams ?? references.cookedGrams[portion.mealPart];
-  if (weight && portion.cookedGrams) {
+  const cooked = cookedGramsPerServing(portion, servings);
+  if (weight && cooked) {
     // Hele det anslåtte spennet må ligge utenfor. Et usikkert utbytte skal ikke alene gi et signal.
-    if (portion.cookedGrams.high / servings < weight.low) signals.push("lite mat");
-    if (portion.cookedGrams.low / servings > weight.high) signals.push("mye mat");
+    if (cooked.high < weight.low) signals.push("lite mat");
+    if (cooked.low > weight.high) signals.push("mye mat");
   }
   return signals;
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { committedRecipeView, committedSiteRecipes } from "@/lib/committed-basis";
+import {
+  committedCookedForm,
+  committedRecipeView,
+  committedSiteRecipes,
+} from "@/lib/committed-basis";
 import type { PortionAssessment } from "@/lib/portion-assessment";
 import { simulateDish } from "@/lib/portion-simulation";
 
@@ -32,6 +36,7 @@ function simulated(recipeId: string) {
     },
     { references },
     committedRecipeView,
+    committedCookedForm,
   );
   return { recipe, dish };
 }
@@ -54,5 +59,13 @@ describe("simuleringen av porsjonsmodellene", () => {
     expect(kcalOf("E")).toBeCloseTo(kcalOf("A"), 5);
     // Så energien faller med mindre enn halvparten.
     expect(dish.models.E.kcal / dish.models.A.kcal).toBeGreaterThan(0.55);
+  });
+
+  it("veier risen per person kokt og pitabrødet som det er", () => {
+    // Matvaretabellen: 343 kcal i 100 g tørr ris og 111 i kokt, så 55 g blir 55 × 343 / 111 = ca. 170 g.
+    const { portionCase } = simulated("recipe-karrigryte-med-potet-og-kikerter").dish;
+    expect(portionCase.cookedPerPersonGrams).toBeGreaterThan(165);
+    expect(portionCase.cookedPerPersonGrams).toBeLessThan(175);
+    expect(simulated("recipe-falafel").dish.portionCase.cookedPerPersonGrams).toBe(75);
   });
 });

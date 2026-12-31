@@ -77,6 +77,10 @@ export function committedRecipeView(recipe: Recipe): RecipeView {
   );
 }
 
+/** Omregningen fra tørr til kokt vare, slik appen bruker den. */
+export const committedCookedForm = (ingredientId: string) =>
+  borrowExpansion.snapshotPieceWeightsByIngredientId.get(ingredientId)?.cookedForm;
+
 const LIVE_CATALOG = fileURLToPath(
   new URL("../../../../data/pipeline/live-catalog-allowlist.json", import.meta.url),
 );

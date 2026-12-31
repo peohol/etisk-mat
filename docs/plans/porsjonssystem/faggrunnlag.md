@@ -114,7 +114,7 @@ kcal) for et varmt måltid, men målgruppen er uklar og tallet er ikke bekreftet
 - **Valget er lite følsomt.** Settes middag til 650 i stedet for 600 kcal, avhenger virkningen av hva som flyttes:
   - Bare referansen: ingen retter får et annet forslag. Regelen i del 7 bruker grensene, ikke midten.
   - Grensene følger med i samme forhold (433–867): 2 av 38 får én porsjon færre, spagetti med laks og auberginepannen.
-  - Grensene flyttes 50 kcal opp (450–850): 3 av 38 får én porsjon færre, auberginepannen, karrigryten og lysingen.
+  - Grensene flyttes 50 kcal opp (450–850): 4 av 38 får én porsjon færre, auberginepannen, karrigryten, koshary og lysingen.
   - Til sammenligning: Velges antallet bare etter energi, som i modell C, får 6 av 20 hovedretter til middag én porsjon færre.
 
 Tallene er sammenligningsgrunnlag for voksne. De er ikke råd om hvor mye noen bør spise, og de passer ikke for små barn.

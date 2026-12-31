@@ -1,5 +1,5 @@
 import { valueForMoney } from "@etisk-mat/scoring";
-import { RECIPE_CATEGORY_DIMENSIONS, type Recipe } from "@etisk-mat/domain";
+import { RECIPE_CATEGORY_DIMENSIONS, type CookedForm, type Recipe } from "@etisk-mat/domain";
 import {
   FINDING_CATEGORIES,
   MEAL_PARTS,
@@ -61,6 +61,7 @@ export interface SimulatedDish {
 }
 
 type ViewOf = (recipe: Recipe) => RecipeView;
+type CookedFormOf = (ingredientId: string) => CookedForm | undefined;
 
 function portionOf(recipe: Recipe, viewOf: ViewOf): Portion {
   const view = viewOf(recipe);
@@ -92,6 +93,17 @@ export function energyBasis(
   return { perPersonKcal, sharedKcal: (kcal - perPersonKcal) * recipe.servings };
 }
 
+/** Ferdig vekt av tilbehøret hver person får. Tørr ris og pasta regnes om til kokt med Matvaretabellens forhold. */
+export const cookedPerPersonGrams = (
+  { ingredients }: Pick<Recipe, "ingredients">,
+  cookedFormOf: CookedFormOf,
+): number =>
+  ingredients.reduce(
+    (sum, { ingredientId, gramPerServing = 0 }) =>
+      sum + gramPerServing / (cookedFormOf(ingredientId)?.dryFraction ?? 1),
+    0,
+  );
+
 const sidesKcal = ({ eatenWith }: RecipePortionAssessment) =>
   eatenWith.reduce((sum, { kcalPerServing }) => sum + kcalPerServing, 0);
 
@@ -100,6 +112,7 @@ export function simulateDish(
   assessment: RecipePortionAssessment,
   { references }: Pick<PortionAssessment, "references">,
   viewOf: ViewOf,
+  cookedFormOf: CookedFormOf,
 ): SimulatedDish {
   const right = corrected(
     recipe,
@@ -111,6 +124,7 @@ export function simulateDish(
     servings: right.servings,
     energy,
     cookedGrams: assessment.cookedGrams,
+    cookedPerPersonGrams: cookedPerPersonGrams(right, cookedFormOf),
     mealPart: assessment.mealPart,
     primaryMeal: assessment.primaryMeal,
     sidesKcal: sidesKcal(assessment),
@@ -530,7 +544,11 @@ const SCENARIOS: readonly Scenario[] = [
     ]),
   ),
   bothWays("Ferdig vekt", 0.2, (factor) => (portion, references) => [
-    { ...portion, cookedGrams: portion.cookedGrams && scaled(portion.cookedGrams, factor) },
+    {
+      ...portion,
+      cookedGrams: portion.cookedGrams && scaled(portion.cookedGrams, factor),
+      cookedPerPersonGrams: (portion.cookedPerPersonGrams ?? 0) * factor,
+    },
     references,
   ]),
   bothWays("Alle referansene for energi og vekt", 0.1, (factor) => (portion, references) => [

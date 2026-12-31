@@ -33,25 +33,25 @@ B–E bygger på de rettede oppskriftene. Et porsjonstall er alltid helt, så in
 | Gruppe | Retter | Modell | kcal: lavest | median | høyest | Høyest delt på lavest | Kr: median | høyest |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Alle | 38 | A | 11 | 314 | 1309 | 119,0 | 24 | 79 |
-| Alle | 38 | B | 13 | 313 | 1296 | 99,7 | 22 | 79 |
+| Alle | 38 | B | 13 | 308 | 1296 | 99,7 | 20 | 79 |
 | Alle | 38 | C | 79 | 522 | 690 | 8,7 | 38 | 146 |
-| Alle | 38 | D | 13 | 436 | 713 | 54,8 | 26 | 146 |
-| Alle | 38 | E | 13 | 321 | 713 | 54,8 | 21 | 79 |
+| Alle | 38 | D | 13 | 428 | 713 | 54,8 | 24 | 146 |
+| Alle | 38 | E | 13 | 321 | 713 | 54,8 | 19 | 79 |
 | Hovedretter | 23 | A | 157 | 393 | 1309 | 8,3 | 31 | 79 |
 | Hovedretter | 23 | B | 157 | 393 | 1296 | 8,3 | 31 | 79 |
-| Hovedretter | 23 | C | 333 | 575 | 690 | 2,1 | 39 | 146 |
+| Hovedretter | 23 | C | 333 | 583 | 690 | 2,1 | 39 | 146 |
 | Hovedretter | 23 | D | 251 | 509 | 713 | 2,8 | 33 | 146 |
-| Hovedretter | 23 | E | 238 | 437 | 713 | 3,0 | 30 | 79 |
+| Hovedretter | 23 | E | 238 | 421 | 713 | 3,0 | 30 | 79 |
 | Hovedretter til middag | 20 | A | 157 | 418 | 1309 | 8,3 | 39 | 79 |
 | Hovedretter til middag | 20 | B | 157 | 415 | 1296 | 8,3 | 39 | 79 |
 | Hovedretter til middag | 20 | C | 476 | 593 | 690 | 1,4 | 43 | 146 |
-| Hovedretter til middag | 20 | D | 399 | 535 | 713 | 1,8 | 40 | 146 |
-| Hovedretter til middag | 20 | E | 238 | 449 | 713 | 3,0 | 33 | 79 |
+| Hovedretter til middag | 20 | D | 399 | 530 | 713 | 1,8 | 40 | 146 |
+| Hovedretter til middag | 20 | E | 238 | 438 | 713 | 3,0 | 33 | 79 |
 | Selvstendige middager | 13 | A | 157 | 517 | 1309 | 8,3 | 30 | 79 |
-| Selvstendige middager | 13 | B | 157 | 552 | 1296 | 8,3 | 30 | 78 |
-| Selvstendige middager | 13 | C | 505 | 602 | 690 | 1,4 | 36 | 62 |
-| Selvstendige middager | 13 | D | 399 | 555 | 713 | 1,8 | 32 | 62 |
-| Selvstendige middager | 13 | E | 314 | 552 | 713 | 2,3 | 27 | 62 |
+| Selvstendige middager | 13 | B | 157 | 542 | 1296 | 8,3 | 30 | 78 |
+| Selvstendige middager | 13 | C | 505 | 602 | 690 | 1,4 | 36 | 63 |
+| Selvstendige middager | 13 | D | 399 | 565 | 713 | 1,8 | 32 | 63 |
+| Selvstendige middager | 13 | E | 314 | 542 | 713 | 2,3 | 27 | 63 |
 | Middager som trenger tilbehør | 7 | A | 238 | 325 | 509 | 2,1 | 56 | 79 |
 | Middager som trenger tilbehør | 7 | B | 238 | 325 | 509 | 2,1 | 56 | 79 |
 | Middager som trenger tilbehør | 7 | C | 476 | 548 | 679 | 1,4 | 83 | 146 |
@@ -67,7 +67,7 @@ B–E bygger på de rettede oppskriftene. Et porsjonstall er alltid helt, så in
 
 | Modell | Nytt porsjonstall | Endret minst 25 % | Største økning | Største reduksjon | Utenfor kontrollen |
 | --- | --- | --- | --- | --- | --- |
-| B. Dagens etter retting av feil | 0 | 0 | ×1,19 (Osteomelett) | ×0,89 (Potetmos) | 11 |
+| B. Dagens etter retting av feil | 0 | 0 | ×1,23 (Fiskegryte med potet, paprika og tomat) | ×0,89 (Potetmos) | 11 |
 | C. Lik energi per måltid | 34 | 32 | ×10,14 (Salsa) | ×0,46 (Ris med tofu, mandler og cashewnøtter) | 23 |
 | D. Energiintervall og vurdering | 15 | 11 | ×4,01 (Ris med svarte bønner, tomat og chili) | ×0,46 (Ris med tofu, mandler og cashewnøtter) | 9 |
 | E. Kombinert modell | 10 | 9 | ×2,00 (Ris med svarte bønner, tomat og chili) | ×0,46 (Ris med tofu, mandler og cashewnøtter) | 4 |
@@ -84,8 +84,8 @@ Plass er rangeringen i «Mest for pengene» blant alle rettene.
 | Bananbrød | annet | 12 | 12 | 15 | 12 | 12 | 251 | 251 | 201 | 251 | 251 | 5 | 5 | 24 | 25 | – |
 | Bruschetta | annet | 8 | 8 | 2 | 8 | 8 | 105 | 105 | 420 | 105 | 105 | 3 | 3 | 10 | 10 | – |
 | Caprese-salat | annet | 2 | 2 | 1 | 2 | 2 | 126 | 126 | 207 | 126 | 126 | 13 | 13 | 26 | 28 | – |
-| Falafel | selvstendig | 6 | 6 | 5 | 6 | 6 | 587 | 552 | 628 | 552 | 552 | 18 | 17 | 8 | 7 | – |
-| Fiskegryte med potet, paprika og tomat | selvstendig | 4 | 4 | 4 | 4 | 4 | 475 | 555 | 555 | 555 | 555 | 59 | 62 | 27 | 27 | – |
+| Falafel | selvstendig | 6 | 6 | 5 | 6 | 6 | 587 | 542 | 616 | 542 | 542 | 18 | 17 | 8 | 7 | – |
+| Fiskegryte med potet, paprika og tomat | selvstendig | 4 | 4 | 4 | 4 | 4 | 475 | 583 | 583 | 583 | 583 | 59 | 63 | 27 | 27 | – |
 | Frikadeller av kalv og svin | trenger tilbehør | 4 | 4 | 3 | 3 | 4 | 378 | 378 | 504 | 504 | 378 | 42 | 42 | 35 | 36 | – |
 | Frittata med asparges | trenger tilbehør | 4 | 4 | 2 | 3 | 4 | 325 | 325 | 548 | 400 | 325 | 35 | 35 | 25 | 26 | lite energi |
 | Gazpacho | annet | 4 | 4 | 2 | 4 | 4 | 250 | 250 | 398 | 250 | 250 | 31 | 31 | 16 | 15 | – |
@@ -96,10 +96,10 @@ Plass er rangeringen i «Mest for pengene» blant alle rettene.
 | Italiensk kyllinggryte med tomat og sopp | trenger tilbehør | 4 | 4 | 3 | 3 | 4 | 368 | 368 | 491 | 491 | 368 | 62 | 62 | 33 | 35 | – |
 | Karrigryte med potet og kikerter | selvstendig | 5 | 5 | 3 | 5 | 5 | 442 | 437 | 602 | 437 | 437 | 13 | 12 | 13 | 13 | – |
 | Kikertgryte med squash og peanøttsmør | selvstendig | 6 | 6 | 3 | 5 | 6 | 393 | 393 | 597 | 434 | 393 | 27 | 27 | 9 | 9 | – |
-| Koshary med ris, linser, makaroni og tomatsaus | selvstendig | 7 | 7 | 4 | 5 | 5 | 309 | 328 | 575 | 460 | 460 | 7 | 11 | 6 | 5 | lite energi, lite mat |
+| Koshary med ris, linser, makaroni og tomatsaus | selvstendig | 7 | 7 | 4 | 5 | 5 | 309 | 314 | 549 | 439 | 439 | 7 | 10 | 6 | 5 | lite energi, lite mat |
 | Kylling i folie med appelsin, spinat og cherrytomater | trenger tilbehør | 4 | 4 | 2 | 2 | 4 | 284 | 284 | 569 | 569 | 284 | 56 | 56 | 32 | 34 | – |
 | Lasagne | selvstendig | 4 | 4 | 6 | 5 | 5 | 891 | 891 | 594 | 713 | 713 | 62 | 50 | 30 | 29 | mye energi, mye mat |
-| Osteomelett | selvstendig | 2 | 2 | 2 | 2 | 2 | 421 | 499 | 499 | 499 | 499 | 21 | 25 | 37 | 37 | – |
+| Osteomelett | selvstendig | 2 | 2 | 2 | 2 | 2 | 421 | 421 | 421 | 421 | 421 | 21 | 21 | 37 | 37 | – |
 | Ovnsbakt laks med chilisaus, ris og grønnsaker | selvstendig | 3 | 3 | 3 | 3 | 3 | 604 | 603 | 603 | 603 | 603 | 44 | 44 | 29 | 32 | – |
 | Ovnsbakt lysing med urter og pinjekjerner | trenger tilbehør | 2 | 2 | 1 | 1 | 2 | 301 | 301 | 591 | 591 | 301 | 79 | 79 | 31 | 33 | – |
 | Pasta med spinat og pekannøtter | selvstendig | 5 | 5 | 5 | 5 | 5 | 637 | 637 | 637 | 637 | 637 | 30 | 30 | 22 | 23 | – |
@@ -107,7 +107,7 @@ Plass er rangeringen i «Mest for pengene» blant alle rettene.
 | Pico de gallo | tilbehør | 6 | 6 | 1 | 6 | 6 | 11 | 13 | 79 | 13 | 13 | 5 | 6 | 2 | 2 | – |
 | Potetmos | tilbehør | 4 | 4 | 2 | 4 | 4 | 318 | 282 | 564 | 282 | 282 | 11 | 9 | 15 | 16 | – |
 | Ris med svarte bønner, tomat og chili | selvstendig | 4 | 4 | 1 | 1 | 2 | 157 | 157 | 629 | 629 | 314 | 8 | 17 | 4 | 6 | lite energi, lite mat |
-| Ris med tofu, mandler og cashewnøtter | selvstendig | 1 | 1 | 2 | 2 | 2 | 1216 | 1121 | 561 | 561 | 561 | 53 | 26 | 28 | 24 | mye energi |
+| Ris med tofu, mandler og cashewnøtter | selvstendig | 1 | 1 | 2 | 2 | 2 | 1216 | 1130 | 565 | 565 | 565 | 53 | 26 | 28 | 24 | mye energi |
 | Rød linsesuppe | trenger tilbehør | 4 | 4 | 2 | 2 | 4 | 238 | 238 | 476 | 476 | 238 | 7 | 7 | 5 | 4 | – |
 | Salsa | tilbehør | 10 | 10 | 1 | 10 | 10 | 14 | 14 | 142 | 14 | 14 | 7 | 7 | 1 | 1 | – |
 | Spagetti med laks, fløtesaus og dill | selvstendig | 2 | 2 | 4 | 4 | 4 | 1309 | 1296 | 648 | 648 | 648 | 79 | 39 | 36 | 31 | mye energi, mye mat |
@@ -127,8 +127,8 @@ Plass er rangeringen i «Mest for pengene» blant alle rettene.
 | Alle (38) | D | 0,96 | 2,1 | 11 (Ris med svarte bønner, tomat og chili) | Salsa, Pico de gallo, Grønnsaksuppe, Koshary med ris, Rød linsesuppe |
 | Alle (38) | E | 0,99 | 1,1 | 5 (Spagetti med laks, fløtesaus og dill) | Salsa, Pico de gallo, Grønnsaksuppe, Rød linsesuppe, Koshary med ris |
 | Hovedretter (23) | A | 1,00 | 0,0 | – | Ris med svarte bønner, Rød linsesuppe, Koshary med ris, Falafel, Kikertgryte med squash og peanøttsmør |
-| Hovedretter (23) | B | 1,00 | 0,0 | – | Ris med svarte bønner, Rød linsesuppe, Koshary med ris, Falafel, Kikertgryte med squash og peanøttsmør |
-| Hovedretter (23) | C | 0,90 | 2,4 | 6 (Spagetti med laks, fløtesaus og dill) | Rød linsesuppe, Koshary med ris, Falafel, Karrigryte med potet og kikerter, Ris med svarte bønner |
+| Hovedretter (23) | B | 1,00 | 0,1 | 1 (Osteomelett) | Ris med svarte bønner, Rød linsesuppe, Koshary med ris, Falafel, Kikertgryte med squash og peanøttsmør |
+| Hovedretter (23) | C | 0,89 | 2,4 | 6 (Spagetti med laks, fløtesaus og dill) | Rød linsesuppe, Koshary med ris, Falafel, Karrigryte med potet og kikerter, Ris med svarte bønner |
 | Hovedretter (23) | D | 0,92 | 2,0 | 6 (Ris med svarte bønner, tomat og chili) | Koshary med ris, Rød linsesuppe, Falafel, Pasta med svarte bønner, Karrigryte med potet og kikerter |
 | Hovedretter (23) | E | 0,98 | 0,9 | 5 (Spagetti med laks, fløtesaus og dill) | Rød linsesuppe, Koshary med ris, Ris med svarte bønner, Falafel, Kikertgryte med squash og peanøttsmør |
 | Hovedretter til middag (20) | A | 1,00 | 0,0 | – | Ris med svarte bønner, Rød linsesuppe, Koshary med ris, Falafel, Kikertgryte med squash og peanøttsmør |
@@ -165,13 +165,13 @@ Når bare porsjonstallet endres, og innholdet i retten er det samme (største en
 | --- | --- | --- | --- | --- |
 | 400 kcal | A, målet gjelder hver rett (som i dag) | ×0,31–2,55 | 4 | 400–400 |
 | 400 kcal | E, målet gjelder hver rett | ×0,56–1,27 | 0 | 400–400 |
-| 400 kcal | E, målet gjelder måltidet | ×0,56–1,27 | 0 | 400–401 |
+| 400 kcal | E, målet gjelder måltidet | ×0,56–1,27 | 0 | 399–400 |
 | 600 kcal | A, målet gjelder hver rett (som i dag) | ×0,46–3,82 | 3 | 600–600 |
 | 600 kcal | E, målet gjelder hver rett | ×0,84–1,91 | 0 | 600–600 |
-| 600 kcal | E, målet gjelder måltidet | ×0,84–1,91 | 0 | 600–601 |
+| 600 kcal | E, målet gjelder måltidet | ×0,84–1,91 | 0 | 599–600 |
 | 800 kcal | A, målet gjelder hver rett (som i dag) | ×0,61–5,10 | 4 | 800–800 |
 | 800 kcal | E, målet gjelder hver rett | ×1,12–2,55 | 3 | 800–800 |
-| 800 kcal | E, målet gjelder måltidet | ×1,12–2,55 | 3 | 800–801 |
+| 800 kcal | E, målet gjelder måltidet | ×1,12–2,55 | 3 | 799–800 |
 
 **Retter som trenger noe ved siden av (7 retter til middag)**
 
@@ -208,28 +208,28 @@ selges enkeltvis, for én rett alene.
 
 | Modell | Personer | Linjer utenfor toleransen | Tungvinte mål | Hele retten avviker i vekt (snitt) | Kjøpt utover behovet |
 | --- | --- | --- | --- | --- | --- |
-| B | 1 | 10 av 312 | 23 av 312 | 1,4 % | 292 % |
-| B | 2 | 5 av 312 | 12 av 312 | 2,1 % | 108 % |
+| B | 1 | 10 av 312 | 23 av 312 | 1,4 % | 293 % |
+| B | 2 | 5 av 312 | 12 av 312 | 2,1 % | 109 % |
 | B | 4 | 2 av 312 | 1 av 312 | 1,8 % | 28 % |
-| C | 1 | 8 av 312 | 8 av 312 | 1,7 % | 117 % |
+| C | 1 | 8 av 312 | 8 av 312 | 1,9 % | 118 % |
 | C | 2 | 4 av 312 | 3 av 312 | 2,2 % | 38 % |
 | C | 4 | 1 av 312 | 3 av 312 | 2,4 % | 16 % |
-| E | 1 | 12 av 312 | 22 av 312 | 1,4 % | 310 % |
+| E | 1 | 12 av 312 | 22 av 312 | 1,5 % | 310 % |
 | E | 2 | 4 av 312 | 12 av 312 | 1,5 % | 114 % |
-| E | 4 | 4 av 312 | 2 av 312 | 1,7 % | 31 % |
+| E | 4 | 4 av 312 | 2 av 312 | 1,7 % | 32 % |
 
 ## Når tallene er usikre
 
 | Hva som er annerledes | Hvor mye | C: annet porsjonstall | Regelen i E: annet porsjonstall | Kontrollen på E: annet signal |
 | --- | --- | --- | --- | --- |
-| Energien i retten | ±10 % | 19 av 38 | 6 av 38 | 3 av 38 |
-| Energien i retten | ±20 % | 26 av 38 | 8 av 38 | 8 av 38 |
-| Energien i retten | ±30 % | 30 av 38 | 11 av 38 | 16 av 38 |
-| Ferdig vekt | ±20 % | 0 av 38 | 12 av 38 | 8 av 38 |
-| Alle referansene for energi og vekt | ±10 % | 19 av 38 | 7 av 38 | 7 av 38 |
+| Energien i retten | ±10 % | 19 av 38 | 6 av 38 | 4 av 38 |
+| Energien i retten | ±20 % | 27 av 38 | 8 av 38 | 9 av 38 |
+| Energien i retten | ±30 % | 30 av 38 | 12 av 38 | 16 av 38 |
+| Ferdig vekt | ±20 % | 0 av 38 | 13 av 38 | 9 av 38 |
+| Alle referansene for energi og vekt | ±10 % | 20 av 38 | 7 av 38 | 8 av 38 |
 | Middag: bare referansen | referanse 650 kcal | 6 av 38 | 0 av 38 | 0 av 38 |
 | Middag: referansen, og grensene i samme forhold | referanse 650 kcal | 6 av 38 | 2 av 38 | 2 av 38 |
-| Middag: referansen, og begge grensene 50 kcal opp | referanse 650 kcal | 6 av 38 | 3 av 38 | 4 av 38 |
+| Middag: referansen, og begge grensene 50 kcal opp | referanse 650 kcal | 6 av 38 | 4 av 38 | 5 av 38 |
 
 ## Kan regelen gjøre jobben alene?
 
