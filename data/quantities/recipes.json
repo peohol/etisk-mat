@@ -155,10 +155,6 @@
       }
     }
   },
-  "recipe-spro-ovnsbakt-laks-med-panko": {
-    "title": "Sprø ovnsbakt laks med panko",
-    "keepRatio": [["ing-mvt-hvetemel", "ing-mvt-salt", "ing-mvt-pepper"]]
-  },
   "recipe-tabbouleh": {
     "title": "Tabbouleh",
     "lines": {

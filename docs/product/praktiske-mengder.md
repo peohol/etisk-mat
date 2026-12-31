@@ -104,7 +104,7 @@ opplagt, står den i `comment`.
 |---|---|---|
 | Salt, syre og det som er sterkt | `high`, +15/−25 % | For lite rettes ved bordet, for mye kan ikke tas ut. ±5 % treffer ikke noe skjemål |
 | Hevemidler | `high`, ±15 %, `strictSpoon` | Virkningen følger mengden. De tas aldri i klype |
-| Tørre krydder | `low`, ±25 %, `pinchMl: 0.3` | Et skjemål opp eller ned merkes knapt. En klype er 1/16 ts, også for salt og sterke krydder |
+| Tørre krydder | `low`, ±25 %, `pinchMl: 0.3` | Et skjemål opp eller ned merkes knapt. En klype er 1/16 ts, også for salt og sterke krydder. Pepper holdes på skje, for så små vekter er tungvinte å veie |
 | Grønnsaker | `low` eller videre, etter hvor mye stykkene varierer | En løk kan veie det dobbelte av en annen |
 | Hermetikk | `low`, +25/−15 %, `leftover: high` | Resten av en åpnet boks blir ofte kastet, så hele bokser er verdt litt avvik oppover |
 | Friske urter og salat | `very_low`, `leftover: high` | Mengden er smak og pynt |
