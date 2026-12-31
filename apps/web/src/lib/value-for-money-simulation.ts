@@ -44,8 +44,8 @@ const CLEAR_ETHICS_GAP = 15;
 /** Egne midtpunkt til kontrollvarianten: hovedretter og alt annet. */
 const ROLE_MIDPOINTS = { main: 40, other: 15 };
 
-type Metric = (recipe: SimulatedRecipe) => number;
-export type Ranking = ReadonlyMap<SimulatedRecipe, number>;
+type Metric<T = SimulatedRecipe> = (recipe: T) => number;
+export type Ranking<T = SimulatedRecipe> = ReadonlyMap<T, number>;
 
 const byValue =
   (parameters: ValueForMoneyParameters, price: Metric = ({ nok }) => nok): Metric =>
@@ -54,7 +54,10 @@ const byValue =
 const per500Kcal: Metric = ({ nok, kcal }) => (kcal ? (nok / kcal) * 500 : Number.NaN);
 
 /** Plass per rett (1 = øverst), i rekkefølge. Like verdier ordnes etter tittel, som i appen. */
-export function ranks(recipes: readonly SimulatedRecipe[], metric: Metric): Ranking {
+export function ranks<T extends { title: string }>(
+  recipes: readonly T[],
+  metric: Metric<T>,
+): Ranking<T> {
   const order = [...recipes].sort(
     (a, b) => metric(b) - metric(a) || a.title.localeCompare(b.title, "nb"),
   );
@@ -62,7 +65,7 @@ export function ranks(recipes: readonly SimulatedRecipe[], metric: Metric): Rank
 }
 
 /** Spearmans rangkorrelasjon: 1 = samme rekkefølge, 0 = ingen sammenheng. */
-export function rankCorrelation(a: Ranking, b: Ranking): number {
+export function rankCorrelation<T>(a: Ranking<T>, b: Ranking<T>): number {
   const n = a.size;
   const squares = [...a].reduce((sum, [recipe, rank]) => sum + (rank - b.get(recipe)!) ** 2, 0);
   return 1 - (6 * squares) / (n * (n * n - 1));

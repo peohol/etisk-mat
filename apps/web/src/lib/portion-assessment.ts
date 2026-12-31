@@ -31,16 +31,17 @@ const keysOf = <K extends string>(record: Record<K, unknown>) =>
   z.enum(Object.keys(record) as [K, ...K[]]);
 
 /** Laveste, vanlige og høyeste verdi. */
-const Range = z
+const RangeFields = z
   .object({
     low: z.number().nonnegative(),
     reference: z.number().positive(),
     high: z.number().positive(),
   })
-  .strict()
-  .refine(({ low, reference, high }) => low <= reference && reference <= high, {
-    message: "low ≤ reference ≤ high.",
-  });
+  .strict();
+const isOrdered = ({ low, reference, high }: z.infer<typeof RangeFields>) =>
+  low <= reference && reference <= high;
+const ORDERED = { message: "low ≤ reference ≤ high." };
+const Range = RangeFields.refine(isOrdered, ORDERED);
 export type ReferenceRange = z.infer<typeof Range>;
 
 /** En dokumenterbar feil, slik simuleringen kan rette den. `line` er plassen i ingredienslisten, fra 0. */
@@ -122,6 +123,8 @@ export const RecipePortionAssessment = z
       .strict()
       .refine(({ low, high }) => low <= high, { message: "low ≤ high." })
       .optional(),
+    /** Vanlig porsjon for denne typen rett (faggrunnlaget del 3). Går foran gruppen i `references.cookedGrams`. */
+    typicalGrams: RangeFields.extend({ basis: text }).refine(isOrdered, ORDERED).optional(),
     /** Rettelsene til modell B. Bare dokumenterbare feil (A). */
     corrections: z
       .array(
