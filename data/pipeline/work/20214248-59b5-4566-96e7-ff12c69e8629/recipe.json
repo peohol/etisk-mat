@@ -15,7 +15,11 @@
       "optional": false,
       "sourceLines": [
         "800 g gulrøtter"
-      ]
+      ],
+      "edibleWeight": {
+        "fraction": 0.89,
+        "foodId": "06.036"
+      }
     },
     {
       "ingredientId": "ing-mvt-lok",

@@ -110,6 +110,33 @@ describe("lineEdibleWeight (#868)", () => {
     });
   });
 
+  it("en bakepotet er veid med skallet: prisen gjelder hele vekten, og er den skrelt, spises mindre", () => {
+    const bakingPotato = { gramPerPiece: 369, eatenWithPeel: true as const };
+    const facts = {
+      edibleFraction: 0.82,
+      gramPerPiece: 100,
+      variantWeights: [{ name: "bakepotet", words: ["bakepotet", "bakepoteter"], ...bakingPotato }],
+    };
+    const potatoes = (note: string, extra: object = {}) => {
+      const pieces = { displayQuantity: 2, displayUnit: "stk", canonicalQuantity: 738 };
+      const item = line({ note, ...pieces, ...extra });
+      return [lineEdibleWeight(item, facts), lineEdibleFraction(item, facts, new Map())];
+    };
+    const edible = { basis: "edible" };
+    const peeled = { basis: "gross", fraction: 0.82 };
+    expect(potatoes("bakepoteter")).toEqual([edible, 1]);
+    for (const note of ["ikke skrelt", "uskrelte", "trenger ikke å skrelles", "med skall"])
+      expect(potatoes(`bakepoteter, ${note}`)).toEqual([edible, 1]);
+    expect(potatoes("bakepoteter, skrelte")).toEqual([peeled, 0.82]);
+    // Står vekten i oppskriften, er den det som spises. En skrelt potet må da kjøpes større.
+    const grams = { displayQuantity: 500, displayUnit: "g", canonicalQuantity: 500 };
+    expect(potatoes("bakepotet", grams)).toEqual([edible, 1]);
+    expect(potatoes("bakepotet, uskrelt", grams)).toEqual([edible, 1]);
+    expect(potatoes("bakepotet, skrelt", grams)).toEqual([edible, 0.82]);
+    // Vanlige poteter har stykkvekt uten skall.
+    expect(potatoes("vaskede", { canonicalQuantity: 200 })).toEqual([edible, 0.82]);
+  });
+
   it("avgjørelsen gjelder bare en vekt i gram, og settes aldri av en modell", () => {
     const edibleWeight = { fraction: 0.74 };
     const ml = { displayUnit: "ml", canonicalUnit: "ml", edibleWeight };

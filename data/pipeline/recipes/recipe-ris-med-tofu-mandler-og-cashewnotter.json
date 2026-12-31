@@ -8,10 +8,10 @@
     "ingredients": [
       {
         "ingredientId": "ing-kokt-ris",
-        "displayQuantity": 120,
-        "displayUnit": "g",
-        "canonicalQuantity": 120,
-        "canonicalUnit": "g",
+        "displayQuantity": 118,
+        "displayUnit": "ml",
+        "canonicalQuantity": 118,
+        "canonicalUnit": "ml",
         "optional": false,
         "sourceLines": [
           "½ cup (120 g) Basmati rice"
@@ -177,8 +177,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 120,
-            "displayUnit": "g"
+            "displayQuantity": 118,
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 1,

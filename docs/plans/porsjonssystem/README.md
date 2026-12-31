@@ -1,6 +1,8 @@
 # Et bedre porsjonssystem: utredning og plan
 
-**Versjon 1.0 · 31. desember 2026 · Etisk mat Dev og Etisk mat Kunnskap · Status: forslag. Ingenting er innført, og ingen data er endret.**
+**Versjon 1.0 · 31. desember 2026 · Etisk mat Dev og Etisk mat Kunnskap · Status: vedtatt av Peder 31.12.2026 (beslutning 1, 2, 4 og 5). Innføres steg for steg etter [planen](#10-plan-for-innføring).**
+
+Tallene i utredningen er fra før innføringen. Steg 1 er levert. Beslutning 3 legges frem når agentflyten er klar (steg 3).
 
 | Dokument | Innhold |
 |---|---|

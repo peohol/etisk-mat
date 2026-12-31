@@ -1,4 +1,9 @@
-import { AttributeProvenance, EvidenceItem, type GramPerPieceBySize } from "@etisk-mat/domain";
+import {
+  AttributeProvenance,
+  EvidenceItem,
+  type GramPerPieceBySize,
+  type VariantWeight,
+} from "@etisk-mat/domain";
 import { bestAutoMatch, type MatchableFood } from "./matchFood";
 import {
   MATVARETABELLEN_FOODS_ENDPOINT,
@@ -16,6 +21,7 @@ import {
   resolveSpoonDensityFact,
 } from "./mapFood";
 import { NUTRITION_CONFIDENCE } from "./nutritionTable";
+import { reserveDensityFor, withReserveWeights } from "./reserveWeights";
 import { matvaretabellenTestSnapshot } from "./snapshot";
 
 /**
@@ -28,6 +34,7 @@ import { matvaretabellenTestSnapshot } from "./snapshot";
  *      med `EvidenceItem` + `AttributeProvenance` belagt mot Matvaretabellen.
  *   2. **FAO/INFOODS (fallback):** når Matvaretabellen mangler tetthet, og navnet finnes i en kuratert
  *      norsk→FAO-alias, hentes tettheten fra FAO-laget (`@etisk-mat/density`).
+ *   3. **Reservekildene:** USDA fyller inn vekter begge mangler (`withReserveWeights`, ADR 20261231-d6v7).
  *
  * REN logikk – ingen nettverk, ingen lagring. Returnerer `undefined` når ingen godkjent kilde dekker
  * ingrediensen (kaller setter da ingen verdi – «ingen påstand uten kilde»).
@@ -39,6 +46,8 @@ export interface ResolvedIngredientMassFacts {
   gramPerPiece?: number;
   /** Kildens vekt for små og store stykker (#918). */
   gramPerPieceBySize?: GramPerPieceBySize;
+  /** Varianter som veier noe annet (bakepotet, makaroni). */
+  variantWeights?: VariantWeight[];
   /** Kildebelagte standardvekter per telt delenhet (ADR 0123), nøklet på delenhet-etiketten. */
   gramPerCountedUnit?: Record<string, number>;
   /** Bevis som underbygger faktatallene (holdes utenfor ingrediensens nærings-`evidenceIds`). */
@@ -46,7 +55,7 @@ export interface ResolvedIngredientMassFacts {
   /** Attributt-provenance for hvert faktatall (input til masse-/kildegaten). */
   attributeProvenance: AttributeProvenance[];
   /** Hvilken kilde tallene kom fra. */
-  source: "matvaretabellen" | "fao";
+  source: "matvaretabellen" | "fao" | "usda";
   /** Matvaren/raden tallene ble utledet fra (sporbarhet). */
   matchedFoodName: string;
 }
@@ -191,7 +200,7 @@ function fromFao(ingredientId: string, name: string): ResolvedIngredientMassFact
 }
 
 /**
- * Resolver masse-faktatall for en ingrediens fra godkjente kilder: Matvaretabellen primær, FAO
+ * Masse-faktatall for en ingrediens fra hovedkildene: Matvaretabellen primær, FAO
  * fallback. Returnerer `undefined` når ingen kilde dekker ingrediensen.
  *
  * FAO-tetthet FLETTES inn når Matvaretabellen-treffet har masse-fakta (f.eks. `gramPerPiece`) MEN
@@ -201,7 +210,7 @@ function fromFao(ingredientId: string, name: string): ResolvedIngredientMassFact
  * ikke-korpus/live jalapeño-rad ikke kunne veie ml-mengder og kildekortet ikke kunne attribuere
  * FAO-tettheten. Matvaretabellens egen tetthet (dl) har fortsatt forrang (da flettes ingenting).
  */
-export function resolveIngredientMassFacts(
+function fromPrimarySources(
   ingredientId: string,
   name: string,
   retrievedAt: string,
@@ -217,4 +226,23 @@ export function resolveIngredientMassFacts(
     evidence: [...mvt.evidence, ...fao.evidence],
     attributeProvenance: [...mvt.attributeProvenance, ...fao.attributeProvenance],
   };
+}
+
+/** Vektene fra Matvaretabellen og FAO, og fra reservekildene der begge mangler dem. `undefined` uten kilde. */
+export function resolveIngredientMassFacts(
+  ingredientId: string,
+  name: string,
+  retrievedAt: string,
+): ResolvedIngredientMassFacts | undefined {
+  const primary = fromPrimarySources(ingredientId, name, retrievedAt);
+  const reserve =
+    primary?.densityGramPerMl === undefined ? reserveDensityFor(name, ingredientId) : undefined;
+  if (reserve === undefined)
+    return primary && withReserveWeights<ResolvedIngredientMassFacts>(name, primary);
+  return withReserveWeights<ResolvedIngredientMassFacts>(name, {
+    ...(primary ?? { source: "usda" as const, matchedFoodName: reserve.matchedFoodName }),
+    densityGramPerMl: reserve.densityGramPerMl,
+    evidence: [...(primary?.evidence ?? []), reserve.evidence],
+    attributeProvenance: [...(primary?.attributeProvenance ?? []), reserve.attributeProvenance],
+  });
 }

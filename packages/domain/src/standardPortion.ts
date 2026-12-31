@@ -1,6 +1,7 @@
 import { standardPortionNote } from "./cookingFat";
-import { gramPerPieceFor, type GramPerPieceBySize, type PieceSizeText } from "./pieceSize";
+import { gramPerPieceFor, type PieceSizeText } from "./pieceSize";
 import { displayToCanonical } from "./units";
+import { type GramPerPieceBySize, type VariantWeight, weightFactsOfLine } from "./variantWeight";
 
 /**
  * Standardporsjon for tilbehør «til servering» (ADR 0184 pkt. 8). Når redaksjonen har bestemt at
@@ -14,6 +15,8 @@ export interface PortionMassFacts {
   gramPerPiece?: number;
   /** Kildens vekt for små og store stykker (#918). */
   gramPerPieceBySize?: GramPerPieceBySize;
+  /** Varianter som veier noe annet (bakepotet, makaroni). */
+  variantWeights?: VariantWeight[];
   gramPerCountedUnit?: Record<string, number>;
   densityGramPerMl?: number;
   /** Matvaren skivevekten er lånt fra, når ingrediensen mangler en egen (#922). */
@@ -163,7 +166,8 @@ export function lineGrams(
     case "ts":
     case "ss": {
       const ml = displayToCanonical(quantity, line.displayUnit).quantity;
-      return facts?.densityGramPerMl ? ml * facts.densityGramPerMl : null;
+      const density = facts && weightFactsOfLine(line, facts).densityGramPerMl;
+      return density ? ml * density : null;
     }
     case "stk": {
       const perUnit =

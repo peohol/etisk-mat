@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Ingredient, Recipe } from "@etisk-mat/domain";
+import { lineEdibleFraction, type Ingredient, type Recipe } from "@etisk-mat/domain";
 import { buildEffectiveRecipe, MAX_SUBRECIPE_DEPTH } from "./subRecipeFlatten";
 import { resolveRecipeMassLines } from "./mass";
 
@@ -144,6 +144,34 @@ describe("buildEffectiveRecipe – grunnleggende utflating", () => {
   });
 });
 
+describe("buildEffectiveRecipe – varer veid med skall", () => {
+  it("prisen på en bakepotet gjelder fortsatt hele vekten i en underoppskrift", () => {
+    const words = ["bakepotet"];
+    const potato = ing("ing-potet", {
+      edibleFraction: 0.82,
+      gramPerPiece: 55,
+      variantWeights: [{ name: "bakepotet", words, gramPerPiece: 213, eatenWithPeel: true }],
+    });
+    const ingredients = new Map([...ingredientsById, [potato.id, potato]]);
+    const fractionOf = (note: string, grams: number) => {
+      const pieces = { displayQuantity: 1, displayUnit: "stk", note };
+      const sub = recipe("recipe-fyll", [gramLine(potato.id, grams, pieces)]);
+      const main = recipe("recipe-hoved", [
+        gramLine("ing-pico", 100, { subRecipeId: "recipe-fyll" }),
+      ]);
+      const { effectiveRecipe } = buildEffectiveRecipe(main, {
+        recipesById: new Map([[sub.id, sub]]),
+        ingredientsById: ingredients,
+      });
+      const [flat] = effectiveRecipe.ingredients;
+      expect(flat?.ingredientId).toBe(potato.id);
+      return lineEdibleFraction(flat!, potato, new Map());
+    };
+    expect(fractionOf("bakepotet", 213)).toBe(1);
+    expect(fractionOf("", 55)).toBe(0.82);
+  });
+});
+
 describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)", () => {
   it("injiserer en uløst sentinel-linje per uløst underoppskrift-linje, så massCoverage speiler gapet", () => {
     // Underoppskrift: 100 g tomat (løses) + 3 stk chili uten standardvekt (løses IKKE).
@@ -185,7 +213,12 @@ describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)",
       { ingredientId: "ing-salt", unspecifiedQuantity: true },
     ]);
     const parent = recipe("recipe-rett", [
-      { ingredientId: "ing-pico", displayQuantity: 100, displayUnit: "stk", subRecipeId: "recipe-salsa" },
+      {
+        ingredientId: "ing-pico",
+        displayQuantity: 100,
+        displayUnit: "stk",
+        subRecipeId: "recipe-salsa",
+      },
     ]);
     const withSalt = new Map([
       ...ingredientsById,
@@ -215,13 +248,25 @@ describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)",
     ]);
     // Foreldrelinjen får masse 200 g (200 stk × 1 g) ⇒ scaleFactor = 200/100 = 2.
     const parent = recipe("recipe-rett", [
-      { ingredientId: "ing-pico", displayQuantity: 200, displayUnit: "stk", subRecipeId: "recipe-salsa" },
+      {
+        ingredientId: "ing-pico",
+        displayQuantity: 200,
+        displayUnit: "stk",
+        subRecipeId: "recipe-salsa",
+      },
     ]);
     const { effectiveRecipe, expansions } = buildEffectiveRecipe(parent, {
       recipesById: new Map([["recipe-salsa", sub]]),
-      ingredientsById: new Map([...ingredientsById, ["ing-pico", ing("ing-pico", { gramPerPiece: 1 })]]),
+      ingredientsById: new Map([
+        ...ingredientsById,
+        ["ing-pico", ing("ing-pico", { gramPerPiece: 1 })],
+      ]),
     });
-    expect(expansions[0]).toMatchObject({ injectedLineCount: 1, unresolvedLineCount: 1, scaleFactor: 2 });
+    expect(expansions[0]).toMatchObject({
+      injectedLineCount: 1,
+      unresolvedLineCount: 1,
+      scaleFactor: 2,
+    });
     const mass = resolveRecipeMassLines(effectiveRecipe, ingredientsById);
     const chili = mass.unresolvedMassLines.find((u) => u.ingredientId === "ing-chili");
     expect(chili).toBeDefined();

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CookedForm } from "./cookedForm";
-import { GramPerPieceBySize } from "./pieceSize";
+import { GramPerPieceBySize, VariantWeight } from "./variantWeight";
 import { Allergen } from "./allergen";
 import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { SourceMetadata } from "./source";
@@ -101,6 +101,8 @@ export const Ingredient = z
      * Leses med `gramPerPieceFor`, som velger etter hva oppskriften sier. Valgfritt og additivt.
      */
     gramPerPieceBySize: GramPerPieceBySize.optional(),
+    /** Varianter som veier noe annet enn varen ellers (bakepotet, makaroni). Leses med `weightFactsOfLine`. */
+    variantWeights: z.array(VariantWeight).optional(),
     /**
      * Kildebelagte standardvekter per TELT DELENHET (ADR 0099/0123), nøklet på delenhets-etiketten
      * (samme vokabular som `RecipeIngredient.countedUnit`, f.eks. «fedd»/«skive»/«båt»). Verdien er gram

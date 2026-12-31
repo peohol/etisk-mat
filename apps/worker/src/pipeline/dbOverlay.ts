@@ -42,6 +42,7 @@ import {
   hasSnapshotPieceWeights,
   nutritionSnapshotData,
   orderedBySnapshotUse,
+  withReserveWeights,
   SnapshotUse,
   type SnapshotPieceWeights,
   type IngredientNutritionSnapshot,
@@ -223,12 +224,15 @@ export function withDbOverlay(
       getById: async (ingredientId) => {
         const found = await stores.ingredients.getById(ingredientId);
         if (found === undefined) return found;
-        const ingredient = applySnapshotPieceWeights(
-          applyIngredientDisplayOverride(
-            found,
-            overlay.displayOverrideByIngredientId.get(ingredientId),
+        const ingredient = withReserveWeights(
+          found.canonicalName,
+          applySnapshotPieceWeights(
+            applyIngredientDisplayOverride(
+              found,
+              overlay.displayOverrideByIngredientId.get(ingredientId),
+            ),
+            overlay.snapshotPieceWeightsByIngredientId.get(ingredientId),
           ),
-          overlay.snapshotPieceWeightsByIngredientId.get(ingredientId),
         );
         const density = overlay.snapshotDensityByIngredientId.get(ingredientId);
         if (ingredient.densityGramPerMl !== undefined) return ingredient;

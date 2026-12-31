@@ -10,8 +10,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 120,
-            "displayUnit": "g"
+            "displayQuantity": 118,
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 1,

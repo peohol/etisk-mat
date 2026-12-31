@@ -91,7 +91,9 @@ describe("en ingrediens med tallene i en lagret rad, som risen", () => {
       rationale: "Test.",
     });
     const expansion = expandBorrowsFor([], [{ id, ingredientId: "ing-kokt-ris", ...data }]);
-    const rice = { id: "ing-kokt-ris" } as Parameters<typeof expansion.applyBorrowedDensity>[0];
+    const rice = { id: "ing-kokt-ris", canonicalName: "Ris" } as Parameters<
+      typeof expansion.applyBorrowedDensity
+    >[0];
     expect(expansion.applyBorrowedDensity(rice).cookedForm).toEqual(data.cookedForm);
     expect(data.cookedForm?.dryFraction).toBeCloseTo(0.3833, 4);
   });

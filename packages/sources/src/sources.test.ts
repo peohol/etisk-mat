@@ -232,10 +232,11 @@ describe("admin-data er konsistent med domenemodellen", () => {
     },
   );
 
-  it("USDA FoodData Central er bare godkjent for næring (#941)", () => {
+  it("USDA FoodData Central er bare godkjent for næring og vekt (#941, ADR 20261231-d6v7)", () => {
     expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-usda-fooddata-central");
     expect(publishable("src-usda-fooddata-central", "nutrition")).toBe(true);
-    expect(publishable("src-usda-fooddata-central", "density")).toBe(false);
+    expect(publishable("src-usda-fooddata-central", "density")).toBe(true);
+    expect(publishable("src-usda-fooddata-central", "environment")).toBe(false);
   });
 
   it("Helsedirektoratet er approved + full for scoring_methodology (kostråd/referanseverdier), ikke nutrition", () => {

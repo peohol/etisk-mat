@@ -13,8 +13,10 @@ import {
   gramPerPieceFor,
   measuredFormToKeep,
   minimumOfRange,
+  weightFactsOfLine,
   type DisplayUnit,
   type GramPerPieceBySize,
+  type VariantWeight,
 } from "@etisk-mat/domain";
 
 /** Alle visningsenheter, i fast rekkefølge. */
@@ -28,6 +30,8 @@ export interface IngredientEditFacts {
   gramPerPiece?: number;
   /** Kildens vekt for små og store stykker (#918). */
   gramPerPieceBySize?: GramPerPieceBySize;
+  /** Varianter som veier noe annet (bakepotet, makaroni). */
+  variantWeights?: VariantWeight[];
   /** Kildebelagte delenhet-vekter (g per fedd/skive/båt, ADR 0099/0123), nøklet på delenhet. */
   gramPerCountedUnit?: Record<string, number>;
 }
@@ -237,7 +241,7 @@ export function buildEditedIngredientLine(
         isSameAmount(
           original,
           { quantity: canonicalQuantity, unit: canonicalUnit },
-          facts.densityGramPerMl,
+          weightFactsOfLine(original, facts).densityGramPerMl,
         )));
 
   return RecipeIngredient.parse({

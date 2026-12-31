@@ -1,4 +1,3 @@
-import { z } from "zod";
 import {
   alternatives,
   NUMBER,
@@ -9,16 +8,17 @@ import {
   UNIT,
   VAGUE_UNIT,
 } from "./quantityNotation";
+import {
+  type GramPerPieceBySize,
+  type VariantWeightFacts,
+  weightFactsOfLine,
+} from "./variantWeight";
 
 /**
  * Vekten av ett helt stykke når oppskriften sier at det er stort eller lite (#918, ADR 0092). Matvaretabellen
- * har egne mål for størrelsene på noen matvarer (potet: 30, 55 og 100 g). Regelen står bare her, og alle som
- * regner om «stk» til gram, bruker `gramPerPieceFor`.
+ * har egne mål for størrelsene på noen matvarer (potet: 30, 55 og 100 g), og USDA for noen flere. Regelen står bare
+ * her, og alle som regner om «stk» til gram, bruker `gramPerPieceFor`.
  */
-export const GramPerPieceBySize = z
-  .object({ liten: z.number().positive().optional(), stor: z.number().positive().optional() })
-  .strict();
-export type GramPerPieceBySize = z.infer<typeof GramPerPieceBySize>;
 export type PieceSize = keyof GramPerPieceBySize;
 
 /** Tekstene om linjen som kan si hvor stort stykket er. */
@@ -124,13 +124,14 @@ function statedSize({ note, sourceLines, displayQuantity }: PieceSizeText): Stat
  */
 export function gramPerPieceFor(
   line: PieceSizeText,
-  facts: { gramPerPiece?: number; gramPerPieceBySize?: GramPerPieceBySize } | null | undefined,
+  facts: VariantWeightFacts | null | undefined,
 ): number | undefined {
-  const bySize = facts?.gramPerPieceBySize;
+  if (!facts) return undefined;
+  const { gramPerPiece, gramPerPieceBySize: bySize } = weightFactsOfLine(line, facts);
   if (bySize !== undefined) {
     const size = statedSize(line);
     const weight = size === undefined || size === "middels" ? undefined : bySize[size];
     if (weight !== undefined) return weight;
   }
-  return facts?.gramPerPiece;
+  return gramPerPiece;
 }

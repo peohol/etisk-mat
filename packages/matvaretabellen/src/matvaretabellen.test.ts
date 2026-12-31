@@ -145,7 +145,9 @@ describe("Mapping til Ingredient", () => {
       gramPerPiece: 55,
       gramPerPieceBySize: { liten: 30, stor: 100 },
     });
-    expect(byId.get("ing-mvt-lok")?.gramPerPieceBySize).toBeUndefined();
+    expect(byId.get("ing-mvt-gulrot")?.gramPerPieceBySize).toBeUndefined();
+    // Vekten av en liten løk er fra USDA (ADR 20261231-d6v7).
+    expect(byId.get("ing-mvt-lok")?.gramPerPieceBySize).toEqual({ liten: 70 });
     expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBe(45);
     // ADR 0123: kildebelagt delenhets-standardvekt for hvitløk – «1 fedd = 3 g» fra porsjonsdataen
     // (samtidig som hel-vare-vekten på 45 g fortsatt utledes for hele løk).

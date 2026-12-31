@@ -25,7 +25,7 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
   "src-fineli":
     "Finlands offisielle tabell over næringsinnhold i mat. Vi bruker den som reserve når Matvaretabellen ikke har tall for en råvare.",
   "src-usda-fooddata-central":
-    "Den offisielle amerikanske tabellen over næringsinnhold i mat. Vi bruker den bare når Matvaretabellen ikke har en matvare. Ingredienssiden sier fra når tallene kommer herfra.",
+    "Den offisielle amerikanske tabellen over næringsinnhold i mat. Vi bruker den bare når de andre kildene mangler tall, for eksempel for vekten av en liten løk. Ingredienssiden sier fra når tallene kommer herfra.",
   "src-helsedir-kostrad":
     "Helsedirektoratets offisielle kostråd – myndighetenes anbefalinger om hva som er sunt å spise. Vi bruker dem til å bestemme hvordan vi vurderer helse, ikke som tallkilde.",
   "src-nnr-2023":

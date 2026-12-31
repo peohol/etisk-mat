@@ -33,6 +33,7 @@ import {
   type NutritionSnapshotData,
   type SnapshotMassSource,
   type SnapshotPieceWeights,
+  withReserveWeights,
 } from "@etisk-mat/matvaretabellen";
 
 /** Deterministisk tidsstempel for de genererte lånte bevisene (rene datalån; ingen henting). */
@@ -283,11 +284,14 @@ export function expandBorrowsFor(
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
       const edibleFraction =
         ingredient.edibleFraction ?? edibleFractionByIngredientId.get(ingredient.id);
-      const withWeights = applySnapshotPieceWeights(
-        edibleFraction === ingredient.edibleFraction
-          ? ingredient
-          : { ...ingredient, edibleFraction },
-        snapshotPieceWeightsByIngredientId.get(ingredient.id),
+      const withWeights = withReserveWeights(
+        ingredient.canonicalName,
+        applySnapshotPieceWeights(
+          edibleFraction === ingredient.edibleFraction
+            ? ingredient
+            : { ...ingredient, edibleFraction },
+          snapshotPieceWeightsByIngredientId.get(ingredient.id),
+        ),
       );
       if (withWeights.densityGramPerMl !== undefined) return withWeights;
       const borrowed = borrowedDensityByIngredientId.get(ingredient.id);

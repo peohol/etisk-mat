@@ -224,9 +224,10 @@ export const FORMULA_VERSIONS = {
    * 1.2.0 justerer butikkpriser over 90 døgn med SSBs prisindeks og bruker ikke priser over tre år.
    * 1.3.0 (#868) priser vekten man kjøper når oppskriften oppgir den med bein eller skall. 1.4.0 (#886)
    * regner med skinnet når kjøttet er uten skinn, men selges med. 1.5.0 (#869) regner prisen av all
-   * paneringen oppskriften oppgir, også det som ikke spises. Se docs/scoring/recipe-price-1.5.0.md.
+   * paneringen oppskriften oppgir, også det som ikke spises. 1.6.0 (ADR 20261231-d6v7) trekker ikke fra
+   * skallet på en vare som veies og spises med det (bakepotet). Se docs/scoring/recipe-price-1.6.0.md.
    */
-  recipePrice: "recipe-price@1.5.0",
+  recipePrice: "recipe-price@1.6.0",
   /**
    * Sorteringen «Mest for pengene»: vektet geometrisk middel av etikkskåren og en prisskår som flater ut for billig mat.
    * Et sorteringstall, ikke en skår som vises. Se docs/scoring/value-for-money-1.0.0.md.
@@ -238,10 +239,11 @@ export const FORMULA_VERSIONS = {
    * (1.0.0). 1.2.0 (#869) regner bare med panering som fester seg. 1.3.0 (#910) trekker fra væsken i
    * hermetikk oppgitt med boksens vekt. 1.4.0 (#918) bruker kildens vekt for store og små stykker når
    * oppskriften oppgir størrelsen. 1.5.0 (#919) regner det som er blandet i strøet, med samme andel som
-   * strøet. 1.6.0 (#932) regner ris og pasta målt ferdig kokt om til tørr vekt. Se
-   * docs/scoring/recipe-mass-1.6.0.md.
+   * strøet. 1.6.0 (#932) regner ris og pasta målt ferdig kokt om til tørr vekt. 1.7.0 (ADR 20261231-d6v7)
+   * bruker USDA som reserve for vekt, og egen vekt for varianter som bakepotet og makaroni. Se
+   * docs/scoring/recipe-mass-1.7.0.md.
    */
-  recipeMass: "recipe-mass@1.6.0",
+  recipeMass: "recipe-mass@1.7.0",
 } as const;
 
 export type FormulaKey = keyof typeof FORMULA_VERSIONS;

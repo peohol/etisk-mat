@@ -4,6 +4,7 @@ import {
   cookedFormOfLine,
   needsMeasuredFormDecision,
   gramPerPieceFor,
+  weightFactsOfLine,
   isCoatingRole,
   isFishForCoating,
   isMassAttribute,
@@ -228,7 +229,11 @@ function resolveStatedMassGrams(
   const cooked = cookedFormOfLine(recipeIngredient, ingredient);
   if (cooked === undefined) return resolveWeighedMassGrams(recipeIngredient, ingredient);
   const { densityGramPerMl, dryFraction } = cooked;
-  const weighed = resolveWeighedMassGrams(recipeIngredient, { ...ingredient, densityGramPerMl });
+  const weighed = resolveWeighedMassGrams(recipeIngredient, {
+    ...ingredient,
+    densityGramPerMl,
+    variantWeights: undefined,
+  });
   if (weighed.grams === undefined) return weighed;
   return {
     ...weighed,
@@ -339,7 +344,7 @@ function resolveWeighedMassGrams(
   }
 
   // canonicalUnit === "ml": volum → masse krever tetthet.
-  const density = ingredient.densityGramPerMl;
+  const density = weightFactsOfLine(recipeIngredient, ingredient).densityGramPerMl;
   if (density === undefined) {
     return {
       ingredientId,

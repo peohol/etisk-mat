@@ -16,7 +16,11 @@
       "form": "i terninger",
       "sourceLines": [
         "About 1 kg/2¼ lb starchy (floury) potatoes"
-      ]
+      ],
+      "edibleWeight": {
+        "fraction": 0.82,
+        "foodId": "06.004"
+      }
     },
     {
       "ingredientId": "ing-mvt-smor",

@@ -74,7 +74,11 @@
       "form": "i staver",
       "sourceLines": [
         "100 g carrots"
-      ]
+      ],
+      "edibleWeight": {
+        "fraction": 0.89,
+        "foodId": "06.036"
+      }
     },
     {
       "ingredientId": "ing-frosne-erter",

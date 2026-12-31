@@ -19,6 +19,7 @@ import {
   SourceTag,
 } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
+import { reserveWeightNotes, type ReserveWeightNote } from "@etisk-mat/matvaretabellen";
 import { aliasesFor } from "@/data/ingredients";
 import { edibleFractionOf, nutritionTableNote } from "@/data/ingredient-data-borrow";
 import {
@@ -146,10 +147,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function conversionsFor(ingredient: Ingredient): [string, string][] {
+const densityText = (gramPerMl: number): string =>
+  `${String(Number(gramPerMl.toFixed(2))).replace(".", ",")} g/ml`;
+
+function conversionsFor(
+  ingredient: Ingredient,
+  reserveNotes: ReserveWeightNote[],
+): [string, string][] {
   const rows: [string, string][] = [];
   if (ingredient.densityGramPerMl) {
-    rows.push(["Tetthet", `${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`]);
+    rows.push(["Tetthet", densityText(ingredient.densityGramPerMl)]);
     rows.push(["1 ts (5 ml)", `${fmtQty(5 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 ss (15 ml)", `${fmtQty(15 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
@@ -157,6 +164,7 @@ function conversionsFor(ingredient: Ingredient): [string, string][] {
   if (ingredient.gramPerPiece) rows.push(["1 stk", `${ingredient.gramPerPiece} g (anslått)`]);
   const gramPerSlice = massValueOf(ingredient, "gramPerCountedUnit.skive");
   if (gramPerSlice) rows.push(["1 skive", `${fmtQty(gramPerSlice)} g (anslått)`]);
+  rows.push(...reserveNotes.map(({ label, value }): [string, string] => [label, value]));
   return rows;
 }
 
@@ -169,17 +177,21 @@ const MASS_FACT_LABEL: Record<MassFactNote["attribute"], string> = {
 /** Kilden til hvert tall på «Volum og vekt»-kortet. En lånt vekt merkes for seg, med hvor den er lånt fra. */
 function MassFactSources({
   notes,
+  reserveNotes,
   densityFrom,
 }: {
   notes: MassFactNote[];
+  /** Vektene av små stykker og varianter, som har hver sin kilde. */
+  reserveNotes: ReserveWeightNote[];
   /** Datalån av tetthet (ADR 0130): den er kildebelagt via en lignende ingrediens. */
   densityFrom?: { slug: string; name: string } | null;
 }) {
-  const sources = new Map(
-    notes.flatMap(({ provenance }) =>
+  const sources = new Map([
+    ...notes.flatMap(({ provenance }) =>
       provenance?.sourceId ? [[provenance.sourceId, provenance.sourceTitle] as const] : [],
     ),
-  );
+    ...reserveNotes.map(({ sourceId, sourceTitle }) => [sourceId, sourceTitle] as const),
+  ]);
   return (
     <>
       {notes.map(({ attribute, status, provenance }) => {
@@ -492,7 +504,8 @@ export default async function IngredientDetailPage({
   const welfareSources = impact.welfareSources;
   // Velferd vises bare når den er RELEVANT (animalsk); plante-ingredienser får ingen velferds-boks.
   const welfareApplicable = impact.welfareApplicable;
-  const conversions = conversionsFor(ingredient);
+  const reserveNotes = reserveWeightNotes(ingredient.canonicalName, ingredient);
+  const conversions = conversionsFor(ingredient, reserveNotes);
   const massNotes = massFactNotes(
     ingredient,
     borrowExpansion.snapshotMassSourcesByIngredientId.get(ingredient.id),
@@ -571,7 +584,7 @@ export default async function IngredientDetailPage({
       </Chip>
       {ingredient.densityGramPerMl ? (
         <Chip kind="neutral" icon="info">
-          {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
+          {densityText(ingredient.densityGramPerMl)}
         </Chip>
       ) : null}
     </>
@@ -841,7 +854,11 @@ export default async function IngredientDetailPage({
                   </div>
                 ))}
               </div>
-              <MassFactSources notes={massNotes} densityFrom={borrow?.densityFrom} />
+              <MassFactSources
+                notes={massNotes}
+                reserveNotes={reserveNotes}
+                densityFrom={borrow?.densityFrom}
+              />
             </Section>
           ) : null}
         </aside>

@@ -110,6 +110,7 @@ export * from "./wholeSpice";
 export * from "./uncountedLine";
 export * from "./chickenFillet";
 export * from "./pieceSize";
+export * from "./variantWeight";
 export * from "./massAttribute";
 export * from "./standardPortion";
 export * from "./fryingOilUptake";

@@ -1,12 +1,13 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702). Linjene for hvitløk og pepper er oppdatert 31.12.2026, så de er like nettstedets; ingen tall er endret.",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702). Linjene for hvitløk og pepper er oppdatert 31.12.2026, så de er like nettstedets; ingen tall er endret.. Vekten av agurkene rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
     "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet",
-    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.038 hvitløk 79 % og 06.120 dill 90 %. For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)"
+    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.038 hvitløk 79 % og 06.120 dill 90 %. For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)",
+    "Vekt der USDA er oppgitt: USDA FoodData Central, SR Legacy (april 2018), food_portion.csv, lest 31.12.2026 (ADR 20261231-d6v7)"
   ],
   "servings": 4,
   "tolerance": {
@@ -410,70 +411,70 @@
         "form": "i terninger"
       },
       "grams": {
-        "value": 650,
-        "source": "Matvaretabellen 06.010 «Agurk, norsk, rå»: 1 stk = 325 g",
-        "calculation": "2 stk × 325 g = 650 g"
+        "value": 316,
+        "source": "USDA FoodData Central, SR Legacy (april 2018), FDC 169225 «Cucumber, peeled, raw»: 1 small (6-3/8\" long) = 158 g",
+        "calculation": "2 stk (små) × 158 g = 316 g"
       },
       "values": {
         "kcal": {
-          "value": 58.5,
+          "value": 28.44,
           "source": "Matvaretabellen 06.010: 9 kcal per 100 g",
-          "calculation": "650 g × 9 ÷ 100 = 58,5 kcal"
+          "calculation": "316 g × 9 ÷ 100 = 28,44 kcal"
         },
         "g_protein": {
-          "value": 5.2,
+          "value": 2.528,
           "source": "Matvaretabellen 06.010: 0,8 g per 100 g",
-          "calculation": "650 g × 0,8 ÷ 100 = 5,2 g"
+          "calculation": "316 g × 0,8 ÷ 100 = 2,528 g"
         },
         "g_fat": {
-          "value": 0,
+          "value": 0.0,
           "source": "Matvaretabellen 06.010: 0 g per 100 g",
-          "calculation": "650 g × 0 ÷ 100 = 0 g"
+          "calculation": "316 g × 0 ÷ 100 = 0 g"
         },
         "g_saturated_fat": {
-          "value": 0,
+          "value": 0.0,
           "source": "Matvaretabellen 06.010: 0 g per 100 g",
-          "calculation": "650 g × 0 ÷ 100 = 0 g"
+          "calculation": "316 g × 0 ÷ 100 = 0 g"
         },
         "g_carbohydrate": {
-          "value": 8.45,
+          "value": 4.108,
           "source": "Matvaretabellen 06.010: 1,3 g per 100 g",
-          "calculation": "650 g × 1,3 ÷ 100 = 8,45 g"
+          "calculation": "316 g × 1,3 ÷ 100 = 4,108 g"
         },
         "g_sugar": {
-          "value": 8.45,
+          "value": 4.108,
           "source": "Matvaretabellen 06.010: 1,3 g per 100 g",
-          "calculation": "650 g × 1,3 ÷ 100 = 8,45 g"
+          "calculation": "316 g × 1,3 ÷ 100 = 4,108 g"
         },
         "g_fiber": {
-          "value": 2.6,
+          "value": 1.264,
           "source": "Matvaretabellen 06.010: 0,4 g per 100 g",
-          "calculation": "650 g × 0,4 ÷ 100 = 2,6 g"
+          "calculation": "316 g × 0,4 ÷ 100 = 1,264 g"
         },
         "g_salt": {
-          "value": 0,
+          "value": 0.0,
           "source": "Matvaretabellen 06.010: 0 g per 100 g",
-          "calculation": "650 g × 0 ÷ 100 = 0 g"
+          "calculation": "316 g × 0 ÷ 100 = 0 g"
         },
         "kg_co2e": {
-          "value": 0.3445,
+          "value": 0.16748,
           "source": "P&N Other Vegetables: 0,53 kg CO2e per kg",
-          "calculation": "650 g × 0,53 ÷ 1000 = 0,3445 kg CO2e"
+          "calculation": "316 g × 0,53 ÷ 1000 = 0,16748 kg CO2e"
         },
         "nok": {
-          "value": 69.8,
+          "value": 33.93353846,
           "source": "DB-prisrad (ingredient_price_snapshots 280b70e9, Kassalapp 26.12.2026): «Agurk Norge, 1 stk», Oda, 34,90 kr / (1 stk × 0,325 kg) (107,3846 kr/kg); pris per stykk, 1 stk = 325 g spiselig vekt (Matvaretabellen 06.010), rettes ikke",
-          "calculation": "650 g × 107,3846 kr/kg ÷ 1000 = 69,8 kr"
+          "calculation": "316 g × 107,3846 kr/kg ÷ 1000 = 33,933538 kr"
         },
         "nok_low": {
-          "value": 69.8,
+          "value": 33.93353846,
           "source": "DB-prisrad (ingredient_price_snapshots 280b70e9, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Agurk Norge, 1 stk», Oda, 34,90 kr / (1 stk × 0,325 kg) (107,3846 kr/kg); pris per stykk, 1 stk = 325 g spiselig vekt (Matvaretabellen 06.010), rettes ikke",
-          "calculation": "650 g × 107,3846 kr/kg ÷ 1000 = 69,8 kr"
+          "calculation": "316 g × 107,3846 kr/kg ÷ 1000 = 33,933538 kr"
         },
         "nok_high": {
-          "value": 69.8,
+          "value": 33.93353846,
           "source": "DB-prisrad (ingredient_price_snapshots 280b70e9, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Agurk Norge, 1 stk», Oda, 34,90 kr / (1 stk × 0,325 kg) (107,3846 kr/kg); pris per stykk, 1 stk = 325 g spiselig vekt (Matvaretabellen 06.010), rettes ikke",
-          "calculation": "650 g × 107,3846 kr/kg ÷ 1000 = 69,8 kr"
+          "calculation": "316 g × 107,3846 kr/kg ÷ 1000 = 33,933538 kr"
         }
       }
     },
@@ -634,14 +635,14 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 142.0504,
+      "value": 134.5354,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 142,0504 kcal"
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 134,5354 kcal"
     },
     "g_protein": {
-      "value": 5.2308,
+      "value": 4.5628,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 5,2308 g"
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 4,5628 g"
     },
     "g_fat": {
       "value": 9.7716,
@@ -654,19 +655,19 @@
       "calculation": "Sum over linjene ÷ 4 porsjoner = 2,9311 g"
     },
     "g_carbohydrate": {
-      "value": 7.9761,
+      "value": 6.8906,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 7,9761 g"
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 6,8906 g"
     },
     "g_sugar": {
-      "value": 7.4637,
+      "value": 6.3782,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 7,4637 g"
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 6,3782 g"
     },
     "g_fiber": {
-      "value": 0.7809,
+      "value": 0.4469,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 0,7809 g"
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 0,4469 g"
     },
     "g_salt": {
       "value": 1.688,
@@ -674,24 +675,24 @@
       "calculation": "Sum over linjene ÷ 4 porsjoner = 1,688 g"
     },
     "kg_co2e": {
-      "value": 0.4137985,
+      "value": 0.3695435,
       "source": "Sum av linjenes klimabidrag (se linjene)",
-      "calculation": "1,655194 kg CO2e ÷ 4 porsjoner = 0,413799 kg CO2e"
+      "calculation": "1,478174 kg CO2e ÷ 4 porsjoner = 0,369544 kg CO2e"
     },
     "nok": {
-      "value": 26.947988,
+      "value": 17.98137262,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "107,791953 kr ÷ 4 porsjoner = 26,948 kr"
+      "calculation": "71,92549 kr ÷ 4 porsjoner = 17,981373 kr"
     },
     "nok_low": {
-      "value": 24.2935,
+      "value": 15.32688462,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "97,174002 kr ÷ 4 porsjoner = 24,2935 kr"
+      "calculation": "61,307538 kr ÷ 4 porsjoner = 15,326885 kr"
     },
     "nok_high": {
-      "value": 28.260605,
+      "value": 19.29398962,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "113,042419 kr ÷ 4 porsjoner = 28,2606 kr"
+      "calculation": "77,175958 kr ÷ 4 porsjoner = 19,29399 kr"
     }
   },
   "completeness": {
@@ -700,14 +701,13 @@
     "price": true
   },
   "notes": [
-    "Agurklinjen har notatet «små», men Matvaretabellen har bare én stk-vekt (325 g). Fasiten følger kilden; om «små» bør gi lavere vekt er et faglig spørsmål (Kunnskap, #602).",
     "Matvaretabellens skjemål avviker fra dl-målet for sitronsaft (1 ss = 11 g mot 15 g), olivenolje (10 g mot 13,5 g) og salt (1 ts = 7 g mot 6,5 g). Regelen i ADR 0126 gir dl-målet forrang.",
-    "Masse per porsjon: 279,5125 g. Prisdekning (andel av massen med pris): 100 %.",
+    "Masse per porsjon: 196,0 g. Prisdekning (andel av massen med pris): 100 %.",
     "Sitronsaft og pepper er valgfrie, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).",
-    "«2 små agurker»: Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og pris.",
+    "«2 små agurker»: Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker USDAs vekt av en liten agurk, 158 g. Den gjelder skrelt agurk, for USDA har ingen liten agurk med skall, så vekten er heller lav enn høy.",
     "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",
     "Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.",
     "Klima: Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får klimatallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e). Beviset ligger i databasen og er eksportert til grunnlag/klimabevis.json, så testen ser det (#635).",
-    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 2 stk à 34,90 kr = 69,80 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645)."
+    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 316 g × 107,38 kr/kg = 33,93 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645)."
   ]
 }

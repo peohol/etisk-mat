@@ -18,6 +18,8 @@ spørsmål hver gang, når en annen agent kontrollerer hvert valg.
    avviser `fill_gap` USDA. Kontrolløren får søkene og leter selv. Koden kan ikke avgjøre om en matvare mangler,
    så det siste ordet er kontrollørens.
 2. **Bare næring.** Vekt, spiselig andel og kokt form hentes aldri fra USDA. Domeneskjemaet og databasen avviser det.
+   *(Endret 31.12.2026: vekt kan nå hentes fra USDA som reserve, i koden og ikke gjennom `fill_gap`, se
+   [ADR 20261231-d6v7](20261231-d6v7-usda-som-reserve-for-vekt.md).)*
 3. **En lagret kopi, ikke et live-oppslag.** Vi bruker utgaven SR Legacy (april 2018), som er avsluttet, så tallene
    ikke endrer seg. USDAs live-API krever en egen nøkkel. `import-usda` lager
    `packages/matvaretabellen/src/fixtures/usda-sr-legacy.json` av USDAs CSV-pakke, stopper når en enhet eller kolonne

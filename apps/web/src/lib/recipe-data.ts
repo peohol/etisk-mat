@@ -22,6 +22,7 @@ import {
   cookedFormOfLine,
   currentRecipeReviewDecisions,
   gramPerPieceFor,
+  weightFactsOfLine,
   hasServingRole,
   recipeAllergensOf,
   isFreshNote,
@@ -1359,7 +1360,8 @@ export function pipelineRecipeView(
       slug: ingredient?.slug,
       gramPerPiece: gramPerPieceFor(line, ingredient),
       gramPerCountedUnit: ingredient?.gramPerCountedUnit,
-      densityGramPerMl: (cooked ?? ingredient)?.densityGramPerMl,
+      densityGramPerMl: (cooked ?? (ingredient && weightFactsOfLine(line, ingredient)))
+        ?.densityGramPerMl,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",

@@ -10,10 +10,10 @@
     "ingredients": [
       {
         "ingredientId": "ing-mvt-kikerter",
-        "displayQuantity": 480,
-        "displayUnit": "g",
-        "canonicalQuantity": 480,
-        "canonicalUnit": "g",
+        "displayQuantity": 473,
+        "displayUnit": "ml",
+        "canonicalQuantity": 473,
+        "canonicalUnit": "ml",
         "note": "bløtlagt over natten",
         "optional": false,
         "condition": "tørket",
@@ -170,8 +170,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 480,
-            "displayUnit": "g"
+            "displayQuantity": 473,
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 1,
