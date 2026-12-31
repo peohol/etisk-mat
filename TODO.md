@@ -356,6 +356,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
         mengdene, og leseren kan velge nøyaktige mengder under Konto.
   - [x] Handlelisten viser hele pakninger og stykker.
   - [x] Kunnskap: pakning for kokosmelk og fersk mozzarella, og fremgangsmåte for nye ingredienser og oppskrifter.
+  - [x] Pakningene for kokosmelk og fersk mozzarella virker, også på handlelisten.
   - [ ] Felles evaluering av alle oppskriftene og kort rapport til Peder.
 - [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
   - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.

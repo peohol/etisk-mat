@@ -1,4 +1,4 @@
-import { measuredAmount, packShares, type CandidateLine } from "./candidates";
+import { liquidOf, measuredAmount, packShares, type CandidateLine } from "./candidates";
 import type { IngredientPack } from "./rules";
 
 /**
@@ -45,10 +45,10 @@ export function purchaseNeed(line: CandidateLine, scale: number): PurchaseNeed {
         : null;
   return {
     packs: rule.packs ?? [],
-    shares: packShares(line, amount),
+    shares: packShares(line, scale),
     pieces,
     shortfall: Math.min(SHORTFALL, rule.tolerance.down),
-    ...(line.liquid === "drained" ? { isDrained: true as const } : {}),
+    ...(liquidOf(line) === "drained" ? { isDrained: true as const } : {}),
   };
 }
 
@@ -115,7 +115,8 @@ export function purchaseFor(need: PurchaseNeed): Purchase | null {
     .sort((a, b) => b.covers - a.covers);
   const coverage = new Map(options.map(({ pack, covers }) => [pack, covers]));
   const cost = ({ units, ratio }: Purchase) =>
-    ratio + EXTRA_PACK * units.reduce((sum, { count }) => sum + count, 0);
+    // Litt for lite er like langt unna som litt for mye: til 400 g velges boksen på 400 g, ikke den på 390 g.
+    Math.abs(ratio - 1) + EXTRA_PACK * units.reduce((sum, { count }) => sum + count, 0);
   return packCombinations(options, 1 - shortfall)
     .map((units) => ({
       units,

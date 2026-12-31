@@ -326,7 +326,7 @@ const LIQUID = /(?:melk|fløte|vann|juice|saft|kraft|buljong|vin|eddik)$/iu;
 export const isLiquidName = (name: string): boolean => LIQUID.test(name);
 
 /** Gram per ml som er mulig for det vi måler slik, når tettheten er ukjent: tørkede urter til sirup og salt. */
-const POSSIBLE_DENSITY = { liquid: [0.85, 1.35], other: [0.1, 1.6] } as const;
+export const POSSIBLE_DENSITY = { liquid: [0.85, 1.35], other: [0.1, 1.6] } as const;
 /** Så mye kan vekten avvike fra målet når tettheten er kjent. Skjemål er runde tall. */
 const DENSITY_TOLERANCE = 1.4;
 

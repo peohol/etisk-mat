@@ -95,6 +95,8 @@ export const IngredientQuantityRule = z
     /** Toleransen gjelder også under ⅛ ts. For hevemidler. */
     strictSpoon: z.literal(true).optional(),
     leftover: LeftoverRisk.optional(),
+    /** Oppskrifter oppgir vekten uten væsken varen selges i, uten å si det: 125 g mozzarella er bare osten. */
+    weighedDrained: z.literal(true).optional(),
     /** Kan kjøpes enkeltvis. */
     loose: z.literal(true).optional(),
     packs: z.array(IngredientPack).min(1).optional(),
@@ -186,6 +188,7 @@ export interface LineQuantityRule {
   weightBelow?: { count: number; form?: string | undefined };
   wholeUp?: true;
   leftover: LeftoverRisk;
+  weighedDrained?: true;
   loose?: true;
   packs?: readonly IngredientPack[];
   /** Gruppen linjen holder forholdet i, når den har en. */
@@ -229,7 +232,8 @@ export function lineQuantityRule(
     ingredientRule?.counts?.find((count) => count.unit === unit)?.divisible ??
     (line.countedUnit === undefined ? fallback.divisible : "whole");
   const ratioGroup = recipeRule?.keepRatio?.findIndex((ids) => ids.includes(line.ingredientId));
-  const { weightFrom, weightBelow, pinchMl, strictSpoon, loose, packs } = ingredientRule ?? {};
+  const { weightFrom, weightBelow, pinchMl, strictSpoon, weighedDrained, loose, packs } =
+    ingredientRule ?? {};
   const measure = ingredientRule?.measure ?? fallback.measure;
   const isPrecise =
     recipeRule?.precision === true ||
@@ -248,6 +252,7 @@ export function lineQuantityRule(
     ...(override?.wholeUp ? { wholeUp: true as const } : {}),
     ...(pinchMl ? { pinchMl } : {}),
     ...(strictSpoon ? { strictSpoon } : {}),
+    ...(weighedDrained ? { weighedDrained } : {}),
     ...(loose ? { loose } : {}),
     ...(packs ? { packs } : {}),
     // En presisjonsrett uten egne grupper holder forholdet mellom alle ingrediensene.
