@@ -350,6 +350,8 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
 6. En ny ingrediens får hullene sine (næring, klima, dyrevelferd, pris) i køen som andre
    (`enqueue_gap_tasks`). Oppskrifter som var holdt tilbake, tas med i neste `request_recipe_reruns` når
    næringen er fylt eller avklart som «ikke aktuelt» (`dataComplete` i svaret, ADR 20261226-z9zq).
+7. Når oppskriften er på `main`, får ingrediensen egenskaper for praktiske mengder i `data/quantities/`
+   ([slik gjøres det](../product/praktiske-mengder.md#legge-til-en-ny-oppskrift)). Det går ikke gjennom køen.
 
 ## Andre navn på ingredienser
 

@@ -103,3 +103,6 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 
 Start en arbeidstråd og en egen kontrolltråd når meldingen kommer. Kall `advance_recipe_flow` når runden er
 ferdig; da kommer neste ledd med en gang i stedet for ved neste hele time.
+
+Når kjørings-PR-en med nye oppskrifter er slått sammen, vurderer Kunnskap
+[praktiske mengder](../product/praktiske-mengder.md#legge-til-en-ny-oppskrift) for dem.

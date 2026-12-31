@@ -95,6 +95,28 @@ En pakning som er `documented`, må ha strekkode, og vekten må stemme med prisr
 ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto vekt når den brukes.
 Har pakningen `drainedGrams`, og oppskriften ikke sier om væsken brukes, velges den ikke.
 
+### Faglige valg
+
+Finn en lignende ingrediens i fila og følg den. Avvik fra standarden for kategorien trenger en grunn, og er grunnen ikke
+opplagt, står den i `comment`.
+
+| Type | Valg | Hvorfor |
+|---|---|---|
+| Salt, syre og det som er sterkt | `high`, +15/−25 % | For lite rettes ved bordet, for mye kan ikke tas ut. ±5 % treffer ikke noe skjemål |
+| Hevemidler | `high`, ±15 %, `strictSpoon` | Virkningen følger mengden. De tas aldri i klype |
+| Tørre krydder | `low`, ±25 %, `pinchMl: 0.3` | Et skjemål opp eller ned merkes knapt. En klype er 1/16 ts, også for salt og sterke krydder |
+| Grønnsaker | `low` eller videre, etter hvor mye stykkene varierer | En løk kan veie det dobbelte av en annen |
+| Hermetikk | `low`, +25/−15 %, `leftover: high` | Resten av en åpnet boks blir ofte kastet, så hele bokser er verdt litt avvik oppover |
+| Friske urter og salat | `very_low`, `leftover: high` | Mengden er smak og pynt |
+| Olje og fett | `moderate`, olje ±25 % | Olje til steking tåler mye. I dressing strammes den inn i oppskriften |
+| Mel, ris, pasta, kjøtt og fisk | `moderate` | De bærer retten og energien |
+
+- **`packs`** bare når størrelsen er vanlig i norske butikker, og strekkoden og vekten er kontrollert. Varierer
+  størrelsen mye, som for gulrot, potet og salat, utelates den. Ingredienser som dekker både fersk og frossen vare, får
+  heller ingen.
+- **`packs.unit`** følger varen, ikke antakelsen: les produktnavnet.
+- **`loose`** bare for det man faktisk kan plukke ett av.
+
 ## Unntak i en oppskrift
 
 | Felt | Bruk |
@@ -114,8 +136,18 @@ notatet vises bare ved oppskriftens eget porsjonstall. Ellers regnes det ut fra 
 
 ## Legge til en ny oppskrift
 
-Ingenting er påkrevd. Vurder om nye ingredienser trenger klassifisering, om retten er bakst, og om noe i teksten skal
-stå fast. Kjør så rapporten for oppskriften og les den som en kokk: `pnpm mengder:rapport <del av tittelen>`.
+Oppskriften kan publiseres uten, for da gjelder standarden for kategorien. Kunnskap gjør dette når den er på `main`:
+
+1. Kjør `pnpm mengder:rapport <del av tittelen>`. Linjer merket «ikke klassifisert» får egenskaper i `ingredients.json`.
+2. Er retten bakst, settes `precision`. Pynt, smak og annet som ikke påvirker deigen, får egne `lines`.
+3. Må noe følge hverandre utenom bakst, som olje og eddik i en dressing, brukes `keepRatio`. Blir noe igjen i skålen,
+   som egg til panering, brukes `wholeUp`.
+4. Les steg og notater. Et tall som ikke skal følge porsjonene, og som testen ikke kjenner igjen, føres i `fixedAmounts`.
+   Endres teksten senere, må utdraget følge med.
+5. Les mengdene til 1, 2, 3, 5, 6, 8 og 12 som en kokk: Kan de måles? Er noe for sterkt, for løst eller delt i noe man ikke
+   deler? Rett verdien når grensen er feil. Er grensen riktig og mengden likevel rar, er det motoren: meld det til Dev.
+6. Kjør `pnpm vitest run apps/web/src/data/quantity-rules.test.ts`, og lever i en PR med uavhengig kontroll. Kontrolløren
+   sjekker pakningene mot kilden og leser rapporten på samme måte.
 
 ## Justere motoren
 

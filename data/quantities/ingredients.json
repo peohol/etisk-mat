@@ -99,6 +99,16 @@
       "down": 0.25
     },
     "leftover": "high",
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 225,
+        "drainedGrams": 125,
+        "ean": "7038010072864",
+        "checkedAt": "2026-12-26",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged",
     "comment": "Restene ligger i lake og holder seg kort."
   },
@@ -225,6 +235,15 @@
       }
     ],
     "leftover": "high",
+    "packs": [
+      {
+        "unit": "boks",
+        "netMl": 400,
+        "ean": "7032069728727",
+        "checkedAt": "2026-12-28",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged"
   },
   "ing-kokt-ris": {
