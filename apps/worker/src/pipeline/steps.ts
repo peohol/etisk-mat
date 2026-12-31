@@ -721,7 +721,11 @@ function describeInventedNumbers(
 ): string | null {
   const quantities = [...quantitiesNotInSource(ingredients, extract.steps).values()];
   const steps = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
-  const times = timesAndTemperaturesNotIn(steps, [...extract.steps, ...extract.ingredientLines]);
+  const times = timesAndTemperaturesNotIn(
+    steps,
+    [...extract.steps, ...extract.ingredientLines],
+    [extract.steps],
+  );
   const foreignScales = temperaturesNotInCelsius(steps);
   const problems = [
     quantities.length > 0
