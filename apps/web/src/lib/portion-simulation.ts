@@ -1,26 +1,26 @@
 import { valueForMoney } from "@etisk-mat/scoring";
-import { RECIPE_CATEGORY_DIMENSIONS, type CookedForm, type Recipe } from "@etisk-mat/domain";
 import {
-  FINDING_CATEGORIES,
-  MEAL_PARTS,
-  type FindingCategory,
-  type MealPart,
-  type PortionAssessment,
-  type RecipePortionAssessment,
-  type ReferenceRange,
-} from "@/lib/portion-assessment";
-import {
-  corrected,
-  energyNormalizedServings,
   kcalPerServing,
-  personalFactor,
+  MEAL_PARTS,
+  personalPortionFactor,
   portionSignals,
+  RECIPE_CATEGORY_DIMENSIONS,
   suggestedServings,
   withServings,
-  type EnergyBasis,
+  type MealPart,
   type PortionCase,
+  type PortionRange,
+  type Recipe,
   type SuggestedServings,
-} from "@/lib/portion-models";
+} from "@etisk-mat/domain";
+import {
+  FINDING_CATEGORIES,
+  type FindingCategory,
+  type PortionAssessment,
+  type RecipePortionAssessment,
+} from "@/lib/portion-assessment";
+import { cookedPerPersonGrams, energyBasis, type CookedFormOf } from "@/lib/portion-check";
+import { corrected, energyNormalizedServings } from "@/lib/portion-models";
 import { quantityReport } from "@/lib/quantity-report";
 import type { RecipeView } from "@/lib/recipe-data";
 import { itemsOf } from "@/lib/shopping-list/trips";
@@ -61,7 +61,6 @@ export interface SimulatedDish {
 }
 
 type ViewOf = (recipe: Recipe) => RecipeView;
-type CookedFormOf = (ingredientId: string) => CookedForm | undefined;
 
 function portionOf(recipe: Recipe, viewOf: ViewOf): Portion {
   const view = viewOf(recipe);
@@ -78,32 +77,6 @@ function portionOf(recipe: Recipe, viewOf: ViewOf): Portion {
   };
 }
 
-/** Hvor mye av energien som følger hver person, og hvor mye som deles på dem. */
-export function energyBasis(
-  recipe: Recipe,
-  { view, kcal }: Pick<Portion, "view" | "kcal">,
-): EnergyBasis {
-  const perPersonKcal = recipe.ingredients.reduce(
-    (sum, { gramPerServing }, index) =>
-      gramPerServing === undefined
-        ? sum
-        : sum + (view.ingredientContributions[index]?.nutrients.kcal ?? 0) / recipe.servings,
-    0,
-  );
-  return { perPersonKcal, sharedKcal: (kcal - perPersonKcal) * recipe.servings };
-}
-
-/** Ferdig vekt av tilbehøret hver person får. Tørr ris og pasta regnes om til kokt med Matvaretabellens forhold. */
-export const cookedPerPersonGrams = (
-  { ingredients }: Pick<Recipe, "ingredients">,
-  cookedFormOf: CookedFormOf,
-): number =>
-  ingredients.reduce(
-    (sum, { ingredientId, gramPerServing = 0 }) =>
-      sum + gramPerServing / (cookedFormOf(ingredientId)?.dryFraction ?? 1),
-    0,
-  );
-
 const sidesKcal = ({ eatenWith }: RecipePortionAssessment) =>
   eatenWith.reduce((sum, { kcalPerServing }) => sum + kcalPerServing, 0);
 
@@ -119,7 +92,7 @@ export function simulateDish(
     assessment.corrections.map(({ change }) => change),
   );
   const B = portionOf(right, viewOf);
-  const energy = energyBasis(right, B);
+  const energy = energyBasis(right, B.view)!;
   const portionCase: PortionCase = {
     servings: right.servings,
     energy,
@@ -407,7 +380,7 @@ function personalSection(dishes: readonly SimulatedDish[], references: Reference
             "E",
             (dish: SimulatedDish) =>
               dish.models.E.kcal *
-              personalFactor(
+              personalPortionFactor(
                 target,
                 { ...dish.portionCase, servings: dish.models.E.servings },
                 reference,
@@ -520,7 +493,7 @@ const bothWays = (label: string, error: number, shift: (factor: number) => Shift
   amount: `±${percent(error)}`,
   variants: [1 - error, 1 + error].map(shift),
 });
-const dinnerRange = (label: string, change: (now: ReferenceRange) => ReferenceRange): Scenario => ({
+const dinnerRange = (label: string, change: (now: PortionRange) => PortionRange): Scenario => ({
   label,
   amount: `referanse ${OTHER_DINNER} kcal`,
   variants: [

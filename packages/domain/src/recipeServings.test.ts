@@ -114,11 +114,13 @@ describe("antallets opprinnelse i oppskriften (#674)", () => {
     categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
     ingredients: [],
   } as unknown as Recipe;
+  /** Oppskriften når kilden oppgir de fire porsjonene. */
+  const fromSource = { ...recipe, portions: { source: { servings: 4 } } };
 
   it("merker et anslag, og fjerner merket når kilden oppgir antallet", () => {
     const marked = withServingsOrigin(recipe, {});
     expect(marked.servingsNotInSource).toBe(true);
-    expect(withServingsOrigin(marked, { servings: 4 })).toEqual(recipe);
+    expect(withServingsOrigin(marked, { servings: 4 })).toEqual(fromSource);
   });
 
   it("holder et anslag ute av katalogen til det er godkjent", () => {
@@ -143,15 +145,21 @@ describe("antallets opprinnelse i oppskriften (#674)", () => {
   it("glemmer godkjenningen når oppskriften standardiseres på nytt", () => {
     const approved = withApprovedServingsEstimate(recipe, 6);
     expect(hasUndecidedServings(withServingsOrigin(approved, {}))).toBe(true);
-    expect(withServingsOrigin({ ...approved, servings: 4 }, { servings: 4 })).toEqual(recipe);
+    expect(withServingsOrigin({ ...approved, servings: 4 }, { servings: 4 })).toEqual(fromSource);
   });
 
   it("tar med kildens intervall, uten at antallet er et anslag som må kontrolleres", () => {
     const estimate = withServingsOrigin(recipe, {});
     const ranged = withServingsOrigin(estimate, { servingsText: "Serves 6–8" });
-    expect(ranged).toEqual({ ...recipe, servings: 7, servingsRange: { min: 6, max: 8 } });
+    const range = { min: 6, max: 8 };
+    expect(ranged).toEqual({
+      ...recipe,
+      servings: 7,
+      servingsRange: range,
+      portions: { source: { text: "Serves 6–8", range } },
+    });
     expect(isReadyForCatalog(ranged)).toBe(true);
-    expect(withServingsOrigin({ ...ranged, servings: 4 }, { servings: 4 })).toEqual(recipe);
+    expect(withServingsOrigin({ ...ranged, servings: 4 }, { servings: 4 })).toEqual(fromSource);
   });
 
   it("melder avvik bare når kilden oppgir et annet antall", () => {

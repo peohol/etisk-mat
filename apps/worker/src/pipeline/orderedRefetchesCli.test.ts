@@ -56,6 +56,15 @@ const RECIPE = {
   categories: { meals: ["middag"], servingRoles: ["tilbehor"], dishTypes: [] },
   servings: 2,
   servingsNotInSource: true,
+  portions: {
+    source: {},
+    review: {
+      servings: 2,
+      reason: "Vanlig porsjon.",
+      certainty: "middels",
+      reference: "portion-reference@1.0.0",
+    },
+  },
   ingredients: [{ ingredientId: "ing-smor", unspecifiedQuantity: true, note: "etter smak" }],
   steps: ["Kok potetene."],
   source: {
@@ -207,6 +216,9 @@ describe("handleOrderedRefetches", () => {
       source: { id: "srcmeta-potetmos", retrievedAt: NOW },
     });
     expect(recipe.servingsNotInSource).toBeUndefined();
+    // Vurderingen av porsjonene følger med, og kildens nye ord står ved siden av.
+    expect(recipe.portions?.review).toEqual(RECIPE.portions.review);
+    expect(recipe.portions?.source).toMatchObject({ servings: 4 });
     for (const rel of ["scores", "steps", "instructions"]) {
       expect(existsSync(path.join(baseDir, rel, `${ID}.json`))).toBe(false);
     }

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildCookedFormTable,
   cookedFormFor,
   cookedFormOf,
   cookedFormTable,
   DRY_AND_COOKED_FOODS,
+  COOKED_FORM_FOOD_IDS,
 } from "./cookedForm";
+import { buildCaloriesTable } from "./caloriesTable";
 
 describe("kokt til tørr vare (#932)", () => {
   it("følger kildetallene, regnet for hånd", () => {
@@ -33,7 +34,9 @@ describe("kokt til tørr vare (#932)", () => {
   });
 
   it("stopper når kilden mangler en matvare", () => {
-    expect(() => buildCookedFormTable([], "2026-12-28T00:00:00.000Z")).toThrow();
+    expect(() =>
+      buildCaloriesTable([], "2026-12-28T00:00:00.000Z", COOKED_FORM_FOOD_IDS),
+    ).toThrow();
     const pair = { dryFoodId: "05.212", cookedFoodId: "05.999", faoFoodName: "Rice, boiled" };
     expect(() => cookedFormOf(pair)).toThrow();
   });

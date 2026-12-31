@@ -1,12 +1,11 @@
 import { z } from "zod";
-import { Id, recipeCategoryIds } from "@etisk-mat/domain";
+import { Id, Meal, MEAL_PARTS } from "@etisk-mat/domain";
 
 /* Formatet på den faglige gjennomgangen av porsjonene (docs/plans/porsjonssystem/vurdering.json), som Etisk mat
    Kunnskap skriver og utredningen regner med. Beregnede tall gjentas ikke her: de kommer fra uttrekket. Brukes ikke
    av nettstedet. */
 
 const text = z.string().trim().min(1);
-const Meal = z.enum(recipeCategoryIds("meals"));
 export const Certainty = z.enum(["lav", "middels", "høy"]);
 
 export const FINDING_CATEGORIES = {
@@ -19,14 +18,6 @@ export const FINDING_CATEGORIES = {
 } as const;
 export type FindingCategory = keyof typeof FINDING_CATEGORIES;
 
-/** Hva retten er i måltidet, uavhengig av hvor god den er ernæringsmessig. */
-export const MEAL_PARTS = {
-  selvstendig: "Et helt måltid alene",
-  trenger_tilbehor: "Hoveddelen av et måltid, men trenger noe ved siden av",
-  tilbehor: "Spises sammen med noe annet",
-  annet: "Ikke en del av et hovedmåltid, som dessert, snacks og kaffebakst",
-} as const;
-export type MealPart = keyof typeof MEAL_PARTS;
 const keysOf = <K extends string>(record: Record<K, unknown>) =>
   z.enum(Object.keys(record) as [K, ...K[]]);
 
@@ -42,7 +33,6 @@ const isOrdered = ({ low, reference, high }: z.infer<typeof RangeFields>) =>
   low <= reference && reference <= high;
 const ORDERED = { message: "low ≤ reference ≤ high." };
 const Range = RangeFields.refine(isOrdered, ORDERED);
-export type ReferenceRange = z.infer<typeof Range>;
 
 /** En dokumenterbar feil, slik simuleringen kan rette den. `line` er plassen i ingredienslisten, fra 0. */
 export const CorrectionChange = z.discriminatedUnion("type", [

@@ -1,4 +1,11 @@
-import { EvidenceItem, Ingredient, Recipe, RecipeCategories } from "@etisk-mat/domain";
+import type { z } from "zod";
+import {
+  EvidenceItem,
+  Ingredient,
+  Recipe,
+  RecipeCategories,
+  RecipePortions,
+} from "@etisk-mat/domain";
 import reference from "./pipeline-reference.generated.json";
 
 /** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
@@ -23,9 +30,23 @@ export interface PipelineReference {
   recipeIngredientIds: string[];
   /** Ingrediens-id-ene i oppskrifter til vurdering eller holdt tilbake av manglende ingrediensdata. */
   pendingIngredientIds: string[];
-  /** Kategoriene per oppskrift-id (#825). Databasen har dem ikke, se `withRecipeCategories`. */
+  /** Kategoriene per oppskrift-id (#825). Databasen har dem ikke, se `withRecipeFileData`. */
   recipeCategories: ReadonlyMap<string, RecipeCategories>;
+  /** Kildens ord om porsjonene og vurderingen av dem, per oppskrift-id (ADR 20270101-h4x4). */
+  recipePortions: ReadonlyMap<string, RecipePortions>;
 }
+
+/** Gyldige verdier per oppskrift-id. En ugyldig verdi regnes som om den mangler. */
+const byRecipeId = <T extends z.ZodTypeAny>(
+  schema: T,
+  raw: Record<string, unknown> = {},
+): ReadonlyMap<string, z.infer<T>> =>
+  new Map(
+    Object.entries(raw).flatMap(([id, value]) => {
+      const parsed = schema.safeParse(value);
+      return parsed.success ? [[id, parsed.data as z.infer<T>] as const] : [];
+    }),
+  );
 
 const stringsIn = (raw: unknown[] | undefined): string[] =>
   (raw ?? []).filter((value): value is string => typeof value === "string");
@@ -46,6 +67,7 @@ export function loadPipelineReference(): PipelineReference {
     recipeIngredientIds?: unknown[];
     pendingIngredientIds?: unknown[];
     recipeCategories?: Record<string, unknown>;
+    recipePortions?: Record<string, unknown>;
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
     const parsed = Ingredient.safeParse(raw);
@@ -71,31 +93,30 @@ export function loadPipelineReference(): PipelineReference {
       },
     ];
   });
-  const recipeCategories = new Map(
-    Object.entries(source.recipeCategories ?? {}).flatMap(([id, raw]) => {
-      const parsed = RecipeCategories.safeParse(raw);
-      return parsed.success ? [[id, parsed.data] as const] : [];
-    }),
-  );
   cachedReference = {
     ingredientDrafts,
     adminEvidence,
     reviewable,
     recipeIngredientIds: stringsIn(source.recipeIngredientIds),
     pendingIngredientIds: stringsIn(source.pendingIngredientIds),
-    recipeCategories,
+    recipeCategories: byRecipeId(RecipeCategories, source.recipeCategories),
+    recipePortions: byRecipeId(RecipePortions, source.recipePortions),
   };
   return cachedReference;
 }
 
 /**
- * Legger kategoriene på oppskrifter fra databasen (#825). Fasiten er oppskriftsfila, og databasen lagrer dem
- * ikke, så en rettet kategori gjelder fra neste utrulling, uten migrasjon eller «Gjør synlig».
+ * Legger kategoriene (#825) og vurderingen av porsjonene på oppskrifter fra databasen. Fasiten er oppskriftsfila, og
+ * databasen lagrer dem ikke, så en rettelse gjelder fra neste utrulling, uten migrasjon eller «Gjør synlig». Vurderingen
+ * sier hvilket antall porsjoner den gjelder, så den blandes ikke med en eldre versjon i databasen.
  */
-export function withRecipeCategories(recipes: readonly Recipe[]): Recipe[] {
-  const { recipeCategories } = loadPipelineReference();
+export function withRecipeFileData(recipes: readonly Recipe[]): Recipe[] {
+  const { recipeCategories, recipePortions } = loadPipelineReference();
   return recipes.map((recipe) => {
-    const categories = recipeCategories.get(recipe.externalId ?? recipe.id);
-    return categories ? { ...recipe, categories } : recipe;
+    const id = recipe.externalId ?? recipe.id;
+    const categories = recipeCategories.get(id);
+    const portions = recipePortions.get(id);
+    if (!categories && !portions) return recipe;
+    return { ...recipe, ...(categories ? { categories } : {}), ...(portions ? { portions } : {}) };
   });
 }

@@ -15,6 +15,7 @@
     "leser": [
       "data/pipeline/",
       "data/quantities/",
+      "docs/plans/porsjonssystem/",
       "docs/scoring/fasit/",
       "docs/scoring/value-for-money-simulation.md"
     ]
