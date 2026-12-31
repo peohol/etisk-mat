@@ -53,6 +53,7 @@ kontrollagent ble også valgt bort, for kontrollen vi har, kan gjøre gjennomgan
 
 - En oppskrift med funn koster to agentsvar ekstra, høyst én gang.
 - Auberginepannen og frikadellene er testet som referanser med de samme reglene, sammen med wok, langtidskokt gryte og baking.
-  Ingen av dem er nevnt i instruksene.
+  Auberginepannen står ikke i instruksene. Kjøttkakene der, som er fra forrige versjon, ligner frikadellene, så de prøver
+  bare at enkle retter fortsatt er enkle.
 - Datamodellen er uendret: hva som går samtidig, står i teksten og i nedtellingene. Tilpasning til brukerens egen koketid er
   beskrevet som en mulig videreutvikling i [produktnotatet](../product/guided-cooking-mode.md), men ikke bygget.

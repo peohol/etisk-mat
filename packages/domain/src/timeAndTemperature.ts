@@ -170,8 +170,22 @@ function isSameTemperature(stated: StatedTemperature, source: StatedTemperature)
 
 const sameMinutes = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
 
-/** «Gryten småkoker i 18–22 minutter til sammen»: setningen legger sammen flere steg. */
-const SUM_WORDS = /(?<!\p{L})(?:til sammen|i alt|totalt|igjen)(?!\p{L})/iu;
+/**
+ * Ordene som sier at en tid legger sammen flere steg. De må stå inntil tiden («18–22 minutter til sammen», «totalt 20
+ * minutter»), for «kok opp igjen» og «til sammen seks boller» handler om noe annet.
+ */
+const SUM_BEFORE = /(?<!\p{L})(?:til sammen|i alt|totalt)\s+$/iu;
+const SUM_AFTER = /^\s+(?:til sammen|i alt|totalt|igjen)(?!\p{L})/iu;
+
+/** Står tiden i teksten som en sum? */
+const isWrittenAsSum = (stated: StatedRange, text: string): boolean =>
+  text
+    .split(stated.text)
+    .some(
+      (before, index, parts) =>
+        index < parts.length - 1 &&
+        (SUM_BEFORE.test(before) || SUM_AFTER.test(parts[index + 1] ?? "")),
+    );
 
 /**
  * Er tiden summen av to eller flere tider som følger etter hverandre i kilden? Den som skal starte risen, må vite hvor
@@ -193,12 +207,10 @@ function isSumOfConsecutive(
   );
 }
 
-const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/u);
-
 /**
  * Tidene og temperaturene i `texts` som ikke finnes i `sourceTexts`, slik de står i teksten. Tider
  * sammenlignes på tvers av enheter («90 min» er «1½ time»), og grader regnes om fra Fahrenheit og
- * gassmerke. Et intervall må gjengis helt. En setning som sier at den legger sammen («til sammen», «igjen»), kan oppgi
+ * gassmerke. Et intervall må gjengis helt. En tid teksten sier er en sum («18–22 minutter til sammen»), kan være
  * summen av tider som følger etter hverandre. Ren funksjon.
  */
 export function timesAndTemperaturesNotIn(
@@ -214,9 +226,7 @@ export function timesAndTemperaturesNotIn(
   // Rekkefølgen gjelder både innenfor én kildetekst og fra steg til steg.
   const inOrder = [durations, ...sourceTexts.map(statedDurations)];
   const isAllowedSum = (stated: StatedRange, text: string) =>
-    sentencesOf(text).some(
-      (sentence) => SUM_WORDS.test(sentence) && sentence.includes(stated.text),
-    ) && isSumOfConsecutive(stated, inOrder);
+    isWrittenAsSum(stated, text) && isSumOfConsecutive(stated, inOrder);
   return texts.flatMap((text) => [
     ...statedDurations(text)
       .filter((stated) => !isStated(stated) && !isAllowedSum(stated, text))

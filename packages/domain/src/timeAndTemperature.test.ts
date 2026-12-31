@@ -109,11 +109,18 @@ describe("summen av kildens egne tider (ADR 20261231-h4rj)", () => {
       timesAndTemperaturesNotIn(["Gryten trenger 18–22 minutter til sammen."], source),
     ).toEqual([]);
     expect(timesAndTemperaturesNotIn(["Det er 23–27 minutter igjen."], source)).toEqual([]);
+    expect(timesAndTemperaturesNotIn(["Retten trenger totalt 23–27 minutter."], source)).toEqual(
+      [],
+    );
   });
 
   it("avviser summen uten slike ord, en annen sum og steg som ikke følger etter hverandre", () => {
     const wrong = (text: string) => timesAndTemperaturesNotIn([text], source);
     expect(wrong("La det småkoke i 18–22 minutter.")).toHaveLength(1);
+    expect(wrong("Kok opp igjen, og la det småkoke i 18–22 minutter.")).toHaveLength(1);
+    expect(
+      wrong("Kok opp, og la det småkoke i 18–22 minutter, til det tykner igjen."),
+    ).toHaveLength(1);
     expect(wrong("La det småkoke i 18–22 minutter. Tell til sammen seks boller.")).toHaveLength(1);
     expect(wrong("Gryten trenger 20 minutter til sammen.")).toHaveLength(1);
     expect(wrong("Gryten trenger 15–17 minutter til sammen.")).toHaveLength(1);
