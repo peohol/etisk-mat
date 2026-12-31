@@ -351,6 +351,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
   - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
+  - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
   - [ ] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
@@ -364,7 +365,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
 - [ ] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
       ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
-      Stegene er på plass (#971), og tre er finpusset etterpå. Gjenstår: frittata kjøres på nytt, og Kunnskap kontrollerer visningen.
+      Stegene er på plass (#971, #973, #975). Gjenstår: Kunnskap kontrollerer visningen, sammen med punktet om
+      rolig arbeidsflyt.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.
 
