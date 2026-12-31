@@ -840,7 +840,7 @@ export async function runStandardizeStep(
     withServingsOrigin(
       {
         ...standardization.data,
-        // Vurderingen av porsjonene følger oppskriften når kilden hentes på nytt.
+        // Vurderingen av porsjonene følger oppskriften når kilden hentes på nytt (`withServingsOrigin`).
         ...(existing?.portions ? { portions: existing.portions } : {}),
         ingredients: ingredients.map((line) =>
           withStatedEstimate(withSourceOptional(withSourceRange(line))),

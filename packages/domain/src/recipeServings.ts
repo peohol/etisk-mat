@@ -116,31 +116,43 @@ export function servingsMismatch(
     : `Kilden oppgir ${stated.range ? `et intervall som gir ${stated.servings}` : stated.servings} porsjoner, men oppskriften har ${recipe.servings}. Bruk kildens antall.`;
 }
 
+const sameWords = (a?: string, b?: string): boolean =>
+  a !== undefined && b !== undefined && a.replace(/\s+/g, " ") === b.replace(/\s+/g, " ");
+
+/** Sier kilden det samme om porsjonene som da de ble vurdert? */
+const isSameSource = (before: SourceServings, now: SourceServings): boolean =>
+  sameWords(before.text, now.text) ||
+  (before.servings === now.servings &&
+    before.range?.min === now.range?.min &&
+    before.range?.max === now.range?.max);
+
 /**
- * Setter hvor antallet kommer fra: merker det som anslag når uthentingen ikke fant det i kilden, og regner
- * det ut når kilden oppgir et intervall. Kildens egne ord følger med i `portions.source`. En tidligere godkjenning faller alltid
- * bort: den gjaldt antallet i
- * den forrige standardiseringen.
+ * Setter hvor antallet kommer fra: merker det som anslag når uthentingen ikke fant det i kilden, og regner det ut når kilden
+ * oppgir et intervall. Kildens egne ord følger med i `portions.source`. Sier kilden det samme som da porsjonene ble vurdert,
+ * gjelder vurderingen fortsatt. Et anslag må likevel godkjennes på nytt: det gjaldt mengdene i den forrige standardiseringen.
  */
 export function withServingsOrigin(recipe: Recipe, extract: ExtractedServings): Recipe {
-  const {
-    servingsNotInSource: _origin,
-    servingsEstimateApproved: _approval,
-    servingsRange: _range,
-    ...rest
-  } = recipe;
+  const { portions, ...rest } = withoutServingsOrigin(recipe);
   const stated = sourceServings(extract);
   const source = sourceServingsRecord(extract);
-  // Enhetene («12–14 pannekaker») er lagt inn for hånd, og gjelder så lenge kilden sier det samme.
-  const units = recipe.portions?.source.text === source.text && recipe.portions?.source.units;
-  const known: Recipe = {
-    ...rest,
-    portions: { ...recipe.portions, source: { ...source, ...(units ? { units } : {}) } },
-  };
+  if (portions?.review && isSameSource(portions.source, source)) {
+    const { servingsEstimateApproved: _approval, ...reviewed } = withPortions(rest, portions);
+    return reviewed;
+  }
+  const known: Recipe = { ...rest, portions: { ...portions, source } };
   if (stated === null) return { ...known, servingsNotInSource: true };
   return stated.range
     ? { ...known, servings: stated.servings, servingsRange: stated.range }
     : known;
+}
+
+function withoutServingsOrigin({
+  servingsNotInSource: _origin,
+  servingsEstimateApproved: _approval,
+  servingsRange: _range,
+  ...recipe
+}: Recipe): Recipe {
+  return recipe;
 }
 
 /** Feltene som sier hvor antallet porsjoner kommer fra. */
@@ -198,17 +210,23 @@ export const withApprovedServingsEstimate = (recipe: Recipe, servings: number): 
 
 /**
  * Oppskriften med en ny vurdering av porsjonene. Antallet i vurderingen blir standardporsjonene. Kildens ord står, også når
- * vurderingen ikke gjentar dem.
+ * vurderingen ikke gjentar dem. Oppgir kilden verken antall eller intervall, er antallet et godkjent anslag.
  */
 export function withPortions(
   recipe: Recipe,
   portions: Omit<RecipePortions, "source"> & Partial<Pick<RecipePortions, "source">>,
 ): Recipe {
   const source = portions.source ?? recipe.portions?.source ?? {};
-  return {
-    ...withServings(recipe, portions.review?.servings ?? recipe.servings),
-    portions: { ...portions, source },
-  };
+  const next = { ...recipe, portions: { ...portions, source } };
+  if (portions.review === undefined) return next;
+  const { servings } = portions.review;
+  const reviewed = withoutServingsOrigin(withServings(next, servings));
+  if (source.servings !== undefined) return reviewed;
+  const { range } = source;
+  if (!range) return { ...reviewed, servingsNotInSource: true, servingsEstimateApproved: true };
+  // Kildens intervall vises bare når standardporsjonene ligger i det.
+  const isInRange = servings >= range.min && servings <= range.max;
+  return isInRange ? { ...reviewed, servingsRange: range } : reviewed;
 }
 
 /**

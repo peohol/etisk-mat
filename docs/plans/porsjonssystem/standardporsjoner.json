@@ -180,7 +180,7 @@
   },
   "recipe-arme-riddere": {
     "source": {
-      "text": "2–3 slices",
+      "text": "Servings=    2-3",
       "units": {
         "count": 3,
         "countMin": 2,
@@ -627,7 +627,7 @@
   },
   "recipe-bruschetta": {
     "source": {
-      "text": "servings = depends on loaf size"
+      "text": "servings=depends on loaf size"
     },
     "review": {
       "servings": 8,

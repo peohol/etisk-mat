@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { PORTION_REFERENCE_VERSION } from "./portionReference";
 import type { Recipe } from "./recipe";
+import type { SourceServings } from "./recipePortions";
 import {
   hasUndecidedServings,
   withApprovedServingsEstimate,
@@ -8,6 +10,7 @@ import {
   servingsMismatch,
   sourceServings,
   unsupportedServingsReason,
+  withPortions,
   withServingsOrigin,
 } from "./recipeServings";
 
@@ -160,6 +163,75 @@ describe("antallets opprinnelse i oppskriften (#674)", () => {
     });
     expect(isReadyForCatalog(ranged)).toBe(true);
     expect(withServingsOrigin({ ...ranged, servings: 4 }, { servings: 4 })).toEqual(fromSource);
+  });
+
+  describe("når standardporsjonene er vurdert", () => {
+    const reviewed = (servings: number, source: SourceServings) =>
+      withPortions(recipe, {
+        source,
+        review: {
+          servings,
+          reason: "Test.",
+          certainty: "høy",
+          reference: PORTION_REFERENCE_VERSION,
+        },
+      });
+
+    it("viser kildens intervall bare når antallet ligger i det", () => {
+      const source = { text: "Serves 6–8", range: { min: 6, max: 8 } };
+      expect(reviewed(7, source).servingsRange).toEqual(source.range);
+      const outside = reviewed(4, source);
+      expect(outside.servings).toBe(4);
+      expect(outside.servingsRange).toBeUndefined();
+      expect(outside.portions?.source).toEqual(source);
+    });
+
+    it("er antallet et godkjent anslag bare når kilden ikke oppgir noe", () => {
+      expect(reviewed(4, { text: "Serves 2", servings: 2 }).servingsNotInSource).toBeUndefined();
+      const units = { units: { count: 3, countMin: 2, label: "skiver" } };
+      expect(reviewed(2, units)).toMatchObject({
+        servingsNotInSource: true,
+        servingsEstimateApproved: true,
+      });
+    });
+
+    it("gjelder antallet også når samme kilde leses på nytt", () => {
+      const before = reviewed(4, { text: "servings = 2", servings: 2 });
+      // Modellen gir alltid kildens antall.
+      const again = { ...before, servings: 2 };
+      expect(withServingsOrigin(again, { servingsText: "servings  = 2", servings: 2 })).toEqual(
+        before,
+      );
+      expect(withServingsOrigin(again, { servings: 2 })).toEqual(before);
+    });
+
+    it("gjelder kildens antall når kilden sier noe nytt, og vurderingen er utdatert", () => {
+      const standardized = {
+        ...reviewed(4, { text: "servings = 2", servings: 2 }),
+        servings: 6,
+      };
+      const changed = withServingsOrigin(standardized, {
+        servingsText: "servings = 6",
+        servings: 6,
+      });
+      expect(changed.servings).toBe(6);
+      expect(changed.portions?.source).toEqual({ text: "servings = 6", servings: 6 });
+      expect(changed.portions?.review?.servings).toBe(4);
+    });
+
+    it("beholder tolkningen av enheter, men et anslag må godkjennes på nytt", () => {
+      const source = {
+        text: "Servings=    2-3",
+        units: { count: 3, countMin: 2, label: "skiver" },
+      };
+      const again = withServingsOrigin(
+        { ...reviewed(2, source), servings: 3 },
+        { servingsText: "Servings= 2-3" },
+      );
+      expect(again).toMatchObject({ servings: 2, servingsNotInSource: true, portions: { source } });
+      expect(again.servingsRange).toBeUndefined();
+      expect(hasUndecidedServings(again)).toBe(true);
+    });
   });
 
   it("melder avvik bare når kilden oppgir et annet antall", () => {

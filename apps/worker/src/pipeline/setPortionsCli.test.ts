@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Recipe } from "@etisk-mat/domain";
 import { handleSetPortions } from "./setPortionsCli";
 
 const TS = "2026-12-31T00:00:00.000Z";
@@ -74,6 +75,19 @@ describe("handleSetPortions", () => {
         200, 220,
       ]);
     }
+  });
+
+  it("godtar et antall utenfor kildens intervall, og beholder intervallet som kildens", async () => {
+    const source = { text: "Serves 1–2", range: { min: 1, max: 2 } };
+    await handleSetPortions(baseDir, {
+      gryte: { ...portions, source, review: { ...portions.review, servings: 2 } },
+    });
+    expect((await read("recipes/gryte.json")).recipe.servingsRange).toEqual(source.range);
+    const result = await handleSetPortions(baseDir, { gryte: { ...portions, source } });
+    expect(result.ok).toBe(true);
+    const { recipe: saved } = await read("recipes/gryte.json");
+    expect(Recipe.parse(saved)).toMatchObject({ servings: 4, portions: { source } });
+    expect(saved.servingsRange).toBeUndefined();
   });
 
   it("skriver ingenting når vurderingen mangler begrunnelse", async () => {
