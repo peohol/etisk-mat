@@ -1,6 +1,7 @@
 // Fra oppskriftene til linjer på handlelista. Rene funksjoner, felles for alle handlelistene.
 
-import type { IngredientCategory } from "@etisk-mat/domain";
+import { purchaseNeed, type IngredientCategory, type QuantityMode } from "@etisk-mat/domain";
+import { practicalLinesOf, shownQuantities, type QuantityRecipe } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import { ingredientNameList, upperFirst } from "@/lib/text";
 import type { ShoppingContribution, ShoppingIngredientMeta } from "./aggregate";
@@ -30,34 +31,47 @@ export function ingredientMeta(
   );
 }
 
-/** Rettens linjer til handlelista, med masse og pris for hele oppskriften. */
-export const viewContributions = (
-  view: Pick<RecipeView, "ingredientContributions" | "ingredients">,
-): ShoppingContribution[] =>
-  view.ingredientContributions.map((contribution, index) => {
-    const line = view.ingredients[index];
+/**
+ * Det retten trenger av hver vare når den lages i `scale` ganger oppskriftens mengde: mengdene leseren får se på
+ * oppskriften, i butikkvekt. Alle handlelister regnes herfra.
+ */
+export function recipeContributions(
+  recipe: QuantityRecipe,
+  scale: number,
+  mode: QuantityMode | undefined,
+): ShoppingContribution[] {
+  const lines = practicalLinesOf(recipe);
+  const shown = shownQuantities(recipe, scale, mode);
+  return recipe.ingredientContributions.map((contribution, index) => {
+    const line = recipe.ingredients[index];
+    const amount = shown.lines[index]?.scale ?? scale;
+    const scaled = (value: number | undefined) =>
+      value === undefined ? undefined : value * amount;
     return {
       ingredientId: contribution.ingredientId,
-      grams: contribution.grams,
+      grams: scaled(contribution.grams),
+      ...(lines[index] ? { need: purchaseNeed(lines[index], amount) } : {}),
       ...(line?.estimateBasis !== undefined
         ? { estimate: line.estimatedPortion ? ("portion" as const) : ("calculation" as const) }
         : {}),
-      priceCentralNok: contribution.priceCentralNok,
-      priceLowNok: contribution.priceLowNok,
-      priceHighNok: contribution.priceHighNok,
+      priceCentralNok: scaled(contribution.priceCentralNok),
+      priceLowNok: scaled(contribution.priceLowNok),
+      priceHighNok: scaled(contribution.priceHighNok),
       priceUncorrected: contribution.priceUncorrected,
       priceEstimatedFrom: contribution.priceEstimatedFrom,
     };
   });
+}
 
 /**
  * Bidragene for ingrediensene brukeren mangler. En ingrediens uten masse er med uten mengde og pris.
  */
 export function shoppingContributions(
-  view: Pick<RecipeView, "ingredientContributions" | "ingredients">,
+  recipe: QuantityRecipe,
   missingIngredientIds: readonly string[],
+  mode: QuantityMode | undefined,
 ): ShoppingContribution[] {
-  const all = viewContributions(view);
+  const all = recipeContributions(recipe, 1, mode);
   return missingIngredientIds.flatMap((ingredientId): ShoppingContribution[] => {
     const lines = all.filter((line) => line.ingredientId === ingredientId);
     return lines.length > 0 ? lines : [{ ingredientId }];

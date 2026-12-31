@@ -290,35 +290,43 @@ function smallerPieces(line: CandidateLine, grams: number | undefined): Quantity
   );
 }
 
-/** Hele pakninger. Sammenlignes uten væske når væsken helles av, ellers i netto mengde. */
-function wholePacks(
+/**
+ * Hvor mange av hver pakning mengden tilsvarer, uavrundet. Regnes uten væske når væsken helles av, ellers i netto
+ * mengde. En pakning som ikke kan sammenlignes med linjen, er `null`.
+ */
+export function packShares(
   line: CandidateLine,
   { grams, ml }: { grams?: number; ml?: number },
-  cost: number,
-): QuantityCandidate[] {
-  return (line.rule.packs ?? []).flatMap((pack) => {
-    const { netGrams, netMl, drainedGrams, unit } = pack;
+): (number | null)[] {
+  return (line.rule.packs ?? []).map(({ netGrams, netMl, drainedGrams }) => {
     const drained = line.liquid === "drained" ? drainedGrams : undefined;
     // Er vekten på linjen alt uten væske, kan den bare sammenlignes med en pakning der vi vet hva som er igjen.
     if (line.liquid === "drained" && line.edibleFraction === undefined && drained === undefined)
-      return [];
+      return null;
     const need =
       drained !== undefined && grams !== undefined
         ? grams * (line.edibleFraction ?? 1)
         : netMl !== undefined
           ? ml
           : grams;
-    if (need === undefined) return [];
-    const exact = need / (drained ?? netGrams ?? netMl!);
-    return neighbours(exact, 1).map((quantity) => ({
-      ...candidate(
-        { unit: "stk", countedUnit: unit, exact, cost, reason: "whole_packs" },
-        quantity,
-        0,
-      ),
-      pack,
-    }));
+    return need === undefined ? null : need / (drained ?? netGrams ?? netMl!);
   });
+}
+
+function wholePacks(
+  line: CandidateLine,
+  amount: { grams?: number; ml?: number },
+  cost: number,
+): QuantityCandidate[] {
+  return packShares(line, amount).flatMap((exact, index) =>
+    exact === null
+      ? []
+      : neighbours(exact, 1).map((quantity) => {
+          const pack = line.rule.packs![index]!;
+          const measure = { unit: "stk", countedUnit: pack.unit, exact, cost } as const;
+          return { ...candidate({ ...measure, reason: "whole_packs" }, quantity, 0), pack };
+        }),
+  );
 }
 
 /** Linjen med alt motoren trenger. */
@@ -334,7 +342,10 @@ export interface CandidateLine extends QuantityLine {
  * Massen og volumet mengdene velges fra. Oppgir kilden både vekt og et mål («½ ts (2,3 g)»), gjelder målet for volumet.
  * Regnet fra vekten og tettheten ville ½ ts natron blitt til 0,38 ts.
  */
-function measuredAmount(line: CandidateLine, scale: number): { grams?: number; ml?: number } {
+export function measuredAmount(
+  line: CandidateLine,
+  scale: number,
+): { grams?: number; ml?: number } {
   const amount = scaledMassAndVolume(line, scale);
   if (line.practicalMeasure === undefined) return amount;
   const { quantity, unit } = line.practicalMeasure;

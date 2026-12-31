@@ -2,34 +2,45 @@ import { z } from "zod";
 import { Id } from "@etisk-mat/domain";
 import { servingsNote } from "@/lib/format-servings";
 import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
+import { shownQuantities, type ShownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
+import { shownPerServing } from "@/lib/rounded-portion";
 import { ingredientLine, recipeSummary } from "../present";
 import { ToolInputError, menuTool } from "../tool";
 
 const SECTIONS = {
-  ingredients: (view: RecipeView, scale: number) =>
-    view.ingredients.map((line) => ({ id: line.ingredientId, text: ingredientLine(line, scale) })),
-  steps: (view: RecipeView) => view.instructions,
+  ingredients: (view: RecipeView, shown: ShownQuantities) =>
+    view.ingredients.map(({ ingredientId }, index) => ({
+      id: ingredientId,
+      text: ingredientLine(view, shown, index),
+    })),
+  steps: (view: RecipeView, { stepText }: ShownQuantities) =>
+    view.instructions.map((text) => stepText(text)),
   /** Per porsjon. */
-  nutrition: (view: RecipeView) =>
+  nutrition: (view: RecipeView, shown: ShownQuantities) =>
     view.nutritionRows === null
       ? "ukjent"
       : {
           perServing: Object.fromEntries(
-            view.nutritionRows.map(({ label, amountPerServing, unit, partial }) => [
+            view.nutritionRows.map(({ label, sourceUnit, unit, partial }) => [
               label,
-              `${partial ? "minst" : "ca."} ${fmtQty(amountPerServing)} ${unit}`,
+              `${partial ? "minst" : "ca."} ${fmtQty(
+                shownPerServing(view, shown, ({ nutrients }) => nutrients[sourceUnit]),
+              )} ${unit}`,
             ]),
           ),
           ...(view.nutritionComplete ? {} : { note: "Noen varer mangler tall, så alt er minst." }),
         },
-  environment: (view: RecipeView) =>
+  environment: (view: RecipeView, shown: ShownQuantities) =>
     view.environmentRows === null
       ? "ukjent"
       : Object.fromEntries(
-          view.environmentRows.map(({ label, unit, amountPerServing, partial }) => [
+          view.environmentRows.map(({ label, unit, partial }) => [
             label,
-            `${partial ? "minst" : "ca."} ${formatEnvironmentValue(unit, amountPerServing)} per porsjon`,
+            `${partial ? "minst" : "ca."} ${formatEnvironmentValue(
+              unit,
+              shownPerServing(view, shown, ({ environment }) => environment[unit]),
+            )} per porsjon`,
           ]),
         ),
 } as const;
@@ -40,7 +51,7 @@ export const getRecipesTool = menuTool({
   name: "get_recipes",
   title: "Hent oppskrifter",
   description:
-    "Detaljer om inntil sju oppskrifter. Be bare om delene du trenger. Mengdene regnes om til antall porsjoner.",
+    "Detaljer om inntil sju oppskrifter. Be bare om delene du trenger. Mengdene er alt tilpasset antall porsjoner og lette å måle opp, så gjengi dem som de står.",
   input: z
     .object({
       ids: z.array(Id).min(1).max(7),
@@ -48,7 +59,7 @@ export const getRecipesTool = menuTool({
       servings: z.number().positive().max(100).optional().describe("Uten: oppskriftens eget."),
     })
     .strict(),
-  run({ recipeById }, { ids, include, servings }) {
+  run({ recipeById, recipeFilters }, { ids, include, servings }) {
     const unknown = ids.filter((id) => !recipeById.has(id));
     if (unknown.length > 0) {
       throw new ToolInputError(
@@ -59,6 +70,8 @@ export const getRecipesTool = menuTool({
       const view = recipeById.get(id);
       if (view === undefined) return [];
       const note = servingsNote(view);
+      const scale = (servings ?? view.servings) / view.servings;
+      const shown = shownQuantities(view, scale, recipeFilters.quantityMode);
       return [
         {
           ...recipeSummary(view),
@@ -66,10 +79,7 @@ export const getRecipesTool = menuTool({
           source: view.source.title,
           ...(servings === undefined ? {} : { quantitiesFor: `${servings} porsjoner` }),
           ...Object.fromEntries(
-            [...new Set(include)].map((section) => [
-              section,
-              SECTIONS[section](view, (servings ?? view.servings) / view.servings),
-            ]),
+            [...new Set(include)].map((section) => [section, SECTIONS[section](view, shown)]),
           ),
         },
       ];

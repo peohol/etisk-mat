@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Confidence, LifecycleStatus } from "./common";
 import { foodNamedContainers } from "./generatedSteps";
+import { unclearTextAmounts } from "./practicalQuantity";
 import { RecipeStep } from "./recipeStep";
 import { isStatedDuration, timesAndTemperaturesNotIn } from "./timeAndTemperature";
 
@@ -125,6 +126,16 @@ export function recipeStepGenerationSchemaFor(
       ? stepsNamingContainers(result.steps, ingredientNames)
       : []) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
+    }
+    // En tekst som alt er godkjent, rettes ikke her. Den fanges av testen over alle oppskriftene.
+    for (const { id, text } of fixedTexts ? [] : result.steps) {
+      for (const amount of unclearTextAmounts(text)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["steps"],
+          message: `Steg '${id}' har tallet «${amount}», og det er uklart om det skal følge antall porsjoner. Skriv mengden med enhet («1,5 liter vann»), størrelsen med det den gjelder («en form på 2 liter»), eller sløyf tallet.`,
+        });
+      }
     }
     if (recipeTexts !== undefined) {
       for (const message of inventedStepNumbers(result.steps, recipeTexts, recipeSteps)) {

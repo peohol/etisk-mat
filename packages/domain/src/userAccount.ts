@@ -43,6 +43,13 @@ export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
 export const RecipeSortDirection = z.enum(["desc", "asc"]);
 export type RecipeSortDirection = z.infer<typeof RecipeSortDirection>;
 
+/**
+ * Hvordan mengdene vises når en oppskrift lages til et annet antall porsjoner (#998): tilpasset det som er lett å måle
+ * og bruke opp, eller regnet rett fra porsjonene.
+ */
+export const QuantityMode = z.enum(["practical", "exact"]);
+export type QuantityMode = z.infer<typeof QuantityMode>;
+
 /** Lagrede standardvalg for oppskriftsfiltrering (speiler filtrene i RecipesList). */
 export const RecipeFilterPreferences = z.object({
   sort: RecipeSortKey.default("relevance"),
@@ -56,6 +63,8 @@ export const RecipeFilterPreferences = z.object({
    * beholder sin egen kcal til brukeren ev. oppgir et mål der).
    */
   applyTargetKcalAsDefault: z.boolean().default(false),
+  /** Gjelder alle oppskrifter. Ligger her fordi det hører til porsjonene, som kaloritallet. */
+  quantityMode: QuantityMode.default("practical"),
   /**
    * Valgte kategorier per dimensjon. Leses med `savedCategoryChoices`, som tåler id-er fra før #825 og
    * kategorier som er tatt ut, så et gammelt valg aldri gjør preferansene ugyldige.

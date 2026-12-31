@@ -2,14 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   INGREDIENT_CATEGORY_LABELS_NB,
-  isEstimatedPortion,
   portionWeighing,
-  isMetricInSource,
-  practicalMeasure,
-  presentIngredientLine,
   withPresentedDetails,
 } from "@etisk-mat/domain";
-import type { Ingredient, IngredientCategory, Recipe, RecipeStep } from "@etisk-mat/domain";
+import type { Ingredient, IngredientCategory, RecipeStep } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import {
@@ -23,10 +19,15 @@ import {
   type GlobalSubstitutionView,
 } from "@/lib/preferences/global-substitutions";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import { amountText, approximateAmountText } from "@/lib/format-quantity";
+import { cookChoices } from "@/lib/cook-link";
+import { energyScaleFactor } from "@/lib/energy-scaling";
 import { portionCount } from "@/lib/format-servings";
-import { publishedRecipes } from "@/lib/recipe-data";
-import { buildLineUnitCycle } from "@/lib/recipe-line-units";
+import {
+  measuredAmountText,
+  shownQuantities,
+  type ShownQuantities,
+} from "@/lib/practical-quantities";
+import { publishedRecipeViewBySlug, publishedRecipes, type RecipeView } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { recipeEquipmentGroups } from "@/lib/step-containers";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
@@ -52,29 +53,6 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
   ...published.ingredientDrafts.map((ingredient) => [ingredient.id, ingredient] as const),
 ]);
 
-/**
- * Mengden som på oppskriftssiden. En anslått porsjon («ca. 220 g» ris) sier hvor mye man trenger. Et annet
- * beregningsanslag er ikke noe man skal måle opp (ADR 0054).
- */
-function lineAmount(
-  line: Recipe["ingredients"][number],
-  ingredient: Ingredient | undefined,
-  isEstimate: boolean,
-  scale: number,
-): string | undefined {
-  if (isEstimate) {
-    return isEstimatedPortion(line) && line.displayQuantity !== undefined && line.displayUnit
-      ? approximateAmountText(line.displayQuantity * scale, line.displayUnit)
-      : undefined;
-  }
-  const measure = ingredient && practicalMeasure(line, ingredient);
-  const [option] = buildLineUnitCycle(
-    { ...line, practicalMeasure: measure, isMetricInSource: isMetricInSource(line) },
-    scale,
-  );
-  return option && amountText(option);
-}
-
 /** «Finn frem»-steget med innholdet i lista, så opplesingen sier det samme som skjermen viser. */
 const withGatherList = (
   steps: readonly RecipeStep[],
@@ -95,31 +73,28 @@ const withGatherList = (
  * så brukeren slipper å løpe frem og tilbake på kjøkkenet.
  */
 function buildGatherGroups(
-  recipe: Recipe,
-  scale: number,
+  view: RecipeView,
+  shown: ShownQuantities,
+  weighings: readonly (string | undefined)[],
   lineSubstitutions: ReadonlyMap<number, LineSubstitutionView>,
   globalSubstitutions: ReadonlyMap<number, GlobalSubstitutionView>,
 ): GatherGroup[] {
   const byCategory = new Map<IngredientCategory, GatherGroup["items"]>();
-  recipe.ingredients.forEach((line, position) => {
-    const ingredient = ingredientsById.get(line.ingredientId);
-    const category: IngredientCategory = ingredient?.category ?? "annet";
-    const name = ingredient?.canonicalName ?? line.ingredientId;
-    const presented = presentIngredientLine(line, name);
-    const quantity = lineAmount(line, ingredient, presented.estimateBasis !== undefined, scale);
+  view.ingredients.forEach((line, position) => {
+    const weighing = weighings[position];
     const substitutions = lineSubstitutions.get(position);
     const globalSubstitution = globalSubstitutions.get(position);
-    const items = byCategory.get(category) ?? [];
+    const items = byCategory.get(line.category) ?? [];
     items.push({
       position,
-      name: presented.name,
-      quantity,
-      note: [presented.details, portionWeighing(line)].filter(Boolean).join(", ") || undefined,
+      name: line.lineName,
+      quantity: measuredAmountText(line, shown.lines[position]!),
+      note: [shown.noteOf(position), weighing].filter(Boolean).join(", ") || undefined,
       optional: line.optional,
       ...(substitutions !== undefined ? { substitutions } : {}),
       ...(globalSubstitution !== undefined ? { globalSubstitution } : {}),
     });
-    byCategory.set(category, items);
+    byCategory.set(line.category, items);
   });
 
   return [...byCategory.entries()]
@@ -135,12 +110,13 @@ export default async function CookPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ rett?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ slug }, { rett }] = await Promise.all([params, searchParams]);
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   // Inkluderer oppskrifter admin har godkjent i appen (ADR 0082), så veiledet matlaging finner dem.
   const recipe = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
-  if (recipe === undefined) {
+  const view = await publishedRecipeViewBySlug(slug);
+  if (recipe === undefined || !view) {
     notFound();
   }
 
@@ -179,12 +155,20 @@ export default async function CookPage({
   );
 
   // Dagen låses når matlagingen starter, så en middag som blir ferdig etter midnatt, hører til riktig dag.
-  const plannedDish = await plannedDishFor(recipe.id, [rett].flat()[0]);
+  const plannedDish = await plannedDishFor(recipe.id, [query.rett].flat()[0]);
   const settings = plannedDish && (await loadCalendarSettings());
-  const servings = plannedDish?.portions.servings ?? recipe.servings;
+  const chosen = cookChoices(query);
+  const servings = plannedDish?.portions.servings ?? chosen.servings ?? recipe.servings;
+  const shown = shownQuantities(
+    view,
+    (servings / recipe.servings) *
+      energyScaleFactor(chosen.targetKcal ?? null, view.energyPerServingKcal),
+    chosen.quantityMode ?? userPrefs?.recipeFilters.quantityMode,
+  );
   const gatherGroups = buildGatherGroups(
-    recipe,
-    servings / recipe.servings,
+    view,
+    shown,
+    recipe.ingredients.map(portionWeighing),
     lineSubstitutions,
     globalSubstitutions,
   );
@@ -193,11 +177,11 @@ export default async function CookPage({
     <CookingMode
       recipeSlug={recipe.slug}
       recipeTitle={recipe.title}
-      steps={withGatherList(withPresentedDetails(steps), gatherGroups)}
+      steps={withGatherList(shown.steps(withPresentedDetails(steps)), gatherGroups)}
       portionsNote={
         servings === recipe.servings
           ? undefined
-          : `Lista er regnet for ${portionCount(servings)}. Står det mengder i teksten til et steg, gjelder de ${portionCount(recipe.servings)}.`
+          : `Mengdene er regnet for ${portionCount(servings)}.`
       }
       gatherGroups={gatherGroups}
       equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}

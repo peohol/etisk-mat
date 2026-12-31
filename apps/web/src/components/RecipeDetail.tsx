@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
@@ -34,6 +34,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { Notes } from "@/components/Notes";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
+import { cookHref } from "@/lib/cook-link";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { ServerPreferences } from "@/lib/preferences/types";
@@ -51,10 +52,12 @@ import {
   estimateText,
   fmtQty,
   formatEnvironmentValue,
+  packSizeText,
 } from "@/lib/format-quantity";
 import { portionWord, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
-import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
+import { shownQuantities } from "@/lib/practical-quantities";
+import { per100gFactor, shownPerServing } from "@/lib/rounded-portion";
 import type { NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
 import type { EntityImageView } from "@/lib/image-format";
 import { HeroPhoto } from "@/components/entity-image/HeroPhoto";
@@ -64,13 +67,7 @@ import {
   RecipeAdminFooter,
 } from "@/components/recipe-admin/RecipeAdminTools";
 import type { RecipeAdminData } from "@/components/recipe-admin/types";
-import {
-  buildLineUnitCycle,
-  lineComplementaryAside,
-  lineUnitKey,
-  nextLineUnit,
-  selectedLineOption,
-} from "@/lib/recipe-line-units";
+import { lineComplementaryAside, nextLineUnit, selectedLineOption } from "@/lib/recipe-line-units";
 import { recipeEquipmentGroups } from "@/lib/step-containers";
 import { commaList, ingredientNameList, lowerFirst, upperFirst } from "@/lib/text";
 
@@ -266,10 +263,13 @@ function GlobalSubstitutionNote({
 /** Navnet på linjen med det som hører til: notat, «valgfritt», andre mål og bytter. */
 function IngredientLineText({
   line,
+  note,
   name = line.lineName,
   asides,
 }: {
   line: RecipeView["ingredients"][number];
+  /** Notatet med mengdene for valgt antall porsjoner. */
+  note: string | undefined;
   name?: string;
   /** Små opplysninger etter navnet. Tomme hoppes over. */
   asides: readonly (string | null)[];
@@ -283,10 +283,10 @@ function IngredientLineText({
           (valgfritt)
         </span>
       ) : null}
-      {line.note ? (
+      {note ? (
         <span className="em-faint" style={{ fontSize: 12 }}>
           {" "}
-          · {line.note}
+          · {note}
         </span>
       ) : null}
       {asides.filter(Boolean).map((aside) => (
@@ -352,8 +352,6 @@ export function RecipeDetail({
   // skille de to strukturelt-`stk`-alternativene (ADR 0123). Utelatt ⇒ linjens egen, oppgitte visning.
   const [units, setUnits] = useState<Record<number, string>>({});
   const [why, setWhy] = useState<ExplanationSubject | null>(null);
-  // Strukturerte, handlingsrettede steg (uten «finn fram»-stegene som dekkes av egne seksjoner).
-  const structuredSteps = instructionSteps(guidedSteps ?? []);
   const equipmentGroups = recipeEquipmentGroups(recipe.equipment, guidedSteps ?? []);
   // Næringsvisning: per porsjon (standard) eller per 100 g av retten. Faneknapp-veksling (ADR 0102).
   const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");
@@ -388,27 +386,20 @@ export function RecipeDetail({
   const servingsNoteText = servingsNote(recipe);
   const servingsCaveat = servingsNoteText ? <p className="em-faint">{servingsNoteText}</p> : null;
 
-  // Brukeren måler opp de AVRUNDEDE ingrediensmengdene som vises i ingredienslisten – ikke de
-  // underliggende eksakte tallene. Per-porsjon-kortene beregnes derfor fra de avrundede mengdene, så
-  // de reflekterer det man faktisk lager. Per linje: avrundingsforhold = avrundet(vist mengde)/vist
-  // mengde (enhets-uavhengig). Følger både kcal-mål (energiskala) og valgt antall porsjoner.
-  const lineRatios = recipe.ingredients.map((line, index) => {
-    // Avrund den SAMME mengden (i den SAMME effektive enheten) som ingredienslista viser, så de
-    // avrundede bidragene matcher det man faktisk måler opp (Codex P2, nå generalisert til alle enheter).
-    const option = selectedLineOption(buildLineUnitCycle(line, scale), units[index]);
-    return roundingRatio(option);
-  });
+  // Mengdene leseren måler opp (#998). Ingredienser, steg, næring, miljø og pris bygger alle på dem, så tallene per
+  // porsjon gjelder det man faktisk lager, uansett hvilken enhet hver linje vises i.
+  const { quantityMode } = prefs.recipeFilters;
+  const shown = useMemo(
+    () => shownQuantities(recipe, scale, quantityMode),
+    [recipe, scale, quantityMode],
+  );
+  const lineFactors = shown.lines.map(({ factor }) => factor);
+  const structuredSteps = shown.steps(instructionSteps(guidedSteps ?? []));
+  const plainSteps = (texts: readonly string[]) => texts.map((text) => shown.stepText(text));
 
-  // Per-porsjon-verdi for et nærings-/miljøtall, summert fra per-linje-bidragene med avrunding.
-  const perServingFromContributions = (
-    pick: (contribution: RecipeView["ingredientContributions"][number]) => number | undefined,
-  ): number =>
-    correctedPerServing(
-      recipe.ingredientContributions.map(pick),
-      lineRatios,
-      energyScale,
-      recipe.servings,
-    );
+  // Per-porsjon-verdi for et nærings-/miljøtall, summert fra per-linje-bidragene.
+  const perServingFromContributions = (pick: Parameters<typeof shownPerServing>[2]): number =>
+    shownPerServing(recipe, shown, pick, energyScale);
 
   // Når brukeren har oppgitt et kcal-mål, kan avrundingen av mengdene gi et lite avvik mellom ønsket
   // og faktisk kcal per porsjon. Da markerer vi energiraden med en asterisk og forklarer i en fotnote.
@@ -448,7 +439,7 @@ export function RecipeDetail({
     };
   };
 
-  // Per porsjon: fra de AVRUNDEDE, kcal-/porsjons-skalerte per-linje-bidragene (som før).
+  // Per porsjon: fra mengdene leseren måler opp.
   const perServingNutritionRows: NutritionRow[] | null = recipe.nutritionRows
     ? recipe.nutritionRows.map((row) =>
         toNutritionRow(
@@ -458,9 +449,20 @@ export function RecipeDetail({
         ),
       )
     : null;
-  // Per 100 g av retten: rettens iboende sammensetning (uavhengig av porsjonsvalg/kcal-mål).
+  // Per 100 g av retten. Endrer seg bare når blandingen gjør det, fordi mengdene er praktiske.
   const per100gNutritionRows: NutritionRow[] | null = recipe.nutritionRows
-    ? recipe.nutritionRows.map((row) => toNutritionRow(row, row.amountPer100g, false))
+    ? recipe.nutritionRows.map((row) =>
+        toNutritionRow(
+          row,
+          row.amountPer100g *
+            per100gFactor(
+              recipe.ingredientContributions.map(({ nutrients }) => nutrients[row.sourceUnit]),
+              recipe.ingredientContributions.map(({ grams }) => grams),
+              lineFactors,
+            ),
+          false,
+        ),
+      )
     : null;
   const activeNutritionRows =
     nutritionMode === "perServing" ? perServingNutritionRows : per100gNutritionRows;
@@ -503,20 +505,22 @@ export function RecipeDetail({
   // Per-linje prisoppdeling fra de indeks-justerte bidragene (én rad per oppskriftslinje med pris).
   const portionFactor = recipe.servings > 0 ? energyScale / recipe.servings : 0;
   const priceBreakdownLines = recipe.ingredientContributions
-    .map((contribution, index) => ({ contribution, ratio: lineRatios[index] ?? 1 }))
+    .map((contribution, index) => ({ contribution, factor: lineFactors[index] ?? 1 }))
     .filter(({ contribution }) => contribution.priceCentralNok != null)
-    .map(({ contribution, ratio }) => ({
+    .map(({ contribution, factor }) => ({
       name: contribution.name,
-      measuredGrams: Math.round((contribution.grams ?? 0) * scale * ratio),
-      lowPerServing: portionFactor * (contribution.priceLowNok ?? 0) * ratio,
-      highPerServing: portionFactor * (contribution.priceHighNok ?? 0) * ratio,
-      centralPerServing: portionFactor * (contribution.priceCentralNok ?? 0) * ratio,
+      measuredGrams: Math.round((contribution.grams ?? 0) * scale * factor),
+      lowPerServing: portionFactor * (contribution.priceLowNok ?? 0) * factor,
+      highPerServing: portionFactor * (contribution.priceHighNok ?? 0) * factor,
+      centralPerServing: portionFactor * (contribution.priceCentralNok ?? 0) * factor,
       estimatedFrom: contribution.priceEstimatedFrom,
     }))
     .sort((a, b) => b.centralPerServing - a.centralPerServing);
 
-  const calculationNotes = recipe.ingredients.flatMap(({ lineName, calculationNote }) =>
-    calculationNote === undefined ? [] : [`${upperFirst(lineName)}: ${calculationNote}`],
+  const calculationNotes = recipe.ingredients.flatMap(({ lineName, calculationNote }, index) =>
+    calculationNote === undefined
+      ? []
+      : [`${upperFirst(lineName)}: ${shown.lineText(index, calculationNote)}`],
   );
 
   const coatingLines = recipe.ingredients.filter((line) => line.coating !== undefined);
@@ -579,7 +583,14 @@ export function RecipeDetail({
   // oppskrift), så handlingsraden utelates der.
   const actionsRow = adminPreview ? null : (
     <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6, alignItems: "center" }}>
-      <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
+      <Link
+        href={cookHref(recipe.slug, {
+          ...(servings === recipe.servings ? {} : { servings }),
+          ...(targetKcal === null ? {} : { targetKcal }),
+          ...(quantityMode === "practical" ? {} : { quantityMode }),
+        })}
+        className="em-btn em-btn--primary"
+      >
         <Icon name="play" size={15} mono /> Start veiledning
       </Link>
       {favorite ? (
@@ -750,40 +761,23 @@ export function RecipeDetail({
                   {group.name ? <h3 className="em-ingsection">{group.name}</h3> : null}
                   {group.items.map(({ line, index }) => {
                     // Uten mengde å måle opp (ADR 0054), også når mengden bare er et beregningsanslag.
-                    const estimate = estimateText(line, scale);
-                    if (
-                      line.displayQuantity === undefined ||
-                      line.displayUnit === undefined ||
-                      estimate !== null
-                    ) {
+                    const { options, scale: lineScale } = shown.lines[index]!;
+                    const note = shown.noteOf(index);
+                    const estimate = estimateText(line, lineScale);
+                    const current = selectedLineOption(options, units[index]);
+                    if (current === null || estimate !== null) {
                       return (
                         <div className="em-ingline" key={index}>
                           <span className="em-ingline__q em-mono" aria-hidden="true" />
                           <IngredientLineText
                             line={line}
+                            note={note}
                             name={upperFirst(line.lineName)}
                             asides={[estimate]}
                           />
                         </div>
                       );
                     }
-                    // Vekslesekvens (Fase 6 / ADR 0119): alle gyldige visningsenheter for linjen ved
-                    // gjeldende skala (g↔ml↔ts↔ss↔stk ut fra tetthet/standardvekt), med 60 ml-regelen
-                    // og delenhet-semantikken (ADR 0099) innebygd i domenet.
-                    const options = buildLineUnitCycle(line, scale);
-                    const current =
-                      selectedLineOption(options, units[index]) ??
-                      ({
-                        unit: line.displayUnit,
-                        key: lineUnitKey(line.displayUnit, line.countedUnit),
-                        label: line.countedUnit ?? line.displayUnit,
-                        quantity: line.displayQuantity * scale,
-                        quantityMin:
-                          line.displayQuantityMin !== undefined
-                            ? line.displayQuantityMin * scale
-                            : undefined,
-                        derived: false,
-                      } as const);
                     const canCycle = options.length > 1;
                     // Avrundede, tetthets-/standardvekt-utledede mål får «~».
                     const approximate = current.derived ? "~" : "";
@@ -791,12 +785,15 @@ export function RecipeDetail({
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
-                    const asideMeasure = lineComplementaryAside(options, current.key);
+                    // En hel pakning sier vekten selv: «3 bokser … à 400 g».
+                    const asideMeasure = current.pack
+                      ? null
+                      : lineComplementaryAside(options, current.key);
                     const aside =
                       asideMeasure != null
                         ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, displayQuantityFormat(asideMeasure))} ${asideMeasure.unit}`
                         : null;
-                    const countedWeight = countedWeightText(line, scale);
+                    const countedWeight = countedWeightText(line, lineScale);
                     return (
                       <div className="em-ingline" key={index}>
                         <span
@@ -826,11 +823,12 @@ export function RecipeDetail({
                         </button>
                         <IngredientLineText
                           line={line}
+                          note={note}
                           asides={[
-                            aside,
+                            current.pack ? packSizeText(current.pack) : aside,
                             countedWeight,
                             line.coating?.counted === "part"
-                              ? `ca. ${fmtQty(line.coating.grams * scale)} g fester seg (anslag)`
+                              ? `ca. ${fmtQty(line.coating.grams * lineScale)} g fester seg (anslag)`
                               : line.coating?.counted === "all"
                                 ? "alt fester seg (anslag)"
                                 : line.coating
@@ -860,9 +858,9 @@ export function RecipeDetail({
                 <p className="em-faint">Slik er mengdene regnet: {calculationNotes.join(". ")}.</p>
               ) : null}
               <p className="em-faint">
-                Trykk på enheten for å veksle mellom alle gyldige mål (g/ml/ts/ss/stk) for linjen.
-                «~»-tall er anslag utledet fra tetthet eller standardvekt; volum↔volum regnes om
-                uten ingrediensdata.
+                Trykk på enheten for å bytte mål. Mengden er den samme. «~» betyr omtrent, regnet
+                fra en vanlig vekt for varen. Vil du ha mengdene regnet helt nøyaktig, kan du velge
+                det under <Link href="/konto#mengder">Konto</Link>.
                 {recipe.ingredients.some((line) => line.displayQuantityMin !== undefined)
                   ? " Der kilden oppgir et intervall («2–3»), er næring, miljø og pris regnet med høyeste verdi."
                   : null}
@@ -896,18 +894,18 @@ export function RecipeDetail({
             <>
               {recipe.preparationSteps.length > 0 ? (
                 <Section title="Forberedelser">
-                  <StepList steps={recipe.preparationSteps} />
+                  <StepList steps={plainSteps(recipe.preparationSteps)} />
                 </Section>
               ) : null}
               {recipe.cookingSteps.length > 0 ? (
                 <Section title="Tilbereding">
-                  <StepList steps={recipe.cookingSteps} />
+                  <StepList steps={plainSteps(recipe.cookingSteps)} />
                 </Section>
               ) : null}
             </>
           ) : (
             <Section title="Fremgangsmåte">
-              <StepList steps={recipe.steps} />
+              <StepList steps={plainSteps(recipe.steps)} />
             </Section>
           )}
 

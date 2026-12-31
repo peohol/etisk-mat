@@ -53,7 +53,10 @@ describe("pris per spiselig kilo på nettsiden (#645)", () => {
     const expected = (0.2 * nokPerKg) / 0.46;
     expect(view.priceUncorrectedIngredients).toEqual([]);
     expect(view.priceBreakdown?.[0]?.costPerServingNok).toBeCloseTo(expected, 6);
-    expect(shoppingContributions(view, [MELON])[0]?.priceCentralNok).toBeCloseTo(expected, 6);
+    expect(shoppingContributions(view, [MELON], "exact")[0]?.priceCentralNok).toBeCloseTo(
+      expected,
+      6,
+    );
     const shown = ingredientEdiblePrice(
       ingredientPriceView(MELON)!,
       edibleFractionOf(MELON, SEED_BORROW_EXPANSION),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PlannedDish, ShoppingPurchase } from "@etisk-mat/domain";
-import { shoppingAmount } from "./aggregate";
+import { lineQuantityRule, type PlannedDish, type ShoppingPurchase } from "@etisk-mat/domain";
+import { boughtAmount, shoppingAmount } from "./aggregate";
 import { applyChange, shoppingChanges, type CalendarChange } from "./changes";
 import { calendarTrips, itemsOf, type ShoppingRecipe } from "./trips";
 
@@ -11,21 +11,34 @@ const SUNDAY = "2027-01-03";
 const SATURDAY = 6;
 
 type Line = [id: string, grams: number | undefined, kr?: number];
+/** Bare bønnene og løken har kjente kjøpsenheter: bokser à 400 g, og løse løk på 100 g. */
+const SOLD_AS: Record<string, object> = {
+  bønner: { packs: [{ unit: "boks", netGrams: 400, basis: "judged" }] },
+  rødløk: { loose: true },
+};
 const recipe = (id: string, servings: number, lines: Line[]) =>
   ({
     id,
     slug: id,
     title: id,
     servings,
-    ingredients: lines.map(([ingredientId]) => ({
+    ingredients: lines.map(([ingredientId, grams]) => ({
       ingredientId,
       purchaseName: ingredientId,
       category: "grønnsak",
+      ...(grams === undefined ? {} : { displayUnit: "g", displayQuantity: grams }),
+      ...(ingredientId === "rødløk" ? { gramPerPiece: 100 } : {}),
+      quantityRule: lineQuantityRule(
+        { ingredientId, category: "grønnsak" },
+        { name: ingredientId, basis: "judged", ...SOLD_AS[ingredientId] },
+        undefined,
+      ),
     })),
     ingredientContributions: lines.map(([ingredientId, grams, priceCentralNok]) => ({
       ingredientId,
       name: ingredientId,
       grams,
+      nutrients: {},
       priceCentralNok,
     })),
   }) as unknown as ShoppingRecipe;
@@ -43,6 +56,14 @@ const RECIPES = new Map(
       ["løk", 100, 2.5],
       ["løk", 50, 1.25],
       ["ris", 150, 6],
+    ]),
+    recipe("gryterett", 4, [
+      ["bønner", 500, 25],
+      ["rødløk", 150, 6],
+    ]),
+    recipe("bønnesalat", 2, [
+      ["bønner", 250, 12.5],
+      ["rødløk", 50, 2],
     ]),
   ].map((view) => [view.id, view]),
 );
@@ -78,6 +99,7 @@ function build(
     recipeById: RECIPES,
     purchases,
     pantry: new Set(pantry),
+    quantityMode: "exact",
   });
 }
 /** «løk 350 g», med ✓ foran det som er krysset av. */
@@ -143,6 +165,26 @@ describe("handlelista fra kalenderen", () => {
     expect(added!.alreadyBought).toEqual({
       løk: [{ dishId: "suppe", ingredientId: "løk", grams: 200 }],
     });
+  });
+
+  it("runder summen av rettene opp til hele pakninger og stykker, med prisen for det man kjøper", () => {
+    const salad = dish("bønnesalat", FRIDAY);
+    const [one] = build([salad]);
+    expect(rows(one)).toEqual([
+      "Bønner 1 boks à 400 g (du trenger 250 g)",
+      "Rødløk 1 stk (ca. 100 g)",
+    ]);
+    // 400 g bønner à 50 kr/kg og én løk til 4 kr.
+    expect(one!.list.totalCentralNok).toBeCloseTo(24);
+
+    const [both] = build([dish("gryterett", TODAY), salad]);
+    // 500 + 250 g er to bokser, ikke tre. Halvannen og en halv løk er to.
+    expect(rows(both)).toEqual(["Bønner 2 bokser à 400 g", "Rødløk 2 stk (ca. 200 g)"]);
+    expect(both!.list.totalCentralNok).toBeCloseTo(48);
+
+    const [partly] = build([dish("gryterett", TODAY), salad], { purchases: buy(one, "bønner") });
+    expect(partly!.list.groups[0]!.items[0]).toMatchObject({ checked: false, boughtGrams: 250 });
+    expect(boughtAmount(partly!.list.groups[0]!.items[0]!)).toBe("1 boks à 400 g");
   });
 
   it("setter det brukeren har hjemme for seg, uten pris i summen", () => {

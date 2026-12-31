@@ -47,6 +47,29 @@ annet som telles, går mot nærmeste fem over 10 og nærmeste ti over 30.
 
 Et intervall («200–250 g») beholdes, med samme mål i begge ender. Høyeste verdi brukes i beregningene, som ellers.
 
+## Hvor mengdene brukes
+
+`shownQuantities` i `apps/web/src/lib/practical-quantities.ts` er den eneste veien fra oppskrift til visning. Den gir
+linjene, notatene og stegene for ett porsjonstall, og én faktor per linje som næring, miljø og pris følger. Bytter leseren
+enhet, er den fysiske mengden den samme. Matlagingsmodusen får porsjoner, kaloritall og innstilling i adressen, og en
+planlagt rett får porsjonene fra kalenderen. Skårene bygger på oppskriftens egne mengder og endres ikke av porsjonstallet.
+
+Leseren kan velge «Nøyaktige mengder» under Konto. Da regnes mengdene rett ut, med inntil tre siffer.
+
+## Innkjøp
+
+Handlelista (`recipeContributions` og `aggregateShoppingList`) starter med mengdene leseren ser i oppskriften. Behovet
+fra alle rettene på handleturen legges sammen uavrundet, og først summen gjøres om til det man kjøper (`purchase.ts`):
+
+- **`loose`:** hele stykker. En halv løk i to retter blir én løk.
+- **`packs`:** hele pakninger. Finnes flere størrelser, velges den blandingen som gir minst til overs uten mange små.
+- **Ingen av delene:** behovet i gram. Vi gjetter aldri på en pakning.
+- Mangler det 5 % eller mindre (eller ingrediensens egen toleranse, når den er strengere), kjøpes det ikke en til.
+- Blir 10 % eller mer av pakningen til overs, står behovet med: «1 pose à 500 g (du trenger 300 g)».
+- Prisen på lista gjelder det man kjøper. Pris per porsjon i oppskriften gjelder fortsatt det man bruker.
+
+Kryss på lista gjelder behovet per rett i gram, så de følger retten når den flyttes.
+
 ## Klassifisere en ingrediens
 
 Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler noe, gjelder standarden for kategorien.
@@ -79,8 +102,8 @@ ikke. Hermetikk sammenlignes i avrent vekt når væsken helles av, og i netto ve
 
 Skriv mengder med enhet («1,5 liter vann», «eller 2 små auberginer»). Da følger de porsjonene. Er mengden den samme
 som på ingredienslinjen, vises linjens mengde. Tid, temperatur, størrelse, «per filet» og forhold står fast. Stopper
-testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser skal ikke stå i
-notatet. Det regnes ut.
+testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser i
+notatet vises bare ved oppskriftens eget porsjonstall. Ellers regnes det ut fra `packs`.
 
 ## Legge til en ny oppskrift
 
@@ -105,4 +128,6 @@ konteksten, må lagre den sammen med retten, ellers kan en planlagt rett endre s
 - Salt og syre har noe videre toleranse enn 5 %, fordi ⅓ og ⅔ ts ikke finnes i vanlige skjesett.
 - Skaleringen er lineær. Krydder, salt og kokevann i store mengder justeres ikke ekstra.
 - Steketid og størrelse på formen endres ikke med porsjonstallet.
+- Handlelista viser pakninger bare for ingredienser med `packs`. Prisraden kjenner ofte en pakningsvekt, men ikke om
+  varen selges i boks, pose eller løsvekt, og ikke om pakningen er vanlig.
 - En linje uten kjent vekt kan ikke byttes til gram.

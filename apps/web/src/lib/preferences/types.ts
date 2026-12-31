@@ -41,6 +41,7 @@ export const DEFAULT_RECIPE_FILTERS: RecipeFilterPreferences = {
   sortDir: "desc",
   targetKcal: null,
   applyTargetKcalAsDefault: false,
+  quantityMode: "practical",
   meals: [],
   servingRoles: [],
   dishTypes: [],

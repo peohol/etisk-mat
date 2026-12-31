@@ -10,10 +10,14 @@ import {
   type IsoDate,
   type PlannedDish,
 } from "@etisk-mat/domain";
-import { fmtQty } from "@/lib/format-quantity";
 import { formatDay } from "@/lib/meal-calendar/dates";
 import { upperFirst } from "@/lib/text";
-import { shoppingAmount, type ShoppingItem, type ShoppingListView } from "./aggregate";
+import {
+  boughtAmount,
+  shoppingAmount,
+  type ShoppingItem,
+  type ShoppingListView,
+} from "./aggregate";
 import { itemsOf, type CalendarTrip } from "./trips";
 
 /** En endring brukeren er i ferd med å gjøre i kalenderen. */
@@ -68,8 +72,10 @@ export function tripTitle(
 }
 
 const amountOf = (item: ShoppingItem) => shoppingAmount(item) ?? "etter behov";
-const boughtOf = ({ checked, boughtGrams }: ShoppingItem) =>
-  checked ? "handlet" : boughtGrams ? `${fmtQty(boughtGrams)} g handlet` : null;
+const boughtOf = (item: ShoppingItem) => {
+  const amount = item.checked ? "" : boughtAmount(item);
+  return amount === null ? null : `${amount} handlet`.trim();
+};
 
 /** «Ris 150 g (handlet)» */
 function describe(item: ShoppingItem): string {

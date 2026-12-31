@@ -15,6 +15,7 @@ import { ConnectedAgents, type ConnectedAgentView } from "./ConnectedAgents";
 import { DeleteAccount } from "./DeleteAccount";
 import { LoginForm } from "./LoginForm";
 import { Passkeys, type PasskeyView } from "./Passkeys";
+import { QuantitySetting } from "./QuantitySetting";
 import { SubstitutionPreferences } from "./SubstitutionPreferences";
 import { ThemeSetting } from "./ThemeSetting";
 import { loadPreferences } from "./preferences-actions";
@@ -147,6 +148,8 @@ export default async function KontoPage({
 
             <ThemeSetting />
 
+            <QuantitySetting serverInitial={serverInitial} />
+
             {passkeys ? <Passkeys passkeys={passkeys} /> : null}
 
             {agents.length > 0 ? <ConnectedAgents agents={agents} /> : null}
@@ -161,8 +164,18 @@ export default async function KontoPage({
         ) : (
           <>
             <LoginForm next={neste} passkeys={await arePasskeysEnabled()} />
-            <div style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}>
+            <div
+              style={{
+                maxWidth: 420,
+                marginInline: "auto",
+                width: "100%",
+                display: "flex",
+                flexDirection: "column",
+                gap: 18,
+              }}
+            >
               <ThemeSetting />
+              <QuantitySetting serverInitial={null} />
             </div>
           </>
         )}

@@ -2,7 +2,14 @@
    desimaltall (f.eks. 166,6 g) som er upraktiske å veie og måle. Vi runder derfor visningstallet til
    et fast antall gjeldende siffer (significant figures), så det blir pent og håndterbart. */
 
-import { fractionText, quantityText, type DisplayUnit } from "@etisk-mat/domain";
+import {
+  countedUnitText,
+  fractionText,
+  quantityText,
+  type DisplayUnit,
+  type IngredientPack,
+  type Purchase,
+} from "@etisk-mat/domain";
 import type { EnvironmentUnit } from "@etisk-mat/scoring";
 import type { RecipeIngredientView } from "@/lib/recipe-data";
 import type { LineUnitOption } from "@/lib/recipe-line-units";
@@ -82,6 +89,39 @@ export function countedWeightText(
 ): string | null {
   if (edible) return `ca. ${fmtQty(edible.grams * scale)} g ${edible.without}`;
   return dryGrams === undefined ? null : `ca. ${fmtQty(dryGrams * scale)} g tørr`;
+}
+
+/** Størrelsen på én pakning: «à 400 g». */
+export const packSizeText = ({
+  netGrams,
+  netMl,
+}: Pick<IngredientPack, "netGrams" | "netMl">): string =>
+  `à ${netGrams === undefined ? `${netMl} ml` : `${netGrams} g`}`;
+
+/** Så stor del må bli til overs av hele pakninger før lista også sier hva man trenger. */
+const NOTABLE_SURPLUS = 1.1;
+
+/**
+ * Det man kjøper: «3 bokser à 400 g», «3 stk (ca. 450 g)». Blir en god del til overs, står behovet med, så man ser om
+ * det man har hjemme er nok: «1 pose à 500 g (du trenger 300 g)». Behovet regnes på samme måte som vekten på
+ * pakningen, altså med væsken i boksen. `grams` er behovet i gram, og utelates når bare antallet skal vises.
+ */
+export function purchaseText({ units, ratio }: Purchase, grams?: number): string {
+  const amount = units
+    .map(({ count, pack }) =>
+      pack ? `${count} ${countedUnitText(pack.unit, count)} ${packSizeText(pack)}` : `${count} stk`,
+    )
+    .join(" og ");
+  if (grams === undefined) return amount;
+  if (units.some(({ pack }) => pack === undefined))
+    return `${amount} (${approximateAmountText(grams * ratio, "g")})`;
+  if (ratio < NOTABLE_SURPLUS) return amount;
+  const unit = units[0]?.pack?.netGrams === undefined ? "ml" : "g";
+  const bought = units.reduce(
+    (sum, { count, pack }) => sum + count * (pack?.netGrams ?? pack?.netMl ?? 0),
+    0,
+  );
+  return `${amount} (du trenger ${fmtQty(bought / ratio)} ${unit})`;
 }
 
 /** En anslått mengde: «ca. 220 g». */

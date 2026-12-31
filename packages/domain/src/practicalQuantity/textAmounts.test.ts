@@ -36,8 +36,9 @@ describe("notater", () => {
     expect(shown(note, 1, { ownLine: 0 })).toBe(note);
   });
 
-  it("viser aldri antall bokser, men beholder hva man gjør med væsken", () => {
-    expect(shown("1 boks, med væsken", 1, { ownLine: 1 })).toBe("med væsken");
+  it("viser ikke kildens antall bokser når retten skaleres, men beholder hva man gjør med væsken", () => {
+    expect(shown("1 boks, med væsken", 1, { ownLine: 1 })).toBe("1 boks, med væsken");
+    expect(shown("1 boks, med væsken", 3, { ownLine: 1 })).toBe("med væsken");
     expect(shown("1 boks", 2, { ownLine: 1 })).toBe("");
   });
 

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { recipeViews } from "@/lib/recipe-data.fixtures";
+import { measuredAmountText, shownQuantities, type QuantityRecipe } from "./practical-quantities";
+import { shownPerServing } from "./rounded-portion";
+
+const viewOf = (title: string) => recipeViews.find((view) => view.title.startsWith(title))!;
+const amounts = (view: (typeof recipeViews)[number], scale: number, mode?: "exact") => {
+  const shown = shownQuantities(view, scale, mode);
+  return Object.fromEntries(
+    view.ingredients.map((line, index) => [
+      line.name,
+      measuredAmountText(line, shown.lines[index]!),
+    ]),
+  );
+};
+
+const PORRIDGE = viewOf("Havregrøt");
+
+describe("shownQuantities", () => {
+  it("viser samme mengde i steget som på ingredienslinjen", () => {
+    const shown = shownQuantities(PORRIDGE, 2.6);
+    const texts = PORRIDGE.ingredients.map((line, index) => ({
+      amount: measuredAmountText(line, shown.lines[index]!),
+      isOats: /havregryn/iu.test(line.name),
+    }));
+    const oats = texts.find(({ isOats }) => isOats)!.amount!;
+    // 45 g × 2,6 = 117 g, som veies som 120 g.
+    expect(oats).toBe("120 g");
+    expect(shown.stepText("Vei opp 45 g havregryn.")).toBe("Vei opp 120 g havregryn.");
+  });
+
+  it("regner nøyaktig når leseren har valgt det", () => {
+    const line = PORRIDGE.ingredients.find(({ name }) => /havregryn/iu.test(name))!;
+    expect(amounts(PORRIDGE, 2.6, "exact")[line.name]).toBe("117 g");
+  });
+
+  it("gir samme fysiske mengde i alle enhetene på en linje", () => {
+    for (const view of recipeViews) {
+      const shown = shownQuantities(view, 2.6);
+      view.ingredients.forEach((line, index) => {
+        const { options } = shown.lines[index]!;
+        const grams = options.find(({ unit }) => unit === "g")?.quantity;
+        const ml = options.find(({ unit }) => unit === "ml")?.quantity;
+        if (grams === undefined || ml === undefined || !line.densityGramPerMl) return;
+        expect(Math.abs(grams / ml / line.densityGramPerMl - 1), line.name).toBeLessThan(0.01);
+      });
+    }
+  });
+
+  it("lar næringen følge det leseren måler opp", () => {
+    const line = (grams: number, kcal: number) => ({
+      view: { displayQuantity: grams, displayUnit: "g", isMetricInSource: true },
+      contribution: { grams, nutrients: { kcal }, environment: {} },
+    });
+    const { quantityRule } = PORRIDGE.ingredients[0]!;
+    const lines = [line(45, 170), line(100, 50)];
+    const recipe = {
+      servings: 1,
+      ingredients: lines.map(({ view }) => ({ name: "a", quantityRule, ...view })),
+      ingredientContributions: lines.map(({ contribution }) => contribution),
+    } as unknown as QuantityRecipe & (typeof recipeViews)[number];
+    const shown = shownQuantities(recipe, 2.6);
+    // 117 g blir 120 g, og 260 g blir 250 g: (170 × 120/45 + 50 × 250/100) ÷ 2,6 porsjoner.
+    const perServing = shownPerServing(recipe, shown, ({ nutrients }) => nutrients.kcal);
+    expect(shown.lines.map(({ options: [first] }) => first!.quantity)).toEqual([120, 250]);
+    expect(perServing).toBeCloseTo((170 * (120 / 45) + 50 * 2.5) / 2.6, 6);
+  });
+});

@@ -96,7 +96,7 @@ export function CalendarTripList({
       {list.itemCount > 0 ? (
         <ShoppingNotes
           list={list}
-          amounts="Mengdene er regnet om til gram fra oppskriftene, for porsjonene du har valgt i kalenderen, og summert på tvers av rettene."
+          amounts="Mengdene er summert på tvers av rettene, for porsjonene du har valgt i kalenderen, og rundet opp til hele pakninger og stykker når vi vet hvordan varen selges."
         />
       ) : null}
     </section>

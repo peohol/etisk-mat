@@ -352,9 +352,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#998](https://github.com/peohol/etisk-mat/issues/998), høy, ADR 20261231-jedn):
   - [x] Motoren, filformatet med kontroll, og rapporten over alle publiserte oppskrifter.
   - [ ] Kunnskap: egenskaper for ingrediensene og unntak for oppskriftene i `data/quantities/`.
-  - [ ] Oppskriftssiden, matlagingsmodusen, notater, steg, næring, miljø og pris bruker de praktiske mengdene.
-  - [ ] Handlelisten viser hele pakninger og stykker, og brukerens KI-agent får de samme mengdene.
-  - [ ] Innstillingen «Praktiske mengder» eller «Nøyaktige mengder».
+  - [x] Oppskriftssiden, matlagingsmodusen, notater, steg, næring, miljø, pris og brukerens KI-agent bruker de praktiske
+        mengdene, og leseren kan velge nøyaktige mengder under Konto.
+  - [x] Handlelisten viser hele pakninger og stykker.
 - [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
   - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.

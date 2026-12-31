@@ -302,14 +302,14 @@ describe("get_recipes", () => {
   });
 
   it("sier hvor mye som er igjen uten væske, som nettsiden (#910)", async () => {
-    // 420 g × 0,61 = 256 g bønner, og 128 g til halvparten av porsjonene. Vises med to gjeldende siffer.
+    // 15 oz er 425 g. 425 × 0,61 = 259 g bønner, og 130 g til halvparten. Anslaget vises med to gjeldende siffer.
     const texts = async (servings: number) => {
       const [recipe] = await call("get_recipes", { ids: [RICE_AND_BEANS], servings });
       return recipe.ingredients.map(({ text }: { text: string }) => text);
     };
     const full = recipeViews.find(({ id }) => id === RICE_AND_BEANS)!.servings;
     expect(await texts(full)).toContain(
-      "420 g hermetiske svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)",
+      "425 g hermetiske svarte bønner (1 boks, hell av væsken; ca. 260 g uten væske)",
     );
     expect((await texts(full / 2)).join()).toContain("ca. 130 g uten væske");
   });

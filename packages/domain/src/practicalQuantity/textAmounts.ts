@@ -8,7 +8,7 @@ import {
   SINGLE,
 } from "../quantityNotation";
 import type { DisplayUnit } from "../units";
-import { countedUnitOf, countedUnitText } from "./countedUnits";
+import { COUNTED_UNITS, countedUnitOf, countedUnitText } from "./countedUnits";
 import { nearestPracticalAmount, type PracticalQuantity } from "./engine";
 import type { QuantityLine } from "./line";
 
@@ -22,7 +22,7 @@ export type TextAmountRole =
   | "scales"
   /** Er mengden på en ingredienslinje, og viser det linjen viser. */
   | "line"
-  /** Antall pakninger. Regnes fra mengden på linjen, så teksten viser det ikke. */
+  /** Antall pakninger. Regnes fra mengden på linjen når retten skaleres, så teksten viser det ikke da. */
   | "pack"
   /** Tid, størrelse, forhold og mengde per stykk eller person. */
   | "fixed"
@@ -60,7 +60,7 @@ const PACK_WORD =
   /^(?:boks(?:er)?|pakker?|poser?|kartong(?:er)?|begre?|flasker?|tuber?|bunt(?:er)?|esker?|kurver?|nett)(?!\p{L})/iu;
 /** Tid, temperatur, størrelse, andel og energi. */
 const NOT_AN_AMOUNT =
-  /^\s*(?:cm|mm|centimeter|millimeter|min(?:utt(?:er|ene)?)?|sek(?:und(?:er)?)?|timer?|døgn|dager?|uker?|°|grader|%|prosent|[×x]|kcal|watt|w)(?!\p{L})|^\s*[°%×]/iu;
+  /^\s*(?:cm|mm|centimeter|millimeter|min(?:utt(?:er|ene)?)?|sek(?:und(?:er)?)?|timer?|døgn|dager?|uker?|°|grader|%|prosent|[×x]|kcal|watt|w|ganger?|omganger?|runder?|lag|sider?)(?!\p{L})|^\s*[°%×]/iu;
 const ABOUT = String.raw`(?:(?:minst|omtrent|ca\.?|cirka|rundt|drøyt|knapt)\s*)?$`;
 /** «25 × 35 cm», «à 400 g», «steg 3», og størrelsen på utstyr og emner: «saktekoker på 3,5 liter», «boller på 1 ss». */
 const FIXED_BEFORE = new RegExp(
@@ -212,6 +212,17 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
   });
 }
 
+const ANY_COUNTED_LINE = COUNTED_UNITS.map((countedUnit) => ({ countedUnit }));
+
+/**
+ * Tallene i en ny tekst der vi ikke kan vite om de skal følge porsjonene. Brukes når teksten skrives, så den kan rettes
+ * med en gang. Testen over alle oppskriftene gjør det samme med ingredienslinjene som kontekst.
+ */
+export const unclearTextAmounts = (text: string): string[] =>
+  findTextAmounts(text, { lines: ANY_COUNTED_LINE })
+    .filter(({ role }) => role === "unknown")
+    .map((amount) => amount.text);
+
 /** Tallet slik det skrives i løpende tekst: «1½», «0,5», «250». */
 export function quantityNumberText(
   quantity: number,
@@ -303,8 +314,8 @@ const displayUnitFor = (
 };
 
 /**
- * Teksten med mengdene for valgt porsjonstall. Uendret når ingenting er skalert, bortsett fra at antall pakninger ikke
- * vises: «1 boks, med væsken» blir «med væsken». Ren funksjon.
+ * Teksten med mengdene for valgt porsjonstall. Uendret når ingenting er skalert. Ellers vises ikke antall pakninger:
+ * «1 boks, med væsken» blir «med væsken», og linjen selv sier hvor mange bokser det er. Ren funksjon.
  */
 export function scaleTextAmounts(
   text: string,
@@ -318,12 +329,13 @@ export function scaleTextAmounts(
   let position = 0;
   for (const amount of findTextAmounts(text, context)) {
     if (amount.start < position) continue;
+    if (isOriginal) break;
     if (amount.role === "pack") {
       result += text.slice(position, amount.start);
       position = amount.end + (/^\s*[,;]?\s*/u.exec(text.slice(amount.end))?.[0].length ?? 0);
       continue;
     }
-    if (isOriginal || (amount.role !== "scales" && amount.role !== "line")) continue;
+    if (amount.role !== "scales" && amount.role !== "line") continue;
     const shown = amountTextFor(amount, scaling, own?.factor ?? 1);
     result += `${text.slice(position, amount.start)}${shown}`;
     position = amount.end;

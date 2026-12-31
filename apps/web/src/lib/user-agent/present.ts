@@ -2,15 +2,14 @@ import { ALLERGEN_LABELS_NB, type RecipeAllergens } from "@etisk-mat/domain";
 import { DETAIL_DIMENSIONS, displayedScoreValue, scoreState } from "@etisk-mat/ui";
 import { priceEstimateLabel } from "@/lib/format-price";
 import {
-  amountText,
   countedWeightText,
   estimateText,
   fmtQty,
   formatEnvironmentValue,
 } from "@/lib/format-quantity";
 import { servingsLabel } from "@/lib/format-servings";
-import type { RecipeIngredientView, RecipeView } from "@/lib/recipe-data";
-import { buildLineUnitCycle } from "@/lib/recipe-line-units";
+import { measuredAmountText, type ShownQuantities } from "@/lib/practical-quantities";
+import type { RecipeView } from "@/lib/recipe-data";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 /* Oppskriftene slik agenten får dem: korte, avrundet som på nettstedet og med forbeholdene i selve verdien, så de
@@ -99,14 +98,20 @@ export function recipeSummary(view: RecipeView) {
 }
 
 /**
- * «400 g fersk spinat», «smør til steking (regnet med ca. 9 g)» eller «420 g svarte bønner (1 boks, hell av væsken; ca.
- * 260 g uten væske)», skalert til antall porsjoner og med samme ord som på nettsiden.
+ * «400 g fersk spinat», «smør til steking (regnet med ca. 9 g)» eller «420 g svarte bønner (hell av væsken; ca. 260 g
+ * uten væske)», for valgt antall porsjoner og med samme mengder og ord som på nettsiden.
  */
-export function ingredientLine(line: RecipeIngredientView, scale: number): string {
-  const estimate = estimateText(line, scale);
-  const [option] = estimate === null ? buildLineUnitCycle(line, scale) : [];
-  const quantity = option && amountText(option);
-  const details = [line.note, estimate, countedWeightText(line, scale), line.calculationNote]
+export function ingredientLine(view: RecipeView, shown: ShownQuantities, index: number): string {
+  const line = view.ingredients[index]!;
+  const shownLine = shown.lines[index]!;
+  const estimate = estimateText(line, shownLine.scale);
+  const quantity = estimate === null ? measuredAmountText(line, shownLine) : undefined;
+  const details = [
+    shown.noteOf(index),
+    estimate,
+    countedWeightText(line, shownLine.scale),
+    line.calculationNote && shown.lineText(index, line.calculationNote),
+  ]
     .filter(Boolean)
     .join("; ");
   return [
