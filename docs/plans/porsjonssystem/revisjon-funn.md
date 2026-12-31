@@ -87,7 +87,7 @@ spiselige andel: gulrot i laksen med chilisaus og i gulrotsuppen, og poteten i p
 |---|---|---:|---:|---|---|---|
 | Spagetti med laks, fløtesaus og dill | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels | **ja** |
 | Ris med tofu, mandler og cashewnøtter | ris | 120 g | 95 g | Kildens eget volummål (½ kopp = 1,2 dl) og Matvaretabellen 05.305: 80 g per dl tørr basmatiris | middels | nei |
-| Koshary med ris, linser, makaroni og tomatsaus | pasta | 82,9 g | 92 g | FAO/INFOODS Density Database 2.0: kort makaroni, rå, 0,39 g/ml | middels | nei |
+| Koshary med ris, linser, makaroni og tomatsaus | pasta | 82,9 g | 92 g | FAO/INFOODS Density Database 2.0: kort makaroni, rå, 0,39 g/ml. Matvaretabellen går normalt foran, men har bare «Pasta, naturell» (35 g per dl) og dekker ikke denne formen (ADR 0083) | middels | nei |
 | Fiskegryte med potet, paprika og tomat | potet | 200 g | 738 g | USDA FoodData Central, SR Legacy: stor potet med skall 369 g | middels | **ja** |
 | Karrigryte med potet og kikerter | liten løk | 160 g | 70 g | USDA FoodData Central, SR Legacy: liten løk 70 g | middels | **ja** |
 | Falafel | tørkede kikerter | 480 g | 379 g | Kildens eget volummål (2 kopper = 4,7 dl) og Matvaretabellen 06.091: 80 g per dl tørre kikerter | middels | nei |
