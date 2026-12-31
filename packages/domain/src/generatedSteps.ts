@@ -1,5 +1,11 @@
 import { splitEstimatedNote } from "./cookingFat";
-import { coveredEquipmentIds, equipmentMentionedInText, equipmentTypeOf } from "./equipment";
+import {
+  coveredEquipmentIds,
+  EQUIPMENT_VOCABULARY,
+  equipmentMentionedInText,
+  equipmentTypeOf,
+} from "./equipment";
+import { equipmentCount } from "./equipmentCategory";
 import { practicalMeasure } from "./ingredientLinePresentation";
 import type { RecipeIngredient } from "./recipe";
 import { RecipeStep, type StepIngredientRef } from "./recipeStep";
@@ -14,6 +20,7 @@ import { isRedundantSensoryCue } from "./sensoryCue";
  *  - Ferdighetstegn bare når de sier noe mer enn instruksen.
  *  - Koblinger mellom stegene som peker på noe som finnes.
  *  - Kokekar, boller og ovn som står i teksten, men ikke på utstyret til steget.
+ *  - Antallet når stegene bruker flere like ting samtidig («3 boller»).
  * Rene funksjoner.
  */
 
@@ -28,6 +35,14 @@ export function deriveRecipeEquipment(steps: readonly Pick<RecipeStep, "equipmen
   return [
     ...new Set(steps.flatMap(({ equipment }) => equipment.map((name) => name.trim()))),
   ].filter((name) => name.length > 0);
+}
+
+/** Den samlede utstyrsoversikten i et ferdig stegsett: det «finn frem»-steget lister, med antall. */
+export function gatheredEquipment(
+  steps: readonly Pick<RecipeStep, "kind" | "equipment">[],
+): string[] {
+  const gather = steps.find(({ kind }) => kind === "gather_equipment");
+  return gather ? [...gather.equipment] : deriveRecipeEquipment(steps);
 }
 
 /** Mengden kokken skal måle opp på linjen, eller `undefined` når kilden ikke oppgir noen. */
@@ -88,6 +103,47 @@ function withMentionedEquipment(steps: readonly RecipeStep[]): RecipeStep[] {
   });
 }
 
+/** Utstyr en oppskrift kan trenge flere av, med mønsteret for at teksten tar i bruk en ny. */
+const COUNTABLE = EQUIPMENT_VOCABULARY.flatMap(({ id, label, plural }) =>
+  plural === undefined
+    ? []
+    : [
+        {
+          id,
+          label,
+          plural,
+          taken: new RegExp(
+            `(?<!\\p{L})(?:i|på)\\s+(?:(?:en|ei|et)|(hver sin|hvert sitt))\\s+(?:\\p{L}+\\s+){0,3}?${label}(?!\\p{L})`,
+            "giu",
+          ),
+        },
+      ],
+);
+
+/**
+ * Utstyrsoversikten med nok av hver ting. «Ha dem i en bolle» og senere «i en annen bolle» er to boller, selv om begge
+ * stegene har «bolle» på utstyret sitt. Teksten avgjør: den ubestemte formen tar i bruk en ny, og «bollen» er den samme.
+ */
+function withEnoughOfEach(equipment: readonly string[], texts: readonly string[]): string[] {
+  const text = texts.join("\n");
+  return COUNTABLE.reduce<string[]>(
+    (names, { id, label, plural, taken }) => {
+      const needed = [...text.matchAll(taken)].reduce(
+        (sum, [, pair]) => sum + (pair === undefined ? 1 : 2),
+        0,
+      );
+      const listed = names.filter((name) => equipmentTypeOf(name)?.entry.id === id);
+      const missing = needed - listed.reduce((sum, name) => sum + equipmentCount(name), 0);
+      // Står ingen av typen på lista, har den et eget navn der («ildfast form» for «form»).
+      if (listed.length === 0 || missing <= 0) return names;
+      const plain = names.find((name) => name.trim().toLowerCase() === label);
+      if (plain === undefined) return [...names, missing === 1 ? label : `${missing} ${plural}`];
+      return names.map((name) => (name === plain ? `${missing + 1} ${plural}` : name));
+    },
+    [...equipment],
+  );
+}
+
 /** Hele stegsettet slik det lagres: «finn frem» først, deretter stegene slik de ble skrevet. */
 export function completeGeneratedSteps(
   steps: readonly RecipeStep[],
@@ -97,10 +153,10 @@ export function completeGeneratedSteps(
     instructionSteps(steps).map((step) => cleaned(step, lines)),
   );
   // Et eldre svar kan ha utstyr som bare står i «finn frem»-steget.
-  const equipment = deriveRecipeEquipment([
-    ...instructions,
-    ...steps.map((step) => cleaned(step, lines)),
-  ]);
+  const equipment = withEnoughOfEach(
+    deriveRecipeEquipment([...instructions, ...steps.map((step) => cleaned(step, lines))]),
+    instructions.map(({ text }) => text),
+  );
   const gather = [
     RecipeStep.parse({
       id: "gather-ingredients",

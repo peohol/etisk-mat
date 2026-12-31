@@ -213,4 +213,48 @@ describe("bestilling av bare nye steg", () => {
     expect(await status()).toBe("published");
     expect(existsSync(stepDraftPath(baseDir, recipeId))).toBe(true);
   });
+
+  it("skriver stegene på nytt én gang når kontrollen finner en tungvint arbeidsflyt", async () => {
+    await order();
+    const finding = "Steg 2: Løken må hakkes mens kjøttet alt ligger i pannen.";
+    const review = {
+      status: "pass_with_warnings",
+      noncriticalFindings: [{ category: "arbeidsflyt", detail: finding }],
+    };
+    expect(await submit("equip", await equipResponse(steps))).toMatchObject({ ok: true });
+    const returned = await submit("review", review);
+    expect(returned).toMatchObject({ ok: true });
+    expect(returned.message).toContain("STEGENE SKRIVES PÅ NYTT");
+    expect(await status()).toBe("explained");
+    expect(existsSync(file("work", id, "equip.response.json"))).toBe(false);
+    expect(existsSync(file("work", id, "review.response.json"))).toBe(false);
+    const prompt = await readFile(file("work", id, "equip.prompt.md"), "utf8");
+    expect(prompt).toContain(finding);
+    expect(prompt).toContain(steps[2]);
+
+    // Andre gang går oppskriften videre, og funnet følger med i meldingen.
+    expect(await submit("equip", await equipResponse(steps))).toMatchObject({ ok: true });
+    const second = await submit("review", review);
+    expect(second.message).toContain(finding);
+    expect(["published", "needs_review"]).toContain(await status());
+
+    // En ny bestilling er et nytt utgangspunkt.
+    now = new Date(Date.now() + 60_000);
+    requestedAt = now.toISOString();
+    expect((await order()).message).toContain("(→ explained): 1");
+    expect(await readFile(file("work", id, "equip.prompt.md"), "utf8")).not.toContain(finding);
+  });
+
+  it("skriver aldri om et ferdig utkast, men sier fra om funnene", async () => {
+    await writeDraft();
+    await order();
+    await submit("equip", await equipResponse(steps));
+    const result = await submit("review", {
+      status: "pass_with_warnings",
+      noncriticalFindings: [{ category: "arbeidsflyt", detail: "Steg 1 er for langt." }],
+    });
+    expect(result.message).toContain("Steg 1 er for langt.");
+    expect(["published", "needs_review"]).toContain(await status());
+    expect((await recipe()).steps).toEqual(steps);
+  });
 });

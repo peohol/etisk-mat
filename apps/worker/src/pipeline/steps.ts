@@ -1,6 +1,7 @@
 import {
   completeGeneratedSteps,
   deriveRecipeEquipment,
+  gatheredEquipment,
   instructionSteps,
   measuredAmount,
   presentIngredientLine,
@@ -8,6 +9,7 @@ import {
   practicalMeasure,
   quantityText,
   recipeInstructionTexts,
+  workflowSignals,
   Ingredient,
   ProvenanceRun,
   Recipe,
@@ -317,6 +319,8 @@ export interface PipelineStores {
   adminInstructions?: AdminInstructionsStorePort;
   /** Teksten i utkastet fremgangsmåten sist ble hentet fra (ADR 20261229-st09). Uten utkast skriver agenten den. */
   usedStepDraft?: (candidateId: string) => Promise<readonly string[] | undefined>;
+  /** Kontrollens funn om arbeidsflyten, som stegene skrives på nytt etter, høyst én gang (ADR 20261231-h4rj). */
+  stepRevision?: StepRevisionStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -324,13 +328,27 @@ export interface PipelineStores {
   createId?: () => string;
 }
 
+/** Det forrige forsøket på stegene, og hva kontrollen fant at var tungvint med det. */
+export interface StepRevision {
+  previousSteps: string[];
+  findings: string[];
+}
+
+export interface StepRevisionStorePort {
+  load: (candidateId: string) => Promise<StepRevision | undefined>;
+  save: (candidateId: string, revision: StepRevision) => Promise<void>;
+}
+
 export interface StepResult<TData = undefined> {
   /** Kandidatens nye, lagrede tilstand. */
   candidate: RecipeCandidate;
   /** Modellkjøringen steget gjorde (mangler for det deterministiske forfilteret). */
   run?: ProvenanceRun;
-  /** advanced = neste status; rejected = arkivert + rejected; halted = står i ro med lastError. */
-  outcome: "advanced" | "rejected" | "halted";
+  /**
+   * advanced = neste status; rejected = arkivert + rejected; halted = står i ro med lastError;
+   * returned = tilbake til et tidligere steg, som skal gjøres på nytt.
+   */
+  outcome: "advanced" | "rejected" | "halted" | "returned";
   data?: TData;
 }
 
@@ -703,7 +721,11 @@ function describeInventedNumbers(
 ): string | null {
   const quantities = [...quantitiesNotInSource(ingredients, extract.steps).values()];
   const steps = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
-  const times = timesAndTemperaturesNotIn(steps, [...extract.steps, ...extract.ingredientLines]);
+  const times = timesAndTemperaturesNotIn(
+    steps,
+    [...extract.steps, ...extract.ingredientLines],
+    [extract.steps],
+  );
   const foreignScales = temperaturesNotInCelsius(steps);
   const problems = [
     quantities.length > 0
@@ -1796,7 +1818,10 @@ export async function recipeGuidedStepContext(
     Recipe,
     "title" | "ingredients" | "removedIngredientIds" | "preparationSteps" | "cookingSteps" | "steps"
   >,
-  stores: Pick<PipelineStores, "ingredients" | "adminInstructions" | "usedStepDraft">,
+  stores: Pick<
+    PipelineStores,
+    "ingredients" | "adminInstructions" | "usedStepDraft" | "stepRevision"
+  >,
   candidateId?: string,
 ): Promise<GuidedStepGenerationContext> {
   const ingredients = (await stepLines(recipe.ingredients, stores)).map(
@@ -1818,13 +1843,12 @@ export async function recipeGuidedStepContext(
       };
     },
   );
-  const freeformSteps =
-    recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0
-      ? [...recipe.preparationSteps, ...recipe.cookingSteps]
-      : recipe.steps;
-  // Er fremgangsmåten endret etter utkastet, gjelder ikke utkastet lenger.
-  const drafted = candidateId && (await stores.usedStepDraft?.(candidateId));
-  const isTextFixed = !!drafted && JSON.stringify(drafted) === JSON.stringify(freeformSteps);
+  const freeformSteps = freeformStepsOf(recipe);
+  const isTextFixed = await isDraftText(recipe, stores, candidateId);
+  const revision =
+    isTextFixed || candidateId === undefined
+      ? undefined
+      : await stores.stepRevision?.load(candidateId);
   const adminInstructions = isTextFixed ? [] : await loadAdminInstructionLines(stores, candidateId);
   const removed = await namedIngredients(recipe.removedIngredientIds ?? [], stores);
   return {
@@ -1834,7 +1858,28 @@ export async function recipeGuidedStepContext(
     ...(isTextFixed ? { isTextFixed } : {}),
     ...(removed.length > 0 ? { removedIngredients: removed.map(({ name }) => name) } : {}),
     ...(adminInstructions.length > 0 ? { adminInstructions } : {}),
+    ...(revision ? { revision } : {}),
   };
+}
+
+/** Fremgangsmåten som fritekst, slik stegene lages av den. */
+const freeformStepsOf = ({
+  preparationSteps,
+  cookingSteps,
+  steps,
+}: Pick<Recipe, "preparationSteps" | "cookingSteps" | "steps">): string[] =>
+  preparationSteps.length > 0 || cookingSteps.length > 0
+    ? [...preparationSteps, ...cookingSteps]
+    : steps;
+
+/** Er teksten et ferdig utkast som skal brukes ordrett? Er den endret etter utkastet, gjelder ikke utkastet lenger. */
+export async function isDraftText(
+  recipe: Pick<Recipe, "preparationSteps" | "cookingSteps" | "steps">,
+  stores: Pick<PipelineStores, "usedStepDraft">,
+  candidateId: string | undefined,
+): Promise<boolean> {
+  const drafted = candidateId && (await stores.usedStepDraft?.(candidateId));
+  return !!drafted && JSON.stringify(drafted) === JSON.stringify(freeformStepsOf(recipe));
 }
 
 /** Ingredienslinjene med ingrediensen de viser til. Ukjente får id-en som navn. */
@@ -1920,7 +1965,7 @@ export async function runEquipStep(
     Recipe,
     {
       ...recipe,
-      equipment: deriveRecipeEquipment(result.steps),
+      equipment: gatheredEquipment(result.steps),
       // Lagre de strukturerte stegene som AUTORITATIV steg-representasjon (ADR 0104): visning +
       // matlagingsmodus viser dem gruppert i faser med utstyr per steg. Tidligere ble de forkastet
       // etter at utstyrslista var utledet.
@@ -1966,7 +2011,15 @@ export function recipeSkepticEvidenceSummary(
   explanation: Explanation,
   adminInstructions: readonly string[] = [],
   ingredientLines: readonly string[] = [],
-  instructions: readonly string[] = [],
+  method: {
+    instructions: readonly string[];
+    equipment: readonly string[];
+    signals: readonly string[];
+  } = {
+    instructions: [],
+    equipment: [],
+    signals: [],
+  },
 ): string {
   const lines = [
     `Kilde: ${recipe.source.title}${recipe.source.sourceRecordId ? ` (${recipe.source.sourceRecordId})` : ""}.`,
@@ -1987,11 +2040,19 @@ export function recipeSkepticEvidenceSummary(
       ...ingredientLines,
     );
   }
-  if (instructions.length > 0) {
+  if (method.instructions.length > 0) {
     lines.push(
       "",
       "Fremgangsmåten slik leseren ser den:",
-      ...instructions.map((text, index) => `${index + 1}. ${text}`),
+      ...method.instructions.map((text, index) => `${index + 1}. ${text}`),
+      `Utstyrsoversikten: ${method.equipment.join(", ") || "tom"}.`,
+    );
+  }
+  if (method.signals.length > 0) {
+    lines.push(
+      "",
+      "Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):",
+      ...method.signals.map((signal) => `- ${signal}`),
     );
   }
   if (adminInstructions.length > 0) {
@@ -2021,9 +2082,27 @@ export async function recipeSkepticContext(
       explanation,
       await loadAdminInstructionLines(stores, candidateId),
       await skepticIngredientLines(recipe, stores),
-      recipeInstructionTexts(recipe),
+      {
+        instructions: recipeInstructionTexts(recipe),
+        equipment: recipe.equipment,
+        signals: await recipeWorkflowSignals(recipe, stores),
+      },
     ),
   };
+}
+
+/** Merkene for arbeidsflyten i stegene oppskriften har nå. */
+export async function recipeWorkflowSignals(
+  recipe: Pick<Recipe, "ingredients" | "structuredSteps">,
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<string[]> {
+  return workflowSignals(
+    recipe.structuredSteps ?? [],
+    (await stepLines(recipe.ingredients, stores)).map(({ line, ingredient }) => ({
+      ...line,
+      name: ingredient.canonicalName.toLowerCase(),
+    })),
+  );
 }
 
 /**
@@ -2050,6 +2129,15 @@ export async function skepticIngredientLines(
     ].join(" "),
   );
 }
+
+/** Det kontrollen fant at er tungvint med fremgangsmåten. */
+export const workflowFindings = ({
+  criticalFindings,
+  noncriticalFindings,
+}: Pick<SkepticReview, "criticalFindings" | "noncriticalFindings">): string[] =>
+  [...criticalFindings, ...noncriticalFindings]
+    .filter(({ category }) => category === "arbeidsflyt")
+    .map(({ detail }) => detail);
 
 export interface ReviewStepData {
   skepticReview: SkepticReview;
@@ -2147,6 +2235,28 @@ export async function runReviewStep(
       stores,
     );
     return { candidate: halted, run: skeptic.run, outcome: "halted" };
+  }
+
+  // Er arbeidsflyten tungvint, skrives stegene på nytt før noe annet vurderes. Bare én gang: består funnene, følger de
+  // med som vanlige merknader, så en uenighet mellom to agenter aldri blir en løkke. Et ferdig utkast endres ikke her.
+  const findings = workflowFindings(skeptic.data);
+  if (
+    findings.length > 0 &&
+    stores.stepRevision &&
+    !(await stores.stepRevision.load(candidate.id)) &&
+    !(await isDraftText(recipe, stores, candidate.id))
+  ) {
+    await stores.stepRevision.save(candidate.id, {
+      previousSteps: recipeInstructionTexts(recipe),
+      findings,
+    });
+    const returned = await advanceCandidate(
+      candidate,
+      "explained",
+      { provenanceRunIds: [...candidate.provenanceRunIds, skeptic.run.id] },
+      stores,
+    );
+    return { candidate: returned, run: skeptic.run, outcome: "returned" };
   }
 
   // Deterministiske review-issues (ADR 0102/0103): formbaserte problemer på ingredienslinjene

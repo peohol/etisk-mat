@@ -8,7 +8,8 @@ import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 import { handleOrderedReruns } from "../pipeline/orderedRerunsCli";
-import { listOutdatedSteps } from "../pipeline/orderedSteps";
+import { createFilePipelineStores } from "../pipeline/fileStores";
+import { listOutdatedSteps, listWorkflowSignals } from "../pipeline/orderedSteps";
 import { handleOrderedRefetches } from "../pipeline/orderedRefetchesCli";
 import { handleResumeHeldBack } from "../pipeline/resumeHeldBackCli";
 import {
@@ -41,7 +42,7 @@ import { handleSetCategories } from "../pipeline/setCategoriesCli";
  *       (effektuer admins review-resolusjoner: rett mengde/fjern linje osv.; Supabase eller lokal JSON-fil, ADR 0102/0103)
  *   pnpm pipeline refetch-ordered [--dry-run]   (hent kildesiden på nytt for bestilte oppskrifter; før apply-review-issues, ADR 20261226-n31x)
  *   pnpm pipeline rerun-ordered [--dry-run]   (kjør bestilte oppskrifter på nytt når bare koden er rettet, eller bare stegene; etter apply-recipe-reviews)
- *   pnpm pipeline outdated-steps              (oppskrifter der stegene er skrevet etter de gamle reglene, ADR 20261229-st09)
+ *   pnpm pipeline outdated-steps              (steg etter de gamle reglene, og merker for tungvint arbeidsflyt, ADR 20261229-st09 og 20261231-h4rj)
  *   pnpm pipeline intake-submissions [--dry-run]   (broer admin-innboksen recipe_submissions → fil-pipelinen, ADR 0116)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
@@ -195,6 +196,8 @@ async function main(): Promise<number> {
   if (command === "outdated-steps") {
     const outdated = await listOutdatedSteps(baseDir);
     console.log([`Steg etter de gamle reglene: ${outdated.length}`, ...outdated].join("\n  "));
+    const signals = await listWorkflowSignals(baseDir, createFilePipelineStores(baseDir));
+    console.log(["Merker for arbeidsflyten (tips, ikke feil):", ...signals].join("\n  "));
     return 0;
   }
 

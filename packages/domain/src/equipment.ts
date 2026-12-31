@@ -57,6 +57,11 @@ export interface CanonicalEquipment {
    * samlede oversikten, men gjentas ikke under hvert steg (`presentSteps`). Alt annet vises der det brukes.
    */
   everyday?: true;
+  /**
+   * Flertallsformen av `label`, bare for ting en oppskrift kan trenge flere av samtidig. Da teller koden hvor mange
+   * stegene tar i bruk («i en bolle», «i en annen bolle»), så oversikten viser riktig antall.
+   */
+  plural?: string;
 }
 
 /**
@@ -117,6 +122,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "kjele",
     everyday: true,
     label: "kjele",
+    plural: "kjeler",
     kind: "cookware",
     category: "pots",
     stems: ["kjele", "kasserolle"],
@@ -180,6 +186,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "bolle",
     everyday: true,
     label: "bolle",
+    plural: "boller",
     kind: "container",
     category: "bowls",
     stems: ["bolle"],
@@ -189,6 +196,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "skal",
     everyday: true,
     label: "skål",
+    plural: "skåler",
     kind: "container",
     category: "bowls",
     stems: ["skål", "småskål"],
@@ -198,6 +206,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "malebeger",
     everyday: true,
     label: "målebeger",
+    plural: "målebegre",
     kind: "container",
     category: "measuring",
     stems: ["målebeger", "målebegre", "litermål", "desilitermål", "målekopp"],
@@ -359,6 +368,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "tallerken",
     everyday: true,
     label: "tallerken",
+    plural: "tallerkener",
     kind: "container",
     category: "bowls",
     stems: ["tallerken"],
@@ -537,6 +547,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   {
     id: "form",
     label: "form",
+    plural: "former",
     kind: "cookware",
     category: "bakeware",
     stems: ["brødform", "kakeform", "springform", "paiform", "muffinsform"],

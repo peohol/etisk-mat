@@ -55,6 +55,11 @@ under «Manuell kjøring», og kjør `pnpm pipeline run` på nytt for å fortset
 kjør `submit` direkte). (Når en modellklient/API-nøkkel kobles på, kan orkestratoren også kjøre
 KI-stegene selv – da går løypa helt til published/needs_review uten mellomstopp.)
 
+Finner kontrollen at fremgangsmåten er tungvint å følge, svarer `submit --step review` «STEGENE SKRIVES PÅ NYTT», og
+kandidaten går tilbake til utstyrssteget én gang
+([ADR 20261231-h4rj](../adr/20261231-h4rj-rolig-og-forutsigbar-arbeidsflyt-i-fremgangsmaten.md)). Følg NESTE i svaret. Står det
+«Arbeidsflyten bør rettes», tas punktene med i PR-en.
+
 ## Ta inn admin-innsendte oppskrifter (ADR 0116)
 
 Oppskrifter admin limer inn på admin-flaten lagres i Supabase-tabellen `recipe_submissions`
@@ -282,7 +287,8 @@ GJØR DETTE:
    og den genererte referansedataen fra `sync:reference`
    (`apps/web/src/data/pipeline-reference.generated.json`) til en gren med prefiks claude/,
    push, og opprett en PR med tittel «Oppskriftskjøring: <kort sammendrag>» og en kort norsk
-   oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn auto-hentede ingredienser). Ikke kjør lint, typecheck eller testene selv: CLI-en har validert
+   oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn auto-hentede ingredienser, og punktene under
+   «Arbeidsflyten bør rettes» hvis CLI-en skrev noen). Ikke kjør lint, typecheck eller testene selv: CLI-en har validert
    hvert steg mot skjemaene, og CI kjører på PR-en de kontrollene innholdet berører (testene som
    leser data/pipeline/ og fixturene, og databasetestene for importen; ADR 20261212-d125).
 

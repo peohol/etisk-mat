@@ -4,6 +4,7 @@
 - Dato: 2026-12-29
 - Endrer: ADR 0052 (veiledede steg), 0104 (strukturerte steg), 0145 (navngitte beholdere), 0154 (utstyr per steg) og
   visningen i 0184 pkt. 10–19. Metoden for skåring er uendret.
+- Endret av: [ADR 20261231-h4rj](20261231-h4rj-rolig-og-forutsigbar-arbeidsflyt-i-fremgangsmaten.md) (målet, pkt. 2, 4, 11 og 12)
 
 ## Kontekst
 

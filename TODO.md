@@ -42,9 +42,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 20261228-bhmh](docs/adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md)),
       og valgfri statistikk og «Ikke foreslå igjen»
       ([ADR 20261228-v524](docs/adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). Leveranse 3,
-      handlelista, ble bestilt 31.12.2026: lista er bygget
-      ([ADR 20261231-6yxe](docs/adr/20261231-6yxe-handlelista-regnes-ut-fra-kalenderen-og-kryssene-folger-rett.md)), og
-      forskjellen vist før lagring gjenstår. De andre leveransene er ikke bestilt.
+      handlelista, ble bestilt 31.12.2026 og er bygget, med
+      forskjellen vist før en endring i kalenderen lagres
+      ([ADR 20261231-6yxe](docs/adr/20261231-6yxe-handlelista-regnes-ut-fra-kalenderen-og-kryssene-folger-rett.md)).
+      De andre leveransene er ikke bestilt.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)).
 - [x] Illustrasjoner: Naturhåndbok i trykk, valgt av Peder, står på sju steder i appen
@@ -354,6 +355,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [ ] Oppskriftssiden, matlagingsmodusen, notater, steg, næring, miljø og pris bruker de praktiske mengdene.
   - [ ] Handlelisten viser hele pakninger og stykker, og brukerens KI-agent får de samme mengdene.
   - [ ] Innstillingen «Praktiske mengder» eller «Nøyaktige mengder».
+- [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
+  - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.
+  - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
+  - [ ] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten

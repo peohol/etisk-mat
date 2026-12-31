@@ -65,6 +65,7 @@ import {
   runGatherEvidenceStep,
   runPrefilterStep,
   runReviewStep,
+  workflowFindings,
   runScoreStep,
   runStandardizeStep,
   sourceRecordOf,
@@ -829,6 +830,17 @@ export async function handleSubmit(
     const explanation = await loadExplanation(baseDir, candidateId);
     const result = await runReviewStep(candidate, recipe, scores, explanation, client, stores);
     if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome === "returned") {
+      await writeEquipPrompt(baseDir, candidateId, recipe, stores);
+      const { findings = [] } = (await stores.stepRevision?.load(candidateId)) ?? {};
+      return {
+        ok: true,
+        message:
+          `STEGENE SKRIVES PÅ NYTT (én gang): kontrollen fant at fremgangsmåten er tungvint å følge. Kandidaten er «explained».` +
+          findings.map((finding) => `\n  - ${finding}`).join("") +
+          `\n  ${nextInstruction(baseDir, candidateId, "equip")}`,
+      };
+    }
     if (result.outcome !== "advanced" || !result.data) {
       return { ok: false, message: describeHalt(result) };
     }
@@ -837,6 +849,12 @@ export async function handleSubmit(
       decision: result.data.decision,
     });
     const { skepticReview, decision, published } = result.data;
+    const remaining = workflowFindings(skepticReview);
+    // Et ferdig utkast og den andre omskrivingen endres ikke av kjøringen, så funnene må nå den som kan rette dem.
+    const remainingNote =
+      remaining.length > 0
+        ? `\n  Arbeidsflyten bør rettes (skriv dette i PR-en):${remaining.map((finding) => `\n  - ${finding}`).join("")}`
+        : "";
     if (published) {
       // Påfør skårer + status=published på oppskriftsutkastet (arbeidskopi + importert utkast).
       await writeText(
@@ -855,7 +873,8 @@ export async function handleSubmit(
           `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «published».` +
           (readiness.status === "waiting_for_sub_recipe"
             ? `\n  Kan ikke gjøres synlig før underoppskriften er klar: ${readiness.waitingFor.map(titleOf).join(", ")}.`
-            : ""),
+            : "") +
+          remainingNote,
       };
     }
     return {
@@ -864,7 +883,8 @@ export async function handleSubmit(
         `TIL MANUELL VURDERING (needs_review): publiseringsgaten holdt retten tilbake (skeptiker: ${skepticReview.status}).` +
         `\n  Blokkere: ${decision.blockers.join(" | ")}.` +
         (decision.notes.length ? `\n  Merknader: ${decision.notes.join(" | ")}.` : "") +
-        `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «needs_review».`,
+        `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «needs_review».` +
+        remainingNote,
     };
   }
 

@@ -78,7 +78,8 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   evidence_gathered: ["scored"],
   scored: ["explained", "rejected"],
   explained: ["equipped"],
-  equipped: ["reviewed"],
+  // `explained`: kontrollen fant en tungvint arbeidsflyt, så stegene skrives på nytt én gang.
+  equipped: ["reviewed", "explained"],
   reviewed: ["published", "needs_review", "rejected"],
   // `explained`: bare stegene skrives på nytt, med skårene og forklaringen fra før (ADR 20261229-st09).
   published: ["evidence_gathered", "explained", "prefiltered"],

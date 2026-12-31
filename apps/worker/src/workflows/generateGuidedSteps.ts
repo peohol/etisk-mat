@@ -68,6 +68,7 @@ export function generateGuidedSteps(
       ],
       input.ingredients.map(({ name }) => name),
       input.isTextFixed ? input.freeformSteps : undefined,
+      input.freeformSteps,
     ),
     schemaName: "RecipeStepGenerationResult",
     schemaVersion: promptVersion.version,

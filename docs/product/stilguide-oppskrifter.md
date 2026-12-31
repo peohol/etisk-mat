@@ -10,8 +10,9 @@ Endringer gjøres i konstanten og skal alltid følges av versjonsbump på
 
 1. **Norsk bokmål, du-form med imperativ.** «Hakk løken», ikke «Løken hakkes». Konsistent
    tiltaleform gjør trinnene korte og entydige – og lette å lese opp i matlagingsmodusen.
-2. **Ett trinn = en naturlig arbeidsøkt** på én til tre korte setninger. Det som gjøres i ett, slås sammen, og
-   trinnet deles når det skifter hva man holder på med. Ingen egne trinn for å måle opp eller finne frem.
+2. **Ett trinn = ett naturlig arbeidsmål**, vanligvis på én til tre korte setninger. Det som hører til samme arbeid, slås
+   sammen, og trinnet deles når det skifter hva man holder på med. Tilbehør og andre deler som lages ved siden av, får egne
+   trinn. Ingen egne trinn bare for å finne frem ting ([ADR 20261231-h4rj](../adr/20261231-h4rj-rolig-og-forutsigbar-arbeidsflyt-i-fremgangsmaten.md)).
    **Omtal maten, ikke det den ligger i:** «Tilsett løken», ikke «tilsett innholdet i skålen». En beholder nevnes når det
    hjelper kokken ([ADR 20261229-st09](../adr/20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md)).
 3. **Alt omskrives med egne ord.** Kildens formuleringer, anekdoter, historier og markedsføring

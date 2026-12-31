@@ -123,4 +123,16 @@ describe("recipeStepGenerationSchemaFor (bundet til ingredienslinjer)", () => {
     const untimed = recipeStepGenerationSchemaFor(2, ["Kok til de er møre."]);
     expect(untimed.safeParse(validResult()).success).toBe(false);
   });
+
+  it("godtar summen av fremgangsmåtens tider i teksten, men aldri i en nedtelling", () => {
+    const steps = ["Kok i 10 minutter.", "Kok videre i 8 minutter."];
+    const schema = recipeStepGenerationSchemaFor(2, steps, undefined, undefined, steps);
+    const summed = (over: object = {}) => {
+      const result = validResult();
+      Object.assign(stepAt(result, 2), { text: "Gryten trenger 18 minutter til sammen.", ...over });
+      return schema.safeParse(result).success;
+    };
+    expect(summed()).toBe(true);
+    expect(summed({ timer: { durationSeconds: 1080, label: "Koking" } })).toBe(false);
+  });
 });
