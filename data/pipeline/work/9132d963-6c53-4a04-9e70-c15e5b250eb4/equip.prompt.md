@@ -71,6 +71,6 @@ Fremgangsmåte (ferdig tekst):
   3. Kok opp rikelig med vann, og ha i pastaen. Smak på den omtrent 2 minutter før tiden på pakken. Begynn på sausen mens den koker.
   4. Sett stekepannen på middels varme. Tilsett løken etter kort tid, og stek den til den er lett brunet.
   5. Tilsett pekannøttene, og stek i 2 minutter.
-  6. Hell av vannet når pastaen er al dente. Er den ikke ferdig ennå, tar du stekepannen av varmen så lenge.
-  7. Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt.
+  6. Tilsett spinaten, og stek til den er gjennomvarm. Fersk spinat steker du til den faller sammen. Smak til med salt. Blir pastaen ferdig før spinaten, heller du av vannet først.
+  7. Hell av vannet når pastaen er al dente. Er sausen ferdig først, tar du stekepannen av varmen så lenge.
   8. Ha sausen over pastaen, og server med feta om du vil.
