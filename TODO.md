@@ -342,14 +342,14 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#825](https://github.com/peohol/etisk-mat/issues/825), ADR 20261226-j4cn).
 - [x] Alt som publiseres, må ha serveringsrolle, også ved overstyring i admin
       ([#825](https://github.com/peohol/etisk-mat/issues/825)).
-- [ ] Revisjon av fremgangsmåte, utstyr og ingredienslinjer
+- [x] Revisjon av fremgangsmåte, utstyr og ingredienslinjer
       ([#959](https://github.com/peohol/etisk-mat/issues/959), ADR 20261229-st09):
   - [x] Visningen: bare nyttig utstyr og nye ferdighetstegn, én «Tilbereding», egenskaper ved varen på linjen, og
         beregningsanslag som ikke ser ut som mengder å måle opp.
   - [x] Nye regler for agentene som skriver og kontrollerer stegene, og filformat for ferdige utkast.
   - [x] Løp som bare skriver stegene på nytt, også fra ferdige utkast.
   - [x] Kildens skjemål og brøker, gresk salat i nytt format, og én knapp for nye versjoner av synlige oppskrifter.
-  - [ ] De eksisterende oppskriftene kjørt med nye steg og vist på nettstedet.
+  - [x] De eksisterende oppskriftene kjørt med nye steg og vist på nettstedet.
 - [x] Praktiske mengder ved endret porsjonstall
       ([#998](https://github.com/peohol/etisk-mat/issues/998), høy, ADR 20261231-jedn):
   - [x] Motoren, filformatet med kontroll, og rapporten over alle publiserte oppskrifter.
@@ -360,11 +360,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Kunnskap: pakning for kokosmelk og fersk mozzarella, og fremgangsmåte for nye ingredienser og oppskrifter.
   - [x] Pakningene for kokosmelk og fersk mozzarella virker, også på handlelisten.
   - [x] Felles evaluering av alle oppskriftene og kort rapport til Peder.
-- [ ] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
+- [x] Rolig og forutsigbar arbeidsflyt i fremgangsmåten (ADR 20261231-h4rj):
   - [x] Nye regler for klargjøring, beholdere, steg og tilbehør, praktisk kontroll og riktig antall boller.
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
   - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
-  - [ ] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
+  - [x] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
@@ -375,10 +375,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
 - [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
-- [ ] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
+- [x] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
       ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
-      Stegene er på plass (#971, #973, #975). Gjenstår: Kunnskap kontrollerer visningen, sammen med punktet om
-      rolig arbeidsflyt.
+      Stegene er på plass (#971, #973, #975), og Kunnskap har kontrollert visningen.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.
 
@@ -400,7 +399,7 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   [Menyopplysninger](docs/product/menyopplysninger-provepartiet.json) er kontrollert, men ikke tatt i bruk.
   De 12 neste middagene er bestilt og i arbeid ([#908](https://github.com/peohol/etisk-mat/issues/908)); alle er regnet
   for hånd ([fasit](docs/scoring/fasit/README.md)). Partiet er
-  [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#11-målt-i-partiet-på-tolv). Fire venter på nye steg ([#959](https://github.com/peohol/etisk-mat/issues/959)).
+  [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#11-målt-i-partiet-på-tolv).
   [Menyopplysningene](docs/product/menyopplysninger-tolv-middager.json) for alle tolv er skrevet, men ikke tatt i bruk.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
