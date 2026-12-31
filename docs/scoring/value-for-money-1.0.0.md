@@ -1,7 +1,7 @@
 # Mest for pengene (value-for-money@1.0.0)
 
-Sorteringen «Mest for pengene» løfter retter med høy etikkskår og lav pris. Den erstatter «Etikk per krone» og «Helse
-per krone» ([ADR 20261231-n7bt](../adr/20261231-n7bt-sorteringen-mest-for-pengene.md)). Tallet brukes bare til
+Sorteringen «Mest for pengene» løfter retter med høy etikkskår og lav pris. Den erstatter
+«Etikk per krone», «Helse per krone», «Miljø per krone» og «Dyrevelferd per krone» ([ADR 20261231-n7bt](../adr/20261231-n7bt-sorteringen-mest-for-pengene.md)). Tallet brukes bare til
 rekkefølgen og vises aldri.
 
 ## Modell

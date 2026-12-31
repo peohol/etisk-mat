@@ -22,7 +22,7 @@ export type UserProfile = z.infer<typeof UserProfile>;
 
 /**
  * Sorteringsvalg for oppskriftslisten (speiler web-filtrene i RecipesList). «value-for-money» = «Mest for pengene»
- * (docs/scoring/value-for-money-1.0.0.md), «ratio-*» = skår per krone.
+ * (docs/scoring/value-for-money-1.0.0.md).
  */
 export const RecipeSortKey = z.enum([
   "relevance",
@@ -33,14 +33,14 @@ export const RecipeSortKey = z.enum([
   "welfare",
   "ethics",
   "value-for-money",
-  "ratio-environment",
-  "ratio-welfare",
 ]);
 export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
 
-/** Sorteringer som er tatt ut, og valget som har overtatt for dem. */
+/** Sorteringer som er tatt ut (skår per krone), og valget som har overtatt for dem. */
 const RETIRED_SORT_KEYS: ReadonlyMap<unknown, RecipeSortKey> = new Map([
   ["ratio-health", "value-for-money"],
+  ["ratio-environment", "value-for-money"],
+  ["ratio-welfare", "value-for-money"],
   ["ratio-ethics", "value-for-money"],
 ]);
 
@@ -66,7 +66,7 @@ export const RecipeFilterPreferences = z.object({
   sort: z.preprocess(currentSortKey, RecipeSortKey.default("relevance")),
   /** Sorteringsretning for valgt sortering (ignoreres for "relevance"). */
   sortDir: RecipeSortDirection.default("desc"),
-  /** Mål-kalorier per porsjon (skalerer pris-/ratio-tall). `null` = naturlig (ingen skalering). */
+  /** Mål-kalorier per porsjon (skalerer prisen). `null` = naturlig (ingen skalering). */
   targetKcal: z.number().positive().nullable().default(null),
   /**
    * Når `true` brukes `targetKcal` også som standard kcal-mål når man åpner en oppskrift, slik at
