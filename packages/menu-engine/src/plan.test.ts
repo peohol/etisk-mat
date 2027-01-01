@@ -430,6 +430,11 @@ describe("andre krav og ønsker", () => {
     expect(result).toMatchObject({ status: "usikkert", mayQualify: [], unclear: [0] });
   });
 
+  it("foreslår en meny selv om et krav er fritekst, og sier at det ikke er kontrollert", () => {
+    const { check } = planned(request(1, [fish], [krav({ kind: "other", text: "Noe koselig" })]));
+    expect(check).toMatchObject({ status: "uavklart", results: [{ status: "uavklart" }] });
+  });
+
   it("gjelder «ingen gjentakelse på mandager» bare mandager", () => {
     const input = request(2, [fish], [krav({ kind: "no_repeats", weekdays: ["mandag"] })]);
     expect(idsOf(input)).toEqual(["fisk", "fisk"]);

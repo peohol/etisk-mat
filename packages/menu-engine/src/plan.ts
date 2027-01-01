@@ -70,6 +70,11 @@ export interface Relaxation {
 }
 
 export type PlanResult =
+  /**
+   * Alle krav vi kan kontrollere, er sikkert oppfylt for dagene som ikke var bestemt. `check` er ikke «oppfylt» når noe som var
+   * bestemt fra før bryter et krav, eller når et krav er fritekst. Det siste kan ingen meny oppfylle sikkert, så da får brukeren
+   * forslaget med beskjed om hva som ikke er kontrollert.
+   */
   | { status: "forslag"; entries: MenuEntry[]; check: MenuCheck; terms: CostTerms }
   /** Det finnes ingen meny vi er sikre på, men minst én der ingen krav er sikkert brutt. */
   | {
