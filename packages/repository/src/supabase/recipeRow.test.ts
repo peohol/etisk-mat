@@ -174,6 +174,7 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
       isGarnish: false,
       measuredAs: "dry" as const,
       sourceLines: ["2 large potatoes"],
+      weightWithLiquid: true as const,
     };
     const line = { ...recipe.ingredients[0]!, ...details };
     // Koblingen og standardporsjonen er bare for pipelinen.

@@ -83,22 +83,31 @@ const LIQUID_REMOVED =
 /** Vekten som er oppgitt, er alt vekten uten væske: «10 oz drained weight», «avrent vekt 240 g». */
 const DRAINED_WEIGHT = /(?:drained|avrent|avsilt)\s+(?:weight|wt|vekt)/iu;
 
+/** Er vekten i kildelinjen vekten på en boks eller et glass, og ikke oppgitt som vekt uten væske? */
+export const statesContainerWeight = (sourceLine: string): boolean =>
+  SIZED_CONTAINER.test(sourceLine) && !DRAINED_WEIGHT.test(sourceLine);
+
 /**
- * Oppgir kilden vekten på en boks, og sier at væsken helles av («1 can (15 oz) black beans, drained»)? Da
- * gjelder vekten trolig også væsken. Mål av maten selv («2 cups (480 g) chickpeas, drained») gjør det ikke.
- * Bare kildens egne ord teller, ikke notatet modellen har skrevet.
+ * Oppgir kilden vekten på en boks, og sier på linjen («1 can (15 oz) black beans, drained») eller i fremgangsmåten
+ * (`withLiquidFromSteps`, #1078) at væsken helles av? Da gjelder vekten trolig også væsken. Mål av maten selv
+ * («2 cups (480 g) chickpeas, drained») gjør det ikke. Notatet modellen har skrevet, avgjør ingenting.
  */
-export const statesWeightWithLiquid = (sourceLines: readonly string[] | undefined): boolean =>
-  (sourceLines ?? []).some(
-    (text) => SIZED_CONTAINER.test(text) && LIQUID_REMOVED.test(text) && !DRAINED_WEIGHT.test(text),
-  );
+export const statesWeightWithLiquid = ({
+  sourceLines = [],
+  weightWithLiquid = false,
+}: {
+  sourceLines?: readonly string[] | undefined;
+  weightWithLiquid?: boolean | undefined;
+}): boolean =>
+  weightWithLiquid ||
+  sourceLines.some((text) => statesContainerWeight(text) && LIQUID_REMOVED.test(text));
 
 /** Kan vekten på linjen være med væsken i boksen? */
 export const lineWeightIncludesLiquid = (line: RecipeIngredient): boolean =>
   line.canonicalUnit === "g" &&
   line.canonicalQuantity !== undefined &&
   !hasPackageWeightNote(line) &&
-  statesWeightWithLiquid(line.sourceLines);
+  statesWeightWithLiquid(line);
 
 export type WeightFacts = Pick<
   Ingredient,

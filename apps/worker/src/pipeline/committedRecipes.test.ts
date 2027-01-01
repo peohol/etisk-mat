@@ -16,6 +16,7 @@ import {
   inventedStepNumbers,
   isBeforeRecipeImport,
   isResolvedSourceShare,
+  lineWeightIncludesLiquid,
   quantitiesNotInSource,
   Recipe,
   RecipeCandidate,
@@ -25,6 +26,7 @@ import {
   temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
+  withLiquidFromSteps,
   withoutEstimatedPieceMass,
   withServingsOrigin,
   withSourceOptional,
@@ -209,6 +211,18 @@ describe("oppskriftene i køen (#674)", () => {
       }),
     );
     expect(wrong).toEqual([]);
+  });
+
+  it("har ingen publisert rett der vekten på boksen er regnet med væsken (#1078)", () => {
+    const nameOf = (id: string) => ingredientsById.get(id)?.canonicalName;
+    const undecided = committed
+      .filter(({ recipe }) => recipe.status === "published")
+      .flatMap(({ recipe, extract }) =>
+        withLiquidFromSteps(recipe, extract?.steps ?? [], nameOf)
+          .ingredients.filter((line) => lineWeightIncludesLiquid(line) && !line.edibleWeight)
+          .map((line) => `${recipe.id}: ${line.ingredientId}`),
+      );
+    expect(undecided).toEqual([]);
   });
 
   it("har bare hele avgjørelser om panering, og aldri en lagret andel (#869)", () => {

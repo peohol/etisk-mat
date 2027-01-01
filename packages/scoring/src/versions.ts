@@ -242,10 +242,10 @@ export const FORMULA_VERSIONS = {
    * hermetikk oppgitt med boksens vekt. 1.4.0 (#918) bruker kildens vekt for store og små stykker når
    * oppskriften oppgir størrelsen. 1.5.0 (#919) regner det som er blandet i strøet, med samme andel som
    * strøet. 1.6.0 (#932) regner ris og pasta målt ferdig kokt om til tørr vekt. 1.7.0 (ADR 20261231-d6v7)
-   * bruker USDA som reserve for vekt, og egen vekt for varianter som bakepotet og makaroni. Se
-   * docs/scoring/recipe-mass-1.7.0.md.
+   * bruker USDA som reserve for vekt, og egen vekt for varianter som bakepotet og makaroni. 1.8.0
+   * (#1078) finner også hermetikk der bare fremgangsmåten sier at væsken helles av. Se docs/scoring/recipe-mass-1.8.0.md.
    */
-  recipeMass: "recipe-mass@1.7.0",
+  recipeMass: "recipe-mass@1.8.0",
   /**
    * Hva en vanlig porsjon er (ADR 20270101-h4x4). Kontrollerer standardporsjonen, og inngår ikke i noen skår. Se
    * docs/scoring/portion-reference-1.0.0.md.
