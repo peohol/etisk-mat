@@ -43,7 +43,7 @@ export function createMenuData({
   recipes: readonly RecipeView[];
   ingredients: readonly KnownIngredient[];
   saved: Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds"> | null;
-  sidesFor(profile: Pick<UserPreferences, "ingredients">): Promise<PlannedSides>;
+  sidesFor(profile: Pick<UserPreferences, "ingredients" | "recipeFilters">): Promise<PlannedSides>;
 }): MenuData {
   const ingredientById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient]));
   for (const { allIngredients } of recipes) {
@@ -54,15 +54,16 @@ export function createMenuData({
     }
   }
   const preferences = saved?.ingredients ?? EMPTY_INGREDIENT_PREFERENCES;
+  const recipeFilters = saved?.recipeFilters ?? DEFAULT_RECIPE_FILTERS;
   return {
     recipes: recipes.map((view) => ({ view, item: toRecipeListItem(view) })),
     recipeById: new Map(recipes.map((view) => [view.id, view])),
     ingredientById,
     hasSavedPreferences: saved !== null,
     preferences,
-    recipeFilters: saved?.recipeFilters ?? DEFAULT_RECIPE_FILTERS,
+    recipeFilters,
     pantry: new Set(saved?.pantryIngredientIds),
-    loadSides: () => sidesFor({ ingredients: preferences }),
+    loadSides: () => sidesFor({ ingredients: preferences, recipeFilters }),
   };
 }
 
