@@ -93,12 +93,12 @@ Ført 1. januar 2027 ([#1068](https://github.com/peohol/etisk-mat/issues/1068)).
 | Hermetiske tomater | Ingen kilde nevner dem alene. Bruker NDSUs tall for tomatsaus. Syren gjør at det gjelder kvalitet |
 | Tomatpuré | Matvett: glasset oppgir som regel fra tre–fire dager til en uke |
 | Matfløte | PNW oppgir én uke for åpnet, langtidsholdbar fløte, og tallet forutsetter en slik vare. Ført som trygghet: EFSA sier at varmebehandlet melk som ikke er sur, kan trenge kortere tid etter åpning |
-| Yoghurt og kjernemelk | NDSU og PNW oppgir 7–14 dager, PNW en måned for yoghurt, men ingen sier at tiden er fra åpning. At vi teller fra åpning, er vår tolkning: EFSA finner at åpning normalt ikke gjør yoghurt utrygg før datoen. **Brukes ikke ennå**, se under |
+| Yoghurt og kjernemelk | NDSU og PNW oppgir 7–14 dager, PNW en måned for yoghurt, men ingen sier at tiden er fra åpning. At vi teller fra åpning, er vår tolkning: EFSA finner at åpning normalt ikke gjør yoghurt utrygg før datoen |
 | Sjampinjong | Regnet fra kjøp. Clemson gir 2–7 dager, PNW 2–3 og NDSU 3–7 |
 | Salat, pak choi, koriander, persille, dill | Regnet fra kjøp. Kildene spriker mest for urtene (2–3 dager mot én uke) |
 
-Yoghurt og kjernemelk har confidence under 0,5, så menyforslagene bruker dem ikke. Datoen på pakken kan komme først, og
-appen kjenner den ikke. De kan tas i bruk når appen sier «sjekk datoen» til brukeren.
+Yoghurt og kjernemelk har confidence 0,5, det laveste som brukes i planleggingen. Datoen på pakken kan komme først, og appen
+kjenner den ikke. Derfor ber handlelista og menyforslagene brukeren om å sjekke datoen når confidence er under 0,55.
 
 **Fant ikke forsvarlig tall:** feltet står tomt, og resten planlegges ikke.
 
