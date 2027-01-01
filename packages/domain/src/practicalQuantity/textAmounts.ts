@@ -39,6 +39,8 @@ export interface TextAmount {
   valueMin?: number;
   /** Enheten slik den står. */
   unitText?: string;
+  /** Hvor fullt målet er, slik det står foran enheten: «toppede» i «2 toppede ss». */
+  fillText?: string;
   role: TextAmountRole;
   /** Linjen tallet følger. */
   lineIndex?: number;
@@ -88,6 +90,26 @@ const AMOUNT_BEFORE =
   /(?<!\p{L})(?:eller|og|med|av|begynn|start|til|ta|bruk|vei opp|mål opp|klipp|ca\.?|omtrent)\s*$/iu;
 /** Notatet sier hvor stor del av varen antallet er: «halvt hode». */
 const PART_OF_ITEM = /^(halvt?|halv|helt?|hel)\s+(hode|brød|knoll|bunt)$/iu;
+
+/** Hvor fullt et mål er, i entall og flertall: «1 toppet ss», «2 toppede ss». */
+const MEASURE_FILLS = [
+  ["toppet", "toppede"],
+  ["strøken", "strøkne"],
+  ["struken", "strukne"],
+  ["full", "fulle"],
+  ["god", "gode"],
+  ["knapp", "knappe"],
+] as const;
+const FILLED_MEASURE = new RegExp(
+  String.raw`^\s*(${MEASURE_FILLS.flat().join("|")})\s+(\p{L}+)`,
+  "iu",
+);
+const fillTextFor = (fillText: string, quantity: number): string => {
+  const forms = MEASURE_FILLS.find((fill) => fill.some((form) => form === fillText.toLowerCase()));
+  return forms?.[quantity > 1 ? 1 : 0] ?? fillText;
+};
+const isMeasure = (unit: DisplayUnit | undefined): boolean =>
+  unit === "ml" || unit === "ts" || unit === "ss";
 
 const numberOf = (text: string): number | undefined => {
   const read = readLeadingNumber(normalizeQuantityText(text));
@@ -193,7 +215,13 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
     const range = RANGE.exec(match[0]);
     const value = numberOf(range?.[2] ?? match[0]) ?? Number.NaN;
     const valueMin = range ? numberOf(range[1]!) : undefined;
-    const word = /^\s*(\p{L}+)/u.exec(afterNumber);
+    // «2 toppede ss» er to skjeer. «2 gode tomater» er ikke et mål, og leses som før.
+    const filled = FILLED_MEASURE.exec(afterNumber);
+    const fillText = isMeasure(lookupUnit(filled?.[2] ?? "")?.unit) ? filled?.[1] : undefined;
+    const word =
+      fillText === undefined
+        ? /^\s*(\p{L}+)/u.exec(afterNumber)
+        : /^\s*\p{L}+\s+(\p{L}+)/u.exec(afterNumber);
     const isUnit =
       word !== null &&
       (lookupUnit(word[1]!) !== undefined ||
@@ -210,6 +238,7 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
       value,
       ...(valueMin === undefined ? {} : { valueMin }),
       ...(unitText === undefined ? {} : { unitText }),
+      ...(fillText === undefined ? {} : { fillText }),
     };
     const role = (kind: TextAmountRole, lineIndex?: number): TextAmount => ({
       ...amount,
@@ -307,17 +336,20 @@ function amountTextFor(
   { scale, quantities }: TextScaling,
   ownFactor: number,
 ): string {
-  const { value, valueMin, unitText, role, lineIndex } = amount;
+  const { value, valueMin, unitText, fillText, role, lineIndex } = amount;
   const chosen = lineIndex === undefined ? null : (quantities[lineIndex] ?? null);
   const { unit, factor, countedUnit } = measureOf(unitText);
-  const labelFor = (quantity: number) =>
-    unitText === undefined ? "" : ` ${countedUnitText(countedUnit, quantity) ?? unitText}`;
-  const isMeasure = (other: DisplayUnit) => other === "ml" || other === "ts" || other === "ss";
+  const labelFor = (quantity: number) => {
+    if (unitText === undefined) return "";
+    const fill = fillText === undefined ? "" : ` ${fillTextFor(fillText, quantity / factor)}`;
+    return `${fill} ${countedUnitText(countedUnit, quantity) ?? unitText}`;
+  };
   if (
     role === "line" &&
     chosen &&
     chosen.countedUnit === countedUnit &&
-    (chosen.unit === unit || (isMeasure(chosen.unit) && isMeasure(unit)))
+    // «2 toppede ss» ved siden av «30 ml» sier noe linjen ikke sier, og beholder derfor målet sitt.
+    (chosen.unit === unit || (fillText === undefined && isMeasure(chosen.unit) && isMeasure(unit)))
   ) {
     const sameUnit = chosen.unit === unit;
     const convert = (quantity: number) =>
