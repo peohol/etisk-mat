@@ -8,7 +8,7 @@ import { practicalLinesOf } from "@/lib/practical-quantities";
 import { quantityReport } from "@/lib/quantity-report";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
 import { loadPipelineReference } from "./published-recipes";
-import { ingredientRules, recipeRules } from "./quantity-rules";
+import { ingredientRules, plannableDays, recipeRules } from "./quantity-rules";
 
 /* Verdiene i data/quantities/ (#998). Formatet valideres når filene lastes. Her kontrolleres de mot oppskriftene,
    ingrediensene og prisradene, og motoren prøves på alle publiserte oppskrifter. */
@@ -39,6 +39,22 @@ describe("data/quantities/ingredients.json", () => {
       keeps && !approved.has(keeps.source) ? [name] : [],
     );
     expect(wrong).toEqual([]);
+  });
+
+  it("planlegger etter det laveste tallet, og bare når det gjelder fra åpning og er sikkert nok", () => {
+    const keeps = {
+      days: { low: 3, high: 5 },
+      from: "opened",
+      about: "quality",
+      source: "kilde",
+      sourceRef: "tabell 1",
+      readAt: "2027-01-01",
+      confidence: 0.5,
+    } as const;
+    expect(plannableDays(keeps)).toBe(3);
+    expect(plannableDays({ ...keeps, confidence: 0.4 })).toBeUndefined();
+    expect(plannableDays({ ...keeps, from: "bought" })).toBeUndefined();
+    expect(plannableDays(undefined)).toBeUndefined();
   });
 
   it("oppgir samme vekt som prisraden for samme strekkode", () => {

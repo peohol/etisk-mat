@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { costFunction, costOf, costTerms, purchases } from "./cost";
+import { costFunction, costOf, costTerms, purchases, wasteNok } from "./cost";
 import { findAllowedMenu } from "./feasible";
 import type { Menu, MenuProblem } from "./problem";
 import { isAllowed } from "./rules";
@@ -155,6 +155,24 @@ describe("delt råvare (Kunnskaps prøve 3)", () => {
     const short = problem(3);
     expect(costOf(short, [0, 1])).toBeCloseTo(120);
     expect(ids(short, solve(short)).sort()).toEqual(["c", "d"]);
+  });
+});
+
+describe("en pakke som alt står åpen hjemme", () => {
+  // En boks til 20 kr, der halvparten er igjen. Den som ikke brukes, er også penger tapt.
+  const uses = (perServing: number) => ({ uses: [{ item: "boks", perServing }] });
+  const problem = problemOf([dish("uten"), dish("litt", uses(0.3)), dish("resten", uses(0.5))], 1, {
+    items: new Map([["boks", { perPackage: 1, nok: 20, atHome: 0.5 }]]),
+  });
+
+  it("teller som svinn også når ingen rett bruker av den", () => {
+    expect(wasteNok(problem, [0])).toBeCloseTo(10);
+    expect(wasteNok(problem, [1])).toBeCloseTo(4);
+    expect(wasteNok(problem, [2])).toBe(0);
+  });
+
+  it("gir retten som bruker den opp, fordelen blant like gode retter", () => {
+    expect(ids(problem, solve(problem))).toEqual(["resten"]);
   });
 });
 

@@ -35,12 +35,13 @@ function addLikeness(
   if (a.id === b.id) terms.repeat += repeat * repeatAfter(days);
 }
 
-/** Hva som må kjøpes av hver pakkevare når varene brukes i rekkefølge. */
+/** Hva som må kjøpes av hver pakkevare når varene brukes i rekkefølge. Det som står åpent hjemme, er med også når ingen bruker det. */
 export function purchases(
   { dishes, slots, items }: MenuProblem,
   menu: Menu,
 ): Map<string, PackagesUsed> {
   const uses = new Map<string, PackagedAmount[]>();
+  for (const [id, { atHome }] of items ?? []) if (atHome) uses.set(id, []);
   menu.forEach((dish, slot) => {
     const { day, servings, uses: known } = slots[slot]!;
     const use = (item: string, amount: number) => {

@@ -2,6 +2,7 @@ import {
   IngredientQuantityRules,
   lineQuantityRule,
   RecipeQuantityRules,
+  type ShelfLife,
   type LineQuantityRule,
 } from "@etisk-mat/domain";
 import ingredientRulesJson from "../../../../data/quantities/ingredients.json";
@@ -29,10 +30,17 @@ export function fixedAmountsOf(recipeId: string): { fixedAmounts?: readonly stri
 /** Er vi mindre sikre enn dette på holdbarheten, planlegges resten som om den er ukjent. */
 const LOWEST_CONFIDENCE = 0.5;
 
-/** Dager resten av en åpnet eller kjøpt vare kan planlegges brukt. Utelatt når vi ikke vet det. */
-export function keepsDaysOf(ingredientId: string): number | undefined {
-  const keeps = ingredientRules[ingredientId]?.keeps;
-  return keeps && keeps.confidence >= LOWEST_CONFIDENCE ? keeps.days.low : undefined;
+/**
+ * Dager fra varen åpnes, til resten ikke lenger kan planlegges brukt. Utelatt når vi ikke vet det. Gjelder tallet fra
+ * varen ble kjøpt, vet vi ikke hvor mye av tiden som er gått når den åpnes.
+ */
+export function plannableDays(keeps: ShelfLife | undefined): number | undefined {
+  return keeps?.from === "opened" && keeps.confidence >= LOWEST_CONFIDENCE
+    ? keeps.days.low
+    : undefined;
 }
+
+export const keepsDaysOf = (ingredientId: string): number | undefined =>
+  plannableDays(ingredientRules[ingredientId]?.keeps);
 
 export { ingredientRules, recipeRules };
