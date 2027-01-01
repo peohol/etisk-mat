@@ -33,7 +33,7 @@ import { productPricePerKg, withSharedPackageSize, type PricePerKgContext } from
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
-import { selectCountedOffers, storeTypeOf, type StoreType } from "./storeType";
+import { selectCountedOffers, storeTypeOf } from "./storeType";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SELECTION_FILE = "kassalapp-price-selection.json";
@@ -141,9 +141,31 @@ export function kassalappProductToObservation(
 }
 
 /**
+ * Laveste gyldige NOK/kg for den kuraterte varen, blant butikkene som teller med (`selectCountedOffers`:
+ * fersk pris, så dagligvare). `undefined` når ingen butikk har en konverterbar pris. Felles for
+ * `runPriceAcquire` og batch-skriptet, så de velger likt.
+ */
+export function bestCuratedPrice(
+  { ingredientId, ean }: Pick<KassalappIngredientMapping, "ingredientId" | "ean">,
+  products: readonly KassalappProduct[],
+  ctx: PricePerKgContext,
+  retrievedAt: string,
+): KassalappPriceSelectionRow | undefined {
+  const candidates = withSharedPackageSize(ean, [...products]).flatMap((product) => {
+    const row = kassalappProductToObservation(ingredientId, ean, product, ctx, retrievedAt);
+    return row ? [{ row, storeType: storeTypeOf(product) }] : [];
+  });
+  const { counted } = selectCountedOffers(candidates, {
+    priceDate: ({ row }) => row.sourcePriceDate,
+    storeType: ({ storeType }) => storeType,
+  });
+  return counted.map(({ row }) => row).sort((a, b) => a.nokPerKg - b.nokPerKg)[0];
+}
+
+/**
  * Henter pris for ÉN ingrediens fra Kassalapp og skriver en snapshot-rad. Kaster ALDRI – enhver
  * mangel/feil returneres som en status (best-effort, ADR 0090/0089). Prisen hentes bare for den
- * kuraterte varen (pinnet EAN-oppslag). Av butikkene som teller med (`selectCountedOffers`: fersk pris, så dagligvare),
+ * kuraterte varen (pinnet EAN-oppslag). Av butikkene som teller med (`bestCuratedPrice`)
  * velges DETERMINISTISK den laveste gyldige NOK/kg. Oppslaget gir samme produkt per butikk (ikke et vareutvalg), så «typisk spenn»
  * (ADR 0080) overlates til batch-skriptet og til agentens valg av sammenlignbare varer.
  */
@@ -203,19 +225,9 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     ...(opts.base ? { base: opts.base } : {}),
   };
 
-  const candidates: { row: KassalappPriceSelectionRow; storeType: StoreType }[] = [];
+  let best: KassalappPriceSelectionRow | undefined;
   try {
-    const offers = withSharedPackageSize(mapping.ean, await productsByEan(mapping.ean, client));
-    for (const product of offers) {
-      const row = kassalappProductToObservation(
-        ingredientId,
-        mapping.ean,
-        product,
-        ctx,
-        retrievedAt,
-      );
-      if (row) candidates.push({ row, storeType: storeTypeOf(product) });
-    }
+    best = bestCuratedPrice(mapping, await productsByEan(mapping.ean, client), ctx, retrievedAt);
   } catch (error) {
     // Nettverks-/API-feil (401, 429, host not in allowlist, …): skadefritt hopp.
     return {
@@ -225,20 +237,13 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     };
   }
 
-  if (candidates.length === 0) {
+  if (!best) {
     return {
       status: "no_match",
       ingredientId,
       message: `Ingen konverterbar pris for ${ingredientId} (EAN ${mapping.ean}).`,
     };
   }
-
-  // Deterministisk: laveste gyldige NOK/kg blant butikkene som teller med for den kuraterte varen.
-  const { counted } = selectCountedOffers(candidates, {
-    priceDate: ({ row }) => row.sourcePriceDate,
-    storeType: ({ storeType }) => storeType,
-  });
-  const best = counted.map(({ row }) => row).sort((a, b) => a.nokPerKg - b.nokPerKg)[0]!;
 
   if (!opts.dryRun) {
     const next = existing.filter((r) => r.ingredientId !== ingredientId);
