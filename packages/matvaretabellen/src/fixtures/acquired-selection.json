@@ -780,7 +780,7 @@
     "ingredientId": "ing-mvt-kikertmel",
     "slug": "kikertmel",
     "canonicalName": "Kikertmel",
-    "category": "korn",
+    "category": "belgfrukt",
     "rationale": "Auto-hentet fra Matvaretabellen («Kikertmel», matvarekode 05.383). Kategori utledet av matvaregruppe – mapping bør reviewes."
   },
   {
@@ -788,7 +788,7 @@
     "ingredientId": "ing-mvt-ghee",
     "slug": "ghee",
     "canonicalName": "Ghee",
-    "category": "fett_olje",
+    "category": "meieri",
     "rationale": "Auto-hentet fra Matvaretabellen («Ghee», matvarekode 08.252). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]
