@@ -43,6 +43,7 @@ export * from "./welfareSourceRules";
 export * from "./ediblePrice";
 export * from "./readyStock";
 export * from "./edibleWeight";
+export * from "./liquidInSteps";
 export * from "./cookedForm";
 export * from "./coating";
 export * from "./sourceCorrection";

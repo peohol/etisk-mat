@@ -66,7 +66,24 @@ væsken ikke er mat, er dermed alt vedtatt, og regelen over utvides til mengden:
 Vurdert og forkastet: en fast andel per matvare i koden (ville blitt en egen tabell ved siden av prisen, og andelen
 varierer mellom varer), og å la agenten skrive mengden (tall skal komme fra kilden, ikke fra en agent).
 
-Grense: står boksens vekt uten et ord for at væsken helles av («1 can (15 oz) chickpeas»), spør koden ikke.
+Grense: står boksens vekt uten et ord for at væsken helles av («1 can (15 oz) chickpeas»), spør koden ikke. Rettet
+1.1.2027: fremgangsmåten leses også, se neste tillegg.
+
+## Tillegg 1.1.2027: væsken helles av i fremgangsmåten ([#1078](https://github.com/peohol/etisk-mat/issues/1078))
+
+Kilden til den veganske chilien skriver «2 cans (30 oz) red kidney beans», og først i fremgangsmåten «Rinse the beans
+well». Bønnene ble dermed regnet med boksens fulle vekt. Regelen over gjelder nå også når kildens steg, eller våre egne,
+sier at varen skylles eller at væsken helles av (`withLiquidFromSteps`):
+
+1. Koden leser stegene før bevis- og skåringssteget og merker linjen (`weightWithLiquid`). Merket regnes ut på nytt hver
+   gang, kan ikke settes av en modell, og følger med til databasen, så nettstedet og agent-API-et følger samme regel.
+   Notatet modellen har skrevet, avgjør fortsatt ingenting.
+2. Er ordlyden uklar, spør koden heller én gang for mye. Agenten kan svare at alt spises.
+3. Tomat og kokosmelk brukes vanligvis med væsken. De får bare spørsmålet når de er det eneste som nevnes sammen med
+   avrenningen («Drain the tomatoes»).
+
+Alle 51 oppskriftene i filene er kontrollert: bare de tre bønnelinjene i chilien, som ikke er publisert, får merket.
+Grense: nevner verken ingredienslinjen eller stegene at væsken helles av, spør koden fortsatt ikke.
 
 ## Tillegg 28.12.2026: mengder målt ferdig kokt ([#932](https://github.com/peohol/etisk-mat/issues/932))
 

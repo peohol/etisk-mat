@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import {
   ExtractedRecipe,
@@ -11,6 +12,7 @@ import {
   normalizeTitleKey,
   unknownEquipmentNames,
   withDecidedPackageWeights,
+  withLiquidFromSteps,
   type EvidenceItem,
   type SourceRecord,
 } from "@etisk-mat/domain";
@@ -45,6 +47,7 @@ import {
   saveExplanation,
   saveGuidedSteps,
   saveImportedRecipe,
+  saveRecipeAndWorkCopy,
   saveReview,
   saveRun,
   saveScores,
@@ -467,6 +470,40 @@ export async function handleStart(
   };
 }
 
+/**
+ * Oppskriften slik bevis- og skåringssteget skal regne på den. Her leses også kildens fremgangsmåte, for den kan si
+ * at vekten på en boks er med væsken (#1078). Endrer det oppskriften, lagres den, så senere steg og nettstedet ser
+ * det samme. Begge stegene gjør det, så en oppskrift som alt er forbi kanoniseringen, også får det.
+ */
+async function readRecipeForCalculation(
+  baseDir: string,
+  candidateId: string,
+  { ingredients }: Pick<PipelineStores, "ingredients">,
+): Promise<Recipe> {
+  const recipe = validateOrThrow(
+    Recipe,
+    JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+    "Recipe",
+  );
+  const extractFile = workPath(baseDir, candidateId, "extract.json");
+  const sourceSteps = existsSync(extractFile)
+    ? validateOrThrow(
+        ExtractedRecipe,
+        JSON.parse(await readFile(extractFile, "utf8")),
+        "ExtractedRecipe",
+      ).steps
+    : [];
+  const names = new Map<string, string>();
+  for (const { ingredientId } of recipe.ingredients) {
+    const ingredient = await ingredients.getById(ingredientId);
+    if (ingredient) names.set(ingredientId, ingredient.canonicalName);
+  }
+  const marked = withLiquidFromSteps(recipe, sourceSteps, (id) => names.get(id));
+  if (isDeepStrictEqual(marked, recipe)) return recipe;
+  await saveRecipeAndWorkCopy(baseDir, candidateId, marked);
+  return marked;
+}
+
 /** `pipeline submit --candidate <id> --step <extract|standardize|dedup>`. */
 export async function handleSubmit(
   candidateId: string,
@@ -514,11 +551,7 @@ export async function handleSubmit(
   // Deterministisk steg (ADR 0057): ingen svar-fil – kjør beleggingen direkte mot godkjente,
   // strukturerte kilder (Matvaretabellen). Ernæringsbevis er kode, ikke KI (sterkere garanti).
   if (step === "evidence") {
-    const recipe = validateOrThrow(
-      Recipe,
-      JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
-      "Recipe",
-    );
+    const recipe = await readRecipeForCalculation(baseDir, candidateId, stores);
     const result = await runGatherEvidenceStep(candidate, recipe, stores);
     if (result.run) await saveRun(baseDir, result.run);
     // Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): retten kan ha blitt HOLDT TILBAKE fordi den
@@ -570,11 +603,7 @@ export async function handleSubmit(
   // Deterministisk steg (ADR 0061): skåring – ingen svar-fil. Kjører de ratifiserte recipe@1.0.0-
   // formlene over rettens masse-løste, kildebelagte ingredienser.
   if (step === "score") {
-    const recipe = validateOrThrow(
-      Recipe,
-      JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
-      "Recipe",
-    );
+    const recipe = await readRecipeForCalculation(baseDir, candidateId, stores);
     const result = await runScoreStep(candidate, recipe, stores);
     if (result.run) await saveRun(baseDir, result.run);
     if (!result.data) {

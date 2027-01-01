@@ -255,6 +255,7 @@ const DESCRIPTIVE_LINE_FIELDS = [
   "isGarnish",
   "gramPerServing",
   "sourceLines",
+  "weightWithLiquid",
   "unspecifiedAccepted",
   "confirmedIngredientId",
 ] as const;

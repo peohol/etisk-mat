@@ -140,7 +140,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
 - [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
-      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`).
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`), også når
+      bare fremgangsmåten sier at væsken helles av ([#1078](https://github.com/peohol/etisk-mat/issues/1078)).
       Nettsiden og brukernes KI-agenter sier det samme om vekten.
 - [x] Gamle priser på kalvekjøtt, hvitvin og 41 andre varer justeres med varegruppen Kunnskap har valgt
       ([#951](https://github.com/peohol/etisk-mat/issues/951)).
