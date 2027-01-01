@@ -64,10 +64,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 10, del 2: handlelista bruker rester på tvers av handleturene, viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
       - [ ] Neste endring i `apply_calendar_changes`: bygg `after` bare av radene funksjonen selv endret (kontrollen av #1066)
       - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
-      - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
+      - [x] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
-      - [ ] Menyforslag: la kostholdet også gjelde alternativt tilbehør (linsesuppen er vegansk med pitabrød eller ris, men ikke
-            med loff, så den foreslås ikke til veganere)
+      - [x] Tilbehøret følger det faste kostholdet: en veganer får pitabrød eller ris til linsesuppen, ikke loff
       - [ ] Menyforslag: beskjed om lite protein (reglene er klare: docs/plans/hele-maltider.md, del 1)
       - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
             (ønske fra Kunnskap)

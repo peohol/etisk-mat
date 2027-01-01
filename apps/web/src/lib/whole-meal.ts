@@ -103,6 +103,16 @@ export function withStandardMeal(
   };
 }
 
+/** Retten slik den er med et bestemt tilbehør, eller alene når den ikke skal ha noe. */
+export function withMeal(
+  { wholeMeal: _standard, ...dish }: RecipeView,
+  meal: { view: RecipeView; additions: MealAddition[] } | undefined,
+): RecipeView {
+  return meal
+    ? asWholeMeal({ ...dish, wholeMeal: wholeMealView(dish, meal.view, meal.additions) })
+    : dish;
+}
+
 /** Retten slik den sammenlignes med andre måltider: med tilbehøret når den har noe. */
 export const asWholeMeal = (view: RecipeView): RecipeView =>
   view.wholeMeal ? { ...view, ...view.wholeMeal } : view;

@@ -16,7 +16,7 @@ import { recipeScale } from "@/lib/personal-portion";
 import type { PlannedSides } from "@/lib/meal-calendar/sides";
 import type { RecipeView } from "@/lib/recipe-data";
 import { openedOn, type DatedUse } from "@/lib/shopping-list/packaged";
-import { asWholeMeal, wholeMealView } from "@/lib/whole-meal";
+import { withMeal } from "@/lib/whole-meal";
 import { packagedItems, packagesOf, usesLeftover, type MenuPackages } from "./packages";
 import { dinnerValue, menuWeights } from "./weights";
 import { easedWishes, wishRequirements, type EasedWishes, type MenuWishes } from "./wishes";
@@ -108,13 +108,7 @@ export function proposeMenu({
     view.categories?.meals.includes(DEFAULT_MEAL) === true &&
     view.categories.servingRoles.includes("hovedrett") &&
     sides.isWhole(asPlanned(view));
-  const meals = recipes.map((view): RecipeView => {
-    const meal = sides.mealOf(asPlanned(view));
-    const { wholeMeal: _standard, ...dish } = view;
-    return meal
-      ? asWholeMeal({ ...dish, wholeMeal: wholeMealView(view, meal.view, meal.additions) })
-      : dish;
-  });
+  const meals = recipes.map((view) => withMeal(view, sides.mealOf(asPlanned(view))));
   const views = new Map(meals.map((view) => [view.id, view]));
   const scaleOf = (view: RecipeView) => recipeScale(view, view.servings, targetKcal);
   const kept = new Map(keep.map(({ date, recipeId }) => [date, recipeId]));

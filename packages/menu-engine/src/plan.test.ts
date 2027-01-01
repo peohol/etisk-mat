@@ -374,7 +374,7 @@ describe("alle krav på små, tilfeldige oppgaver", () => {
             checkMenu(
               menu.map((recipeId, index) => ({ ...input.days[index]!, recipeId })),
               input.requirements,
-              byId,
+              ({ recipeId }) => byId.get(recipeId!),
               (id) => id,
             ).status,
         ),
@@ -405,7 +405,7 @@ describe("alle krav på små, tilfeldige oppgaver", () => {
         checkMenu(
           menu.map((id, index) => ({ ...input.days[index]!, recipeId: id })),
           requirements,
-          byId,
+          ({ recipeId }) => byId.get(recipeId!),
           (id) => id,
         ).status;
       // Krav som gjelder hvert måltid for seg. Resten handler om antall, beløp og gjentakelse, og deles av dagene.

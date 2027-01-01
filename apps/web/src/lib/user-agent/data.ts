@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { SupabaseUserPreferencesRepository } from "@etisk-mat/repository";
 import { aliasesFor } from "@/data/ingredients";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
+import { loadPlannedSides } from "@/lib/meal-calendar/server";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { createMenuData, type MenuData } from "./menu-data";
 
@@ -25,5 +26,6 @@ export async function loadMenuData(client: SupabaseClient, userId: string): Prom
       aliases: aliasesFor(ingredient.id).map(({ alias }) => alias),
     })),
     saved,
+    sidesFor: loadPlannedSides,
   });
 }

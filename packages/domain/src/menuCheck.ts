@@ -606,17 +606,18 @@ export class UnknownMenuReferenceError extends Error {
 }
 
 /**
- * Kontrollerer menyen mot kravene og ønskene. Kalleren har slått opp oppskriftene og kjenner navnet på alle
- * ingrediensene. En ukjent id gir `UnknownMenuReferenceError`.
+ * Kontrollerer menyen mot kravene og ønskene. Kalleren slår opp oppskriftene, også med tilbehøret til måltidet, og
+ * kjenner navnet på alle ingrediensene. En ukjent id gir `UnknownMenuReferenceError`.
  */
 export function checkMenu(
   entries: readonly MenuEntry[],
   requirements: readonly MenuRequirement[],
-  recipesById: ReadonlyMap<string, MenuRecipe>,
+  recipeOf: (entry: MenuEntry) => MenuRecipe | undefined,
   ingredientName: (ingredientId: string) => string | undefined,
 ): MenuCheck {
-  const unknownRecipes = entries.flatMap(({ recipeId }) =>
-    recipeId === undefined || recipesById.has(recipeId) ? [] : [recipeId],
+  const recipes = entries.map(recipeOf);
+  const unknownRecipes = entries.flatMap(({ recipeId }, index) =>
+    recipeId === undefined || recipes[index] ? [] : [recipeId],
   );
   const unknownIngredients = requirements.flatMap((item) =>
     "ingredientIds" in item
@@ -630,7 +631,7 @@ export function checkMenu(
   const slots = entries.map((entry, index): Slot => ({
     index,
     entry,
-    recipe: recipesById.get(entry.recipeId ?? "") ?? null,
+    recipe: recipes[index] ?? null,
   }));
   const results = requirements.map((requirement): RequirementResult => {
     const { weekdays } = requirement;

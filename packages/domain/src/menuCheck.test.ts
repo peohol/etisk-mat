@@ -74,12 +74,18 @@ const menu = (...ids: string[]) =>
   ids.map((recipeId, i): MenuEntry => ({ date: day(i), recipeId }));
 const PIZZA: MenuEntry = { date: day(4), title: "Fredagspizza" };
 
+/** Oppslaget `checkMenu` trenger, når retten er den samme til alle måltider. */
+const recipeIn =
+  (recipes: ReadonlyMap<string, MenuRecipe>) =>
+  ({ recipeId = "" }: MenuEntry) =>
+    recipes.get(recipeId);
+
 type Loose = { kind: Requirement["kind"]; level?: "krav" | "onske" } & Record<string, unknown>;
 const run = (entries: MenuEntry[], ...requirements: Loose[]) =>
   checkMenu(
     entries,
     requirements.map((item) => MenuRequirement.parse({ level: "krav", ...item })),
-    byId,
+    recipeIn(byId),
     (id) => NAMES[id],
   );
 const one = (entries: MenuEntry[], requirement: Loose) => run(entries, requirement).results[0]!;
@@ -151,7 +157,12 @@ describe("antall fiskemiddager", () => {
     ].map((item) => [item.id, item]),
   );
   const check = (ids: string[], rest: { min?: number; max?: number } = {}) =>
-    checkMenu(menu(...ids), [{ ...fish, level: "krav", ...rest }], dinners, () => undefined).status;
+    checkMenu(
+      menu(...ids),
+      [{ ...fish, level: "krav", ...rest }],
+      recipeIn(dinners),
+      () => undefined,
+    ).status;
 
   it("teller retter som er bygget rundt fisk, ikke alle som inneholder det", () => {
     expect(check(["ovnsbakt torsk"])).toBe("oppfylt");
@@ -190,7 +201,7 @@ describe("antall vegetarretter", () => {
       return checkMenu(
         [{ recipeId: "x" }],
         [MenuRequirement.parse({ kind: "diet", level: "krav", diet: wanted })],
-        new Map([["x", item]]),
+        recipeIn(new Map([["x", item]])),
         String,
       ).status;
     };
@@ -202,7 +213,9 @@ describe("antall vegetarretter", () => {
   it("avgjør ikke kostmerket når en vare er ukjent", () => {
     const unknown = new Map([["x", recipe("x", { ingredientsKnown: false })]]);
     const requirement = MenuRequirement.parse({ kind: "diet", level: "krav", diet: "vegansk" });
-    expect(checkMenu([{ recipeId: "x" }], [requirement], unknown, String).status).toBe("uavklart");
+    expect(checkMenu([{ recipeId: "x" }], [requirement], recipeIn(unknown), String).status).toBe(
+      "uavklart",
+    );
   });
 });
 
@@ -236,7 +249,7 @@ describe("tid", () => {
       checkMenu(
         [{ recipeId: "laks" }],
         [MenuRequirement.parse({ kind, maxMinutes, level: "krav" })],
-        estimated,
+        recipeIn(estimated),
         String,
       ).status;
     expect(status("total_time", 37)).toBe("oppfylt");
@@ -260,7 +273,7 @@ describe("tid", () => {
       const [result] = checkMenu(
         [{ recipeId: "falafel" }],
         [MenuRequirement.parse({ kind, maxMinutes: 45, level: "krav" })],
-        new Map([["falafel", soaked]]),
+        recipeIn(new Map([["falafel", soaked]])),
         String,
       ).results;
       expect(result).toMatchObject({
@@ -316,7 +329,7 @@ describe("tid", () => {
     const result = checkMenu(
       [{ date: day(0), recipeId: "middag" }, { recipeId: "middag" }],
       [atMost],
-      new Map([["middag", dinner]]),
+      recipeIn(new Map([["middag", dinner]])),
       () => undefined,
     );
     expect(result.status).toBe("brutt");
