@@ -36,17 +36,19 @@ const saved = (
 });
 
 const serverFor = (preferences: Saved | null, recipes = recipeViews) =>
-  createMenuServer(async () =>
-    createMenuData({
-      recipes,
-      ingredients: publishedIngredients.map(({ id, canonicalName, category }) => ({
-        id,
-        name: canonicalName,
-        category,
-        aliases: [],
-      })),
-      saved: preferences,
-    }),
+  createMenuServer(
+    async () =>
+      createMenuData({
+        recipes,
+        ingredients: publishedIngredients.map(({ id, canonicalName, category }) => ({
+          id,
+          name: canonicalName,
+          category,
+          aliases: [],
+        })),
+        saved: preferences,
+      }),
+    async () => "not_allowed",
   );
 
 async function raw(name: string, args: unknown, server = serverFor(null)) {
@@ -79,24 +81,29 @@ const spinachPasta = async () => {
 };
 
 describe("verktøylista", () => {
-  it("har bare lesende verktøy, krever innloggingen og er kort", async () => {
+  it("merker de to verktøyene som endrer noe, krever innloggingen og er kort", async () => {
     const tools = await serverFor(null).listTools();
     expect(tools.map(({ name }) => name).sort()).toEqual([
+      "change_calendar",
       "check_menu",
       "find_ingredients",
+      "get_calendar",
       "get_filters",
       "get_my_food_profile",
       "get_recipes",
+      "propose_dinners",
       "search_recipes",
+      "undo_calendar_change",
     ]);
     for (const tool of tools) {
-      expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+      const writes = ["change_calendar", "undo_calendar_change"].includes(tool.name);
+      expect(tool.annotations).toMatchObject({ readOnlyHint: !writes, destructiveHint: writes });
       expect(tool.securitySchemes).toEqual([{ type: "oauth2", scopes: ["meny.les"] }]);
       // Ingen verktøy tar imot en bruker. Den kommer bare fra tokenet.
       const { properties } = tool.inputSchema as { properties: Record<string, unknown> };
       expect(Object.keys(properties).join()).not.toMatch(/user|bruker|mail|konto/i);
     }
-    expect(JSON.stringify(tools).length).toBeLessThan(12_000);
+    expect(JSON.stringify(tools).length).toBeLessThan(18_000);
   });
 
   it("slipper ikke til redaksjonelle handlinger eller ukjente felt", async () => {
@@ -477,9 +484,12 @@ describe("check_menu: planens eksempel", () => {
 
 it("skjuler en intern feil for agenten og logger ikke innholdet i kallet", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-  const server = createMenuServer(async () => {
-    throw new TypeError("intern detalj\n    at melk");
-  });
+  const server = createMenuServer(
+    async () => {
+      throw new TypeError("intern detalj\n    at melk");
+    },
+    async () => "not_allowed",
+  );
   const result = await raw("find_ingredients", { names: ["hemmelig allergi"] }, server);
   expect(result.isError).toBe(true);
   expect(result.text).not.toContain("intern detalj");

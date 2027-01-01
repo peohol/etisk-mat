@@ -28,6 +28,7 @@ export * from "./menuCheck";
 export * from "./mealCalendar";
 export * from "./mealMove";
 export * from "./mealPortions";
+export * from "./calendarChange";
 export * from "./reviewIssue";
 export * from "./reviewIssueDetection";
 export * from "./reviewResolutionPlan";

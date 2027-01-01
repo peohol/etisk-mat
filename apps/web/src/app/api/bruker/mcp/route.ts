@@ -4,13 +4,14 @@ import { UNAUTHORIZED, handleMcpMessage, rpcError } from "@etisk-mat/mcp";
 import { NO_STORE, methodNotAllowed, readMcpMessage } from "@/lib/mcp-http";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { authenticateUserAgent } from "@/lib/supabase/user-agent";
+import { openAgentCalendar } from "@/lib/user-agent/calendar";
 import { loadMenuData } from "@/lib/user-agent/data";
 import { userOAuth } from "@/lib/user-agent/oauth";
 import { createMenuServer } from "@/lib/user-agent/server";
 
 /**
- * MCP for brukerens egen KI-agent (#835). Bare lesing og beregninger. Brukeren kommer fra tokenet, og hvert kall er
- * uten tilstand.
+ * MCP for brukerens egen KI-agent (#835). Leser og regner, og endrer kalenderen når brukeren har gitt lov. Brukeren
+ * kommer fra tokenet, og hvert kall er uten tilstand.
  */
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -43,9 +44,11 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const read = await readMcpMessage(request);
   if ("response" in read) return read.response;
-  const { userId } = access;
   const response = await handleMcpMessage(
-    createMenuServer(() => loadMenuData(client, userId)),
+    createMenuServer(
+      () => loadMenuData(client, access.userId),
+      () => openAgentCalendar(client, access),
+    ),
     read.message,
   );
   return response === null

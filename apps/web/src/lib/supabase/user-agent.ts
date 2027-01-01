@@ -53,6 +53,7 @@ export async function createUserAuthorizationCode(
   client: SupabaseClient,
   userId: string,
   request: AuthorizationRequest,
+  { calendarAccess }: { calendarAccess: boolean },
 ): Promise<string> {
   const code = newUserAgentSecret();
   const { error } = await client.from("user_agent_tokens").insert({
@@ -65,13 +66,15 @@ export async function createUserAuthorizationCode(
     redirect_uri: request.redirectUri,
     code_challenge: request.codeChallenge,
     expires_at: new Date(Date.now() + CODE_SECONDS * 1000).toISOString(),
+    // Bare når brukeren sier ja, så tilkobling også virker før kolonnen er på plass.
+    ...(calendarAccess ? { calendar_access: true } : {}),
   });
   if (error) throw new Error(`Lagring av engangskoden feilet: ${error.message}`);
   return code;
 }
 
 export type UserAgentAccess =
-  { kind: "ok"; userId: string } | { kind: "denied" } | { kind: "limited" };
+  { kind: "ok"; userId: string; connectionId: string } | { kind: "denied" } | { kind: "limited" };
 
 /**
  * Hvem tokenet hører til. Kontoen slås opp hver gang, så en slettet konto, eller en som ikke lenger har tilgang til
@@ -82,11 +85,9 @@ export async function authenticateUserAgent(
   token: string | null,
 ): Promise<UserAgentAccess> {
   if (token === null) return { kind: "denied" };
-  const rows = await call<{ user_id: string; scope: string; limited: boolean }[]>(
-    client,
-    "user_agent_authenticate",
-    { p_token_hash: hashSecret(token) },
-  );
+  const rows = await call<
+    { connection_id: string; user_id: string; scope: string; limited: boolean }[]
+  >(client, "user_agent_authenticate", { p_token_hash: hashSecret(token) });
   const connection = rows[0];
   if (connection === undefined || connection.scope !== userOAuth.config.scope) {
     return { kind: "denied" };
@@ -95,7 +96,7 @@ export async function authenticateUserAgent(
   const { data, error } = await client.auth.admin.getUserById(connection.user_id);
   if (error && error.status !== 404) throw new Error(`Oppslag av kontoen feilet: ${error.name}`);
   return data.user && maySeeClosedSite(data.user.email)
-    ? { kind: "ok", userId: data.user.id }
+    ? { kind: "ok", userId: data.user.id, connectionId: connection.connection_id }
     : { kind: "denied" };
 }
 
@@ -104,6 +105,8 @@ export interface UserAgentConnection {
   name: string;
   connectedAt: string;
   lastUsedAt: string | null;
+  /** Brukeren har gitt den lov til å se og endre kalenderen. */
+  calendarAccess: boolean;
 }
 
 export async function loadUserAgentConnections(
@@ -112,12 +115,18 @@ export async function loadUserAgentConnections(
 ): Promise<UserAgentConnection[]> {
   const { data, error } = await client
     .from(CONNECTIONS)
-    .select("id, client_name, created_at, last_used_at")
+    .select("*")
     .eq("user_id", userId)
     .is("revoked_at", null)
     .order("created_at")
     .returns<
-      { id: string; client_name: string; created_at: string; last_used_at: string | null }[]
+      {
+        id: string;
+        client_name: string;
+        created_at: string;
+        last_used_at: string | null;
+        calendar_access?: boolean;
+      }[]
     >();
   if (error) throw new Error(`Oppslag av tilkoblingene feilet: ${error.message}`);
   return data.map((row) => ({
@@ -125,6 +134,7 @@ export async function loadUserAgentConnections(
     name: row.client_name,
     connectedAt: row.created_at,
     lastUsedAt: row.last_used_at,
+    calendarAccess: row.calendar_access === true,
   }));
 }
 
@@ -141,4 +151,20 @@ export async function revokeUserAgentConnection(
     .eq("user_id", userId)
     .is("revoked_at", null);
   if (error) throw new Error(`Frakobling feilet: ${error.message}`);
+}
+
+/** Gir en av brukerens egne tilkoblinger lov til å se og endre kalenderen, eller tar det tilbake. Virker straks. */
+export async function setUserAgentCalendarAccess(
+  client: SupabaseClient,
+  userId: string,
+  connectionId: string,
+  allowed: boolean,
+): Promise<void> {
+  const { error } = await client
+    .from(CONNECTIONS)
+    .update({ calendar_access: allowed })
+    .eq("id", connectionId)
+    .eq("user_id", userId)
+    .is("revoked_at", null);
+  if (error) throw new Error(`Lagring av tillatelsen feilet: ${error.message}`);
 }

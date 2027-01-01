@@ -142,6 +142,7 @@ describe("lagringen av måltidskalenderen", () => {
         Object.fromEntries(url.searchParams),
       ]),
     ).toEqual([
+      ["DELETE", "agent_calendar_changes", { user_id: `eq.${ANNE}` }],
       ["DELETE", "preparations", { user_id: `eq.${ANNE}` }],
       ["DELETE", "planned_dishes", { user_id: `eq.${ANNE}`, planned_on: "lt.2026-12-30" }],
     ]);
