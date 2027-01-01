@@ -15,8 +15,7 @@ import { priceEstimateLabel } from "@/lib/format-price";
 
 function recipeMeta(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
-  if (item.totalTimeMinutes != null)
-    meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
+  if (item.timeLabel !== null) meta.push({ icon: "clock", label: item.timeLabel });
   const price = priceEstimateLabel(item);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;

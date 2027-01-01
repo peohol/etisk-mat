@@ -48,7 +48,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Resten ble bestilt fortløpende 01.01.2027.
       - [x] Leveranse 4a: felt og verktøy for tid, vanskelighet, hovedråvare, kjøkken og rester
             ([ADR 20270101-jzmf](docs/adr/20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md))
-      - [ ] Leveranse 4b: vis dem i appen, og gjør flere nye oppskrifter synlige samlet
+      - [x] Leveranse 4b: vis dem i appen, og gjør flere nye oppskrifter synlige samlet
       - [ ] Kunnskap fyller ut og kontrollerer alle middagene, så resten
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)).

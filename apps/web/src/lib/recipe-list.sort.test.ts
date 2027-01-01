@@ -23,6 +23,7 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     slug: partial.title ?? "r",
     title: "R",
     servings: 4,
+    timeLabel: null,
     personalPortion: null,
     scores: [],
     diet: null,

@@ -21,6 +21,7 @@ export {
   httpStatusFor,
 } from "./dispatch";
 export type { AgentApiResponse } from "./dispatch";
+export { effectiveRecipeForAgent } from "./recipeOverrides";
 export { generateAgentKey, hashAgentKey, parseBearer } from "./auth";
 export { handleMcpMessage, handleMcpRequest } from "./mcp";
 export type { McpHttpOutcome } from "./mcp";

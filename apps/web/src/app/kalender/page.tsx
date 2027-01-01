@@ -53,7 +53,7 @@ const toChoice = (recipe: RecipeListItem, blocked: ReadonlySet<string>): DishCho
   title: recipe.title,
   searchText: recipe.searchText,
   imageUrl: recipe.imageUrl,
-  totalTimeMinutes: recipe.totalTimeMinutes,
+  timeLabel: recipe.timeLabel,
   isDinner: isDinner(recipe),
   blocked: blocked.has(recipe.id),
 });

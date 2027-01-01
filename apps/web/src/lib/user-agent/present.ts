@@ -8,6 +8,7 @@ import {
   formatEnvironmentValue,
 } from "@/lib/format-quantity";
 import { servingsLabel } from "@/lib/format-servings";
+import { difficultyLabel, roundedRange, timeLabel } from "@/lib/format-time";
 import { measuredAmountText, type ShownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import { resolveSiteUrl } from "@/lib/site-url";
@@ -87,7 +88,11 @@ export function recipeSummary(view: RecipeView, factor: number) {
     url: recipeUrl(view),
     servings: servingsLabel(view),
     energyPerServing: energyText(view, factor),
-    totalMinutes: view.totalTimeMinutes ?? "ukjent",
+    totalTime: timeLabel(view) ?? "ukjent",
+    activeTime: view.menuFacts?.time
+      ? `${roundedRange(view.menuFacts.time.activeMinutes)} (anslått)`
+      : "ukjent",
+    difficulty: difficultyLabel(view) ?? "ukjent",
     diet: view.diet ?? view.dietCondition ?? "ikke merket",
     allergens: allergenSummary(view.allergens),
     scores: Object.fromEntries(

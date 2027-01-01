@@ -70,10 +70,7 @@ export const plannedDishFor = (
 /** En planlagt rett slik den vises. */
 export interface CalendarDish extends PlannedDish {
   /** Null når oppskriften ikke lenger er synlig. */
-  recipe: Pick<
-    RecipeListItem,
-    "slug" | "title" | "imageUrl" | "totalTimeMinutes" | "servings"
-  > | null;
+  recipe: Pick<RecipeListItem, "slug" | "title" | "imageUrl" | "timeLabel" | "servings"> | null;
 }
 
 export function toCalendarDishes(
@@ -90,7 +87,7 @@ export function toCalendarDishes(
             slug: recipe.slug,
             title: recipe.title,
             imageUrl: recipe.imageUrl,
-            totalTimeMinutes: recipe.totalTimeMinutes,
+            timeLabel: recipe.timeLabel,
             servings: recipe.servings,
           }
         : null,

@@ -59,7 +59,7 @@ describe("kalenderen på forsiden", () => {
     cooked: null,
     portions: { servings: null, eating: null, leftovers: [] },
     leftoversOf: null,
-    recipe: { slug: "falafel", title: "Falafel", servings: 4 },
+    recipe: { slug: "falafel", title: "Falafel", servings: 4, timeLabel: null },
     ...change,
   });
   const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0, feedback: null };

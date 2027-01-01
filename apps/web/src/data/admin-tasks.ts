@@ -1,10 +1,8 @@
 import "server-only";
-import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { loadIngredientGapState } from "@/data/ingredient-gaps";
-import { liveVersions, selectPublishedNotLive } from "@/data/live-catalog-status";
-import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
+import { liveVersions } from "@/data/live-catalog-status";
 import { loadNewVersions } from "@/data/new-recipe-versions";
-import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
+import { loadRecipesNotLive } from "@/data/ready-for-catalog";
 import { countOpenClarifications } from "@/lib/supabase/clarifications";
 import { countPendingImageCandidates } from "@/lib/supabase/image-candidate";
 
@@ -38,23 +36,8 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     countPendingImageCandidates(),
   ]);
 
-  const pipeline = loadPipelineAdminData();
-
   // Publiseringsklare oppskrifter som kan gjøres synlige (alle datahull lukket, ADR 0190).
-  const publishedNotLive = selectPublishedNotLive(
-    pipeline.candidates,
-    loadCatalogReadiness(findPipelineDir()),
-    new Set(live.keys()),
-  );
-  const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
-    publishedNotLive.map((recipe) => recipe.candidateId),
-    gapState,
-  );
-  const readyForCatalog = publishedNotLive.filter(
-    (recipe) =>
-      recipe.waitingFor.length === 0 &&
-      (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
-  ).length;
+  const readyForCatalog = (await loadRecipesNotLive(gapState, live)).ready.length;
 
   // Alle nye versjoner vises med ett klikk, så de er én oppgave.
   const newVersions = (await loadNewVersions(gapState, live)).length > 0 ? 1 : 0;
