@@ -379,3 +379,11 @@ export async function blockDish(recipeId: string, blocked: boolean): Promise<Cal
     return {};
   });
 }
+
+/** Sletter historikken for godt. Planen fra i dag og fremover blir stående. */
+export async function clearMealHistory(): Promise<CalendarResult> {
+  return change(async (calendar) => {
+    await calendar.clearHistory(todayInNorway());
+    return {};
+  });
+}

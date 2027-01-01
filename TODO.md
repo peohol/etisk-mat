@@ -55,6 +55,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
             ([ADR 20270101-4dep](docs/adr/20270101-4dep-menymotoren-er-gjentatt-lokalt-sok-i-en-egen-pakke.md))
       - [x] Leveranse 7, bygget, men slått av: «Foreslå middager» i kalenderen
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
+      - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
       - [ ] Slå på «Foreslå middager» når Peder har avgjort vekter, variasjon og regler for hele måltider
       - [ ] Menyforslag: ønske om fiskemiddager, beskjed om lite protein og beløpsgrense (krever at salt og pepper
             uten pris ikke gjør prisen ufullstendig)

@@ -9,11 +9,13 @@ import {
 import { loadIngredientSearchItems } from "@/lib/search-data";
 import { toServerPreferences } from "@/lib/preferences/types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
 import { loadUserAgentConnections } from "@/lib/supabase/user-agent";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { ConnectedAgents, type ConnectedAgentView } from "./ConnectedAgents";
 import { DeleteAccount } from "./DeleteAccount";
 import { LoginForm } from "./LoginForm";
+import { MyData } from "./MyData";
 import { Passkeys, type PasskeyView } from "./Passkeys";
 import { QuantitySetting } from "./QuantitySetting";
 import { SubstitutionPreferences } from "./SubstitutionPreferences";
@@ -78,9 +80,13 @@ export default async function KontoPage({
   const user = configured ? await getAuthenticatedUser() : null;
   const { feil, slettet, neste } = await searchParams;
 
-  const [passkeys, agents] = user
-    ? await Promise.all([loadPasskeys(), loadConnectedAgents(user.id)])
-    : [null, []];
+  const [passkeys, agents, hasCalendar] = user
+    ? await Promise.all([
+        loadPasskeys(),
+        loadConnectedAgents(user.id),
+        isFeatureEnabled("meal_calendar"),
+      ])
+    : [null, [], false];
 
   // Globale bytteregler lagres i brukerpreferansene (Supabase for innloggede).
   const userPrefs = user ? await loadPreferences() : null;
@@ -158,6 +164,8 @@ export default async function KontoPage({
               serverInitial={serverInitial}
               ingredients={searchIngredients}
             />
+
+            <MyData hasCalendar={hasCalendar} />
 
             <DeleteAccount />
           </div>
