@@ -143,11 +143,11 @@ export const PortionAssessment = z
     references: z
       .object({
         /** kcal for hele måltidet. */
-        meals: z.record(Meal, Range),
+        meals: z.partialRecord(Meal, Range),
         /** Hoveddelens andel av energien i måltidet når retten trenger tilbehør, i [0, 1]. */
         mainPartShare: Range,
         /** Gram ferdig mat per person, etter hva retten er i måltidet. */
-        cookedGrams: z.record(keysOf(MEAL_PARTS), Range),
+        cookedGrams: z.partialRecord(keysOf(MEAL_PARTS), Range),
         basis: text,
       })
       .strict(),

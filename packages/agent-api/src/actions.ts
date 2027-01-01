@@ -97,7 +97,7 @@ import { effectiveRecipeForAgent } from "./recipeOverrides";
 export type ActionResult =
   { ok: true; data: unknown } | { ok: false; code: string; message: string; details?: unknown };
 
-export interface ActionDefinition<S extends z.ZodTypeAny = z.ZodTypeAny> {
+export interface ActionDefinition<S extends z.ZodType = z.ZodType> {
   name: string;
   /** Norsk beskrivelse for agenten: hva handlingen gjør og når den skal brukes. */
   description: string;
@@ -111,15 +111,13 @@ export interface ActionDefinition<S extends z.ZodTypeAny = z.ZodTypeAny> {
   mcp?: {
     title: string;
     annotations: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean };
-    output: z.ZodTypeAny;
+    output: z.ZodType;
     meta?: Record<string, unknown>;
   };
   handler: (ports: AgentApiPorts, caller: Caller, input: z.output<S>) => Promise<ActionResult>;
 }
 
-function defineAction<S extends z.ZodTypeAny>(
-  definition: ActionDefinition<S>,
-): ActionDefinition<S> {
+function defineAction<S extends z.ZodType>(definition: ActionDefinition<S>): ActionDefinition<S> {
   return definition;
 }
 
@@ -513,7 +511,7 @@ export const ACTIONS = [
     description:
       "Hent én oppgave med all kontekst (payload, forsøk, siste merknad, resultat) og rules: repo-eiers avgjørelser som gjelder oppgaven (følg dem).",
     roles: ALL_ROLES,
-    input: z.object({ taskId: z.string().uuid() }).strict(),
+    input: z.object({ taskId: z.guid() }).strict(),
     handler: async (ports, caller, input) => {
       const task = await ports.queue.get(input.taskId);
       return task
@@ -557,8 +555,8 @@ export const ACTIONS = [
     loggedByQueue: true,
     input: z
       .object({
-        taskId: z.string().uuid(),
-        claimToken: z.string().uuid(),
+        taskId: z.guid(),
+        claimToken: z.guid(),
         leaseSeconds: z.number().int().min(60).max(7200).default(900),
       })
       .strict(),
@@ -581,8 +579,8 @@ export const ACTIONS = [
     loggedByQueue: true,
     input: z
       .object({
-        taskId: z.string().uuid(),
-        claimToken: z.string().uuid(),
+        taskId: z.guid(),
+        claimToken: z.guid(),
         reason: AgentTaskReleaseReason,
         note: z.string().trim().min(1).max(2000),
       })
@@ -607,8 +605,8 @@ export const ACTIONS = [
     loggedByQueue: true,
     input: z
       .object({
-        taskId: z.string().uuid(),
-        claimToken: z.string().uuid(),
+        taskId: z.guid(),
+        claimToken: z.guid(),
         result: AgentTaskCompletion,
       })
       .strict(),
@@ -823,8 +821,8 @@ export const ACTIONS = [
     roles: ["kunnskap", "koordinator"],
     input: z
       .object({
-        taskId: z.string().uuid(),
-        claimToken: z.string().uuid(),
+        taskId: z.guid(),
+        claimToken: z.guid(),
         lookupKey: z.string().trim().min(1).max(PRICE_LOOKUP_KEY_MAX_LENGTH),
         rationale: z.string().trim().min(10).max(2000),
         match: NutritionMatch.optional(),
@@ -958,8 +956,8 @@ export const ACTIONS = [
     roles: ["kontroll"],
     input: z
       .object({
-        taskId: z.string().uuid(),
-        claimToken: z.string().uuid(),
+        taskId: z.guid(),
+        claimToken: z.guid(),
         verdict: z.enum(["approve", "reject"]),
         reason: z.string().trim().min(10).max(2000),
         block: z.boolean().default(false),

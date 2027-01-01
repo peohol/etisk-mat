@@ -102,7 +102,7 @@ const getCalendarTool = calendarTool({
 const ProposalInput = z
   .object({
     dates: z.array(IsoDate).min(1).max(MAX_PROPOSED_DAYS).describe("Dager uten middag."),
-    wishes: MenuWishes.default({}).describe(
+    wishes: MenuWishes.prefault({}).describe(
       "maxMinutes er samlet tid. vegetarian og fish er «minst så mange middager». maxPrice er kroner per person i snitt. Det brukeren unngår, hentes fra profilen.",
     ),
     keep: z
@@ -180,7 +180,7 @@ const FlatChange = z
   })
   .strict();
 
-const changeInput = <T extends z.ZodTypeAny>(change: T) =>
+const changeInput = <T extends z.ZodType>(change: T) =>
   z
     .object({
       version: z.string().min(1).max(100).describe("Fra get_calendar eller propose_dinners."),

@@ -129,7 +129,7 @@ export const ReviewIssue = z
     /** Agentens forslag til løsning, hvis noe. */
     agentSuggestion: z.string().min(1).optional(),
     /** Relevant kontekst-snapshot (vises i review-UI). */
-    context: z.record(z.unknown()).optional(),
+    context: z.record(z.string(), z.unknown()).optional(),
     status: ReviewIssueStatus.default("open"),
     detectedAt: IsoDateTime,
     /** Når problemet først ble funnet på denne linjen. Eldre avgjørelser med samme id gjaldt en annen (#943). */
@@ -323,7 +323,7 @@ export const ReviewResolution = z
     /** Admins fritekst-input (påkrevd for data-/innflettings-handlinger). */
     freeText: z.string().min(1).optional(),
     /** Strukturert valg (f.eks. `{ matchedIngredientId }`, `{ displayQuantity, displayUnit }`). */
-    structuredPayload: z.record(z.unknown()).optional(),
+    structuredPayload: z.record(z.string(), z.unknown()).optional(),
     /** Hvem som tok avgjørelsen (valgfri mens admin er uautentisert). */
     reviewedBy: z.string().min(1).optional(),
     notes: z.string().min(1).optional(),
@@ -498,7 +498,7 @@ export const ReviewResolutionAuditEntry = z
     /** Snapshot: admins fritekst-input, hvis noen. */
     freeText: z.string().min(1).optional(),
     /** Snapshot: strukturert valg, hvis noe. */
-    structuredPayload: z.record(z.unknown()).optional(),
+    structuredPayload: z.record(z.string(), z.unknown()).optional(),
     /** Snapshot: hvem som tok avgjørelsen (best-effort; admin er ofte uautentisert). */
     reviewedBy: z.string().min(1).optional(),
     /** Snapshot: admins notat, hvis noe. */

@@ -82,7 +82,7 @@ export type FasitMissing = z.infer<typeof FasitMissing>;
 export const FasitExpected = z.union([FasitNumber, FasitMissing]);
 export type FasitExpected = z.infer<typeof FasitExpected>;
 
-const FasitValues = z.record(FasitValueKey, FasitExpected);
+const FasitValues = z.partialRecord(FasitValueKey, FasitExpected);
 
 /** Én oppskriftslinje: linjen slik den sto da fasiten ble regnet ut, og forventet masse og bidrag. */
 export const FasitLine = z

@@ -318,8 +318,8 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
 
   const decideInput = z
     .object({
-      taskId: z.string().uuid(),
-      claimToken: z.string().uuid(),
+      taskId: z.guid(),
+      claimToken: z.guid(),
       choice: Choice,
       target: z.string().trim().min(1).max(200).optional(),
       alias: z.string().trim().min(1).max(200).optional(),
@@ -425,8 +425,8 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
 
   const reviewInput = z
     .object({
-      taskId: z.string().uuid(),
-      claimToken: z.string().uuid(),
+      taskId: z.guid(),
+      claimToken: z.guid(),
       verdict: z.enum(["approve", "reject"]),
       reason: z.string().trim().min(10).max(2000),
       block: z.boolean().default(false),

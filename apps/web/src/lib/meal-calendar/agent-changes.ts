@@ -10,7 +10,7 @@ const Row = z.object({
   locked: z.boolean(),
   leftovers_of: z.string().nullable(),
 });
-const Rows = z.record(Row);
+const Rows = z.record(z.string(), Row);
 
 /** Radene endringen berørte. Bare i `after` er lagt inn, og bare i `before` er tatt bort. */
 export const ChangedRows = z.object({ before: Rows, after: Rows });

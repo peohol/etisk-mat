@@ -26,7 +26,7 @@ import { contentHash } from "./hash";
  * (feil blir data på kjøringen). `confidence` settes IKKE av en innebygd policy – den oppgis av kalleren
  * (confidence-rubrikk er en åpen beslutning, se `docs/scoring/principles.md` og ADR 0030).
  */
-export interface RunAgentOptions<TSchema extends z.ZodTypeAny> {
+export interface RunAgentOptions<TSchema extends z.ZodType> {
   /** Hvilken type kjøring dette er (f.eks. "recipe_standardization"). */
   runType: ProvenanceRunType;
   /** Steg-typen som beskriver arbeidet (default: "extraction"). */
@@ -69,7 +69,7 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false; er
   }
 }
 
-export async function runAgent<TSchema extends z.ZodTypeAny>(
+export async function runAgent<TSchema extends z.ZodType>(
   options: RunAgentOptions<TSchema>,
 ): Promise<RunAgentResult<z.infer<TSchema>>> {
   const now = options.now ?? (() => new Date());

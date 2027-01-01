@@ -72,8 +72,8 @@ export const AgentTask = z
     attempts: z.number().int().nonnegative(),
     maxAttempts: z.number().int().positive(),
     /** Håndtaket for gjeldende uttak; byttes ved hvert uttak. Kun satt når status er `claimed`. */
-    claimToken: z.string().uuid().nullable(),
-    claimedBy: z.string().uuid().nullable(),
+    claimToken: z.guid().nullable(),
+    claimedBy: z.guid().nullable(),
     leaseExpiresAt: IsoDateTime.nullable(),
     blockedReason: z.string().nullable(),
     result: z.record(z.string(), z.unknown()).nullable(),

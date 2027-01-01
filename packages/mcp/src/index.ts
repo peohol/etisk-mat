@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
 
 /**
  * MCP over «Streamable HTTP» uten tilstand: hver forespørsel er én JSON-RPC-melding, og svaret er JSON. Vi trenger
@@ -12,9 +11,17 @@ import { zodToJsonSchema } from "zod-to-json-schema";
 export const SUPPORTED_PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"] as const;
 const LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 
-/** Skjemaet slik KI-tjenesten får se det. */
-export const toJsonSchema = (schema: z.ZodTypeAny) =>
-  zodToJsonSchema(schema, { target: "jsonSchema7", $refStrategy: "none" });
+/** Skjemaet slik KI-tjenesten får se det. Flere av dem godtar `anyOf`, men ikke `oneOf`. */
+export const toJsonSchema = (schema: z.ZodType) =>
+  z.toJSONSchema(schema, {
+    target: "draft-7",
+    io: "input",
+    override: ({ jsonSchema }) => {
+      if (!jsonSchema.oneOf) return;
+      jsonSchema.anyOf = jsonSchema.oneOf;
+      delete jsonSchema.oneOf;
+    },
+  });
 
 export interface McpTool {
   name: string;

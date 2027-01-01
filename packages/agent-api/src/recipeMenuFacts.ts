@@ -59,7 +59,7 @@ const REVIEW_WITH = "review_recipe_menu_facts";
 const reviewDetail = (proposalId: string) => `menu_facts:${proposalId}`;
 const ReviewPayload = z.object({
   reviewWith: z.literal(REVIEW_WITH),
-  proposalId: z.string().uuid(),
+  proposalId: z.guid(),
 });
 
 const isMenuFactsReview = (task: AgentTask) =>
@@ -283,8 +283,8 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
 
   const reviewInput = z
     .object({
-      taskId: z.string().uuid(),
-      claimToken: z.string().uuid(),
+      taskId: z.guid(),
+      claimToken: z.guid(),
       verdict: z.enum(["approve", "reject"]),
       reason: z.string().trim().min(10).max(2000),
     })

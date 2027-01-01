@@ -33,7 +33,7 @@ export const NewEntityImageCandidate = z.object({
 export type NewEntityImageCandidate = z.infer<typeof NewEntityImageCandidate>;
 
 export const EntityImageCandidate = NewEntityImageCandidate.extend({
-  id: z.string().uuid(),
+  id: z.guid(),
   altText: z.string().min(1),
   status: EntityImageCandidateStatus,
   submittedAt: IsoDateTime,

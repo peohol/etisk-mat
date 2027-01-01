@@ -12,7 +12,7 @@ export interface SetRecipeFieldResult {
 export interface RecipeFieldSetter<Value> {
   /** Hva som settes, i flertall («kategorier»). */
   what: string;
-  schema: z.ZodType<Value, z.ZodTypeDef, unknown>;
+  schema: z.ZodType<Value>;
   /** Det som gjør at verdien ikke passer oppskriften. Da skrives ingenting. */
   problems?: (recipe: Recipe, value: Value) => string[];
   apply: (recipe: Recipe, value: Value) => Recipe;
@@ -36,7 +36,7 @@ export async function setRecipeField<Value>(
   { what, schema, problems = () => [], apply, describe, summary }: RecipeFieldSetter<Value>,
   { dryRun = false }: { dryRun?: boolean } = {},
 ): Promise<SetRecipeFieldResult> {
-  const parsed = z.record(schema).safeParse(input);
+  const parsed = z.record(z.string(), schema).safeParse(input);
   if (!parsed.success) {
     return failed(
       parsed.error.issues.map(({ path, message }) => `${path.join(".") || "fila"}: ${message}`),
@@ -51,14 +51,14 @@ export async function setRecipeField<Value>(
   }
 
   const misfits = Object.entries(parsed.data).flatMap(([id, value]) =>
-    problems(imported.get(id)!.recipe, value as Value).map((problem) => `${id}: ${problem}`),
+    problems(imported.get(id)!.recipe, value).map((problem) => `${id}: ${problem}`),
   );
   if (misfits.length > 0) return failed(misfits);
 
   const lines: string[] = [];
   for (const [id, value] of Object.entries(parsed.data)) {
     const entry = imported.get(id)!;
-    const next = apply(entry.recipe, value as Value);
+    const next = apply(entry.recipe, value);
     if (!dryRun) await saveRecipeAndWorkCopy(baseDir, entry.candidateId, next);
     imported.set(id, { ...entry, recipe: next });
     lines.push(`  - ${next.title}: ${describe(next, entry.recipe)}`);

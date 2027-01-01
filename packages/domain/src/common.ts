@@ -8,7 +8,7 @@ import { z } from "zod";
 export const Id = z.string().min(1).describe("Stabil identifikator");
 
 /** Streng UUID – ekte produksjons-ID for lagrede data. */
-export const Uuid = z.string().uuid();
+export const Uuid = z.guid();
 
 /** Produksjons-ID = UUID. Bruk denne der kun ekte UUID skal godtas. */
 export const ProductionId = Uuid;
