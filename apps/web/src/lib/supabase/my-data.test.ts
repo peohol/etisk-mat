@@ -38,7 +38,7 @@ describe("dataene brukeren laster ned", () => {
     expect(data["Planlagte retter"]).toEqual([{ nr: 0 }]);
     for (const url of requests) {
       expect(url.searchParams.get("user_id")).toBe(`eq.${ANNE}`);
-      expect(url.pathname).not.toMatch(/token|agent|qr/);
+      expect(url.pathname).not.toMatch(/token|user_agent|qr/);
     }
   });
 

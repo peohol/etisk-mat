@@ -57,6 +57,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
       - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
       - [x] Slå på «Foreslå middager»: Peder har valgt mye variasjon, og middagene regnes som hele måltider
+      - [x] Leveranse 8: brukerens KI-agent kan se, foreslå, endre og angre i kalenderen når brukeren har gitt lov
+            ([ADR 20270101-djdk](docs/adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md))
+      - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
       - [ ] Menyforslag: la kostholdet også gjelde alternativt tilbehør (linsesuppen er vegansk med pitabrød eller ris, men ikke

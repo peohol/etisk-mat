@@ -72,8 +72,13 @@ export const plannedDishFor = (
     return (await calendar.between(today, today)).find(isTheDish) ?? null;
   });
 
+/** Det av matprofilen kalenderen regner med. */
+export type ProfileChoices = Pick<UserPreferences, "ingredients" | "recipeFilters">;
+
 /** Tilbehøret til det brukeren har planlagt. */
-export const loadPlannedSides = async ({ ingredients }: UserPreferences): Promise<PlannedSides> =>
+export const loadPlannedSides = async ({
+  ingredients,
+}: Pick<ProfileChoices, "ingredients">): Promise<PlannedSides> =>
   plannedSides(await loadMealSource(), exclusionsOf(ingredients));
 
 /** Tilbehøret til `dishes`. Null når ingen av dem skal lages, eller når det ikke kan vises. */

@@ -4,6 +4,7 @@
  */
 export const USER_OWNED_TABLES = [
   // Nyest først: mangler en tabell fordi migreringen ikke er kjørt ennå, stopper slettingen før noe er borte.
+  "agent_calendar_changes",
   "shopping_items",
   // Peker på `planned_dishes`.
   "shopping_purchases",
