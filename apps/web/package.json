@@ -21,6 +21,8 @@
     ]
   },
   "dependencies": {
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/react": "0.5.4",
     "@etisk-mat/agent-api": "workspace:*",
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/example-data": "workspace:*",

@@ -3950,6 +3950,55 @@ html.em-gate-locked body {
   padding: 14px 0;
   border-top: 1px solid var(--em-line);
 }
+/* Dagen retten slippes på, mens den dras. Flaten går litt utenfor, så teksten ikke rører kanten. */
+.emd-day.is-target {
+  --drop-edge: 8px;
+  position: relative;
+  background: var(--em-accent-soft);
+  box-shadow: 0 0 0 var(--drop-edge) var(--em-accent-soft);
+  outline: 2px solid var(--em-accent);
+  outline-offset: var(--drop-edge);
+}
+.emd-day.is-target .emd-day__add {
+  visibility: hidden;
+}
+.emd-day__drop {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: var(--em-r-chip);
+  background: var(--em-accent);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+}
+.emd-draggable {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.emd-draggable[data-dnd-dragging] {
+  padding: 10px;
+  border-radius: var(--em-r);
+  background: var(--em-surface);
+  box-shadow: 0 14px 36px rgba(var(--em-shadow), 0.16);
+}
+/* Håndtaket til å dra retten i. */
+.emd-drag {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  color: var(--em-ink-3);
+  cursor: grab;
+  touch-action: none;
+}
+.emd-drag:hover {
+  color: var(--em-ink);
+}
 .emd-day__name {
   font-size: 14px;
   font-family: var(--em-font-ui);
@@ -4000,6 +4049,22 @@ html.em-gate-locked body {
   }
   .emd-week .emd-day:first-child {
     border-left: none;
+  }
+  .emd-week .emd-day.is-target {
+    --drop-edge: 0px;
+  }
+  .emd-day__drop {
+    inset: auto 0 100% 0;
+    text-align: center;
+  }
+  /* Ved siden av bildet, så knappene får hele bredden. */
+  .emd-week .emd-draggable {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .emd-week .emd-drag {
+    position: absolute;
+    top: 6px;
+    right: 0;
   }
   .emd-week .emd-day__name {
     flex-direction: column;

@@ -179,6 +179,7 @@ Prøvd 27.12.2026 i en liten side utenfor appen: reglene fra [Smett](https://git
 - Det legger til omtrent 126 kB før komprimering. Lastes derfor bare i kalenderen.
 - Smett ligger ikke på npm. Pakken må kunne installeres fra en låst versjon i GitHub. Det krever en liten endring i Smett. Meldingene til skjermlesere må oversettes til norsk.
 - Dra-løsningen i admin virker bare med peker, med pilknapper ved siden av. Den bør ikke utvides til kalenderen, og kan byttes ut senere som egen sak.
+- **Bygget 01.01.2027 med dnd-kit uten Smett**, siden retter ikke har rekkefølge innen en dag ([ADR 20270101-y6fg](../adr/20270101-y6fg-retter-i-kalenderen-kan-dras-til-en-annen-dag.md)).
 - «Flytt til …» med trykk og tastatur kommer først og er alltid tilgjengelig. Dra-og-slipp er et tillegg.
 
 ## 7. MCP som likeverdig inngang
@@ -238,7 +239,7 @@ Hver leveranse kan brukes alene, slås av og kontrolleres for seg.
 | 6 | Motoren uten skjerm | Ingenting synlig. Prøves på testmenyene | 2, 4, 5 og testmenyer fra Kunnskap |
 | 7 | Menyforslag i appen | «Foreslå middager», bytt én dag, alternativer, forklaring | 6, nok middager, vedtatte vekter |
 | 8 | Agenten kan planlegge | Verktøyene i del 7. Lesing av plan kan komme rett etter 2 | 2, 7, ja til skrivetilgang |
-| 9 | Dra-og-slipp | Dra måltider mellom dager | 2 |
+| 9 | Dra-og-slipp (bygget) | Dra måltider mellom dager | 2 |
 | 10 | Pakninger, beholdning og holdbarhet | Mindre svinn, rester over ukegrensen | 3, 7, kilder godkjent |
 | 11 | Innsikt | Siste 30 dager, deretter ernæring | 2 og en måned med historikk. Ernæring krever [#846](https://github.com/peohol/etisk-mat/issues/846) |
 | 12 | Personlige anslag | Steg 1 i del 8 | 11 |

@@ -49,6 +49,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 4a: felt og verktøy for tid, vanskelighet, hovedråvare, kjøkken og rester
             ([ADR 20270101-jzmf](docs/adr/20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md))
       - [x] Leveranse 4b: vis dem i appen, og gjør flere nye oppskrifter synlige samlet
+      - [x] Leveranse 9: retter kan dras mellom dager
+            ([ADR 20270101-y6fg](docs/adr/20270101-y6fg-retter-i-kalenderen-kan-dras-til-en-annen-dag.md))
       - [ ] Kunnskap fyller ut og kontrollerer alle middagene, så resten
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)).

@@ -128,7 +128,7 @@ export const swapDays = (a: SeenDish, b: SeenDish): DishMove[] => [
   moveTo(b, a.date),
 ];
 
-type DayDish = Omit<PlannedDish, "portions">;
+export type DayDish = Omit<PlannedDish, "portions">;
 
 /** En laget rett er historikk, en låst rett skal ligge, og rester følger retten de kommer fra. */
 export const canRearrange = (dish: DayDish): boolean =>

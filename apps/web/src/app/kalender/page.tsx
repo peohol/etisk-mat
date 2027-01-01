@@ -1,29 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  addDays,
-  canPlanOn,
-  datesFrom,
-  DEFAULT_MEAL,
-  IsoDate,
-  type PlannedDish,
-} from "@etisk-mat/domain";
+import { addDays, DEFAULT_MEAL, IsoDate, type PlannedDish } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { CalendarEditor } from "@/components/calendar/CalendarEditor";
 import { CalendarOptions } from "@/components/calendar/CalendarOptions";
+import { CalendarWeek } from "@/components/calendar/CalendarWeek";
 import type { DishChoice } from "@/components/calendar/DishPicker";
 import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
-import { PlannedDishRow } from "@/components/calendar/PlannedDishRow";
 import { LoginGate } from "@/components/LoginGate";
 import { partitionByExclusions } from "@/lib/exclusions";
-import {
-  formatDay,
-  LEFTOVER_LOOKBACK_DAYS,
-  PLANNING_DAYS,
-  relativeDay,
-  todayInNorway,
-} from "@/lib/meal-calendar/dates";
+import { LEFTOVER_LOOKBACK_DAYS, PLANNING_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import {
   dishesWithLeftovers,
   loadCalendarSettings,
@@ -34,7 +21,6 @@ import type { CalendarSettings } from "@/lib/meal-calendar/store";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { AddDish } from "./AddDish";
 
 export const metadata: Metadata = { title: "Kalender – Etisk mat" };
 
@@ -102,41 +88,7 @@ async function Days({
       tracksCooking={settings.tracksCooking}
     >
       <LeftoversToUse dishes={dishesWithLeftovers(nearDishes, today)} today={today} />
-      <ol className="emd-week">
-        {datesFrom(first, DAYS_SHOWN).map((date) => {
-          const ofTheDay = dishes.filter((dish) => dish.date === date);
-          const near = relativeDay(date, today);
-          const day = formatDay(date);
-          return (
-            <li
-              key={date}
-              className={[
-                "emd-day",
-                date === today && "is-today",
-                ofTheDay.length === 0 && "is-empty",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              <h2 className="emd-day__name">
-                {near === day ? null : <strong>{near}</strong>}
-                <span>{day}</span>
-              </h2>
-              {ofTheDay.map((dish) => (
-                <PlannedDishRow key={dish.id} dish={dish} today={today} editable />
-              ))}
-              {canPlanOn(date, today) ? (
-                <AddDish
-                  date={date}
-                  label={ofTheDay.length > 0 ? "Legg til en rett til" : "Legg til middag"}
-                />
-              ) : ofTheDay.length === 0 ? (
-                <p className="em-faint emd-day__empty">Ingenting planlagt</p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+      <CalendarWeek first={first} days={DAYS_SHOWN} today={today} dishes={dishes} />
       <CalendarOptions
         tracksCooking={settings.tracksCooking}
         blocked={settings.blockedRecipeIds.flatMap((id) => {
