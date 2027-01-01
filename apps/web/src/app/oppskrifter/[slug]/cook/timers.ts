@@ -11,6 +11,8 @@ export interface CookingTimer {
   endsAt: number;
   /** Tiden som var igjen da den ble satt på pause. Utelatt når den går. */
   pausedMs?: number;
+  /** Hele tiden timeren er satt til, også det som er gått. Mangler på timere lagret før den fantes. */
+  totalSeconds?: number;
   /** Den er ferdig, og kokken har fått beskjed. */
   done: boolean;
 }
@@ -54,7 +56,11 @@ export const canShorten = (timer: CookingTimer, seconds: number, now: number): b
 /** Legger til eller trekker fra tid. En ferdig timer går videre med tiden som legges til. */
 export function adjust(timer: CookingTimer, seconds: number, now: number): CookingTimer {
   if (seconds < 0 && !canShorten(timer, -seconds, now)) return timer;
-  return { ...withTimeLeft(timer, msLeft(timer, now) + seconds * 1000, now), done: false };
+  return {
+    ...withTimeLeft(timer, msLeft(timer, now) + seconds * 1000, now),
+    done: false,
+    ...(timer.totalSeconds === undefined ? {} : { totalSeconds: timer.totalSeconds + seconds }),
+  };
 }
 
 /** Timerne med de som nettopp ble ferdige, merket. Samme liste når ingen ble det. */
@@ -112,7 +118,7 @@ export function parseTimers(raw: string | null, now: number): CookingTimer[] {
   }
   if (!Array.isArray(saved)) return [];
   return saved.flatMap((value: Partial<CookingTimer> | null) => {
-    const { key, stepId, label, endsAt, done, pausedMs } = value ?? {};
+    const { key, stepId, label, endsAt, done, pausedMs, totalSeconds } = value ?? {};
     return typeof key === "string" &&
       typeof stepId === "string" &&
       typeof label === "string" &&
@@ -126,6 +132,7 @@ export function parseTimers(raw: string | null, now: number): CookingTimer[] {
             endsAt,
             done: done === true,
             ...(typeof pausedMs === "number" ? { pausedMs } : {}),
+            ...(typeof totalSeconds === "number" ? { totalSeconds } : {}),
           },
         ]
       : [];

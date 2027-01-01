@@ -9,6 +9,7 @@ import { commaList, lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
 import { CookedReceipt, useCookedRegistration, type PlannedCooking } from "./CookedReceipt";
+import { firstUndone, nextStepAdvice, visitTo, type Visit } from "./stepOrder";
 import { StepTimer } from "./StepTimer";
 import { TimerStrip } from "./TimerStrip";
 import { useCookingTimers } from "./useCookingTimers";
@@ -125,6 +126,9 @@ interface SavedProgress {
   gathered: number[];
   gatheredEquipment: number[];
   completed: number[];
+  /** Steg gjort tidligere enn der de står, mens noe annet ventet. De hoppes over når turen kommer til dem. */
+  doneAhead: number[];
+  visit: Visit | null;
 }
 
 /** Tiden siden start, når den er rimelig. En veiledning som sto åpen fra i går, sier ikke hvor lang tid maten tok. */
@@ -139,7 +143,10 @@ const PREPARATION_HIDDEN_KEY = "etisk-mat:cook:skjul-forberedelser";
 
 /** Forberedelser som må settes i gang i tide. De nevnes også når forberedelsene er skjult, så ovnen ikke glemmes. */
 const needsHeadStart = (step: RecipeStep): boolean =>
-  step.kind === "preheat" || step.kind === "wait" || step.timer !== undefined;
+  step.kind === "preheat" ||
+  step.kind === "wait" ||
+  step.timer !== undefined ||
+  step.flow?.unattended === true;
 
 const NO_EQUIPMENT: readonly EquipmentGroup[] = [];
 
@@ -181,6 +188,8 @@ export function CookingMode({
     showOnce: showPreparationOnce,
   } = useHiddenOnDevice(PREPARATION_HIDDEN_KEY);
   const [completed, setCompleted] = useState<ReadonlySet<number>>(new Set());
+  const [doneAhead, setDoneAhead] = useState<ReadonlySet<number>>(new Set());
+  const [visit, setVisit] = useState<Visit | null>(null);
   const [finished, setFinished] = useState(false);
   // Holdes fast fra start. Siden hentes på nytt når noe lagres, og da kan retten være fjernet på en annen enhet.
   const [planned] = useState(plannedAtStart);
@@ -212,6 +221,9 @@ export function CookingMode({
         if (Array.isArray(saved.gatheredEquipment))
           setGatheredEquipment(new Set(saved.gatheredEquipment));
         if (Array.isArray(saved.completed)) setCompleted(new Set(saved.completed));
+        if (Array.isArray(saved.doneAhead)) setDoneAhead(new Set(saved.doneAhead));
+        if (typeof saved.visit?.from === "number" && saved.visit.from <= maxIndex)
+          setVisit({ from: saved.visit.from, suggested: saved.visit.suggested === true });
       }
     } catch {
       // Ignorer ugyldig/utilgjengelig lagring.
@@ -231,12 +243,24 @@ export function CookingMode({
         gathered: [...gathered],
         gatheredEquipment: [...gatheredEquipment],
         completed: [...completed],
+        doneAhead: [...doneAhead],
+        visit,
       };
       window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignorer.
     }
-  }, [hydrated, finished, current, gathered, gatheredEquipment, completed, storageKey]);
+  }, [
+    hydrated,
+    finished,
+    current,
+    gathered,
+    gatheredEquipment,
+    completed,
+    doneAhead,
+    visit,
+    storageKey,
+  ]);
 
   const totalGather = useMemo(
     () => gatherGroups.reduce((sum, group) => sum + group.items.length, 0),
@@ -270,17 +294,19 @@ export function CookingMode({
     [collapsed, steps],
   );
 
-  const goPrev = useCallback(
-    () =>
-      setCurrent((index) => {
-        // Bakover til skjulte forberedelser: stå på det første, så de vises derfra hvis de hentes frem.
-        if (index === hiddenPreparation?.end) return hiddenPreparation.start;
-        const isHidden =
-          hiddenPreparation && index > hiddenPreparation.start && index < hiddenPreparation.end;
-        return Math.max(0, (isHidden ? hiddenPreparation.start : index) - 1);
-      }),
-    [hiddenPreparation],
-  );
+  const nextIndex = firstUndone(collapsed?.end ?? current + 1, doneAhead);
+
+  const goPrev = useCallback(() => {
+    setVisit(null);
+    setCurrent((index) => {
+      if (visit?.suggested) return visit.from;
+      // Bakover til skjulte forberedelser: stå på det første, så de vises derfra hvis de hentes frem.
+      if (index === hiddenPreparation?.end) return hiddenPreparation.start;
+      const isHidden =
+        hiddenPreparation && index > hiddenPreparation.start && index < hiddenPreparation.end;
+      return Math.max(0, (isHidden ? hiddenPreparation.start : index) - 1);
+    });
+  }, [hiddenPreparation, visit]);
   const finish = useCallback(() => {
     setFinished(true);
     setMeasuredMinutes(cookingMinutes(startedAt.current));
@@ -288,24 +314,27 @@ export function CookingMode({
   }, [register]);
 
   const goNext = useCallback(() => {
-    if (collapsed) {
-      setCurrent(collapsed.end);
+    if (visit) {
+      if (visit.suggested) {
+        setCompleted((prev) => new Set(prev).add(current));
+        setDoneAhead((prev) => new Set(prev).add(current));
+      }
+      setVisit(null);
+      setCurrent(visit.from);
       return;
     }
-    setCompleted((prev) => {
-      const next = new Set(prev);
-      next.add(current);
-      return next;
-    });
-    if (current >= steps.length - 1) finish();
-    else setCurrent(current + 1);
-  }, [collapsed, current, finish, steps.length]);
+    if (!collapsed) setCompleted((prev) => new Set(prev).add(current));
+    if (nextIndex >= steps.length) finish();
+    else setCurrent(nextIndex);
+  }, [collapsed, current, finish, nextIndex, steps.length, visit]);
 
   const resetProgress = useCallback(() => {
     setCurrent(0);
     setGathered(new Set());
     setGatheredEquipment(new Set());
     setCompleted(new Set());
+    setDoneAhead(new Set());
+    setVisit(null);
     startedAt.current = Date.now();
     didAutoAdvance.current = new Set();
     seenIncomplete.current = new Set();
@@ -436,11 +465,14 @@ export function CookingMode({
     });
   }, []);
 
+  const visitStep = (index: number, suggested: boolean) => {
+    if (isPreparation(index)) showPreparationOnce();
+    setVisit(visitTo(index, current, visit, suggested));
+    setCurrent(index);
+  };
   const openStep = (stepId: string) => {
     const index = steps.findIndex(({ id }) => id === stepId);
-    if (index === -1) return;
-    if (isPreparation(index)) showPreparationOnce();
-    setCurrent(index);
+    if (index !== -1) visitStep(index, false);
   };
   // Står også på avslutningen, så en timer som ringer der, har et navn og kan lukkes.
   const timerStrip = (
@@ -492,15 +524,26 @@ export function CookingMode({
     );
   }
 
-  const isLast = current === lastIndex;
+  const isLast = nextIndex > lastIndex && visit === null;
   const firstShown = collapsed?.start ?? current;
-  const nextIndex = collapsed?.end ?? current + 1;
   const isPreviousHidden = current === hiddenPreparation?.end;
   const progress = Math.round(((firstShown + 1) / steps.length) * 100);
+  const isHiddenStep = (index: number): boolean =>
+    hiddenPreparation !== undefined && isPreparation(index);
   const previewAt = (index: number): string =>
-    hiddenPreparation && isPreparation(index)
-      ? "Forberedelsene (skjult)"
-      : stepPreview(steps[index]);
+    isHiddenStep(index) ? "Forberedelsene (skjult)" : stepPreview(steps[index]);
+  const advice =
+    visit || isHiddenStep(nextIndex)
+      ? undefined
+      : nextStepAdvice(steps, { nextIndex, completed, timers, now });
+  const suggestion = advice?.kind === "wait" ? advice.suggestion : undefined;
+  const nextEyebrow = visit
+    ? visit.suggested
+      ? "✓ Gjort, tilbake til"
+      : "↩ Tilbake til"
+    : advice?.kind === "wait"
+      ? `↓ Neste · når timeren er ferdig${advice.waitingFor ? `: ${advice.waitingFor}` : ""}`
+      : `↓ Neste${advice ? " · kan gjøres mens timeren går" : ""}`;
   const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
   const showEquipmentChecklist = step.kind === "gather_equipment" && equipmentItems.length > 0;
 
@@ -559,10 +602,13 @@ export function CookingMode({
           {firstShown > 0 ? (
             <button type="button" className="emd-cook__prev" onClick={goPrev}>
               <span className="em-eyebrow">
-                ↑ Forrige
-                {completed.has(firstShown - 1) && !isPreviousHidden ? " · ✓ fullført" : ""}
+                {visit?.suggested
+                  ? "↩ Tilbake uten å gjøre dette nå"
+                  : `↑ Forrige${completed.has(firstShown - 1) && !isPreviousHidden ? " · ✓ fullført" : ""}`}
               </span>
-              <span className="emd-cook__prevtext">{previewAt(firstShown - 1)}</span>
+              <span className="emd-cook__prevtext">
+                {previewAt(visit?.suggested ? visit.from : firstShown - 1)}
+              </span>
             </button>
           ) : null}
 
@@ -740,14 +786,24 @@ export function CookingMode({
             )}
           </section>
 
+          {suggestion !== undefined && !isHiddenStep(suggestion) ? (
+            <button
+              type="button"
+              className="emd-cook__meanwhile"
+              onClick={() => visitStep(suggestion, true)}
+            >
+              <span className="em-eyebrow">Kan gjøres imens, om du vil</span>
+              <span className="emd-cook__prevtext">{previewAt(suggestion)}</span>
+            </button>
+          ) : null}
           {isLast ? (
             <button type="button" className="emd-cook__finish" onClick={finish}>
               <Icon name="check" size={17} /> Ferdig!
             </button>
           ) : (
             <button type="button" className="emd-cook__next" onClick={goNext}>
-              <span className="emd-cook__nexteyebrow">↓ Neste</span>
-              <span className="emd-cook__nexttext">{previewAt(nextIndex)}</span>
+              <span className="emd-cook__nexteyebrow">{nextEyebrow}</span>
+              <span className="emd-cook__nexttext">{previewAt(visit?.from ?? nextIndex)}</span>
             </button>
           )}
         </div>

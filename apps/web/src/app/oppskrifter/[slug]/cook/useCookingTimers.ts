@@ -147,6 +147,7 @@ export function useCookingTimers(storageKey: string) {
           stepId,
           label,
           endsAt: startedAt + seconds * 1000,
+          totalSeconds: seconds,
           done: false,
         },
       ]);

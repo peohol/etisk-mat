@@ -183,6 +183,18 @@ Nettleseren setter grenser som ikke kan bygges bort:
 
 Varsler til en låst telefon krever push fra en tjener og samtykke, og er ikke bygget.
 
+### Mens noe venter (#1059, ADR 20270101-6wx4)
+
+Har oppskriften rekkefølge i stegene, og går det en timer for noe som passer seg selv, sier Neste-knappen om neste steg
+kan gjøres imens eller må vente. Må det vente, kan ett senere steg tilbys over knappen («Kan gjøres imens, om du vil»).
+Det er alltid frivillig, og Neste virker som før uansett. Velger kokken forslaget, åpnes det steget, med «Gjort, tilbake
+til» og «Tilbake uten å gjøre dette nå». Et steg som er gjort på forhånd, hoppes over når turen kommer til det, og kan
+ses igjen med Forrige. Går man til et steg fra timeren sin, fører Neste tilbake til plassen man kom fra.
+
+Er det ikke noe nyttig å gjøre, sies ingenting om det. Det finnes ingen egen visning av ventetid, ingen klokke på
+kokken og ingen forslag om oppvask eller borddekking. Uten rekkefølge i dataene er alt steg for steg som før. Reglene
+står i `waitAdvice` (`packages/domain/src/stepFlow.ts`).
+
 ### Navngitte beholdere koblet til steg (ADR 0145)
 
 Beholder-reglene R1–R11 (ADR 0052) sier at forberedelsesstegene skal legge klargjorte ingredienser i

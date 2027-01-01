@@ -3350,6 +3350,25 @@ h2.emd-sectiontitle {
 .emd-cook__next:hover {
   filter: brightness(1.12);
 }
+/* Et tilbud, ikke neste steg: roligere enn knappen under. */
+.emd-cook__meanwhile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 20px;
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r);
+  background: transparent;
+  color: var(--em-ink-2);
+  font: inherit;
+  text-align: left;
+}
+.emd-cook__meanwhile:hover {
+  background: var(--em-surface-sunken);
+}
 .emd-cook__nexteyebrow {
   font-size: 13px;
   font-weight: 600;

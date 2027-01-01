@@ -25,8 +25,10 @@ utfylt, og en tom liste kunne bety både «ingen» og «ikke vurdert».
 4. **Koden gir rådet** (`waitAdvice`), aldri en språkmodell. Den tier når noe som teller ned, krever at kokken står ved. Trenger ikke neste steg det
    som venter, og er det tid nok, sier den at steget kan gjøres nå. Ellers sier den hva neste steg venter på, og foreslår høyst ett steg:
    - det er `flexible`, og alt det trenger, er ferdig. Forvarming, koking, steking og servering er aldri `flexible`.
-   - det tar høyst halvparten av tiden til den første timeren ringer.
-   - det er mer enn 5 minutter og høyst 2 timer igjen.
+   - en fjerdedel av tiden til den første timeren ringer, blir til overs, også for en uøvd kokk.
+   - det er mer enn 5 minutter igjen, og hele ventetiden er høyst 2 timer.
+
+   Er hele ventetiden over 2 timer, går kokken fra kjøkkenet. Da sier den heller ikke at neste steg kan gjøres nå.
 
    Grensene er skjønn, satt sammen med Kunnskap, og prøves i piloten.
 5. **Opplysningene følger teksten.** Nye oppskrifter får dem i utstyrssteget, og den uavhengige kontrollen ser dem. Oppskrifter

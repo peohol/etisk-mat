@@ -47,6 +47,8 @@ const advise = (
   next: number,
   running: Record<number, number | undefined>,
   done = next - 1,
+  /** Hele ventetiden i minutter, når den er en annen enn det som er igjen. */
+  total?: number,
 ) =>
   waitAdvice(steps, {
     nextStepId: `s${next}`,
@@ -54,6 +56,7 @@ const advise = (
     running: Object.entries(running).map(([number, minutes]): RunningWait => ({
       stepId: `s${number}`,
       secondsLeft: minutes === undefined ? undefined : minutes * 60,
+      ...(total === undefined ? {} : { totalSeconds: total * 60 }),
     })),
   });
 
@@ -71,10 +74,10 @@ describe("rådet mens noe venter", () => {
     });
   });
 
-  it("foreslår noe bare når det tar høyst halve tiden, og det er mer enn fem minutter igjen", () => {
+  it("foreslår noe bare når en fjerdedel av tiden blir til overs, og det er mer enn fem minutter igjen", () => {
     // Risen tar inntil fire minutter.
-    expect(advise(CHICKPEA_STEW, 5, { 2: 8 })).toHaveProperty("suggestion");
-    expect(advise(CHICKPEA_STEW, 5, { 2: 7 })).not.toHaveProperty("suggestion");
+    expect(advise(CHICKPEA_STEW, 5, { 2: 5.4 })).toHaveProperty("suggestion");
+    expect(advise(CHICKPEA_STEW, 5, { 2: 5.3 })).not.toHaveProperty("suggestion");
     const quick = build([
       ["cook", "Kok.", [], 1, { self: true }],
       ["combine", "Bland.", [1], 1],
@@ -88,6 +91,37 @@ describe("rådet mens noe venter", () => {
   it("foreslår ikke å hakke grønnsaker under tolv timers bløtlegging", () => {
     expect(advise(CHICKPEA_STEW, 2, { 1: 700 })).toEqual({ kind: "wait", waitingFor: "s1" });
     expect(advise(CHICKPEA_STEW, 2, { 1: 120 })).toHaveProperty("suggestion");
+    // Heller ikke når det nærmer seg slutten, for kokken har gått fra kjøkkenet.
+    expect(advise(CHICKPEA_STEW, 2, { 1: 60 }, 1, 720)).toEqual({
+      kind: "wait",
+      waitingFor: "s1",
+    });
+  });
+
+  it("sier ikke at ovnen kan settes på nå mens laksen tiner til i morgen", () => {
+    const salmon = build([
+      ["wait", "Tin laksen i kjøleskapet.", [], 2, { self: true }],
+      ["preheat", "Sett ovnen på 200 °C.", [], 1, { self: true }],
+      ["cook", "Sett risen til koking.", [], 2, { self: true }],
+      ["bake", "Sett laksen i ovnen.", [1, 2], 2, { self: true }],
+      ["serve", "Server.", [3, 4], 1],
+    ]);
+    expect(advise(salmon, 2, { 1: 720 })).toBeUndefined();
+    expect(advise(salmon, 2, { 1: 60 }, 1, 720)).toBeUndefined();
+    expect(advise(salmon, 2, { 1: 120 })).toMatchObject({ kind: "continue" });
+  });
+
+  it("foreslår å skjære garnityret til gazpachoen mens brødet ligger i vann, men ikke i siste liten", () => {
+    const gazpacho = build([
+      ["wait", "La brødet ligge i vann i 30 minutter.", [], 2, { self: true }],
+      ["prep", "Skåld og skrell tomatene.", [], 15, { early: true }],
+      ["combine", "Kjør alt glatt med brødet.", [1, 2], 5],
+      ["prep", "Skjær garnityret.", [], 10, { early: true }],
+      ["serve", "Server.", [3, 4], 2],
+    ]);
+    // Ti minutter av 13,4 gir 25 prosent til overs, og av 13 ikke.
+    expect(advise(gazpacho, 3, { 1: 13.4 })).toMatchObject({ suggestion: { id: "s4" } });
+    expect(advise(gazpacho, 3, { 1: 13 })).not.toHaveProperty("suggestion");
   });
 
   it("tier når kokken må stå ved noe, også når noe annet passer seg selv", () => {
@@ -115,7 +149,7 @@ describe("rådet mens noe venter", () => {
 
   it("lar den timeren som ringer først, sette grensen", () => {
     // Kikertene har lenge igjen, men risen ringer snart.
-    expect(advise(CHICKPEA_STEW, 5, { 2: 30, 8: 6 })).toEqual({ kind: "wait", waitingFor: "s2" });
+    expect(advise(CHICKPEA_STEW, 5, { 2: 30, 8: 5.2 })).toEqual({ kind: "wait", waitingFor: "s2" });
   });
 
   it("teller bare ventetid kokken har startet: ferdigkokte kikerter har ingen", () => {
