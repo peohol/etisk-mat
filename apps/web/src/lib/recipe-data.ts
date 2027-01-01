@@ -100,6 +100,7 @@ import {
 import { fixedAmountsOf, quantityRuleFor } from "@/data/quantity-rules";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
+import { withStandardMeal, type WholeMealView } from "@/lib/whole-meal";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
@@ -769,6 +770,8 @@ export interface RecipeView extends ServingsInfo {
    * detaljsiden re-beregne per-porsjon-kortene fra de AVRUNDEDE ingrediensmengdene brukeren måler opp.
    */
   ingredientContributions: IngredientContribution[];
+  /** Måltidet med standardtilbehøret. Mangler når retten ikke har noe. Brukes når hele måltider sammenlignes. */
+  wholeMeal?: WholeMealView;
 }
 
 /** Etikettene for kostmerket. Regelen bak merket er `recipeDietOf` i domenepakken. */
@@ -1659,7 +1662,8 @@ export type RecipeViewer = (
   extraEvidence?: ReadonlyMap<string, EvidenceItem[]>,
 ) => RecipeView;
 
-function recipeViewerWith(
+/** Av akkurat de linjene oppskriften har. */
+function dishViewerWith(
   live: LiveRecipeData,
   recipesById: ReadonlyMap<string, Recipe>,
 ): RecipeViewer {
@@ -1677,6 +1681,12 @@ function recipeViewerWith(
     );
 }
 
+/** Med måltidet retten er en del av (`RecipeView.wholeMeal`). */
+function recipeViewerWith(...basis: Parameters<typeof dishViewerWith>): RecipeViewer {
+  const viewOf = dishViewerWith(...basis);
+  return (recipe, extraEvidence) => withStandardMeal(recipe, (dish) => viewOf(dish, extraEvidence));
+}
+
 /** Det som trengs for å regne på en publisert rett med et valgt tilbehør. */
 export interface MealSource {
   recipeById: ReadonlyMap<string, Recipe>;
@@ -1691,7 +1701,7 @@ export async function loadMealSource(): Promise<MealSource> {
   ]);
   return {
     recipeById: new Map(recipes.map((recipe) => [recipe.id, recipe])),
-    viewOf: recipeViewerWith(live, new Map(data.recipes.map((recipe) => [recipe.id, recipe]))),
+    viewOf: dishViewerWith(live, new Map(data.recipes.map((recipe) => [recipe.id, recipe]))),
   };
 }
 

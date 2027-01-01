@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { RecipeStep } from "./recipeStep";
-import { presentSteps, stepSections, withPresentedDetails } from "./recipeStepPresentation";
+import {
+  preparationSpan,
+  presentSteps,
+  stepSections,
+  withPresentedDetails,
+} from "./recipeStepPresentation";
 import { isRedundantSensoryCue } from "./sensoryCue";
 
 const steps = (...parts: Partial<RecipeStep>[]): RecipeStep[] =>
@@ -116,6 +121,31 @@ describe("stepSections", () => {
 
   it("er bare én del når alt er forberedelser", () => {
     expect(titles("prep", "prep", "prep")).toEqual(["Tilbereding 3"]);
+  });
+});
+
+describe("preparationSpan", () => {
+  const span = (...kinds: RecipeStep["kind"][]) =>
+    preparationSpan(steps(...kinds.map((kind) => ({ kind }))));
+
+  it("finner forberedelsene etter «finn frem»-stegene", () => {
+    expect(
+      span("gather_ingredients", "gather_equipment", "preheat", "prep", "prep", "cook", "serve"),
+    ).toEqual({ start: 2, end: 5 });
+  });
+
+  it("tar ikke med klargjøring som gjøres mens noe koker", () => {
+    expect(span("prep", "prep", "prep", "cook", "prep", "serve")).toEqual({ start: 0, end: 3 });
+  });
+
+  it("finnes ikke når oppskriften ikke har en egen del med forberedelser", () => {
+    expect(span("gather_ingredients", "prep", "prep", "cook")).toBeUndefined();
+    expect(span("prep", "prep", "prep")).toBeUndefined();
+    expect(span()).toBeUndefined();
+  });
+
+  it("finnes ikke når et annet steg står mellom forberedelsene", () => {
+    expect(span("prep", "gather_equipment", "prep", "prep", "cook")).toBeUndefined();
   });
 });
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { EquipmentGroup, RecipeStep, StepKind } from "@etisk-mat/domain";
+import type { EquipmentGroup, PreparationSpan, RecipeStep, StepKind } from "@etisk-mat/domain";
 import { Icon, Illustration } from "@etisk-mat/ui";
 import { EquipmentGroups } from "@/components/EquipmentGroups";
 import { commaList, lowerFirst } from "@/lib/text";
@@ -12,6 +12,7 @@ import { CookedReceipt, useCookedRegistration, type PlannedCooking } from "./Coo
 import { StepTimer } from "./StepTimer";
 import { TimerStrip } from "./TimerStrip";
 import { useCookingTimers } from "./useCookingTimers";
+import { useHiddenOnDevice } from "./useHiddenOnDevice";
 
 /** Norske etiketter for steg-typene. */
 const KIND_LABELS_NB: Record<StepKind, string> = {
@@ -132,8 +133,12 @@ function cookingMinutes(startedAt: number | null): number | null {
   return minutes >= 5 && minutes <= 300 ? minutes : null;
 }
 
-/** Om utstyrsoversikten er skjult. Gjelder alle oppskrifter, så valget gjøres bare én gang. */
 const EQUIPMENT_HIDDEN_KEY = "etisk-mat:cook:skjul-utstyr";
+const PREPARATION_HIDDEN_KEY = "etisk-mat:cook:skjul-forberedelser";
+
+/** Forberedelser som må settes i gang i tide. De nevnes også når forberedelsene er skjult, så ovnen ikke glemmes. */
+const needsHeadStart = (step: RecipeStep): boolean =>
+  step.kind === "preheat" || step.kind === "wait" || step.timer !== undefined;
 
 const NO_EQUIPMENT: readonly EquipmentGroup[] = [];
 
@@ -143,6 +148,7 @@ export function CookingMode({
   steps,
   gatherGroups,
   equipmentGroups = NO_EQUIPMENT,
+  preparation,
   portionsNote,
   planned: plannedAtStart = null,
 }: {
@@ -153,6 +159,8 @@ export function CookingMode({
   gatherGroups: GatherGroup[];
   /** Utstyrsoversikten som kan krysses av i utstyrs-steget, gruppert som på oppskriftssiden. */
   equipmentGroups?: readonly EquipmentGroup[];
+  /** Hvor i `steps` forberedelsene står, når oppskriften har en egen del med dem. Da kan de skjules. */
+  preparation?: PreparationSpan;
   /** Antallet porsjoner når det er et annet enn oppskriften oppgir, og tilbehøret brukeren har valgt i kalenderen. */
   portionsNote?: string;
   /** Satt når retten er planlagt i kalenderen. Da registreres den som laget når den er ferdig. */
@@ -165,7 +173,13 @@ export function CookingMode({
   );
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const [gatheredEquipment, setGatheredEquipment] = useState<ReadonlySet<number>>(new Set());
-  const [equipmentHidden, setEquipmentHidden] = useState(false);
+  const { hidden: equipmentHidden, toggle: toggleEquipmentHidden } =
+    useHiddenOnDevice(EQUIPMENT_HIDDEN_KEY);
+  const {
+    hidden: preparationHidden,
+    toggle: togglePreparationHidden,
+    showOnce: showPreparationOnce,
+  } = useHiddenOnDevice(PREPARATION_HIDDEN_KEY);
   const [completed, setCompleted] = useState<ReadonlySet<number>>(new Set());
   const [finished, setFinished] = useState(false);
   // Holdes fast fra start. Siden hentes på nytt når noe lagres, og da kan retten være fjernet på en annen enhet.
@@ -181,14 +195,6 @@ export function CookingMode({
   // Steg der noe manglet mens man så på: bare det SISTE krysset går videre, ikke en ferdig liste man
   // åpner igjen (etter ny lasting eller ved å gå tilbake).
   const seenIncomplete = useRef<Set<number>>(new Set());
-
-  useEffect(() => {
-    try {
-      setEquipmentHidden(window.localStorage.getItem(EQUIPMENT_HIDDEN_KEY) === "1");
-    } catch {
-      // Ignorer utilgjengelig lagring.
-    }
-  }, []);
 
   // Hent lagret framdrift (lokalt i nettleseren) ved oppstart, så man kan fortsette der man slapp.
   useEffect(() => {
@@ -248,7 +254,33 @@ export function CookingMode({
   const lastIndex = steps.length - 1;
   const step = steps[current];
 
-  const goPrev = useCallback(() => setCurrent((index) => Math.max(0, index - 1)), []);
+  const isPreparation = (index: number): boolean =>
+    preparation !== undefined && index >= preparation.start && index < preparation.end;
+  // Skjulte forberedelser er ett stopp i veiledningen. Stegene er der fortsatt, og ingen av dem regnes som gjort.
+  const hiddenPreparation = preparationHidden ? preparation : undefined;
+  const collapsed = isPreparation(current) ? hiddenPreparation : undefined;
+  const headStartTexts = useMemo(
+    () =>
+      collapsed
+        ? steps
+            .slice(collapsed.start, collapsed.end)
+            .filter(needsHeadStart)
+            .map(({ text }) => text)
+        : [],
+    [collapsed, steps],
+  );
+
+  const goPrev = useCallback(
+    () =>
+      setCurrent((index) => {
+        // Bakover til skjulte forberedelser: stå på det første, så de vises derfra hvis de hentes frem.
+        if (index === hiddenPreparation?.end) return hiddenPreparation.start;
+        const isHidden =
+          hiddenPreparation && index > hiddenPreparation.start && index < hiddenPreparation.end;
+        return Math.max(0, (isHidden ? hiddenPreparation.start : index) - 1);
+      }),
+    [hiddenPreparation],
+  );
   const finish = useCallback(() => {
     setFinished(true);
     setMeasuredMinutes(cookingMinutes(startedAt.current));
@@ -256,6 +288,10 @@ export function CookingMode({
   }, [register]);
 
   const goNext = useCallback(() => {
+    if (collapsed) {
+      setCurrent(collapsed.end);
+      return;
+    }
     setCompleted((prev) => {
       const next = new Set(prev);
       next.add(current);
@@ -263,7 +299,7 @@ export function CookingMode({
     });
     if (current >= steps.length - 1) finish();
     else setCurrent(current + 1);
-  }, [current, finish, steps.length]);
+  }, [collapsed, current, finish, steps.length]);
 
   const resetProgress = useCallback(() => {
     setCurrent(0);
@@ -345,9 +381,13 @@ export function CookingMode({
     // Les hele teksten – for «Finn frem»-steget inneholder den selve lista (mengder + ingredienser),
     // som er nettopp det håndfri-modus trenger. Utstyrssteget leses fra utstyrsoversikten, som
     // kan inneholde navngitte beholdere utenfor stegteksten (ADR 0145).
-    speakText(spokenTextForStep(active, equipmentGroups));
+    speakText(
+      collapsed
+        ? ["Forberedelsene er skjult.", ...headStartTexts.map((text) => `Husk: ${text}`)].join(" ")
+        : spokenTextForStep(active, equipmentGroups),
+    );
     return () => cancelSpeech();
-  }, [current, readAloud, finished, steps, equipmentGroups]);
+  }, [current, readAloud, finished, steps, equipmentGroups, collapsed, headStartTexts]);
 
   // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av
   // (gjelder både ingrediens- og utstyrs-steget, og kun én gang per steg).
@@ -399,16 +439,6 @@ export function CookingMode({
     });
   }, []);
 
-  const toggleEquipmentHidden = () => {
-    const hidden = !equipmentHidden;
-    setEquipmentHidden(hidden);
-    try {
-      window.localStorage.setItem(EQUIPMENT_HIDDEN_KEY, hidden ? "1" : "0");
-    } catch {
-      // Ignorer.
-    }
-  };
-
   const toggleGatheredEquipment = useCallback((index: number) => {
     setGatheredEquipment((prev) => {
       const next = new Set(prev);
@@ -420,7 +450,9 @@ export function CookingMode({
 
   const openStep = (stepId: string) => {
     const index = steps.findIndex(({ id }) => id === stepId);
-    if (index !== -1) setCurrent(index);
+    if (index === -1) return;
+    if (isPreparation(index)) showPreparationOnce();
+    setCurrent(index);
   };
   // Står også på avslutningen, så en timer som piper der, har et navn og kan lukkes.
   const timerStrip = (
@@ -470,7 +502,14 @@ export function CookingMode({
   }
 
   const isLast = current === lastIndex;
-  const progress = Math.round(((current + 1) / steps.length) * 100);
+  const firstShown = collapsed?.start ?? current;
+  const nextIndex = collapsed?.end ?? current + 1;
+  const isPreviousHidden = current === hiddenPreparation?.end;
+  const progress = Math.round(((firstShown + 1) / steps.length) * 100);
+  const previewAt = (index: number): string =>
+    hiddenPreparation && isPreparation(index)
+      ? "Forberedelsene (skjult)"
+      : stepPreview(steps[index]);
   const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
   const showEquipmentChecklist = step.kind === "gather_equipment" && equipmentItems.length > 0;
 
@@ -511,7 +550,8 @@ export function CookingMode({
             {portionsNote ? <p className="em-muted emd-cook__portions">{portionsNote}</p> : null}
             <div className="emd-cook__progresshead">
               <span className="em-eyebrow">
-                Steg {current + 1} av {steps.length}
+                Steg {firstShown + 1}
+                {collapsed ? `–${collapsed.end}` : ""} av {steps.length}
               </span>
               <span className="em-faint" style={{ fontSize: 12 }}>
                 {progress}%
@@ -525,28 +565,49 @@ export function CookingMode({
             </p>
           </header>
 
-          {current > 0 ? (
+          {firstShown > 0 ? (
             <button type="button" className="emd-cook__prev" onClick={goPrev}>
               <span className="em-eyebrow">
-                ↑ Forrige{completed.has(current - 1) ? " · ✓ fullført" : ""}
+                ↑ Forrige
+                {completed.has(firstShown - 1) && !isPreviousHidden ? " · ✓ fullført" : ""}
               </span>
-              <span className="emd-cook__prevtext">{stepPreview(steps[current - 1])}</span>
+              <span className="emd-cook__prevtext">{previewAt(firstShown - 1)}</span>
             </button>
           ) : null}
 
           <section className="emd-cook__stepcard">
             <div className="emd-cook__steptop">
-              <span className={`em-chip em-chip--${KIND_CHIP[step.kind]}`}>
-                {KIND_LABELS_NB[step.kind]}
+              <span className={`em-chip em-chip--${collapsed ? "neutral" : KIND_CHIP[step.kind]}`}>
+                {collapsed ? "Forberedelser" : KIND_LABELS_NB[step.kind]}
               </span>
-              {completed.has(current) ? (
+              {completed.has(current) && !collapsed ? (
                 <span className="emd-cook__done">
                   <Icon name="check" size={13} /> Fullført
                 </span>
               ) : null}
+              {isPreparation(current) ? (
+                <button
+                  type="button"
+                  className="emd-cook__ctrl emd-cook__toggle"
+                  aria-expanded={!collapsed}
+                  onClick={togglePreparationHidden}
+                >
+                  {collapsed ? "Vis forberedelsene" : "Skjul forberedelsene"}
+                </button>
+              ) : null}
             </div>
 
-            {showChecklist ? (
+            {collapsed ? (
+              <>
+                <p className="emd-cook__steptext em-display">Forberedelsene er skjult.</p>
+                {headStartTexts.map((text) => (
+                  <p className="emd-cook__meta" key={text}>
+                    <Icon name="clock" size={16} mono />
+                    <span>Husk: {text}</span>
+                  </p>
+                ))}
+              </>
+            ) : showChecklist ? (
               <div className="emd-gather">
                 <p className="emd-cook__steptext em-display">Finn frem — kryss av etter hvert.</p>
                 {gatherGroups.map((group) => (
@@ -625,7 +686,7 @@ export function CookingMode({
                   </span>
                   <button
                     type="button"
-                    className="emd-cook__ctrl"
+                    className="emd-cook__ctrl emd-cook__toggle"
                     aria-expanded={!equipmentHidden}
                     aria-controls="utstyrsoversikt"
                     onClick={toggleEquipmentHidden}
@@ -664,26 +725,28 @@ export function CookingMode({
               <p className="emd-cook__steptext em-display">{step.text}</p>
             )}
 
-            {step.equipment.length > 0 && !showEquipmentChecklist ? (
+            {step.equipment.length > 0 && !showEquipmentChecklist && !collapsed ? (
               <p className="emd-cook__meta">
                 <Icon name="utensils" size={16} /> Utstyr:{" "}
                 {step.equipment.map(lowerFirst).join(", ")}
               </p>
             ) : null}
-            {step.sensoryCue ? (
+            {step.sensoryCue && !collapsed ? (
               <p className="emd-cook__cue">
                 <Icon name="info" size={14} /> Tegn på at det er klart: {step.sensoryCue}
               </p>
             ) : null}
 
-            <StepTimer
-              key={step.id}
-              step={step}
-              title={stepPreview(step)}
-              timer={timers.find((timer) => timer.stepId === step.id)}
-              now={now}
-              onStart={start}
-            />
+            {collapsed ? null : (
+              <StepTimer
+                key={step.id}
+                step={step}
+                title={stepPreview(step)}
+                timer={timers.find((timer) => timer.stepId === step.id)}
+                now={now}
+                onStart={start}
+              />
+            )}
           </section>
 
           {isLast ? (
@@ -693,7 +756,7 @@ export function CookingMode({
           ) : (
             <button type="button" className="emd-cook__next" onClick={goNext}>
               <span className="emd-cook__nexteyebrow">↓ Neste</span>
-              <span className="emd-cook__nexttext">{stepPreview(steps[current + 1])}</span>
+              <span className="emd-cook__nexttext">{previewAt(nextIndex)}</span>
             </button>
           )}
         </div>

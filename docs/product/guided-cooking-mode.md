@@ -155,6 +155,14 @@ Utstyret vises i faste kategorier med ikon, likt på oppskriftssiden og i matlag
 krysses det av, og oversikten kan skjules og vises; valget huskes på enheten. Hvert steg viser bare sitt eget
 utstyr, og beholderne står bare i «Ha klart i»/«Hent fra».
 
+### Skjul/vis forberedelsene (#613)
+
+Har oppskriften en egen del med forberedelser (samme regel som på oppskriftssiden, `preparationSpan` i
+`packages/domain`), kan de skjules og vises i matlagingsmodusen. Valget huskes på enheten, som for utstyret.
+Skjulte forberedelser blir ett stopp i veiledningen. Ingen av stegene regnes som fullført, timere som går, fortsetter,
+og det som må settes i gang i tide (ovnen, bløtlegging), nevnes fortsatt der. Åpner man en timer som hører til et
+skjult steg, vises steget, uten at valget endres.
+
 ### Navngitte beholdere koblet til steg (ADR 0145)
 
 Beholder-reglene R1–R11 (ADR 0052) sier at forberedelsesstegene skal legge klargjorte ingredienser i

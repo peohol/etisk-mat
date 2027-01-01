@@ -166,6 +166,24 @@ export const mealAdditions = (
 ): MealAddition[] | undefined =>
   sideChoices(portions, meal)?.map(({ options: [standard] }) => standard);
 
+/**
+ * Er retten et helt måltid med dette tilbehøret? Ja når den er det alene, eller når alt den må serveres med, er på plass. Det
+ * som bare anbefales, trengs ikke. Ikke vurdert gir nei, for da vet vi det ikke.
+ */
+export function isWholeMeal(
+  { completeFor, servedWith }: Pick<RecipePortions, "completeFor" | "servedWith"> = {},
+  meal: Meal,
+  additions: readonly Pick<MealAddition, "component">[],
+): boolean {
+  if (completeFor === undefined) return false;
+  if (completeFor.includes(meal)) return true;
+  const needed = standardSides(servedWith).filter((served) => sidePurpose(served) === "servering");
+  return (
+    needed.length > 0 &&
+    needed.every(({ side }) => additions.some(({ component }) => component === sideComponent(side)))
+  );
+}
+
 /** Valgene uten det brukeren ikke vil eller kan ha. Passer ikke standarden, står det første som gjør det, i stedet. */
 export const allowedChoices = (
   choices: readonly SideChoice[],

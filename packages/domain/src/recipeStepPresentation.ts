@@ -78,6 +78,13 @@ export function withPresentedDetails(steps: readonly RecipeStep[]): RecipeStep[]
 /** Så mange forberedelser må samles før de får sin egen del. Færre hører naturlig til i tilberedingen. */
 const MIN_PREPARATION_STEPS = 3;
 
+/** Hvor mange av de første stegene som er forberedelser med egen del, eller 0 når de hører til tilberedingen. */
+function separatePreparationCount(steps: readonly RecipeStep[]): number {
+  const [preparation] = groupStepsByPhase(steps);
+  const count = preparation?.steps.length ?? 0;
+  return count >= MIN_PREPARATION_STEPS && count < instructionSteps(steps).length ? count : 0;
+}
+
 export interface StepSection {
   title: string;
   steps: PresentedStep[];
@@ -89,11 +96,29 @@ export interface StepSection {
  */
 export function stepSections(steps: readonly RecipeStep[]): StepSection[] {
   const presented = presentSteps(steps);
-  const [preparation] = groupStepsByPhase(steps);
-  const count = preparation?.steps.length ?? 0;
-  const split = count >= MIN_PREPARATION_STEPS && count < presented.length ? count : 0;
+  const split = separatePreparationCount(steps);
   return [
     { title: "Forberedelser", steps: presented.slice(0, split) },
     { title: "Tilbereding", steps: presented.slice(split) },
   ].filter((section) => section.steps.length > 0);
+}
+
+/** Plassene forberedelsene har i steglista: fra og med `start`, til (ikke med) `end`. */
+export interface PreparationSpan {
+  start: number;
+  end: number;
+}
+
+/**
+ * Hvor forberedelsene står når stegene vises ett for ett, så de kan skjules samlet. Samme del som `stepSections` viser.
+ * Mangler når oppskriften ikke har en egen del, eller når stegene ikke står samlet i lista.
+ */
+export function preparationSpan(steps: readonly RecipeStep[]): PreparationSpan | undefined {
+  const count = separatePreparationCount(steps);
+  if (count === 0) return undefined;
+  const preparation = instructionSteps(steps).slice(0, count);
+  const start = steps.findIndex(({ id }) => id === preparation[0]!.id);
+  return preparation.every(({ id }, offset) => steps[start + offset]?.id === id)
+    ? { start, end: start + count }
+    : undefined;
 }

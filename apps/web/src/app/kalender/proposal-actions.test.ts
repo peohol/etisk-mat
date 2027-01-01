@@ -1,6 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { addDays, defaultUserPreferences, type PlannedDish } from "@etisk-mat/domain";
+import {
+  addDays,
+  defaultUserPreferences,
+  type PlannedDish,
+  type UserPreferences,
+} from "@etisk-mat/domain";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { NO_WISHES } from "@/lib/menu-proposal/wishes";
 
@@ -14,7 +19,17 @@ const site = vi.hoisted(() => ({ enabled: true, preferences: vi.fn() }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/meal-calendar/server", () => ({ mealCalendar: async () => calendar }));
+vi.mock("@/lib/meal-calendar/server", async () => {
+  const { committedRecipeView, committedSiteRecipes } = await import("@/lib/committed-basis");
+  const { exclusionsOf } = await import("@/lib/exclusions");
+  const { plannedSides } = await import("@/lib/meal-calendar/sides");
+  const recipeById = new Map(committedSiteRecipes().map((recipe) => [recipe.id, recipe]));
+  return {
+    mealCalendar: async () => calendar,
+    loadPlannedSides: async ({ ingredients }: UserPreferences) =>
+      plannedSides({ recipeById, viewOf: committedRecipeView }, exclusionsOf(ingredients)),
+  };
+});
 vi.mock("@/lib/supabase/feature-switch", () => ({ isFeatureEnabled: async () => site.enabled }));
 vi.mock("@/app/konto/preferences-actions", () => ({ loadPreferences: site.preferences }));
 vi.mock("@/data/published-ingredients", async () => {

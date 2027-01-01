@@ -15,7 +15,11 @@ import {
   formatPublishedCorpusDevSeedStepSummary,
   runPublishedCorpusDevSeed,
 } from "./publishedCorpusDevSeed";
-import type { PublishedCorpusSeedRepositories, RawPipelineCorpus } from "./publishedCorpusSeed";
+import type {
+  LoadRecipeDataGaps,
+  PublishedCorpusSeedRepositories,
+  RawPipelineCorpus,
+} from "./publishedCorpusSeed";
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
 const WRITE_ENV: DevSeedEnv = {
@@ -79,6 +83,9 @@ function loadRaw(): RawPipelineCorpus {
 // ADR 0157: live-katalog-allowlisten som godkjenner demo-oppskriften for projisering.
 const loadAllowlist = (): ReadonlySet<string> => new Set(["recipe-demo"]);
 
+/** Alle oppskriftene er målt og mangler ingenting. */
+const noGaps: LoadRecipeDataGaps = async (ids) => new Map(ids.map((id) => [id, []]));
+
 function makeInMemoryRepos(): PublishedCorpusSeedRepositories {
   return {
     ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
@@ -109,6 +116,7 @@ describe("runPublishedCorpusDevSeed", () => {
       buildRepositories: throwingBuilder,
       loadRaw,
       loadAllowlist,
+      loadDataGaps: noGaps,
     });
     expect(result.mode).toBe("dry-run");
     expect(result.wrote).toBe(false);
@@ -125,6 +133,7 @@ describe("runPublishedCorpusDevSeed", () => {
       buildRepositories: throwingBuilder,
       loadRaw,
       loadAllowlist,
+      loadDataGaps: noGaps,
     });
     expect(result.mode).toBe("blocked");
     expect(result.wrote).toBe(false);
@@ -138,6 +147,7 @@ describe("runPublishedCorpusDevSeed", () => {
       buildRepositories: () => repos,
       loadRaw,
       loadAllowlist,
+      loadDataGaps: noGaps,
     });
 
     expect(result.mode).toBe("write");
@@ -162,6 +172,7 @@ describe("runPublishedCorpusDevSeed", () => {
       buildRepositories: () => repos,
       loadRaw,
       loadAllowlist: () => new Set<string>(),
+      loadDataGaps: noGaps,
     });
 
     expect(result.mode).toBe("write");
@@ -182,6 +193,7 @@ describe("runPublishedCorpusDevSeed", () => {
       buildRepositories: () => repos,
       loadRaw: () => ({ recipes: [], ingredientDrafts: [DRAFT_FIXTURE] }),
       loadAllowlist: () => new Set<string>(), // tom allowlist → ingen oppskrifter skal være live
+      loadDataGaps: noGaps,
     });
 
     expect(result.mode).toBe("write");
@@ -196,6 +208,7 @@ describe("runPublishedCorpusDevSeed", () => {
       buildRepositories: throwingBuilder,
       loadRaw,
       loadAllowlist: () => new Set(["en-annen-oppskrift"]),
+      loadDataGaps: noGaps,
     });
     expect(result.plan.recipes).toBe(0);
   });
@@ -212,8 +225,83 @@ describe("runPublishedCorpusDevSeed", () => {
       },
       loadRaw,
       loadAllowlist,
+      loadDataGaps: noGaps,
     });
     expect(receivedEnv).toBe(WRITE_ENV);
+  });
+});
+
+describe("oppskrifter med åpne datahull (#742, ADR 0190)", () => {
+  /** En rett som bruker demo-retten, og en uavhengig rett. Alle tre står på allowlisten. */
+  const SAUCED = {
+    ...RECIPE_FIXTURE,
+    id: "recipe-med-demo",
+    title: "Rett med demo",
+    slug: "rett-med-demo",
+    ingredients: [{ ...RECIPE_FIXTURE.ingredients[0], subRecipeId: "recipe-demo" }],
+  };
+  const OTHER = { ...RECIPE_FIXTURE, id: "recipe-annen", title: "Annen rett", slug: "annen-rett" };
+  const seed = (
+    repos: PublishedCorpusSeedRepositories,
+    loadDataGaps: LoadRecipeDataGaps,
+    title = RECIPE_FIXTURE.title,
+  ) =>
+    runPublishedCorpusDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: () => repos,
+      loadRaw: () => ({
+        recipes: [{ ...RECIPE_FIXTURE, title }, SAUCED, OTHER],
+        ingredientDrafts: [DRAFT_FIXTURE],
+      }),
+      loadAllowlist: () => new Set(["recipe-demo", "recipe-med-demo", "recipe-annen"]),
+      loadDataGaps,
+    });
+  const demoLacksWelfare: LoadRecipeDataGaps = async (ids) =>
+    new Map(ids.map((id) => [id, id === "recipe-demo" ? ["Dyrevelferd: Honning"] : []]));
+  const titles = async (repos: PublishedCorpusSeedRepositories) =>
+    (await repos.recipes.list()).map((recipe) => recipe.title).sort();
+
+  it("blir ikke synlige, heller ikke retten som bruker dem, og grunnen står i oppsummeringen", async () => {
+    const repos = makeInMemoryRepos();
+    const result = await seed(repos, demoLacksWelfare);
+
+    expect(result.wrote).toBe(true);
+    expect(await titles(repos)).toEqual(["Annen rett"]);
+    expect(result.plan.recipes).toBe(1);
+    expect(result.skipped).toEqual([
+      {
+        recipeId: "recipe-demo",
+        title: "Demo-rett",
+        reason: "mangler data: Dyrevelferd: Honning",
+      },
+      { recipeId: "recipe-med-demo", title: "Rett med demo", reason: "venter på Demo-rett" },
+    ]);
+    const summary = formatPublishedCorpusDevSeedStepSummary(result);
+    expect(summary).toContain("### Hoppet over (2)");
+    expect(summary).toContain("- **Demo-rett:** mangler data: Dyrevelferd: Honning");
+  });
+
+  it("står urørt når de alt er synlige", async () => {
+    const repos = makeInMemoryRepos();
+    await seed(repos, noGaps);
+    const visible = await titles(repos);
+    expect(visible).toEqual(["Annen rett", "Demo-rett", "Rett med demo"]);
+
+    const result = await seed(repos, demoLacksWelfare, "Ny versjon");
+
+    expect(result.seed?.recipesRemoved).toBe(0);
+    expect(await titles(repos)).toEqual(visible);
+  });
+
+  it("regnes ikke som klare når de ikke er målt", async () => {
+    const repos = makeInMemoryRepos();
+    const result = await seed(repos, async () => new Map());
+
+    expect(await titles(repos)).toEqual([]);
+    expect(result.skipped.map(({ reason }) => reason)).toEqual(
+      Array(3).fill("datagrunnlaget kunne ikke måles"),
+    );
   });
 });
 
@@ -225,6 +313,7 @@ describe("formatPublishedCorpusDevSeedStepSummary", () => {
       buildRepositories: throwingBuilder,
       loadRaw,
       loadAllowlist,
+      loadDataGaps: noGaps,
     });
     const summary = formatPublishedCorpusDevSeedStepSummary(result);
     expect(summary).toContain("## Publisert korpus dev-seed");
@@ -241,6 +330,7 @@ describe("formatPublishedCorpusDevSeedStepSummary", () => {
       buildRepositories: () => repos,
       loadRaw,
       loadAllowlist,
+      loadDataGaps: noGaps,
     });
     const summary = formatPublishedCorpusDevSeedStepSummary(result);
     expect(summary).toContain("`write`");

@@ -14,7 +14,7 @@ import {
 } from "@etisk-mat/domain";
 import { committedRecipeView, committedSiteRecipes } from "@/lib/committed-basis";
 import type { RecipeView } from "@/lib/recipe-data";
-import { mealComponentsOfView } from "@/lib/whole-meal";
+import { asWholeMeal, mealComponentsOfView } from "@/lib/whole-meal";
 
 /**
  * Kunnskaps tabell i docs/plans/hele-maltider.md, del 4: 20 middager regnet ut 01.01.2027. Tallene er for hele måltidet per
@@ -140,6 +140,36 @@ describe("hele middager (Kunnskaps tabell 01.01.2027)", () => {
       expect(meal.energyPerServingKcal, name).toBeGreaterThanOrEqual(low);
       expect(meal.energyPerServingKcal, name).toBeLessThanOrEqual(high);
     }
+  });
+
+  it("følger med visningen som eget måltid, og lar rettens egne tall stå", () => {
+    const stew = dinners.get("italiensk-kyllinggryte-med-tomat-og-sopp")!;
+    const portions = { ...stew.portions!, servedWith: [side("ris")] };
+    const view = committedRecipeView({ ...stew, portions });
+    // Kunnskaps tabell: 59 og 61 uten ris, 72 og 65 med.
+    expect([scoreOf(view, "welfare"), scoreOf(view, "ethics")]).toEqual([59, 61]);
+    const meal = asWholeMeal(view);
+    expect([scoreOf(meal, "welfare"), scoreOf(meal, "ethics")]).toEqual([72, 65]);
+    expect(meal.slug).toBe(view.slug);
+    expect(view.wholeMeal?.additions.map(({ label }) => label)).toEqual(["ris"]);
+
+    const alone = committedRecipeView(dinners.get("lasagne")!);
+    expect(asWholeMeal(alone)).toBe(alone);
+    const asSide = { ...stew.categories!, servingRoles: ["tilbehor" as const] };
+    expect(committedRecipeView({ ...stew, portions, categories: asSide }).wholeMeal).toBe(
+      undefined,
+    );
+  });
+
+  it("lar kcal-målet gjelde hele måltidet, også når retten er et måltid alene", () => {
+    const koshary = dinners.get("koshary-med-ris-linser-makaroni-og-tomatsaus")!;
+    const portions = { ...koshary.portions!, servedWith: [side("gulrot")] };
+    expect(portions.completeFor).toContain("middag");
+    const { personalPortion, wholeMeal } = committedRecipeView({ ...koshary, portions });
+    // Kunnskaps tabell: 464 kcal med gulrot. 100 g gulrot er 36 kcal.
+    expect(Math.round(wholeMeal!.personalPortion!.mealKcal)).toBe(464);
+    expect(personalPortion!.mealKcal).toBeLessThan(440);
+    expect(wholeMeal!.personalPortion!.maxFactor).toBe(personalPortion!.maxFactor);
   });
 
   it("tar med allergenene i tilbehøret", () => {

@@ -16,8 +16,12 @@ vi.mock("@/data/pipeline-admin", async (original) => ({
 }));
 vi.mock("@/lib/supabase/gap-not-applicable", () => ({ loadClosedGapKeys: async () => closedKeys }));
 
-const { loadRecipeDataGapsByCandidate, loadReopenedGaps, resumeStatus } =
-  await import("./recipe-readiness");
+const {
+  loadRecipeDataGapsByCandidate,
+  loadRecipeDataGapsByRecipe,
+  loadReopenedGaps,
+  resumeStatus,
+} = await import("./recipe-readiness");
 const isReadyToResume = (...args: Parameters<typeof resumeStatus>) => resumeStatus(...args).ready;
 
 const TS = "2026-12-26T06:30:00.000Z";
@@ -179,5 +183,18 @@ describe("en saus der næring er «ikke aktuelt» i smaksmengder (#938)", () => 
     expect([...(await loadReopenedGaps([gap]))]).toEqual([[`${id}::nutrition`, ["Test"]]]);
     // Er næringen fylt, finnes ikke hullet lenger.
     expect([...(await loadReopenedGaps([{ ...gap, missing: ["environment"] }]))]).toEqual([]);
+  });
+});
+
+describe("loadRecipeDataGapsByRecipe (#742)", () => {
+  it("måler det samme som «Gjør synlig», og utelater en oppskrift som ikke finnes", async () => {
+    const { pipelineRecipesById } = await import("./pipeline-recipes");
+    const id = "recipe-speilegg";
+    candidateRecipe = pipelineRecipesById().get(id);
+    const forButton = (await loadRecipeDataGapsByCandidate(["kandidat"])).get("kandidat");
+    expect(forButton).not.toHaveLength(0);
+
+    const forSeed = await loadRecipeDataGapsByRecipe([id, "recipe-finnes-ikke"]);
+    expect([...forSeed]).toEqual([[id, forButton]]);
   });
 });
