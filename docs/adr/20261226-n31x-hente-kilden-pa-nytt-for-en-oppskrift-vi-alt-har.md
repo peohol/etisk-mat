@@ -31,7 +31,7 @@ starte på nytt er sletting av innhold, bryter lenker og koblinger, og tar dagen
 4. **Gamle svar gjelder ikke den nye teksten.** Problem-id-er bygger på kandidat og linjenummer, så en gammel
    løsning kunne truffet en annen linje. Nye problemer merkes derfor som åpnet på nytt da kilden ble hentet
    (`reopenedAt`, samme regel som ellers), og en beslutning om hele oppskriften fra før hentingen teller ikke
-   (`decidedBeforeRefetch`). Uten det siste kunne en gammel godkjenning publisert den nye versjonen utenom gaten.
+   (`decidedForEarlierVersion`). Uten det siste kunne en gammel godkjenning publisert den nye versjonen utenom gaten.
    Radene slettes ikke; en ny beslutning erstatter dem.
 5. **Bestilles av koordinatoren** med `refetchSource` i `request_recipe_reruns`, som `codeFix`. Bestillingen er en
    egen rad i `recipe_rerun_requests` med prefikset `refetch:`, ved siden av den vanlige låsraden for oppskriften.
@@ -75,3 +75,11 @@ beholdes den når kildelinjen er ordrett den samme og står bare én gang i begg
 enheten og tilstanden er like (`withDecidedPackageWeights`). Vekten er slått opp av koden etter repo-eiers regel
 og alt kontrollert, så en ny runde ville gitt det samme svaret. Linjene tas vare på i `work/<kandidat-id>/previous-lines.json`.
 Alle andre løsninger må fortsatt avgjøres på nytt.
+
+## Tillegg 1.1.2027: en godkjenning gjelder bare versjonen den ble gitt (#794)
+
+Punkt 4 gjaldt bare ny henting. En ferdig oppskrift som ble kjørt på nytt av andre grunner og holdt tilbake av gaten, kunne
+fortsatt blitt publisert med godkjenningen av den forrige versjonen. Nå merkes kandidaten med `reworkStartedAt` når den
+går fra ferdig tilbake til et tidligere steg, og en beslutning fra før det teller ikke. `advanceCandidate` setter merket,
+så det gjelder alle måter å kjøre den på nytt på. Nettstedet, pipelinen og agentkontrollen bruker den samme funksjonen
+(`decidedForEarlierVersion`). Som før gjelder en godkjenning ingen kjøring har tatt i bruk ennå, til den er brukt.

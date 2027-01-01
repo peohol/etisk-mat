@@ -387,6 +387,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [x] En synlig oppskrift kan skjules og vises igjen fra admin, med historikk
       ([#612](https://github.com/peohol/etisk-mat/issues/612), ADR 0085 tillegg).
+- [x] En gammel godkjenning publiserer ikke en ny versjon av oppskriften
+      ([#794](https://github.com/peohol/etisk-mat/issues/794), ADR 20261226-n31x tillegg).
 - [x] Alle 31 oppskriftene er kategorisert etter måltid, serveringsrolle og rettstype, med faglige kriterier i
       [oppskriftskategorier](docs/product/oppskriftskategorier.md) (#826).
 - [x] Utstyr i kategorier med ikoner, på oppskriftssiden og i matlagingsmodus, der oversikten kan skjules

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { RecipeReviewDecision, pendingReviewCandidateIds } from "./recipeReviewDecision";
+import {
+  currentRecipeReviewDecisions,
+  pendingReviewCandidateIds,
+  RecipeReviewDecision,
+  type RecipeVersionStarts,
+} from "./recipeReviewDecision";
 
 const TS = "2026-06-15T00:00:00.000Z";
 const base = {
@@ -44,5 +49,22 @@ describe("pendingReviewCandidateIds", () => {
       RecipeReviewDecision.parse({ ...base, candidateId: "c1", decision: "rejected" }),
     ];
     expect(pendingReviewCandidateIds(["c1"], decisions)).toEqual([]);
+  });
+});
+
+describe("currentRecipeReviewDecisions", () => {
+  const applies = (starts: RecipeVersionStarts) =>
+    currentRecipeReviewDecisions(
+      [RecipeReviewDecision.parse({ ...base, candidateId: "c1", decision: "approved" })],
+      [{ id: "c1", ...starts }],
+    ).length === 1;
+  const BEFORE = "2026-06-14T00:00:00.000Z";
+  const AFTER = "2026-06-16T00:00:00.000Z";
+
+  it("gjelder til oppskriften begynner på en ny versjon, uansett hvorfor (#786, #794)", () => {
+    expect(applies({})).toBe(true);
+    expect(applies({ sourceRefetchedAt: BEFORE, reworkStartedAt: BEFORE })).toBe(true);
+    expect(applies({ sourceRefetchedAt: AFTER, reworkStartedAt: BEFORE })).toBe(false);
+    expect(applies({ sourceRefetchedAt: BEFORE, reworkStartedAt: AFTER })).toBe(false);
   });
 });

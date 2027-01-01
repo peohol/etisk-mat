@@ -66,6 +66,8 @@ export interface PipelineCandidateView {
   statusChangedAt?: string;
   /** Når kildeteksten ble hentet på nytt, og når kilden sist ble sjekket (ADR 20261226-n31x). */
   sourceRefetchedAt?: string;
+  /** Når en ferdig oppskrift sist ble satt tilbake for å kjøres på nytt (#794). */
+  reworkStartedAt?: string;
   sourceCheckedAt?: string;
   sourceUrl: string;
   sourceTitle?: string;
@@ -162,6 +164,7 @@ export function loadPipelineAdminData(baseDir = findPipelineDir()): PipelineAdmi
       status: candidate.status,
       statusChangedAt: candidate.statusChangedAt,
       ...(candidate.sourceRefetchedAt ? { sourceRefetchedAt: candidate.sourceRefetchedAt } : {}),
+      ...(candidate.reworkStartedAt ? { reworkStartedAt: candidate.reworkStartedAt } : {}),
       ...(candidate.sourceCheckedAt ? { sourceCheckedAt: candidate.sourceCheckedAt } : {}),
       sourceUrl: candidate.sourceUrl,
       ...(candidate.sourceTitle ? { sourceTitle: candidate.sourceTitle } : {}),

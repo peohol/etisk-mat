@@ -93,7 +93,10 @@ async function withCandidate(change: Record<string, unknown>, run: () => Promise
 }
 
 describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
-  it("regner ikke med en beslutning fra før kilden ble hentet på nytt, og erstatter den (#786)", async () => {
+  it.each([
+    ["kilden ble hentet på nytt (#786)", "sourceRefetchedAt"],
+    ["den ferdige oppskriften ble kjørt på nytt (#794)", "reworkStartedAt"],
+  ])("regner ikke med en beslutning fra før %s, og erstatter den", async (_name, field) => {
     const old = "2026-08-01T08:00:00.000Z";
     decisions.push({
       id: "gammel",
@@ -102,7 +105,7 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
       createdAt: old,
       updatedAt: old,
     });
-    await withCandidate({ sourceRefetchedAt: "2026-12-26T10:00:00.000Z" }, async () => {
+    await withCandidate({ [field]: "2026-12-26T10:00:00.000Z" }, async () => {
       const port = createWebRecipeDecisionPort();
       const found = await port.get(STEKT_RIS);
       expect(found?.detail.decision).toBeNull();
