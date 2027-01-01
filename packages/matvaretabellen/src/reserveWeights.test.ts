@@ -164,7 +164,7 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     };
     expect(withReserveWeights("Løk", own)).toBe(own);
     expect(withReserveWeights("Tomat", own)).toBe(own);
-    const light = { gramPerPiece: 60 };
+    const light: Pick<Ingredient, "gramPerPiece" | "gramPerPieceBySize"> = { gramPerPiece: 60 };
     // Mot en vanlig løk på 60 g passer USDAs store (150 g), men ikke den lille (70 g).
     expect(withReserveWeights("Løk", light).gramPerPieceBySize).toEqual({ stor: 150 });
     const unknown = { gramPerPiece: 60 };
