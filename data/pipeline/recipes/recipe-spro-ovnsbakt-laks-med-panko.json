@@ -33,11 +33,37 @@
       "servedWith": [
         {
           "side": "poteter",
-          "inSource": false
+          "inSource": false,
+          "purpose": "servering"
         },
         {
-          "side": "gronnsaker",
-          "inSource": false
+          "side": "ris",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "brokkoli",
+          "inSource": false,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "erter",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        },
+        {
+          "side": "agurk",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        },
+        {
+          "side": "gulrot",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
         }
       ]
     },
