@@ -92,19 +92,21 @@ Ført 1. januar 2027 ([#1068](https://github.com/peohol/etisk-mat/issues/1068)).
 | Kikerter, svarte bønner, mais og sopp på boks | NDSU gir både 2 og 3–4 dager. Det laveste styrer. Clemson sier 3. Ført som trygghet, for varene er lite sure, og kilden skiller ikke |
 | Hermetiske tomater | Ingen kilde nevner dem alene. Bruker NDSUs tall for tomatsaus. Syren gjør at det gjelder kvalitet |
 | Tomatpuré | Matvett: glasset oppgir som regel fra tre–fire dager til en uke |
-| Matfløte | PNW oppgir én uke for åpnet, langtidsholdbar fløte |
-| Kremfløte | PNW oppgir én uke uten å si fra når. Samme tall som for åpnet fløte i raden over. Clemson sier 10 dager |
-| Crème fraîche, kjernemelk, yoghurt | Kildene sier ikke om tiden er fra åpning. At vi teller fra åpning, er vår tolkning: EFSA finner at åpning normalt ikke gjør slike sure varer utrygge før datoen. Crème fraîche følger «sour cream» |
-| Sjampinjong, salat, pak choi, koriander, persille, dill | Regnet fra kjøp. Kildene spriker mest for urtene (2–3 dager mot én uke) |
+| Matfløte | PNW oppgir én uke for åpnet, langtidsholdbar fløte, og tallet forutsetter en slik vare. Ført som trygghet: EFSA sier at varmebehandlet melk som ikke er sur, kan trenge kortere tid etter åpning |
+| Yoghurt og kjernemelk | NDSU og PNW oppgir 7–14 dager, PNW en måned for yoghurt, men ingen sier at tiden er fra åpning. At vi teller fra åpning, er vår tolkning: EFSA finner at åpning normalt ikke gjør yoghurt utrygg før datoen. **Brukes ikke ennå**, se under |
+| Sjampinjong | Regnet fra kjøp. Clemson gir 2–7 dager, PNW 2–3 og NDSU 3–7 |
+| Salat, pak choi, koriander, persille, dill | Regnet fra kjøp. Kildene spriker mest for urtene (2–3 dager mot én uke) |
 
-Confidence 0,5 betyr her at tallet kan brukes, men at starten eller varen ikke er nevnt direkte. For de syrnede varene kan
-datoen på pakken komme først. Appen kjenner den ikke, så teksten til brukeren må si «sjekk datoen».
+Yoghurt og kjernemelk har confidence under 0,5, så menyforslagene bruker dem ikke. Datoen på pakken kan komme først, og
+appen kjenner den ikke. De kan tas i bruk når appen sier «sjekk datoen» til brukeren.
 
 **Fant ikke forsvarlig tall:** feltet står tomt, og resten planlegges ikke.
 
 | Vare | Hva som er prøvd |
 |---|---|
 | Kokosmelk | Ikke nevnt i noen av veilederne. Produsentenes råd er bare sett gjengitt |
+| Crème fraîche | PNW gir 2–3 uker for rømme, men ikke fra åpning. Produsentråd på 4–7 dager er bare sett gjengitt, men er nok til at 14 dager ikke er forsvarlig |
+| Kremfløte | PNW gir én uke og Clemson 10 dager, men ikke fra åpning. Den er ikke syrnet, så regelen for sure varer gjelder ikke |
 | Fersk mozzarella | PNW gir tid for modnet mozzarella, som er en annen vare. Andre tall er bare sett gjengitt |
 | Basilikum | PNW gir bare ett tall for alle urter. Basilikum tåler kulde dårligere, så det kan ikke lånes |
 | Bønnespirer | Ikke nevnt i noen av veilederne |

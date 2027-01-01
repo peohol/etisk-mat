@@ -9,12 +9,12 @@ appens kode. Verdiene står i [`menyer.json`](menyer.json). Rettene, pakningene 
 
 ## Utregninger
 
-**1. Kremfløte, kartong på 300 ml, 7 dager.** Spagetti med laks til 4 bruker 250 ml og gir 50 ml til overs. Krydret
-tomatsuppe til 4 bruker 946 ml.
+**1. Matfløte, kartong på 300 ml, 7 dager.** Gulrotsuppe til 6 bruker 200 ml, altså 100 ml til 3. Den er den eneste
+publiserte retten med matfløte, så den lages to ganger.
 
-- Dag 7: 946 − 50 = 896 ml mangler, altså 3 kartonger (900 ml). Kjøpt 4 kartonger, 4 ml til overs.
-- Dag 8: resten på 50 ml er for gammel. Suppen trenger 4 kartonger (1200 ml) og gir 254 ml. Kjøpt 5 kartonger,
-  50 + 254 = 304 ml til overs.
+- Dag 7: resten på 200 ml holder. Kjøpt 1 kartong, 100 ml til overs.
+- Dag 8: resten på 200 ml er for gammel. Suppen trenger en ny kartong og gir 200 ml. Kjøpt 2 kartonger,
+  200 + 200 = 400 ml til overs.
 
 **2. Tomatpuré, boks på 140 g, 3 dager.** Lasagne til 5 bruker 2 ss = 30 ml = 30 g og gir 110 g til overs. Koshary til 5
 bruker 168 g.

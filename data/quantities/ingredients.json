@@ -79,18 +79,6 @@
     "name": "Crème fraîche",
     "sensitivity": "low",
     "leftover": "high",
-    "keeps": {
-      "days": {
-        "low": 14,
-        "high": 21
-      },
-      "from": "opened",
-      "about": "quality",
-      "source": "src-pnw-storing-food",
-      "sourceRef": "PNW 612, tabell 2, s. 13 «Sour cream»",
-      "readAt": "2027-01-01",
-      "confidence": 0.5
-    },
     "packs": [
       {
         "unit": "beger",
@@ -266,7 +254,7 @@
       "source": "src-pnw-storing-food",
       "sourceRef": "PNW 612, tabell 2, s. 12 «Buttermilk»",
       "readAt": "2027-01-01",
-      "confidence": 0.5
+      "confidence": 0.45
     },
     "packs": [
       {
@@ -975,18 +963,6 @@
       "down": 0.15
     },
     "leftover": "high",
-    "keeps": {
-      "days": {
-        "low": 7,
-        "high": 7
-      },
-      "from": "opened",
-      "about": "quality",
-      "source": "src-pnw-storing-food",
-      "sourceRef": "PNW 612, tabell 2, s. 12 «Cream, heavy or whipping», støttet av «Cream, light (UHT process, opened)»",
-      "readAt": "2027-01-01",
-      "confidence": 0.5
-    },
     "packs": [
       {
         "unit": "kartong",
@@ -1105,7 +1081,7 @@
         "high": 7
       },
       "from": "opened",
-      "about": "quality",
+      "about": "safety",
       "source": "src-pnw-storing-food",
       "sourceRef": "PNW 612, tabell 2, s. 12 «Cream, light or half and half (UHT process, opened)»",
       "readAt": "2027-01-01",
@@ -1538,15 +1514,15 @@
     "leftover": "medium",
     "keeps": {
       "days": {
-        "low": 3,
+        "low": 2,
         "high": 7
       },
       "from": "bought",
       "about": "quality",
-      "source": "src-ndsu-food-storage-guide",
-      "sourceRef": "FN579, s. 9 «Mushrooms»",
+      "source": "src-clemson-hgic",
+      "sourceRef": "Food Storage: Refrigerator & Freezer, «Mushrooms, okra»",
       "readAt": "2027-01-01",
-      "confidence": 0.6
+      "confidence": 0.55
     },
     "packs": [
       {
@@ -2008,7 +1984,7 @@
       "source": "src-ndsu-food-storage-guide",
       "sourceRef": "FN579, s. 7 «Yogurt»",
       "readAt": "2027-01-01",
-      "confidence": 0.5
+      "confidence": 0.45
     },
     "packs": [
       {

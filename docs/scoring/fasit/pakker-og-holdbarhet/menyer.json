@@ -2,56 +2,56 @@
   "beskrivelse": "Regnet for hånd fra publiserte oppskrifter, pakningene og det laveste dagtallet i data/quantities/ingredients.json. Dag 0 er første middag. Mengdene er nøyaktig skalert, uten praktisk avrunding.",
   "prover": [
     {
-      "id": "kremflote-innenfor",
-      "vare": "ing-mvt-kremflote",
+      "id": "matflote-innenfor",
+      "vare": "ing-mvt-matflote",
       "enhet": "ml",
       "pakning": 300,
       "dager": 7,
       "bruk": [
         {
           "dag": 0,
-          "rett": "Spagetti med laks, fløtesaus og dill",
-          "porsjoner": 4,
-          "mengde": 250
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
         },
         {
           "dag": 7,
-          "rett": "Krydret tomatsuppe",
-          "porsjoner": 4,
-          "mengde": 946
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
         }
       ],
-      "kjop": 1200,
-      "rest": 4,
+      "kjop": 300,
+      "rest": 100,
       "restVedSlutt": {
-        "mengde": 4,
-        "brukesTilDag": 14
+        "mengde": 100,
+        "brukesTilDag": 7
       }
     },
     {
-      "id": "kremflote-for-sent",
-      "vare": "ing-mvt-kremflote",
+      "id": "matflote-for-sent",
+      "vare": "ing-mvt-matflote",
       "enhet": "ml",
       "pakning": 300,
       "dager": 7,
       "bruk": [
         {
           "dag": 0,
-          "rett": "Spagetti med laks, fløtesaus og dill",
-          "porsjoner": 4,
-          "mengde": 250
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
         },
         {
           "dag": 8,
-          "rett": "Krydret tomatsuppe",
-          "porsjoner": 4,
-          "mengde": 946
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
         }
       ],
-      "kjop": 1500,
-      "rest": 304,
+      "kjop": 600,
+      "rest": 400,
       "restVedSlutt": {
-        "mengde": 254,
+        "mengde": 200,
         "brukesTilDag": 15
       }
     },

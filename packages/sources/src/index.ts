@@ -435,7 +435,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["manual"],
     updateCadence: "unknown",
     notes:
-      "Veiledende lagringstider fra et amerikansk universitet, basert på råd fra USDA og andre. Brukt til hermetikk, yoghurt og sjampinjong. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+      "Veiledende lagringstider fra et amerikansk universitet, basert på råd fra USDA og andre. Brukt til hermetikk og yoghurt. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
     createdAt: "2027-01-01T00:00:00.000Z",
     updatedAt: "2027-01-01T00:00:00.000Z",
   },
@@ -455,7 +455,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["manual"],
     updateCadence: "unknown",
     notes:
-      "Veiledende lagringstider for best kvalitet fra tre amerikanske universiteter. Brukt til fløte, syrnede meierivarer, salat, pak choi og dill. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+      "Veiledende lagringstider for best kvalitet fra tre amerikanske universiteter. Brukt til matfløte, kjernemelk, salat, pak choi og dill. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
     createdAt: "2027-01-01T00:00:00.000Z",
     updatedAt: "2027-01-01T00:00:00.000Z",
   },
@@ -466,7 +466,7 @@ const rawSourceRecords = [
     publisher: "Clemson University Cooperative Extension Service",
     url: "https://hgic.clemson.edu/factsheet/selecting-storing-fruits-vegetables/",
     license:
-      "Ingen bruksvilkår funnet på sidene vi leste. Bare enkelttall med egne ord og kilde. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+      "Merket «Copyright © Clemson University», ingen vilkår for gjenbruk funnet. Bare enkelttall med egne ord og kilde. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
     reliabilityTier: "medium",
     approvalStatus: "approved",
     allowedUse: "full",
@@ -474,7 +474,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["manual"],
     updateCadence: "unknown",
     notes:
-      "Veiledende lagringstider for frukt og grønt. Brukt til koriander og persille. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+      "Veiledende lagringstider for frukt og grønt. Brukt til koriander, persille og sjampinjong. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
     createdAt: "2027-01-01T00:00:00.000Z",
     updatedAt: "2027-01-01T00:00:00.000Z",
   },
@@ -1213,7 +1213,7 @@ export const sourceAssessments: SourceAssessment[] = [
     geographicRelevance: "USA, brukt som anslag for norske varer",
     relevantDimensions: ["shelf_life"],
     licenseNotes:
-      "Ingen bruksvilkår funnet på sidene vi leste. Bare enkelttall med egne ord og kilde. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+      "Merket «Copyright © Clemson University», ingen vilkår for gjenbruk funnet. Bare enkelttall med egne ord og kilde. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
     qualityNotes: "Universitetets rådgivningstjeneste.",
     caveats: ["PNW 612 oppgir én uke for de samme urtene. Vi bruker det laveste."],
     confidence: 0.5,
