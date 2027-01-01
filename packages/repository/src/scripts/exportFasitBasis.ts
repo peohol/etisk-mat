@@ -149,7 +149,11 @@ const KINDS: Record<string, BasisKind> = {
       const current = {
         dataBorrows,
         nutritionSnapshots,
-        notApplicableGaps,
+        // Grunnlaget trenger bare hvilke hull som er lukket, ikke grunnen.
+        notApplicableGaps: notApplicableGaps.map(({ ingredientId, dimension }) => ({
+          ingredientId,
+          dimension,
+        })),
         deletedIngredientIds: [...deletedIngredientKeys(adminStates)],
       };
       return {

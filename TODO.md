@@ -441,8 +441,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#615](https://github.com/peohol/etisk-mat/issues/615), lav).
 - [x] Mengdeintervaller («2–3 skiver») regnes med høyeste verdi og vises i sin helhet
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
-- [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
-      «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
+- [x] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter)
+      ([#616](https://github.com/peohol/etisk-mat/issues/616)).
+- [x] Ingredienssiden viser godkjent «ikke aktuelt» med grunn i stedet for manglende data
+      ([#1057](https://github.com/peohol/etisk-mat/issues/1057)).
 - [x] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
       ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
       Stegene er på plass (#971, #973, #975), og Kunnskap har kontrollert visningen.
