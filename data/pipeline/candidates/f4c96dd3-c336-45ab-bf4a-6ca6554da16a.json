@@ -1,0 +1,25 @@
+{
+  "id": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Beans_and_Rice",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:beans_and_rice",
+  "recipeId": "recipe-bonnegryte-med-paprika-og-ris",
+  "submissionId": "3ed8c6b4-1cde-550f-80c5-826e9c352ad3",
+  "sourceTitle": "Cookbook:Beans and Rice",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798842628001-a16a68a2-6fdc-467e-9d84-21f87604c797",
+    "run-1798842730816-e9e3c3a5-08c2-464b-8b0f-52a8f0c29c6b",
+    "run-1798842733707-b18a7108-52f4-4d79-b3ee-ddede5fa2591",
+    "run-1798842747640-9c1eff4f-afe8-476c-8d32-78031d30d078",
+    "run-1798842880523-9d2ee029-78ca-4d76-9a43-94fda117d930",
+    "a484b96d-877e-4123-8f92-20edff226fe5",
+    "d28d7fcc-a8a1-4c1d-b6ec-07f6df06cd02",
+    "run-1798842933179-1436baf1-50b6-48c2-a539-9428ef0d5f18",
+    "run-1798843003055-7b5a4ea3-359f-439a-8197-9f0517319327",
+    "run-1798843029788-0dbdb8d2-e9bc-4425-9e33-c0c3ce4c6d97"
+  ],
+  "discoveredAt": "2027-01-01T22:29:34.622Z",
+  "statusChangedAt": "2027-01-01T22:37:10.106Z"
+}

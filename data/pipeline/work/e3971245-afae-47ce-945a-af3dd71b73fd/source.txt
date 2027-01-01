@@ -1,0 +1,37 @@
+{{Recipe summary
+| Category = Soup recipes
+| Difficulty = 2
+}}
+
+{{recipe}} | [[Cookbook:Cuisine of the United Kingdom|British cooking]]
+
+'''Alexandra soup''' is a puréed vegetable [[Cookbook:Soup|soup]], containing lentils, barley, and tomato. It makes for a warming meal.
+
+==Ingredients==
+*1 [[Cookbook:Cup|cup]] (240 [[Cookbook:mL|ml]]) [[Cookbook:Lentil|lentils]]
+*2 heaped [[Cookbook:Tablespoon|tablespoons]] (30 ml) [[Cookbook:Barley|barley]]
+*1 tablespoon (15 ml) [[Cookbook:Butter|butter]]
+*1 [[Cookbook:Onion|onion]], [[Cookbook:Dice|diced]]
+*3 cups (720 ml) [[Cookbook:Water|water]]
+*2 [[Cookbook:Tomato|tomatoes]], peeled, seeded, and diced
+*[[Cookbook:Salt|Salt]] to taste
+*[[Cookbook:Pepper|Pepper]], to taste
+
+== Preparation ==
+# Soak the lentils and barley together overnight, then drain. This step is optional.
+# [[Cookbook:Frying|Fry]] the onion in the butter until soft.
+# Add the lentils, barley, and water.
+# Cook until the lentils are tender—this will take longer if grains are not soaked.
+# Add the tomatoes when the soup is almost ready.
+# [[Cookbook:Purée|Purée]] with a food mill, [[Cookbook:Blender|blender]], or [[Cookbook:Food Processor|food processor]].
+# Reheat and adjust the seasoning.
+
+[[Category:English recipes]]
+[[Category:Scottish recipes]]
+[[Category:Recipes for soup]]
+[[Category:Recipes using lentil]]
+[[Category:Recipes using tomato]]
+[[Category:Vegetarian recipes]]
+[[Category:Recipes with metric units]]
+[[Category:Recipes using barley]]
+[[Category:Recipes using butter]]

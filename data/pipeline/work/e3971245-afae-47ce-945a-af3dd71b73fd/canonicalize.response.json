@@ -1,0 +1,63 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-linser",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-brune-linser",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Hele, tørkede linser uten angitt type. Lang koketid og bløtlegging passer brune eller grønne linser, ikke røde.",
+      "reviewFlags": [
+        "Kilden sier bare «lentils»"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-byggryn",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-byggryn",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-smor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

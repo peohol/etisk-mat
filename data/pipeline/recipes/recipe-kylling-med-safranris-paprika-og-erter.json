@@ -1,0 +1,244 @@
+{
+  "recipe": {
+    "id": "recipe-kylling-med-safranris-paprika-og-erter",
+    "title": "Kylling med safranris, paprika og erter",
+    "slug": "kylling-med-safranris-paprika-og-erter",
+    "description": "Kyllingdeler brunet i olivenolje og servert i ris kokt med tomat, paprika, safran og kraft.",
+    "servings": 6,
+    "servingsNotInSource": true,
+    "portions": {
+      "source": {}
+    },
+    "totalTimeMinutes": 60,
+    "ingredients": [
+      {
+        "ingredientId": "ing-kylling",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "hel, med bein",
+        "optional": false,
+        "form": "i serveringsstykker",
+        "sourceLines": [
+          "1 ea. (1.3–1.8 kg) chicken, cut into serving pieces"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Salt to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Pepper to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "unspecifiedQuantity": true,
+        "note": "til steking, så det så vidt dekker bunnen av pannen",
+        "optional": false,
+        "sourceLines": [
+          "Olive oil"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "finhakket",
+        "condition": "fersk",
+        "sourceLines": [
+          "4 cloves of fresh garlic, minced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "middels stor",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 medium onion, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika",
+        "displayQuantity": 225,
+        "displayUnit": "g",
+        "canonicalQuantity": 225,
+        "canonicalUnit": "g",
+        "note": "rød",
+        "optional": false,
+        "form": "i terninger",
+        "sourceLines": [
+          "225 g diced red bell pepper"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hermetiske-tomater",
+        "displayQuantity": 425,
+        "displayUnit": "g",
+        "canonicalQuantity": 425,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "i terninger",
+        "condition": "hermetisert",
+        "sourceLines": [
+          "425 g (1 can) diced tomatoes"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprikapulver",
+        "displayQuantity": 7.5,
+        "displayUnit": "g",
+        "canonicalQuantity": 7.5,
+        "canonicalUnit": "g",
+        "note": "mildt",
+        "optional": false,
+        "sourceLines": [
+          "7.5 g (½ tablespoon) sweet paprika"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-koriander",
+        "displayQuantity": 14,
+        "displayUnit": "g",
+        "canonicalQuantity": 14,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "hakket",
+        "condition": "fersk",
+        "sourceLines": [
+          "14 g (½ oz) chopped cilantro"
+        ]
+      },
+      {
+        "ingredientId": "ing-kyllingkraft",
+        "displayQuantity": 1400,
+        "displayUnit": "ml",
+        "canonicalQuantity": 1400,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1.4 liter (6 cups) chicken stock"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-safran",
+        "displayQuantity": 8,
+        "displayUnit": "stk",
+        "countedUnit": "tråd",
+        "note": "eller 1 ts gul konditorfarge",
+        "optional": false,
+        "sourceLines": [
+          "8 saffron threads or 1 teaspoon food coloring for yellow rice"
+        ]
+      },
+      {
+        "ingredientId": "ing-kokt-ris",
+        "displayQuantity": 370,
+        "displayUnit": "g",
+        "canonicalQuantity": 370,
+        "canonicalUnit": "g",
+        "note": "middels- eller langkornet",
+        "optional": false,
+        "sourceLines": [
+          "370 g (2 cups) medium or long-grain rice"
+        ]
+      },
+      {
+        "ingredientId": "ing-hermetiske-erter",
+        "displayQuantity": 225,
+        "displayUnit": "g",
+        "canonicalQuantity": 225,
+        "canonicalUnit": "g",
+        "note": "godt avrent",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "225 g (8 oz) canned peas (thoroughly drained)"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Krydre kyllingstykkene med to klyper salt og en klype pepper."
+    ],
+    "cookingSteps": [
+      "Hell så mye olivenolje i en stor stekepanne at den så vidt dekker bunnen. Brun kyllingen i oljen. Du kan ta den ut av pannen etterpå eller la den ligge.",
+      "Stek hvitløken til den er brun. Pass på, for den brenner seg lett.",
+      "Ha i løk, paprika, tomater og paprikapulver, og stek til grønnsakene er møre.",
+      "Ha alt over i en stor gryte. Tilsett koriander, kyllingkraft og safran, og kok opp.",
+      "Rør inn risen. La den småkoke på middels varme til den er kokt og væsken er trukket inn. Spe med mer kraft eller vann hvis det koker tørt før risen er ferdig.",
+      "Legg kyllingen i gryten hvis du tok den ut, og dekk den med ris. La den bli varm i 2–3 minutter.",
+      "Strø ertene over risen."
+    ],
+    "steps": [
+      "Krydre kyllingstykkene med to klyper salt og en klype pepper.",
+      "Hell så mye olivenolje i en stor stekepanne at den så vidt dekker bunnen. Brun kyllingen i oljen. Du kan ta den ut av pannen etterpå eller la den ligge.",
+      "Stek hvitløken til den er brun. Pass på, for den brenner seg lett.",
+      "Ha i løk, paprika, tomater og paprikapulver, og stek til grønnsakene er møre.",
+      "Ha alt over i en stor gryte. Tilsett koriander, kyllingkraft og safran, og kok opp.",
+      "Rør inn risen. La den småkoke på middels varme til den er kokt og væsken er trukket inn. Spe med mer kraft eller vann hvis det koker tørt før risen er ferdig.",
+      "Legg kyllingen i gryten hvis du tok den ut, og dekk den med ris. La den bli varm i 2–3 minutter.",
+      "Strø ertene over risen."
+    ],
+    "source": {
+      "id": "srcmeta-kylling-med-safranris-paprika-og-erter",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Arroz con Pollo (Rice and Chicken)",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Arroz_con_Pollo_(Rice_and_Chicken)",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T22:29:43.115Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "risrett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T22:32:13.988Z",
+    "updatedAt": "2027-01-01T22:34:44.730Z"
+  },
+  "sourceIngredientLines": [
+    "1 ea. (1.3–1.8 kg) chicken, cut into serving pieces",
+    "Salt to taste",
+    "Pepper to taste",
+    "Olive oil",
+    "4 cloves of fresh garlic, minced",
+    "1 medium onion, chopped",
+    "225 g diced red bell pepper",
+    "425 g (1 can) diced tomatoes",
+    "7.5 g (½ tablespoon) sweet paprika",
+    "14 g (½ oz) chopped cilantro",
+    "1.4 liter (6 cups) chicken stock",
+    "8 saffron threads or 1 teaspoon food coloring for yellow rice",
+    "370 g (2 cups) medium or long-grain rice",
+    "225 g (8 oz) canned peas (thoroughly drained)"
+  ],
+  "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37"
+}

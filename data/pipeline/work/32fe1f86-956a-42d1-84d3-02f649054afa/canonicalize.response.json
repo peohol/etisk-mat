@@ -1,0 +1,62 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-gule-splitterter",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-erter",
+      "mergeConfidence": 0.85,
+      "mergeReason": "«Erter» har næringstall for tørre erter. Gule splitterter er tørkede, delte erter av samme art.",
+      "reviewFlags": [
+        "Gule og delte, mens matvaren gjelder tørre erter generelt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-rokt-svinenakke",
+      "decision": "create_new",
+      "proposedNameNb": "Røkt svinenakke",
+      "categories": [
+        "kjøtt"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Røkt og saltet svinekjøtt (smoked pork butt). Har langt mer salt enn rent svinekjøtt, og er ikke bacon.",
+      "reviewFlags": [
+        "Kilden kaller stykket både «pork butt» og «butt portion of ham»"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-timian",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-timian",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

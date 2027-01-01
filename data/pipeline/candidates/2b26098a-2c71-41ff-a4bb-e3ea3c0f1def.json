@@ -1,6 +1,6 @@
 {
   "id": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Coconut_Crusted_Baked_Cod",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:coconut_crusted_baked_cod",
@@ -21,8 +21,12 @@
     "a992be66-208a-4c13-b0fe-2e66e9bba727",
     "run-1798839553746-671acc6c-045a-409e-93c0-67aa90eb3015",
     "run-1798839578698-fcdc957f-e6e9-4abe-b1ac-ff1d7ec30466",
-    "run-1798839587600-ef2aeb85-7a60-43d5-a98a-1fe98d849f2c"
+    "run-1798839587600-ef2aeb85-7a60-43d5-a98a-1fe98d849f2c",
+    "21f752d7-21ca-4496-9ed3-46affbc86de7",
+    "run-1798843069048-1f6b82ae-5cfe-4df8-a8d8-04cb56113691",
+    "run-1798843070054-d0668b8f-9e52-4850-b9b3-06b7c9521b1f",
+    "run-1798843077142-f83893eb-00a7-4df7-ad0c-c6fff70c3932"
   ],
   "discoveredAt": "2027-01-01T18:48:36.432Z",
-  "statusChangedAt": "2027-01-01T21:39:47.905Z"
+  "statusChangedAt": "2027-01-01T22:37:57.336Z"
 }

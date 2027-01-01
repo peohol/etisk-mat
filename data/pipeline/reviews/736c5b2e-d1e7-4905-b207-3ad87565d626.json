@@ -1,0 +1,34 @@
+{
+  "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "kildevalg",
+        "detail": "Ghee har ikke eget klimatall, og risikoen for naturtap er satt som for en planteolje. Ghee er klaret smør, så begge deler bør fylles med tall for melkefett. Mengden er liten, men sikkerheten i miljøskåren er lav."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferden for ghee er lånt som en median av flere dyr, også verpehøner og sau. Ghee lages vanligvis av kumelk, så skåren er et grovt anslag. Det står i forklaringen."
+      },
+      {
+        "category": "annet",
+        "detail": "240 ml tørre linser til fire er en liten porsjon, og like mye vann som linser gir en tykk gryte. Begge deler er kildens mengder. Porsjonen bør vurderes, og retten passer best med noe ved siden av."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Usikker ingrediens-match (linje 1)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.18 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

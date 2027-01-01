@@ -1,0 +1,137 @@
+{
+  "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-kidneybonner",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Tørkede kidneybønner, som kilden foretrekker.",
+      "reviewFlags": [
+        "Kilden godtar også svarte bønner"
+      ]
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-paprika-gronn",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-stangselleri",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare. Kilden teller et helt hode.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-laurbaerblad",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-spisskummen",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-chilipulver",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-mvt-torket-basilikum",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 11,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 12,
+      "ingredientId": "ing-chili",
+      "decision": "match_existing",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Hel sterk chili, tørket eller fersk, og valgfri.",
+      "reviewFlags": [
+        "Kilden oppgir ikke sort"
+      ]
+    },
+    {
+      "linePosition": 13,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 14,
+      "ingredientId": "ing-kokt-ris",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Rå, tørr ris av uspesifisert type. «Ris» har næringstall for tørr ris.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 15,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    }
+  ]
+}

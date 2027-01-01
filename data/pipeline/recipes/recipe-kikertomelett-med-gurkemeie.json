@@ -1,0 +1,152 @@
+{
+  "recipe": {
+    "id": "recipe-kikertomelett-med-gurkemeie",
+    "title": "Kikertomelett med gurkemeie",
+    "slug": "kikertomelett-med-gurkemeie",
+    "description": "Stekt omelett uten egg, laget av kikertmel og soyamelk med gurkemeie og paprikapulver.",
+    "servings": 1,
+    "portions": {
+      "source": {
+        "text": "Servings = 1",
+        "servings": 1
+      }
+    },
+    "totalTimeMinutes": 5,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-kikertmel",
+        "displayQuantity": 237,
+        "displayUnit": "ml",
+        "canonicalQuantity": 237,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 cup chickpea flour"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-bakepulver",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon baking powder"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Salt"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-gurkemeie",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": [
+          "1 teaspoon ground turmeric"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprikapulver",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon paprika"
+        ]
+      },
+      {
+        "ingredientId": "ing-soyamelk",
+        "displayQuantity": 237,
+        "displayUnit": "ml",
+        "canonicalQuantity": 237,
+        "canonicalUnit": "ml",
+        "note": "eller vann",
+        "optional": false,
+        "sourceLines": [
+          "1 cup soy milk or water"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tablespoon olive oil"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
+      "Rør inn soyamelken litt etter litt, til røren er jevn."
+    ],
+    "cookingSteps": [
+      "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
+      "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
+      "Stek den andre siden i omtrent 30 sekunder, og server."
+    ],
+    "steps": [
+      "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
+      "Rør inn soyamelken litt etter litt, til røren er jevn.",
+      "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
+      "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
+      "Stek den andre siden i omtrent 30 sekunder, og server."
+    ],
+    "source": {
+      "id": "srcmeta-kikertomelett-med-gurkemeie",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Chickpea Omelette",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Omelette",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T22:29:37.990Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [
+      "vegansk"
+    ],
+    "categories": {
+      "meals": [
+        "frokost",
+        "lunsj"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": []
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T22:32:14.006Z",
+    "updatedAt": "2027-01-01T22:34:58.444Z"
+  },
+  "sourceIngredientLines": [
+    "1 cup chickpea flour",
+    "1 teaspoon baking powder",
+    "Salt",
+    "1 teaspoon ground turmeric",
+    "1 teaspoon paprika",
+    "1 cup soy milk or water",
+    "1 tablespoon olive oil"
+  ],
+  "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e"
+}

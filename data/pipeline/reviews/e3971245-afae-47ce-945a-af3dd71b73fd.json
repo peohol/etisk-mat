@@ -1,0 +1,40 @@
+{
+  "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke antall porsjoner. 4 er et anslag som må vurderes før tallene per porsjon kan brukes."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden sier bare «lentils». Retten er regnet med brune linser, og med røde linser blir koketiden kortere."
+      },
+      {
+        "category": "kildevalg",
+        "detail": "Miljøtallene for byggryn er hentet fra en grov kategori for hvete og rug. Mengden er liten, så det har lite å si for skåren."
+      },
+      {
+        "category": "annet",
+        "detail": "Kilden oppgir ingen koketid for linsene, så stegene sier bare at de skal være møre. Kokken må selv se når det er klart."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 7)",
+      "Uklar/uspesifisert mengde (linje 8)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.22499999999999998 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

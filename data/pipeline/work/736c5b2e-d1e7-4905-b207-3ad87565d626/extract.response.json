@@ -1,0 +1,29 @@
+{
+  "title": "Cookbook:Langar Dal",
+  "language": "en",
+  "ingredientLines": [
+    "1 cup (240 ml) raw dal (any variety)",
+    "1 cup (240 ml) water",
+    "¼ ea. medium onion",
+    "½ tsp (2.5 ml) turmeric powder",
+    "1 tbsp (15 ml) ghee",
+    "½ tsp (2.5 ml) salt"
+  ],
+  "steps": [
+    "Rinse the dal three times and strain out the water.",
+    "Chop the onion into small cubes about 1 cm on each side.",
+    "Put the ghee in a pressure cooker and let it melt with the lid off.",
+    "Add the onions into the pot and sauté them for three minutes.",
+    "Add the turmeric powder to the pot and mix it well with the onions and ghee.",
+    "Add the dal, water, and salt.",
+    "Close the lid and seal the valve.",
+    "Pressure cook for 12 minutes.",
+    "Let the pressure release naturally."
+  ],
+  "servings": 4,
+  "servingsText": "Servings = 4",
+  "totalTimeMinutes": 60,
+  "totalTimeText": "Time = 60 minutes",
+  "category": "Dal recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Langar_Dal"
+}
