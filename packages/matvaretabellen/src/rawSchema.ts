@@ -42,7 +42,8 @@ export type RawFood = z.infer<typeof RawFood>;
 /** En porsjon/husholdningsmål fra Matvaretabellens `food.portions` (f.eks. «1 dl = 55 g»). */
 export const RawPortion = z.object({
   portionName: z.string().min(1),
-  portionUnit: z.string().min(1),
+  /** Tom for «glass (stort)» og «glass (lite)» i kilden. Da brukes målet ikke til å regne ut vekt. */
+  portionUnit: z.string(),
   quantity: z.number(),
   unit: z.string().min(1),
 });
