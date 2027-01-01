@@ -52,4 +52,4 @@ tilbakeadressen. Klienter som må registrere seg selv, støttes ikke.
   derfor i `authenticateUserAgent` og `loadMenuData`, og er testet med to brukere.
 - Det agenten henter, også allergier, behandles av tjenesten brukeren har valgt. Samtykkesiden sier det.
 - Aktiv tid, holdbarhet, pakninger og mengden brukeren har hjemme finnes ikke i dataene. Verktøyene sier fra.
-- Skriving (etappe 2 og videre) skal ha eget omfang og eget samtykke, ikke utvide `meny.les`.
+- Skriving skal ha eget samtykke. Kalenderen: [ADR 20270101-djdk](20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md).

@@ -50,6 +50,15 @@ interface ReserveRef {
 
 const RESERVE: Readonly<Record<string, ReserveRef>> = {
   løk: { liten: { fdcId: "170000", measure: "small" } },
+  // USDA har én rad for løk uansett farge, og rødløken bruker alt løkens vekt.
+  rødløk: { liten: { fdcId: "170000", measure: "small" } },
+  gulrot: { liten: { fdcId: "170393", measure: 'small (5-1/2" long)' } },
+  paprika: { liten: { fdcId: "170108", measure: "small" } },
+  "paprika, grønn": { liten: { fdcId: "170427", measure: "small" } },
+  squash: { liten: { fdcId: "169291", measure: "small" } },
+  banan: { liten: { fdcId: "173944", measure: 'small (6" to 6-7/8" long)' } },
+  hodekål: { liten: { fdcId: "169975", measure: 'head, small (about 4-1/2" dia)' } },
+  sjampinjong: { liten: { fdcId: "169251", measure: "small" } },
   // USDA har bare en liten agurk uten skall. Med skall veier den litt mer, så tallet er heller lavt enn høyt.
   agurk: { liten: { fdcId: "169225", measure: 'small (6-3/8" long)' } },
   tomat: { cup: { fdcId: "170457", measure: "cup, chopped or sliced" } },

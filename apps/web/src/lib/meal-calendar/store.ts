@@ -99,6 +99,7 @@ const LEFTOVER_USES = "leftover_uses";
 const SETTINGS = "meal_calendar_settings";
 const FEEDBACK = "dish_feedback";
 const BLOCKS = "dish_blocks";
+const AGENT_CHANGES = "agent_calendar_changes";
 const COLUMNS = `id, planned_on, meal, recipe_id, locked, servings, eating_servings, leftovers_of, sides,
   preparations (id, cooked_on, made_servings, eaten_servings, leftover_uses (servings),
     dish_feedback (minutes, difficulty, taste, version)),
@@ -317,6 +318,9 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
     },
 
     async clearHistory(today) {
+      // Det KI-assistenter har endret, har en kopi av dagene det gjaldt.
+      const changes = await client.from(AGENT_CHANGES).delete().eq("user_id", userId);
+      check("Sletting av endringene fra KI-assistenter", changes.error);
       // Notatene og restene følger matlagingen, og en rett kan ikke slettes før den.
       const cooked = await client.from(PREPARATIONS).delete().eq("user_id", userId);
       check("Sletting av historikken", cooked.error);

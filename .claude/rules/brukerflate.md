@@ -42,6 +42,12 @@ bakgrunnen.
   sortering huskes i preferansene). Unngå blinking og full omlasting; resten av siden skal kunne
   brukes mens én del oppdateres.
 
+## Bare egne skript og kilder
+
+Nettleseren stopper alt som ikke står i `apps/web/src/lib/content-security-policy.ts`: innebygde
+`<script>` uten nonce, og skript, bilder, skrifter og kall til andre nettsteder. Åpne bare for akkurat
+det som trengs, og kjør `innholdssikkerhet.spec.ts`.
+
 ## Beskytt det brukeren holder på med
 
 - Utfylt tekst skal overleve feil, nettbrudd, utløpt innlogging og navigasjon. Bruk de felles

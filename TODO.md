@@ -57,6 +57,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
       - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
       - [x] Slå på «Foreslå middager»: Peder har valgt mye variasjon, og middagene regnes som hele måltider
+      - [x] Leveranse 8: brukerens KI-agent kan se, foreslå, endre og angre i kalenderen når brukeren har gitt lov
+            ([ADR 20270101-djdk](docs/adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md))
+      - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
       - [ ] Menyforslag: la kostholdet også gjelde alternativt tilbehør (linsesuppen er vegansk med pitabrød eller ris, men ikke
@@ -245,10 +248,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
       ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
       hver måned.
+- [x] Prissøket varsler om barnemat, økologiske varer, grossistpriser og urter i potte, og velger dagligvarepris når
+      varen har det ([#641](https://github.com/peohol/etisk-mat/issues/641),
+      [#665](https://github.com/peohol/etisk-mat/issues/665)).
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
-- [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
-      ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
+- [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
+  - [x] Pakkene er oppdatert, GitHub-kjøringene er festet til commit-SHA, og Dependabot holder begge ved like.
+  - [x] Bare appens egne skript kan kjøre på sidene (CSP med nonce).
+  - [ ] Bekrefte at engangskoden utløper etter ti minutter. Resten av innstillingene i Supabase er i orden.
 - [x] Innlogging med engangskode på e-post i stedet for passord (Peder 26.12.2026, ADR 0047).
 - [x] Innlogging med passkey og med QR-kode som skannes med mobilen (Peder 27.12.2026, ADR 20261227-te5c).
 - [x] Engangskoden logger inn av seg selv når alle sifrene er skrevet eller limt inn (Peder 31.12.2026).
@@ -409,8 +417,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
   - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
   - [x] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
+- [ ] Vekt per stykk fra kildene ([#1064](https://github.com/peohol/etisk-mat/issues/1064), høy, del av #613):
+  - [x] Stilk, bukett, blad og filet leses fra Matvaretabellen (ADR 0123, tillegg).
+  - [ ] Store stykker og saften av en lime fra USDA.
+  - [ ] Grønnsaker i volum vises i antall.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
+  - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt
+        ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
+  - [ ] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
   - [x] Forberedelsene kan skjules og vises i matlagingsmodusen, og valget huskes på enheten.
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):

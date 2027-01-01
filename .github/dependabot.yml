@@ -1,0 +1,26 @@
+# Én samlet PR i måneden for pakkene og én for GitHub-kjøringene, så de festede versjonene ikke blir
+# gamle. PR-ene tas som andre PR-er (docs/prosjekter/dev.md). Nye hovedversjoner er eget arbeid.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    labels: ["ansvar:dev"]
+    groups:
+      github-kjoringer:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    labels: ["ansvar:dev"]
+    groups:
+      pakker:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

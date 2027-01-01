@@ -43,6 +43,19 @@ export const cookingDay = ({
   cooked: { on: IsoDate } | null;
 }): IsoDate => cooked?.on ?? date;
 
+/** Dagen retten restene kommer fra, er laget eller skal lages. For andre retter dagen de er planlagt. */
+export const leftoverSourceDay = ({
+  leftoversOf,
+  date,
+}: Pick<PlannedDish, "leftoversOf" | "date">): IsoDate =>
+  leftoversOf ? cookingDay(leftoversOf) : date;
+
+/** Rester kan bare flyttes til dagene de holder seg. Andre retter kan flyttes fritt. */
+export const holdsUntil = (
+  dish: Pick<PlannedDish, "leftoversOf" | "date">,
+  date: IsoDate,
+): boolean => !dish.leftoversOf || leftoverDays(leftoverSourceDay(dish)).includes(date);
+
 /**
  * Porsjonene slik brukeren så dem. `cookedId` sier om det var planen eller en laget rett, så en endring aldri lagres på
  * feil sted.
