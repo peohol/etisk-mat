@@ -1,6 +1,6 @@
 {
   "id": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Coconut_Crusted_Baked_Cod",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:coconut_crusted_baked_cod",
@@ -12,9 +12,13 @@
     "run-1798829363337-99ea75d0-c612-475e-bb64-842b9d60c7a4",
     "run-1798829432757-640acf82-b559-4f56-81aa-a77da01e983b",
     "run-1798829449412-c3c974fc-6698-4b30-a786-eb4b15e09697",
-    "run-1798829530235-958c21fd-4f02-4ce5-9266-5190b5173431"
+    "run-1798829530235-958c21fd-4f02-4ce5-9266-5190b5173431",
+    "8f255dde-244d-401b-8e5b-181494ccdb02",
+    "3d5455b9-e49d-4560-b7a6-2aa86195784e",
+    "run-1798834833595-80c6afbd-a1e8-40ee-ae78-66e6f50677de",
+    "run-1798835002600-4281ec33-1cd6-4505-afac-a7e591c5eba5",
+    "run-1798835037883-f2ce4376-fb91-4eef-9400-732066a0a702"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Ingefær mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T18:48:36.432Z",
-  "statusChangedAt": "2027-01-01T18:52:21.269Z"
+  "statusChangedAt": "2027-01-01T20:23:58.031Z"
 }

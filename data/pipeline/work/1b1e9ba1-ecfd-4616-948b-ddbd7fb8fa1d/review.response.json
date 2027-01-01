@@ -1,0 +1,20 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "enhetskonvertering",
+      "detail": "Vekten på bønneboksene (840, 420 og 420 g) er trolig vekten med væsken, selv om linjene sier «uten væsken». Kilden ber om at bønnene skylles. Spiselig andel må avgjøres før vekten kan brukes."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Bønnene og maisen er hovedingrediensene, men er ikke med i skårene fordi vekten mangler. Tallene for helse og miljø gjelder derfor bare resten av retten. Det står tydelig i forklaringen og forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Brødet til servering har ingen mengde og er ikke med i næringsberegningen. Det står i forbeholdene."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

@@ -1,0 +1,58 @@
+{
+  "candidateId": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
+  "issues": [
+    {
+      "id": "issue-2b26098a-2c71-41ff-a4bb-e3ea3c0f1def-missing_weight-line7",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
+      "ingredientId": "ing-mvt-mynte",
+      "linePosition": 7,
+      "explanation": "«Mynte» er ikke med i skårene: mengden er «1 ss», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1 Tbsp chopped mint",
+        "sourceLines": [
+          "1 Tbsp chopped mint"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.886Z",
+      "firstFoundAt": "2027-01-01T20:23:57.886Z"
+    },
+    {
+      "id": "issue-2b26098a-2c71-41ff-a4bb-e3ea3c0f1def-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
+      "ingredientId": "ing-mvt-rapsolje",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.886Z",
+      "context": {
+        "sourceLines": [
+          "oil"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T20:23:57.886Z"
+    },
+    {
+      "id": "issue-2b26098a-2c71-41ff-a4bb-e3ea3c0f1def-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.886Z"
+    }
+  ]
+}

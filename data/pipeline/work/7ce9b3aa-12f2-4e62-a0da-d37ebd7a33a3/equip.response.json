@@ -1,0 +1,184 @@
+{
+  "steps": [
+    {
+      "id": "tomat",
+      "order": 0,
+      "kind": "prep",
+      "text": "Åpne boksen med tomater.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "boksåpner"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "ris",
+      "order": 1,
+      "kind": "cook",
+      "text": "Har du ikke ferdigkokt naturris, koker du den først, etter anvisningen på pakken.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "kalkun",
+      "order": 2,
+      "kind": "cook",
+      "text": "Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kalkunkjøttdeigen, og smuldre den mens den steker.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "stekepanne",
+        "stekespade"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "kalkun-tomat",
+      "order": 3,
+      "kind": "cook",
+      "text": "Rør tomatene inn i kjøttdeigen, og stek videre til kalkunen er gjennomstekt. Ta pannen av varmen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "stekepanne",
+        "stekespade"
+      ],
+      "dependsOn": [
+        "kalkun",
+        "tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "varm-ris",
+      "order": 4,
+      "kind": "cook",
+      "text": "Ha rapsoljen og allehånden i en wok eller en dyp stekepanne. Tilsett risen mens pannen langsomt blir varm, og pass på, for varm olje kan sprute. Rør til risen er jevnt varm.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "wok eller dyp stekepanne",
+        "måleskjeer",
+        "stekespade"
+      ],
+      "dependsOn": [
+        "ris",
+        "kalkun-tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "bland",
+      "order": 5,
+      "kind": "serve",
+      "text": "Rør teriyakisausen jevnt inn i risen. Tilsett kalkunen med tomatene, bland godt, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "wok eller dyp stekepanne",
+        "måleskjeer",
+        "stekespade"
+      ],
+      "dependsOn": [
+        "varm-ris",
+        "kalkun-tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
+  ],
+  "confidence": 0.85,
+  "status": "needs_review"
+}

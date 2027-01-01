@@ -1,0 +1,249 @@
+{
+  "steps": [
+    {
+      "id": "marinade",
+      "order": 0,
+      "kind": "prep",
+      "text": "Finhakk ingefæren, og ha den i en stor bolle. Rør inn kokosmelk, soyasaus, sesamolje, chiliflak og pepper.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "stor bolle",
+        "målebeger",
+        "måleskjeer"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "mariner",
+      "order": 1,
+      "kind": "combine",
+      "text": "Vend torsken i marinaden, og la den ligge i 15 minutter. Vask hendene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "stor bolle"
+      ],
+      "dependsOn": [
+        "marinade"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 900,
+        "label": "Torsk i marinade, 15 minutter",
+        "optional": true
+      }
+    },
+    {
+      "id": "ovn",
+      "order": 2,
+      "kind": "preheat",
+      "text": "Sett ovnen på 180 °C.",
+      "ingredientRefs": [],
+      "equipment": [
+        "ovn"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "form",
+      "order": 3,
+      "kind": "prep",
+      "text": "Smør en ildfast form med litt olje.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "ildfast form"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "stek",
+      "order": 4,
+      "kind": "bake",
+      "text": "Legg torskefiletene i formen, og stek dem i ovnen i 15 minutter, eller til fisken flaker seg lett.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "ildfast form",
+        "ovn"
+      ],
+      "dependsOn": [
+        "mariner",
+        "ovn",
+        "form"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 900,
+        "label": "Torsk i ovnen, 15 minutter",
+        "optional": true
+      }
+    },
+    {
+      "id": "mynte",
+      "order": 5,
+      "kind": "prep",
+      "text": "Hakk mynten mens torsken er i ovnen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "kokos",
+      "order": 6,
+      "kind": "cook",
+      "text": "Rist kokosflakene lett i en tørr stekepanne. Følg med, og ta dem ut av pannen når de har fått litt farge.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "stekepanne"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "server",
+      "order": 7,
+      "kind": "serve",
+      "text": "Dryss kokosflakene og mynten over torsken, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [],
+      "dependsOn": [
+        "stek",
+        "mynte",
+        "kokos"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
+  ],
+  "confidence": 0.85,
+  "status": "needs_review"
+}

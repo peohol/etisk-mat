@@ -1,0 +1,388 @@
+{
+  "steps": [
+    {
+      "id": "lok",
+      "order": 0,
+      "kind": "prep",
+      "text": "Hakk løken og hvitløken, og ha begge deler i en bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "jalapeno",
+      "order": 1,
+      "kind": "prep",
+      "text": "Hakk jalapeñoen, og ha den i en liten bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten bolle"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "tomatblanding",
+      "order": 2,
+      "kind": "prep",
+      "text": "Hakk tomaten, og bland den med tomatpuré, chilipulver, oregano og eventuelt salt i en middels stor bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "middels stor bolle",
+        "måleskjeer",
+        "boksåpner"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "bonner",
+      "order": 3,
+      "kind": "prep",
+      "text": "Åpne boksene med bønner og mais. Hell bønnene i et stort dørslag, og skyll dem godt. Hell væsken av maisen, og la alt renne av i dørslaget.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "boksåpner",
+        "stort dørslag"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "fres-lok",
+      "order": 4,
+      "kind": "cook",
+      "text": "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løken og hvitløken. Rør til løken er myk eller lett brunet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 14
+        },
+        {
+          "recipeIngredientPosition": 17
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "måleskjeer",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "lok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 12
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "fres-jalapeno",
+      "order": 5,
+      "kind": "cook",
+      "text": "Tilsett jalapeñoen, og fres den i noen sekunder. Rør inn tomatblandingen, og la det koke opp.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "fres-lok",
+        "jalapeno",
+        "tomatblanding"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "tilsett-bonner",
+      "order": 6,
+      "kind": "cook",
+      "text": "Tilsett bønnene, maisen og melassen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 15
+        },
+        {
+          "recipeIngredientPosition": 16
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv",
+        "målebeger"
+      ],
+      "dependsOn": [
+        "fres-jalapeno",
+        "bonner"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "smakoke",
+      "order": 7,
+      "kind": "cook",
+      "text": "Legg på lokk, og la chilien småkoke i minst 30 minutter. Den får mer smak hvis den får stå lenger.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stor gryte",
+        "lokk"
+      ],
+      "dependsOn": [
+        "tilsett-bonner"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 1800,
+        "label": "Chili, minst 30 minutter",
+        "optional": true
+      }
+    },
+    {
+      "id": "paprika",
+      "order": 8,
+      "kind": "prep",
+      "text": "Hakk paprikaene mens chilien småkoker.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "konsistens",
+      "order": 9,
+      "kind": "cook",
+      "text": "Ta av lokket. Er chilien for tykk, sper du med litt vann. Er den for tynn, lar du den småkoke uten lokk til den har tyknet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 17
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "smakoke"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "tilsett-paprika",
+      "order": 10,
+      "kind": "cook",
+      "text": "Rør inn paprikaene, og la dem småkoke i et minutt eller to. De skal fortsatt være sprø.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "konsistens",
+        "paprika"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "server",
+      "order": 11,
+      "kind": "serve",
+      "text": "Server chilien med brød.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 18
+        }
+      ],
+      "equipment": [
+        "øse"
+      ],
+      "dependsOn": [
+        "tilsett-paprika"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
+  ],
+  "confidence": 0.85,
+  "status": "needs_review"
+}
