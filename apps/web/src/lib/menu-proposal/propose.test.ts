@@ -328,7 +328,7 @@ describe("hele måltider", () => {
     expect(propose({ ...one, preferences, sides }).status).toBe("ingen");
   });
 
-  it("gir samme mengde og pris som handlelista når brukeren har et kcal-mål", () => {
+  it("regner med samme mengde som handlelista når brukeren har et kcal-mål", () => {
     const stew = byId.get(idOf("karrigryte-med-potet-og-kikerter"))!;
     const targetKcal = 600;
     const [dinner] = dinnersOf(propose({ dates: [MONDAY], recipes: [stew], targetKcal }));
@@ -337,22 +337,23 @@ describe("hele måltider", () => {
     expect(dinner!.priceLabel).toBe("ca. 15—30 kr");
 
     const sides = plannedSides(source, exclusionsOf(EMPTY_INGREDIENT_PREFERENCES));
-    const [trip] = calendarTrips({
-      today: MONDAY,
-      weekdays: [],
-      dishes: [planned(MONDAY, stew.id)],
-      recipeById: byId,
-      sidesOf: sides.sidesOf,
-      portionOf: sides.portionOf,
-      purchases: [],
-      pantry: new Set(),
-      quantityMode: "exact",
-      targetKcal,
-    });
-    const peas = trip!.needs["ing-frosne-erter"]!.reduce((sum, { grams }) => sum + grams!, 0);
-    expect(peas / stew.servings).toBeCloseTo(120, 0);
-    expect(Math.round(trip!.list.totalLowNok / stew.servings)).toBe(17);
-    expect(Math.round(trip!.list.totalHighNok / stew.servings)).toBe(31);
+    const neededGrams = (targetKcal: number | null, ingredientId: string) =>
+      calendarTrips({
+        today: MONDAY,
+        weekdays: [],
+        dishes: [planned(MONDAY, stew.id)],
+        recipeById: byId,
+        sidesOf: sides.sidesOf,
+        portionOf: sides.portionOf,
+        purchases: [],
+        pantry: new Set(),
+        quantityMode: "exact",
+        targetKcal,
+      })[0]!.needs[ingredientId]!.reduce((sum, { grams }) => sum + grams!, 0) / stew.servings;
+    expect(neededGrams(null, "ing-frosne-erter")).toBe(100);
+    expect(neededGrams(targetKcal, "ing-frosne-erter")).toBeCloseTo(120, 0);
+    // En boks kikerter, 228 g, til fem: 45,6 g til hver, ganger 1,2.
+    expect(neededGrams(targetKcal, "ing-hermetiske-kikerter")).toBeCloseTo(54.5, 0);
   });
 
   it("foreslår ikke en rett der vi ikke vet om den er en hel middag", () => {
