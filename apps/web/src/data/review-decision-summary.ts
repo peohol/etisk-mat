@@ -1,10 +1,11 @@
 import {
   COATING_ROLE_LABELS_NB,
   CoatingAssignment,
+  PortionDecision,
   type ReviewIssue,
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
-import { servingsLabel } from "@/lib/format-servings";
+import { portionCount, servingsLabel } from "@/lib/format-servings";
 
 /**
  * Klartekst-oppsummering av en lagret løsning på et problem i en oppskrift, for innsyn på
@@ -24,6 +25,7 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   set_quantity: "Mengde satt",
   accept_unspecified: "Godtatt uten mengde",
   set_servings: "Antall porsjoner anslått",
+  set_portions: "Porsjonen vurdert",
   remove: "Fjernet",
   dismiss: "Avvist – ikke et problem",
   requeue: "Sendes til ny gjennomkjøring",
@@ -122,6 +124,14 @@ export function describeDecisionInput(
       const servings = payloadNumber(payload, "servings");
       if (servings !== undefined)
         lines.push(`Vises som ${servingsLabel({ servings, servingsEstimated: true })}`);
+      break;
+    }
+    case "set_portions": {
+      const decision = PortionDecision.safeParse(payload);
+      if (decision.success)
+        lines.push(
+          `${portionCount(decision.data.review.servings)}: ${decision.data.review.reason}`,
+        );
       break;
     }
     case "choose_match": {

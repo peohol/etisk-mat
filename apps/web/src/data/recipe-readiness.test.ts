@@ -158,7 +158,9 @@ describe("en saus der næring er «ikke aktuelt» i smaksmengder (#938)", () => 
 
   it("5 ml og «etter smak» er avklart, men 50 ml er et åpent næringshull", async () => {
     const sauceGaps = async (over: object) =>
-      (await gapsFor(over))!.filter(({ dimension }) => dimension !== "weight");
+      (await gapsFor(over))!.filter(
+        ({ dimension }) => dimension !== "weight" && dimension !== "servings",
+      );
     expect(await sauceGaps(ml(5))).toEqual([]);
     expect(await sauceGaps({ unspecifiedQuantity: true, unspecifiedAccepted: true })).toEqual([]);
     expect(await sauceGaps(ml(50))).toEqual([

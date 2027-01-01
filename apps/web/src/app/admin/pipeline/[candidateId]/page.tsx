@@ -165,7 +165,7 @@ function LiveStatusBanner({ status }: { status?: string }) {
 }
 
 const SERVINGS_GAP_TEXT =
-  "Kilden oppgir ikke ett bestemt antall porsjoner. En agent anslår antallet, og en annen kontrollerer det. Etterpå kan oppskriften vises, og leseren ser at antallet er et anslag. Du trenger ikke gjøre noe.";
+  "En agent vurderer om porsjonen er vanlig for et slikt måltid, og en annen kontrollerer det. Etterpå kan oppskriften vises. Oppgir ikke kilden antallet, ser leseren at det er et anslag. Du trenger ikke gjøre noe.";
 
 /** Kort oversikt over åpne datahull, gruppert per område («Klima: Vann, Laurbærblad»). */
 function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
@@ -520,7 +520,7 @@ export default async function AdminRecipeReviewPage({
               {servingsGaps.length > 0 ? (
                 <div>
                   <p className="font-medium text-gray-900">
-                    Antall porsjoner blir anslått og kontrollert.
+                    Porsjonene blir vurdert og kontrollert.
                   </p>
                   <p className="mt-1">{SERVINGS_GAP_TEXT}</p>
                   <DataGapSummary gaps={servingsGaps} />
@@ -642,7 +642,7 @@ export default async function AdminRecipeReviewPage({
       {/* Datahull (ADR 0190): systemet fyller dem selv. Bare innsyn, ingen handling for redaktøren.
           For publiserte oppskrifter står samme oversikt under «Synlighet i katalogen». */}
       {detail.candidate.status !== "published" && servingsGaps.length > 0 ? (
-        <Section id="porsjoner" title="Antall porsjoner blir anslått og kontrollert">
+        <Section id="porsjoner" title="Porsjonene blir vurdert og kontrollert">
           <p className="text-sm text-gray-600">{SERVINGS_GAP_TEXT}</p>
           <DataGapSummary gaps={servingsGaps} />
         </Section>

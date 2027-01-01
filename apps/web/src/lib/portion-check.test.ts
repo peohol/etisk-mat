@@ -9,7 +9,7 @@ import {
   committedSiteRecipes,
 } from "@/lib/committed-basis";
 import { PortionAssessment } from "@/lib/portion-assessment";
-import { recipePortionProblems } from "@/lib/portion-check";
+import { recipePortionProblems } from "@etisk-mat/matvaretabellen";
 import { simulateDish } from "@/lib/portion-simulation";
 
 const study = PortionAssessment.parse(

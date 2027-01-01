@@ -68,11 +68,13 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
         nettstedet er endret
   - [x] Steg 3: standardporsjoner i de 38 rettene på nettstedet, ti med nytt antall, og samme regel for tilbehør i alle
         retter. De 15 nye versjonene vises når Peder har trykket «Vis alle på nettstedet»
-  - [ ] Agentene vurderer porsjonene i nye oppskrifter (krever Peders ja til at de kan velge et annet antall enn kilden)
+  - [x] Agentene vurderer porsjonene i nye oppskrifter, og en oppskrift publiseres ikke før det er gjort
+  - [ ] Peders svar på om agentene kan velge et annet antall enn kilden i nye oppskrifter, og vurdering av de ni
+        oppskriftene i filene som ikke er på nettstedet
   - [x] Steg 4: kcal-målet gjelder hele måltidet, og virker likt i oppskrift, matlaging, oversikt, handleliste og for
         brukerens KI-agent ([ADR 20270101-wq7m](docs/adr/20270101-wq7m-kcal-malet-gjelder-hele-maltidet.md))
-  - [ ] Steg 5: publisering krever vurdert standardporsjon, og kildesjekken av vekter ser også vekten til varianter og
-        små og store stykker
+  - [ ] Steg 5: de gamle feltene for anslått antall fjernes, menyplanen bruker `completeFor`, og kildesjekken av vekter ser
+        også vekten til varianter og små og store stykker
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
       prøvd i Safari.
 - [x] Mørk modus på hele nettstedet, bestilt av Peder. Teksturene fra materialverkstedet tas ikke i bruk

@@ -36,7 +36,7 @@ målet i samme forhold. Taket er en stoppregel, ikke et råd om å spise 900 g.
 ## Konsekvenser
 
 - Uten mål er alt som før. Med mål 600 treffer alle hele måltider målet, og ingen av de 38 rettene når taket. Med mål 800
-  når sju retter det. Måltidet gir da minst ca. 660 kcal.
+  når seks retter det. Måltidet gir da minst ca. 660 kcal.
 - Prisen per porsjon følger samme regel, så tilbehør blir ikke lenger kunstig dyrt når brukeren har satt et mål. Parameterne i
   «Mest for pengene» er de samme.
 - Handlelista endres for dem som har valgt «Bruk som standard». Det som alt er kjøpt, trekkes fra som ved andre endringer.

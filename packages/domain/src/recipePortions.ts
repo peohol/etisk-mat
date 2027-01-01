@@ -98,3 +98,9 @@ export const RecipePortions = z
   })
   .strict();
 export type RecipePortions = z.infer<typeof RecipePortions>;
+
+/** En vurdering slik en agent leverer den. Kildens ord og versjonen av referansene setter koden. */
+export const PortionDecision = RecipePortions.omit({ source: true })
+  .extend({ review: PortionReview.omit({ reference: true }) })
+  .strict();
+export type PortionDecision = z.infer<typeof PortionDecision>;

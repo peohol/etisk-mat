@@ -30,6 +30,7 @@ export * from "./animalShare";
 export * from "./caloriesTable";
 export * from "./cookedForm";
 export * from "./mealSides";
+export * from "./portionCheck";
 export { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable";
 export { acquireUsdaSnapshot, usdaCandidates, type UsdaCandidate } from "./usda/usdaDataset";
 export { parseIngredientName } from "./ingredientNameParser";

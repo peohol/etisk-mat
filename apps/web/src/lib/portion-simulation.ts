@@ -1,5 +1,7 @@
 import { valueForMoney } from "@etisk-mat/scoring";
 import {
+  cookedPerPersonGrams,
+  energyBasis,
   kcalPerServing,
   MEAL_PARTS,
   personalPortion,
@@ -8,6 +10,7 @@ import {
   RECIPE_CATEGORY_DIMENSIONS,
   suggestedServings,
   withServings,
+  type CookedFormOf,
   type MealPart,
   type PortionCase,
   type PortionRange,
@@ -20,7 +23,6 @@ import {
   type PortionAssessment,
   type RecipePortionAssessment,
 } from "@/lib/portion-assessment";
-import { cookedPerPersonGrams, energyBasis, type CookedFormOf } from "@/lib/portion-check";
 import { corrected, energyNormalizedServings } from "@/lib/portion-models";
 import { quantityReport } from "@/lib/quantity-report";
 import type { RecipeView } from "@/lib/recipe-data";

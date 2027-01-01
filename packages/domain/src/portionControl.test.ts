@@ -174,7 +174,7 @@ describe("porsjonskontrollen", () => {
       expect(factor({ mealPart: "annet", ...snack }, 600)).toBe(1);
     });
 
-    it("gjør tilbehør høyst halvparten så stort", () => {
+    it("gjør aldri tilbehør mindre enn halvparten", () => {
       expect(factor({ mealPart: "tilbehor" }, 360)).toBeCloseTo(0.6);
       expect(factor({ mealPart: "tilbehor" }, 200)).toBe(0.5);
       expect(factor({}, 90)).toBeCloseTo(0.3);

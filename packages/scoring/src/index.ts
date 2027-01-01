@@ -167,6 +167,7 @@ export type {
 
 // Energigrunnlag for kcal-skalering (Fase 8): tilstrekkelig (≥ 0,9) dekning, anti-overdriv, anslagsmerking.
 export { energyBaseForScaling } from "./energyBase";
+export { portionNumbersOf } from "./portionNumbers";
 // Felles dekningsgate for masse-vektede summer (energi, pris; ADR 20261214-0rc7).
 export {
   MIN_MASS_DATA_COVERAGE,

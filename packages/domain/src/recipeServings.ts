@@ -8,7 +8,8 @@ import {
 import type { Recipe } from "./recipe";
 import { hasServingRole } from "./recipeCategory";
 import { isQuotedFromSource } from "./sourceText";
-import type { RecipePortions, SourceServings } from "./recipePortions";
+import { PORTION_REFERENCE_VERSION } from "./portionReference";
+import type { PortionDecision, RecipePortions, SourceServings } from "./recipePortions";
 import { ServingsRange } from "./servingsRange";
 import { gramsForServings } from "./standardPortion";
 
@@ -227,6 +228,25 @@ export function withPortions(
   // Kildens intervall vises bare når standardporsjonene ligger i det.
   const isInRange = servings >= range.min && servings <= range.max;
   return isInRange ? { ...reviewed, servingsRange: range } : reviewed;
+}
+
+/** Oppskriften med en agents vurdering, gjort mot referansene som gjelder nå. */
+export const withPortionDecision = (
+  recipe: Recipe,
+  { review, ...portions }: PortionDecision,
+): Recipe =>
+  withPortions(recipe, {
+    ...portions,
+    review: { ...review, reference: PORTION_REFERENCE_VERSION },
+  });
+
+/** Oppgir kilden et antall som `servings` er et annet enn? Et antall i kildens intervall er kildens. */
+export function differsFromSource(
+  servings: number,
+  { servings: stated, range }: SourceServings,
+): boolean {
+  if (range) return servings < range.min || servings > range.max;
+  return stated !== undefined && servings !== stated;
 }
 
 /**

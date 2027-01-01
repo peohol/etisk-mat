@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   Explanation,
   Ingredient,
+  PORTION_REFERENCE_VERSION,
   Recipe,
   RecipeCandidate,
   Score,
@@ -60,6 +61,17 @@ function recipe(): Recipe {
     slug: "testrett",
     servings: 2,
     categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
+    portions: {
+      source: { servings: 2 },
+      review: {
+        servings: 2,
+        reason: "Vanlig porsjon.",
+        certainty: "høy",
+        reference: PORTION_REFERENCE_VERSION,
+      },
+      completeFor: [],
+      servedWith: [{ side: "brod", inSource: false }],
+    },
     ingredients: [
       {
         ingredientId: "ing-x",
@@ -154,6 +166,21 @@ describe("runReviewStep", () => {
     // Skårene er påført den publiserte oppskriften, og status er satt.
     expect(result.data?.recipe.scores).toHaveLength(1);
     expect(result.data?.recipe.status).toBe("published");
+  });
+
+  it("publiserer ikke en ellers klar rett før porsjonen er vurdert (ADR 20270101-h4x4)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const { portions: _portions, ...unreviewed } = recipe();
+    const result = await runReviewStep(
+      candidate(),
+      unreviewed,
+      [score(0.8)],
+      explanation,
+      createStubModelClient(() => PASS),
+      stores(saved),
+    );
+    expect(result.data?.decision.blockers).toEqual(["Porsjonen er ikke vurdert"]);
+    expect(result.candidate.status).toBe("needs_review");
   });
 
   it("publiserer ikke en ellers klar rett uten serveringsrolle (#825)", async () => {
