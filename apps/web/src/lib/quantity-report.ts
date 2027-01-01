@@ -5,7 +5,7 @@ import {
   type PracticalQuantity,
 } from "@etisk-mat/domain";
 import { amountText } from "@/lib/format-quantity";
-import { practicalLinesOf, shownQuantities } from "@/lib/practical-quantities";
+import { lineNameFor, practicalLinesOf, shownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import { buildLineUnitCycle } from "@/lib/recipe-line-units";
 
@@ -107,7 +107,7 @@ export function quantityReport(
           recipe: view.title,
           servings,
           ingredientId: line.ingredientId,
-          name: line.lineName,
+          name: lineNameFor(line, option),
           original: original ? amountText(original) : "",
           theoretical: original
             ? `${precise(original.quantity * scale)} ${original.countedUnit ?? original.unit}`

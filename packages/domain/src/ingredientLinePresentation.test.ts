@@ -43,6 +43,7 @@ describe("egenskaper ved varen", () => {
     expect(nameOf(grams({ form: "finhakket" }), "Løk")).toBe("løk");
     const byVolume = line({ displayQuantity: 360, displayUnit: "ml", form: "hakket" });
     expect(nameOf(byVolume, "Løk")).toBe("hakket løk");
+    expect(presentIngredientLine(byVolume, "Løk").countedName).toBe("løk, hakket");
     // I butikken er det løken man trenger.
     expect(purchaseName(byVolume, "Løk")).toBe("løk");
   });

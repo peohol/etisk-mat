@@ -35,6 +35,25 @@ describe("lineQuantityRule", () => {
   });
 });
 
+describe("varer som kan telles når kilden måler i volum", () => {
+  const counted = { ...own, counts: [{ unit: "stk", divisible: "half" as const }] };
+  const isCountable = (line: object, rule = counted) =>
+    lineQuantityRule({ ...LINE, ...line }, rule, undefined).countable === true;
+
+  it("gjelder hele, ferske grønnsaker og frukter som telles i stk", () => {
+    expect(isCountable({})).toBe(true);
+    expect(isCountable({ condition: "fersk" })).toBe(true);
+    expect(isCountable({}, { ...own, counts: [{ unit: "fedd", divisible: "half" }] })).toBe(false);
+    expect(isCountable({ category: "kjøtt" })).toBe(false);
+  });
+
+  it("gjelder ikke hermetikk, kokt vare eller noe der en del er tatt bort", () => {
+    expect(isCountable({ condition: "hermetisert" })).toBe(false);
+    expect(isCountable({ condition: "kokt" })).toBe(false);
+    expect(isCountable({ note: "uten frø" })).toBe(false);
+  });
+});
+
 describe("formatet Kunnskap fyller ut", () => {
   const pack = (fields: object) =>
     IngredientQuantityRule.safeParse({ ...own, packs: [{ unit: "boks", ...fields }] }).success;

@@ -569,6 +569,8 @@ export interface RecipeIngredientView {
   name: string;
   /** Det som står på linjen: «kvernet kalvekjøtt», «smør til steking» (`presentIngredientLine`). */
   lineName: string;
+  /** Det som står når en linje i volum vises i antall: «squash, hakket». */
+  countedName?: string;
   /** Navnet på handlelisten: ingrediensen med egenskapene ved varen, «kvernet kalvekjøtt». */
   purchaseName: string;
   /** Satt når mengden er et beregningsanslag, ikke noe man skal måle opp. Teksten sier hva det bygger på. */
@@ -1343,6 +1345,13 @@ export function pipelineRecipeView(
     const name = ingredient?.canonicalName ?? line.ingredientId;
     const presented = presentIngredientLine(line, name);
     const measure = ingredient && practicalMeasure(line, ingredient);
+    const quantityRule = quantityRuleFor(recipe.id, {
+      ingredientId: line.ingredientId,
+      category: ingredient?.category ?? "annet",
+      countedUnit: line.countedUnit,
+      condition: line.condition,
+      note: line.note,
+    });
     const subRecipe =
       line.subRecipeId !== undefined
         ? {
@@ -1363,6 +1372,9 @@ export function pipelineRecipeView(
       optional: line.optional,
       name,
       lineName: presented.name,
+      ...(quantityRule.countable && presented.countedName !== undefined
+        ? { countedName: presented.countedName }
+        : {}),
       purchaseName: purchaseName(line, name),
       ...(presented.estimateBasis !== undefined ? { estimateBasis: presented.estimateBasis } : {}),
       ...(presented.calculationNote !== undefined
@@ -1379,11 +1391,7 @@ export function pipelineRecipeView(
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
-      quantityRule: quantityRuleFor(recipe.id, {
-        ingredientId: line.ingredientId,
-        category: ingredient?.category ?? "annet",
-        countedUnit: line.countedUnit,
-      }),
+      quantityRule,
       ...liquidOfLine(line),
       ...edibleView(linesWithCoating[index] ?? line, ingredient, coatingIsSourced),
       ...(subRecipe !== undefined ? { subRecipe } : {}),

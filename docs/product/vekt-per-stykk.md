@@ -39,29 +39,31 @@ Gram per stykk, spiselig. «USDA» er vekten for middels størrelse, bare til sa
 | Agurk | 325 | 158 | | 301 | Den lille er veid uten skall |
 | Aubergine | 285 | | | 548 | USDAs er en stor variant, med skall |
 | Avokado | 175 | 130 | 220 | 201 | Midt mellom liten og stor |
-| Banan | 120 | 101 | | 118 | |
+| Banan | 120 | 101 | 136 | 118 | |
 | Brokkoli | 395 | | | | USDA har bare bunt (608 g) |
 | Cherrytomat | 15 | | | 17 | |
 | Chilipepper | 7 | | | 45 | USDAs er en annen type. Serrano veier 6 g |
 | Egg | 55 | | | 44 | USDAs «large» er 50 g |
-| Gulrot | 80 | 50 | | 61 | |
-| Hodekål | 1150 | 714 | | 908 | |
+| Gulrot | 80 | 50 | | 61 | USDAs store (72 g) er lettere enn den norske |
+| Hodekål | 1150 | 714 | 1248 | 908 | |
 | Hvitløk, hel | 45 | | | | Et fedd er 3 g i begge kildene |
 | Jalapeño | 14 | | | 14 | |
 | Kyllingfilet | 195 | | | | Porsjonen i Matvaretabellen, avgjort regel. Settes på linjen |
-| Løk og rødløk | 160 | 70 | | 110 | |
+| Limesaft | 44 | | | 44 | Saften av én lime, fra USDA |
+| Løk og rødløk | 160 | 70 | | 110 | USDAs store (150 g) er lettere enn den norske |
 | Nepe | 40 | | | 122 | Norske neper er mindre. Usikker |
-| Paprika | 145 | 74 | | 119 | |
+| Paprika | 145 | 74 | 164 | 119 | |
 | Pastinakk | 100 | | | | |
 | Potet | 55 | 30 | 100 | 213 | USDAs er med skall. Bakepotet har egen vekt |
 | Sitron | 80 | | | 58–84 | Saften av én er 33 g |
-| Sjampinjong | 18 | 10 | | 18 | |
-| Squash | 285 | 118 | | 196 | |
+| Sjampinjong | 18 | 10 | 23 | 18 | |
+| Squash | 285 | 118 | 323 | 196 | |
 | Stangselleri, hel | 380 | | | | En stilk er 33 g i Matvaretabellen |
 | Søtpotet | 130 | | | 130 | |
-| Tomat | 95 | | | 123 | USDAs «small» er 91 g, for likt til å bruke |
+| Tomat | 95 | | 182 | 123 | USDAs «small» er 91 g, for likt til å bruke |
 
-Vanlig vekt er fra Matvaretabellen. Liten er fra USDA, unntatt avokado og potet.
+Vanlig vekt er fra Matvaretabellen, unntatt limesaft. Liten og stor er fra USDA, unntatt avokado og potet. En liten vare
+må veie mindre enn en vanlig, og en stor må veie mer. Ellers brukes den vanlige vekten.
 
 ## Hvor mye usikkerheten betyr
 
@@ -79,10 +81,10 @@ skallet trukket fra for potet). Det er et grovt mål på hvor feil vektene kan v
 - **Ingen hele varer i publiserte retter mangler vekt.** Laurbærblad, hel nellik, pepperkorn og kanelstang mangler den, men de
   smaker bare til og tas ut. Urter i blader vises uten å telle, slik repo-eier har bestemt.
 - **Uten egen vekt for størrelsen:** liten aubergine og liten jalapeño. Ingen av kildene har den, så vanlig vekt brukes.
-- **Hode:** «1 small cabbage» gir 714 g, men «1 small head of cabbage» gir 1150 g, for koden leser «head» som en del (#1064).
-- **Venter på systemet (#1064):** store stykker, stilk, bukett, blad og filet har tall i kildene, men koden leser dem ikke
-  ennå. Limesaft låner 33 g fra sitronsaft, mens USDA har 44 g for lime.
-- **Grønnsaker i volum:** «7 dl hakket squash» kunne vært «2 squash», men appen bytter ikke fra volum til antall ennå (#1064).
+- **Deler av en vare:** stilk, bukett, blad og filet leses fra Matvaretabellen. En neve har ingen vekt, og linjen stoppes.
+- **Grønnsaker i volum** vises i antall når et helt, halvt eller kvart antall er nær nok
+  ([praktiske mengder](praktiske-mengder.md)). Vekten per volum avgjør antallet. For squash er den lånt fra agurk
+  (0,55 g/ml).
 
 ## Ny ingrediens
 

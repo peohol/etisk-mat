@@ -58,7 +58,7 @@ import {
 import { planningFacts, timeLabel } from "@/lib/format-time";
 import { portionWord, servingsContext, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
-import { shownQuantities } from "@/lib/practical-quantities";
+import { lineNameFor, shownQuantities } from "@/lib/practical-quantities";
 import { per100gFactor, shownPerServing } from "@/lib/rounded-portion";
 import type { NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
 import type { EntityImageView } from "@/lib/image-format";
@@ -833,6 +833,7 @@ export function RecipeDetail({
                         </button>
                         <IngredientLineText
                           line={line}
+                          name={lineNameFor(line, current)}
                           note={note}
                           asides={[
                             current.pack ? packSizeText(current.pack) : aside,

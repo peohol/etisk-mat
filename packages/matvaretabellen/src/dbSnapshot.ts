@@ -9,8 +9,10 @@ import {
   type CookedForm,
   type EvidenceItem,
   type GramPerPieceBySize,
+  type Ingredient,
   type MassAttribute,
   type ServingPortion,
+  type VariantWeightFacts,
 } from "@etisk-mat/domain";
 import { MATVARETABELLEN_TABLE, type NutritionTable } from "./nutritionTable";
 import { SnapshotRow } from "./rawSchema";
@@ -22,6 +24,7 @@ import {
   servingPortionOf,
   type RowImport,
 } from "./mapFood";
+import { withReservePieceWeight, withReserveWeights } from "./reserveWeights";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
 import { headlineNutrients } from "./foodNutrients";
@@ -380,6 +383,22 @@ export function applySnapshotPieceWeights<T extends SnapshotPieceWeights>(
     ...(cookedForm !== undefined ? { cookedForm } : {}),
   };
 }
+
+/**
+ * Ingrediensen med vektene fra den lagrede raden og reservekildene, i rekkefølgen kildene gjelder (ADR 20261231-d6v7): egne
+ * tall, USDAs vekt per stykk av samme vare, den lagrede raden (som kan være et lån), og til slutt resten fra
+ * reservekildene, der små og store stykker kontrolleres mot vekten som gjelder. Felles for nettsiden og pipelinen.
+ */
+export const withStoredAndReserveWeights = <
+  T extends SnapshotPieceWeights & VariantWeightFacts & Pick<Ingredient, "canonicalName">,
+>(
+  ingredient: T,
+  stored: SnapshotPieceWeights | undefined,
+): T =>
+  withReserveWeights(
+    ingredient.canonicalName,
+    applySnapshotPieceWeights(withReservePieceWeight(ingredient.canonicalName, ingredient), stored),
+  );
 
 export type NutritionAcquisition =
   | {

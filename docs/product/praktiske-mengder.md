@@ -48,6 +48,12 @@ andre små ting (inntil 5 g stykket) går mot nærmeste fem over 10 og nærmeste
 ikke. Det som er `whole`, deles bare i en rett med `precision`, også når én hel er mer enn toleransen. Under 1 g veies
 ikke, og under 5 ml måles i skje.
 
+**Grønnsaker og frukt i volum** («7 dl hakket squash») vises i antall («1½ squash, hakket») når varen har `counts` med
+`stk`, vekten per stykk og per volum er kjent, og antallet er innenfor toleransen. Ellers blir de i volum. Det gjelder
+ikke linjer i gram, 60 ml eller mindre, saft, bakst, hermetiske, frosne og kokte varer, ting på 5 g eller mindre, eller
+noe der en del er tatt bort («uten frø»). Ved oppskriftens eget porsjonstall er mengden, næringen og prisen som før, og
+leseren kan bytte til oppskriftens volum.
+
 Et intervall («200–250 g») beholdes, med samme mål i begge ender og aldri i hele pakninger. Høyeste verdi brukes i beregningene, som ellers.
 
 ## Hvor mengdene brukes

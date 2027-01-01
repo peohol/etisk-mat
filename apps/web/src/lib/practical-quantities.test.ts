@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
-import { measuredAmountText, shownQuantities, type QuantityRecipe } from "./practical-quantities";
+import {
+  lineNameFor,
+  measuredAmountText,
+  shownQuantities,
+  type QuantityRecipe,
+} from "./practical-quantities";
 import { shownPerServing } from "./rounded-portion";
 
 const viewOf = (title: string) => recipeViews.find((view) => view.title.startsWith(title))!;
@@ -62,6 +67,23 @@ describe("shownQuantities", () => {
     expect(shownPerServing(recipe, shown, ({ nutrients }) => nutrients.kcal)).toBeCloseTo(40);
     const price = shownPerServing(recipe, shown, (c) => c.priceCentralNok, 1, "factor");
     expect(price).toBeCloseTo(5);
+  });
+
+  it("viser squashen i kikertgryten i antall, med samme næring ved eget porsjonstall", () => {
+    const view = viewOf("Kikertgryte med squash");
+    const index = view.ingredients.findIndex(({ name }) => name === "Squash");
+    // Tettheten ligger i databasen: 474–711 ml × 0,55 g/ml er 0,91–1,37 squash à 285 g.
+    const line = { ...view.ingredients[index]!, densityGramPerMl: 0.55 };
+    const ingredients = view.ingredients.map((other, i) => (i === index ? line : other));
+    const shown = shownQuantities({ ...view, ingredients }, 1);
+    const shownLine = shown.lines[index]!;
+    expect(measuredAmountText(line, shownLine)).toBe("1–1½ stk");
+    expect(lineNameFor(line, shownLine.options[0])).toBe("squash, hakket");
+    expect(shownLine).toMatchObject({ factor: 1, eatenFactor: 1, scale: 1 });
+    // Leseren kan bytte til oppskriftens eget volum.
+    const inVolume = shownLine.options.find(({ unit }) => unit === "ml")!;
+    expect(inVolume).toMatchObject({ quantity: 711, quantityMin: 474 });
+    expect(lineNameFor(line, inVolume)).toBe("hakket squash");
   });
 
   it("lar næringen følge det leseren måler opp", () => {

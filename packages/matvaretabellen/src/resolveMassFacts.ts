@@ -21,7 +21,7 @@ import {
   resolveSpoonDensityFact,
 } from "./mapFood";
 import { NUTRITION_CONFIDENCE } from "./nutritionTable";
-import { reserveDensityFor, withReserveWeights } from "./reserveWeights";
+import { reserveMassFactsFor, withReserveWeights } from "./reserveWeights";
 import { matvaretabellenTestSnapshot } from "./snapshot";
 
 /**
@@ -235,14 +235,19 @@ export function resolveIngredientMassFacts(
   retrievedAt: string,
 ): ResolvedIngredientMassFacts | undefined {
   const primary = fromPrimarySources(ingredientId, name, retrievedAt);
-  const reserve =
-    primary?.densityGramPerMl === undefined ? reserveDensityFor(name, ingredientId) : undefined;
-  if (reserve === undefined)
+  const missing = reserveMassFactsFor(name, ingredientId).filter(
+    ({ attribute }) => primary?.[attribute] === undefined,
+  );
+  const [first] = missing;
+  if (first === undefined)
     return primary && withReserveWeights<ResolvedIngredientMassFacts>(name, primary);
   return withReserveWeights<ResolvedIngredientMassFacts>(name, {
-    ...(primary ?? { source: "usda" as const, matchedFoodName: reserve.matchedFoodName }),
-    densityGramPerMl: reserve.densityGramPerMl,
-    evidence: [...(primary?.evidence ?? []), reserve.evidence],
-    attributeProvenance: [...(primary?.attributeProvenance ?? []), reserve.attributeProvenance],
+    ...(primary ?? { source: "usda" as const, matchedFoodName: first.matchedFoodName }),
+    ...Object.fromEntries(missing.map(({ attribute, value }) => [attribute, value])),
+    evidence: [...(primary?.evidence ?? []), ...missing.map(({ evidence }) => evidence)],
+    attributeProvenance: [
+      ...(primary?.attributeProvenance ?? []),
+      ...missing.map(({ attributeProvenance }) => attributeProvenance),
+    ],
   });
 }

@@ -55,6 +55,8 @@ export const COST = {
   weighing: 0.15,
   /** Vekt for noe man ellers teller. En kvart paprika er enklere enn 35 g. */
   weightForCount: 2.4,
+  /** Volum eller vekt for en grønnsak kilden måler i volum, når et antall er innenfor toleransen. */
+  volumeForCount: 2.4,
   /** Vekt for en pakning som ikke går opp. 300 g er enklere enn ¾ boks, men en halv boks er greit. */
   weightForPack: 1.7,
   /** En mindre telt del: fedd i stedet for en åttedel av et hvitløkhode. */
@@ -396,6 +398,8 @@ export interface CandidateLine extends QuantityLine {
   rule: LineQuantityRule;
   /** Brukes væsken i boksen, eller helles den av? Utelatt når varen ikke ligger i væske. */
   liquid?: "used" | "drained";
+  /** Er det væske (melk, vann, kraft, saft)? */
+  isLiquid?: true;
   /** Andelen av vekten på linjen som er uten væske. Utelatt når vekten alt er det. */
   edibleFraction?: number;
 }
@@ -412,6 +416,27 @@ export function measuredAmount(
   if (line.practicalMeasure === undefined) return amount;
   const { quantity, unit } = line.practicalMeasure;
   return { ...amount, ml: displayToCanonical(quantity * scale, unit).quantity };
+}
+
+/**
+ * Antallet hele varer en linje i volum svarer til («7 dl hakket squash» er 1½ squash). `undefined` når den skal bli i
+ * volum: væske, så lite at en skje er enklere, bakst, ting som er for små eller for mange til å telles, og når vekten
+ * er ukjent.
+ */
+function countForVolume(
+  { displayUnit, practicalMeasure, gramPerPiece, isLiquid, rule }: CandidateLine,
+  { grams, ml }: { grams?: number; ml?: number },
+): { count: number; gramPerPiece: number } | undefined {
+  const isVolume = displayUnit === "ml" || displayUnit === "ss" || displayUnit === "ts";
+  if (!rule.countable || rule.precise || isLiquid || !isVolume || practicalMeasure)
+    return undefined;
+  if (rule.measure !== undefined && rule.measure !== "count") return undefined;
+  if (grams === undefined || ml === undefined || ml <= SMALL_VOLUME_ML_THRESHOLD) return undefined;
+  if (gramPerPiece === undefined || gramPerPiece <= LARGEST_ROUND_COUNTED_GRAMS) return undefined;
+  const count = grams / gramPerPiece;
+  return rule.weightFrom !== undefined && count >= rule.weightFrom
+    ? undefined
+    : { count, gramPerPiece };
 }
 
 /** Alle praktiske mengder for linjen, uten hensyn til toleransen. Tom når linjen ikke har mengde. */
@@ -477,6 +502,19 @@ export function quantityCandidates(line: CandidateLine, scale: number): Quantity
         : []),
       ...smallerPieces(line, grams),
       ...packs.filter((option) => option.countedUnit !== countedUnit),
+    ];
+  }
+
+  const counted = countForVolume(line, { grams, ml });
+  if (counted) {
+    const countMeasure: Measure = { unit: "stk", exact: counted.count, cost: 0, reason: "count" };
+    const volumeOnly = { ...line, rule: { ...rule, countable: undefined } };
+    return [
+      ...counts(countMeasure, rule, counted.gramPerPiece),
+      ...quantityCandidates(volumeOnly, scale).map((option) => ({
+        ...option,
+        cost: option.cost + COST.volumeForCount,
+      })),
     ];
   }
 

@@ -130,6 +130,15 @@ function practicalOptions(
   ];
 }
 
+/** Navnet som passer til målet som vises: «700 ml hakket squash», men «1½ squash, hakket». */
+export const lineNameFor = (
+  line: Pick<ViewLine, "displayUnit" | "lineName" | "countedName">,
+  option: Pick<LineUnitOption, "unit"> | null | undefined,
+): string =>
+  option?.unit === "stk" && line.displayUnit !== "stk"
+    ? (line.countedName ?? line.lineName)
+    : line.lineName;
+
 /** Mengdene regnet rett fra porsjonene, med så mange siffer en god kjøkkenvekt viser. */
 function exactQuantity(line: CycleLine, scale: number): PracticalQuantity | null {
   const [option] = buildLineUnitCycle(line, scale);

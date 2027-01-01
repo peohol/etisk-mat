@@ -15,11 +15,12 @@ import { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable"
  * tallet leses alltid av kildens egen fil. Reglene:
  *
  * - En vekt ingrediensen alt har fra Matvaretabellen eller FAO, endres aldri. Reserven går foran et lån fra en annen vare.
- * - Vekten av en liten vare brukes bare når den er lavere enn standardvekten, så målene fra to land ikke motsier hverandre.
+ * - Vekten av en liten vare brukes bare når den er lavere enn standardvekten, og en stor bare når den er høyere, så målene
+ *   fra to land ikke motsier hverandre.
  * - En variant (bakepotet, makaroni) gjelder bare linjer der oppskriften nevner den. Veier USDA den med skall, gjelder også
  *   prisen vekten med skall.
- * - Begrensning: USDAs tetthet (`cup`) går foran tettheten i en lagret næringsrad i databasen, også når raden gjelder varen
- *   selv. Sjekk at varen ikke har en slik rad før du legger til en `cup`.
+ * - Begrensning: USDAs tetthet (`cup`) og vekt per stykk (`piece`) går foran tallet i en lagret næringsrad i databasen, også
+ *   når raden gjelder varen selv. Sjekk at varen ikke har en slik rad før du legger dem til.
  *
  * Mangler en vekt: finn raden, legg FDC-id-en i `usdaWeightFoods.ts`, kjør `import-usda-weights`, og legg til en linje her.
  */
@@ -42,26 +43,42 @@ interface VariantRef {
 }
 
 interface ReserveRef {
+  /** Vekten av ett stykk uten oppgitt størrelse. Går foran et lån fra en annen vare. */
+  piece?: UsdaRef;
   liten?: UsdaRef;
+  stor?: UsdaRef;
   /** Vekten av én cup. */
   cup?: UsdaRef;
   variants?: VariantRef[];
 }
 
+/** Målene for små og store stykker i samme rad. */
+const sizes = (fdcId: string, liten: string, stor: string) => ({
+  liten: { fdcId, measure: liten },
+  stor: { fdcId, measure: stor },
+});
+
 const RESERVE: Readonly<Record<string, ReserveRef>> = {
-  løk: { liten: { fdcId: "170000", measure: "small" } },
+  // USDAs store løk (150 g) og gulrot (72 g) er lettere enn de norske uten størrelse, så regelen over avviser dem.
+  løk: sizes("170000", "small", "large"),
   // USDA har én rad for løk uansett farge, og rødløken bruker alt løkens vekt.
-  rødløk: { liten: { fdcId: "170000", measure: "small" } },
-  gulrot: { liten: { fdcId: "170393", measure: 'small (5-1/2" long)' } },
-  paprika: { liten: { fdcId: "170108", measure: "small" } },
-  "paprika, grønn": { liten: { fdcId: "170427", measure: "small" } },
-  squash: { liten: { fdcId: "169291", measure: "small" } },
-  banan: { liten: { fdcId: "173944", measure: 'small (6" to 6-7/8" long)' } },
-  hodekål: { liten: { fdcId: "169975", measure: 'head, small (about 4-1/2" dia)' } },
-  sjampinjong: { liten: { fdcId: "169251", measure: "small" } },
+  rødløk: sizes("170000", "small", "large"),
+  gulrot: sizes("170393", 'small (5-1/2" long)', 'large (7-1/4" to 8-/1/2" long)'),
+  paprika: sizes("170108", "small", 'large (2-1/4 per pound, approx 3-3/4" long, 3" dia.)'),
+  "paprika, grønn": sizes("170427", "small", 'large (2-1/4 per lb, approx 3-3/4" long, 3" dia)'),
+  squash: sizes("169291", "small", "large"),
+  banan: sizes("173944", 'small (6" to 6-7/8" long)', 'large (8" to 8-7/8" long)'),
+  hodekål: sizes("169975", 'head, small (about 4-1/2" dia)', 'head, large (about 7" dia)'),
+  sjampinjong: sizes("169251", "small", "large"),
+  // Saften av én lime. Matvaretabellen har bare saften av én sitron (33 g).
+  limesaft: { piece: { fdcId: "168156", measure: "lime yields" } },
   // USDA har bare en liten agurk uten skall. Med skall veier den litt mer, så tallet er heller lavt enn høyt.
   agurk: { liten: { fdcId: "169225", measure: 'small (6-3/8" long)' } },
-  tomat: { cup: { fdcId: "170457", measure: "cup, chopped or sliced" } },
+  // USDAs «small» (91 g) er for lik den norske vekten (95 g) til å bruke.
+  tomat: {
+    stor: { fdcId: "170457", measure: 'large whole (3" dia)' },
+    cup: { fdcId: "170457", measure: "cup, chopped or sliced" },
+  },
   potet: {
     variants: [
       {
@@ -127,32 +144,51 @@ const VARIANTS: ReadonlyMap<ReserveRef, VariantWeight[]> = new Map(
   ),
 );
 
-/** Vekten av en liten vare, når ingrediensen mangler den og tallet ikke motsier standardvekten. */
-function smallPiece(
+/** Vektene av små og store stykker ingrediensen mangler, når tallene ikke motsier standardvekten. */
+function sizedPieces(
   ref: ReserveRef,
   { gramPerPiece, gramPerPieceBySize }: VariantWeightFacts,
-): number | undefined {
-  if (!ref.liten || gramPerPieceBySize?.liten !== undefined) return undefined;
-  const { grams } = usdaMeasure(ref.liten.fdcId, ref.liten.measure);
-  return gramPerPiece === undefined || grams < gramPerPiece ? grams : undefined;
+): GramPerPieceBySize | undefined {
+  const weigh = (size: keyof GramPerPieceBySize) => {
+    const measure = ref[size];
+    if (measure === undefined || gramPerPieceBySize?.[size] !== undefined) return {};
+    const { grams } = usdaMeasure(measure.fdcId, measure.measure);
+    const isPlausible =
+      gramPerPiece === undefined ||
+      (size === "liten" ? grams < gramPerPiece : grams > gramPerPiece);
+    return isPlausible ? { [size]: grams } : {};
+  };
+  const found: GramPerPieceBySize = { ...weigh("liten"), ...weigh("stor") };
+  return Object.keys(found).length > 0 ? found : undefined;
+}
+
+const pieceWeight = ({ piece }: ReserveRef) => piece && usdaMeasure(piece.fdcId, piece.measure);
+
+/** Ingrediensen med vekten per stykk fra reservekildene, når den mangler en egen. Må stå foran et lån fra en annen vare. */
+export function withReservePieceWeight<T extends VariantWeightFacts>(name: string, facts: T): T {
+  const ref = refFor(name);
+  const piece = ref && facts.gramPerPiece === undefined ? pieceWeight(ref) : undefined;
+  return piece === undefined ? facts : { ...facts, gramPerPiece: piece.grams };
 }
 
 /**
  * Ingrediensen med vektene reservekildene kan fylle inn. Uendret når ingen mangler, og trygg å kalle flere ganger. Felles
  * for nettsiden og pipelinen. Ren funksjon.
  */
-export function withReserveWeights<T extends VariantWeightFacts>(name: string, facts: T): T {
+export function withReserveWeights<T extends VariantWeightFacts>(name: string, given: T): T {
   const ref = refFor(name);
-  if (ref === undefined) return facts;
-  const liten = smallPiece(ref, facts);
+  if (ref === undefined) return given;
+  const facts = withReservePieceWeight(name, given);
+  const bySize = sizedPieces(ref, facts);
   const density =
     ref.cup && facts.densityGramPerMl === undefined ? cupDensity(ref.cup).value : undefined;
   const variantWeights = facts.variantWeights === undefined ? VARIANTS.get(ref) : undefined;
-  if (liten === undefined && density === undefined && variantWeights === undefined) return facts;
-  const gramPerPieceBySize: GramPerPieceBySize = { ...facts.gramPerPieceBySize, liten };
+  if (bySize === undefined && density === undefined && variantWeights === undefined) return facts;
   return {
     ...facts,
-    ...(liten !== undefined ? { gramPerPieceBySize } : {}),
+    ...(bySize !== undefined
+      ? { gramPerPieceBySize: { ...facts.gramPerPieceBySize, ...bySize } }
+      : {}),
     ...(density !== undefined ? { densityGramPerMl: density } : {}),
     ...(variantWeights !== undefined ? { variantWeights } : {}),
   };
@@ -174,51 +210,88 @@ const usdaSource = (ingredientId: string, fdcId: string, foodName: string) => ({
   notes: `FDC-id ${fdcId} («${foodName}»). Brukt fordi Matvaretabellen mangler vekten. Amerikansk vare.`,
 });
 
-/** Tettheten USDA gir ingrediensen, med bevis på samme form som fra de andre kildene. */
-export function reserveDensityFor(
-  name: string,
-  ingredientId: string,
-):
-  | {
-      densityGramPerMl: number;
-      evidence: EvidenceItem;
-      attributeProvenance: AttributeProvenance;
-      matchedFoodName: string;
-    }
-  | undefined {
-  const cup = refFor(name)?.cup;
-  if (cup === undefined) return undefined;
-  const { value, grams, foodName } = cupDensity(cup);
-  const evidence = EvidenceItem.parse({
-    id: `ev-reserve-density-${ingredientId}`,
-    subjectType: "ingredient",
-    subjectId: ingredientId,
-    claim: `${name}: tetthet ${value} g/ml (${USDA_TITLE}, «${foodName}», 1 cup = ${grams} g)`,
-    value,
-    valueUnit: "g_per_ml",
-    valueBasis: "absolute",
-    source: usdaSource(ingredientId, cup.fdcId, foodName),
-    confidence: USDA_TABLE.confidence,
-    retrievedAt: usdaWeights._meta.retrievedAt,
-    notes: `Regnet ut: ${grams} g ÷ ${ML_PER_US_CUP} ml.`,
-  });
-  return {
-    densityGramPerMl: value,
-    evidence,
-    attributeProvenance: AttributeProvenance.parse({
-      id: `ap-reserve-density-${ingredientId}`,
+/** Ett masse-faktatall USDA gir ingrediensen, med bevis på samme form som fra de andre kildene. */
+export interface ReserveMassFact {
+  attribute: "densityGramPerMl" | "gramPerPiece";
+  value: number;
+  evidence: EvidenceItem;
+  attributeProvenance: AttributeProvenance;
+  matchedFoodName: string;
+}
+
+/** Tettheten og vekten per stykk USDA har for ingrediensen. Tom når ingen av dem er koblet. */
+export function reserveMassFactsFor(name: string, ingredientId: string): ReserveMassFact[] {
+  const ref = refFor(name);
+  if (ref === undefined) return [];
+  const fact = (
+    { fdcId }: UsdaRef,
+    foodName: string,
+    given: Pick<ReserveMassFact, "attribute" | "value"> & {
+      key: string;
+      claim: string;
+      unit: { value: EvidenceItem["valueUnit"]; attribute: string };
+      notes: string;
+    },
+  ): ReserveMassFact => {
+    const { attribute, value, key, claim, unit, notes } = given;
+    const evidence = EvidenceItem.parse({
+      id: `ev-reserve-${key}-${ingredientId}`,
       subjectType: "ingredient",
       subjectId: ingredientId,
-      attribute: "densityGramPerMl",
-      value,
-      valueUnit: "g/ml",
-      evidenceIds: [evidence.id],
+      claim: `${name}: ${claim}`,
+      ...(unit.value !== undefined ? { value, valueUnit: unit.value, valueBasis: "absolute" } : {}),
+      source: usdaSource(ingredientId, fdcId, foodName),
       confidence: USDA_TABLE.confidence,
-      createdAt: usdaWeights._meta.retrievedAt,
-      notes: evidence.notes,
-    }),
-    matchedFoodName: foodName,
+      retrievedAt: usdaWeights._meta.retrievedAt,
+      notes,
+    });
+    return {
+      attribute,
+      value,
+      evidence,
+      attributeProvenance: AttributeProvenance.parse({
+        id: `ap-reserve-${key}-${ingredientId}`,
+        subjectType: "ingredient",
+        subjectId: ingredientId,
+        attribute,
+        value,
+        valueUnit: unit.attribute,
+        evidenceIds: [evidence.id],
+        confidence: USDA_TABLE.confidence,
+        createdAt: usdaWeights._meta.retrievedAt,
+        notes,
+      }),
+      matchedFoodName: foodName,
+    };
   };
+  const facts: ReserveMassFact[] = [];
+  if (ref.cup) {
+    const { value, grams, foodName } = cupDensity(ref.cup);
+    facts.push(
+      fact(ref.cup, foodName, {
+        attribute: "densityGramPerMl",
+        value,
+        key: "density",
+        claim: `tetthet ${value} g/ml (${USDA_TITLE}, «${foodName}», 1 cup = ${grams} g)`,
+        unit: { value: "g_per_ml", attribute: "g/ml" },
+        notes: `Regnet ut: ${grams} g ÷ ${ML_PER_US_CUP} ml.`,
+      }),
+    );
+  }
+  if (ref.piece) {
+    const { grams, foodName } = pieceWeight(ref)!;
+    facts.push(
+      fact(ref.piece, foodName, {
+        attribute: "gramPerPiece",
+        value: grams,
+        key: "grampiece",
+        claim: `${grams} g per stykk (${USDA_TITLE}, «${foodName}», «${ref.piece.measure}»)`,
+        unit: { value: undefined, attribute: "g/stk" },
+        notes: "Masse-faktatall for enhetsomregning (ikke et næringstall).",
+      }),
+    );
+  }
+  return facts;
 }
 
 /** Ett tall fra reservekildene, med kilden, til «Volum og vekt» på ingredienssiden. */
@@ -235,9 +308,12 @@ export function reserveWeightNotes(name: string, facts: VariantWeightFacts): Res
   if (ref === undefined) return [];
   const usda = { sourceId: USDA_SOURCE_RECORD_ID, sourceTitle: USDA_TITLE };
   const notes: ReserveWeightNote[] = [];
-  const small = smallPiece(ref, { ...facts, gramPerPieceBySize: undefined });
-  if (small !== undefined && facts.gramPerPieceBySize?.liten === small) {
-    notes.push({ label: "1 liten", value: `${small} g (anslått)`, ...usda });
+  const bySize = sizedPieces(ref, { ...facts, gramPerPieceBySize: undefined });
+  for (const size of ["liten", "stor"] as const) {
+    const grams = bySize?.[size];
+    if (grams !== undefined && facts.gramPerPieceBySize?.[size] === grams) {
+      notes.push({ label: `1 ${size}`, value: `${grams} g (anslått)`, ...usda });
+    }
   }
   for (const [index, variant] of (ref.variants ?? []).entries()) {
     const {
