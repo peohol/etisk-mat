@@ -3,8 +3,8 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2027-01-01T18:41:58.470Z",
-    "contentHash": "sha256:6ed62215f275b77dda081bb1e3b9be14f9b860fd228087f69f59861095e90d97"
+    "retrievedAt": "2027-01-01T19:40:22.391Z",
+    "contentHash": "sha256:93adbfbb5f74e0e68e02489cea2e212ce53dd31bf3a62fc93b1d4fe265fe3711"
   },
   "foods": [
     {
@@ -25,6 +25,22 @@
           "amount": 1,
           "measure": "lime yields",
           "grams": 44
+        }
+      ]
+    },
+    {
+      "fdcId": "168820",
+      "description": "Molasses",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup",
+          "grams": 337
+        },
+        {
+          "amount": 1,
+          "measure": "serving 1 tbsp",
+          "grams": 20
         }
       ]
     },
@@ -480,6 +496,27 @@
           "amount": 1,
           "measure": "NLEA serving",
           "grams": 148
+        }
+      ]
+    },
+    {
+      "fdcId": "171167",
+      "description": "Sauce, teriyaki, ready-to-serve",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "tbsp",
+          "grams": 18
+        },
+        {
+          "amount": 1,
+          "measure": "fl oz",
+          "grams": 36
+        },
+        {
+          "amount": 1,
+          "measure": "cup",
+          "grams": 288
         }
       ]
     },

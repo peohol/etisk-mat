@@ -144,6 +144,17 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(grams(corpus("ing-mvt-tomat"), { ...tomat, canonicalUnit: "ml" })).toBeCloseTo(359.9, 0);
   });
 
+  it("veier melasse og teriyakisaus etter USDAs vekt per cup", () => {
+    const weigh = (name: string, ml: number) =>
+      grams(
+        withReserveWeights(name, { ...corpus("ing-mvt-gulrot"), densityGramPerMl: undefined }),
+        { displayQuantity: ml, displayUnit: "ml", canonicalQuantity: ml, canonicalUnit: "ml" },
+      );
+    // 50 ml ÷ 236,588 ml × 337 g = 71,2 g. 15 ml ÷ 236,588 ml × 288 g = 18,3 g.
+    expect(weigh("Melasse", 50)).toBeCloseTo(71.2, 1);
+    expect(weigh("Teriyakisaus", 15)).toBeCloseTo(18.3, 1);
+  });
+
   it("regner makaroni fra FAO og annen pasta som før", () => {
     const pasta = withReserveWeights("Pasta", {
       ...corpus("ing-mvt-potet"),

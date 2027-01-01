@@ -72,6 +72,9 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   sjampinjong: sizes("169251", "small", "large"),
   // Saften av én lime. Matvaretabellen har bare saften av én sitron (33 g).
   limesaft: { piece: { fdcId: "168156", measure: "lime yields" } },
+  // Matvaretabellen har bare lys sirup, som er tynnere.
+  melasse: { cup: { fdcId: "168820", measure: "cup" } },
+  teriyakisaus: { cup: { fdcId: "171167", measure: "cup" } },
   // USDA har bare en liten agurk uten skall. Med skall veier den litt mer, så tallet er heller lavt enn høyt.
   agurk: { liten: { fdcId: "169225", measure: 'small (6-3/8" long)' } },
   // USDAs «small» (91 g) er for lik den norske vekten (95 g) til å bruke.
