@@ -144,7 +144,7 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(grams(corpus("ing-mvt-tomat"), { ...tomat, canonicalUnit: "ml" })).toBeCloseTo(359.9, 0);
   });
 
-  it("veier melasse, teriyakisaus og allehånde etter USDAs volummål", () => {
+  it("veier melasse, teriyakisaus, allehånde og mynte etter USDAs volummål", () => {
     const weigh = (name: string, ml: number) =>
       grams(
         withReserveWeights(name, { ...corpus("ing-mvt-gulrot"), densityGramPerMl: undefined }),
@@ -155,6 +155,8 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(weigh("Teriyakisaus", 15)).toBeCloseTo(18.3, 1);
     // 5 ml ÷ 4,929 ml × 1,9 g = 1,93 g
     expect(weigh("Allehånde", 5)).toBeCloseTo(1.93, 2);
+    // 2 tbsp = 11,4 g. 15 ml ÷ (2 × 14,787 ml) × 11,4 g = 5,78 g
+    expect(weigh("Mynte", 15)).toBeCloseTo(5.78, 2);
   });
 
   it("regner hakket squash fra 124 g per cup, ikke fra agurk", () => {

@@ -14,5 +14,6 @@ export const USDA_WEIGHT_FOOD_IDS = [
   "170457", // Tomatoes, red, ripe, raw, year round average
   "171167", // Sauce, teriyaki, ready-to-serve
   "171315", // Spices, allspice, ground
+  "173475", // Spearmint, fresh
   "173944", // Bananas, raw
 ] as const;
