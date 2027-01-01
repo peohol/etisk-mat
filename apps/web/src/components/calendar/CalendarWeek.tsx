@@ -77,7 +77,10 @@ export function CalendarWeek({
       // Gir håndtaket en knapperolle og engelske beskjeder. Uten tastatur har det ingen nytte av dem.
       plugins={(defaults) => defaults.filter((plugin) => plugin !== Accessibility)}
       onDragEnd={({ canceled, operation: { source, target } }) => {
-        if (!canceled && target) drop(source?.id, String(target.id));
+        if (canceled || !target) return;
+        const [id, date] = [source?.id, String(target.id)];
+        // dnd-kit kaller oss i en overgang, og da ville retten ikke blitt vist på den nye dagen før den er lagret.
+        queueMicrotask(() => drop(id, date));
       }}
     >
       <ol className="emd-week">
