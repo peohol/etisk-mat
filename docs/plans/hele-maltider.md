@@ -100,7 +100,7 @@ I dag skiller det 14 poeng i dyrevelferd mellom de to kyllingrettene. Med ris ti
 3. **Bare det lagrede standardtilbehøret brukes i rangeringen,** alltid med én vanlig porsjon. Siste rad viser hvorfor: en ekstra porsjon ris gir 7 poeng uten at et eneste dyr har det bedre.
 4. **Appen bytter aldri tilbehør for å løfte en rett.** Et bytte kan flytte enkelte skårer 5–8 poeng: Kyllinggryten får 55 i miljø med ris og 60 med
    poteter, og lysingen 62 og 70.
-5. **Tar brukeren bort eller bytter tilbehør, regnes måltidet på nytt** med det som faktisk er med, også merkingen. Uten råkosten faller etikken 2–6
+5. **Tar brukeren bort eller bytter tilbehør, regnes måltidet på nytt** med det som faktisk er med, også merkingen. Uten råkosten faller etikken 2–5
    poeng, så den gamle skåren kan ikke bli stående.
 
 **Det dette ikke løser.** Skåren måler andel, ikke mengde. Ved samme energi er det rettferdig. Er måltidene ulikt store, kan et stort måltid ha
