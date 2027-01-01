@@ -63,6 +63,7 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
       dishes: calendarDishes,
       recipeById,
       sidesOf: sides?.sidesOf,
+      portionOf: sides?.portionOf,
       purchases,
       pantry,
       quantityMode: preferences?.recipeFilters.quantityMode,

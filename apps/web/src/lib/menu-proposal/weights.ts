@@ -6,8 +6,8 @@ import type { RecipeView } from "@/lib/recipe-data";
 import type { Priority } from "./wishes";
 
 /**
- * Hva som gjør en middag til et godt forslag. FORSLAG, ikke vedtatt: Peder avgjør tallene her (#1043), og menyforslagene er
- * slått av til da. Formelen er den samme som «Mest for pengene», som er vedtatt (docs/scoring/value-for-money-1.0.0.md).
+ * Hva som gjør en middag til et godt forslag. Tallene er vedtatt av Peder 1.1.2027 (ADR 20270101-grm3), og endres bare av
+ * ham. Formelen er den samme som i «Mest for pengene» (docs/scoring/value-for-money-1.0.0.md).
  */
 
 /** Forskjeller som er mindre enn usikkerheten i skår og pris, skal ikke avgjøre noe. */
