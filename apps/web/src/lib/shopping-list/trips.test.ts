@@ -387,6 +387,29 @@ describe("handlelista fra kalenderen", () => {
       expect(beansIn(short.list)!.openPack?.extra).toBe(2);
     });
 
+    it("runder av som lista når det mangler litt, og kjøper en til bare når resten går ut", () => {
+      // 100 + 320 g av bokser à 400 g: 20 g mangler, som er under 5 %.
+      const grams = (amount: number) => ({
+        portions: { servings: amount / 125, eating: null, leftovers: [] },
+      });
+      const week = [salad("a", TODAY, grams(100)), salad("b", SUNDAY, grams(320))];
+      const withDays = (days: number) => build(week, { keepsDaysOf: () => days })[0]!;
+
+      expect(beansIn(withDays(9).list)).toMatchObject({ purchase: { units: [{ count: 1 }] } });
+      expect(beansIn(withDays(9).list)!.openPack).toBeUndefined();
+      const beansLeft = ({ surplus }: ReturnType<typeof withDays>) =>
+        surplus
+          .filter(({ ingredientId }) => ingredientId === "bønner")
+          .map(({ amount }) => Math.round(amount.quantity));
+      expect(beansLeft(withDays(9))).toEqual([]);
+
+      expect(beansIn(withDays(2).list)).toMatchObject({
+        purchase: { units: [{ count: 2 }] },
+        openPack: { extra: 1, restFrom: null },
+      });
+      expect(beansLeft(withDays(2))).toEqual([300, 80]);
+    });
+
     it("sier ingenting om resten når en av rettene ikke oppgir mengden", () => {
       const cooked = { id: "laget", on: TODAY, used: 0, feedback: null };
       const [trip] = build(

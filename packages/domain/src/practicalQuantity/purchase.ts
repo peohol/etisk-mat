@@ -93,12 +93,16 @@ export const partOfNeed = (need: PurchaseNeed, part: number): PurchaseNeed => ({
   pieces: need.pieces && need.pieces * part,
 });
 
+/** Antall pakker og stykker i kjøpet. */
+export const unitCount = ({ units }: Pick<Purchase, "units">): number =>
+  units.reduce((sum, { count }) => sum + count, 0);
+
 /**
  * Kjøpet med `extra` enheter mer eller mindre, når en åpnet pakke ikke holder til neste rett, eller når det er igjen av en.
  * Gjelder bare varer som `unitsNeeded` kan telle, så alle enhetene er omtrent like store.
  */
 export function withUnits(purchase: Purchase, extra: number): Purchase {
-  const before = purchase.units.reduce((sum, { count }) => sum + count, 0);
+  const before = unitCount(purchase);
   const after = Math.max(1, before + extra);
   if (extra === 0 || before === 0) return purchase;
   let left = after;

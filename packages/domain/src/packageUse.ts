@@ -9,7 +9,10 @@ export interface PackagedStock {
   atHomeSince?: number;
   /** Dager fra pakken åpnes til resten ikke kan brukes lenger. Utelatt når det ikke setter noen grense i perioden. */
   keepsDays?: number;
-  /** Så stor del av mengden kan mangle før det åpnes en pakke til. */
+  /**
+   * Så stor del av mengden kan mangle før det åpnes en pakke til. Gjelder samlet for rettene som deler pakkene, slik
+   * handlelista runder av summen.
+   */
   shortfall?: number;
 }
 
@@ -47,6 +50,9 @@ export function usePackages(
   const inOrder = [...uses].sort((a, b) => a.day - b.day);
   const used: PackagesUsed = { need: 0, buy: 0, left: 0, open: null, expired: [] };
   let open = atHome;
+  /** Det som er brukt av pakkene som fortsatt holder, og det som manglet av dem. */
+  let shared = 0;
+  let missing = 0;
   let since = atHomeSince ?? inOrder[0]?.day ?? 0;
   const rest = (): OpenPackage | null =>
     open > NOISE * perPackage ? { amount: open, since, until: since + keepsDays } : null;
@@ -55,16 +61,18 @@ export function usePackages(
       const gone = rest();
       if (gone) used.expired.push(gone);
       used.left += open;
-      open = 0;
+      open = shared = missing = 0;
     }
-    if (open < amount * (1 - shortfall)) {
-      const missing = amount * (1 - shortfall) - open;
-      const bought = Math.ceil(missing / perPackage - NOISE) * perPackage;
+    shared += amount;
+    missing += amount;
+    const bought =
+      Math.ceil((missing - open - shared * shortfall) / perPackage - NOISE) * perPackage;
+    if (bought > 0) {
       used.buy += bought;
       open += bought;
       since = day;
     }
-    open = Math.max(0, open - amount);
+    [open, missing] = [Math.max(0, open - missing), Math.max(0, missing - open)];
     used.need += amount;
   }
   used.left += open;

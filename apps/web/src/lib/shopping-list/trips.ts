@@ -6,6 +6,7 @@ import {
   daysBetween,
   purchased,
   shoppingTrips,
+  unitCount,
   addDays,
   type IngredientPack,
   type IsoDate,
@@ -104,11 +105,15 @@ type DishUse = DatedUse & {
   ingredientIds: readonly string[];
 };
 
-/** Hva åpnede pakker gjør med én handletur, og hva som blir til overs etter den. */
+/**
+ * Hva åpnede pakker gjør med én handletur, og hva som blir til overs etter den. `plainCount` er antallet lista viser når
+ * den ikke tar hensyn til åpnede pakker.
+ */
 function packagesOnTrip(
   dishIds: readonly string[],
   all: readonly DishUse[],
   { keepsDaysOf, checkDateOf }: Pick<PackageChoices, "keepsDaysOf" | "checkDateOf">,
+  plainCount: ReadonlyMap<string, number>,
 ): {
   openPacks: Map<string, OpenPack & { coversAll: boolean }>;
   surplus: Omit<Surplus, "name">[];
@@ -132,11 +137,7 @@ function packagesOnTrip(
     const keepsDays = keepsDaysOf(ingredientId)!;
     const stock = stockOf(need, keepsDays);
     const { rest, buy, open, expired } = useAfter(ingredientId, ofTheTrip, earlier, stock);
-    const { buy: plain } = useAfter(ingredientId, ofTheTrip, [], {
-      ...stock,
-      keepsDays: undefined,
-    });
-    const extra = Math.round(buy - plain);
+    const extra = Math.round(buy - (plainCount.get(ingredientId) ?? buy));
     const saves = buy < useAfter(ingredientId, ofTheTrip, [], stock).buy;
     if (extra !== 0 || saves)
       openPacks.set(ingredientId, {
@@ -277,6 +278,11 @@ export function calendarTrips({
       ofTheTrip.map(({ id }) => id),
       packageUses,
       { keepsDaysOf, ...(checkDateOf ? { checkDateOf } : {}) },
+      new Map(
+        itemsOf(summarize(lines)).flatMap(({ ingredientId, purchase }) =>
+          purchase ? [[ingredientId, unitCount(purchase)] as const] : [],
+        ),
+      ),
     );
     // En vare som er krysset av, blir stående der brukeren krysset den av.
     const isRest = (id: string) => checkedAtHome.get(id) ?? openPacks.get(id)?.coversAll === true;
