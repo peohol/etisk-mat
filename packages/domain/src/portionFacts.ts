@@ -76,7 +76,10 @@ export const portionFacts = (
  * godtatt ved navn. Repo-eier har gitt agentene lov til å velge et annet antall enn kilden (ADR 20270101-h4x4).
  */
 export function portionDecisionProblem(after: Recipe, facts: PortionEnergy): string | null {
-  const { source = {}, review } = after.portions ?? {};
+  const { source = {}, review, servedWith = [] } = after.portions ?? {};
+  const unexplained = servedWith.filter(({ purpose }) => purpose === undefined);
+  if (unexplained.length > 0)
+    return `Si hvorfor tilbehøret er med (purpose): ${unexplained.map(({ side }) => side).join(", ")}.`;
   const portion = portionCaseOf(after, facts);
   const stated = statedServings(source);
   if (stated !== undefined && after.servings !== stated) {

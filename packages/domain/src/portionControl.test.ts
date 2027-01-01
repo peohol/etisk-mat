@@ -263,6 +263,10 @@ describe("det som gjenstår før porsjonen er avgjort", () => {
     expect(codes(dish({ ...lunch, servedWith: recommended }), facts)).toContain(
       "served_with_missing",
     );
+    const swap = { side: "gulrot" as const, inSource: false, alternative: true as const };
+    expect(codes(dish({ ...lunch, servedWith: [...recommended, swap] }), facts)).toContain(
+      "served_with_missing",
+    );
   });
 
   it("godtar et avvik ved navn, men melder et nytt", () => {
