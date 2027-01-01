@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  decidedBeforeRefetch,
+  decidedForEarlierVersion,
   openBlockerIssues,
   parseAgentRejectionNotes,
   resolutionAppliesToIssue,
@@ -313,7 +313,7 @@ export default async function AdminRecipeReviewPage({
 
   const repo = getRecipeReviewRepository();
   const stored = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
-  const decision = stored && !decidedBeforeRefetch(stored, detail.candidate) ? stored : null;
+  const decision = stored && !decidedForEarlierVersion(stored, detail.candidate) ? stored : null;
   const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
 
   // Review-issues (ADR 0102/0103): fil-artefaktene + lagrede løsninger (Supabase).

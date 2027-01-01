@@ -1598,10 +1598,7 @@ async function approvedCandidateIds(): Promise<Set<string>> {
   const { reviewable } = loadPipelineReference();
   const decisions = currentRecipeReviewDecisions(
     await loadRecipeReviewDecisions(),
-    reviewable.map(({ candidateId, sourceRefetchedAt }) => ({
-      id: candidateId,
-      ...(sourceRefetchedAt ? { sourceRefetchedAt } : {}),
-    })),
+    reviewable.map(({ candidateId, versionStarts }) => ({ id: candidateId, ...versionStarts })),
   );
   const withoutServingRole = new Set(
     reviewable.filter(({ recipe }) => !hasServingRole(recipe)).map((entry) => entry.candidateId),

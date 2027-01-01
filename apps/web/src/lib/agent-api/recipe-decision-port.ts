@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import {
   currentRecipeReviewDecisions,
-  decidedBeforeRefetch,
+  decidedForEarlierVersion,
   isAgentDecidableCandidateStatus,
   quantityCoverage,
   type RecipeReviewDecision,
@@ -196,7 +196,7 @@ export function createWebRecipeDecisionPort(): RecipeDecisionPort {
       );
       const previous = await repo.findByCandidate(input.candidateId);
       const inserted =
-        previous && decidedBeforeRefetch(previous, candidate)
+        previous && decidedForEarlierVersion(previous, candidate)
           ? await repo.replaceOutdated(previous.id, decision)
           : await repo.insertIfAbsent(decision);
       return inserted

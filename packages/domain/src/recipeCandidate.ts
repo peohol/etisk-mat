@@ -197,6 +197,11 @@ export const RecipeCandidate = z.object({
   /** Når kilden sist ble sjekket etter en bestilling, også når siden var uendret eller ikke kunne brukes. */
   sourceCheckedAt: IsoDateTime.optional(),
   /**
+   * Når en ferdig oppskrift sist ble satt tilbake for å kjøres på nytt (#794). Beslutninger fra før dette gjaldt
+   * versjonen som var ferdig da. Settes av `advanceCandidate`.
+   */
+  reworkStartedAt: IsoDateTime.optional(),
+  /**
    * En ferdig oppskrift som bare regnes ut på nytt, fordi koden eller formelen er endret. Da endrer ikke kjøringen
    * om den hører til i den offentlige katalogen (ADR 0157). Fjernes når kandidaten er publisert igjen.
    */

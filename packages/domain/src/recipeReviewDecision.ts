@@ -33,28 +33,31 @@ export const RecipeReviewDecision = z.object({
 });
 export type RecipeReviewDecision = z.infer<typeof RecipeReviewDecision>;
 
-/** Det en beslutning må vurderes mot: kandidaten, og når kilden sist ble hentet på nytt. */
-export type RefetchableCandidate = Pick<RecipeCandidate, "id" | "sourceRefetchedAt">;
+/** Tidspunktene da oppskriften begynte på en ny versjon: kilden ble hentet på nytt, eller den var ferdig og kjøres igjen. */
+export type RecipeVersionStarts = Pick<RecipeCandidate, "sourceRefetchedAt" | "reworkStartedAt">;
 
-/** Ble beslutningen tatt før kilden ble hentet på nytt? Da gjaldt den en annen versjon av oppskriften. */
-export function decidedBeforeRefetch(
+/**
+ * Ble beslutningen tatt om en tidligere versjon av oppskriften? En godkjenning som alt har publisert en versjon, skal
+ * ikke også publisere den neste utenom gaten (#794).
+ */
+export function decidedForEarlierVersion(
   decision: Pick<RecipeReviewDecision, "updatedAt">,
-  candidate: Pick<RecipeCandidate, "sourceRefetchedAt"> | undefined,
+  candidate: RecipeVersionStarts | undefined,
 ): boolean {
-  return (
-    candidate?.sourceRefetchedAt !== undefined &&
-    Date.parse(decision.updatedAt) < Date.parse(candidate.sourceRefetchedAt)
+  const decidedAt = Date.parse(decision.updatedAt);
+  return [candidate?.sourceRefetchedAt, candidate?.reworkStartedAt].some(
+    (startedAt) => startedAt !== undefined && decidedAt < Date.parse(startedAt),
   );
 }
 
 /** Beslutningene som fortsatt gjelder. Utdaterte rader blir stående til en ny beslutning erstatter dem. */
 export function currentRecipeReviewDecisions(
   decisions: readonly RecipeReviewDecision[],
-  candidates: readonly RefetchableCandidate[],
+  candidates: readonly (RecipeVersionStarts & Pick<RecipeCandidate, "id">)[],
 ): RecipeReviewDecision[] {
   const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]));
   return decisions.filter(
-    (decision) => !decidedBeforeRefetch(decision, byId.get(decision.candidateId)),
+    (decision) => !decidedForEarlierVersion(decision, byId.get(decision.candidateId)),
   );
 }
 
