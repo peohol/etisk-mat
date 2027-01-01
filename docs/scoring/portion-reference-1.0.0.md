@@ -52,7 +52,7 @@ fisk 400 g og rått kjøtt 300 g.
 ## Nye oppskrifter
 
 En agent vurderer porsjonen i agentkøen, og en annen kontrollerer (`set_portions`, [agent-API-et](../runbooks/agent-api.md)).
-Oppskriften publiseres ikke før det er gjort.
+Oppskriften publiseres ikke før det er gjort. Koden håndhever punkt 1 og 2.
 
 1. **Er kildens antall innenfor, skal det stå,** også når et annet antall ligger nærmere midten.
    Oppgir kilden et intervall, er kildens antall midten, rundet opp: 4–6 er 5. Linsesuppe til fire, 450 g

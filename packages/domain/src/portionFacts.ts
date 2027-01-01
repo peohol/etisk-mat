@@ -4,11 +4,12 @@ import {
   portionCaseOf,
   portionProblems,
   portionSignals,
+  suggestedServings,
   type EnergyBasis,
   type PortionEnergy,
 } from "./portionControl";
 import type { Recipe } from "./recipe";
-import { differsFromSource, statedServings } from "./recipeServings";
+import { statedServings } from "./recipeServings";
 
 /* Gjør appens beregnede tall for en oppskrift om til det porsjonskontrollen trenger, og prøver en vurdering mot regelen. */
 
@@ -70,31 +71,22 @@ export const portionFacts = (
 });
 
 /**
- * Får agentene velge et annet antall enn det kilden oppgir, i nye oppskrifter? Krever repo-eiers ja («Mandat og godkjenning»
- * punkt 3). De 38 første oppskriftene er vurdert etter et eget ja og berøres ikke.
- */
-export const AGENTS_MAY_CHANGE_SOURCE_SERVINGS: boolean = false;
-
-/**
  * Hvorfor en vurdering ikke kan brukes, eller `null`. `after` er oppskriften med vurderingen, og `facts` tallene for den.
- * Kildens antall står når det er innenfor, og hvert avvik må være godtatt ved navn.
+ * Kildens antall står når det er innenfor. Ellers gjelder det nærmeste som er det, og finnes ikke det, velger agenten. Hvert
+ * avvik må være godtatt ved navn. Repo-eier har gitt agentene lov til å velge et annet antall enn kilden (ADR 20270101-h4x4).
  */
-export function portionDecisionProblem(
-  after: Recipe,
-  facts: PortionEnergy,
-  mayChangeSource = AGENTS_MAY_CHANGE_SOURCE_SERVINGS,
-): string | null {
+export function portionDecisionProblem(after: Recipe, facts: PortionEnergy): string | null {
   const { source = {}, review } = after.portions ?? {};
   const portion = portionCaseOf(after, facts);
   const stated = statedServings(source);
   if (stated !== undefined && after.servings !== stated) {
     if (!portion)
       return `For lite av energien i retten er kjent til å velge et annet antall enn kildens (${stated}).`;
-    if (portionSignals(portion, undefined, stated).length === 0)
-      return `Kildens antall (${stated}) gir en vanlig porsjon, så det skal beholdes.`;
-    // Et annet antall i kildens intervall er fortsatt kildens.
-    if (!mayChangeSource && differsFromSource(after.servings, source))
-      return `Kilden oppgir ${stated}. Agentene har ikke lov til å velge et annet antall ennå.`;
+    const nearest = suggestedServings({ ...portion, servings: stated });
+    if (nearest?.accepted.length === 0 && nearest.servings !== after.servings)
+      return nearest.servings === stated
+        ? `Kildens antall (${stated}) gir en vanlig porsjon, så det skal beholdes.`
+        : `Kilden oppgir ${stated}. Det nærmeste antallet som gir en vanlig porsjon, er ${nearest.servings}.`;
   }
   const signals = portion ? portionSignals(portion) : [];
   const unused = review?.accepted?.signals.filter((signal) => !signals.includes(signal)) ?? [];

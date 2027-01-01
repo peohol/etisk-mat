@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PortionDecision } from "./recipePortions";
 import { portionDecisionProblem, portionFacts } from "./portionFacts";
 import type { Recipe } from "./recipe";
-import { differsFromSource, withPortionDecision } from "./recipeServings";
+import { withPortionDecision } from "./recipeServings";
 
 /** En middag som er et helt måltid. Rammen for middag er 400–800 kcal (docs/scoring/portion-reference-1.0.0.md). */
 const dinner = (servings: number, source: object = { servings }): Recipe =>
@@ -14,7 +14,7 @@ const dinner = (servings: number, source: object = { servings }): Recipe =>
   }) as unknown as Recipe;
 
 const TOTAL_KCAL = 2400;
-const check = (recipe: Recipe, review: object, may = true, total: number | null = TOTAL_KCAL) => {
+const check = (recipe: Recipe, review: object, total: number | null = TOTAL_KCAL) => {
   const decision = PortionDecision.parse({
     review: { reason: "Vanlig middag.", certainty: "høy", ...review },
     completeFor: ["middag"],
@@ -24,7 +24,7 @@ const check = (recipe: Recipe, review: object, may = true, total: number | null 
     energyPerServingKcal: total === null ? null : total / after.servings,
     ingredientContributions: [{ nutrients: {} }],
   };
-  return portionDecisionProblem(after, portionFacts(after, numbers, new Map(), 0), may);
+  return portionDecisionProblem(after, portionFacts(after, numbers, new Map(), 0));
 };
 
 describe("en agents vurdering av porsjonen", () => {
@@ -37,10 +37,21 @@ describe("en agents vurdering av porsjonen", () => {
     expect(check(dinner(4), { servings: 5 })).toContain("skal beholdes");
   });
 
-  it("godtar et annet antall bare når kildens er utenfor, og agentene har lov", () => {
-    // 2400 / 2 = 1200 kcal
-    expect(check(dinner(2), { servings: 4 })).toBeNull();
-    expect(check(dinner(2), { servings: 4 }, false)).toContain("ikke lov");
+  it("godtar bare det nærmeste antallet som er innenfor, når kildens er utenfor", () => {
+    // 2400 / 2 = 1200 kcal, over 800. 3 gir 800, 4 gir 600.
+    expect(check(dinner(2), { servings: 3 })).toBeNull();
+    expect(check(dinner(2), { servings: 4 })).toContain("er 3");
+    // 2400 / 8 = 300 kcal, under 400. 6 gir 400.
+    expect(check(dinner(8), { servings: 6 })).toBeNull();
+    expect(check(dinner(8), { servings: 5 })).toContain("er 6");
+  });
+
+  it("lar agenten velge når ikke noe antall er innenfor", () => {
+    // 900 kcal og 500 g: 2 porsjoner gir 450 kcal, men 250 g er under 300 g. 1 porsjon gir 900 kcal, over 800.
+    const review = { servings: 2, cookedGrams: { low: 500, high: 500, basis: "Test." } };
+    const accepted = { signals: ["lite mat"], reason: "Energitett rett." };
+    expect(check(dinner(4), review, 900)).toContain("mindre");
+    expect(check(dinner(4), { ...review, accepted }, 900)).toBeNull();
   });
 
   it("krever at hvert avvik er godtatt ved navn, og bare de som finnes", () => {
@@ -52,15 +63,15 @@ describe("en agents vurdering av porsjonen", () => {
 
   it("velger fritt når kilden ikke oppgir personer, men må fortsatt treffe rammen", () => {
     const estimate = { ...dinner(2, {}), servingsNotInSource: true as const };
-    expect(check(estimate, { servings: 4 }, false)).toBeNull();
-    expect(check(estimate, { servings: 1 }, false)).toContain("mer energi");
+    expect(check(estimate, { servings: 4 })).toBeNull();
+    expect(check(estimate, { servings: 1 })).toContain("mer energi");
   });
 
   it("tar antallet for kildens når det verken er merket som anslag eller har kildens ord", () => {
     const { portions: _portions, ...old } = dinner(2);
     for (const recipe of [old, dinner(2, {})]) {
-      expect(check(recipe, { servings: 4 }, false)).toContain("ikke lov");
-      expect(check(recipe, { servings: 4 }, false, null)).toContain("For lite av energien");
+      expect(check(recipe, { servings: 4 })).toContain("er 3");
+      expect(check(recipe, { servings: 4 }, null)).toContain("For lite av energien");
     }
     const accepted = { signals: ["mye energi"], reason: "Festmat." };
     const kept = { review: { servings: 2, reason: "Test.", certainty: "høy" as const, accepted } };
@@ -72,21 +83,14 @@ describe("en agents vurdering av porsjonen", () => {
   it("holder på midten av kildens intervall når den gir en vanlig porsjon", () => {
     // Midten av 4–6 er 5: 2400 / 5 = 480 kcal. Midten av 1–3 er 2: 1200 kcal, og 3 gir 800.
     const between = (min: number, max: number) => dinner((min + max) / 2, { range: { min, max } });
-    expect(check(between(4, 6), { servings: 5 }, false)).toBeNull();
-    expect(check(between(4, 6), { servings: 4 }, false)).toContain("skal beholdes");
-    expect(check(between(1, 3), { servings: 3 }, false)).toBeNull();
-    expect(check(between(1, 3), { servings: 4 }, false)).toContain("ikke lov");
+    expect(check(between(4, 6), { servings: 5 })).toBeNull();
+    expect(check(between(4, 6), { servings: 4 })).toContain("skal beholdes");
+    expect(check(between(1, 3), { servings: 3 })).toBeNull();
+    expect(check(between(1, 3), { servings: 4 })).toContain("er 3");
   });
 
   it("holder på kildens antall når energien ikke er kjent", () => {
-    expect(check(dinner(2), { servings: 2 }, true, null)).toBeNull();
-    expect(check(dinner(2), { servings: 4 }, true, null)).toContain("For lite av energien");
-  });
-
-  it("ser et antall i kildens intervall som kildens", () => {
-    const range = { min: 4, max: 6 };
-    expect(differsFromSource(4, { range })).toBe(false);
-    expect(differsFromSource(7, { range })).toBe(true);
-    expect(differsFromSource(7, {})).toBe(false);
+    expect(check(dinner(2), { servings: 2 }, null)).toBeNull();
+    expect(check(dinner(2), { servings: 4 }, null)).toContain("For lite av energien");
   });
 });

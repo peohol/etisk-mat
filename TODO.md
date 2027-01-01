@@ -69,7 +69,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Steg 3: standardporsjoner i de 38 rettene på nettstedet, ti med nytt antall, og samme regel for tilbehør i alle
         retter. De 15 nye versjonene vises når Peder har trykket «Vis alle på nettstedet»
   - [x] Agentene vurderer porsjonene i nye oppskrifter, og en oppskrift publiseres ikke før det er gjort
-  - [ ] Peders svar på om agentene kan velge et annet antall enn kilden i nye oppskrifter. De ni oppskriftene i
+  - [x] Agentene kan velge et annet antall enn kilden i nye oppskrifter når kildens gir en uvanlig porsjon (Peders ja
+        01.01.2027)
+  - [ ] Etter ti nye oppskrifter: stemmer kodens forslag med Kunnskaps vurdering for minst åtte? De ni oppskriftene i
         filene som ikke er på nettstedet, vurderes når de eventuelt skal vises
   - [x] Steg 4: kcal-målet gjelder hele måltidet, og virker likt i oppskrift, matlaging, oversikt, handleliste og for
         brukerens KI-agent ([ADR 20270101-wq7m](docs/adr/20270101-wq7m-kcal-malet-gjelder-hele-maltidet.md))
