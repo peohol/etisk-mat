@@ -42,3 +42,4 @@ Beregningen ligger ett sted, `usePackages` i `packages/domain`.
   - Holder resten ikke til neste rett, kjøpes en enhet til, og raden sier hvorfor.
   - Det ingen planlagt rett bruker i tide, står under «Blir til overs», lukket fra start. Det gjelder også det som går ut før neste rett.
   - Selges varen i ulike størrelser, eller oppgir en av rettene ikke mengden, vet vi ikke hva som er igjen. Da handles den som før.
+  - Er holdbarheten usikker (confidence under 0,55), ber raden brukeren sjekke datoen. Det gjelder også i menyforslagene.

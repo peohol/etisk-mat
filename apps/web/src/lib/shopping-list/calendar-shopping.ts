@@ -1,6 +1,6 @@
 import "server-only";
 import { addDays, SHOPPING_HORIZON_DAYS, type IsoDate, type PlannedDish } from "@etisk-mat/domain";
-import { keepsDaysOf } from "@/data/quantity-rules";
+import { checkDateOf, keepsDaysOf } from "@/data/quantity-rules";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { calendarSession, loadPlannedSides } from "@/lib/meal-calendar/server";
@@ -74,6 +74,7 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
       purchases,
       pantry,
       keepsDaysOf,
+      checkDateOf,
       quantityMode: preferences?.recipeFilters.quantityMode,
       targetKcal: defaultTargetKcal(preferences?.recipeFilters),
     });

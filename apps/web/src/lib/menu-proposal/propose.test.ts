@@ -412,9 +412,13 @@ describe("åpnede pakker", () => {
       cooked: { id: crypto.randomUUID(), on: sunday, used: 0, feedback: null },
     });
     expect(leftoverOn(MONDAY, { planned: [cooked] })).toEqual([
-      { name: "Crème fraîche", openedOn: sunday },
+      { name: "Crème fraîche", openedOn: sunday, checkDate: false },
     ]);
     expect(leftoverOn(addDays(sunday, 4), { planned: [cooked] })).toEqual([]);
+    const unsure = { ...packages, checkDateOf: () => true };
+    expect(leftoverOn(MONDAY, { planned: [cooked], packages: unsure })).toMatchObject([
+      { checkDate: true },
+    ]);
   });
 
   it("regner fra dagen retten ble laget når den står på en senere dag i perioden", () => {

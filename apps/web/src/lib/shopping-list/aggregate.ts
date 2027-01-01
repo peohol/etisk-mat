@@ -50,6 +50,8 @@ export interface ShoppingContribution {
 export interface OpenPack {
   /** Dagen pakken ble åpnet, når det er noe igjen som kan brukes. */
   restFrom: IsoDate | null;
+  /** Holdbarheten er usikker, så brukeren bør sjekke datoen på resten. */
+  checkDate?: true;
   /** Enheter som må kjøpes utover summen av behovet, fordi en rest ikke holder. Negativt når en rest sparer et kjøp. */
   extra: number;
 }

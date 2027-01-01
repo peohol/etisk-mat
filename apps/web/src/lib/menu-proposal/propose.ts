@@ -33,7 +33,7 @@ export interface ProposedDinner {
   /** Per person. Null når prisen er ukjent. */
   priceLabel: string | null;
   /** Varene retten bruker av en pakke som er åpnet til en tidligere middag. */
-  leftover: { name: string; openedOn: IsoDate }[];
+  leftover: { name: string; openedOn: IsoDate; checkDate: boolean }[];
 }
 
 export type MenuProposal =
@@ -251,6 +251,7 @@ export function proposeMenu({
       ).map(({ ingredientId, openedOn }) => ({
         name: ingredientName(ingredientId) ?? ingredientId,
         openedOn,
+        checkDate: packages.checkDateOf?.(ingredientId) ?? false,
       })),
     })),
     priceLabel: priceText(proposed.map(({ view }) => ({ view, scale: scaleOf(view) }))),

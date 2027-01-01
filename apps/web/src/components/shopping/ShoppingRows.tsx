@@ -35,7 +35,8 @@ function itemAmount(item: ShoppingItem, checked: boolean): string {
 
 /** Hva en åpnet pakke gjør med innkjøpet, som en egen linje. */
 function openPackNote({ openPack }: ShoppingItem): string | null {
-  if (openPack?.restFrom) return `Rest fra ${formatDay(openPack.restFrom)}`;
+  if (openPack?.restFrom)
+    return `Rest fra ${formatDay(openPack.restFrom)}${openPack.checkDate ? ". Sjekk datoen" : ""}`;
   return openPack && openPack.extra > 0
     ? `${openPack.extra === 1 ? "Én" : openPack.extra} ekstra, for resten holder ikke til neste rett`
     : null;

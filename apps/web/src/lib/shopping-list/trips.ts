@@ -108,7 +108,7 @@ type DishUse = DatedUse & {
 function packagesOnTrip(
   dishIds: readonly string[],
   all: readonly DishUse[],
-  keepsDaysOf: PackageChoices["keepsDaysOf"],
+  { keepsDaysOf, checkDateOf }: Pick<PackageChoices, "keepsDaysOf" | "checkDateOf">,
 ): {
   openPacks: Map<string, OpenPack & { coversAll: boolean }>;
   surplus: Omit<Surplus, "name">[];
@@ -141,6 +141,7 @@ function packagesOnTrip(
     if (extra !== 0 || saves)
       openPacks.set(ingredientId, {
         restFrom: saves && rest ? dates.get(rest.since)! : null,
+        ...(checkDateOf?.(ingredientId) ? { checkDate: true as const } : {}),
         extra,
         coversAll: buy === 0,
       });
@@ -166,6 +167,7 @@ export function calendarTrips({
   purchases,
   pantry,
   keepsDaysOf,
+  checkDateOf,
   quantityMode,
   targetKcal,
 }: PackageChoices & {
@@ -274,7 +276,7 @@ export function calendarTrips({
     const { openPacks, surplus } = packagesOnTrip(
       ofTheTrip.map(({ id }) => id),
       packageUses,
-      keepsDaysOf,
+      { keepsDaysOf, ...(checkDateOf ? { checkDateOf } : {}) },
     );
     // En vare som er krysset av, blir stående der brukeren krysset den av.
     const isRest = (id: string) => checkedAtHome.get(id) ?? openPacks.get(id)?.coversAll === true;

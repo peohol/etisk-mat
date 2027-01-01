@@ -43,4 +43,14 @@ export function plannableDays(keeps: ShelfLife | undefined): number | undefined 
 export const keepsDaysOf = (ingredientId: string): number | undefined =>
   plannableDays(ingredientRules[ingredientId]?.keeps);
 
+/** Er vi ikke sikrere enn dette, ber vi brukeren sjekke datoen på resten. */
+const CHECK_DATE_BELOW = 0.55;
+
+/** Om brukeren bør se på datoen før resten brukes, fordi tallet vi planlegger etter, er usikkert. */
+export const shouldCheckDate = (keeps: ShelfLife | undefined): boolean =>
+  plannableDays(keeps) !== undefined && keeps!.confidence < CHECK_DATE_BELOW;
+
+export const checkDateOf = (ingredientId: string): boolean =>
+  shouldCheckDate(ingredientRules[ingredientId]?.keeps);
+
 export { ingredientRules, recipeRules };

@@ -1,7 +1,7 @@
 import "server-only";
 import { addDays, type IsoDate, type PlannedDish, type SeenDish } from "@etisk-mat/domain";
 import type { z } from "zod";
-import { keepsDaysOf } from "@/data/quantity-rules";
+import { checkDateOf, keepsDaysOf } from "@/data/quantity-rules";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { loadPlannedSides, type ProfileChoices } from "@/lib/meal-calendar/server";
@@ -53,6 +53,7 @@ export async function proposeForUser(
     today: todayInNorway(),
     packages: {
       keepsDaysOf,
+      checkDateOf,
       quantityMode: profile.recipeFilters.quantityMode,
       pantry: new Set(profile.pantryIngredientIds),
     },

@@ -14,6 +14,8 @@ import type { ShoppingContribution } from "./aggregate";
 export interface PackageChoices {
   /** Dager resten av varen kan brukes etter at den er åpnet. Utelatt når det er ukjent. */
   keepsDaysOf: (ingredientId: string) => number | undefined;
+  /** Om brukeren bør sjekke datoen på resten av varen, fordi holdbarheten er usikker. */
+  checkDateOf?: (ingredientId: string) => boolean;
   /** Varene brukeren har sagt at de har hjemme. Dem må ingen kjøpe. */
   pantry: ReadonlySet<string>;
 }

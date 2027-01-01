@@ -92,6 +92,7 @@ function build(
     targetKcal = null,
     sidesOf,
     keepsDaysOf = () => undefined,
+    checkDateOf = () => false,
   }: Partial<{
     weekdays: number[];
     purchases: ShoppingPurchase[];
@@ -99,6 +100,7 @@ function build(
     targetKcal: number | null;
     sidesOf: Parameters<typeof calendarTrips>[0]["sidesOf"];
     keepsDaysOf: (id: string) => number | undefined;
+    checkDateOf: (id: string) => boolean;
   }> = {},
 ) {
   return calendarTrips({
@@ -110,6 +112,7 @@ function build(
     purchases,
     pantry: new Set(pantry),
     keepsDaysOf,
+    checkDateOf,
     quantityMode: "exact",
     targetKcal,
   });
@@ -356,6 +359,9 @@ describe("handlelista fra kalenderen", () => {
 
       // Sjekket hjemme. Da er det ikke kjøpt noe, og prisen skal ikke med.
       const [toCheck] = build(rest, { keepsDaysOf });
+      expect(beansIn(toCheck!.atHome)!.openPack).not.toHaveProperty("checkDate");
+      const [unsure] = build(rest, { keepsDaysOf, checkDateOf: () => true });
+      expect(beansIn(unsure!.atHome)!.openPack?.checkDate).toBe(true);
       const checks = buy(toCheck, "bønner");
       expect(checks).toMatchObject([{ dishId: "b", atHome: true }]);
       const [found] = build(rest, { keepsDaysOf, purchases: checks });
