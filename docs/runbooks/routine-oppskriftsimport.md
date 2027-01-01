@@ -126,6 +126,8 @@ pnpm pipeline submit --candidate <id> --step explain
 
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
 svar-filen og kjør samme `submit` på nytt. Det gjelder også når `standardize` mangler serveringsrolle.
+Ligger feilen i uthentingen, kan `extract` sendes inn på nytt til `standardize` er godkjent. Linjene skal
+fortsatt være ordrett fra kilden: leser koden en mengde feil, meldes det til Dev i stedet.
 
 ## Sette kategorier (ADR 20261226-j4cn)
 

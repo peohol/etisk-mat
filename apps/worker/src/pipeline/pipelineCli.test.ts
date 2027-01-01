@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -1300,6 +1301,60 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     // Modell-leverte tidsstempler overstyres alltid med pipelinens klokke.
     expect(recipe.createdAt).toBe(TS);
     expect(recipe.updatedAt).toBe(TS);
+  });
+
+  it("uthentingen kan rettes til standardiseringen er godkjent, og det gamle svaret gjelder ikke", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    const workFile = (name: string) => path.join(baseDir, "work", candidateId, name);
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+
+    // Samme uthenting på nytt endrer ingenting, så svaret beholdes.
+    expect((await handleSubmit(candidateId, "extract", baseDir, testIo)).ok).toBe(true);
+    expect(existsSync(workFile("standardize.response.json"))).toBe(true);
+
+    const steps = [...VALID_EXTRACT.steps, "Server med brød."];
+    await putResponse(candidateId, "extract", { ...VALID_EXTRACT, steps });
+    expect((await handleSubmit(candidateId, "extract", baseDir, testIo)).ok).toBe(true);
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("extracted");
+    expect(existsSync(workFile("standardize.response.json"))).toBe(false);
+    expect(await readFile(workFile("standardize.prompt.md"), "utf8")).toContain("Server med brød.");
+
+    // Et ugyldig forsøk går ikke videre på den forrige uthentingen.
+    await putResponse(candidateId, "extract", { ...VALID_EXTRACT, sourceUrl: "https://a.no/b" });
+    expect((await handleSubmit(candidateId, "extract", baseDir, testIo)).ok).toBe(false);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    expect((await handleSubmit(candidateId, "standardize", baseDir, testIo)).ok).toBe(false);
+
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    expect((await handleSubmit(candidateId, "standardize", baseDir, testIo)).ok).toBe(true);
+    // Etter standardiseringen er det for sent.
+    expect((await handleSubmit(candidateId, "extract", baseDir, testIo)).ok).toBe(false);
+  });
+
+  it("sammenligner med alle oppskriftene, også de siste i alfabetet", async () => {
+    const { createFilePipelineStores, saveImportedRecipe } = await import("./fileStores");
+    const names = Array.from(
+      { length: 60 },
+      (_, index) => `gryte-${String(index).padStart(2, "0")}`,
+    );
+    for (const name of names)
+      await saveImportedRecipe(baseDir, {
+        recipe: Recipe.parse({ ...VALID_RECIPE, id: `recipe-${name}`, slug: name, title: name }),
+        sourceIngredientLines: ["1 cup red lentils"],
+        candidateId: `kandidat-${name}`,
+      });
+    const { corpus } = createFilePipelineStores(baseDir, {
+      excludeCandidateId: "kandidat-gryte-00",
+    });
+    const compared = await corpus.findComparableRecipes("gryte", []);
+    expect(compared.map(({ title }) => title).sort()).toEqual(names.slice(1));
   });
 
   it("endret korpus etter dedup-prompten → regenerert prompt og nytt svar kreves (Codex P1)", async () => {
