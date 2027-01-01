@@ -6,6 +6,7 @@ import {
   type UserPreferences,
 } from "@etisk-mat/domain";
 import { DEFAULT_RECIPE_FILTERS } from "@/lib/preferences/types";
+import { defaultTargetKcal, recipeScale } from "@/lib/personal-portion";
 import type { RecipeView } from "@/lib/recipe-data";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { toRecipeListItem } from "@/lib/search-data";
@@ -57,6 +58,13 @@ export function createMenuData({
     pantry: new Set(saved?.pantryIngredientIds),
   };
 }
+
+/** Hvor mye mat `servings` porsjoner er, delt på oppskriftens egen mengde, med brukerens faste kcal-mål. */
+export const scaleFor = (
+  { recipeFilters }: MenuData,
+  view: RecipeView,
+  servings: number = view.servings,
+): number => recipeScale(view, servings, defaultTargetKcal(recipeFilters));
 
 /** Navnet på en vare. Et lagret valg kan gjelde en vare som siden er tatt ut. */
 export const ingredientName = (data: MenuData, id: string): string =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Score } from "@etisk-mat/domain";
+import type { PersonalPortion, Score } from "@etisk-mat/domain";
 import {
   DEFAULT_FILTERS,
   SORT_OPTIONS,
@@ -23,7 +23,7 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     slug: partial.title ?? "r",
     title: "R",
     servings: 4,
-    energyPerServingKcal: null,
+    personalPortion: null,
     scores: [],
     diet: null,
     dietChips: [],
@@ -34,17 +34,23 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
   };
 }
 
+/** En rett som er et helt måltid, langt under taket på vekten. */
+const wholeMeal = (mealKcal: number): PersonalPortion => ({
+  covers: "retten",
+  mealKcal,
+  maxFactor: 5,
+});
 const titles = (list: RecipeListItem[]) => list.map((r) => r.title);
 
 describe("sortMetric", () => {
   it("pris bruker det viste, avrundede tallet, skalert med kcal-målet", () => {
-    const it1 = item({ pricePerServingNok: 19, energyPerServingKcal: 500 });
+    const it1 = item({ pricePerServingNok: 19, personalPortion: wholeMeal(500) });
     // 19 kr vises som «ca. 20 kr».
     expect(sortMetric(it1, "price", null)).toEqual({ value: 20, preliminary: false });
     // Mål 1000 kcal mot naturlig 500 → faktor 2 → 38 kr → vises «ca. 40 kr».
     expect(sortMetric(it1, "price", 1000)?.value).toBe(40);
     // Uten energigrunnlag kan vi ikke skalere → uendret.
-    const it2 = item({ pricePerServingNok: 19, energyPerServingKcal: null });
+    const it2 = item({ pricePerServingNok: 19, personalPortion: null });
     expect(sortMetric(it2, "price", 1000)?.value).toBe(20);
   });
 
@@ -212,8 +218,8 @@ describe("Mest for pengene", () => {
   });
 
   it("bruker prisen for porsjonen leseren ber om, og krever energi når den skal skaleres", () => {
-    const small = dish("Liten porsjon", 80, 15, { energyPerServingKcal: 200 });
-    const large = dish("Stor porsjon", 80, 25, { energyPerServingKcal: 600 });
+    const small = dish("Liten porsjon", 80, 15, { personalPortion: wholeMeal(200) });
+    const large = dish("Stor porsjon", 80, 25, { personalPortion: wholeMeal(600) });
     const unknown = dish("Ukjent energi", 80, 1);
     expect(sort([large, small, unknown])).toEqual([
       "Ukjent energi",

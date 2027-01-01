@@ -22,6 +22,7 @@ const recipe = (id: string, servings: number, lines: Line[]) =>
     slug: id,
     title: id,
     servings,
+    personalPortion: { covers: "retten", mealKcal: 400, maxFactor: 2 },
     ingredients: lines.map(([ingredientId, grams]) => ({
       ingredientId,
       purchaseName: ingredientId,
@@ -86,10 +87,12 @@ function build(
     weekdays = [],
     purchases = [],
     pantry = [],
+    targetKcal = null,
   }: Partial<{
     weekdays: number[];
     purchases: ShoppingPurchase[];
     pantry: string[];
+    targetKcal: number | null;
   }> = {},
 ) {
   return calendarTrips({
@@ -100,6 +103,7 @@ function build(
     purchases,
     pantry: new Set(pantry),
     quantityMode: "exact",
+    targetKcal,
   });
 }
 /** «løk 350 g», med ✓ foran det som er krysset av. */
@@ -134,6 +138,13 @@ describe("handlelista fra kalenderen", () => {
     expect(rows(trip)).toEqual(["Linser 450 g", "Løk 300 g", "Salt -"]);
     expect(trip!.list.totalCentralNok).toBeCloseTo(25.5);
     expect(more).toEqual([]);
+  });
+
+  it("handler til porsjonene brukeren vil ha, når hen har et fast kcal-mål", () => {
+    const portions = { servings: 2, eating: null, leftovers: [] };
+    // Halve oppskriften, og 600 av 400 kcal i hver porsjon: 0,5 × 1,5.
+    const [trip] = build([dish("suppe", TODAY, { portions })], { targetKcal: 600 });
+    expect(rows(trip)).toEqual(["Linser 225 g", "Løk 150 g", "Salt -"]);
   });
 
   it("deler varene på handledagene", () => {

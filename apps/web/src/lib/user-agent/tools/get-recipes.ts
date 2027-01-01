@@ -6,6 +6,7 @@ import { shownQuantities, type ShownQuantities } from "@/lib/practical-quantitie
 import type { RecipeView } from "@/lib/recipe-data";
 import { shownPerServing } from "@/lib/rounded-portion";
 import { ingredientLine, recipeSummary } from "../present";
+import { scaleFor } from "../menu-data";
 import { ToolInputError, menuTool } from "../tool";
 
 const SECTIONS = {
@@ -17,7 +18,7 @@ const SECTIONS = {
   steps: (view: RecipeView, { stepText }: ShownQuantities) =>
     view.instructions.map((text) => stepText(text)),
   /** Per porsjon. */
-  nutrition: (view: RecipeView, shown: ShownQuantities) =>
+  nutrition: (view: RecipeView, shown: ShownQuantities, factor: number) =>
     view.nutritionRows === null
       ? "ukjent"
       : {
@@ -25,13 +26,13 @@ const SECTIONS = {
             view.nutritionRows.map(({ label, sourceUnit, unit, partial }) => [
               label,
               `${partial ? "minst" : "ca."} ${fmtQty(
-                shownPerServing(view, shown, ({ nutrients }) => nutrients[sourceUnit]),
+                shownPerServing(view, shown, ({ nutrients }) => nutrients[sourceUnit], factor),
               )} ${unit}`,
             ]),
           ),
           ...(view.nutritionComplete ? {} : { note: "Noen varer mangler tall, så alt er minst." }),
         },
-  environment: (view: RecipeView, shown: ShownQuantities) =>
+  environment: (view: RecipeView, shown: ShownQuantities, factor: number) =>
     view.environmentRows === null
       ? "ukjent"
       : Object.fromEntries(
@@ -39,7 +40,7 @@ const SECTIONS = {
             label,
             `${partial ? "minst" : "ca."} ${formatEnvironmentValue(
               unit,
-              shownPerServing(view, shown, ({ environment }) => environment[unit]),
+              shownPerServing(view, shown, ({ environment }) => environment[unit], factor),
             )} per porsjon`,
           ]),
         ),
@@ -59,7 +60,8 @@ export const getRecipesTool = menuTool({
       servings: z.number().positive().max(100).optional().describe("Uten: oppskriftens eget."),
     })
     .strict(),
-  run({ recipeById, recipeFilters }, { ids, include, servings }) {
+  run(data, { ids, include, servings }) {
+    const { recipeById, recipeFilters } = data;
     const unknown = ids.filter((id) => !recipeById.has(id));
     if (unknown.length > 0) {
       throw new ToolInputError(
@@ -72,16 +74,23 @@ export const getRecipesTool = menuTool({
       const note =
         [servingsNote(view), servingsContext(view)].filter((text) => text !== null).join(" ") ||
         null;
-      const scale = (servings ?? view.servings) / view.servings;
-      const shown = shownQuantities(view, scale, recipeFilters.quantityMode);
+      const factor = scaleFor(data, view);
+      const shown = shownQuantities(
+        view,
+        scaleFor(data, view, servings),
+        recipeFilters.quantityMode,
+      );
       return [
         {
-          ...recipeSummary(view),
+          ...recipeSummary(view, factor),
           ...(note === null ? {} : { servingsNote: note }),
           source: view.source.title,
           ...(servings === undefined ? {} : { quantitiesFor: `${servings} porsjoner` }),
           ...Object.fromEntries(
-            [...new Set(include)].map((section) => [section, SECTIONS[section](view, shown)]),
+            [...new Set(include)].map((section) => [
+              section,
+              SECTIONS[section](view, shown, factor),
+            ]),
           ),
         },
       ];

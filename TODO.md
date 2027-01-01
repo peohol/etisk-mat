@@ -61,14 +61,16 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       er vedtatt og innføres steg for steg.
   - [x] Steg 1: USDA som reserve for vekt, og tolv rettede mengder
         ([ADR 20261231-d6v7](docs/adr/20261231-d6v7-usda-som-reserve-for-vekt.md)). Når de nye versjonene er synlige på
-        nettstedet, regnes fasiten på nytt for falafel, ris med tofu, laks med chilisaus og rettene med nytt antall
+        nettstedet, regnes fasiten på nytt for falafel, ris med tofu, laks med chilisaus,
+        kylling i folie og rettene med nytt antall
   - [x] Steg 2: referanser, lagring og kontroll av standardporsjonen
         ([ADR 20270101-h4x4](docs/adr/20270101-h4x4-standardporsjoner-ved-siden-av-kildens-antall.md)). Ingen tall på
         nettstedet er endret
   - [x] Steg 3: standardporsjoner i de 38 rettene på nettstedet, ti med nytt antall, og samme regel for tilbehør i alle
-        retter. De 14 nye versjonene vises når Peder har trykket «Vis alle på nettstedet»
+        retter. De 15 nye versjonene vises når Peder har trykket «Vis alle på nettstedet»
   - [ ] Agentene vurderer porsjonene i nye oppskrifter (krever Peders ja til at de kan velge et annet antall enn kilden)
-  - [ ] Steg 4: kcal-målet gjelder måltidet
+  - [x] Steg 4: kcal-målet gjelder hele måltidet, og virker likt i oppskrift, matlaging, oversikt, handleliste og for
+        brukerens KI-agent ([ADR 20270101-wq7m](docs/adr/20270101-wq7m-kcal-malet-gjelder-hele-maltidet.md))
   - [ ] Steg 5: publisering krever vurdert standardporsjon, og kildesjekken av vekter ser også vekten til varianter og
         små og store stykker
 - [x] Skårene vises som ringer med tall, godkjent av Peder ([regler og åpne faglige spørsmål](design/skarer.md)). Ikke
@@ -409,6 +411,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   for rester er vedtatt. Kildene legges i registeret i etappe 4 ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
+- Menymotoren må ta med tilbehøret i skårene når den sammenligner hele måltider. Ellers taper en rett med «Passer med ris»
+  mot en rett der risen er en linje (innspill fra Kunnskap 01.01.2027).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd

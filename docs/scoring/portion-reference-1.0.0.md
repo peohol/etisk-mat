@@ -44,6 +44,7 @@ fisk 400 g og rått kjøtt 300 g.
 ## Regneeksempler
 
 - Spagetti med laks: 2593 kcal på 2 porsjoner er 1297 kcal, over 800. På 4 er det 648, innenfor.
-- Kylling i folie: ris er 160 g × 111 kcal / 100 g = 178 kcal. Da er det plass til 222–622 kcal i retten, og 284 er innenfor.
+- Italiensk kyllinggryte: ris er 160 g × 111 kcal / 100 g = 178 kcal. Da er det plass til 222–622 kcal i retten, og 368 er
+  innenfor.
 - Ris med svarte bønner: 2 porsjoner på 400–425 g gir 314 kcal, under 400. Vekten er under 450 g, så grensen senkes ikke.
   Én porsjon ville veid over 800 g, så avviket er godtatt med begrunnelse.

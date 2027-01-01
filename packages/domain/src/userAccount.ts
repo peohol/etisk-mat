@@ -66,12 +66,10 @@ export const RecipeFilterPreferences = z.object({
   sort: z.preprocess(currentSortKey, RecipeSortKey.default("relevance")),
   /** Sorteringsretning for valgt sortering (ignoreres for "relevance"). */
   sortDir: RecipeSortDirection.default("desc"),
-  /** Mål-kalorier per porsjon (skalerer prisen). `null` = naturlig (ingen skalering). */
+  /** Ønsket energi i et helt måltid (ADR 20270101-wq7m). `null` = oppskriftens egen porsjon. */
   targetKcal: z.number().positive().nullable().default(null),
   /**
-   * Når `true` brukes `targetKcal` også som standard kcal-mål når man åpner en oppskrift, slik at
-   * oppskriftens naturlige kcal/porsjon overstyres automatisk. `false` = bare i søket (oppskriften
-   * beholder sin egen kcal til brukeren ev. oppgir et mål der).
+   * Når `true` gjelder `targetKcal` i alle oppskrifter, på handlelista og for brukerens KI-agent. `false` = bare i søket.
    */
   applyTargetKcalAsDefault: z.boolean().default(false),
   /** Gjelder alle oppskrifter. Ligger her fordi det hører til porsjonene, som kaloritallet. */

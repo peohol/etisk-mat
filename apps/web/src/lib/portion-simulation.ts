@@ -2,6 +2,7 @@ import { valueForMoney } from "@etisk-mat/scoring";
 import {
   kcalPerServing,
   MEAL_PARTS,
+  personalPortion,
   personalPortionFactor,
   portionSignals,
   RECIPE_CATEGORY_DIMENSIONS,
@@ -362,8 +363,6 @@ const TARGETS = [400, 600, 800];
 /** Energimålet gjelder middagen. Retter til andre måltider har en annen referanse og er ikke med. */
 const TARGET_MEAL = "middag";
 function personalSection(dishes: readonly SimulatedDish[], references: References): string {
-  const reference = references.meals[TARGET_MEAL];
-  if (!reference) return "Referansen for middag mangler.";
   const spread = (values: readonly number[], digits: number) =>
     `${number(Math.min(...values), digits)}–${number(Math.max(...values), digits)}`;
   const forDinner = dishes.filter(({ assessment }) => assessment.primaryMeal === TARGET_MEAL);
@@ -382,8 +381,13 @@ function personalSection(dishes: readonly SimulatedDish[], references: Reference
               dish.models.E.kcal *
               personalPortionFactor(
                 target,
-                { ...dish.portionCase, servings: dish.models.E.servings },
-                reference,
+                personalPortion(
+                  {
+                    ...dish.portionCase,
+                    servings: dish.models.E.servings,
+                  },
+                  references,
+                ),
               ),
           ],
         ] as const

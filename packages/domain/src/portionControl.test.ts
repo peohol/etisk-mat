@@ -4,7 +4,9 @@ import {
   cookedGramsPerServing,
   expectedKcal,
   kcalPerServing,
+  personalPortion,
   personalPortionFactor,
+  personalPortionOfUnknown,
   portionProblems,
   portionSignals,
   suggestedServings,
@@ -150,15 +152,53 @@ describe("porsjonskontrollen", () => {
     ).toEqual([]);
   });
 
-  it("lar kcal-målet gjelde måltidet, ikke hver rett", () => {
-    const factor = (over: Partial<PortionCase>) =>
-      personalPortionFactor(720, dish(over), references.meals.middag!);
-    // Helt måltid på 300 kcal: 720 / 300. Med 180 kcal ris ved siden av: 720 / 480.
-    expect(factor({})).toBeCloseTo(2.4);
-    expect(factor({ mealPart: "trenger_tilbehor", sidesKcal: 180 })).toBeCloseTo(1.5);
-    // Ukjent tilbehør, og tilbehøret selv: 720 / 600.
-    expect(factor({ mealPart: "trenger_tilbehor" })).toBeCloseTo(1.2);
-    expect(factor({ mealPart: "tilbehor" })).toBeCloseTo(1.2);
+  describe("kcal-målet", () => {
+    /** 75 g per person, så taket ikke slår inn. */
+    const light = { cookedGrams: { low: 300, high: 300 } };
+    const factor = (over: Partial<PortionCase>, target: number | null = 720) =>
+      personalPortionFactor(target, personalPortion(dish(over), references));
+
+    it("gjelder måltidet, ikke hver rett", () => {
+      // Helt måltid på 300 kcal: 720 / 300. Med 180 kcal ris ved siden av: 720 / 480.
+      expect(factor(light)).toBeCloseTo(2.4);
+      expect(factor({ ...light, mealPart: "trenger_tilbehor", sidesKcal: 180 })).toBeCloseTo(1.5);
+      // Tilbehøret selv, og en hoveddel med ukjent tilbehør til middag: 720 / 600.
+      expect(factor({ mealPart: "trenger_tilbehor" })).toBeCloseTo(1.2);
+      expect(factor({ mealPart: "tilbehor" })).toBeCloseTo(1.2);
+    });
+
+    it("regner en hoveddel med ukjent tilbehør mot sitt eget måltid, men ikke tilbehør og snacks", () => {
+      const snack = { primaryMeal: "mellommaltid" } as const;
+      // 200 kcal er vanlig for et mellommåltid: 300 / 200. Et kakestykke følger middagen: 600 / 600.
+      expect(factor({ mealPart: "trenger_tilbehor", ...snack }, 300)).toBeCloseTo(1.5);
+      expect(factor({ mealPart: "annet", ...snack }, 600)).toBe(1);
+    });
+
+    it("gjør tilbehør høyst halvparten så stort", () => {
+      expect(factor({ mealPart: "tilbehor" }, 360)).toBeCloseTo(0.6);
+      expect(factor({ mealPart: "tilbehor" }, 200)).toBe(0.5);
+      expect(factor({}, 90)).toBeCloseTo(0.3);
+    });
+
+    it("stopper når porsjonen blir for mye mat, men gjør aldri oppskriftens egen mindre", () => {
+      // 1500 g på fire er 375 g. Høyeste vanlige vekt er 700 g, og 1,5 ganger det er 1050 g: 1050 / 375 = 2,8.
+      expect(factor({}, 800)).toBeCloseTo(800 / 300);
+      expect(factor({}, 900)).toBeCloseTo(2.8);
+      // Rettens egen vanlige vekt går foran: 300 / 375 er under 1.
+      expect(factor({ typicalGrams: { low: 100, high: 200 } }, 900)).toBe(1);
+      expect(factor({ typicalGrams: { low: 100, high: 200 } }, 150)).toBeCloseTo(0.5);
+      // Uten vekt stopper den ved det dobbelte.
+      expect(factor({ cookedGrams: undefined }, 900)).toBe(2);
+      expect(personalPortionFactor(900, personalPortionOfUnknown(300))).toBe(2);
+      expect(personalPortionFactor(450, personalPortionOfUnknown(300))).toBe(1.5);
+    });
+
+    it("endrer ikke noe uten et gyldig mål, eller når energien er ukjent", () => {
+      for (const target of [null, 0, -100, Number.NaN, Infinity])
+        expect(factor({}, target)).toBe(1);
+      expect(personalPortionFactor(600, null)).toBe(1);
+      expect(factor({ energy: { sharedKcal: 0, perPersonKcal: 0 } })).toBe(1);
+    });
   });
 });
 

@@ -1,6 +1,6 @@
 # ADR 0125: kcal-skalering ved tilstrekkelig (ikke bare 100 %) energidekning
 
-- Status: Akseptert
+- Status: Akseptert. Hva målet deles på, er erstattet av [ADR 20270101-wq7m](20270101-wq7m-kcal-malet-gjelder-hele-maltidet.md)
 - Dato: 2026-06-29
 - Relaterte: `packages/scoring/src/recipeNutrients.ts` (`estimateRecipeNutrientsPerServing`, ADR 0021
   strategi C), `apps/web/src/lib/energy-scaling.ts` (`energyScaleFactor`), `apps/web/src/lib/recipe-data.ts`

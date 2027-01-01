@@ -167,18 +167,74 @@ export function suggestedServings(
 }
 
 /**
- * Hvor mange standardporsjoner som gir ønsket energi, når målet gjelder måltidet. Er hele måltidet kjent, treffer det
- * målet. Tilbehør og annet følger størrelsen på måltidet de hører til.
+ * Tilbehør, forretter, dessert og snacks er ikke måltidet målet gjelder, men følger størrelsen på det: et mål som en vanlig
+ * middag gir uendret porsjon. Ellers ville mål 600 gitt tre stykker bananbrød.
  */
+const USUAL_TARGET_MEAL: Meal = "middag";
+/** Et lavt mål gjør slike porsjoner høyst halvparten så store. */
+const SMALLEST_PART = 0.5;
+/** Så mange ganger den høyeste vanlige vekten kan en porsjon veie når målet er høyt. En stoppregel, ikke et råd. */
+const MAX_WEIGHT_SHARE = 1.5;
+/** Høyeste skalering når vi ikke vet hva porsjonen veier. */
+const MAX_FACTOR_WITHOUT_WEIGHT = 2;
+
+/** Det som trengs for å regne om et kcal-mål til en porsjon av retten. */
+export interface PersonalPortion {
+  /** Hva målet gjelder: bare retten, retten med tilbehøret, eller et måltid der resten er ukjent. */
+  covers: "retten" | "retten_og_tilbehoret" | "del_av_maltidet";
+  /** Målet som gir oppskriftens egen porsjon. */
+  mealKcal: number;
+  minFactor?: number;
+  /** Større enn dette blir porsjonen for mye mat. */
+  maxFactor: number;
+}
+
+/** Høyeste skalering før porsjonen blir for mye mat. Oppskriftens egen porsjon gjøres aldri mindre av den. */
+function highestFactor(portion: PortionCase, reference: PortionReference): number {
+  const usual = portion.typicalGrams ?? reference.cookedGrams[portion.mealPart];
+  const cooked = cookedGramsPerServing(portion, portion.servings);
+  if (!usual || !cooked) return MAX_FACTOR_WITHOUT_WEIGHT;
+  return Math.max(1, (usual.high * MAX_WEIGHT_SHARE) / ((cooked.low + cooked.high) / 2));
+}
+
+/** Kcal-målet gjelder måltidet, ikke hver rett. Er hele måltidet kjent, treffer det målet. */
+export function personalPortion(
+  portion: PortionCase,
+  reference: PortionReference = PORTION_REFERENCE,
+): PersonalPortion | null {
+  const { mealPart, primaryMeal = USUAL_TARGET_MEAL, sidesKcal } = portion;
+  const own = kcalPerServing(portion.energy, portion.servings);
+  const maxFactor = highestFactor(portion, reference);
+  if (mealPart === "selvstendig")
+    return own > 0 ? { covers: "retten", mealKcal: own, maxFactor } : null;
+  if (mealPart === "trenger_tilbehor" && sidesKcal)
+    return { covers: "retten_og_tilbehoret", mealKcal: own + sidesKcal, maxFactor };
+  const isMain = mealPart === "trenger_tilbehor";
+  const meal = reference.meals[isMain ? primaryMeal : USUAL_TARGET_MEAL];
+  if (!meal) return null;
+  return {
+    covers: "del_av_maltidet",
+    mealKcal: meal.reference,
+    ...(isMain ? {} : { minFactor: SMALLEST_PART }),
+    maxFactor,
+  };
+}
+
+/** Grunnlaget når det ikke er vurdert hva retten er i måltidet: målet gjelder retten alene. */
+export const personalPortionOfUnknown = (kcal: number): PersonalPortion => ({
+  covers: "retten",
+  mealKcal: kcal,
+  maxFactor: MAX_FACTOR_WITHOUT_WEIGHT,
+});
+
+/** Hvor mye større enn oppskriftens egen porsjonen blir. 1 uten mål, eller når retten mangler grunnlag. */
 export function personalPortionFactor(
-  targetKcal: number,
-  { mealPart, energy, servings, sidesKcal }: PortionCase,
-  { reference }: Pick<PortionRange, "reference">,
+  targetKcal: number | null | undefined,
+  portion: PersonalPortion | null,
 ): number {
-  const own = kcalPerServing(energy, servings);
-  if (mealPart === "selvstendig") return targetKcal / own;
-  if (mealPart === "trenger_tilbehor" && sidesKcal) return targetKcal / (own + sidesKcal);
-  return targetKcal / reference;
+  if (!targetKcal || !(targetKcal > 0) || !Number.isFinite(targetKcal) || !portion) return 1;
+  const { mealKcal, minFactor = 0, maxFactor } = portion;
+  return Math.min(Math.max(targetKcal / mealKcal, minFactor), maxFactor);
 }
 
 type ClassifiedRecipe = Pick<Recipe, "categories" | "portions">;

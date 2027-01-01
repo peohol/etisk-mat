@@ -17,7 +17,7 @@ import { scoreState } from "@etisk-mat/ui";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aggregateShoppingList, shoppingAmount } from "@/lib/shopping-list/aggregate";
 import { ingredientMeta, recipeContributions } from "@/lib/shopping-list/contributions";
-import { ingredientName, type MenuData } from "../menu-data";
+import { ingredientName, type MenuData, scaleFor } from "../menu-data";
 import { energyText, priceText, recipePrice, recipeUrl } from "../present";
 import { menuTool } from "../tool";
 
@@ -99,7 +99,7 @@ function profileRequirements({ preferences }: MenuData): MenuRequirement[] {
   ];
 }
 
-function toMenuRecipe(view: RecipeView): MenuRecipe {
+function toMenuRecipe(view: RecipeView, factor: number): MenuRecipe {
   const scores: Partial<Record<MenuScoreDimension, { value: number; preliminary: boolean }>> = {};
   for (const dimension of MENU_SCORE_DIMENSIONS) {
     const state = scoreState(view.scores.find((score) => score.dimension === dimension));
@@ -119,7 +119,7 @@ function toMenuRecipe(view: RecipeView): MenuRecipe {
     totalTimeMinutes: view.totalTimeMinutes,
     scores,
     servings: view.servings,
-    price: recipePrice(view),
+    price: recipePrice(view, factor),
   };
 }
 
@@ -149,7 +149,7 @@ function shoppingNeeds(data: MenuData, menu: readonly MenuEntry[], dates: readon
     const view = entry.recipeId === undefined ? undefined : data.recipeById.get(entry.recipeId);
     if (view === undefined) continue;
     const day = shoppingDay(entry, dates);
-    const scale = (entry.servings ?? view.servings) / view.servings;
+    const scale = scaleFor(data, view, entry.servings);
     byDay.set(day, [...(byDay.get(day) ?? []), { view, scale }]);
   }
   return Object.fromEntries(
@@ -190,7 +190,7 @@ export const checkMenuTool = menuTool({
     const recipesById = new Map(
       menu.flatMap(({ recipeId }) => {
         const view = recipeId === undefined ? undefined : data.recipeById.get(recipeId);
-        return view ? [[view.id, toMenuRecipe(view)] as const] : [];
+        return view ? [[view.id, toMenuRecipe(view, scaleFor(data, view))] as const] : [];
       }),
     );
     const fromProfile = ignoreProfile ? [] : profileRequirements(data);
@@ -237,7 +237,7 @@ export const checkMenuTool = menuTool({
             ? {
                 url: recipeUrl(view),
                 servings: entry.servings ?? view.servings,
-                energyPerServing: energyText(view),
+                energyPerServing: energyText(view, scaleFor(data, view)),
                 ...otherMeals(entry, view),
               }
             : { note: "Ikke en av våre oppskrifter, så den er ikke med i pris og varer." }),

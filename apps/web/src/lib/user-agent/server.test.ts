@@ -263,8 +263,34 @@ describe("get_my_food_profile og find_ingredients", () => {
         recipeFilters: { ...preferences.recipeFilters, targetKcal: 800 },
       }),
     );
-    expect(portionSize).toMatchObject({ targetKcalPerServing: 800 });
+    expect(portionSize).toMatchObject({ targetKcalPerMeal: 800 });
+    expect(portionSize.note).toContain("ikke tilpasset");
     expect(usualFilters).toEqual({});
+  });
+
+  it("gir porsjoner etter det faste kcal-målet i alle verktøyene", async () => {
+    const aubergine = "recipe-auberginepanne-med-kikerter-og-brokkoli";
+    const preferences = saved();
+    const server = serverFor(
+      {
+        ...preferences,
+        recipeFilters: {
+          ...preferences.recipeFilters,
+          targetKcal: 600,
+          applyTargetKcalAsDefault: true,
+        },
+      },
+      committedSiteViews(),
+    );
+    const args = { ids: [aubergine], include: ["nutrition"], servings: 2 };
+    const [recipe] = await call("get_recipes", args, server);
+    expect(recipe.energyPerServing).toContain("ca. 600 kcal");
+    // Regnet av mengdene, som er avrundet til noe man kan måle opp.
+    const energy = Number(/\d+/u.exec(recipe.nutrition.perServing.Energi)![0]);
+    expect(energy).toBeGreaterThan(560);
+    expect(energy).toBeLessThan(640);
+    const { meals } = await call("check_menu", { menu: [{ recipeId: aubergine }] }, server);
+    expect(meals[0].energyPerServing).toBe(recipe.energyPerServing);
   });
 
   it("finner varer på navn", async () => {

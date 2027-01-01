@@ -18,7 +18,7 @@ const item = (
   slug: title,
   title,
   servings: 4,
-  energyPerServingKcal: null,
+  personalPortion: null,
   categories: { ...NO_RECIPE_CATEGORIES, ...categories },
   scores: [],
   diet: null,

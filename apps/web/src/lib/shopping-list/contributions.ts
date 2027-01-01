@@ -88,8 +88,9 @@ export function shoppingContributions(
   recipe: QuantityRecipe,
   missingIngredientIds: readonly string[],
   mode: QuantityMode | undefined,
+  scale = 1,
 ): ShoppingContribution[] {
-  const all = recipeContributions(recipe, 1, mode);
+  const all = recipeContributions(recipe, scale, mode);
   return missingIngredientIds.flatMap((ingredientId): ShoppingContribution[] => {
     const lines = all.filter((line) => line.ingredientId === ingredientId);
     return lines.length > 0 ? lines : [{ ingredientId }];

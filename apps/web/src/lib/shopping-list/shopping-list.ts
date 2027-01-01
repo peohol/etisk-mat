@@ -14,6 +14,7 @@ import {
 } from "@etisk-mat/domain";
 import { SupabaseShoppingListRepository } from "@etisk-mat/repository";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import { defaultTargetKcal, recipeScale } from "@/lib/personal-portion";
 import type { RecipeView } from "@/lib/recipe-data";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
@@ -74,6 +75,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
 
   const [views, preferences] = await Promise.all([loadVisibleRecipeViews(), loadPreferences()]);
   const quantityMode = preferences?.recipeFilters.quantityMode;
+  const targetKcal = defaultTargetKcal(preferences?.recipeFilters);
   const viewById = new Map(views.map((view) => [view.id, view]));
 
   const contributions: ShoppingContribution[] = [];
@@ -89,7 +91,14 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
     });
     if (!view) continue;
     plannedViews.push(view);
-    contributions.push(...shoppingContributions(view, planned.missingIngredientIds, quantityMode));
+    contributions.push(
+      ...shoppingContributions(
+        view,
+        planned.missingIngredientIds,
+        quantityMode,
+        recipeScale(view, view.servings, targetKcal),
+      ),
+    );
   }
 
   // Nyeste planlagte rett øverst (lista lagres i planleggingsrekkefølge).

@@ -4,6 +4,7 @@ import {
   INGREDIENT_CATEGORY_LABELS_NB,
   savedCategoryChoices,
 } from "@etisk-mat/domain";
+import { defaultTargetKcal } from "@/lib/personal-portion";
 import { minimumScores } from "@/lib/recipe-list";
 import { ingredientName, type MenuData } from "../menu-data";
 import { menuTool } from "../tool";
@@ -52,8 +53,10 @@ export const foodProfileTool = menuTool({
       ...(data.recipeFilters.targetKcal
         ? {
             portionSize: {
-              targetKcalPerServing: data.recipeFilters.targetKcal,
-              note: "Hvor store porsjoner brukeren vil ha, ikke et filter. Treff målet med antall porsjoner eller tilbehør, og sammenlign med energyPerServing.",
+              targetKcalPerMeal: data.recipeFilters.targetKcal,
+              note: defaultTargetKcal(data.recipeFilters)
+                ? "Hvor mye brukeren vil ha i et helt måltid, med tilbehør. Porsjonene, prisene og mengdene fra de andre verktøyene er alt tilpasset målet."
+                : "Hvor mye brukeren vil ha i et helt måltid, med tilbehør. Brukeren har ikke valgt å bruke målet i alle oppskrifter, så porsjonene er ikke tilpasset. Sammenlign med energyPerServing.",
             },
           }
         : {}),

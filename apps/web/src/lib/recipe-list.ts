@@ -1,10 +1,12 @@
 import {
+  personalPortionFactor,
   NO_RECIPE_CATEGORIES,
   countRecipeCategories,
   dietSatisfies,
   matchesRecipeCategories,
 } from "@etisk-mat/domain";
 import type {
+  PersonalPortion,
   RecipeAllergens,
   RecipeCategories,
   RecipeCategoryCounts,
@@ -18,7 +20,6 @@ import type {
 import { valueForMoney } from "@etisk-mat/scoring";
 import { displayedRatingAverage, displayedScoreValue, scoreState } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
-import { energyScaleFactor } from "@/lib/energy-scaling";
 import { partitionByExclusions, type ExclusionPrefs } from "@/lib/exclusions";
 import { priceEstimateDisplay } from "@/lib/format-price";
 
@@ -39,7 +40,7 @@ export interface RecipeListItem {
   /** Kr per porsjon uten avrunding, til «Mest for pengene» (`RecipeView.comparablePriceNok`). */
   comparablePriceNok?: number;
   /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
-  energyPerServingKcal: number | null;
+  personalPortion: PersonalPortion | null;
   /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */
   categories?: RecipeCategories;
   scores: Score[];
@@ -145,10 +146,7 @@ function dimensionSortValue(item: RecipeListItem, dimension: ScoreDimension): So
  * midten av de viste endene, så like etiketter («ca. 20—30 kr») gir samme verdi. Null uten pris.
  */
 function displayedPrice(item: RecipeListItem, targetKcal: number | null): number | null {
-  const shown = priceEstimateDisplay(
-    item,
-    energyScaleFactor(targetKcal, item.energyPerServingKcal),
-  );
+  const shown = priceEstimateDisplay(item, personalPortionFactor(targetKcal, item.personalPortion));
   return shown == null ? null : (shown.low + shown.high) / 2;
 }
 
@@ -156,8 +154,8 @@ function displayedPrice(item: RecipeListItem, targetKcal: number | null): number
 function valueForMoneySortValue(item: RecipeListItem, targetKcal: number | null): SortValue | null {
   const ethics = item.scores.find((s) => s.dimension === "ethics");
   // Uten energi kan porsjonen ikke skaleres til kcal-målet, og prisen kan ikke sammenlignes med de andres.
-  if (targetKcal !== null && !item.energyPerServingKcal) return null;
-  const scale = energyScaleFactor(targetKcal, item.energyPerServingKcal);
+  if (targetKcal !== null && !item.personalPortion) return null;
+  const scale = personalPortionFactor(targetKcal, item.personalPortion);
   const value = valueForMoney({
     ethics: ethics?.value,
     nokPerServing: item.comparablePriceNok && item.comparablePriceNok * scale,
