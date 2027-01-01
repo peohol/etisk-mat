@@ -35,6 +35,8 @@ tallene står bare i JSON-en.
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
+Hele måltider, med tilbehør, har [egen fasit](hele-maltider/README.md).
+
 Kunnskap valgte tzatziki, gresk salat og speilegg fordi de er publisert i databasen per 13.12.2026.
 Falafel og rød linsesuppe er publisert i fil-korpuset; fasiten låser linjene, så den gjelder uansett.
 

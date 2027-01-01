@@ -1,26 +1,31 @@
 # Regler for hele måltider
 
-1. januar 2027 · Etisk mat Kunnskap · **Forslag. Ingenting er tatt i bruk før Peder har svart.**
+1. januar 2027 · Etisk mat Kunnskap · **Vedtatt.** Peder sa ja til alle tre valgene 01.01.2027, med presiseringer
+([ADR 20270101-ws1v](../adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)). Mengdegrensene er veiledende til de er prøvd på
+nye oppskrifter (del 6).
 
 Det faglige grunnlaget for leveranse 5 i den [tekniske planen](maltidsplanlegging-teknisk.md): når en rett er en hel middag, hva
 den ellers mangler, og hva som passer til. Hver regel er merket: **[V]** vedtatt før, **[K]** har kilde, **[S]** er vårt skjønn.
 
 ## Kort svar
 
-- **Tre deler gjør en middag hel:** noe mettende, en proteinkilde og grønnsaker.
-- **8 av 20 middagsretter har alle tre.** 11 til blir hele med ett eller to enkle tilbehør: ris, poteter, brød eller råkost.
-  Karrigryten får grønnsaker, men har fortsatt lite protein, og det vises.
-- **Skårene må regnes for hele måltidet**, med tilbehøret. Ellers sammenlignes en kyllingrett uten ris med en annen der risen er med.
+- **Tre deler gjør en middag hel:** noe mettende, en proteinkilde og grønnsaker. Uten ris, poteter eller brød kan den også være hel, når
+  den ellers metter nok.
+- **Vi skiller mellom det som må til og det som anbefales.** Poteter til frikadellene må til for at det skal være en middag. Brokkoli til laksen er et
+  råd brukeren kan fjerne eller bytte.
+- **8 av 20 middagsretter trenger ingenting.** De 12 andre har fått et standardtilbehør og godkjente alternativer (del 4). Alle 12 blir hele.
+- **Skårene regnes for hele måltidet** når måltider sammenlignes. Oppskriftssiden viser rettens egne skårer som før.
 
-## Valgene Peder må ta
+## Det Peder har bestemt
 
-| Valg | Anbefaling | Hva det betyr | Ulempe |
-|---|---|---|---|
-| **1. Skal appen legge til grønnsaker når retten har lite?** | **Ja, som et forslag brukeren kan ta bort.** | Gjelder 9 av 20 middager. Råkost av gulrot koster ca. 3 kr per person. Å kreve grønnsaker ville avvist vanlige retter som laksespagetti. Å la være gir menyer med lite grønt | Noen kroner og litt arbeid mer, og et forslag ikke alle ønsker |
-| **2. Skal tilbehøret telle i skårene når hele middager sammenlignes?** | **Ja. Skåren på oppskriftssiden er som før.** | Formlene endres ikke. De brukes på hele tallerkenen | Samme rett får to skårer: kyllinggryten 59 i dyrevelferd på oppskriften og 72 i måltidet. Skåren stiger uten at dyrene har det bedre |
-| **3. Kan agentene velge tilbehør etter reglene her, uten å spørre om hver rett?** | **Ja. Én foreslår, en annen kontrollerer.** | Gjelder også ris, poteter, brød og råkost uten egen oppskrift, og grensene i del 1 | En fast fullmakt: Peder ser ikke tilbehøret før det er i bruk. Den kan trekkes tilbake |
+| Spørsmål | Svar |
+|---|---|
+| **Grønnsaker når retten har lite** | Legges til som standard. Brukeren kan enkelt fjerne eller bytte dem. Gulrotråkost skal ikke bli standard overalt. Plantebasert protein kan også foreslås når retten har lite protein og det passer |
+| **Skårer når hele måltider sammenlignes** | Tilbehøret teller i alle relevante beregninger, også «Mest for pengene». Rangeringen bruker standardtilbehøret. Brukerens eget måltid bruker det som faktisk er valgt |
+| **Hvem velger tilbehøret** | Agentene har fast fullmakt etter reglene her, med uavhengig kontroll. Hver rett kan ha flere godkjente alternativer, og ett er standard |
+| **Mengdegrensene** | Veiledende inntil videre. En middag kan være hel uten en egen stivelsesrik del |
 
-Valg 1 og 2 er verdivalg. Valg 3 er en ny fullmakt til agentene.
+Om skårene bør måle mengde og ikke bare andel, vurderes for seg i [#1050](https://github.com/peohol/etisk-mat/issues/1050). Det skal ikke forsinke måltidene.
 
 ## 1. Hva mangler retten?
 
@@ -30,7 +35,7 @@ eller kalde, og at hver gruppe gjerne kan være rundt en tredel av tallerkenen
 lest gjennom API-et 01.01.2027). Rådet er skrevet for skoler. At vi bruker det på middag hjemme, er vårt valg [S]. Anbefalingen er
 fra 2015. Kilden oppgir ingen minstemengder per måltid, så grensene under er våre. 75 g grønnsaker er klart mindre enn en tredel av tallerkenen.
 
-| Del | Hva som teller | Nok når retten har, per person [S] |
+| Del | Hva som teller | Veiledende grense, per person [S] |
 |---|---|---|
 | **Mettende** | Poteter, grovt brød, grove kornvarer, fullkornsris og fullkornspasta [K]. Vi godtar også hvit ris, vanlig pasta og loff [S] | Minst 90 kcal, omtrent en halv vanlig porsjon. Panering, strø, brødsmuler i farse og mel til jevning teller ikke |
 | **Protein** | Fisk, kjøtt, egg, ost og annet meieri, bønner, linser, kikerter [K]. Vi regner tofu og annen soya med [S] | Minst én slik kilde, og minst 10 % av energien fra protein |
@@ -39,38 +44,63 @@ fra 2015. Kilden oppgir ingen minstemengder per måltid, så grensene under er v
 10 % er nedre ende av appens [dagsreferanse](../scoring/reference-intake-1.1.0.md) (10–20 %). Den gjelder kostholdet, ikke ett måltid, så
 bruken her er skjønn.
 
+**Må til, eller anbefales?**
+
+| | Når | For brukeren |
+|---|---|---|
+| **Må til for å servere retten som middag** | Retten er ikke en middag alene (`completeFor` har ikke middag) | Hører med. Kan byttes |
+| **Anbefales av hensyn til næring** | Retten kan serveres alene, men har lite grønnsaker eller protein. Grønnsaker til en rett som også trenger noe mettende, er også en anbefaling | Er med som standard. Kan byttes eller fjernes, uten advarsel |
+
 **Slik brukes det**
 
-1. **`completeFor` avgjør fortsatt om retten serveres alene [V].** Det handler om hvordan retten spises, ikke om den er næringsrik. Feltet og
-   betydningen endres ikke.
-2. **Har `completeFor` ikke middag, må noe til.** Delene over sier hva. Har retten litt mettende, men under 400 kcal, fylles det
-   opp til én vanlig porsjon.
-3. **Har `completeFor` middag, men for lite grønnsaker,** legger appen til grønnsaker som forslag (valg 1). Retten er fortsatt et helt måltid uten.
-4. **Lite protein vises som opplysning.** Appen legger ikke til kjøtt, egg eller ost av seg selv.
-5. **Ukjent er ikke «mangler».** Kan delene ikke regnes ut, står det «ikke vurdert».
+1. **`completeFor` avgjør fortsatt om retten serveres alene [V].** Det handler om hvordan retten spises, ikke om den er næringsrik.
+2. **Hel uten stivelse [V].** En rett uten ris, poteter, brød eller lignende kan være en hel middag når den, gjerne med de anbefalte grønnsakene, har minst 400 kcal,
+   veier minst 300 g ferdig (begge fra [porsjonsreferansene](../scoring/portion-reference-1.0.0.md)), har minst 10 % av energien fra protein og minst 75 g grønnsaker [S].
+   Da settes middag i `completeFor`, og appen skal ikke si at noe mettende mangler.
+3. **Ellers må noe mettende til.** Har retten litt fra før, men under 400 kcal, fylles det opp til én vanlig porsjon.
+4. **Lite grønnsaker:** appen legger til grønnsaker som standard. Retten er fortsatt en middag uten.
+5. **Lite protein:** velg først et tilbehør som løser begge deler, som erter. Ellers kan bønner, linser, kikerter eller tofu foreslås når det passer i retten.
+   Appen legger aldri til kjøtt, fisk, egg eller ost av seg selv. Passer ingenting, vises det som en opplysning.
+6. **Grensene er veiledende.** Agenten kan fravike dem med en begrunnelse, og kontrolløren vurderer den.
+7. **Ukjent er ikke «mangler».** Kan delene ikke regnes ut, står det «ikke vurdert».
 
-Reglene gjelder middag først. De kan brukes på lunsj, med ett kjent unntak: osteomeletten er vedtatt som hel lunsj uten noe
-mettende. Frokost og kveldsmat følger bare `completeFor`.
+Sprø laks med panko viser punkt 2: Med brokkoli har den 535 kcal, men bare rundt 265 g mat. Da må poteter til.
+
+Reglene gjelder middag først. De kan brukes på lunsj. Osteomeletten er vedtatt som hel lunsj uten noe mettende. Frokost og kveldsmat følger bare `completeFor`.
 
 ## 2. Hvilket tilbehør passer?
 
-Gå nedover og stopp når plassen er fylt [S]:
+**Standardvalget** finnes ved å gå nedover og stoppe når plassen er fylt [S]:
 
 1. **Det kilden foreslår.** Ett bestemt tilbehør i kilden er allerede en linje i oppskriften [V]. Da legges det ikke til en gang til.
    Er det mindre enn en vanlig porsjon, kan det fylles opp til én.
 2. **Det retten tradisjonelt spises med,** i matkulturen den kommer fra eller på et norsk bord.
 3. **Typen rett:** suppe får brød. Gryte og rett med saus får ris eller poteter. Fisk, kjøttkaker og annet stekt får poteter.
-4. **Grønnsaker:** råkost av gulrot som standard, eller kål når kilden eller tradisjonen peker dit. Salat koster ca. 13 kr per person, gulrot ca. 3 og kål ca. 2.
+
+**Passer flere like godt, veies de slik Peder har bestemt [V]:** smak og matkultur, hva retten mangler av næring, variasjon mellom rettene, lite svinn, pris
+og arbeid. For grønnsaker betyr det i praksis:
+
+- Ikke det retten alt har mye av. Tomatsaus får noe annet enn tomat.
+- Noe friskt til det stekte og fete, noe som kan vendes inn i gryte og saus.
+- Ingen grønnsak er standard på mer enn en fjerdedel av rettene som får grønnsaker.
+- Frosne erter og kål gir lite svinn. Salat er dyrest og holder kortest, og er derfor bare et alternativ.
+
+**Flere alternativer [V]**
+
+- Hver del har høyst ett standardvalg og gjerne to til fire godkjente alternativer. Alternativene skal passe like naturlig, ikke bare være mulige.
+- Er retten uten gluten, skal minst ett alternativ til det mettende også være det.
+- Hvert alternativ skal gi et måltid som oppfyller de samme reglene som standardvalget.
+- Standardvalget velges aldri for å få bedre skår.
 
 **Alltid**
 
 - Bare det som mangler, og høyst ett tilbehør per del.
-- Én vanlig porsjon per person [V]: 55 g tørr ris (160 g kokt), 170 g poteter, 80 g brød eller 100 g grønnsaker.
-- Tilbehøret må tåle de samme kravene som retten. Er middagen uten gluten, velges poteter eller ris, ikke brød. Allergener i én del gjelder hele måltidet.
+- Én vanlig porsjon per person: 55 g tørr ris (160 g kokt), 75 g tørr pasta (195 g kokt), 170 g poteter, 80 g brød, ett pitabrød på 75 g eller 100 g grønnsaker.
+  **Halv porsjon grønnsaker** når retten alt har minst 50 g [S].
+- Tilbehøret må tåle de samme kravene som retten. Allergener i én del gjelder hele måltidet.
 - Med tilbehøret skal middagen være innenfor 400–800 kcal [V]. Retter som alt er vurdert som hele og har et godtatt avvik, får ikke noe lagt til for energiens skyld.
-- **Hver rett har ett lagret standardtilbehør per del,** valgt av en agent og kontrollert av en annen. Det velges etter reglene her, aldri for å få
-  bedre skår. Brukeren kan bytte det.
 - Grovt brød og fullkorn foretrekkes når vi har tall for dem [K].
+- Brukeren ser ett forslag, ikke en liste. Alternativene vises først når brukeren vil bytte.
 
 **To oppskrifter sammen** kan godkjennes når delene samlet fyller alle tre gruppene, energien er innenfor, og en agent har lest begge
 fremgangsmåtene og funnet at tid, ovn og plater går opp. En annen kontrollerer. Endres en del vesentlig, vurderes den på nytt.
@@ -92,55 +122,84 @@ skilte mellom det som må til og det som anbefales.
 
 I dag skiller det 14 poeng i dyrevelferd mellom de to kyllingrettene. Med ris til begge skiller det ett.
 
-**Anbefaling**
+**Regler [V]**
 
 1. **Sammenlign hele måltider med hele måltider.** Regn næring, pris, klima, dyrevelferd og etikk fra alle ingrediensene i retten og tilbehøret, med
-   dagens formler, som om tilbehøret var linjer i oppskriften. Aldri gjennomsnittet av to ferdige skårer.
+   dagens formler, også i «Mest for pengene», som om tilbehøret var linjer i oppskriften. Aldri gjennomsnittet av to ferdige skårer.
 2. **Oppskriftssiden viser rettens egen skår som før.** Et måltid får sin egen, merket med hva som er med: «med ris».
-3. **Bare det lagrede standardtilbehøret brukes i rangeringen,** alltid med én vanlig porsjon. Siste rad viser hvorfor: en ekstra porsjon ris gir 7 poeng uten at et eneste dyr har det bedre.
+3. **Bare standardtilbehøret brukes i rangeringen,** med mengden i del 4. Siste rad viser hvorfor: en ekstra porsjon ris gir 7 poeng uten at et eneste dyr har det bedre.
 4. **Appen bytter aldri tilbehør for å løfte en rett.** Et bytte kan flytte enkelte skårer 5–8 poeng: Kyllinggryten får 55 i miljø med ris og 60 med
    poteter, og lysingen 62 og 70.
-5. **Tar brukeren bort eller bytter tilbehør, regnes måltidet på nytt** med det som faktisk er med, også merkingen. Uten råkosten faller etikken 2–5
-   poeng, så den gamle skåren kan ikke bli stående.
+5. **Tar brukeren bort eller bytter tilbehør, regnes måltidet på nytt** med det som faktisk er med, også merkingen. Uten grønnsakene faller etikken
+   inntil 7 poeng, så den gamle skåren kan ikke bli stående.
 
 **Det dette ikke løser.** Skåren måler andel, ikke mengde. Ved samme energi er det rettferdig. Er måltidene ulikt store, kan et stort måltid ha
-mer fra dyr og likevel samme skår. Mengden kjøtt og fisk bør derfor vises ved siden av. Om selve skåren også bør se på mengden, er et
-eget spørsmål om skåremodellen. Vi foreslår ingen endring nå, og menyene trenger ikke å vente på det.
+mer fra dyr og likevel samme skår. Mengden kjøtt og fisk bør derfor vises ved siden av. Om selve skåren bør endres, vurderes i
+[#1050](https://github.com/peohol/etisk-mat/issues/1050), og menyene venter ikke på det.
 
-## 4. Prøvd på rettene på nettstedet
+## 4. Tilbehør til rettene på nettstedet
 
-20 av de 38 rettene er hovedretter til middag. Regnet med appens egen beregning 01.01.2027 (commit `ca55cd3`), per person. Råkost er 100 g gulrot, men
-kål til frikadellene, fordi kilden foreslår rødkål. Brød er regnet som loff. I parentes: uten tilbehør.
+20 av de 38 rettene er hovedretter til middag. Regnet med appens egen beregning 01.01.2027 (commit `293e435d`), per person, med standardvalget. I parentes: uten tilbehør.
+Alle tall for alternativene er også regnet ut, og alle gir en hel middag. Brød er regnet som loff.
 
-**Hele middager uten tilbehør (8):** auberginepanne, fiskegryte, kikertgryte, kylling i folie, lasagne, pasta med spinat, pasta med svarte
+**Trenger ingenting (8):** auberginepanne, fiskegryte, kikertgryte, kylling i folie, lasagne, pasta med spinat, pasta med svarte
 bønner og ris med svarte bønner.
 
-| Rett | Mangler | Legg til | kcal | Kroner | Dyrevelferd | Etikk |
-|---|---|---|---:|---:|---:|---:|
-| Italiensk kyllinggryte | mettende | ris | 557 (368) | 63 (62) | 72 (59) | 65 (61) |
-| Lysing med urter | mettende | poteter | 437 (301) | 85 (79) | 85 (78) | 78 (73) |
-| Rød linsesuppe | mettende | brød | 442 (238) | 13 (7) | 100 (100) | 82 (83) |
-| Frikadeller | mettende, grønnsaker | poteter, kålråkost | 541 (378) | 49 (42) | 72 (61) | 64 (50) |
-| Sprø laks med panko | mettende, grønnsaker | poteter, råkost | 670 (509) | 72 (63) | 62 (52) | 64 (51) |
-| Frittata med asparges | mer mettende, grønnsaker | 40 g brød til, råkost | 452 (325) | 41 (35) | 83 (77) | 73 (67) |
-| Laks med chilisaus og ris | grønnsaker (63 g) | råkost | 628 (603) | 47 (44) | 72 (70) | 66 (62) |
-| Spagetti med laks | grønnsaker (22 g) | råkost | 673 (648) | 42 (39) | 71 (69) | 65 (61) |
-| Koshary | grønnsaker (50 g) | råkost | 464 (439) | 13 (10) | 100 (100) | 84 (82) |
-| Ris med tofu | grønnsaker (0 g) | råkost | 589 (564) | 29 (26) | 100 (100) | 75 (71) |
-| Falafel | grønnsaker (29 g) | råkost | 567 (542) | 19 (17) | 100 (100) | 84 (82) |
-| Karrigryte med potet | grønnsaker (15 g), lite protein | råkost | 462 (437) | 15 (12) | 100 (100) | 80 (77) |
+**Må til for at retten skal være en middag**
 
-Frittataen har alt 40 g brød per person, så den fylles opp til 80 g. Kilden foreslår frukt, som også fyller grønnsaksdelen. Retten er regnet med gulrot fordi vi ikke har tall for en bestemt frukt.
+| Rett | Standard | Alternativer | Hvorfor |
+|---|---|---|---|
+| Italiensk kyllinggryte | ris | pasta, poteter, brød | Tomatsaus trenger noe som tar den opp. Ris er lettest til en saktekoker |
+| Lysing med urter | poteter | ris, brød | Vanlig til hvit fisk. Salaten er alt i retten |
+| Rød linsesuppe | brød | pitabrød, ris | Suppe får brød. Ris gir et valg uten gluten |
+| Frikadeller | poteter | brød | Kilden sier kokte poteter |
+| Sprø laks med panko | poteter | ris | Vanlig til ovnsbakt laks |
+| Frittata med asparges | 40 g brød til | 85 g poteter | Kilden serverer med brød, og retten har alt 40 g |
+
+**Anbefales, og kan fjernes**
+
+| Rett (grønnsaker i retten) | Standard | Alternativer | Hvorfor |
+|---|---|---|---|
+| Frikadeller (40 g) | kål | agurk, erter, gulrot | Kilden sier rødkål, som vi mangler tall for. Vanlig kål er nærmest |
+| Sprø laks med panko (0 g) | brokkoli | erter, agurk, gulrot | Kan stekes på samme brett |
+| Frittata med asparges (35 g) | tomat | salat, agurk | Klassisk til italiensk eggerett, og krever lite arbeid |
+| Laks med chilisaus og ris (63 g) | 50 g agurk | 50 g brokkoli, 50 g kål | Kjølig og sprøtt til sterk saus. Retten har alt gulrot og erter |
+| Spagetti med laks (22 g) | spinat | brokkoli, erter, salat | Kan vendes rett i den varme sausen |
+| Koshary (50 g) | 50 g agurk | 50 g kål, 50 g salat | Friskt til en tung rett som alt har tomatsaus |
+| Ris med tofu (0 g) | brokkoli | spinat, gulrot, agurk | Kan stekes i pannen etter tofuen |
+| Falafel (29 g) | tomat | agurk, kål, salat | Vanlig i pitabrød med falafel |
+| Karrigryte med potet (15 g, lite protein) | erter | spinat, brokkoli | Potet og erter i karri er en klassisk indisk rett. Ertene gir også proteinet retten mangler: fra 9 til 12 % |
+
+**Hele måltidet med standardvalget**
+
+| Rett | kcal | Kroner | Dyrevelferd | Etikk |
+|---|---:|---:|---:|---:|
+| Italiensk kyllinggryte | 557 (368) | 63 (62) | 72 (59) | 65 (61) |
+| Lysing med urter | 437 (301) | 85 (79) | 85 (78) | 78 (73) |
+| Rød linsesuppe | 442 (238) | 13 (7) | 100 (100) | 82 (83) |
+| Frikadeller | 541 (378) | 49 (42) | 72 (61) | 64 (50) |
+| Sprø laks med panko | 671 (509) | 78 (63) | 62 (52) | 64 (51) |
+| Frittata med asparges | 439 (325) | 44 (35) | 83 (77) | 72 (67) |
+| Laks med chilisaus og ris | 607 (603) | 49 (44) | 71 (70) | 64 (62) |
+| Spagetti med laks | 665 (648) | 42 (39) | 70 (69) | 66 (61) |
+| Koshary | 444 (439) | 16 (10) | 100 (100) | 83 (82) |
+| Ris med tofu | 590 (564) | 35 (26) | 100 (100) | 76 (71) |
+| Falafel | 554 (542) | 23 (17) | 100 (100) | 84 (82) |
+| Karrigryte med potet | 502 (437) | 17 (12) | 100 (100) | 83 (77) |
+
+Gulrot er standard på ingen av rettene. Brokkoli, tomat og agurk er standard på to hver, kål, spinat og erter på én. Kilden til frittataen foreslår frisk frukt. Det er ikke én
+bestemt vare, så det kan ikke regnes med.
+
+Tre av måltidene er [regnet for hånd](../scoring/fasit/hele-maltider/README.md) fra kildetallene: kyllinggryten, frikadellene og karrigryten.
 
 **Det prøven viser**
 
 - **Reglene treffer det som alt er vurdert.** De seks rettene der det mettende mangler eller er for lite, er de samme seks som ikke er hele middager i `completeFor`.
-- **Alle 12 havner mellom 400 og 800 kcal** med tilbehøret.
+- **Alle 12 havner mellom 400 og 800 kcal** med tilbehøret, også med hvert av alternativene. Lavest er frittata med poteter og agurk, 402 kcal.
 - **Grensen for mettende er lite følsom.** Når panering og brødsmuler holdes utenfor, har ingen av rettene mellom 1 og 101 kcal fra slike varer.
 - **Grensen for grønnsaker betyr mer.** Med 60 g ville 8 retter trengt grønnsaker, med 100 g ville 10.
-- **Protein målt i gram ble forkastet.** Et krav om 15 g ville stoppet fire belgvekstretter. Andelen på 10 % slår bare ut for karrigryten
-  (9 % alene, 8 % med råkost).
-- Få av dagens småretter gir en hel grønnsaksporsjon. Derfor trengs råkost uten oppskrift.
+- **Protein målt i gram ble forkastet.** Et krav om 15 g ville stoppet fire belgvekstretter. Andelen på 10 % slår bare ut for karrigryten.
+- Få av dagens småretter gir en hel grønnsaksporsjon. Derfor trengs enkle grønnsaker uten oppskrift.
 
 **Tre kombinasjoner av to eller flere oppskrifter.** Tidene er ikke kontrollert, så ingen er godkjent.
 
@@ -152,20 +211,52 @@ Frittataen har alt 40 g brød per person, så den fylles opp til 80 g. Kilden fo
 
 ## 5. Sikkerhet og svakheter
 
-- Grensene 75 g, 90 kcal og 10 % er satt med kjennskap til de samme 20 rettene. De bør prøves på nye retter.
+- Grensene 75 g, 90 kcal og 10 % er satt med kjennskap til de samme 20 rettene. De er derfor bare veiledende til de er prøvd på nye retter (del 6).
 - Grønnsaker er målt i rå gram, og tomatpuré teller med sin egen vekt. Det gjør tallene litt usikre.
 - Forskjeller på noen få poeng i skår er mindre enn usikkerheten og skal ikke fremheves.
 - Loff er brukt i utregningen fordi grovt brød ikke finnes som ingrediens hos oss. Anbefalingen er grovt brød.
 - Det er enklere å fylle delene enn å lage en god middag. Derfor leser agenten retten og avgjør hva som passer, og en annen kontrollerer.
 
-## 6. Hva Dev trenger hvis Peder sier ja
+## 6. Prøving på nye oppskrifter
 
-| Behov | Hvem |
-|---|---|
-| Hvilken del hver ingrediens hører til. Kategoriene holder ikke: potet står som grønnsak, og tofu som «annet» | Kunnskap lager lista, Dev lager feltet |
-| `servedWith` må skille mellom det retten **trenger** og det som **anbefales**, og gjelde et bestemt måltid | Dev |
-| Hvert tilbehør må peke på en ingrediens med pris, klima og næring. I dag har det bare energi. «Salat eller andre grønnsaker» må bli en bestemt vare | Dev, Kunnskap velger varene |
-| Tillegg til [ADR 20270101-h4x4](../adr/20270101-h4x4-standardporsjoner-ved-siden-av-kildens-antall.md) punkt 7 ved ja til valg 2. I dag teller «Passer med» bare i kontrollen | Dev |
-| Grovt brød som ingrediens med alle tall | Kunnskap |
-| Tilbehør på de tre rettene der vurderingen nå endres: laks med chilisaus får råkost, frittata får mer brød, og lasagne trenger ikke salat | Kunnskap, etter svaret |
-| Håndregnet fasit for kyllinggryte med ris, frikadeller med poteter og råkost, og linsesuppe med bruschetta | Kunnskap, etter svaret |
+Grensene regnes ikke som ferdige før de er prøvd på retter de ikke ble laget av.
+
+1. **Prøv på de ti første nye middagene.** Agenten leser oppskriften og noterer selv, før den ser kodens svar: må noe til, hva anbefales, og er den
+   en hel middag? Så sammenlignes de to. Kontrolløren gjør det samme uten å ha sett det første svaret.
+2. **Noter hver uenighet** med grunn: feil grense, feil gruppe på en ingrediens, eller en rett som er et reelt unntak.
+3. **Er agent og kode uenige om samme grense i to eller flere av de ti rettene,** lages et forslag til ny grense med tall for alle middagene. Peder avgjør det. Én uenighet
+   løses med en begrunnelse på retten.
+4. **Etter ti retter** skrives resultatet her, og grensene foreslås som ferdige eller endret.
+
+**Første prøve, 01.01.2027.** To middagsretter ligger i filene uten å være på nettstedet, og var ikke med da grensene ble laget:
+
+| Rett | Koden sier | Vår vurdering |
+|---|---|---|
+| Rød linsegryte med gulrot | 237 kcal, mangler noe mettende | Enig. Trenger ris |
+| Krydret tomatsuppe | 891 kcal, 3 % protein, mangler noe mettende | Enig i at den ikke er en god middag. Med brød blir den over 800 kcal, så porsjonen må vurderes først |
+
+## 7. Hvem gjør hva
+
+| Oppgave | Hvem | Status |
+|---|---|---|
+| Datafelt for «må til», «anbefales», standard og alternativer | Dev | I arbeid |
+| Tilbehøret i kalender, handleliste, rangering og «Mest for pengene» | Dev | Gjenstår |
+| Ikke si at noe mettende mangler når retten er vurdert som en hel middag uten | Dev | Gjenstår |
+| Nye tilbehør som kan regnes med (under) | Dev legger dem inn | Gjenstår |
+| Legge tilbehøret i del 4 inn på rettene | Kunnskap | Når datafeltet er klart |
+| Mulighet for å opprette en ingrediens som bare brukes som tilbehør, så grovt brød og rødkål kan få tall | Dev | Gjenstår. Nye ingredienser kommer i dag bare fra oppskrifter |
+| Prøve grensene på nye oppskrifter | Kunnskap | I gang, 2 av ca. 12 |
+| Mengde eller andel i skårene, [#1050](https://github.com/peohol/etisk-mat/issues/1050) | Kunnskap | Senere |
+
+**Nye tilbehør som trengs.** Ris, poteter, brød, revet gulrot og revet kål finnes fra før. Grønnsaker veies rå, og matvaren er den ingrediensen selv bruker.
+
+| Tilbehør | Spist mengde | Matvare i Matvaretabellen | Regnes av | Del |
+|---|---:|---|---|---|
+| pasta | 195 g | 05.130 | 75 g `ing-pasta` | mettende |
+| pitabrød | 75 g | 05.188 | 75 g `ing-mvt-pitabrod` | mettende |
+| brokkoli | 100 g | 06.748 | 100 g `ing-mvt-brokkoli` | grønnsaker |
+| erter | 100 g | 06.027 | 100 g `ing-frosne-erter` | grønnsaker |
+| spinat | 100 g | 06.064 | 100 g `ing-spinat` | grønnsaker |
+| agurk | 100 g | 06.010 | 100 g `ing-mvt-agurk` | grønnsaker |
+| tomat | 100 g | 06.754 | 100 g `ing-mvt-tomat` | grønnsaker |
+| salat | 100 g | 06.058 | 100 g `ing-salat` | grønnsaker |

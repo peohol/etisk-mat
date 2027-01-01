@@ -1,0 +1,124 @@
+{
+  "preparedBy": "Kunnskap, 01.01.2027",
+  "tolerance": {
+    "relative": 0.001
+  },
+  "welfareTolerance": 0.1,
+  "meals": [
+    {
+      "recipeSlug": "italiensk-kyllinggryte-med-tomat-og-sopp",
+      "servings": 4,
+      "additions": [
+        {
+          "ingredientId": "ing-kokt-ris",
+          "gramsPerServing": 55
+        }
+      ],
+      "perServing": {
+        "kcal": {
+          "value": 557.017875,
+          "source": "Rettens egen fasit (italiensk-kyllinggryte-med-tomat-og-sopp.json); Matvaretabellen 05.212",
+          "calculation": "368,367875 + 55 × 343 ÷ 100 = 557,017875"
+        },
+        "g_protein": {
+          "value": 59.87735,
+          "source": "Rettens egen fasit (italiensk-kyllinggryte-med-tomat-og-sopp.json); Matvaretabellen 05.212",
+          "calculation": "55,58735 + 55 × 7,8 ÷ 100 = 59,87735"
+        },
+        "kg_co2e": {
+          "value": 3.090787,
+          "source": "Rettens egen fasit (italiensk-kyllinggryte-med-tomat-og-sopp.json); Poore & Nemecek (2018) Rice",
+          "calculation": "2,846037 + 55 × 4,45 ÷ 1000 = 3,090787"
+        },
+        "nok": {
+          "value": 63.224786,
+          "source": "Rettens egen fasit (italiensk-kyllinggryte-med-tomat-og-sopp.json); «Middagsris 2kg First Price», 17,95 kr/kg (prisrad 76cf1fb1)",
+          "calculation": "62,237536 + 55 × 17,95 ÷ 1000 = 63,224786"
+        },
+        "welfare": {
+          "value": 71.81,
+          "source": "welfare-recipe@2.1.0: V = 100 · (Σ c·√(v/100) ÷ Σ c)², planter har v = 100. Dyrenes skår: kylling 46,5",
+          "calculation": "Tap = 1068,93 × (1 − √0,465) = 340,02; 100 × (1 − 340,02 ÷ 2228,07)² = 71,81"
+        }
+      }
+    },
+    {
+      "recipeSlug": "frikadeller-av-kalv-og-svin",
+      "servings": 4,
+      "additions": [
+        {
+          "ingredientId": "ing-mvt-potet",
+          "gramsPerServing": 170
+        },
+        {
+          "ingredientId": "ing-mvt-hodekal",
+          "gramsPerServing": 100
+        }
+      ],
+      "perServing": {
+        "kcal": {
+          "value": 541.0865,
+          "source": "Rettens egen fasit (frikadeller-av-kalv-og-svin.json); Matvaretabellen 06.004; Matvaretabellen 06.037",
+          "calculation": "378,0865 + 170 × 80 ÷ 100 + 100 × 27 ÷ 100 = 541,0865"
+        },
+        "g_protein": {
+          "value": 33.3351,
+          "source": "Rettens egen fasit (frikadeller-av-kalv-og-svin.json); Matvaretabellen 06.004; Matvaretabellen 06.037",
+          "calculation": "28,9051 + 170 × 1,9 ÷ 100 + 100 × 1,2 ÷ 100 = 33,3351"
+        },
+        "kg_co2e": {
+          "value": 3.149113,
+          "source": "Rettens egen fasit (frikadeller-av-kalv-og-svin.json); Poore & Nemecek (2018) Potatoes; Poore & Nemecek (2018) Brassicas",
+          "calculation": "3,019913 + 170 × 0,46 ÷ 1000 + 100 × 0,51 ÷ 1000 = 3,149113"
+        },
+        "nok": {
+          "value": 49.437174,
+          "source": "Rettens egen fasit (frikadeller-av-kalv-og-svin.json); «Potet 2kg Asterix», 27,45 kr/kg (prisrad f1f89632), spiselig andel 82 % (Matvaretabellen 06.004); «Hodekål Norge, 1,3 kg», 17,31 kr/kg (prisrad f74b7a77), spiselig andel 92 % (Matvaretabellen 06.037)",
+          "calculation": "41,864799 + 170 ÷ 0,82 × 27,45 ÷ 1000 + 100 ÷ 0,92 × 17,31 ÷ 1000 = 49,437174"
+        },
+        "welfare": {
+          "value": 72.1,
+          "source": "welfare-recipe@2.1.0: V = 100 · (Σ c·√(v/100) ÷ Σ c)², planter har v = 100. Dyrenes skår: kalv 51,75, svin 49,45, egg 62, smør 58,5",
+          "calculation": "Tap = 492,5 × (1 − √0,5175) + 405 × (1 − √0,4945) + 81,95 × (1 − √0,62) + 215,76 × (1 − √0,585) = 326,57; 100 × (1 − 326,57 ÷ 2164,35)² = 72,10"
+        }
+      }
+    },
+    {
+      "recipeSlug": "karrigryte-med-potet-og-kikerter",
+      "servings": 5,
+      "additions": [
+        {
+          "ingredientId": "ing-frosne-erter",
+          "gramsPerServing": 100
+        }
+      ],
+      "perServing": {
+        "kcal": {
+          "value": 501.564,
+          "source": "Rettens egen fasit (karrigryte-med-potet-og-kikerter.json); Matvaretabellen 06.027",
+          "calculation": "436,564 + 100 × 65 ÷ 100 = 501,564"
+        },
+        "g_protein": {
+          "value": 14.6584,
+          "source": "Rettens egen fasit (karrigryte-med-potet-og-kikerter.json); Matvaretabellen 06.027",
+          "calculation": "9,7584 + 100 × 4,9 ÷ 100 = 14,6584"
+        },
+        "kg_co2e": {
+          "value": 0.478102,
+          "source": "Rettens egen fasit (karrigryte-med-potet-og-kikerter.json); Poore & Nemecek (2018) Other Vegetables",
+          "calculation": "0,425102 + 100 × 0,53 ÷ 1000 = 0,478102"
+        },
+        "nok": {
+          "value": 16.689868,
+          "source": "Rettens egen fasit (karrigryte-med-potet-og-kikerter.json); «Erter 350g First Price», 14,9 kr for 350 g = 42,5714 kr/kg (prisrad bca9adaf)",
+          "calculation": "12,432726 + 100 × 42,571429 ÷ 1000 = 16,689868"
+        },
+        "welfare": {
+          "value": 100.0,
+          "source": "welfare-recipe@2.1.0: V = 100 · (Σ c·√(v/100) ÷ Σ c)², planter har v = 100. Dyrenes skår: ingen dyr i måltidet",
+          "calculation": "100 × 1² = 100"
+        }
+      }
+    }
+  ]
+}
