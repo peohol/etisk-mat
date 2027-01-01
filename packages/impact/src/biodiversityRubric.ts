@@ -161,6 +161,11 @@ const CATEGORY_RISK: Partial<Record<IngredientCategory, BiodiversitySuggestion>>
   fett_olje: { risk: "low", commodity: "vegetabilsk olje (temperert)" },
 };
 
+/** Tropiske varer og blandinger der oljen er ukjent: kategorien kan ikke si at risikoen er lav (#1112). */
+const NO_CATEGORY_FALLBACK = /\b(?:kokos|margarin|bremykt|brelett|matfett|matlagingsfett|frityr)/;
+/** Smør og ghee ligger blant spisefettet i Matvaretabellen, men er ikke planteolje. */
+const DAIRY_FAT = new RegExp(`\\b(?:smor|ghee)${NORWEGIAN_INFLECTION_SUFFIX}`);
+
 /**
  * @param pooreNemecekProduct det allerede valgte P&N-produktet (sterkest signal; anbefalt).
  */
@@ -187,7 +192,10 @@ export function suggestBiodiversityRisk(
   for (const [pattern, risk, commodity] of FOLDED_KEYWORD_RISK) {
     if (pattern.test(normalized)) return { risk, commodity };
   }
-  if (category) {
+  const unsafe =
+    NO_CATEGORY_FALLBACK.test(normalized) ||
+    (category === "fett_olje" && DAIRY_FAT.test(normalized));
+  if (category && !unsafe) {
     const fallback = CATEGORY_RISK[category];
     if (fallback) return fallback;
   }

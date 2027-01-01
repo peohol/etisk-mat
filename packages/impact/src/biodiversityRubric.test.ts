@@ -96,6 +96,19 @@ describe("suggestBiodiversityRisk (ADR 0076)", () => {
     expect(suggestBiodiversityRisk("røde linser", "belgfrukt")?.risk).toBe("low");
   });
 
+  it("gir ikke ghee, smør, kokos og margarin lav risiko som temperert planteolje (#1112)", () => {
+    for (const name of ["ghee", "smør"]) {
+      expect(suggestBiodiversityRisk(name, "meieri")?.risk, name).toBe("moderate");
+      expect(suggestBiodiversityRisk(name, "fett_olje"), name).toBeUndefined();
+    }
+    for (const name of ["kokosolje", "margarin", "frityrolje"]) {
+      expect(suggestBiodiversityRisk(name, "fett_olje"), name).toBeUndefined();
+    }
+    expect(suggestBiodiversityRisk("kokosmel", "nøtter_frø")).toBeUndefined();
+    expect(suggestBiodiversityRisk("soyamel", "belgfrukt")?.risk).toBe("very_high");
+    expect(suggestBiodiversityRisk("linfrøolje", "fett_olje")?.risk).toBe("low");
+  });
+
   it("returnerer undefined når ingenting passer trygt (→ review)", () => {
     expect(suggestBiodiversityRisk("safran", "krydder_urter")).toBeUndefined();
     expect(suggestBiodiversityRisk("noe ukjent")).toBeUndefined();

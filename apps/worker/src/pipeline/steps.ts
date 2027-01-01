@@ -963,19 +963,23 @@ export async function runDedupStep(
 
 /**
  * Bygger kanoniseringsreferansene for en oppskrift: én per DISTINKT ingredientId, med kildens
- * ingredienslinjer som kontekst når linjene er posisjonsjusterte (samme antall som i ekstraktet –
- * slik standardiserings-prompten krever). Ellers refereres bare id-en.
+ * ingredienslinjer som kontekst. Linjens egne `sourceLines` gjelder når oppskriften har dem, for
+ * rekkefølgen kan være en annen enn i kilden (#1112). Eldre oppskrifter uten dem kobles på plassen når
+ * antallet er det samme som i ekstraktet. Ellers refereres bare id-en.
  */
 export function recipeCanonicalizationReferences(
   recipe: Pick<Recipe, "ingredients">,
   extract: Pick<ExtractedRecipe, "ingredientLines">,
 ): { recipeIngredientId: string; sourceLines: string[] }[] {
-  const aligned = recipe.ingredients.length === extract.ingredientLines.length;
+  const aligned =
+    recipe.ingredients.length === extract.ingredientLines.length &&
+    recipe.ingredients.every((line) => line.sourceLines === undefined);
   const byId = new Map<string, string[]>();
   recipe.ingredients.forEach((line, index) => {
     const sourceLines = byId.get(line.ingredientId) ?? [];
-    const sourceLine = aligned ? extract.ingredientLines[index] : undefined;
-    if (sourceLine !== undefined) sourceLines.push(sourceLine);
+    const own =
+      line.sourceLines ?? (aligned ? extract.ingredientLines.slice(index, index + 1) : []);
+    sourceLines.push(...own.filter((sourceLine) => !sourceLines.includes(sourceLine)));
     byId.set(line.ingredientId, sourceLines);
   });
   return [...byId.entries()].map(([recipeIngredientId, sourceLines]) => ({

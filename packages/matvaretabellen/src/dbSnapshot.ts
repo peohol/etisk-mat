@@ -234,12 +234,7 @@ export function nutritionSnapshotData(
       slug: slugify(snapshot.ingredientName) || "ingrediens",
       canonicalName: snapshot.ingredientName,
       // Gruppene i `inferCategory` er Matvaretabellens. Kategorien brukes ikke videre herfra.
-      category:
-        table === MATVARETABELLEN_TABLE
-          ? inferCategory({ foodGroupId: snapshot.row.raw.foodGroupId } as Parameters<
-              typeof inferCategory
-            >[0])
-          : "annet",
+      category: table === MATVARETABELLEN_TABLE ? inferCategory(snapshot.row.raw) : "annet",
       rationale: snapshot.rationale,
     },
     key,

@@ -134,6 +134,25 @@ describe("inferCategory", () => {
     expect(inferCategory(buildApiFood({ foodGroupId }))).toBe(category);
   });
 
+  // Navn og grupper er lest av Matvaretabellens egen liste 1.1.2027 (#1112).
+  it.each([
+    ["Kikertmel", "5.1", "belgfrukt"],
+    ["Kikertmel, økologisk", "5.1", "belgfrukt"],
+    ["Soyamel, med mindre fett", "5.1", "belgfrukt"],
+    ["Mandelmel", "5.1", "nøtter_frø"],
+    ["Kokosmel", "5.1", "nøtter_frø"],
+    ["Potetmel, potetstivelse", "5.1", "annet"],
+    ["Rugmel, siktet", "5.1", "korn"],
+    ["Havremel", "5.1", "korn"],
+    ["Ghee", "8.1", "meieri"],
+    ["Smør, usaltet", "8.1", "meieri"],
+    ["Ghee, vegetabilsk", "8.1", "fett_olje"],
+    ["Margarin, myk", "8.1", "fett_olje"],
+    ["Rapsolje", "8.2", "fett_olje"],
+  ])("gir %s (gruppe %s) kategorien til råvaren: %s", (foodName, foodGroupId, category) => {
+    expect(inferCategory(buildApiFood({ foodName, foodGroupId }))).toBe(category);
+  });
+
   // Et for godt gjett hever helseskåren (grønnsak og frukt gir 88, «annet» 50), så blandede grupper
   // gjettes ikke, men meldes til vurdering.
   it.each([

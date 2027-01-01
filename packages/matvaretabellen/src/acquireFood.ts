@@ -119,12 +119,30 @@ const FOOD_GROUP_CATEGORY: Readonly<Record<string, IngredientCategory>> = {
 };
 
 /**
+ * Varene i en ellers ensartet gruppe som er noe annet enn resten (#1112). Mel følger råvaren, og smør og
+ * ghee er meieri selv om de ligger blant spisefettet. Vegetabilsk ghee er planteolje.
+ */
+const FOOD_NAME_CATEGORY: Readonly<
+  Record<string, ReadonlyArray<readonly [RegExp, IngredientCategory]>>
+> = {
+  "05.1": [
+    [/^(?:kikert|linse|bønne|erte|soya|lupin)mel\b/, "belgfrukt"],
+    [/^(?:mandel|kokos)mel\b/, "nøtter_frø"],
+    [/^potetmel\b/, "annet"],
+  ],
+  "08.1": [[/^(?:smør|ghee)\b(?!.*vegetabilsk)/, "meieri"]],
+};
+
+/**
  * Utleder kategori fra matvaregruppen. Matvaretabellen oppgir gruppen både som «6.2» og «06.2», så
  * hovedgruppen null-paddes til to sifre. Ukjente og blandede grupper gir «annet» (krever vurdering).
  */
-export function inferCategory(food: ApiFood): IngredientCategory {
+export function inferCategory(food: Pick<ApiFood, "foodGroupId" | "foodName">): IngredientCategory {
   const [main = "", sub] = food.foodGroupId.split(".");
   const mainGroup = main.padStart(2, "0");
+  const name = food.foodName.toLowerCase().normalize("NFC");
+  const named = FOOD_NAME_CATEGORY[`${mainGroup}.${sub}`]?.find(([pattern]) => pattern.test(name));
+  if (named) return named[1];
   return FOOD_GROUP_CATEGORY[`${mainGroup}.${sub}`] ?? FOOD_GROUP_CATEGORY[mainGroup] ?? "annet";
 }
 

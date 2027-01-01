@@ -43,6 +43,7 @@ const INGREDIENTS_BY_GROUP: Record<FoodGroup, readonly string[]> = {
     "ing-mvt-hvetemel",
     // Meieri som gir fett og ikke protein.
     "ing-mvt-smor",
+    "ing-mvt-ghee",
     "ing-mvt-kremflote",
     "ing-mvt-matflote",
     "ing-creme-fraiche",
