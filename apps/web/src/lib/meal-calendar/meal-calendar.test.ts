@@ -4,7 +4,7 @@ import type { RecipeListItem } from "@/lib/recipe-list";
 import type { RecipeView } from "@/lib/recipe-data";
 import { formatDay, relativeDay, todayInNorway } from "./dates";
 import { frontPageDishes, toCalendarDishes, type CalendarDish } from "./server";
-import { recipeSnapshot } from "./snapshot";
+import { FIGURE_COLUMNS, recipeSnapshot, snapshotFigures } from "./snapshot";
 
 vi.mock("server-only", () => ({}));
 
@@ -123,5 +123,63 @@ describe("oppskriftsversjonen", () => {
         ingredients: [{ ingredientId: "ing-kikerter" }, { ingredientId: "ing-kokt-ris" }],
       },
     });
+  });
+});
+
+describe("tallene fra en lagret rett", () => {
+  const climate = (amountPerServing: number, partial = false) => [
+    { label: "Klimagassutslipp", unit: "kg_co2e" as const, amountPerServing, partial },
+  ];
+  /** Svaret databasen gir når `FIGURE_COLUMNS` hentes fra innholdet. */
+  const figuresOf = (view: Partial<RecipeView>, meal?: Partial<RecipeView>) => {
+    const scored = { scores: [], ...view } as unknown as RecipeView;
+    const { fingerprint, recipeId, content } = recipeSnapshot(
+      { ...scored, id: "rec-falafel", servings: 4 },
+      meal && { additions: [], view: { ...scored, ...meal } as RecipeView },
+    );
+    const stored = JSON.parse(JSON.stringify(content));
+    const row = FIGURE_COLUMNS.split(",").map((column) => {
+      const [name, path] = column.split(":");
+      const value = path
+        ?.split("->")
+        .slice(1)
+        .reduce((part, key) => part?.[key], stored);
+      return [name, path ? (value ?? null) : name === "fingerprint" ? fingerprint : recipeId];
+    });
+    return snapshotFigures(Object.fromEntries(row));
+  };
+
+  it("gjelder hele måltidet når retten ble laget med tilbehør", () => {
+    const dish = { comparablePriceNok: 20.4, environmentRows: climate(0.5) };
+    expect(figuresOf(dish)).toMatchObject({
+      recipeId: "rec-falafel",
+      servings: 4,
+      priceNokPerServing: 20.4,
+      climateKgPerServing: 0.5,
+    });
+    expect(
+      figuresOf(dish, { comparablePriceNok: 31, environmentRows: climate(0.7) }),
+    ).toMatchObject({ priceNokPerServing: 31, climateKgPerServing: 0.7 });
+  });
+
+  it("er ukjente når noe mangler, også når bare tilbehøret mangler tall", () => {
+    const partial = {
+      priceComplete: false,
+      pricePerServingNok: 12,
+      environmentRows: climate(0.3, true),
+    };
+    const unknown = { priceNokPerServing: null, climateKgPerServing: null };
+    expect(figuresOf(partial)).toMatchObject(unknown);
+    expect(
+      figuresOf(
+        { comparablePriceNok: 20, environmentRows: climate(0.5) },
+        { ...partial, comparablePriceNok: undefined },
+      ),
+    ).toMatchObject(unknown);
+    expect(figuresOf({ environmentRows: null })).toMatchObject(unknown);
+  });
+
+  it("bruker den hele prisen når retten ble lagret før sammenligningsprisen fantes", () => {
+    expect(figuresOf({ priceComplete: true, pricePerServingNok: 25 }).priceNokPerServing).toBe(25);
   });
 });
