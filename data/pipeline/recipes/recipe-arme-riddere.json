@@ -4,10 +4,42 @@
     "title": "Arme riddere",
     "slug": "arme-riddere",
     "description": "Brødskiver vendt i egg og melk og stekt gylne i panne, med valgfritt krydder og tilbehør.",
-    "servings": 3,
-    "servingsRange": {
-      "min": 2,
-      "max": 3
+    "servings": 2,
+    "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
+    "portions": {
+      "source": {
+        "text": "Servings=    2-3",
+        "units": {
+          "count": 3,
+          "countMin": 2,
+          "label": "skiver"
+        }
+      },
+      "review": {
+        "servings": 2,
+        "reason": "1½ skive og ca. 250 kcal, pluss pålegg. Én sulten person kan spise alt.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 215,
+          "high": 240,
+          "basis": "Ca. 254 g råvarer. 5–15 % fordamper ved steking."
+        },
+        "accepted": {
+          "signals": [
+            "lite mat"
+          ],
+          "reason": "Vekten er under 150 g fordi pålegget ikke er med."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "sott_palegg",
+          "inSource": true
+        }
+      ]
     },
     "totalTimeMinutes": 10,
     "ingredients": [
@@ -1075,7 +1107,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-26T06:31:52.851Z",
-    "updatedAt": "2026-12-29T10:36:05.452Z"
+    "updatedAt": "2026-12-31T23:46:05.000Z"
   },
   "sourceIngredientLines": [
     "1 egg",

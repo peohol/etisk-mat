@@ -74,6 +74,14 @@
       "mergeConfidence": 0.97,
       "mergeReason": "Samme vare.",
       "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-kokt-ris",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Risen kilden vil ha til, treffer korpusets «Ris».",
+      "reviewFlags": []
     }
   ]
 }

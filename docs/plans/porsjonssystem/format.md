@@ -7,8 +7,9 @@ Arbeidsnotat mellom Dev og Kunnskap i utredningen av porsjonssystemet. Skjemaet 
 |---|---|---|
 | `uttrekk.generated.json` | Dev, laget av `pnpm porsjoner:utred uttrekk` | Beregnede tall per oppskrift og per ingredienslinje. Rettes aldri for hånd |
 | `vurdering.json` | Kunnskap | Funn, tilbehør, ferdig vekt, rettelser og standardporsjoner. Kontrolleres med `pnpm porsjoner:utred sjekk` |
-| `standardporsjoner.json` | Dev, fra `vurdering.json`. Kontrolleres av Kunnskap | Det som lagres på oppskriftene i steg 3: kildens ord, standardporsjon, helt måltid og tilbehør. Settes med `pnpm pipeline set-portions` |
 | `faggrunnlag.md` | Kunnskap | Kilder til porsjoner, måltider og tilberedningsutbytte, og hva som er skjønn |
+
+Etter steg 3 står det som ble bestemt, i feltet `portions` på oppskriftene i `data/pipeline/recipes/`.
 
 ## Lese uttrekket
 

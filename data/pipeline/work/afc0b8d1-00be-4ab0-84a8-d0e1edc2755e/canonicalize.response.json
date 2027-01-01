@@ -71,6 +71,13 @@
       "canonicalIngredientId": "ing-mvt-pepper",
       "mergeConfidence": 0.97,
       "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-ris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Risen kilden vil ha til, treffer korpusets «Ris»."
     }
   ]
 }

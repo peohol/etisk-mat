@@ -54,7 +54,7 @@ import {
   formatEnvironmentValue,
   packSizeText,
 } from "@/lib/format-quantity";
-import { portionWord, servingsLabel, servingsNote } from "@/lib/format-servings";
+import { portionWord, servingsContext, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { shownQuantities } from "@/lib/practical-quantities";
 import { per100gFactor, shownPerServing } from "@/lib/rounded-portion";
@@ -384,6 +384,7 @@ export function RecipeDetail({
 
   // Tallene per porsjon er omtrentlige når kilden ikke oppgir ett bestemt antall porsjoner (#674).
   const servingsNoteText = servingsNote(recipe);
+  const servingsContextText = servingsContext(recipe);
   const servingsCaveat = servingsNoteText ? <p className="em-faint">{servingsNoteText}</p> : null;
 
   // Mengdene leseren måler opp (#998). Ingredienser, steg, næring, miljø og pris bygger alle på dem, så tallene per
@@ -673,6 +674,11 @@ export function RecipeDetail({
               />
             }
           >
+            {servingsContextText ? (
+              <p className="em-faint" style={{ fontSize: 14 }}>
+                {servingsContextText}
+              </p>
+            ) : null}
             {baseKcal != null ? (
               <Notes
                 label={

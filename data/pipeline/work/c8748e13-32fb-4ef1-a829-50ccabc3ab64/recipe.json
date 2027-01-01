@@ -4,6 +4,26 @@
   "slug": "potetmos",
   "description": "Klassisk potetmos med smør og melk, smakt til med salt, pepper og litt muskat om du vil.",
   "servings": 4,
+  "portions": {
+    "source": {
+      "text": "Yields 4 servings",
+      "servings": 4
+    },
+    "review": {
+      "servings": 4,
+      "reason": "Ca. 280 kcal og 230 g. Matvaretabellens porsjon er 200 g.",
+      "certainty": "høy",
+      "weighedAs": [
+        "potetmos"
+      ],
+      "cookedGrams": {
+        "low": 900,
+        "high": 950,
+        "basis": "820 g skrelt potet, 60 g smør og 60 ml melk. Lite endring i vekt."
+      },
+      "reference": "portion-reference@1.0.0"
+    }
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-potet",
@@ -710,5 +730,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T08:53:40.722Z",
-  "updatedAt": "2026-12-29T10:36:09.322Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

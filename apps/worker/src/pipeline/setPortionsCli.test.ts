@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Recipe } from "@etisk-mat/domain";
 import { handleSetPortions } from "./setPortionsCli";
 
-const TS = "2026-12-31T00:00:00.000Z";
+const TS = "2026-06-01T00:00:00.000Z";
 const recipe = {
   id: "gryte",
   title: "Gryte",
@@ -74,6 +74,8 @@ describe("handleSetPortions", () => {
       expect(next.ingredients.map((l: { displayQuantity: number }) => l.displayQuantity)).toEqual([
         200, 220,
       ]);
+      // Ellers finner ikke admin den nye versjonen.
+      expect(Date.parse(next.updatedAt)).toBeGreaterThan(Date.parse(TS));
     }
   });
 

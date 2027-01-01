@@ -26,6 +26,7 @@ import {
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
   withoutEstimatedPieceMass,
+  withServingsOrigin,
   withSourceOptional,
 } from "@etisk-mat/domain";
 import {
@@ -125,29 +126,43 @@ describe("ingrediensene i filene", () => {
 });
 
 describe("oppskriftene i køen (#674)", () => {
+  /** Det kilden oppgir: slik det er vurdert (ADR 20270101-h4x4), ellers slik koden leser uthentingen. */
+  const statedIn = ({ recipe, extract }: (typeof committed)[number]) => {
+    const { source, review } = recipe.portions ?? {};
+    if (review) return { servings: source?.servings, range: source?.range };
+    return extract ? sourceServings(extract) : undefined;
+  };
+
   it("er merket når kilden ikke oppgir antall porsjoner, og bare da", () => {
-    const wrong = committed.filter(
-      ({ recipe, extract }) =>
-        extract !== undefined &&
-        (sourceServings(extract) === null) !== (recipe.servingsNotInSource === true),
-    );
+    const wrong = committed.filter((entry) => {
+      const stated = statedIn(entry);
+      if (stated === undefined) return false;
+      const isStated = stated?.servings !== undefined || stated?.range !== undefined;
+      return isStated === (entry.recipe.servingsNotInSource === true);
+    });
     expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
   });
 
-  it("har kildens intervall av porsjoner og antallet koden regner ut fra det", () => {
-    const ranged = committed.flatMap(({ recipe, extract }) => {
-      const stated = extract ? sourceServings(extract) : null;
-      return stated?.range || recipe.servingsRange ? [{ recipe, stated }] : [];
-    });
+  it("har kildens intervall av porsjoner når antallet ligger i det", () => {
+    const ranged = committed.filter(({ recipe }) => recipe.servingsRange);
     expect(ranged.map(({ recipe }) => recipe.id)).toEqual(
-      expect.arrayContaining([
-        "recipe-caprese-salat",
-        "recipe-arme-riddere",
-        "recipe-gronnsaksuppe",
-      ]),
+      expect.arrayContaining(["recipe-caprese-salat", "recipe-gronnsaksuppe"]),
     );
-    for (const { recipe, stated } of ranged) {
-      expect(recipe).toMatchObject({ servings: stated?.servings, servingsRange: stated?.range });
+    for (const entry of ranged) expect(entry.recipe.servingsRange).toEqual(statedIn(entry)?.range);
+  });
+
+  it("beholder de vurderte porsjonene når samme kilde leses på nytt", () => {
+    for (const { recipe, extract } of committed) {
+      if (!extract || !recipe.portions?.review) continue;
+      const standardized = { ...recipe, servings: sourceServings(extract)?.servings ?? 1 };
+      const { servings, portions, servingsRange } = withServingsOrigin(standardized, extract);
+      const { id, ...before } = recipe;
+      expect({ id, servings, portions, servingsRange }).toEqual({
+        id,
+        servings: before.servings,
+        portions: before.portions,
+        servingsRange: before.servingsRange,
+      });
     }
   });
 

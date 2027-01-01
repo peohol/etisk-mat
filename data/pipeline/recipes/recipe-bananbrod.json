@@ -7,6 +7,23 @@
     "servings": 12,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {},
+      "review": {
+        "servings": 12,
+        "reason": "Én skive på ca. 85 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "kake"
+        ],
+        "cookedGrams": {
+          "low": 975,
+          "high": 1010,
+          "basis": "Ca. 1120 g røre. 10–13 % fordamper."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
     "totalTimeMinutes": 60,
     "ingredients": [
       {

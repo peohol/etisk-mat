@@ -4,6 +4,27 @@
   "slug": "kikertgryte-med-squash-og-peanottsmor",
   "description": "Krydret gryte med kikerter, tomat, squash og peanøttsmør, servert med ris.",
   "servings": 6,
+  "portions": {
+    "source": {
+      "text": "Servings = 6",
+      "servings": 6
+    },
+    "review": {
+      "servings": 6,
+      "reason": "Ca. 390 kcal og 485 g.",
+      "certainty": "høy",
+      "cookedGrams": {
+        "low": 2700,
+        "high": 3100,
+        "basis": "Kikertene blir ca. 2,2 og risen ca. 2,8 ganger tyngre. Kraft og kokevann (ca. 4,7 dl) koker delvis inn."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [
+      "lunsj",
+      "middag"
+    ]
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-kikerter",

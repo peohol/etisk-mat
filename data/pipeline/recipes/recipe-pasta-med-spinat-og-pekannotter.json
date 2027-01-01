@@ -7,6 +7,26 @@
     "servings": 5,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {},
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 635 kcal og 395 g.",
+        "certainty": "høy",
+        "weighedAs": [
+          "pastarett"
+        ],
+        "cookedGrams": {
+          "low": 1850,
+          "high": 2100,
+          "basis": "Pastaen blir 2,2–2,6 ganger tyngre. 10–15 % av spinat og løk koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-pasta",

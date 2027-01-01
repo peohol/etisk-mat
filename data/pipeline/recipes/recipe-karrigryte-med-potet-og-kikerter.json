@@ -5,6 +5,32 @@
     "slug": "karrigryte-med-potet-og-kikerter",
     "description": "Potet og kikerter småkokt i kokosmelk med karri, løk og hvitløk.",
     "servings": 5,
+    "portions": {
+      "source": {
+        "text": "servings=5",
+        "servings": 5
+      },
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 440 kcal og 305 g med risen.",
+        "certainty": "middels",
+        "cookedGrams": {
+          "low": 1450,
+          "high": 1600,
+          "basis": "Risen blir ca. 2,8 ganger tyngre. 5–15 % av gryten koker bort under lokk."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
     "totalTimeMinutes": 55,
     "ingredients": [
       {

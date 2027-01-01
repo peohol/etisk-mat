@@ -92,7 +92,7 @@
   },
   "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus": {
     "title": "Koshary med ris, linser, makaroni og tomatsaus",
-    "fixedAmounts": ["omtrent 355 ml av risblandingen i hver skål", "topp med 1 ss stekt løk"]
+    "fixedAmounts": ["topp med 1 ss stekt løk"]
   },
   "recipe-lasagne-etisk-mat": {
     "title": "Lasagne",

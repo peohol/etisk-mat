@@ -3,7 +3,36 @@
     "id": "recipe-lasagne-etisk-mat",
     "title": "Lasagne",
     "slug": "lasagne",
-    "servings": 4,
+    "servings": 5,
+    "portions": {
+      "source": {
+        "text": "4 porsjoner",
+        "servings": 4
+      },
+      "review": {
+        "servings": 5,
+        "reason": "Ca. 710 kcal og 445 g, en vanlig middagsporsjon. Fire er stort, men spiselig, og seks gir ca. 595 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "pastarett"
+        ],
+        "cookedGrams": {
+          "low": 2150,
+          "high": 2300,
+          "basis": "Sum av råvarer og 2 dl vann, minus 8–15 % som koker og steker bort. Platene tar opp væske fra sausene."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-plantebasert-middagsdeig",
@@ -2359,7 +2388,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-12T19:34:26.178Z",
-    "updatedAt": "2026-12-31T05:47:31.489Z"
+    "updatedAt": "2026-12-31T23:46:05.000Z"
   },
   "sourceIngredientLines": [
     "300 g vegansk kjøttdeig",

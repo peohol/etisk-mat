@@ -8,6 +8,30 @@
     "min": 1,
     "max": 2
   },
+  "portions": {
+    "source": {
+      "text": "Servings = 1–2",
+      "range": {
+        "min": 1,
+        "max": 2
+      }
+    },
+    "review": {
+      "servings": 2,
+      "reason": "Ca. 125 kcal og 85 g som forrett. Én person som lett lunsj.",
+      "certainty": "høy",
+      "primaryMeal": "lunsj",
+      "weighedAs": [
+        "salat"
+      ],
+      "cookedGrams": {
+        "low": 170,
+        "high": 176,
+        "basis": "Ingen varmebehandling."
+      },
+      "reference": "portion-reference@1.0.0"
+    }
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-tomat",

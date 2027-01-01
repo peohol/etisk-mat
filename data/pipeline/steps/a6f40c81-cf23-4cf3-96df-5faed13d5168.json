@@ -287,7 +287,7 @@
         "id": "s-9",
         "order": 11,
         "kind": "serve",
-        "text": "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper.",
+        "text": "Fordel risblandingen i skålene, hell over saus, og topp med 1 ss stekt løk i hver. Smak til med hvitvinseddik og pepper.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -313,7 +313,6 @@
         ],
         "equipment": [
           "skåler",
-          "målebeger",
           "måleskjeer"
         ],
         "introducesContainers": [],

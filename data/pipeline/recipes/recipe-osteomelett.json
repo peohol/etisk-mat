@@ -7,6 +7,35 @@
     "servings": 2,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {},
+      "review": {
+        "servings": 2,
+        "reason": "Ca. 420 kcal og 140 g per halve omelett. Med tykkere osteskiver opp mot 500 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "omelett"
+        ],
+        "cookedGrams": {
+          "low": 255,
+          "high": 295,
+          "basis": "Ca. 305 g råvarer. Litt vann fordamper ved steking."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servedWith": [
+        {
+          "side": "brod",
+          "grams": 40,
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-egg",

@@ -61,11 +61,13 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       er vedtatt og innføres steg for steg.
   - [x] Steg 1: USDA som reserve for vekt, og tolv rettede mengder
         ([ADR 20261231-d6v7](docs/adr/20261231-d6v7-usda-som-reserve-for-vekt.md)). Når de nye versjonene er synlige på
-        nettstedet, regnes fasiten for falafel, ris med tofu og laks med chilisaus på nytt
+        nettstedet, regnes fasiten på nytt for falafel, ris med tofu, laks med chilisaus og rettene med nytt antall
   - [x] Steg 2: referanser, lagring og kontroll av standardporsjonen
         ([ADR 20270101-h4x4](docs/adr/20270101-h4x4-standardporsjoner-ved-siden-av-kildens-antall.md)). Ingen tall på
         nettstedet er endret
-  - [ ] Steg 3: standardporsjoner i alle rettene, ti med nytt antall, og samme regel for ris til servering i alle retter
+  - [x] Steg 3: standardporsjoner i de 38 rettene på nettstedet, ti med nytt antall, og samme regel for tilbehør i alle
+        retter. De 14 nye versjonene vises når Peder har trykket «Vis alle på nettstedet»
+  - [ ] Agentene vurderer porsjonene i nye oppskrifter (krever Peders ja til at de kan velge et annet antall enn kilden)
   - [ ] Steg 4: kcal-målet gjelder måltidet
   - [ ] Steg 5: publisering krever vurdert standardporsjon, og kildesjekken av vekter ser også vekten til varianter og
         små og store stykker

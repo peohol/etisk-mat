@@ -3,7 +3,34 @@
   "title": "Ris med svarte bønner, tomat og chili",
   "slug": "ris-med-svarte-bonner-tomat-og-chili",
   "description": "Varme svarte bønner med hermetiske tomater, grønn chili og spisskummen, servert over ris.",
-  "servings": 4,
+  "servings": 2,
+  "portions": {
+    "source": {
+      "text": "servings=4",
+      "servings": 4
+    },
+    "review": {
+      "servings": 2,
+      "reason": "Ca. 315 kcal og 410 g. Mengden mat er normal. Tre gir bare ca. 210 kcal og 275 g.",
+      "certainty": "høy",
+      "cookedGrams": {
+        "low": 800,
+        "high": 850,
+        "basis": "Risen er veid kokt (ca. 316 g). Bønner og tomat varmes bare opp."
+      },
+      "accepted": {
+        "signals": [
+          "lite energi"
+        ],
+        "reason": "Energien ligger under intervallet for middag, men én porsjon ville veid ca. 825 g. Retten er vannrik, så vekten setter grensen."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [
+      "lunsj",
+      "middag"
+    ]
+  },
   "totalTimeMinutes": 20,
   "ingredients": [
     {
@@ -671,5 +698,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:27:18.224Z",
-  "updatedAt": "2026-12-31T05:31:26.264Z"
+  "updatedAt": "2026-12-31T23:46:05.000Z"
 }

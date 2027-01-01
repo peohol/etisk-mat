@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id } from "@etisk-mat/domain";
-import { servingsNote } from "@/lib/format-servings";
+import { servingsContext, servingsNote } from "@/lib/format-servings";
 import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
 import { shownQuantities, type ShownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -69,7 +69,9 @@ export const getRecipesTool = menuTool({
     return ids.flatMap((id) => {
       const view = recipeById.get(id);
       if (view === undefined) return [];
-      const note = servingsNote(view);
+      const note =
+        [servingsNote(view), servingsContext(view)].filter((text) => text !== null).join(" ") ||
+        null;
       const scale = (servings ?? view.servings) / view.servings;
       const shown = shownQuantities(view, scale, recipeFilters.quantityMode);
       return [

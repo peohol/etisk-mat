@@ -7,6 +7,23 @@
     "servings": 4,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 585 kcal og 535 g.",
+        "certainty": "høy",
+        "cookedGrams": {
+          "low": 2010,
+          "high": 2260,
+          "basis": "Ca. 2,5 kg med vann og brød etter retting. 10–20 % koker bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "middag"
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-potet",

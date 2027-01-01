@@ -99,6 +99,15 @@
       "sourceLines": [
         "pepper"
       ]
+    },
+    {
+      "ingredientId": "ing-ris",
+      "unspecifiedQuantity": true,
+      "isGarnish": true,
+      "note": "til servering",
+      "sourceLines": [
+        "rice"
+      ]
     }
   ],
   "preparationSteps": [

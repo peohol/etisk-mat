@@ -5,6 +5,26 @@
     "slug": "tabbouleh",
     "description": "Libanesisk urtesalat med bulgur, mye persille, tomat, sitron og olivenolje.",
     "servings": 8,
+    "portions": {
+      "source": {
+        "text": "Servings = 8",
+        "servings": 8
+      },
+      "review": {
+        "servings": 8,
+        "reason": "Ca. 200 kcal og 145 g som tilbehør. Som lunsj rekker den til 4.",
+        "certainty": "høy",
+        "weighedAs": [
+          "salat"
+        ],
+        "cookedGrams": {
+          "low": 1050,
+          "high": 1280,
+          "basis": "Bulguren blir 2–3 ganger tyngre. Den trekker bare i 5 minutter, så opptaket er usikkert."
+        },
+        "reference": "portion-reference@1.0.0"
+      }
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-bulgurgryn",

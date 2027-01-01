@@ -5,6 +5,33 @@
     "slug": "rod-linsesuppe",
     "description": "Enkel linsesuppe med røde linser, gulrot, løk og hvitløk.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Ca. 240 kcal og 450 g suppe. Med to brødskiver ca. 430 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "suppe"
+        ],
+        "cookedGrams": {
+          "low": 1700,
+          "high": 1900,
+          "basis": "1440 ml vann og ca. 580 g råvarer. 5–15 % koker bort på 20–30 minutter."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "brod",
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-olivenolje",

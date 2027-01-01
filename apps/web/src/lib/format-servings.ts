@@ -1,4 +1,11 @@
-import type { Recipe, ServingsRange } from "@etisk-mat/domain";
+import {
+  MEAL_SIDES,
+  mealPartOf,
+  type Recipe,
+  type ServingsRange,
+  type SourceServings,
+} from "@etisk-mat/domain";
+import { wordList } from "@/lib/text";
 
 /**
  * Visning av antall porsjoner. Oppgir ikke kilden ett bestemt antall, skal leseren alltid se det: enten er
@@ -11,15 +18,46 @@ export interface ServingsInfo {
   servingsEstimated: boolean;
   /** Kildens intervall («6–8»). */
   servingsRange?: ServingsRange;
+  /** Det kilden oppgir, når appen regner med noe annet («2 porsjoner»). */
+  servingsInSource?: string;
+  /** Det hovedretten vanligvis spises med («ris»), når den ikke er et helt måltid alene. */
+  servedWith?: string;
+}
+
+const span = (min: number | undefined, max: number): string =>
+  min === undefined || min === max ? String(max) : `${min}–${max}`;
+
+/** Kildens antall når det ikke er det appen regner med, og enhetene («12–14 pannekaker»), som aldri er porsjoner. */
+function differingSource(
+  { servings: stated, range, units }: SourceServings,
+  { servings, servingsRange }: Pick<Recipe, "servings" | "servingsRange">,
+): string | undefined {
+  // Intervallet står alt i «Omtrentlige tall», og to linjer om kilden kan si hver sin ting.
+  if (servingsRange) return undefined;
+  const unitText = units && `${span(units.countMin, units.count)} ${units.label}`;
+  const [min, max] = range ? [range.min, range.max] : [stated, stated];
+  if (max === undefined) return unitText;
+  if (max === servings) return undefined;
+  const portions = `${span(min, max)} ${portionWord(max)}`;
+  return unitText ? `${portions} (${unitText})` : portions;
 }
 
 export function servingsInfo(
-  recipe: Pick<Recipe, "servings" | "servingsNotInSource" | "servingsRange">,
+  recipe: Pick<
+    Recipe,
+    "servings" | "servingsNotInSource" | "servingsRange" | "portions" | "categories"
+  >,
 ): ServingsInfo {
+  const { source, servedWith } = recipe.portions ?? {};
+  const inSource = source && differingSource(source, recipe);
   return {
     servings: recipe.servings,
     servingsEstimated: recipe.servingsNotInSource === true,
     ...(recipe.servingsRange ? { servingsRange: recipe.servingsRange } : {}),
+    ...(inSource ? { servingsInSource: inSource } : {}),
+    ...(servedWith && mealPartOf(recipe) === "trenger_tilbehor"
+      ? { servedWith: wordList(servedWith.map(({ side }) => MEAL_SIDES[side].label)) }
+      : {}),
   };
 }
 
@@ -53,4 +91,16 @@ export function servingsNote({
   return servingsEstimated
     ? `Omtrentlige tall: Kilden oppgir ikke antall porsjoner, så vi har anslått ${servings}.`
     : null;
+}
+
+/** «Kilden oppgir 2 porsjoner. Passer med ris.», eller `null` når det ikke er noe å si. */
+export function servingsContext({
+  servingsInSource,
+  servedWith,
+}: Pick<ServingsInfo, "servingsInSource" | "servedWith">): string | null {
+  const sentences = [
+    ...(servingsInSource ? [`Kilden oppgir ${servingsInSource}.`] : []),
+    ...(servedWith ? [`Passer med ${servedWith}.`] : []),
+  ];
+  return sentences.length > 0 ? sentences.join(" ") : null;
 }

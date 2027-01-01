@@ -26,10 +26,21 @@ nærmeste hele antallet som er det. 28 av 38 retter beholder antallet.
    er et anslag som bare brukes i kontrollen, aldri i næring, pris eller skår.
 6. **Lagres i oppskriftsfila, som kategoriene.** Nettstedet leser `portions` fra den genererte referansefila, så det trengs
    ingen migrasjon. Vurderingen beholdes når oppskriften standardiseres på nytt, og gjelder bare antallet den er gjort for.
+7. **Bestemt tilbehør er en linje, resten er `servedWith`.** Ber kilden om at retten serveres med ett bestemt tilbehør, og har
+   vi en vedtatt standardporsjon for det (ADR 0184 pkt. 8 og 19), er det en linje og teller i næring, pris og skår. Det gjelder
+   uansett om det står i ingredienslisten, fremgangsmåten eller notatene. Nevner kilden et alternativ («rice or couscous»),
+   gjelder det første. Er tilbehøret bare tradisjon, et fritt valg, uten en bestemt vare («fresh fruit») eller vårt eget
+   forslag, står det som «Passer med …» og teller bare i kontrollen.
+8. **Leseren ser kildens tall når det er et annet enn appens** («Kilden oppgir 2 porsjoner»), og hva en hovedrett som ikke er
+   et helt måltid, passer med.
 
 ## Konsekvenser
 
-- Kontrollen melder bare fra til alle rettene er vurdert (steg 3). Den stopper publisering først i steg 5.
+- Kontrollen melder bare fra. Den stopper publisering først i steg 5, og da må også de ni oppskriftene som ikke er på
+  nettstedet, vurderes før de kan vises.
 - `servingsNotInSource`, `servingsEstimateApproved` og `servingsRange` brukes fortsatt, og fjernes i steg 5.
-- `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert.
+- `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert. Et nytt antall er en ny versjon av
+  oppskriften, som redaktøren må vise på nettstedet (ADR 0172).
+- Leses kilden på nytt og sier det samme om porsjonene, gjelder vurderingen fortsatt. Sier den noe annet, gjelder kildens
+  antall til porsjonene er vurdert på nytt.
 - Endres en mengde eller en næringsverdi, regnes kontrollen på nytt av seg selv, for ingen av tallene lagres.

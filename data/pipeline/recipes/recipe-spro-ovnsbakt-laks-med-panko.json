@@ -7,6 +7,40 @@
     "servings": 4,
     "servingsNotInSource": true,
     "servingsEstimateApproved": true,
+    "portions": {
+      "source": {
+        "text": "4 ea. (24 ounces) skinless wild salmon fillets",
+        "units": {
+          "count": 4,
+          "label": "laksefileter"
+        }
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Én filet per person, ca. 510 kcal og 165 g. Med poteter og salat ca. 680 kcal.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott"
+        ],
+        "cookedGrams": {
+          "low": 630,
+          "high": 700,
+          "basis": "Ca. 790 g med det som fester seg av panering. Fisken mister 12–20 %."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "poteter",
+          "inSource": false
+        },
+        {
+          "side": "gronnsaker",
+          "inSource": false
+        }
+      ]
+    },
     "ingredients": [
       {
         "ingredientId": "ing-laks",

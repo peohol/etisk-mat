@@ -6,6 +6,24 @@
   "servings": 4,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
+  "portions": {
+    "source": {},
+    "review": {
+      "servings": 4,
+      "reason": "Ca. 250 kcal og 410 g. En vanlig tallerken suppe er 350 g.",
+      "certainty": "høy",
+      "primaryMeal": "lunsj",
+      "weighedAs": [
+        "suppe"
+      ],
+      "cookedGrams": {
+        "low": 1600,
+        "high": 1670,
+        "basis": "Ingen koking. Isbiter er ikke regnet med."
+      },
+      "reference": "portion-reference@1.0.0"
+    }
+  },
   "ingredients": [
     {
       "ingredientId": "ing-mvt-loff",

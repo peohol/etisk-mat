@@ -5,6 +5,34 @@
     "slug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
     "description": "Lysingfilet vendt i egg og en panering av brødsmuler, urter og pinjekjerner, bakt i ovnen.",
     "servings": 2,
+    "portions": {
+      "source": {
+        "text": "servings = 2 persons",
+        "servings": 2
+      },
+      "review": {
+        "servings": 2,
+        "reason": "Én filet per person, ca. 300 kcal. Med poteter ca. 445 kcal.",
+        "certainty": "middels",
+        "weighedAs": [
+          "hvit_fisk",
+          "gronnsaker"
+        ],
+        "cookedGrams": {
+          "low": 440,
+          "high": 490,
+          "basis": "Fisken mister 15–20 % ved steking. Salaten er med (200 g)."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "poteter",
+          "inSource": false
+        }
+      ]
+    },
     "totalTimeMinutes": 25,
     "ingredients": [
       {
