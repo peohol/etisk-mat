@@ -111,8 +111,8 @@ export function CalendarTripList({
           <ul>
             {surplus.map(({ ingredientId, name, amount, until }) => (
               <li key={`${ingredientId}:${until}`}>
-                {name}: {approximateAmountText(amount.quantity, amount.unit)}, kan brukes til{" "}
-                {formatDay(until)}
+                {name}: {approximateAmountText(amount.quantity, amount.unit)}
+                {amount.isDrained ? " uten væske" : ""}, kan brukes til {formatDay(until)}
               </li>
             ))}
           </ul>
