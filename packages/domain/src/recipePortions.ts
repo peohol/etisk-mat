@@ -98,13 +98,21 @@ export const sideComponent = (side: MealSideId): MealComponent | undefined => {
   return component;
 };
 
-/** Eldre data sier ikke hvorfor: det mettende trengs, og resten anbefales. */
-export const sidePurpose = ({ side, purpose }: ServedWith): SidePurpose =>
-  purpose ?? (sideComponent(side) === "mettende" ? "servering" : "ernaering");
+/** Eldre data sier ikke hvorfor: det mettende trengs, og det som hører til selve serveringen, som sirup. Resten anbefales. */
+export function sidePurpose({ side, purpose }: ServedWith): SidePurpose {
+  const component = sideComponent(side);
+  return (
+    purpose ?? (component === undefined || component === "mettende" ? "servering" : "ernaering")
+  );
+}
 
 /** Tilbehøret retten regnes med når ingen har valgt noe annet. */
 export const standardSides = (servedWith: readonly ServedWith[] = []): ServedWith[] =>
   servedWith.filter(({ alternative }) => !alternative);
+
+/** Standardtilbehøret retten ikke er et måltid uten. Det som bare anbefales, kan tas bort. */
+export const neededSides = (servedWith?: readonly ServedWith[]): ServedWith[] =>
+  standardSides(servedWith).filter((served) => sidePurpose(served) === "servering");
 
 /** Alt som er galt med listen over tilbehør. Tom når den er i orden. */
 function servedWithProblems(servedWith: readonly ServedWith[]): string[] {

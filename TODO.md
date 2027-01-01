@@ -99,6 +99,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Agentene vurderer porsjonene i nye oppskrifter, og en oppskrift publiseres ikke før det er gjort
   - [x] Agentene kan velge et annet antall enn kilden i nye oppskrifter når kildens gir en uvanlig porsjon (Peders ja
         01.01.2027)
+  - [x] Anbefalt tilbehør senker ikke lenger kravet til hovedretten når antallet kontrolleres (#1106)
   - [ ] Etter ti nye oppskrifter: stemmer kodens forslag med Kunnskaps vurdering for minst åtte? De ni oppskriftene i
         filene som ikke er på nettstedet, vurderes når de eventuelt skal vises
   - [x] Steg 4: kcal-målet gjelder hele måltidet, og virker likt i oppskrift, matlaging, oversikt, handleliste og for

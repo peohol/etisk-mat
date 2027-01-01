@@ -147,7 +147,7 @@ describe("porsjonskontrollen", () => {
 
   it("trekker fra kjent tilbehør og bruker vekten for typen rett når den finnes", () => {
     const stew = { mealPart: "trenger_tilbehor", primaryMeal: "middag" } as const;
-    expect(expectedKcal({ ...stew, sidesKcal: 250 }, references)).toEqual({
+    expect(expectedKcal({ ...stew, sides: { needed: 250, all: 250 } }, references)).toEqual({
       low: 150,
       reference: 350,
       high: 550,
@@ -164,6 +164,28 @@ describe("porsjonskontrollen", () => {
     ).toEqual([]);
   });
 
+  it("krever et måltid uten det anbefalte tilbehøret, og ikke for mye med", () => {
+    // Ovnsbakt torsk (#1106): 800 kcal i alt, fem porsjoner i kilden. Ris (178 kcal) må til, og brokkoli (26) anbefales.
+    const cod = dish({
+      energy: { sharedKcal: 800, perPersonKcal: 0 },
+      cookedGrams: undefined,
+      mealPart: "trenger_tilbehor",
+      sides: { needed: 178, all: 204 },
+    });
+    // Nedre grense uten brokkoli: 400 − 178. Øvre med alt: 800 − 204.
+    expect(expectedKcal(cod)).toEqual({ low: 222, reference: 396, high: 596 });
+    // 800 / 4 = 200 er for lite, og 800 / 3 = 267 er nok.
+    expect(suggestedServings(cod, undefined, 5)).toEqual({ servings: 3, accepted: [] });
+    // Må alt til, er 400 − 204 = 196 nok, og da holder 200.
+    const allNeeded = { ...cod, sides: { needed: 204, all: 204 } };
+    expect(suggestedServings(allNeeded, undefined, 5)).toEqual({ servings: 4, accepted: [] });
+    // Er bare noe anbefalt kjent, gjelder den vanlige andelen: 45–70 % av 400–800.
+    expect(expectedKcal({ ...cod, sides: { needed: 0, all: 26 } })).toMatchObject({
+      low: 180,
+      high: 560,
+    });
+  });
+
   describe("kcal-målet", () => {
     /** 75 g per person, så taket ikke slår inn. */
     const light = { cookedGrams: { low: 300, high: 300 } };
@@ -173,7 +195,9 @@ describe("porsjonskontrollen", () => {
     it("gjelder måltidet, ikke hver rett", () => {
       // Helt måltid på 300 kcal: 720 / 300. Med 180 kcal ris ved siden av: 720 / 480.
       expect(factor(light)).toBeCloseTo(2.4);
-      expect(factor({ ...light, mealPart: "trenger_tilbehor", sidesKcal: 180 })).toBeCloseTo(1.5);
+      expect(
+        factor({ ...light, mealPart: "trenger_tilbehor", sides: { needed: 180, all: 180 } }),
+      ).toBeCloseTo(1.5);
       // Tilbehøret selv, og en hoveddel med ukjent tilbehør til middag: 720 / 600.
       expect(factor({ mealPart: "trenger_tilbehor" })).toBeCloseTo(1.2);
       expect(factor({ mealPart: "tilbehor" })).toBeCloseTo(1.2);
@@ -219,7 +243,7 @@ describe("det som gjenstår før porsjonen er avgjort", () => {
   const facts = {
     energy: { sharedKcal: 2400, perPersonKcal: 0 },
     cookedPerPersonGrams: 0,
-    sidesKcal: 0,
+    sides: { needed: 0, all: 0 },
   };
   const review = {
     servings: 4,
@@ -257,7 +281,9 @@ describe("det som gjenstår før porsjonen er avgjort", () => {
     expect(codes(dish(lunch), facts)).toEqual(["served_with_missing", "mye energi"]);
     // Med ris på 180 kcal er plassen til retten 220–620, og 600 er innenfor.
     const servedWith = [{ side: "ris" as const, inSource: true }];
-    expect(codes(dish({ ...lunch, servedWith }), { ...facts, sidesKcal: 180 })).toEqual([]);
+    expect(
+      codes(dish({ ...lunch, servedWith }), { ...facts, sides: { needed: 180, all: 180 } }),
+    ).toEqual([]);
     // Bare noe som anbefales, gjør den ikke til et måltid.
     const recommended = [{ side: "kal" as const, inSource: false, purpose: "ernaering" as const }];
     expect(codes(dish({ ...lunch, servedWith: recommended }), facts)).toContain(

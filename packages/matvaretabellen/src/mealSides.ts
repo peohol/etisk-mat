@@ -1,4 +1,11 @@
-import { MEAL_SIDES, standardSides, type MealSideId, type ServedWith } from "@etisk-mat/domain";
+import {
+  MEAL_SIDES,
+  neededSides,
+  standardSides,
+  type MealSideId,
+  type ServedWith,
+  type SidesKcal,
+} from "@etisk-mat/domain";
 import { CaloriesTable } from "./caloriesTable";
 import tableJson from "./fixtures/matvaretabellen-meal-sides.json";
 
@@ -14,9 +21,14 @@ const kcalPer100g = (side: MealSideId): number => {
   return food.calories.quantity;
 };
 
-/** Energien per person i standardtilbehøret. Alternativene er bytter, ikke noe i tillegg. 0 når den ikke spises med noe. */
-export const servedWithKcal = (servedWith?: readonly ServedWith[]): number =>
-  standardSides(servedWith).reduce(
+const kcalOf = (sides: readonly ServedWith[]): number =>
+  sides.reduce(
     (sum, { side, grams = MEAL_SIDES[side].grams }) => sum + (grams / 100) * kcalPer100g(side),
     0,
   );
+
+/** Energien per person i standardtilbehøret. Alternativene er bytter, ikke noe i tillegg. 0 når den ikke spises med noe. */
+export const servedWithKcal = (servedWith?: readonly ServedWith[]): SidesKcal => ({
+  needed: kcalOf(neededSides(servedWith)),
+  all: kcalOf(standardSides(servedWith)),
+});

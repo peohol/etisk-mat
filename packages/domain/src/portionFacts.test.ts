@@ -24,7 +24,10 @@ const check = (recipe: Recipe, review: object, total: number | null = TOTAL_KCAL
     energyPerServingKcal: total === null ? null : total / after.servings,
     ingredientContributions: [{ nutrients: {} }],
   };
-  return portionDecisionProblem(after, portionFacts(after, numbers, new Map(), 0));
+  return portionDecisionProblem(
+    after,
+    portionFacts(after, numbers, new Map(), { needed: 0, all: 0 }),
+  );
 };
 
 describe("en agents vurdering av porsjonen", () => {
@@ -35,7 +38,7 @@ describe("en agents vurdering av porsjonen", () => {
       const portions = { ...after.portions!, completeFor: ["middag" as const], servedWith };
       return portionDecisionProblem(
         { ...after, portions },
-        { energy: null, cookedPerPersonGrams: 0, sidesKcal: 0 },
+        { energy: null, cookedPerPersonGrams: 0, sides: { needed: 0, all: 0 } },
       );
     };
     expect(problem()).toBe("Si hvorfor tilbehøret er med (purpose): kal.");
@@ -98,7 +101,10 @@ describe("en agents vurdering av porsjonen", () => {
         energyPerServingKcal: 1800 / servings + 100,
         ingredientContributions: [{ nutrients: { kcal: 100 * servings } }],
       };
-      return portionDecisionProblem(after, portionFacts(after, numbers, new Map(), 0));
+      return portionDecisionProblem(
+        after,
+        portionFacts(after, numbers, new Map(), { needed: 0, all: 0 }),
+      );
     };
     expect(problem(4, 1800)).toContain("være 3");
     expect(problem(3, 1600)).toBeNull();

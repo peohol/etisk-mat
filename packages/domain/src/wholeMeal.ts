@@ -4,6 +4,7 @@ import type { Recipe, RecipeIngredient } from "./recipe";
 import {
   type RecipePortions,
   type ServedWith,
+  neededSides,
   sideComponent,
   sidePurpose,
   standardSides,
@@ -177,7 +178,7 @@ export function isWholeMeal(
 ): boolean {
   if (completeFor === undefined) return false;
   if (completeFor.includes(meal)) return true;
-  const needed = standardSides(servedWith).filter((served) => sidePurpose(served) === "servering");
+  const needed = neededSides(servedWith);
   return (
     needed.length > 0 &&
     needed.every(({ side }) => additions.some(({ component }) => component === sideComponent(side)))
