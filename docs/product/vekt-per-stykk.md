@@ -10,7 +10,8 @@ næring, skårer, pris og handleliste ([ADR 0029](../adr/0029-optional-canonical
 2. Ellers gjelder Matvaretabellens vekt for varen, så USDAs, og til slutt et kontrollert lån fra en lignende vare
    ([ADR 20261231-d6v7](../adr/20261231-d6v7-usda-som-reserve-for-vekt.md)).
 3. **Uten oppgitt størrelse gjelder den norske vekten, også når kilden er amerikansk.** Den som lager maten, bruker en
-   norsk vare. Det er også slik det har vært til nå.
+   norsk vare. Dette er dagens praksis, ikke et endelig vedtak. For potet er det et åpent spørsmål
+   ([ADR 20261231-d6v7](../adr/20261231-d6v7-usda-som-reserve-for-vekt.md), konsekvenser), og der betyr det mest.
 4. **«Liten» og «stor» bruker egen vekt når en kilde har den**, og når den stemmer med den vanlige vekten: en liten må veie
    mindre, og en stor mer. Ellers gjelder den vanlige vekten.
 5. **Deler er ikke hele stykker.** «2 stilker selleri» regnes aldri som to hele selleri. Mangler delen en vekt, er vekten ukjent.
@@ -25,7 +26,7 @@ spiselig andel, så man betaler for hele varen:
     1 egg:    55 g spises, 88 % er spiselig, altså ca. 63 g med skall
 
 Kilden sier ikke dette uttrykkelig. Det bygger på at tallene ligger nær USDAs vekter uten skall: banan 118 g, mango 336 g
-(335 g i Matvaretabellen), lime 67 g (65 g) og maiskolbe 143 g (140 g). Bakepotet er unntaket, for den veies og spises med skallet.
+(335 g i Matvaretabellen) og lime 67 g (65 g). Bakepotet er unntaket, for den veies og spises med skallet.
 
 Handlelista teller stykker når varen kjøpes enkeltvis, og bruker da antallet i oppskriften.
 
@@ -36,11 +37,11 @@ Gram per stykk, spiselig. «USDA» er vekten for middels størrelse, bare til sa
 | Vare | Vanlig | Liten | Stor | USDA | Merknad |
 | --- | --- | --- | --- | --- | --- |
 | Agurk | 325 | 158 | | 301 | Den lille er veid uten skall |
-| Aubergine | 285 | | | 458 | USDAs er en stor variant |
+| Aubergine | 285 | | | 548 | USDAs er en stor variant, med skall |
 | Avokado | 175 | 130 | 220 | 201 | Midt mellom liten og stor |
 | Banan | 120 | 101 | | 118 | |
 | Brokkoli | 395 | | | | USDA har bare bunt (608 g) |
-| Cherrytomat | 15 | | | | |
+| Cherrytomat | 15 | | | 17 | |
 | Chilipepper | 7 | | | 45 | USDAs er en annen type. Serrano veier 6 g |
 | Egg | 55 | | | 44 | USDAs «large» er 50 g |
 | Gulrot | 80 | 50 | | 61 | |
@@ -67,16 +68,18 @@ Vanlig vekt er fra Matvaretabellen. Liten er fra USDA, unntatt avokado og potet.
 Alle publiserte retter med varer i tabellen ble regnet på nytt med USDAs vekter i stedet for de norske (egg som «large», og
 skallet trukket fra for potet). Det er et grovt mål på hvor feil vektene kan være:
 
-- Helhetsbildet står seg. Skårene flyttet seg høyst rundt tre poeng, og i de fleste rettene under to prosent.
-- Energien endret seg mindre enn 5 % per porsjon i alle retter med over 200 kcal. Størst utslag i kcal var eggerøre (467 til 445).
-- Små retter kan få større utslag i prosent: coleslaw gikk fra 127 til 114 kcal, og grønnsaksuppe fra 46 til 61.
-- Prisen endret seg høyst 0,70 kr per porsjon.
+- **Potet er den mest usikre vekten.** En vanlig norsk potet er 55 g, og USDAs er ca. 175 g uten skall. Karrigryten, som har tre
+  poteter uten oppgitt størrelse, går fra 437 til 494 kcal per porsjon (+13 %) og blir 2,40 kr dyrere.
+- Skårene flyttet seg høyst rundt tre poeng, også i karrigryten.
+- Små retter kan få store utslag i prosent: grønnsaksuppen går fra 46 til 61 kcal, og coleslaw fra 127 til 114.
+- Prisen endret seg mest i grønnsaksuppen (+2,61 kr per porsjon), karrigryten (+2,40) og timatim fitfit (+1,68).
 
 ## Det som mangler vekt
 
 - **Ingen hele varer i publiserte retter mangler vekt.** Laurbærblad, hel nellik, pepperkorn og kanelstang mangler den, men de
   smaker bare til og tas ut. Urter i blader vises uten å telle, slik repo-eier har bestemt.
 - **Uten egen vekt for størrelsen:** liten aubergine og liten jalapeño. Ingen av kildene har den, så vanlig vekt brukes.
+- **Hode:** «1 small cabbage» gir 714 g, men «1 small head of cabbage» gir 1150 g, for koden leser «head» som en del (#1064).
 - **Venter på systemet (#1064):** store stykker, stilk, bukett, blad og filet har tall i kildene, men koden leser dem ikke
   ennå. Limesaft låner 33 g fra sitronsaft, mens USDA har 44 g for lime.
 - **Grønnsaker i volum:** «7 dl hakket squash» kunne vært «2 squash», men appen bytter ikke fra volum til antall ennå (#1064).
