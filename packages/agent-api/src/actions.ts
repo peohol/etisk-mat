@@ -81,6 +81,7 @@ import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeFlowActions } from "./recipeFlow";
 import { recipeImportActions } from "./recipeImports";
 import { recipeIssueActions } from "./recipeIssues";
+import { recipeMenuFactsActions } from "./recipeMenuFacts";
 import { listAllTasks } from "./taskHold";
 import { effectiveRecipeForAgent } from "./recipeOverrides";
 
@@ -1078,6 +1079,7 @@ export const ACTIONS = [
   ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),
   ...recipeIssueActions({ ok, fail, fromQueue }),
+  ...recipeMenuFactsActions({ ok, fail, fromQueue }),
   ...recipeDecisionActions({ ok, fail, fromQueue }),
   ...recipeImportActions({ ok, fail, fromQueue }),
   ...recipeFlowActions({ ok, fail, fromQueue }, callAction),

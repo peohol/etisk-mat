@@ -26,6 +26,7 @@ import type { RecipeDecisionPort } from "./recipeDecisions";
 import type { PipelineRunPort } from "./recipeFlow";
 import type { RecipeImportPort } from "./recipeImports";
 import type { RecipeIssuePort } from "./recipeIssues";
+import type { RecipeMenuFactsPort } from "./recipeMenuFacts";
 
 /**
  * Portene handlingene bruker (ADR 0177). Kjernen kjenner ikke Supabase eller HTTP; adapterne
@@ -360,6 +361,8 @@ export interface AgentApiPorts {
   clarifications?: ClarificationPort;
   /** Valgfri: problemer i oppskrifter som venter på vurdering (ADR 0181, `recipeIssues.ts`), bare i web-appen. */
   recipeIssues?: RecipeIssuePort;
+  /** Valgfri: tid, vanskelighet, hovedråvare, kjøkken og rester til menyplanleggingen (`recipeMenuFacts.ts`). */
+  recipeMenuFacts?: RecipeMenuFactsPort;
   /** Valgfri: agentkontroll av oppskrifter som venter på vurdering (ADR 0187, `recipeDecisions.ts`). */
   recipeDecisions?: RecipeDecisionPort;
   /** Valgfri: nye oppskrifter fra admin og oppfølgingen av dem (ADR 0188, `recipeImports.ts`). */

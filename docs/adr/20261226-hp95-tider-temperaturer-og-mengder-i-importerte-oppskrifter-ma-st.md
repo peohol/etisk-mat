@@ -4,6 +4,8 @@
 - Dato: 2026-12-26
 - Bygger på: ADR 20261226-a2bw, ADR 0054, ADR 0101, ADR 0184
 
+> **Utvidet av [ADR 20270101-jzmf](20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md):** appen kan vise et kontrollert anslag på tid, merket og atskilt fra kildens tid.
+
 ## Kontekst
 
 [#689](https://github.com/peohol/etisk-mat/issues/689) viste at elleve av 31 oppskrifter hadde en samlet

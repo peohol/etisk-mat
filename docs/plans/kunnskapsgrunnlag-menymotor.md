@@ -186,7 +186,7 @@ delene vesentlig, må kombinasjonen kontrolleres på nytt.
 - **Krav:** «Høyst 30 minutter» prøves mot øvre grense. Kildens tid beholdes ved siden av og avviket vises for kontrolløren.
 - **Kontroll av metoden:** Lista over håndgrep er skjønn til den er målt. Senere faktiske tider er fasiten. Mål hvor ofte de havner i
   intervallet, og juster lista. Vi fant ingen god studie å bygge tallene på.
-- I dag forbyr [ADR hp95](../adr/20261226-hp95-tider-temperaturer-og-mengder-i-importerte-oppskrifter-ma-st.md) anslag på tid. Peder må si ja først, også for vanskelighet.
+- Peder sa ja til merkede anslag på tid og vanskelighet 01.01.2027 ([ADR 20270101-jzmf](../adr/20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md)).
 
 ### Vanskelighetsgrad
 
@@ -309,8 +309,8 @@ etter prøvepartiet.
 |---|---|---|
 | Nye oppskrifter, kategorier, porsjoner, mengder, priser, næring og klima | Kan leveres nå | – |
 | Hele flyten fra ny innsending til ferdig ([#696](https://github.com/peohol/etisk-mat/issues/696)) | Ikke prøvd ende til ende. Prøvepartiet er prøven | Før de 12 |
-| Felt for tid, forberedelse, hovedråvare og helt måltid | Krever kode | Før motoren, ikke før prøvepartiet |
-| Felt for vanskelighet, rest og matkultur | Krever kode | Kan følge samtidig |
+| Felt for tid, forberedelse, hovedråvare og helt måltid | Bygget 01.01.2027 | Før motoren, ikke før prøvepartiet |
+| Felt for vanskelighet, rest og matkultur | Bygget 01.01.2027 | Kan følge samtidig |
 | Måltidsmodell med kombinasjoner og enkelt tilbehør | Krever kode | Før motoren |
 | Verktøy for å fylle feltene på publiserte oppskrifter | Krever kode | Sammen med feltene |
 | Samlet «Gjør synlig» | Én og én i dag | Før større partier |

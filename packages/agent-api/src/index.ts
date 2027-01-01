@@ -124,6 +124,8 @@ export {
   type RecipePortionBasis,
   type RecipeServingsBasis,
 } from "./recipeIssues";
+export type { RecipeMenuFactsPort } from "./recipeMenuFacts";
+export { createSupabaseRecipeMenuFactsPort, fromMenuFactsRow } from "./recipeMenuFactsSupabase";
 export type {
   RecipeDecisionDetail,
   RecipeDecisionPort,

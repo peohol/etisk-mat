@@ -4,6 +4,7 @@ import {
   createSupabaseAgentApiPorts,
   createSupabaseNewIngredientPort,
   createSupabaseNotApplicablePort,
+  createSupabaseRecipeMenuFactsPort,
   type AgentApiPorts,
 } from "@etisk-mat/agent-api";
 import { loadImageSubjects } from "@/data/image-subjects";
@@ -45,6 +46,7 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     borrowedWeights: createWebBorrowedWeightPort(),
     notApplicable: createSupabaseNotApplicablePort(client),
     recipeIssues: createWebRecipeIssuePort(),
+    recipeMenuFacts: createSupabaseRecipeMenuFactsPort(client),
     recipeDecisions: createWebRecipeDecisionPort(),
     recipeImports: createWebRecipeImportPort(),
     pipelineRuns: createWebPipelineRunPort(),
