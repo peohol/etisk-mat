@@ -14,6 +14,7 @@ import { userOAuth } from "@/lib/user-agent/oauth";
 export async function answerUserConnection(
   query: string,
   approved: boolean,
+  calendarAccess: boolean,
 ): Promise<ConsentAnswer> {
   const user = await getAuthenticatedUser();
   if (!user) return { error: "Du er logget ut. Last siden på nytt og logg inn." };
@@ -27,7 +28,9 @@ export async function answerUserConnection(
   const client = createSupabaseAdminClient();
   if (!client) return { error: "Etisk mat svarer ikke akkurat nå. Prøv igjen senere." };
   try {
-    const code = await createUserAuthorizationCode(client, user.id, outcome.request);
+    const code = await createUserAuthorizationCode(client, user.id, outcome.request, {
+      calendarAccess: calendarAccess === true,
+    });
     return { url: userOAuth.approvedRedirect(outcome.request, code) };
   } catch (cause) {
     console.error("Tilkoblingen av en KI-agent kunne ikke lagres.", cause);

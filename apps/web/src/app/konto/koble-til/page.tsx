@@ -4,6 +4,7 @@ import { ConsentForm } from "@/components/oauth/ConsentForm";
 import { authorizationQuery } from "@/lib/oauth/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { maySeeClosedSite } from "@/lib/supabase/admin-allowlist";
+import { isCalendarOpenToAgents } from "@/lib/supabase/feature-switch";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { isUserAgentAccessEnabled } from "@/lib/supabase/user-agent";
 import { userOAuth } from "@/lib/user-agent/oauth";
@@ -50,6 +51,7 @@ export default async function ConnectAgentPage({
       problem = "Tilkobling av KI-assistenter er stengt akkurat nå. Prøv igjen senere.";
     }
   }
+  const calendarOpen = problem === null && (await isCalendarOpenToAgents());
   const name = outcome.kind === "ok" ? outcome.request.clientName : "KI-assistenten din";
 
   return (
@@ -85,13 +87,24 @@ export default async function ConnectAgentPage({
             />
             <PermissionList
               title={`${name} kan ikke`}
-              items={["endre eller lagre noe", "se e-postadressen din"]}
+              items={["endre valgene dine", "se e-postadressen din"]}
             />
             <p className="em-muted" style={{ margin: 0, fontSize: 13 }}>
               Det {name} henter, behandles etter vilkårene du har der. Du kan koble fra når som
               helst på kontosiden.
             </p>
-            <ConsentForm onAnswer={answerUserConnection.bind(null, query.toString())} />
+            <ConsentForm
+              onAnswer={answerUserConnection.bind(null, query.toString())}
+              {...(calendarOpen
+                ? {
+                    extra: {
+                      label: `La ${name} se og endre kalenderen min`,
+                      detail:
+                        "Også det du har laget før. Du ser hva som er endret, og kan angre det. Du kan slå dette på og av på kontosiden.",
+                    },
+                  }
+                : {})}
+            />
           </>
         )}
       </div>

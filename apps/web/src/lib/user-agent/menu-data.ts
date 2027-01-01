@@ -59,6 +59,15 @@ export function createMenuData({
   };
 }
 
+/** Matprofilen slik kalenderen og menyforslagene tar imot den. */
+export const profileOf = ({
+  preferences,
+  recipeFilters,
+}: MenuData): Pick<UserPreferences, "ingredients" | "recipeFilters"> => ({
+  ingredients: preferences,
+  recipeFilters,
+});
+
 /** Hvor mye mat `servings` porsjoner er, delt på oppskriftens egen mengde, med brukerens faste kcal-mål. */
 export const scaleFor = (
   { recipeFilters }: MenuData,

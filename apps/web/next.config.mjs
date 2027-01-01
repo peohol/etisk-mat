@@ -58,12 +58,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/**": ["../../data/pipeline/**"],
   },
-  // Sikkerhets-responsheadere på ALLE ruter. Bevisst konservativt valgt så de ikke bryter appen:
-  // vi setter IKKE en script-src/style-src-CSP (Next.js' hydrerings-skript og appens mange inline-
-  // stiler ville da krevd nonce-oppsett først). CSP-en her begrenser bare direktiver UTEN den
-  // risikoen – base-uri, object-src, frame-ancestors og form-action – som gir reell beskyttelse
-  // (base-tag-injeksjon, plugin-innhold, clickjacking, skjema-kapring) uten å påvirke skript/stiler/
-  // bilder. En full script-CSP med nonce er et eget, UI-testet steg (se TODO.md).
+  // Sikkerhets-responsheadere på ALLE ruter. Sidene får en strengere CSP med nonce fra middleware, som
+  // erstatter den her (src/lib/content-security-policy.ts). Denne gjelder det middleware hopper over.
   async headers() {
     const securityHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },

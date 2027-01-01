@@ -8,6 +8,8 @@ const loadMenuData = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({}) }));
 vi.mock("@/lib/supabase/user-agent", () => ({ authenticateUserAgent }));
 vi.mock("@/lib/user-agent/data", () => ({ loadMenuData }));
+const openAgentCalendar = vi.fn();
+vi.mock("@/lib/user-agent/calendar", () => ({ openAgentCalendar }));
 
 const { POST } = await import("./route");
 
@@ -20,6 +22,7 @@ const post = (message: unknown, authorization?: string) =>
     }),
   );
 const TOKEN = `emu_${"a".repeat(43)}`;
+const ANNE = { kind: "ok", userId: "anne", connectionId: "annes" } as const;
 const profile = {
   jsonrpc: "2.0",
   id: 1,
@@ -45,13 +48,25 @@ describe("MCP for brukerens egen KI-agent", () => {
   });
 
   it("henter dataene til brukeren tokenet hører til, uansett hva meldingen sier", async () => {
-    authenticateUserAgent.mockResolvedValue({ kind: "ok", userId: "anne" });
+    authenticateUserAgent.mockResolvedValue(ANNE);
     loadMenuData.mockRejectedValue(new Error("hemmelig detalj"));
     const response = await post({ ...profile, userId: "bo" }, `Bearer ${TOKEN}`);
     expect(authenticateUserAgent).toHaveBeenCalledWith(expect.anything(), TOKEN);
     expect(loadMenuData.mock.calls).toEqual([[{}, "anne"]]);
     // Interne feil sendes ikke videre til KI-tjenesten.
     expect(await response.text()).not.toContain("hemmelig");
+  });
+
+  it("åpner bare kalenderen til brukeren tokenet hører til, og bare når et verktøy trenger den", async () => {
+    authenticateUserAgent.mockResolvedValue(ANNE);
+    loadMenuData.mockResolvedValue({});
+    openAgentCalendar.mockResolvedValue("not_allowed");
+    await post(profile, `Bearer ${TOKEN}`);
+    expect(openAgentCalendar).not.toHaveBeenCalled();
+    const call = { name: "get_calendar", arguments: {} };
+    const response = await post({ ...profile, params: call }, `Bearer ${TOKEN}`);
+    expect(openAgentCalendar.mock.calls).toEqual([[{}, ANNE]]);
+    expect(await response.text()).toContain("ikke gitt deg lov");
   });
 
   it("slipper ingen inn når grensa er nådd eller tilgangen ikke kan avgjøres", async () => {

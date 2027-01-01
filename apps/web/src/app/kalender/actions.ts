@@ -14,6 +14,7 @@ import {
   MovedDishes,
   IsoDate,
   isUuid,
+  holdsUntil,
   leftoverDays,
   movesWhenCooked,
   PlannedDish,
@@ -29,6 +30,7 @@ import {
   type SavedFeedback,
 } from "@etisk-mat/domain";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import { undoAgentChange } from "@/lib/meal-calendar/agent-change-store";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { loadPlannedSides, mealCalendar } from "@/lib/meal-calendar/server";
 import { recipeSnapshot } from "@/lib/meal-calendar/snapshot";
@@ -93,6 +95,8 @@ const FEEDBACK_CHANGED =
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
 const SIDES_CHANGED =
   "Tilbehøret er endret i kalenderen, så retten ble ikke registrert. Last siden på nytt og prøv igjen.";
+const AGENT_CHANGE_KEPT =
+  "Noe av dette er endret, låst eller laget siden, så ingenting ble angret. Endre dagene hver for seg.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
 function toResult(outcome: ChangeOutcome): CalendarResult {
@@ -160,7 +164,7 @@ export async function moveDishes(input: DishMove[]): Promise<CalendarResult> {
   return change(async (calendar) => {
     const [move, ...others] = moves.data;
     const dish = others.length === 0 && move ? await calendar.find(move.id) : null;
-    if (move && dish?.leftoversOf && !leftoverDays(leftoverSourceDay(dish)).includes(move.to)) {
+    if (move && dish && !holdsUntil(dish, move.to)) {
       return { error: LEFTOVERS_TOO_FAR };
     }
     return toResult(await calendar.rearrange(moves.data));
@@ -283,10 +287,6 @@ export async function undoCooked(
   });
 }
 
-/** Dagen retten restene kommer fra, er laget eller skal lages. */
-const leftoverSourceDay = ({ leftoversOf, date }: PlannedDish): IsoDate =>
-  leftoversOf ? cookingDay(leftoversOf) : date;
-
 /** Lagrer hvor mye som lages og spises, og hvilke dager restene skal spises. */
 export async function setPortions(
   seenInput: SeenPortions,
@@ -408,6 +408,14 @@ export async function blockDish(recipeId: string, blocked: boolean): Promise<Cal
     await calendar.setBlocked(recipeId, blocked);
     return {};
   });
+}
+
+/** Angrer en endring brukerens KI-assistent har gjort. */
+export async function undoAgentCalendarChange(changeId: string): Promise<CalendarResult> {
+  if (!isUuid(changeId)) return { error: INVALID };
+  return change(async () =>
+    (await undoAgentChange(changeId)) ? {} : { error: AGENT_CHANGE_KEPT },
+  );
 }
 
 /** Sletter historikken for godt. Planen fra i dag og fremover blir stående. */

@@ -10,6 +10,7 @@ import {
 } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import { AgentChanges } from "@/components/calendar/AgentChanges";
 import { CalendarEditor } from "@/components/calendar/CalendarEditor";
 import { CalendarOptions } from "@/components/calendar/CalendarOptions";
 import { CalendarWeek } from "@/components/calendar/CalendarWeek";
@@ -18,6 +19,8 @@ import { ProposeDinners } from "@/components/calendar/ProposeDinners";
 import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
 import { LoginGate } from "@/components/LoginGate";
 import { exclusionsOf, partitionByExclusions } from "@/lib/exclusions";
+import { loadRecentAgentChanges } from "@/lib/meal-calendar/agent-change-store";
+import { describeChanges } from "@/lib/meal-calendar/agent-changes";
 import { LEFTOVER_LOOKBACK_DAYS, PLANNING_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import {
   dishesWithLeftovers,
@@ -74,11 +77,13 @@ async function Days({
   near: readonly PlannedDish[];
   settings: CalendarSettings;
 }) {
-  const [recipes, preferences, proposes] = await Promise.all([
+  const [recipes, preferences, proposes, changes] = await Promise.all([
     loadVisibleRecipeListItems(),
     loadPreferences(),
     isFeatureEnabled("menu_proposals"),
+    loadRecentAgentChanges(today),
   ]);
+  const titles = new Map(recipes.map(({ id, title }) => [id, title]));
   const blocked = new Set(settings.blockedRecipeIds);
   const { visible, hidden } = partitionByExclusions(
     recipes,
@@ -99,6 +104,17 @@ async function Days({
       usualEating={lastEating(near)}
       tracksCooking={settings.tracksCooking}
     >
+      <AgentChanges
+        changes={changes.map((change) => ({
+          id: change.id,
+          heading: change.heading,
+          lines: describeChanges(
+            change.rows,
+            (id) => titles.get(id) ?? "en rett som ikke er tilgjengelig lenger",
+            today,
+          ),
+        }))}
+      />
       <LeftoversToUse dishes={dishesWithLeftovers(nearDishes, today)} today={today} />
       {proposes ? (
         <ProposeDinners

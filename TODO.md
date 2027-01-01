@@ -57,6 +57,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
       - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
       - [x] Slå på «Foreslå middager»: Peder har valgt mye variasjon, og middagene regnes som hele måltider
+      - [x] Leveranse 8: brukerens KI-agent kan se, foreslå, endre og angre i kalenderen når brukeren har gitt lov
+            ([ADR 20270101-djdk](docs/adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md))
+      - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
       - [ ] Menyforslag: la kostholdet også gjelde alternativt tilbehør (linsesuppen er vegansk med pitabrød eller ris, men ikke
@@ -252,8 +255,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
   - [x] Pakkene er oppdatert, GitHub-kjøringene er festet til commit-SHA, og Dependabot holder begge ved like.
-  - [ ] CSP med nonce.
-  - [ ] Innstillingene i Supabase (Peder).
+  - [x] Bare appens egne skript kan kjøre på sidene (CSP med nonce).
+  - [ ] Bekrefte at engangskoden utløper etter ti minutter. Resten av innstillingene i Supabase er i orden.
 - [x] Innlogging med engangskode på e-post i stedet for passord (Peder 26.12.2026, ADR 0047).
 - [x] Innlogging med passkey og med QR-kode som skannes med mobilen (Peder 27.12.2026, ADR 20261227-te5c).
 - [x] Engangskoden logger inn av seg selv når alle sifrene er skrevet eller limt inn (Peder 31.12.2026).
