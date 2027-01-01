@@ -54,6 +54,27 @@ describe("notater", () => {
       "anslått vekt, 600 g til sammen",
     );
   });
+
+  it("lar toppede og strøkne mål følge porsjonene, også når linjen er i ml (linsesuppen)", () => {
+    const grains: PracticalLine = { displayQuantity: 30, displayUnit: "ml", rule };
+    const note = (text: string, scale: number) =>
+      scaleTextAmounts(
+        text,
+        { lines: [grains], ownLine: 0 },
+        { scale, quantities: practicalQuantities([grains], scale) },
+      );
+    expect(note("2 toppede ss", 1)).toBe("2 toppede ss");
+    expect(note("2 toppede ss", 2)).toBe("4 toppede ss");
+    expect(note("2 toppede ss", 0.5)).toBe("1 toppet ss");
+    expect(note("1 strøken ts", 2)).toBe("2 strøkne ts");
+    // Blir det så mye at det måles i ml, sier teksten ikke «toppede ml».
+    expect(note("2 toppede ss", 10)).toBe("300 ml");
+  });
+
+  it("leser «2 gode tomater» som før", () => {
+    expect(unclearTextAmounts("2 gode tomater")).toEqual(["2"]);
+    expect(unclearTextAmounts("2 toppede ss byggryn")).toEqual([]);
+  });
 });
 
 describe("steg", () => {

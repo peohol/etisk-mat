@@ -79,6 +79,8 @@ export const ALLERGEN_DESCRIPTIONS_NB: Record<Allergen, string> = {
  * - `excludeWords`: ord som tas ut av tokenet før nøkkelordene prøves, fordi de inneholder et av dem
  *   («pålegg» har «egg» i seg). Resten av navnet teller fortsatt, og kategorisignalet røres ikke.
  * - `categories`: ingredienskategorier som i seg selv impliserer allergenet (robust for f.eks. meieri).
+ * - `freeNames`: navn som er fri for allergenet når HELE navnet består av kjente ord («Ingefær, malt»). Ett ukjent ord
+ *   er nok til at reglene over gjelder som før, så en ny eller sammensatt vare aldri mister et allergen.
  */
 interface AllergenRule {
   keywords: readonly string[];
@@ -86,7 +88,105 @@ interface AllergenRule {
   excludePrefixes?: readonly string[];
   excludeWords?: readonly string[];
   categories?: readonly IngredientCategory[];
+  freeNames?: readonly FreeName[];
 }
+
+interface FreeName {
+  /** Selve varen. Minst ett av ordene må stå i navnet. */
+  foods: readonly string[];
+  /** Ord som beskriver varen uten å tilføre noe. */
+  descriptions: readonly string[];
+}
+
+/** Ris med sorten i ordet. «Puffris» står ikke her, fordi den ofte er smaksatt med byggmalt. */
+const PLAIN_RICE: FreeName = {
+  foods: [
+    "arborioris",
+    "basmatiris",
+    "fullkornris",
+    "fullkornsris",
+    "grøtris",
+    "jasminris",
+    "klebris",
+    "kortkornris",
+    "langkornris",
+    "middagsris",
+    "naturris",
+    "paellaris",
+    "risottoris",
+    "rundkornris",
+    "sushiris",
+    "villris",
+  ],
+  descriptions: [
+    "brun",
+    "ferdigkokt",
+    "fullkorn",
+    "hvit",
+    "kokt",
+    "langkornet",
+    "parboiled",
+    "polert",
+    "ris",
+    "rundkornet",
+    "rød",
+    "svart",
+    "tørr",
+    "ukokt",
+    "upolert",
+    "økologisk",
+  ],
+};
+
+/** «Malt» betyr kvernet når navnet ellers bare er et krydder, og ikke malt av bygg. */
+const GROUND_SPICE: FreeName = {
+  foods: [
+    "allehånde",
+    "anis",
+    "bukkehornkløver",
+    "cayennepepper",
+    "chili",
+    "einebær",
+    "fennikel",
+    "fennikelfrø",
+    "gurkemeie",
+    "hvitpepper",
+    "ingefær",
+    "kanel",
+    "kardemomme",
+    "karri",
+    "karve",
+    "koriander",
+    "korianderfrø",
+    "laurbær",
+    "muskat",
+    "muskatblomme",
+    "muskatnøtt",
+    "nellik",
+    "paprika",
+    "pepper",
+    "safran",
+    "sennepsfrø",
+    "spidskommen",
+    "spisskummen",
+    "stjerneanis",
+    "sumak",
+  ],
+  descriptions: [
+    "finmalt",
+    "fin",
+    "grov",
+    "grovmalt",
+    "grønn",
+    "hvit",
+    "malt",
+    "nymalt",
+    "rød",
+    "svart",
+    "tørket",
+    "økologisk",
+  ],
+};
 
 export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
   gluten: {
@@ -139,6 +239,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "sago",
       "tapioka",
     ],
+    freeNames: [PLAIN_RICE, GROUND_SPICE],
   },
   skalldyr: {
     keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill", "skalldyr"],
@@ -406,6 +507,11 @@ export function tokenizeIngredientName(text: string): string[] {
     .filter(Boolean);
 }
 
+/** Består hele navnet av varen og ord som beskriver den? */
+const isFreeName = (tokens: readonly string[], { foods, descriptions }: FreeName): boolean =>
+  tokens.some((token) => foods.includes(token)) &&
+  tokens.every((token) => foods.includes(token) || descriptions.includes(token));
+
 /**
  * Avgjør DETERMINISTISK hvilke av de 14 allergenene en ingrediens inneholder, ut fra navn/synonymer
  * og kategori. Dette er koblingen mellom Mattilsynets allergenliste og appens ingredienser – og
@@ -415,17 +521,24 @@ export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
   if (input.allergens !== undefined) {
     return ALLERGEN_ORDER.filter((allergen) => input.allergens!.includes(allergen));
   }
-  const tokens = tokenizeIngredientName([input.canonicalName, ...(input.aliases ?? [])].join(" "));
+  const names = [input.canonicalName, ...(input.aliases ?? [])].map(tokenizeIngredientName);
   const found = new Set<Allergen>();
   for (const allergen of ALLERGEN_ORDER) {
     const rule = ALLERGEN_REGISTRY[allergen];
+    const isFree = (name: readonly string[]): boolean =>
+      rule.freeNames?.some((freeName) => isFreeName(name, freeName)) ?? false;
+    // Et synonym kan fortsatt gi allergenet selv om navnet er fritt for det.
+    const tokens = names.filter((name) => !isFree(name)).flat();
     const isExcludedToken = (token: string): boolean =>
       rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)) ?? false;
     // En negativ-token (f.eks. «kokosmelk», «bokhvete», «rismel») hopper over nøkkelord-treff OG
     // overstyrer kategorisignalet – så «kokosmelk» aldri blir melk og «rismel»/«bokhvete» aldri gluten.
-    const anyExcludedToken = tokens.some(isExcludedToken);
+    const anyExcludedToken = names.flat().some(isExcludedToken);
     const categoryHit =
-      !!input.category && (rule.categories?.includes(input.category) ?? false) && !anyExcludedToken;
+      !!input.category &&
+      (rule.categories?.includes(input.category) ?? false) &&
+      !anyExcludedToken &&
+      !isFree(names[0]!);
     const keywordHit = tokens.some((token) => {
       if (isExcludedToken(token)) return false;
       if (rule.words?.includes(token)) return true;
