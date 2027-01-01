@@ -22,6 +22,14 @@ import { type PortionSignal, standardSides } from "./recipePortions";
 /** Flere standardporsjoner enn dette prøves ikke. Dekker boller, kjeks og dipp. */
 const MAX_SERVINGS = 40;
 
+/** Energien i tilbehøret, per person. */
+export interface SidesKcal {
+  /** Det retten ikke er et måltid uten. */
+  needed: number;
+  /** Alt standardtilbehøret, også det som bare anbefales. */
+  all: number;
+}
+
 /** Energien i en oppskrift: det som deles på porsjonene, og det hver person får uansett. */
 export interface EnergyBasis {
   sharedKcal: number;
@@ -46,15 +54,17 @@ export interface PortionCase {
   cookedPerPersonGrams?: number | undefined;
   mealPart: MealPart;
   primaryMeal?: Meal | undefined;
-  /** Energien i det retten spises med, når det er kjent. */
-  sidesKcal?: number | undefined;
+  sides?: SidesKcal | undefined;
   /** Vanlig porsjon for denne typen rett. Går foran gruppen retten hører til. */
   typicalGrams?: Pick<PortionRange, "low" | "high"> | undefined;
 }
 
-/** Energien vi venter av porsjonen, etter måltidet og hva retten er i det. `null` når energi ikke er et fornuftig mål. */
+/**
+ * Energien vi venter av porsjonen, etter måltidet og hva retten er i det. `null` når energi ikke er et fornuftig mål.
+ * Retten skal være et måltid også når det anbefalte tilbehøret tas bort, og ikke for mye når alt er med (ADR 20270101-ws1v).
+ */
 export function expectedKcal(
-  { mealPart, primaryMeal, sidesKcal }: Pick<PortionCase, "mealPart" | "primaryMeal" | "sidesKcal">,
+  { mealPart, primaryMeal, sides }: Pick<PortionCase, "mealPart" | "primaryMeal" | "sides">,
   { meals, mainPartShare }: PortionReference = PORTION_REFERENCE,
 ): PortionRange | null {
   const meal = primaryMeal && meals[primaryMeal];
@@ -62,11 +72,11 @@ export function expectedKcal(
   // En forrett til middag er ikke en liten middag.
   if (mealPart === "annet" && primaryMeal !== SINGLE_ITEM_MEAL) return null;
   if (mealPart !== "trenger_tilbehor") return meal;
-  if (sidesKcal && sidesKcal < meal.low)
+  if (sides?.needed && sides.needed < meal.low)
     return {
-      low: meal.low - sidesKcal,
-      reference: meal.reference - sidesKcal,
-      high: meal.high - sidesKcal,
+      low: meal.low - sides.needed,
+      reference: meal.reference - sides.all,
+      high: meal.high - sides.all,
     };
   return {
     low: meal.low * mainPartShare.low,
@@ -203,13 +213,13 @@ export function personalPortion(
   portion: PortionCase,
   reference: PortionReference = PORTION_REFERENCE,
 ): PersonalPortion | null {
-  const { mealPart, primaryMeal = USUAL_TARGET_MEAL, sidesKcal } = portion;
+  const { mealPart, primaryMeal = USUAL_TARGET_MEAL, sides } = portion;
   const own = kcalPerServing(portion.energy, portion.servings);
   const maxFactor = highestFactor(portion, reference);
   if (mealPart === "selvstendig")
     return own > 0 ? { covers: "retten", mealKcal: own, maxFactor } : null;
-  if (mealPart === "trenger_tilbehor" && sidesKcal)
-    return { covers: "retten_og_tilbehoret", mealKcal: own + sidesKcal, maxFactor };
+  if (mealPart === "trenger_tilbehor" && sides?.all)
+    return { covers: "retten_og_tilbehoret", mealKcal: own + sides.all, maxFactor };
   const isMain = mealPart === "trenger_tilbehor";
   const meal = reference.meals[isMain ? primaryMeal : USUAL_TARGET_MEAL];
   if (!meal) return null;
@@ -265,15 +275,14 @@ export interface PortionEnergy {
   /** `null` når for lite av energien i retten er kjent til å si noe om porsjonen. */
   energy: EnergyBasis | null;
   cookedPerPersonGrams: number;
-  /** Energien i `servedWith`. */
-  sidesKcal: number;
+  sides: SidesKcal;
   lines?: readonly PortionLine[];
 }
 
 /** Grunnlaget for å vurdere porsjonen, eller `null` når noe mangler. */
 export function portionCaseOf(
   recipe: ClassifiedRecipe & Pick<Recipe, "servings">,
-  { energy, cookedPerPersonGrams, sidesKcal }: PortionEnergy,
+  { energy, cookedPerPersonGrams, sides }: PortionEnergy,
 ): PortionCase | null {
   const mealPart = mealPartOf(recipe);
   if (mealPart === undefined || energy === null) return null;
@@ -285,7 +294,7 @@ export function portionCaseOf(
     cookedPerPersonGrams,
     mealPart,
     primaryMeal: primaryMealOf(recipe),
-    sidesKcal: sidesKcal || undefined,
+    sides,
     typicalGrams: review?.weighedAs && dishWeightRange(review.weighedAs),
   };
 }

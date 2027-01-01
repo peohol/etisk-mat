@@ -17,8 +17,10 @@ De inngår ikke i noen skår. Kilder, utregning og hva som er skjønn, står i
 | Mellommåltid | 200 kcal | 100–350 |
 
 - **Et helt måltid** måles mot hele intervallet. Veier det minst 450 g, godtas det ned til 85 % av nedre grense.
-- **En hovedrett som trenger tilbehør**, måles mot det som er igjen når tilbehøret er trukket fra. Er tilbehøret ukjent, er
-  det 45–70 % av måltidet.
+- **En hovedrett som trenger tilbehør**, måles mot det som er igjen når tilbehøret er trukket fra. Nedre grense regnes bare med det
+  retten må ha (`servering`), for den skal være et måltid også når det anbefalte tas bort. Øvre grense regnes med alt
+  standardtilbehøret ([ADR 20270101-ws1v](../adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)).
+  Er tilbehøret ukjent, er det 45–70 % av måltidet.
 - **Tilbehør, forretter og desserter** vurderes bare på vekt. Et mellommåltid måles mot hele intervallet.
 - Er under 90 % av energien i retten kjent, blir den ikke vurdert.
 
@@ -46,6 +48,8 @@ fisk 400 g og rått kjøtt 300 g.
 - Spagetti med laks: 2593 kcal på 2 porsjoner er 1297 kcal, over 800. På 4 er det 648, innenfor.
 - Italiensk kyllinggryte: ris er 160 g × 111 kcal / 100 g = 178 kcal. Da er det plass til 222–622 kcal i retten, og 368 er
   innenfor.
+- Ovnsbakt torsk, 800 kcal, med ris (178 kcal) og anbefalt brokkoli (26 kcal): plassen er 400 − 178 = 222 til 800 − 204 = 596 kcal.
+  4 porsjoner gir 200, og 3 gir 267. Det blir 3.
 - Ris med svarte bønner: 2 porsjoner på 400–425 g gir 314 kcal, under 400. Vekten er under 450 g, så grensen senkes ikke.
   Én porsjon ville veid over 800 g, så avviket er godtatt med begrunnelse.
 

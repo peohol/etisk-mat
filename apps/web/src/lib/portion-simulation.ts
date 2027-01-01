@@ -15,6 +15,7 @@ import {
   type PortionCase,
   type PortionRange,
   type Recipe,
+  type SidesKcal,
   type SuggestedServings,
 } from "@etisk-mat/domain";
 import {
@@ -80,8 +81,11 @@ function portionOf(recipe: Recipe, viewOf: ViewOf): Portion {
   };
 }
 
-const sidesKcal = ({ eatenWith }: RecipePortionAssessment) =>
-  eatenWith.reduce((sum, { kcalPerServing }) => sum + kcalPerServing, 0);
+/** Utredningen er fra før vi skilte mellom det retten trenger og det som bare anbefales. */
+const sidesOf = ({ eatenWith }: RecipePortionAssessment): SidesKcal => {
+  const all = eatenWith.reduce((sum, { kcalPerServing }) => sum + kcalPerServing, 0);
+  return { needed: all, all };
+};
 
 export function simulateDish(
   recipe: Recipe,
@@ -103,7 +107,7 @@ export function simulateDish(
     cookedPerPersonGrams: cookedPerPersonGrams(right, cookedFormOf),
     mealPart: assessment.mealPart,
     primaryMeal: assessment.primaryMeal,
-    sidesKcal: sidesKcal(assessment),
+    sides: sidesOf(assessment),
     typicalGrams: assessment.typicalGrams,
   };
   const meal = assessment.primaryMeal && references.meals[assessment.primaryMeal];
@@ -197,7 +201,7 @@ function distributionSection(dishes: readonly SimulatedDish[]): string {
       ...rowsFor(
         "Hele middagen, med tilbehøret retten trenger",
         dishes.filter((dish) => isMain(dish) && isDinner(dish)),
-        (dish, model) => dish.models[model].kcal + (dish.portionCase.sidesKcal ?? 0),
+        (dish, model) => dish.models[model].kcal + (dish.portionCase.sides?.all ?? 0),
         false,
       ),
     ],

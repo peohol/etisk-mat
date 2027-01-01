@@ -7,6 +7,7 @@ import {
   suggestedServings,
   type EnergyBasis,
   type PortionEnergy,
+  type SidesKcal,
 } from "./portionControl";
 import type { Recipe } from "./recipe";
 import { statedServings } from "./recipeServings";
@@ -58,11 +59,11 @@ export const portionFacts = (
   recipe: Recipe,
   numbers: PortionNumbers,
   ingredientsById: ReadonlyMap<string, Ingredient>,
-  sidesKcal: number,
+  sides: SidesKcal,
 ): PortionEnergy => ({
   energy: energyBasis(recipe, numbers),
   cookedPerPersonGrams: cookedPerPersonGrams(recipe, (id) => ingredientsById.get(id)?.cookedForm),
-  sidesKcal,
+  sides,
   lines: recipe.ingredients.flatMap((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     const grams = numbers.ingredientContributions[index]?.eatenGrams;
