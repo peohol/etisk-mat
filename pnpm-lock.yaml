@@ -355,6 +355,19 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/menu-engine:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.19.20
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/prompts:
     dependencies:
       '@etisk-mat/domain':

@@ -2,7 +2,8 @@
 
 Uavhengige prøver til menymotoren i [produktplanen](../../../plans/maltidsplanlegging-og-bruker-mcp.md), laget av
 Kunnskap 27.12.2026 uten appens kode. Verdiene står i [`testmenyer.json`](testmenyer.json). Bakgrunnen står i
-[kunnskapsplanen](../../../plans/kunnskapsgrunnlag-menymotor.md). Ingen test leser fila ennå, siden motoren ikke finnes.
+[kunnskapsplanen](../../../plans/kunnskapsgrunnlag-menymotor.md). Motoren (`packages/menu-engine`) prøves mot nr. 2–5, 8 og 9.
+Nr. 1 og 7 hører til valget av hele middager, og nr. 6, 10 og 11 til senere leveranser.
 
 **Alle retter, mengder, tider og priser er fiktive.** Utvalgene er små nok til at alle mulige menyer kan telles opp.
 

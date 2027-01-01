@@ -51,6 +51,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 4b: vis dem i appen, og gjør flere nye oppskrifter synlige samlet
       - [x] Leveranse 9: retter kan dras mellom dager
             ([ADR 20270101-y6fg](docs/adr/20270101-y6fg-retter-i-kalenderen-kan-dras-til-en-annen-dag.md))
+      - [x] Leveranse 6: menymotoren, uten noe synlig i appen
+            ([ADR 20270101-4dep](docs/adr/20270101-4dep-menymotoren-er-gjentatt-lokalt-sok-i-en-egen-pakke.md))
+      - [ ] Leveranse 7 må vise retter i grenseland: ingen av dagens middager er sikkert ferdige på 30 minutter
+      - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
+            (ønske fra Kunnskap)
       - [ ] Kunnskap fyller ut og kontrollerer alle middagene, så resten
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)).
