@@ -5,6 +5,7 @@ import {
   type IsoDate,
   type MenuRequirement,
   type PlannedDish,
+  daysBetween,
 } from "@etisk-mat/domain";
 import { planMenu, traitsOf, type PlanRecipe } from "@etisk-mat/menu-engine";
 import { isRecipeExcluded } from "@/lib/exclusions";
@@ -14,14 +15,9 @@ import { timeLabel } from "@/lib/format-time";
 import { recipeScale } from "@/lib/personal-portion";
 import type { PlannedSides } from "@/lib/meal-calendar/sides";
 import type { RecipeView } from "@/lib/recipe-data";
+import { openedOn, type DatedUse } from "@/lib/shopping-list/packaged";
 import { asWholeMeal, wholeMealView } from "@/lib/whole-meal";
-import {
-  packagedItems,
-  packagesOf,
-  usesLeftover,
-  type DatedUse,
-  type PackageChoices,
-} from "./packages";
+import { packagedItems, packagesOf, usesLeftover, type MenuPackages } from "./packages";
 import { dinnerValue, menuWeights } from "./weights";
 import { easedWishes, wishRequirements, type EasedWishes, type MenuWishes } from "./wishes";
 
@@ -37,7 +33,7 @@ export interface ProposedDinner {
   /** Per person. Null når prisen er ukjent. */
   priceLabel: string | null;
   /** Varene retten bruker av en pakke som er åpnet til en tidligere middag. */
-  leftover: { name: string; openedOn: IsoDate }[];
+  leftover: { name: string; openedOn: IsoDate; checkDate: boolean }[];
 }
 
 export type MenuProposal =
@@ -64,7 +60,7 @@ export interface ProposalInput {
   recipes: readonly RecipeView[];
   /** Tilbehøret, uten det brukeren unngår. */
   sides: Pick<PlannedSides, "mealOf" | "isWhole" | "sidesOf" | "portionOf">;
-  packages: PackageChoices;
+  packages: MenuPackages;
   preferences: IngredientPreferences;
   targetKcal: number | null;
   /** Rettene brukeren ikke vil ha forslag om, eller har takket nei til nå. */
@@ -87,10 +83,6 @@ const exclusionsOf = ({ allergens, allIngredients }: RecipeView) => ({
 
 const averageServings = (views: readonly RecipeView[]): number =>
   views.reduce((sum, { servings }) => sum + servings, 0) / Math.max(views.length, 1) || 1;
-
-const DAY_MS = 86_400_000;
-const daysBetween = (from: IsoDate, to: IsoDate): number =>
-  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
 export function proposeMenu({
   today,
@@ -175,11 +167,11 @@ export function proposeMenu({
     day: daysBetween(first, date),
     needs,
   });
-  // En laget rett åpnet pakken dagen den ble laget, også når den står på en senere dag. En rett som var planlagt, men ikke
-  // er laget, har ikke åpnet noe.
-  const before = dishes
-    .filter(({ date, cooked }) => cooked !== null || (date < first && date >= today))
-    .map((dish) => asUse(dish.cooked?.on ?? dish.date, needsOf(dish)));
+  // En laget rett åpnet pakken dagen den ble laget, også når den står på en senere dag.
+  const before = dishes.flatMap((dish) => {
+    const on = dish.cooked || dish.date < first ? openedOn(dish, today) : null;
+    return on ? [asUse(on, needsOf(dish))] : [];
+  });
   const items = packagedItems(
     before,
     [...standardNeeds.values(), ...inPeriod.map(needsOf)],
@@ -259,6 +251,7 @@ export function proposeMenu({
       ).map(({ ingredientId, openedOn }) => ({
         name: ingredientName(ingredientId) ?? ingredientId,
         openedOn,
+        checkDate: packages.checkDateOf?.(ingredientId) ?? false,
       })),
     })),
     priceLabel: priceText(proposed.map(({ view }) => ({ view, scale: scaleOf(view) }))),

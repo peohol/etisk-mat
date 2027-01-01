@@ -36,7 +36,7 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("lar retten avgjøre hvor mye som klargjøres på forhånd", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.15.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.16.0");
     // Ingen absolutte krav om beholdere eller faser.
     expect(prompt).not.toMatch(/\bR\d+:/u);
     expect(prompt).not.toContain("FORBEREDELSER");

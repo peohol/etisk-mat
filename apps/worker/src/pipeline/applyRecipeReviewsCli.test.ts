@@ -10,6 +10,9 @@ import {
   type RecipeReviewDecisionsPort,
 } from "./applyRecipeReviewsCli";
 import { staticResolutionsPort } from "./applyReviewIssuesCli";
+import { createFilePipelineStores, loadCandidate } from "./fileStores";
+import { returnToScoring } from "./orderedRerunsCli";
+import { advanceCandidate } from "./steps";
 
 const TS = "2026-06-15T00:00:00.000Z";
 
@@ -197,6 +200,35 @@ describe("handleApplyRecipeReviews", () => {
       await readFile(path.join(baseDir, "live-catalog-allowlist.json"), "utf8"),
     );
     expect(allowlist.recipeIds).toEqual(["recipe-annen"]);
+  });
+
+  it("en godkjenning publiserer bare versjonen den gjaldt: en ny kjøring som holdes tilbake, trenger en ny (#794)", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+    let clock = Date.parse(TS);
+    const now = () => new Date((clock += 60_000));
+    const apply = (decision: RecipeReviewDecision) =>
+      handleApplyRecipeReviews(baseDir, {
+        decisions: fakePort([decision]),
+        resolutions: staticResolutionsPort([]),
+        now,
+      });
+    const approval = reviewDecision("approved");
+    await apply(approval);
+    expect(await readCandidateStatus()).toBe("published");
+
+    // Den ferdige oppskriften kjøres på nytt, og gaten holder den nye versjonen tilbake.
+    const stores = createFilePipelineStores(baseDir, { now });
+    await returnToScoring(baseDir, await loadCandidate(baseDir, CANDIDATE_ID), stores);
+    for (const status of ["scored", "explained", "equipped", "reviewed", "needs_review"] as const) {
+      await advanceCandidate(await loadCandidate(baseDir, CANDIDATE_ID), status, {}, stores);
+    }
+    await apply(approval);
+    expect(await readCandidateStatus()).toBe("needs_review");
+
+    await apply({ ...approval, updatedAt: now().toISOString() });
+    expect(await readCandidateStatus()).toBe("published");
   });
 
   it("rejected: forkaster kandidaten og arkiverer den", async () => {

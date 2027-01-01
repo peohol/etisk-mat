@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  lineEdibleWeight,
   PORTION_REFERENCE_VERSION,
   Recipe,
   recipeInstructionTexts,
@@ -369,6 +370,48 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     // Ingen dekningsrapport skrives når retten holdes tilbake (den kom aldri til bevisinnsamlingen).
     const { existsSync } = await import("node:fs");
     expect(existsSync(path.join(baseDir, "evidence", `${candidateId}.json`))).toBe(false);
+  });
+
+  it("vekten på en boks er ukjent når bare kildens fremgangsmåte sier at væsken helles av (#1078)", async () => {
+    const source = "1 can (15 oz) lentils";
+    const testIo = io();
+    await putInbox("linsegryte.json", {
+      ...INBOX_ITEM,
+      rawSourceContent: `<h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>${source}. Simmer for 20 minutes.`,
+    });
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    const grams = { displayQuantity: 425, canonicalQuantity: 425 };
+    const [line] = VALID_RECIPE.ingredients;
+    const answers = [
+      ["extract", { ...VALID_EXTRACT, ingredientLines: [source] }],
+      [
+        "standardize",
+        {
+          ...VALID_RECIPE,
+          ingredients: [{ ...line, ...grams, sourceLines: [source], condition: "hermetisert" }],
+          steps: ["La linsene småkoke i 20 minutter."],
+        },
+      ],
+      ["dedup", UNIQUE_DECISION],
+      ["canonicalize", MATCH_CANONICALIZATION],
+    ] as const;
+    for (const [step, answer] of answers) {
+      await putResponse(candidateId, step, answer);
+      expect(await handleSubmit(candidateId, step, baseDir, testIo)).toMatchObject({ ok: true });
+    }
+    await handleSubmit(candidateId, "evidence", baseDir, testIo);
+
+    const read = async (file: string) =>
+      JSON.parse(await readFile(path.join(baseDir, file), "utf8"));
+    const saved = [
+      Recipe.parse(await read(`work/${candidateId}/recipe.json`)),
+      Recipe.parse((await read(`recipes/${VALID_RECIPE.id}.json`)).recipe),
+    ];
+    for (const recipe of saved) {
+      expect(recipe.ingredients[0]).toMatchObject({ ...grams, weightWithLiquid: true });
+      expect(lineEdibleWeight(recipe.ingredients[0]!, {})).toEqual({ basis: "gross" });
+    }
   });
 
   it("evidence: feil status avvises med veiledning", async () => {

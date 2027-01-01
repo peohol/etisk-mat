@@ -189,7 +189,7 @@ export async function handleApplyRecipeReviews(
 
   const candidates = await listCandidates(baseDir);
   const candidateById = new Map<string, RecipeCandidate>(candidates.map((c) => [c.id, c]));
-  // En beslutning om versjonen fra før kilden ble hentet på nytt, gjelder ikke den nye.
+  // En beslutning om en tidligere versjon gjelder ikke den nye (#786, #794).
   decisions = currentRecipeReviewDecisions(decisions, candidates);
 
   // Publiserings-guard (ADR 0161, belte-og-bukser til runbookens steg 5 → 6): en godkjent kandidat

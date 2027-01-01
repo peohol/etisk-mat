@@ -2659,5 +2659,1034 @@
       }
     }
   },
-  "recipeStepFlows": {}
+  "recipeStepFlows": {
+    "recipe-auberginepanne-med-kikerter-og-brokkoli": [
+      {
+        "text": "Skjær paprikaen i terninger, og hakk hvitløken. Ha begge deler i en bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Del auberginen i fire på langs, og skjær den i skiver. Skjær sjampinjongene i skiver. Ha begge deler i en annen bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 5,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Del brokkolien i små buketter, og ha dem i en egen bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Skyll kikertene i et dørslag, og la dem renne av. Åpne boksen med tomater.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Når grønnsakene er stekt, skal retten småkoke i 18–22 minutter til sammen. Trenger risen lengre tid enn det, setter du den på nå.",
+        "after": [
+          5
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Fres paprika og hvitløk i olivenoljen i en stor stekepanne på middels varme i noen minutter.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett auberginen og sjampinjongene, og stek i 5 minutter. Rør ofte.",
+        "after": [
+          2,
+          7
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn kikertene, tomatene med væsken og estragonen. Legg på lokk, og la det småkoke i 10–12 minutter, til auberginen begynner å bli myk.",
+        "after": [
+          4,
+          8
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Sett risen til koking mens retten småkoker, hvis den ikke alt er i gang. Følg anvisningen på pakken.",
+        "after": [
+          5
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn basilikum og brokkoli. La det småkoke med lokket på gløtt i 8–10 minutter, til brokkolien er klart grønn.",
+        "after": [
+          3,
+          9
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Smak til med salt og pepper, og server med risen.",
+        "after": [
+          6,
+          10,
+          11
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-bananbrod": [
+      {
+        "text": "Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Mos bananene i en stor bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett resten av ingrediensene, og rør godt til en jevn røre.",
+        "after": [
+          2
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
+        "after": [
+          1,
+          3
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    ],
+    "recipe-gazpacho": [
+      {
+        "text": "Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Gjør klar grønnsakene mens det ligger.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Hold av tomaten til garnityret.",
+        "after": [],
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Del tomatene til suppen i båter, og ha dem i en blender. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene. Ha alt i blenderen.",
+        "after": [
+          2
+        ],
+        "activeMinutes": {
+          "low": 6,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Klem brødet tørt, og ha det i blenderen sammen med hvitløk, vineddik, olivenolje og iskaldt vann, og eventuelt koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.",
+        "after": [
+          1,
+          3
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
+        "after": [
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha grønnsakene i hver sin lille skål.",
+        "after": [
+          2
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret. Ha dem i en egen skål.",
+        "after": [],
+        "activeMinutes": {
+          "low": 6,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Server suppen kald, og la hver enkelt strø over garnityr.",
+        "after": [
+          5,
+          6,
+          7
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-kikertgryte-med-squash-og-peanottsmor": [
+      {
+        "text": "Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, hopper du over dette og neste steg.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Hakk løken, og ha den i en stor gryte. Grønnsakene kan du hakke mens kikertene koker.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i en stor bolle.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 13,
+          "high": 22
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Bruker du fersk koriander, finhakker du den og holder den for seg.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hell like mye kokevann som du skal bruke av kraften, rett i gryten med løken. La kikertene renne av i et dørslag. Ferdigkokte kikerter lar du bare renne av.",
+        "after": [
+          2,
+          3
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Tilsett grønnsakskraften i gryten med løken, og kok løken myk.",
+        "after": [
+          3,
+          6
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Sett risen til koking etter anvisningen på pakken. Gryten trenger 15–25 minutter til sammen fra neste steg.",
+        "after": [
+          7
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett squash, tomater, paprika, chili og hvitløk i gryten, og kok i 10–15 minutter, til paprikaen og squashen er myke.",
+        "after": [
+          4,
+          8
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.",
+        "after": [
+          6,
+          10
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Dryss over fersk koriander om du vil, og server med risen.",
+        "after": [
+          5,
+          9,
+          11
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus": [
+      {
+        "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Hell av vannet kikertene og linsene lå i. Kok kikertene møre i nytt vann i en kjele. De tar lengst tid av det som skal kokes.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Kok risen mør i en annen kjele mens kikertene koker. Hell av vannet, og legg risen i bunnen av en stor boks.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Kok linsene møre i samme kjele som risen. Hell av vannet, og legg dem oppå risen.",
+        "after": [
+          1,
+          3
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Kok makaronien al dente i den samme kjelen. Hell av vannet, og legg den oppå linsene.",
+        "after": [
+          4
+        ],
+        "activeMinutes": {
+          "low": 8,
+          "high": 12
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hell av vannet når kikertene er møre, og legg dem øverst i boksen.",
+        "after": [
+          2,
+          5
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
+        "after": [],
+        "activeMinutes": {
+          "low": 10,
+          "high": 16
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
+        "after": [],
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
+        "after": [
+          8
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Fordel risblandingen i skålene, hell over saus, og topp med 1 ss stekt løk i hver. Smak til med hvitvinseddik og pepper.",
+        "after": [
+          6,
+          7,
+          9
+        ],
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-lasagne-etisk-mat": [
+      {
+        "text": "Hakk løken, og ha den i en bolle. Hakk hvitløken, og hold den for seg.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Riv gulroten, og ha den i en annen bolle. Plukk bladene av basilikumen. Åpne boksen med tomater.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Riv parmesanen og muskatnøtten, og mal pepperen til den hvite sausen. Ha alt i en liten bolle sammen med saltet til den hvite sausen.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Riv mozzarellaen, hvis den ikke er revet fra før.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Stek den veganske kjøttdeigen i litt av olivenoljen i en stor stekepanne, og legg den over på en tallerken.",
+        "after": [],
+        "activeMinutes": {
+          "low": 5,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Stek løken i resten av olivenoljen i omtrent 5 minutter, til den har fått godt med farge.",
+        "after": [
+          1,
+          5
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Ha i hvitløken, og stek i 1 minutt. Rør inn tomatpureen, og stek i 1 minutt til.",
+        "after": [
+          1,
+          6
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett kjøttdeigen, gulroten, de hermetiske tomatene, misopastaen, vannet, basilikumen, saltet og pepperen. La tomatsausen småkoke i 10 minutter, til den begynner å tykne. Ta den av varmen.",
+        "after": [
+          2,
+          5,
+          7
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Sett ovnen på 225 °C over- og undervarme. Mål opp melken til den hvite sausen.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Smelt smøret i en kjele, og rør inn hvetemelet uten at det blir brunt. Rør inn en liten skvett av melken til du har en jevn, tykk masse.",
+        "after": [
+          8,
+          9
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn en tredel av melken som er igjen, til sausen er jevn. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+        "after": [
+          10
+        ],
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør parmesanen, saltet, pepperen og muskatnøtten inn i den hvite sausen.",
+        "after": [
+          3,
+          11
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Dekk bunnen av en ildfast form med et lag hvit saus. Legg deretter lasagneplater, tomatsaus og hvit saus lagvis, og avslutt med hvit saus. Strø mozzarellaen over.",
+        "after": [
+          4,
+          8,
+          12
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Stek lasagnen midt i ovnen i 25 minutter.",
+        "after": [
+          9,
+          13
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "La lasagnen hvile i 20 minutter før du serverer den.",
+        "after": [
+          14
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    ],
+    "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker": [
+      {
+        "text": "Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Legg dem på et serveringsfat.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Forvarm ovnen til 170 °C over- og undervarme.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Rør crème fraîche og chilisaus sammen til en jevn saus i en liten bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Hell sausen over, så laksen er helt dekket.",
+        "after": [
+          1,
+          5
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Kok opp risen på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.",
+        "after": [
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Stek laksen i ovnen i 15 minutter mens risen koker.",
+        "after": [
+          3,
+          6
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Tilbered ertene som det står på pakken.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Server laksen med ris, gulrøtter og erter.",
+        "after": [
+          2,
+          7,
+          8,
+          9
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-sotpotetfries-med-lonnesirup": [
+      {
+        "text": "Skjær søtpotetene i tynne staver. Dekk dem med vann i en kjele, og kok dem møre.",
+        "after": [],
+        "activeMinutes": {
+          "low": 8,
+          "high": 15
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Rør sammen lønnesirup og vaniljeekstrakt i en stor kjele, og sett den til side. Bland brunt sukker, kanel og en klype salt i en liten bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Hell av vannet, og avkjøl søtpotetene i isvann. La dem renne av seg, og tørk dem godt, så oljen ikke spruter.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Varm oljen til 190 °C i en gryte, og frityrstek søtpotetene i flere omganger til de er gylne og sprø. La dem renne av seg på en rist.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 17,
+          "high": 33
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Dryss sukkerblandingen over når alle søtpotetene er stekt.",
+        "after": [
+          2,
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Varm sirupsblandingen på lav varme, vend inn søtpotetene, og server.",
+        "after": [
+          2,
+          5
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-tabbouleh": [
+      {
+        "text": "Dekk bulguren med kokende vann i en stor bolle, og la den stå i 5 minutter. Hell av vannet.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn sitronsaft, olivenolje, salt og pepper, og sett bollen kaldt mens du hakker grønnsakene.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Fjern de groveste stilkene fra persillen, og finhakk den. Bruker du paprika, fjerner du kjernehuset og finhakker den.",
+        "after": [],
+        "activeMinutes": {
+          "low": 6,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Vil du skrelle tomatene, legger du dem i kokende vann i 20 sekunder og skyller dem i kaldt vann, så løsner skallet. Fjern frøene, og finhakk tomatene.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Bland grønnsakene inn i bulguren, og eventuelt oliven og muskatnøtt.",
+        "after": [
+          2,
+          3,
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Sett salaten kaldt i minst 4 timer.",
+        "after": [
+          5
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    ],
+    "recipe-tzatziki": [
+      {
+        "text": "La yoghurten renne av i en sil eller et klede over en bolle i kjøleskapet i omtrent 3 timer.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Finhakk hvitløken. Rør den sammen med yoghurten, olivenoljen og eventuelt sitronsaft i en bolle. Dekk til, og sett kaldt i minst 1 time.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Skjær agurkene i terninger mens yoghurtblandingen står kaldt. Dryss over litt av saltet, og la dem renne av i et dørslag.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Hakk dillen. Vend den inn sammen med agurken, og visp blandingen jevn. Smak til med resten av saltet og eventuelt pepper.",
+        "after": [
+          2,
+          3
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ]
+  }
 }

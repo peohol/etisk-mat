@@ -58,6 +58,8 @@ const BETWEEN_SIZES = new RegExp(
   `^\\s*(?:[-–—/]|(?:to|or|til|eller|og|and)(?!\\p{L}))\\s*${ANY_SIZE}`,
   "iu",
 );
+/** Et hode er hele varen: «1 small head of cabbage» er en liten kål. */
+const HEAD_OF = /(?<!\p{L})(?:heads?|hoder?)(?:\s+of)?\s+(?=\p{L})/giu;
 const LEADING_COUNT = new RegExp(`^\\s*${NUMBER}`, "u");
 const EACH_NUMBER = new RegExp(SINGLE, "gu");
 
@@ -94,7 +96,7 @@ function sizeInSourceLine(
   text: string,
   displayQuantity: number | null | undefined,
 ): StatedSize | undefined {
-  const normalized = normalizeQuantityText(text);
+  const normalized = normalizeQuantityText(text.replace(HEAD_OF, ""));
   const count = LEADING_COUNT.exec(normalized)?.[0];
   if (count === undefined) return undefined;
   const rest = normalized.slice(count.length);

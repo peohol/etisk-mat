@@ -25,8 +25,10 @@ utfylt, og en tom liste kunne bety både «ingen» og «ikke vurdert».
 4. **Koden gir rådet** (`waitAdvice`), aldri en språkmodell. Den tier når noe som teller ned, krever at kokken står ved. Trenger ikke neste steg det
    som venter, og er det tid nok, sier den at steget kan gjøres nå. Ellers sier den hva neste steg venter på, og foreslår høyst ett steg:
    - det er `flexible`, og alt det trenger, er ferdig. Forvarming, koking, steking og servering er aldri `flexible`.
-   - det tar høyst halvparten av tiden til den første timeren ringer.
-   - det er mer enn 5 minutter og høyst 2 timer igjen.
+   - en fjerdedel av tiden til den første timeren ringer, blir til overs, også for en uøvd kokk.
+   - det er mer enn 5 minutter igjen, og hele ventetiden er høyst 2 timer.
+
+   Er hele ventetiden over 2 timer, går kokken fra kjøkkenet. Da sier den heller ikke at neste steg kan gjøres nå.
 
    Grensene er skjønn, satt sammen med Kunnskap, og prøves i piloten.
 5. **Opplysningene følger teksten.** Nye oppskrifter får dem i utstyrssteget, og den uavhengige kontrollen ser dem. Oppskrifter
@@ -49,6 +51,20 @@ Dette bygges ikke nå.
 ## Konsekvenser
 
 - Agenten skriver to felt mer per steg, og kontrollen leser én linje mer per steg.
-- Kunnskaps papirprøve tyder på at bare 2 av 39 retter får et steg flyttet frem, fordi arbeidet i ventetiden alt står som neste
-  steg. Nytten ventes mest å være at kokken ser om neste steg kan gjøres nå eller må vente. Piloten avgjør om resten av
-  oppskriftene skal få opplysningene.
+- Oppskriftene som alt finnes, får opplysningene der det er ventetid å bruke, ikke alle (se piloten).
+
+## Piloten (1.1.2027)
+
+Kunnskap skrev først ned hva en erfaren kokk gjør i hver ventetid i ti retter, og fylte så ut opplysningene (#1059, #1081). Rådene
+ble regnet ut i raskt, middels og langsomt tempo og holdt opp mot fasiten. Det er en gjennomgang på papir og i nettleser, ikke ved komfyren.
+
+- **Riktig:** etter tre justerte grenser strider ingen råd mot fasiten.
+- **Nyttig i seks av ti**, med tidene kilden oppgir: auberginepanne, gazpacho, kikertgryte, lasagne, laks og tzatziki. Der ser kokken at
+  arbeid kan gjøres mens noe står, eller at det må vente.
+- **Lite eller ingenting i fire:** bananbrød har ikke noe å gjøre imens, tabbouleh sier bare at neste steg må vente, og koshary og
+  søtpotetfries har ventetid uten oppgitt tid, så kokken må sette egen timer.
+- **Et steg flyttes frem i bare to:** kikertgryte og gazpacho. Ellers står arbeidet alt på riktig plass i teksten.
+
+Derfor får bare retter med en oppgitt ventetid på minst ti minutter og minst to steg etterpå opplysningene nå. Det er åtte til:
+gulrotsuppe, karrigryte, kylling i folie, lysing, pasta med svarte bønner, potetmos, ris med tofu og sprø laks. Nye
+oppskrifter får dem uansett i utstyrssteget. Resten virker steg for steg som før.

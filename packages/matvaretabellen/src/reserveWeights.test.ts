@@ -1,17 +1,19 @@
 import {
   gramPerPieceFor,
   type Ingredient,
+  lineGrams,
   RecipeIngredient,
   weightFactsOfLine,
 } from "@etisk-mat/domain";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
 import {
-  reserveDensityFor,
+  reserveMassFactsFor,
   reserveWeightNotes,
   resolveIngredientMassFacts,
   matvaretabellenImport,
   withReserveWeights,
+  withStoredAndReserveWeights,
 } from "./index";
 import { buildUsdaWeights } from "./usda/importUsda";
 import { UsdaWeightDataset, usdaMeasure, usdaWeights } from "./usda/usdaWeights";
@@ -50,6 +52,62 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
   ])("veier små stykker lettere enn vanlige: %s", (id, small, usual) => {
     expect(pieces(id, 2, "små", "2 small ones")).toBe(2 * small);
     expect(pieces(id, 2, "", "2 whole ones")).toBe(2 * usual);
+  });
+
+  it.each([
+    ["ing-mvt-tomat", 182],
+    ["ing-mvt-paprika", 164],
+    ["ing-mvt-paprika-gronn", 164],
+    ["ing-mvt-squash", 323],
+    ["ing-mvt-banan", 136],
+    ["ing-mvt-hodekal", 1248],
+    ["ing-mvt-sjampinjong", 23],
+    // USDAs store gulrot og løk er lettere enn de norske uten størrelse, og store egg er 50 g.
+    ["ing-mvt-gulrot", 80],
+    ["ing-mvt-lok", 160],
+    ["ing-mvt-egg", 55],
+  ])("veier store stykker tyngre enn vanlige, eller likt: %s", (id, large) => {
+    expect(pieces(id, 2, "store", "2 large ones")).toBe(2 * large);
+  });
+
+  it("leser størrelsen på et helt hode", () => {
+    expect(pieces("ing-mvt-hodekal", 1, "", "1 small head of cabbage")).toBe(714);
+    expect(pieces("ing-mvt-hodekal", 1, "", "1 large head cabbage, shredded")).toBe(1248);
+  });
+
+  it("bruker USDAs vekt for saften av en lime foran lånet fra sitronsaft", () => {
+    const lime = { canonicalName: "Limesaft" };
+    const borrowed = { gramPerPiece: 33 };
+    // USDA 168156: «lime yields» 44 g. Saften av ½ lime er 22 g.
+    expect(withStoredAndReserveWeights(lime, borrowed)).toMatchObject({ gramPerPiece: 44 });
+    expect(
+      lineGrams(
+        { displayQuantity: 0.5, displayUnit: "stk", countedUnit: null },
+        { gramPerPiece: 44 },
+      ),
+    ).toBe(22);
+    // En vare uten egen reserve beholder lånet, og en egen vekt går alltid foran.
+    expect(withStoredAndReserveWeights({ canonicalName: "Appelsinsaft" }, borrowed)).toMatchObject(
+      borrowed,
+    );
+    expect(withStoredAndReserveWeights({ ...lime, gramPerPiece: 40 }, borrowed).gramPerPiece).toBe(
+      40,
+    );
+    const facts = resolveIngredientMassFacts(
+      "ing-limesaft",
+      "Limesaft",
+      "2027-01-01T00:00:00.000Z",
+    )!;
+    expect(facts.gramPerPiece).toBe(44);
+    expect(facts.evidence.at(-1)).toMatchObject({
+      confidence: 0.7,
+      source: { sourceRecordId: "src-usda-fooddata-central" },
+    });
+  });
+
+  it("kontrollerer størrelsene mot vekten fra den lagrede raden", () => {
+    const facts = withStoredAndReserveWeights({ canonicalName: "Banan" }, { gramPerPiece: 140 });
+    expect(facts).toMatchObject({ gramPerPiece: 140, gramPerPieceBySize: { liten: 101 } });
   });
 
   it("gir liten rødløk samme vekt som liten løk", () => {
@@ -99,11 +157,16 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
   });
 
   it("endrer aldri en vekt ingrediensen har, og godtar ikke en liten vare som er tyngre enn en vanlig", () => {
-    const own = { densityGramPerMl: 0.6, gramPerPiece: 100, gramPerPieceBySize: { liten: 40 } };
+    const own = {
+      densityGramPerMl: 0.6,
+      gramPerPiece: 100,
+      gramPerPieceBySize: { liten: 40, stor: 130 },
+    };
     expect(withReserveWeights("Løk", own)).toBe(own);
     expect(withReserveWeights("Tomat", own)).toBe(own);
-    const light = { gramPerPiece: 60 };
-    expect(withReserveWeights("Løk", light)).toBe(light);
+    const light: Pick<Ingredient, "gramPerPiece" | "gramPerPieceBySize"> = { gramPerPiece: 60 };
+    // Mot en vanlig løk på 60 g passer USDAs store (150 g), men ikke den lille (70 g).
+    expect(withReserveWeights("Løk", light).gramPerPieceBySize).toEqual({ stor: 150 });
     const unknown = { gramPerPiece: 60 };
     expect(withReserveWeights("Purreløk", unknown)).toBe(unknown);
   });
@@ -124,7 +187,7 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
       sourceVersion: "SR Legacy, april 2018",
     });
     expect(evidence.source.notes).toContain("170457");
-    expect(reserveDensityFor("Løk", "ing-x")).toBeUndefined();
+    expect(reserveMassFactsFor("Løk", "ing-x")).toEqual([]);
   });
 
   it("forklarer tallene leseren ser på ingrediensen", () => {

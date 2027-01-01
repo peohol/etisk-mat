@@ -259,6 +259,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       section: line.section ?? null,
       ...(line.gramPerServing ? { gramPerServing: line.gramPerServing } : {}),
       ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
+      ...(line.weightWithLiquid ? { weightWithLiquid: true as const } : {}),
     })),
     equipment: recipe.equipment,
     preparationSteps: recipe.preparationSteps,

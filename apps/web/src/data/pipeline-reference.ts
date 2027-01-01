@@ -7,14 +7,15 @@ import {
   RecipeCategories,
   RecipePortions,
   StepFlowSheet,
+  type RecipeVersionStarts,
 } from "@etisk-mat/domain";
 import reference from "./pipeline-reference.generated.json";
 
 /** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
 export interface ReviewableRecipe {
   candidateId: string;
-  /** Når kilden ble hentet på nytt; en godkjenning fra før det gjelder ikke denne versjonen. */
-  sourceRefetchedAt?: string;
+  /** Når arbeidet med denne versjonen begynte; en godkjenning fra før det gjelder ikke den. */
+  versionStarts: RecipeVersionStarts;
   recipe: Recipe;
 }
 
@@ -84,16 +85,23 @@ export function loadPipelineReference(): PipelineReference {
   });
   const reviewable = (source.reviewable ?? []).flatMap((raw) => {
     if (typeof raw !== "object" || raw === null) return [];
-    const entry = raw as { candidateId?: unknown; sourceRefetchedAt?: unknown; recipe?: unknown };
+    const entry = raw as Partial<
+      Record<"candidateId" | "sourceRefetchedAt" | "reworkStartedAt" | "recipe", unknown>
+    >;
     if (typeof entry.candidateId !== "string") return [];
     const parsed = Recipe.safeParse(entry.recipe);
     if (!parsed.success) return [];
     return [
       {
         candidateId: entry.candidateId,
-        ...(typeof entry.sourceRefetchedAt === "string"
-          ? { sourceRefetchedAt: entry.sourceRefetchedAt }
-          : {}),
+        versionStarts: {
+          ...(typeof entry.sourceRefetchedAt === "string"
+            ? { sourceRefetchedAt: entry.sourceRefetchedAt }
+            : {}),
+          ...(typeof entry.reworkStartedAt === "string"
+            ? { reworkStartedAt: entry.reworkStartedAt }
+            : {}),
+        },
         recipe: parsed.data,
       },
     ];

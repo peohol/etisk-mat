@@ -353,8 +353,8 @@ function ProposedDinners({
                   Bruker resten av{" "}
                   {wordList(
                     leftover.map(
-                      ({ name, openedOn }) =>
-                        `${lowerFirst(name)} fra ${relativeDay(openedOn, today)}`,
+                      ({ name, openedOn, checkDate }) =>
+                        `${lowerFirst(name)} fra ${relativeDay(openedOn, today)}${checkDate ? " (sjekk datoen)" : ""}`,
                     ),
                   )}
                 </span>

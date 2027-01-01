@@ -62,7 +62,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 10, del 1: «Foreslå middager» regner med åpnede pakker ([ADR 20270101-vmzd](docs/adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)). Virker når varene får holdbarhet
       - [x] Leveranse 10: holdbarhet og pakninger for varene som oftest blir til overs (Kunnskap, [#1068](https://github.com/peohol/etisk-mat/issues/1068))
       - [ ] Kunnskap: dager etter åpning for kokosmelk, fersk mozzarella, kremfløte og crème fraîche, som fortsatt mangler kilde vi har lest
-      - [ ] Leveranse 10, del 2: handlelista viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
+      - [x] Leveranse 10, del 2: handlelista bruker rester på tvers av handleturene, viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
       - [ ] Neste endring i `apply_calendar_changes`: bygg `after` bare av radene funksjonen selv endret (kontrollen av #1066)
       - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
@@ -145,7 +145,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
 - [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
-      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`).
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`), også når
+      bare fremgangsmåten sier at væsken helles av ([#1078](https://github.com/peohol/etisk-mat/issues/1078)).
       Nettsiden og brukernes KI-agenter sier det samme om vekten.
 - [x] Gamle priser på kalvekjøtt, hvitvin og 41 andre varer justeres med varegruppen Kunnskap har valgt
       ([#951](https://github.com/peohol/etisk-mat/issues/951)).
@@ -255,7 +256,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       hver måned.
 - [x] Prissøket varsler om barnemat, økologiske varer, grossistpriser og urter i potte, og velger dagligvarepris når
       varen har det ([#641](https://github.com/peohol/etisk-mat/issues/641),
-      [#665](https://github.com/peohol/etisk-mat/issues/665)).
+      [#665](https://github.com/peohol/etisk-mat/issues/665)). En butikkpris over 90 dager slår aldri en fersk
+      (ADR 0179).
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
@@ -392,6 +394,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [x] En synlig oppskrift kan skjules og vises igjen fra admin, med historikk
       ([#612](https://github.com/peohol/etisk-mat/issues/612), ADR 0085 tillegg).
+- [x] En gammel godkjenning publiserer ikke en ny versjon av oppskriften
+      ([#794](https://github.com/peohol/etisk-mat/issues/794), ADR 20261226-n31x tillegg).
 - [x] Alle 31 oppskriftene er kategorisert etter måltid, serveringsrolle og rettstype, med faglige kriterier i
       [oppskriftskategorier](docs/product/oppskriftskategorier.md) (#826).
 - [x] Utstyr i kategorier med ikoner, på oppskriftssiden og i matlagingsmodus, der oversikten kan skjules
@@ -423,23 +427,24 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
   - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
   - [x] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
-- [ ] Vekt per stykk fra kildene ([#1064](https://github.com/peohol/etisk-mat/issues/1064), høy, del av #613):
+- [x] Vekt per stykk fra kildene ([#1064](https://github.com/peohol/etisk-mat/issues/1064), høy, del av #613):
   - [x] Stilk, bukett, blad og filet leses fra Matvaretabellen (ADR 0123, tillegg).
-  - [ ] Store stykker og saften av en lime fra USDA.
-  - [ ] Grønnsaker i volum vises i antall.
+  - [x] Store stykker, små hoder og saften av en lime fra USDA (ADR 20261231-d6v7).
+  - [x] Grønnsaker i volum vises i antall (ADR 20261231-jedn).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
   - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt
         ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
-  - [ ] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
+  - [x] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
   - [x] Forberedelsene kan skjules og vises i matlagingsmodusen, og valget huskes på enheten.
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):
   - [x] Modellen for rekkefølge, aktiv tid og tilsyn, reglene for råd, og kommando for eksisterende oppskrifter.
-  - [ ] Kunnskap: rekkefølge på ti pilotretter.
-  - [ ] Pause, justering og tydelig beskjed på hver timer.
-  - [ ] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
-  - [ ] Vurdere nytten i piloten før resten av oppskriftene.
+  - [x] Kunnskap: rekkefølge på ti pilotretter.
+  - [x] Pause, justering og tydelig beskjed på hver timer.
+  - [x] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
+  - [x] Vurdere nytten i piloten før resten av oppskriftene.
+  - [ ] Kunnskap: rekkefølge på åtte retter til med ventetid å bruke (se ADR-en).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk

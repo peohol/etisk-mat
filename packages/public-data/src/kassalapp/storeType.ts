@@ -51,9 +51,11 @@ export function selectCountedOffers<T>(
   of: {
     priceDate: (offer: T) => string | null | undefined;
     storeType: (offer: T) => StoreType;
+    /** Når prisene er hentet (ISO). Avgjør hvilke som er ferske. */
+    now: string;
   },
 ): CountedOffers<T> {
-  const { fresh, outdated } = splitByFreshness(offers, of.priceDate);
+  const { fresh, outdated } = splitByFreshness(offers, of.priceDate, of.now);
   const grocery = fresh.filter((offer) => of.storeType(offer) === "dagligvare");
   return grocery.length > 0
     ? {

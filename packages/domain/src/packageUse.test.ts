@@ -14,6 +14,7 @@ describe("usePackages", () => {
       buy: 1,
       left: 0,
       open: null,
+      expired: [],
     });
   });
 
@@ -33,6 +34,7 @@ describe("usePackages", () => {
       buy: 2,
       left: 1,
       open: { amount: 0.5, since: 4, until: 7 },
+      expired: [{ amount: 0.5, since: 0, until: 3 }],
     });
   });
 
@@ -51,6 +53,17 @@ describe("usePackages", () => {
     expect(usePackages(at([0, 1.06]), { perPackage: 1, shortfall: 0.05 })).toMatchObject({
       buy: 2,
     });
+  });
+
+  it("lar det som mangler, gjelde samlet for rettene som deler pakken, men ikke når den er gått ut", () => {
+    // 100 + 320 g av bokser à 400 g: 20 g mangler, og 5 % av 420 g er 21 g.
+    const beans = at([0, 100], [9, 320]);
+    const box = { perPackage: 400, shortfall: 0.05 };
+    expect(usePackages(beans, { ...box, keepsDays: 9 })).toMatchObject({ buy: 400, left: 0 });
+    expect(usePackages(beans, { ...box, keepsDays: 2 })).toMatchObject({ buy: 800, left: 380 });
+    // 10 g til er for mye: 430 g. 800 - 430 = 370 g igjen.
+    const more = at([0, 100], [5, 320], [9, 10]);
+    expect(usePackages(more, { ...box, keepsDays: 9 })).toMatchObject({ buy: 800, left: 370 });
   });
 
   it("tåler at retter kommer i vilkårlig rekkefølge, og at ingenting brukes", () => {

@@ -505,13 +505,16 @@ export async function advanceCandidate(
   // En vellykket overgang nullstiller gammel lastError (fra et tidligere stoppet forsøk),
   // med mindre kalleren eksplisitt setter en ny.
   const { lastError: _staleError, keepsCatalogPlacement, ...rest } = candidate;
+  const changedAt = nowOf(stores)().toISOString();
   const next = parseCandidate({
     ...rest,
     // Gjelder til kjøringen er ferdig, også når oppskriften blir holdt tilbake underveis.
     ...(keepsCatalogPlacement && to !== "published" ? { keepsCatalogPlacement } : {}),
+    // Fra nå av lages en ny versjon, og det som ble besluttet om den forrige, gjelder ikke den (#794).
+    ...(candidate.status === "published" ? { reworkStartedAt: changedAt } : {}),
     ...changes,
     status: to,
-    statusChangedAt: nowOf(stores)().toISOString(),
+    statusChangedAt: changedAt,
   });
   await stores.candidates.save(next);
   return next;
