@@ -135,6 +135,16 @@ describe("rådet mens noe venter", () => {
     expect(done).toEqual({ kind: "wait", waitingFor: "s2" });
   });
 
+  it("foreslår ikke et steg som venter på nedtellingen gjennom et steg kokken har gått forbi", () => {
+    const dough = build([
+      ["wait", "La deigen heve.", [], 2, { self: true }],
+      ["prep", "Kjevle ut deigen.", [1], 5],
+      ["prep", "Stikk ut kjeks.", [2], 5, { early: true }],
+      ["serve", "Server.", [3], 1],
+    ]);
+    expect(advise(dough, 3, { 1: 30 })).toEqual({ kind: "wait", waitingFor: "s1" });
+  });
+
   it("sier ingenting om oppskrifter uten rekkefølge", () => {
     const plain = CHICKPEA_STEW.map(({ flow: _flow, ...step }) => step);
     expect(advise(plain, 5, { 2: 30 })).toBeUndefined();

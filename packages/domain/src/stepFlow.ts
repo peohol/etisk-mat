@@ -210,7 +210,8 @@ export function waitAdvice(
       step.flow!.flexible &&
       !doneStepIds.has(step.id) &&
       !counting.has(step.id) &&
-      step.dependsOn.every(isFinished) &&
+      // Også indirekte: kokken kan ha gått forbi et steg som selv venter på nedtellingen.
+      [...requiredSteps(step, byId)].every(isFinished) &&
       longestSeconds(step) <= secondsFree * LONGEST_SHARE,
   );
   return { kind: "wait", waitingFor, ...(hasTime && suggestion ? { suggestion } : {}) };
