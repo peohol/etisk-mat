@@ -8,7 +8,6 @@ import {
   shoppingTrips,
   unitCount,
   addDays,
-  type IngredientPack,
   type IsoDate,
   type MealAddition,
   type PlannedDish,
@@ -36,6 +35,7 @@ import {
   usesOf,
   type DatedUse,
   type PackageChoices,
+  type PackagedNeed,
 } from "./packaged";
 
 export type ShoppingRecipe = Pick<
@@ -63,7 +63,12 @@ export interface TripDish {
 export interface Surplus {
   ingredientId: string;
   name: string;
-  amount: { quantity: number; unit: "g" | "ml" | "stk" };
+  amount: {
+    quantity: number;
+    unit: "g" | "ml" | "stk";
+    /** Vekten er uten væsken i pakken. */
+    isDrained?: true;
+  };
   /** Siste dag det kan planlegges brukt. Et anslag. */
   until: IsoDate;
 }
@@ -83,7 +88,12 @@ export interface CalendarTrip extends ShoppingTrip {
 }
 
 /** Hva som er igjen i en åpen pakke, i enheten den måles i. */
-function surplusAmount(packages: number, pack: IngredientPack | undefined): Surplus["amount"] {
+function surplusAmount(
+  packages: number,
+  { pack, isDrained }: Pick<PackagedNeed, "pack" | "isDrained">,
+): Surplus["amount"] {
+  if (isDrained && pack?.drainedGrams)
+    return { quantity: packages * pack.drainedGrams, unit: "g", isDrained };
   if (pack?.netGrams) return { quantity: packages * pack.netGrams, unit: "g" };
   if (pack?.netMl) return { quantity: packages * pack.netMl, unit: "ml" };
   return { quantity: packages, unit: "stk" };
@@ -151,7 +161,7 @@ function packagesOnTrip(
       if (amount >= SMALLEST_SURPLUS)
         surplus.push({
           ingredientId,
-          amount: surplusAmount(amount, need.pack),
+          amount: surplusAmount(amount, need),
           until: addDays(dates.get(since)!, keepsDays),
         });
   }

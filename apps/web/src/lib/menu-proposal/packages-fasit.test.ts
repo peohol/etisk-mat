@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { usePackages } from "@etisk-mat/domain";
+import { addDays, unitCount, usePackages } from "@etisk-mat/domain";
 import { keepsDaysOf } from "@/data/quantity-rules";
 import { FASIT_DIR, committedSiteViews } from "@/lib/committed-basis";
 import { stockOf } from "@/lib/shopping-list/packaged";
+import { calendarTrips, itemsOf } from "@/lib/shopping-list/trips";
 import { packagesOf } from "./packages";
 
 /* Menyene Kunnskap har regnet for hånd, fra de ekte oppskriftene, pakningene og dagene (#1068). */
@@ -56,5 +57,41 @@ describe("fasit for åpnede pakker", () => {
     expect(used.left * pakning).toBeCloseTo(rest, 1);
     expect(used.open!.amount * pakning).toBeCloseTo(restVedSlutt!.mengde, 1);
     expect(used.open!.until).toBe(restVedSlutt!.brukesTilDag);
+  });
+
+  it("gir samme kjøp og rester på handlelista, uten væsken i boksen", () => {
+    const today = "2027-01-04";
+    const { vare, bruk, pakning, kjop } = prover.find(({ id }) => id === "kikerter-for-sent")!;
+    const [trip] = calendarTrips({
+      today,
+      weekdays: [],
+      dishes: bruk.map(({ dag, rett, porsjoner }, index) => ({
+        id: `${index}`,
+        date: addDays(today, dag),
+        meal: "middag",
+        recipeId: views.get(rett)!.id,
+        locked: false,
+        cooked: null,
+        portions: { servings: porsjoner, eating: null, leftovers: [] },
+        sides: null,
+        leftoversOf: null,
+      })),
+      recipeById: new Map([...views.values()].map((view) => [view.id, view])),
+      purchases: [],
+      pantry: new Set(),
+      keepsDaysOf,
+      quantityMode: "exact",
+    });
+    const item = itemsOf(trip!.list).find(({ ingredientId }) => ingredientId === vare)!;
+    expect(unitCount(item.purchase!) * pakning).toBeCloseTo(kjop);
+    // Boksen fra dag 0 er for gammel etter dag 2, og den fra dag 3 etter dag 5.
+    expect(
+      trip!.surplus
+        .filter(({ ingredientId }) => ingredientId === vare)
+        .map(({ amount, until }) => [Math.round(amount.quantity), amount.isDrained, until]),
+    ).toEqual([
+      [108, true, addDays(today, 2)],
+      [137, true, addDays(today, 5)],
+    ]);
   });
 });
