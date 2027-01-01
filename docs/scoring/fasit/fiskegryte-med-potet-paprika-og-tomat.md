@@ -20,7 +20,7 @@ Utregning til [`fiskegryte-med-potet-paprika-og-tomat.json`](fiskegryte-med-pote
 | challah | 160,0 | 408,0 | 13,60 | 1,760 | 0,2512 | 18,53 |
 | **Per porsjon** | 628,0 | 582,9 | 38,65 | 0,788 | 2,4952 | 62,11 |
 
-Prisspenn per porsjon: 51,94–79,91 kr.
+Prisspenn per porsjon: 51,94–81,21 kr.
 
 ## Merknader
 

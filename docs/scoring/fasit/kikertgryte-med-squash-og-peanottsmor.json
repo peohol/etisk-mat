@@ -1239,18 +1239,18 @@
         },
         "nok": {
           "value": 1.53970588,
-          "source": "DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
+          "source": "DB-prisrad (ingredient_price_snapshots 0be12cf1, Kassalapp 01.01.2027): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
           "calculation": "1,5 g ÷ 0,85 × 872,5 kr/kg ÷ 1000 = 1,539706 kr"
         },
         "nok_low": {
           "value": 1.53970588,
-          "source": "DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
+          "source": "DB-prisrad (ingredient_price_snapshots 0be12cf1, Kassalapp 01.01.2027): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 0be12cf1, Kassalapp 01.01.2027): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
           "calculation": "1,5 g ÷ 0,85 × 872,5 kr/kg ÷ 1000 = 1,539706 kr"
         },
         "nok_high": {
-          "value": 1.53970588,
-          "source": "DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
-          "calculation": "1,5 g ÷ 0,85 × 872,5 kr/kg ÷ 1000 = 1,539706 kr"
+          "value": 2.19705882,
+          "source": "DB-prisrad (ingredient_price_snapshots 0be12cf1, Kassalapp 01.01.2027): dyreste spennvare «Fersk Koriander i Pose, Etiopia/ Kenya, 20 g», Oda, 24,9 kr (1245 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
+          "calculation": "1,5 g ÷ 0,85 × 1245 kr/kg ÷ 1000 = 2,197059 kr"
         }
       }
     },
@@ -1393,9 +1393,9 @@
       "calculation": "(7,035 + 17,823656 + 1,297575 + 32,148918 + 42,028 + 19,496529 + 2,8 + 3,394937 + 6,392 + 2,2 + 0,9576 + 3,445455 + 0,054925 + 0,426435 + 0,58949 + 1,539706 + 5,9235) ÷ 6 porsjoner = 24,592288 kr"
     },
     "nok_high": {
-      "value": 33.72166455,
+      "value": 33.83122337,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,17 + 25,12 + 1,297575 + 40,838062 + 56,392 + 20,3 + 4,391781 + 6,045494 + 11,78032 + 2,392 + 2,223077 + 3,83334 + 0,107802 + 1,07283 + 0,999 + 1,539706 + 13,827) ÷ 6 porsjoner = 33,721665 kr"
+      "calculation": "(10,17 + 25,12 + 1,297575 + 40,838062 + 56,392 + 20,3 + 4,391781 + 6,045494 + 11,78032 + 2,392 + 2,223077 + 3,83334 + 0,107802 + 1,07283 + 0,999 + 2,197059 + 13,827) ÷ 6 porsjoner = 33,831223 kr"
     }
   },
   "completeness": {
