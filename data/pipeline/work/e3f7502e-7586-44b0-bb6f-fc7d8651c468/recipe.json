@@ -492,7 +492,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -516,7 +524,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": true
+      }
     },
     {
       "id": "s-2",
@@ -545,7 +561,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      }
     },
     {
       "id": "s-3",
@@ -562,7 +586,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      }
     },
     {
       "id": "s-4",
@@ -585,7 +617,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-5",
@@ -611,7 +651,18 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-0",
+        "s-4"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-6",
@@ -633,7 +684,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-0",
+        "s-5"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-7",
@@ -679,7 +741,19 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-1",
+        "s-4",
+        "s-6"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-8",
@@ -697,7 +771,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-9",
@@ -723,7 +805,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-7",
+        "s-8"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-10",
@@ -742,7 +835,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-9"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-11",
@@ -769,7 +872,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-2",
+        "s-10"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-12",
@@ -790,7 +904,19 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-3",
+        "s-7",
+        "s-11"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-13",
@@ -809,7 +935,18 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-8",
+        "s-12"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-14",
@@ -827,7 +964,17 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-13"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      }
     }
   ],
   "source": {

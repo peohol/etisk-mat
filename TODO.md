@@ -430,7 +430,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):
   - [x] Modellen for rekkefølge, aktiv tid og tilsyn, reglene for råd, og kommando for eksisterende oppskrifter.
-  - [ ] Kunnskap: rekkefølge på ti pilotretter.
+  - [x] Kunnskap: rekkefølge på ti pilotretter.
   - [ ] Pause, justering og tydelig beskjed på hver timer.
   - [ ] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
   - [ ] Vurdere nytten i piloten før resten av oppskriftene.
