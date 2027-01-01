@@ -62,8 +62,8 @@ describe("koblingen mellom ingrediens og SSB-gruppe", () => {
       version: SSB_GROUP_MAPPING_VERSION,
       hash: computeSnapshotHash({ SSB_GROUP_BY_INGREDIENT, SSB_GROUP_BY_CATEGORY }),
     }).toEqual({
-      version: "1.3.0",
-      hash: "sha256:2e4e53f704cbb995b0e13be4be804f51fbdeacd7b501334f1270aff563f795c9",
+      version: "1.4.0",
+      hash: "sha256:ae8307bebbc6a4342673e880330a0f923a4d935ea0bf3197ae9922ad0bcb0840",
     });
   });
 

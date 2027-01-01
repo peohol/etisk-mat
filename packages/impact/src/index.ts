@@ -456,6 +456,39 @@ const BIO_ROWS: BioRow[] = [
     commodity: "natriumbikarbonat",
     rationale: "Et mineral",
   },
+  // Nye ingredienser fra den store piloten (#696). Andelene er DeDuCE, snitt 2019–2023.
+  {
+    ingredientId: "ing-riseddik",
+    risk: "low",
+    commodity: "ris",
+    rationale: "Ris har lav risiko fra før, og eddiken er mest vann",
+  },
+  {
+    ingredientId: "ing-mvt-rodvinseddik",
+    risk: "low",
+    commodity: "druer",
+    rationale:
+      "Druer har lav risiko fra før. Bare 0,04 % av avskogingen i DeDuCE er knyttet til dem",
+  },
+  {
+    ingredientId: "ing-mvt-worcestersaus",
+    risk: "low",
+    commodity: "eddik av bygg",
+    rationale:
+      "Mest eddik. Bygg har lav risiko fra før, og 0,2 % av avskogingen i DeDuCE er knyttet til det",
+  },
+  {
+    ingredientId: "ing-torket-lok",
+    risk: "low",
+    commodity: "løk",
+    rationale: "Løk har lav risiko fra før. Under 0,2 % av avskogingen i DeDuCE er knyttet til den",
+  },
+  {
+    ingredientId: "ing-hvitlokssalt",
+    risk: "low",
+    commodity: "salt og hvitløk",
+    rationale: "Mest salt. Bare 0,03 % av avskogingen i DeDuCE er knyttet til hvitløk",
+  },
 ];
 
 /** Kilden et trinn bygger på, og hvilken del av den. */
@@ -1279,6 +1312,9 @@ const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
   // Klimatallene ligger i databasen; koden har bare avskogingsrisikoen (#805).
   "ing-brunt-sukker",
   "ing-melasse",
+  "ing-riseddik",
+  "ing-torket-lok",
+  "ing-hvitlokssalt",
   "ing-dijonsennep",
   "ing-sterk-chilisaus",
   "ing-lonnesirup",
