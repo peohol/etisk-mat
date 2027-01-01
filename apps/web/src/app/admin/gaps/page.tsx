@@ -44,21 +44,21 @@ function ShownOutcome({
   feilet,
   avbrutt,
   stoppet,
-  remaining,
+  gjenstar,
 }: {
   liste?: string;
   vist?: string;
   feilet?: string;
   avbrutt?: string;
   stoppet?: string;
-  remaining: number;
+  gjenstar?: string;
 }) {
   if (vist === undefined && stoppet === undefined) return null;
   const shown = Number(vist) || 0;
   const failed = Number(feilet) || 0;
   const interrupted = Number(avbrutt) || 0;
-  const notReached = remaining - failed - interrupted;
-  const isDone = stoppet === undefined && failed + interrupted + remaining === 0;
+  const notReached = Number(gjenstar) || 0;
+  const isDone = stoppet === undefined && failed + interrupted + notReached === 0;
   const text = stoppet
     ? "Ingenting ble endret, fordi nettstedet ikke kan skrive til databasen akkurat nå."
     : [
@@ -87,10 +87,21 @@ function ShownOutcome({
   );
 }
 
-/** Knappen som viser alle oppskriftene i en liste. */
-function ShowAllForm({ action, label }: { action: () => Promise<void>; label: string }) {
+/** Knappen som viser alle oppskriftene i en liste. Lista sendes med, så bare det redaktøren ser, blir vist. */
+function ShowAllForm({
+  action,
+  recipes,
+  label,
+}: {
+  action: (formData: FormData) => Promise<void>;
+  recipes: readonly { recipeId: string }[];
+  label: string;
+}) {
   return (
     <form action={action} className="mt-4">
+      {recipes.map(({ recipeId }) => (
+        <input key={recipeId} type="hidden" name="oppskrift" value={recipeId} />
+      ))}
       <FormBusyIndicator slowActionMs={65000} />
       <button type="submit" className="em-btn em-btn--primary">
         {label}
@@ -114,6 +125,7 @@ export default async function AdminGapsPage({
     vist?: string;
     feilet?: string;
     avbrutt?: string;
+    gjenstar?: string;
     stoppet?: string;
   }>;
 }) {
@@ -188,10 +200,7 @@ export default async function AdminGapsPage({
         lede="Oppskrifter som er klare til å vises, og det systemet arbeider med. Problemer i oppskriftene og manglende data om ingrediensene løser systemet selv."
       />
 
-      <ShownOutcome
-        {...outcome}
-        remaining={outcome.liste === "nye" ? readyForCatalog.length : newVersions.length}
-      />
+      <ShownOutcome {...outcome} />
 
       {nothingToDo ? (
         <div className="mt-8">
@@ -220,6 +229,7 @@ export default async function AdminGapsPage({
             </ul>
             <ShowAllForm
               action={showNewVersions}
+              recipes={newVersions}
               label={
                 newVersions.length === 1
                   ? "Vis den nye versjonen på nettstedet"
@@ -257,6 +267,7 @@ export default async function AdminGapsPage({
           {readyForCatalog.length > 1 ? (
             <ShowAllForm
               action={showReadyRecipes}
+              recipes={readyForCatalog}
               label={`Gjør alle ${readyForCatalog.length} synlige på nettstedet`}
             />
           ) : null}

@@ -153,5 +153,5 @@ Se [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-et
 
 ## Oppdatering (2027-01-01): alle klare oppskrifter med ett klikk
 
-`/admin/gaps` har også en knapp som gjør alle de klare oppskriftene synlige. Den leser lista på nytt når det trykkes, og
-bruker samme vakt, datakrav og tidsgrense som knappen for nye versjoner. Redaktøren trykker fortsatt selv.
+`/admin/gaps` har også en knapp som gjør alle de klare oppskriftene synlige. Den viser bare
+oppskrifter som sto i lista redaktøren så, og som fortsatt er klare. Den bruker samme vakt, datakrav og tidsgrense som knappen for nye versjoner. Redaktøren trykker fortsatt selv.

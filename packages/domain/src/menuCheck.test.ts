@@ -217,6 +217,28 @@ describe("tid", () => {
     expect(status("active_time", 10)).toBe("brutt");
   });
 
+  it("sier fra når en rett innenfor grensen må forberedes i forveien", () => {
+    const soaked = recipe("falafel", {
+      time: {
+        activeMinutes: { low: 20, high: 30 },
+        totalMinutes: { low: 30, high: 45 },
+        advanceMinutes: 720,
+        basis: "Kikertene bløtlegges over natten.",
+      },
+    });
+    for (const kind of ["total_time", "active_time"]) {
+      const [result] = checkMenu(
+        [{ recipeId: "falafel" }],
+        [MenuRequirement.parse({ kind, maxMinutes: 45, level: "krav" })],
+        new Map([["falafel", soaked]]),
+      ).results;
+      expect(result).toMatchObject({
+        status: "oppfylt",
+        findings: [{ entry: 0, reason: expect.stringContaining("12 timer i forveien") }],
+      });
+    }
+  });
+
   it("gjelder bare de oppgitte ukedagene", () => {
     expect(weekdayOf("2027-01-04")).toBe("mandag");
     expect(weekdayOf("2027-01-10")).toBe("sondag");

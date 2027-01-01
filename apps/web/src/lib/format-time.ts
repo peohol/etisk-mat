@@ -66,7 +66,7 @@ function timeText({ totalTimeMinutes, menuFacts }: TimeInfo): string {
     time.advanceMinutes > 0
       ? ` I tillegg ${duration(time.advanceMinutes)} i forveien, uten tilsyn.`
       : "";
-  return `${roundedRange(time.totalMinutes)} i alt. Du er opptatt i ${roundedRange(time.activeMinutes)}.${advance}${source ? ` ${source}` : ""}`;
+  return `${roundedRange(time.totalMinutes)} i alt (anslått). Du er opptatt i ${roundedRange(time.activeMinutes)}.${advance}${source ? ` ${source}` : ""}`;
 }
 
 function leftoverText({ suitable, freezable }: RecipeMenuFacts["leftover"]): string {

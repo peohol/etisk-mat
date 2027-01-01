@@ -15,6 +15,7 @@ import {
   withinMinutes,
   type EstimatedTime,
   type MinuteRange,
+  type RecipeMinutes,
 } from "./recipeMenuFacts";
 
 /**
@@ -156,10 +157,11 @@ export interface MenuRecipe {
 
 export type MenuStatus = "oppfylt" | "brutt" | "uavklart";
 
+/** Et måltid kravet ikke er oppfylt for, eller som oppfyller det med et forbehold. */
 export interface MenuFinding {
   /** Plassen i menyen, fra 0. */
   entry: number;
-  status: Exclude<MenuStatus, "oppfylt">;
+  status: MenuStatus;
   reason: string;
 }
 
@@ -251,12 +253,23 @@ function hasDiet(recipe: MenuRecipe, wanted: RecipeDiet): Verdict {
 const minutesText = ({ low, high }: MinuteRange, estimated: boolean): string =>
   `${low === high ? high : `${low}–${high}`} minutter${estimated ? " (anslått)" : ""}`;
 
+/** Bløtlegging og lignende regnes ikke med i tiden, men må sies, så ingen oppdager det samme dag. */
+function advanceText({ advance }: RecipeMinutes): string {
+  if (advance === 0) return "";
+  const time =
+    advance < 90
+      ? `${advance} minutter`
+      : `${String(Math.round(advance / 30) / 2).replace(".", ",")} timer`;
+  return `Må forberedes ${time} i forveien (anslått). Det er ikke regnet med i tiden.`;
+}
+
 function withinTotalTime(recipe: MenuRecipe, maxMinutes: number): Verdict {
   const minutes = recipeMinutes(recipe);
   if (!minutes) return unclear("Samlet tid er ikke kjent.");
-  const text = `Tar ${minutesText(minutes.total, minutes.estimated)}.`;
+  const advance = advanceText(minutes);
+  const text = `Tar ${minutesText(minutes.total, minutes.estimated)}. ${advance}`.trim();
   const within = withinMinutes(minutes.total, maxMinutes);
-  return within === "ja" ? met() : within === "nei" ? broken(text) : unclear(text);
+  return within === "ja" ? met(advance) : within === "nei" ? broken(text) : unclear(text);
 }
 
 function withinActiveTime(recipe: MenuRecipe, maxMinutes: number): Verdict {
@@ -264,13 +277,14 @@ function withinActiveTime(recipe: MenuRecipe, maxMinutes: number): Verdict {
   if (!minutes) return unclear("Verken aktiv eller samlet tid er kjent.");
   const { active, total, estimated } = minutes;
   // Aktiv tid kan ikke være lengre enn samlet tid. Den andre veien vet vi ingenting.
-  if (withinMinutes(active ?? total, maxMinutes) === "ja") return met();
+  const advance = advanceText(minutes);
+  if (withinMinutes(active ?? total, maxMinutes) === "ja") return met(advance);
   if (!active) {
     return unclear(
       `Samlet tid er ${total.high} minutter. Vi vet ikke hvor mye av den som er aktiv.`,
     );
   }
-  const text = `Aktiv tid er ${minutesText(active, estimated)}.`;
+  const text = `Aktiv tid er ${minutesText(active, estimated)}. ${advance}`.trim();
   return withinMinutes(active, maxMinutes) === "nei" ? broken(text) : unclear(text);
 }
 
@@ -297,7 +311,7 @@ interface Outcome extends Omit<RequirementResult, "requirement"> {
 const judge = (slot: Slot, check: (recipe: MenuRecipe) => Verdict): Verdict =>
   slot.recipe === null ? unclear(NO_RECIPE) : check(slot.recipe);
 
-/** Alle måltidene må passere. */
+/** Alle måltidene må passere. Et måltid som passerer med et forbehold, er også med i funnene. */
 function every(
   slots: readonly Slot[],
   check: (recipe: MenuRecipe) => Verdict,
@@ -305,7 +319,7 @@ function every(
 ): Outcome {
   const findings = slots.flatMap((slot): MenuFinding[] => {
     const { status, reason } = judge(slot, check);
-    return status === "oppfylt" ? [] : [{ entry: slot.index, status, reason }];
+    return status === "oppfylt" && !reason ? [] : [{ entry: slot.index, status, reason }];
   });
   const count = (status: MenuStatus) => findings.filter((item) => item.status === status).length;
   if (count("brutt") > 0) {

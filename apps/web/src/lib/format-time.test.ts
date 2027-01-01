@@ -50,7 +50,7 @@ describe("planningFacts", () => {
     expect(planningFacts({ totalTimeMinutes: 30, menuFacts: facts })).toEqual([
       {
         label: "Tid",
-        text: "1–2 timer i alt. Du er opptatt i 20–40 min. I tillegg 12 timer i forveien, uten tilsyn. Kilden oppgir 30 min.",
+        text: "1–2 timer i alt (anslått). Du er opptatt i 20–40 min. I tillegg 12 timer i forveien, uten tilsyn. Kilden oppgir 30 min.",
       },
       { label: "Vanskelighet", text: "Middels. Sausen kan skille seg." },
       { label: "Rester", text: "Egner seg som rest." },
