@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import type { RecipeStep, StepKind } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
-import { enteredSeconds, formatClock, secondsLeft, type CookingTimer } from "./timers";
+import { enteredSeconds, formatClock, isPaused, secondsLeft, type CookingTimer } from "./timers";
 
 /** Steg der noe står og koker, steker eller hviler. Koketiden kan stå på pakken og ikke i oppskriften. */
 const HAS_DURATION: ReadonlySet<StepKind> = new Set(["cook", "bake", "wait", "rest"]);
@@ -29,9 +29,15 @@ export function StepTimer({
 
   if (timer && !timer.done) {
     return (
-      <p className="emd-cook__timerbtn is-running">
-        <Icon name="clock" size={15} mono /> {formatClock(secondsLeft(timer, now))} igjen
-      </p>
+      <div className="emd-cook__runningtimer">
+        <p className="emd-cook__timerbtn is-running">
+          <Icon name="clock" size={15} mono /> {formatClock(secondsLeft(timer, now))} igjen
+          {isPaused(timer) ? ", på pause" : ""}
+        </p>
+        <p className="emd-cook__timernote">
+          Den ringer bare når denne siden er åpen og skjermen er på.
+        </p>
+      </div>
     );
   }
   if (step.timer) {

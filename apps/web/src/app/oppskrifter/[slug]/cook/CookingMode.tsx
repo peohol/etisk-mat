@@ -12,6 +12,7 @@ import { CookedReceipt, useCookedRegistration, type PlannedCooking } from "./Coo
 import { StepTimer } from "./StepTimer";
 import { TimerStrip } from "./TimerStrip";
 import { useCookingTimers } from "./useCookingTimers";
+import { useScreenAwake } from "./useScreenAwake";
 import { useHiddenOnDevice } from "./useHiddenOnDevice";
 
 /** Norske etiketter for steg-typene. */
@@ -168,9 +169,8 @@ export function CookingMode({
 }) {
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
   const [current, setCurrent] = useState(0);
-  const { timers, now, isRunning, start, dismiss, dismissFinished } = useCookingTimers(
-    `${storageKey}:timere`,
-  );
+  const { timers, now, isRunning, start, pause, addSeconds, dismiss, dismissFinished } =
+    useCookingTimers(`${storageKey}:timere`);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const [gatheredEquipment, setGatheredEquipment] = useState<ReadonlySet<number>>(new Set());
   const { hidden: equipmentHidden, toggle: toggleEquipmentHidden } =
@@ -356,19 +356,7 @@ export function CookingMode({
 
   // Hold skjermen våken mens man lager mat, og etterpå så lenge en timer går (best-effort; ignoreres der det ikke
   // støttes).
-  const keepAwake = !finished || isRunning;
-  useEffect(() => {
-    if (!keepAwake) return;
-    const nav = navigator as Navigator & {
-      wakeLock?: { request: (type: string) => Promise<{ release: () => Promise<void> }> };
-    };
-    const lock = nav.wakeLock?.request("screen");
-    lock?.catch(() => undefined);
-    return () => {
-      // Venter på låsen, så den slippes også når svaret kommer etter at den ikke trengs.
-      void lock?.then((sentinel) => sentinel.release()).catch(() => undefined);
-    };
-  }, [keepAwake]);
+  useScreenAwake(!finished || isRunning);
 
   // Les opp gjeldende steg når opplesing er på (og ved hvert stegbytte). Stopper ved av/avslutning.
   useEffect(() => {
@@ -454,11 +442,14 @@ export function CookingMode({
     if (isPreparation(index)) showPreparationOnce();
     setCurrent(index);
   };
-  // Står også på avslutningen, så en timer som piper der, har et navn og kan lukkes.
+  // Står også på avslutningen, så en timer som ringer der, har et navn og kan lukkes.
   const timerStrip = (
     <TimerStrip
       timers={timers}
       now={now}
+      currentStepId={steps[current]?.id}
+      onPause={pause}
+      onAddSeconds={addSeconds}
       onDismiss={dismiss}
       {...(finished ? {} : { onOpen: openStep })}
     />

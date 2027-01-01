@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  adjust,
   byEnd,
+  canShorten,
   enteredSeconds,
+  finishedText,
   formatClock,
   hasNewlyFinished,
   parseTimers,
   secondsLeft,
+  togglePause,
   withFinished,
   type CookingTimer,
 } from "./timers";
@@ -31,6 +35,45 @@ describe("timerne i matlagingsmodusen", () => {
     expect(secondsLeft(timers[1]!, later)).toBe(0);
   });
 
+  it("står stille på pause og fortsetter med tiden som var igjen", () => {
+    const paused = togglePause(timer("ris", 20), NOW + 5 * 60_000);
+    const later = NOW + 60 * 60_000;
+    expect(secondsLeft(paused, later)).toBe(15 * 60);
+    expect(withFinished([paused], later)[0]!.done).toBe(false);
+    const resumed = togglePause(paused, later);
+    expect(resumed).toEqual(timer("ris", 75));
+  });
+
+  it("flytter ikke en timer som settes på pause", () => {
+    const timers = [timer("gryte", 10), togglePause(timer("ris", 1), NOW)];
+    expect(byEnd(timers).map(({ key }) => key)).toEqual(["ris", "gryte"]);
+  });
+
+  it("legger til og trekker fra tid, også på pause", () => {
+    expect(adjust(timer("ris", 10), 300, NOW)).toEqual(timer("ris", 15));
+    expect(adjust(timer("ris", 10), -60, NOW)).toEqual(timer("ris", 9));
+    const paused = adjust(togglePause(timer("ris", 10), NOW), 60, NOW + 5 * 60_000);
+    expect(secondsLeft(paused, NOW + 30 * 60_000)).toBe(11 * 60);
+  });
+
+  it("trekker aldri fra så mye at timeren ringer av det", () => {
+    const short = timer("ris", 1);
+    expect(canShorten(short, 60, NOW)).toBe(false);
+    expect(adjust(short, -60, NOW)).toBe(short);
+    expect(canShorten(timer("ris", 2), 60, NOW)).toBe(true);
+  });
+
+  it("lar en ferdig timer gå videre med tiden som legges til", () => {
+    const finished = timer("ris", -3, { done: true });
+    expect(adjust(finished, 300, NOW)).toEqual(timer("ris", 5));
+    expect(adjust(finished, -60, NOW)).toBe(finished);
+  });
+
+  it("sier hvor lenge siden en timer ble ferdig", () => {
+    expect(finishedText(timer("ris", -0.5, { done: true }), NOW)).toBe("Ferdig!");
+    expect(finishedText(timer("ris", -7.5, { done: true }), NOW)).toBe("Ferdig for 7 min siden");
+  });
+
   it("sier fra i alle faner som så timeren gå, men bare én gang", () => {
     const running = [timer("ris", 1)];
     const done = [timer("ris", 1, { done: true })];
@@ -43,6 +86,8 @@ describe("timerne i matlagingsmodusen", () => {
   it("husker timerne når siden lastes på nytt, men ikke dem fra i går", () => {
     const saved = [timer("ris", 20), timer("ferdig", -5, { done: true }), timer("i går", -1500)];
     expect(parseTimers(JSON.stringify(saved), NOW)).toEqual(saved.slice(0, 2));
+    const paused = [togglePause(timer("ris", 20), NOW)];
+    expect(parseTimers(JSON.stringify(paused), NOW)).toEqual(paused);
   });
 
   it("tåler ugyldig lagring", () => {
@@ -60,5 +105,6 @@ describe("timerne i matlagingsmodusen", () => {
   it("viser klokken", () => {
     expect(formatClock(1080)).toBe("18:00");
     expect(formatClock(65)).toBe("1:05");
+    expect(formatClock(43_200)).toBe("12:00:00");
   });
 });
