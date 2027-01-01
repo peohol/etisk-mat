@@ -3100,8 +3100,8 @@ describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
     sourceLines: ["1 can (15 oz) black beans, drained"],
   };
   const EAN = "7035620045745";
-  const start = (share: DrainedShareLookup | null) => {
-    const context = setup(BEANS, [], [CAN]);
+  const start = (share: DrainedShareLookup | null, line: object = BEANS) => {
+    const context = setup({ ...BEANS, ...line }, [], [CAN]);
     context.ports.recipeIssues!.drainedShare = async () => share;
     const propose = async (fields: object) => {
       await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
@@ -3140,6 +3140,14 @@ describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
         source: expect.stringContaining("Bønner Sorte 380g"),
       },
     });
+  });
+
+  it("krever strekkoden også når bare fremgangsmåten sier at væsken helles av (#1078)", async () => {
+    const line = { sourceLines: ["1 can (15 oz) black beans"], weightWithLiquid: true };
+    const { propose, check } = start(KNOWN, line);
+    expect(await propose({ lookupKey: "mvt:06.001" })).toMatchObject({ code: "invalid_lookup" });
+    expect(await propose({ lookupKey: EAN })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({ edibleWeight: { edibleGrams: 256 } });
   });
 
   it("vekten på boksen kan alt være uten væske", async () => {

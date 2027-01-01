@@ -144,7 +144,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
 - [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
-      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`).
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`), også når
+      bare fremgangsmåten sier at væsken helles av ([#1078](https://github.com/peohol/etisk-mat/issues/1078)).
       Nettsiden og brukernes KI-agenter sier det samme om vekten.
 - [x] Gamle priser på kalvekjøtt, hvitvin og 41 andre varer justeres med varegruppen Kunnskap har valgt
       ([#951](https://github.com/peohol/etisk-mat/issues/951)).
@@ -439,10 +440,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):
   - [x] Modellen for rekkefølge, aktiv tid og tilsyn, reglene for råd, og kommando for eksisterende oppskrifter.
-  - [ ] Kunnskap: rekkefølge på ti pilotretter.
+  - [x] Kunnskap: rekkefølge på ti pilotretter.
   - [x] Pause, justering og tydelig beskjed på hver timer.
-  - [ ] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
-  - [ ] Vurdere nytten i piloten før resten av oppskriftene.
+  - [x] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
+  - [x] Vurdere nytten i piloten før resten av oppskriftene.
+  - [ ] Kunnskap: rekkefølge på åtte retter til med ventetid å bruke (se ADR-en).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk

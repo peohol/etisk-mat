@@ -140,10 +140,13 @@ export function applyFlowSheet(
   return problems.length > 0 ? { problems } : { steps: next, problems: [] };
 }
 
-/** En nedtelling som går nå. `secondsLeft` er `undefined` når den står på pause. */
+/** En nedtelling som går nå. */
 export interface RunningWait {
   stepId: string;
+  /** `undefined` når den står på pause. */
   secondsLeft: number | undefined;
+  /** Hele ventetiden, også det som er gått. Utelatt når den ikke er kjent. */
+  totalSeconds?: number;
 }
 
 export type WaitAdvice =
@@ -152,12 +155,19 @@ export type WaitAdvice =
   /** Neste steg må vente på dette. `suggestion` er noe som trygt kan gjøres imens, når det finnes. */
   | { kind: "wait"; waitingFor: string; suggestion?: RecipeStep };
 
-/** Folk arbeider i ulikt tempo, så et forslag tar høyst halvparten av tiden som er igjen. */
-const LONGEST_SHARE = 0.5;
+/**
+ * Et forslag skal aldri gi tidspress. Den lengste tiden er regnet for en uøvd kokk, og selv da er det en fjerdedel av tiden
+ * til overs. Den som arbeider langsomt og har lite tid igjen, får derfor ikke forslaget.
+ */
+const LONGEST_SHARE = 0.75;
 /** Med så lite tid igjen er det best å bare vente. */
 const SHORTEST_WAIT_SECONDS = 5 * 60;
-/** Er det lenger igjen enn dette, som ved bløtlegging over natten, skal ikke resten gjøres nå. */
+/** Under en lengre ventetid enn dette, som bløtlegging over natten, går kokken fra kjøkkenet. Det gjelder til den er over. */
 const LONGEST_WAIT_SECONDS = 2 * 60 * 60;
+
+/** Er kokken på kjøkkenet mens dette venter? */
+const isShortWait = ({ secondsLeft, totalSeconds }: RunningWait): boolean =>
+  (totalSeconds ?? secondsLeft ?? Infinity) <= LONGEST_WAIT_SECONDS;
 
 const longestSeconds = ({ flow }: RecipeStep): number =>
   (flow?.activeMinutes.high ?? Infinity) * 60;
@@ -194,18 +204,20 @@ export function waitAdvice(
   const required = requiredSteps(next, byId);
   const blocking = running.filter(({ stepId }) => required.has(stepId));
   if (blocking.length === 0) {
-    return longestSeconds(next) <= secondsFree
+    // Tiner laksen til i morgen, skal ikke ovnen settes på nå. Koker risen også, er kokken på kjøkkenet likevel.
+    return running.some(isShortWait) && longestSeconds(next) <= secondsFree
       ? { kind: "continue", waitingFor: first.stepId }
       : undefined;
   }
   // Det som er ferdig sist, er det neste steg egentlig venter på.
-  const { stepId: waitingFor } = blocking.reduce((a, b) =>
+  const wait = blocking.reduce((a, b) =>
     (b.secondsLeft ?? Infinity) > (a.secondsLeft ?? Infinity) ? b : a,
   );
+  const waitingFor = wait.stepId;
 
   const counting = new Set(running.map(({ stepId }) => stepId));
   const isFinished = (id: string) => doneStepIds.has(id) && !counting.has(id);
-  const hasTime = secondsFree > SHORTEST_WAIT_SECONDS && secondsFree <= LONGEST_WAIT_SECONDS;
+  const hasTime = secondsFree > SHORTEST_WAIT_SECONDS && isShortWait(wait);
   const suggestion = ordered.find(
     (step) =>
       step.flow!.flexible &&

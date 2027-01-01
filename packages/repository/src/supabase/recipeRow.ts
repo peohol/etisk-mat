@@ -84,6 +84,7 @@ const LINE_DETAIL_FIELDS = [
   "measuredAs",
   "sourceLines",
   "unspecifiedAccepted",
+  "weightWithLiquid",
 ] as const satisfies readonly (keyof RecipeIngredient)[];
 type LineDetails = Pick<RecipeIngredient, (typeof LINE_DETAIL_FIELDS)[number]>;
 
