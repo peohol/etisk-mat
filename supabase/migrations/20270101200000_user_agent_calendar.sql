@@ -193,6 +193,11 @@ begin
   if exists (
     select from jsonb_object_keys(saved.before || saved.after) as key
       where state_now -> key is distinct from saved.after -> key
+  ) or exists (
+    -- Rester brukeren har lagt inn siden, følger retten når den byttes eller fjernes, så de må også stå i fred.
+    select from public.planned_dishes
+      where user_id = p_user and (saved.before || saved.after) ? leftovers_of::text and not saved.after ? id::text
+        and created_at > saved.created_at
   ) then
     raise exception 'Kalenderen er endret' using errcode = 'no_data_found';
   end if;

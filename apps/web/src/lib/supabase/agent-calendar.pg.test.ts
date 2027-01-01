@@ -267,6 +267,18 @@ describe.skipIf(!DATABASE_URL)("KI-agenten i kalenderen mot ephemeral Postgres",
     expect(await calendar()).toEqual([...START.slice(0, 2), "2027-01-08 pizza"]);
   });
 
+  it("angrer ikke når brukeren har lagt inn rester av retten siden", async () => {
+    const { id } = await change([{ do: "replace", dishId: FISH, recipeId: "suppe" }]);
+    await client.query(
+      `insert into planned_dishes (user_id, planned_on, meal, recipe_id, eating_servings, leftovers_of, created_at)
+       values ($1, '2027-01-07', 'middag', 'suppe', 1, $2, now() + interval '1 minute')`,
+      [ANNE, FISH],
+    );
+    const now = await calendar();
+    expect(await rejection(() => undo(id))).toBe("P0002");
+    expect(await calendar()).toEqual(now);
+  });
+
   it("gjør samme bestilling bare én gang, og avviser en gammel kalender", async () => {
     const seen = await version();
     const first = await change([SOUP], seen);
