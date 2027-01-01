@@ -1,7 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { contentSecurityPolicy, createNonce, NONCE_HEADER } from "@/lib/content-security-policy";
 import { isPublicWhenSiteClosed, maySeeClosedSite } from "@/lib/supabase/admin-allowlist";
 import { getSessionUser } from "@/lib/supabase/session-user";
+
+const CSP_HEADER = "Content-Security-Policy";
+
+/** Gir hver side sin egen CSP. Next leser nonce-en fra forespørselen og setter den på skriptene sine. */
+export async function middleware(request: NextRequest) {
+  const nonce = createNonce();
+  const policy = contentSecurityPolicy(nonce, {
+    storageUrl: process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL,
+    development: process.env.NODE_ENV === "development",
+  });
+  request.headers.set(NONCE_HEADER, nonce);
+  request.headers.set(CSP_HEADER, policy);
+  const response = await guardSite(request);
+  response.headers.set(CSP_HEADER, policy);
+  return response;
+}
 
 /**
  * Fornyer Supabase-økten (utløpte tokens) på hver forespørsel, slik @supabase/ssr anbefaler, og
@@ -13,10 +30,10 @@ import { getSessionUser } from "@/lib/supabase/session-user";
  * åpen for lokal utvikling siden ingenting sensitivt er tilkoblet). Admin Server Actions har i
  * tillegg sin egen vakt (assertAdminAction), så middleware er ikke eneste forsvarslinje.
  */
-export async function middleware(request: NextRequest) {
+async function guardSite(request: NextRequest): Promise<NextResponse> {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) return NextResponse.next();
+  if (!url || !anonKey) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
   const client = createServerClient(url, anonKey, {

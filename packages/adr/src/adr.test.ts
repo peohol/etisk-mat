@@ -1,6 +1,7 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, sep } from "node:path";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   checkAdrFiles,
@@ -106,26 +107,20 @@ describe("createAdr", () => {
   });
 });
 
-/** Mapper i repoet som kan henvise til ADR-er. */
-const REFERENCE_ROOTS = ["docs", "apps", "packages", "supabase", "data/pipeline/README.md"];
-const ROOT_FILES = ["AGENTS.md", "CLAUDE.md", "README.md", "TODO.md"];
-const SKIP = [`${sep}node_modules${sep}`, `${sep}.next${sep}`, join("packages", "adr", "src")];
+/** Det som kan henvise til ADR-er. Git hopper over node_modules og byggefiler, som tar lang tid å gå gjennom. */
+const REFERENCE_PATHS = [
+  ...["docs", "apps", "packages", "supabase", "data/pipeline/README.md"],
+  ...["AGENTS.md", "CLAUDE.md", "README.md", "TODO.md"],
+];
+const SKIP = "packages/adr/src/";
 const TEXT_FILE = /\.(md|ts|tsx|sql|ya?ml)$/;
 
 function filesToScan(): string[] {
-  const files = ROOT_FILES.map((name) => join(REPO_ROOT, name));
-  for (const root of REFERENCE_ROOTS) {
-    const abs = join(REPO_ROOT, root);
-    if (TEXT_FILE.test(abs)) {
-      files.push(abs);
-      continue;
-    }
-    for (const rel of readdirSync(abs, { recursive: true, encoding: "utf8" })) {
-      const path = join(abs, rel);
-      if (TEXT_FILE.test(rel) && !SKIP.some((skip) => path.includes(skip))) files.push(path);
-    }
-  }
-  return files;
+  const args = ["ls-files", "-z", "-co", "--exclude-standard", "--", ...REFERENCE_PATHS];
+  const files = execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).split("\0");
+  return files
+    .filter((file) => TEXT_FILE.test(file) && !file.startsWith(SKIP))
+    .map((file) => join(REPO_ROOT, file));
 }
 
 describe("beslutningsloggen i repoet", () => {
@@ -142,7 +137,9 @@ describe("beslutningsloggen i repoet", () => {
         return adr?.kind === "new" ? [adr.id] : [];
       }),
     );
-    const dangling = filesToScan().flatMap((path) => {
+    const files = filesToScan();
+    expect(files.length).toBeGreaterThan(500);
+    const dangling = files.flatMap((path) => {
       let text: string;
       try {
         text = readFileSync(path, "utf8");

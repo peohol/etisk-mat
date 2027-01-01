@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { AppShell } from "@/components/AppShell";
 import { NavigationLoader } from "@/components/NavigationLoader";
 import { ThemeKeeper } from "@/components/ThemeKeeper";
+import { NONCE_HEADER } from "@/lib/content-security-policy";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -16,12 +18,19 @@ export const metadata: Metadata = {
     "Kildebelagte oppskrifter standardisert til norsk bokmål, med forklarbare skårer for helse, miljø, dyrevelferd, etikk og pris.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Nonce-en er ny for hver visning, så ingen sider kan bygges på forhånd.
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
     // Skriptet setter `data-theme` før React starter, så <html> er med vilje ulik det tjeneren sendte.
     <html lang="nb" className={fontVariables} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Nettleseren skjuler nonce-en for React, så den ser alltid ulik ut. */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+        />
       </head>
       <body className="em-app">
         <ThemeKeeper />
