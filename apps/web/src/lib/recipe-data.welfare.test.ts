@@ -137,8 +137,8 @@ describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
   });
 
   // Katalogen er gått gjennom for hånd. Slår testen ut, er en ny vare kommet til: kontrollér at den faktisk er
-  // animalsk, og før den opp her. Worcestersaus inneholder ansjos.
-  const REVIEWED = ["ing-mvt-honning", "ing-mvt-majones", "ing-mvt-worcestersaus"];
+  // animalsk, og før den opp her. Worcestersaus inneholder ansjos, og ghee er klaret smør.
+  const REVIEWED = ["ing-mvt-ghee", "ing-mvt-honning", "ing-mvt-majones", "ing-mvt-worcestersaus"];
 
   it("alle animalske varer i andre kategorier i den innebygde katalogen er gjennomgått", () => {
     const outside = matvaretabellenImport.ingredients
