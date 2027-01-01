@@ -51,6 +51,7 @@ export function stepFlowProblems(steps: readonly RecipeStep[]): string[] {
         introducesContainers.some(({ id }) => step.usesContainerIds.includes(id)),
       );
     return [
+      ...(numberOf.get(step.id) === index + 1 ? [] : [`${name} har samme id som et senere steg.`]),
       ...step.dependsOn
         .filter((id) => (numberOf.get(id) ?? Infinity) > index)
         .map((id) => `${name} venter på «${id}», som ikke er et tidligere steg.`),

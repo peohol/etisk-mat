@@ -1965,14 +1965,16 @@ export async function runEquipStep(
     return { candidate: halted, run: generation.run, outcome: "halted" };
   }
   const timestamp = nowOf(stores)().toISOString();
+  const written = context.isTextFixed
+    ? generation.data.steps.map(({ sensoryCue: _cue, ...step }) => step)
+    : generation.data.steps;
+  // Rekkefølgen er til hjelp i matlagingen, men aldri et krav: henger den ikke sammen, kjøres oppskriften uten den. Den
+  // kontrolleres slik agenten skrev den, for `completeGeneratedSteps` tar bort henvisninger til steg som ikke finnes.
   const steps = completeGeneratedSteps(
-    context.isTextFixed
-      ? generation.data.steps.map(({ sensoryCue: _cue, ...step }) => step)
-      : generation.data.steps,
+    withUsableFlow(written),
     await stepLines(recipe.ingredients, stores),
   );
-  // Rekkefølgen er til hjelp i matlagingen, men aldri et krav: henger den ikke sammen, kjøres oppskriften uten den.
-  const result = { ...generation.data, steps: withUsableFlow(steps) };
+  const result = { ...generation.data, steps };
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
@@ -1996,7 +1998,7 @@ export async function runEquipStep(
     candidate: advanced,
     run: generation.run,
     outcome: "advanced",
-    data: { recipe: updatedRecipe, result, flowProblems: stepFlowProblems(steps) },
+    data: { recipe: updatedRecipe, result, flowProblems: stepFlowProblems(written) },
   };
 }
 

@@ -6,6 +6,14 @@ import { RecipeStep } from "./recipeStep";
 import { isStatedDuration, timesAndTemperaturesNotIn } from "./timeAndTemperature";
 
 /**
+ * Et steg slik agenten skrev det. Kan `dependsOn` ikke leses, blir den et steg som ikke finnes. Da sier kontrollen av
+ * rekkefølgen fra (`stepFlowProblems`), i stedet for at svaret avvises eller steget ser ut til ikke å vente på noe.
+ */
+const WrittenStep = RecipeStep.extend({
+  dependsOn: RecipeStep.shape.dependsOn.catch(["ugyldig verdi"]),
+});
+
+/**
  * Konvolutten den veiledede steg-genereringen (guided-step-generation, ADR 0027/0064) produserer:
  * en ordnet liste strukturerte `RecipeStep` (ADR 0026) pluss agentens `confidence` og
  * livssyklus-forslag for selve kjøringen.
@@ -18,7 +26,7 @@ import { isStatedDuration, timesAndTemperaturesNotIn } from "./timeAndTemperatur
  */
 export const RecipeStepGenerationResult = z
   .object({
-    steps: z.array(RecipeStep).min(1),
+    steps: z.array(WrittenStep).min(1),
     confidence: Confidence,
     status: LifecycleStatus.default("needs_review"),
   })

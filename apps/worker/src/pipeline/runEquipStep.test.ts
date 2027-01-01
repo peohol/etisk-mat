@@ -166,7 +166,7 @@ describe("runEquipStep", () => {
   it("går videre uten rekkefølgen når den ikke henger sammen, og sier hva som var feil", async () => {
     const answer = JSON.parse(guidedResponse()) as { steps: Record<string, unknown>[] };
     const flow = { activeMinutes: { low: 1, high: 3 }, unattended: false, flexible: false };
-    const run = async (dependsOn: string[], over: object = {}) => {
+    const run = async (dependsOn: unknown, over: object = {}) => {
       const steps = answer.steps.map((step) =>
         step.id === "s-3" ? { ...step, dependsOn, flow } : { ...step, flow, ...over },
       );
@@ -178,7 +178,16 @@ describe("runEquipStep", () => {
     expect(good.data?.flowProblems).toEqual([]);
     expect(good.data?.recipe.structuredSteps?.[3]).toMatchObject({ dependsOn: ["s-2"], flow });
 
-    for (const bad of [await run([]), await run(["s-2"], { flow: { activeMinutes: "litt" } })]) {
+    for (const bad of [
+      await run([]),
+      await run(["s-2"], { flow: { activeMinutes: "litt" } }),
+      // En id som ikke finnes, tas bort når stegene gjøres ferdige, men rekkefølgen skal ikke brukes uten den.
+      await run(["s-2", "s-2x"]),
+      // Feil form, også den som ligner på `after` i set-step-flow.
+      await run(["s-2", 2]),
+      await run("s-2"),
+      await run(null),
+    ]) {
       expect(bad.outcome).toBe("advanced");
       expect(bad.data?.flowProblems).not.toEqual([]);
       expect(bad.data?.recipe.structuredSteps?.some((step) => step.flow)).toBe(false);

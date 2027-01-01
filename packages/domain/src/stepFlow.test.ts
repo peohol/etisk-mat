@@ -185,6 +185,12 @@ describe("kontrollen av rekkefølgen", () => {
     },
   );
 
+  it("finner to steg med samme id, for da er det uklart hva det ventes på", () => {
+    const [gather, first, ...rest] = CHICKPEA_STEW;
+    const twice = [gather!, { ...first!, id: "s2" }, ...rest];
+    expect(stepFlowProblems(twice)).toContain("Steg 1 har samme id som et senere steg.");
+  });
+
   it("finner et steg som henter fra en bolle uten å vente på den", () => {
     const bowl = { introducesContainers: [{ id: "b", label: "bolle" }] };
     expect(
