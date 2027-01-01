@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { foodGroupOf } from "./foodGroup";
 import type { Recipe } from "./recipe";
-import { RecipePortions } from "./recipePortions";
+import { RecipePortions, type ServedWith } from "./recipePortions";
 import { mealAdditions, mealComponentsOf, missingComponents, withAdditions } from "./wholeMeal";
 
 const rice = { group: "mettende", grams: 55, kcal: 190, proteinGrams: 4 } as const;
@@ -115,13 +115,71 @@ describe("tilbehøret som gjør retten til et helt måltid", () => {
     expect(recipe.ingredients).toEqual([]);
   });
 
-  it("er høyst ett for hver del", () => {
-    const portions = (...sides: string[]) =>
-      RecipePortions.safeParse({
-        source: {},
-        servedWith: sides.map((side) => ({ side, inSource: false })),
-      }).success;
-    expect(portions("ris", "gulrot", "gronnsaker")).toBe(true);
-    expect(portions("ris", "poteter")).toBe(false);
+  it("følger det som er sagt om hvorfor det er med, og tar ikke med alternativene", () => {
+    expect(
+      mealAdditions(
+        {
+          completeFor: [],
+          servedWith: [
+            { side: "poteter", inSource: true, purpose: "servering" },
+            { side: "ris", inSource: false, purpose: "servering", alternative: true },
+            { side: "kal", inSource: false, purpose: "servering" },
+          ],
+        },
+        "middag",
+      ),
+    ).toMatchObject([
+      { side: "poteter", needed: true },
+      { side: "kal", needed: true },
+    ]);
+  });
+
+  it("tar med seg alternativene når det er lagt til", () => {
+    const portions = {
+      source: {},
+      completeFor: [],
+      servedWith: [
+        { side: "ris", inSource: false },
+        { side: "poteter", inSource: false, alternative: true },
+        { side: "sott_palegg", inSource: false },
+      ],
+    };
+    const recipe = { servings: 2, ingredients: [], portions } as unknown as Recipe;
+    const meal = withAdditions(recipe, mealAdditions(recipe.portions, "middag")!);
+    expect(meal.portions?.servedWith).toEqual([{ side: "sott_palegg", inSource: false }]);
+  });
+});
+
+describe("hvilket tilbehør en rett kan ha", () => {
+  const messages = (...served: Partial<ServedWith>[]) =>
+    RecipePortions.safeParse({
+      source: {},
+      servedWith: served.map((line) => ({ inSource: false, ...line })),
+    }).error?.issues.map(({ message }) => message) ?? [];
+
+  it("er høyst ett standardtilbehør for hver del, og så mange alternativer en vil", () => {
+    expect(messages({ side: "ris" }, { side: "gulrot" }, { side: "sott_palegg" })).toEqual([]);
+    expect(
+      messages(
+        { side: "ris" },
+        { side: "poteter", alternative: true },
+        { side: "brod", alternative: true },
+      ),
+    ).toEqual([]);
+    expect(messages({ side: "ris" }, { side: "poteter" })).toEqual([
+      expect.stringMatching(/Høyst ett standardtilbehør/u),
+    ]);
+  });
+
+  it("har ikke et alternativ uten standard, med et annet formål, eller to ganger", () => {
+    expect(messages({ side: "ris" }, { side: "kal", alternative: true })).toEqual([
+      expect.stringMatching(/ikke noe standardtilbehør/u),
+    ]);
+    expect(
+      messages({ side: "gulrot" }, { side: "kal", alternative: true, purpose: "servering" }),
+    ).toEqual([expect.stringMatching(/samme purpose/u)]);
+    expect(messages({ side: "ris" }, { side: "ris", alternative: true })).toEqual([
+      expect.stringMatching(/flere ganger/u),
+    ]);
   });
 });

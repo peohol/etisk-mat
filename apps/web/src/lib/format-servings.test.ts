@@ -62,12 +62,13 @@ describe("kildens antall og det retten spises med", () => {
             completeFor,
             servedWith: [
               { side: "poteter", inSource: true },
-              { side: "ris", inSource: false },
+              { side: "ris", inSource: false, alternative: true },
+              { side: "kal", inSource: false },
             ],
           },
         }),
       );
-    expect(dish([], "hovedrett")).toBe("Passer med poteter og ris.");
+    expect(dish([], "hovedrett")).toBe("Passer med poteter og revet kål.");
     expect(dish(["middag"], "hovedrett")).toBeNull();
     expect(dish([], "forrett")).toBeNull();
   });

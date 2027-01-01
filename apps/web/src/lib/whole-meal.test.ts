@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  MEAL_SIDES,
   mealAdditions,
   missingComponents,
   withAdditions,
   type MealComponent,
+  type MealSide,
+  type MealSideId,
   type ServedWith,
 } from "@etisk-mat/domain";
 import { committedRecipeView, committedSiteRecipes } from "@/lib/committed-basis";
@@ -102,6 +105,22 @@ const dinners = new Map(
 );
 const scoreOf = (view: RecipeView, dimension: string) =>
   Math.round(view.scores.find((score) => score.dimension === dimension)!.value!);
+
+describe("tilbehøret som kan regnes med", () => {
+  const additions = Object.entries<MealSide>(MEAL_SIDES).filter(([, { madeOf }]) => madeOf);
+  it.each(additions)("%s har pris, klima og næring", (id) => {
+    const plain = { ...dinners.values().next().value!, ingredients: [] };
+    const addition = mealAdditions(
+      { completeFor: [], servedWith: [side(id as MealSideId)] },
+      "middag",
+    )!;
+    const view = committedRecipeView(withAdditions(plain, addition));
+    expect(view.priceMissingIngredients).toEqual([]);
+    expect(view.climateMissingIngredients).toEqual([]);
+    expect(view.pricePerServingNok).toBeGreaterThan(0);
+    expect(view.energyPerServingKcal).toBeGreaterThan(0);
+  });
+});
 
 describe("hele middager (Kunnskaps tabell 01.01.2027)", () => {
   it.each(COMPLETE)("%s har alle delene alene", (slug) => {

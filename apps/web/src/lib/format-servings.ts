@@ -4,6 +4,7 @@ import {
   type Recipe,
   type ServingsRange,
   type SourceServings,
+  standardSides,
 } from "@etisk-mat/domain";
 import { wordList } from "@/lib/text";
 
@@ -56,7 +57,9 @@ export function servingsInfo(
     ...(recipe.servingsRange ? { servingsRange: recipe.servingsRange } : {}),
     ...(inSource ? { servingsInSource: inSource } : {}),
     ...(servedWith && mealPartOf(recipe) === "trenger_tilbehor"
-      ? { servedWith: wordList(servedWith.map(({ side }) => MEAL_SIDES[side].label)) }
+      ? {
+          servedWith: wordList(standardSides(servedWith).map(({ side }) => MEAL_SIDES[side].label)),
+        }
       : {}),
   };
 }
