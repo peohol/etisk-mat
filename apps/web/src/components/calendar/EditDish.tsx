@@ -8,15 +8,13 @@ import {
   leftoverDays,
   leftoverTiming,
   moveTo,
-  reversedMoves,
-  swapDays,
-  swapPartner,
-  type DishMove,
+  moveToDay,
+  type DayMove,
   type IsoDate,
   type SeenDish,
 } from "@etisk-mat/domain";
 import { Icon, Sheet, type IconName } from "@etisk-mat/ui";
-import { blockDish, lockDish, moveDishes, removeDish, replaceDish } from "@/app/kalender/actions";
+import { blockDish, lockDish, removeDish, replaceDish } from "@/app/kalender/actions";
 import { formatDay, PLANNING_DAYS, relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
 import { useCalendarEditor } from "./CalendarEditor";
@@ -27,6 +25,7 @@ import { EditPortions } from "./EditPortions";
 import { CHECK_FIRST } from "./StorageAdvice";
 import { ShoppingPreviewSheet, useShoppingPreview } from "./ShoppingPreview";
 import { useCalendarAction } from "./useCalendarAction";
+import { useMoveDish } from "./useMoveDish";
 
 type View = "menu" | "move" | "replace" | "portions";
 
@@ -64,16 +63,7 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
   const blocked = choices.some((choice) => choice.id === dish.recipeId && choice.blocked);
   const seen: SeenDish = { id: dish.id, recipeId: dish.recipeId, date: dish.date };
 
-  const move = (moves: DishMove[], text: string) =>
-    preview({ kind: "move", moves }, moves.length > 1 ? "Bytt dag" : "Flytt", () =>
-      run(() => moveDishes(moves), {
-        onSuccess: () => {
-          close();
-          announce({ text, undo: () => moveDishes(reversedMoves(moves)) });
-        },
-        onError,
-      }),
-    );
+  const move = useMoveDish({ run, preview, onDone: close, onError });
   const replace = (choice: DishChoice) =>
     preview({ kind: "replace", id: dish.id, toRecipeId: choice.id }, "Bytt rett", () =>
       run(() => replaceDish(seen, choice.id), {
@@ -203,7 +193,12 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
               )}
             </ul>
           ) : view === "move" ? (
-            <DayChoices dish={dish} today={today} pending={pending} onMove={move} />
+            <DayChoices
+              dish={dish}
+              today={today}
+              pending={pending}
+              onMove={(change, date) => move(dish, change, date, today)}
+            />
           ) : (
             <DishPicker pending={pending} without={dish.recipeId} onPick={replace} />
           )}
@@ -254,11 +249,9 @@ function DayChoices({
   dish: CalendarDish;
   today: IsoDate;
   pending: boolean;
-  onMove: (moves: DishMove[], text: string) => void;
+  onMove: (change: DayMove<CalendarDish>, date: IsoDate) => void;
 }) {
   const { ahead } = useCalendarEditor();
-  // En rett fra i går kan ikke bytte plass: dagen som har vært, skal ikke få en ny rett.
-  const canSwap = canPlanOn(dish.date, today);
   const { leftoversOf } = dish;
   const cookedOn = leftoversOf && cookingDay(leftoversOf);
   const days = cookedOn
@@ -270,27 +263,17 @@ function DayChoices({
       {days
         .filter((date) => date !== dish.date)
         .map((date) => {
+          const change = moveToDay(dish, date, ahead, today);
+          const partner = change?.partner;
           const ofTheDay = ahead.filter((other) => other.date === date);
-          const already = ofTheDay.some((other) => other.recipeId === dish.recipeId);
-          const partner = canSwap ? swapPartner(dish, ofTheDay) : null;
           const day = relativeDay(date, today);
-          const moveHere = () =>
-            onMove([moveTo(dish, date)], `${dishTitle(dish)} er flyttet til ${day}.`);
           return (
             <li key={date}>
               <button
                 type="button"
                 className="emd-choice"
-                disabled={pending || already}
-                onClick={
-                  partner
-                    ? () =>
-                        onMove(
-                          swapDays(dish, partner),
-                          `${dishTitle(dish)} og ${dishTitle(partner)} har byttet dag.`,
-                        )
-                    : moveHere
-                }
+                disabled={pending || !change}
+                onClick={() => change && onMove(change, date)}
               >
                 <span className="emd-choice__name">
                   {day === formatDay(date) ? day : `${day}, ${formatDay(date)}`}
@@ -299,7 +282,7 @@ function DayChoices({
                     <small>{CHECK_FIRST}</small>
                   ) : null}
                 </span>
-                {already ? (
+                {!change ? (
                   <span className="em-faint">Ligger her</span>
                 ) : ofTheDay.length > 0 && !partner ? (
                   <span className="em-faint">Har en rett</span>
@@ -310,7 +293,7 @@ function DayChoices({
                   type="button"
                   className="em-linkbtn emd-dish__small"
                   disabled={pending}
-                  onClick={moveHere}
+                  onClick={() => onMove({ moves: [moveTo(dish, date)], partner: null }, date)}
                 >
                   Legg den ved siden av i stedet
                 </button>

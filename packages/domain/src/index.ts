@@ -26,6 +26,7 @@ export * from "./equipmentCategory";
 export * from "./recipeCategory";
 export * from "./menuCheck";
 export * from "./mealCalendar";
+export * from "./mealMove";
 export * from "./mealPortions";
 export * from "./reviewIssue";
 export * from "./reviewIssueDetection";
