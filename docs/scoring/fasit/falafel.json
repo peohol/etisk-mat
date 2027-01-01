@@ -1,6 +1,6 @@
 {
   "recipeSlug": "falafel",
-  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602). Porsjoner og pitabrød regnet på nytt av Kunnskap 26.12.2026 (#674).",
+  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602). Porsjoner og pitabrød regnet på nytt av Kunnskap 26.12.2026 (#674). Vekten av kikertene rettet av Dev 01.01.2027 (PR #1029), regnet for hånd fra kildetallet",
   "sources": [
     "Matvaretabellen-snapshot (packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json), rå porsjonsdata per matvarekode, hentet 21.06.–03.07.2026",
     "FAO/INFOODS Density Database 2.0 (2012), packages/density/src/fixtures/fao-infoods-density.json",
@@ -14,17 +14,17 @@
     {
       "line": {
         "ingredientId": "ing-mvt-kikerter",
-        "displayQuantity": 480,
-        "displayUnit": "g",
-        "canonicalQuantity": 480,
-        "canonicalUnit": "g",
+        "displayQuantity": 473,
+        "displayUnit": "ml",
+        "canonicalQuantity": 473,
+        "canonicalUnit": "ml",
         "note": "tørre, bløtlagt over natten",
         "optional": false
       },
       "grams": {
-        "value": 480,
-        "source": "Oppskriften oppgir mengden i gram",
-        "calculation": "480 g"
+        "value": 378.4,
+        "source": "Matvaretabellen 06.091 «Kikerter, tørre»: 1 dl = 80 g",
+        "calculation": "2 cups = 473 ml; 473 ml × 80 g ÷ 100 ml = 378,4 g"
       }
     },
     {

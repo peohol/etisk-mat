@@ -60,14 +60,13 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Et bedre porsjonssystem, bestilt av Peder: [utredning, simulering og plan](docs/plans/porsjonssystem/README.md)
       er vedtatt og innføres steg for steg.
   - [x] Steg 1: USDA som reserve for vekt, og tolv rettede mengder
-        ([ADR 20261231-d6v7](docs/adr/20261231-d6v7-usda-som-reserve-for-vekt.md)). Når de nye versjonene er synlige på
-        nettstedet, regnes fasiten på nytt for falafel, ris med tofu, laks med chilisaus,
-        kylling i folie og rettene med nytt antall
+        ([ADR 20261231-d6v7](docs/adr/20261231-d6v7-usda-som-reserve-for-vekt.md)). Fasiten er regnet på nytt for de ni
+        rettene der antallet eller en vekt er endret
   - [x] Steg 2: referanser, lagring og kontroll av standardporsjonen
         ([ADR 20270101-h4x4](docs/adr/20270101-h4x4-standardporsjoner-ved-siden-av-kildens-antall.md)). Ingen tall på
         nettstedet er endret
   - [x] Steg 3: standardporsjoner i de 38 rettene på nettstedet, ti med nytt antall, og samme regel for tilbehør i alle
-        retter. De 15 nye versjonene vises når Peder har trykket «Vis alle på nettstedet»
+        retter. De 15 nye versjonene er vist på nettstedet
   - [x] Agentene vurderer porsjonene i nye oppskrifter, og en oppskrift publiseres ikke før det er gjort
   - [x] Agentene kan velge et annet antall enn kilden i nye oppskrifter når kildens gir en uvanlig porsjon (Peders ja
         01.01.2027)

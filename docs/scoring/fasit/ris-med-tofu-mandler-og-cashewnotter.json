@@ -1,6 +1,6 @@
 {
   "recipeSlug": "ris-med-tofu-mandler-og-cashewnotter",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Porsjonstallet og vekten av risen endret av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 05.212",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -8,7 +8,7 @@
     "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt, for hermetikk uten væske",
     "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 937)"
   ],
-  "servings": 1,
+  "servings": 2,
   "tolerance": {
     "relative": 0.001
   },
@@ -16,78 +16,78 @@
     {
       "line": {
         "ingredientId": "ing-kokt-ris",
-        "displayQuantity": 120,
-        "displayUnit": "g",
-        "canonicalQuantity": 120,
-        "canonicalUnit": "g",
+        "displayQuantity": 118,
+        "displayUnit": "ml",
+        "canonicalQuantity": 118,
+        "canonicalUnit": "ml",
         "optional": false,
         "sourceLines": ["½ cup (120 g) Basmati rice"]
       },
       "grams": {
-        "value": 120.0,
-        "source": "Oppskriftslinjen: 120 g (kilden: ½ cup (120 g) Basmati rice)",
-        "calculation": "120 g"
+        "value": 94.4,
+        "source": "Matvaretabellen 05.212 «Ris, polert, langkornet, tørr»: 1 dl = 80 g",
+        "calculation": "½ cup = 118 ml; 118 ml × 80 g ÷ 100 ml = 94,4 g"
       },
       "values": {
         "kcal": {
-          "value": 411.6,
+          "value": 323.792,
           "source": "Matvaretabellen 05.212: 343 kcal per 100 g",
-          "calculation": "120 g × 343 ÷ 100 = 411,6 kcal"
+          "calculation": "94,4 g × 343 ÷ 100 = 323,792 kcal"
         },
         "g_protein": {
-          "value": 9.36,
+          "value": 7.3632,
           "source": "Matvaretabellen 05.212: 7,8 g per 100 g",
-          "calculation": "120 g × 7,8 ÷ 100 = 9,36 g"
+          "calculation": "94,4 g × 7,8 ÷ 100 = 7,3632 g"
         },
         "g_fat": {
-          "value": 0.84,
+          "value": 0.6608,
           "source": "Matvaretabellen 05.212: 0,7 g per 100 g",
-          "calculation": "120 g × 0,7 ÷ 100 = 0,84 g"
+          "calculation": "94,4 g × 0,7 ÷ 100 = 0,6608 g"
         },
         "g_saturated_fat": {
-          "value": 0.12,
+          "value": 0.0944,
           "source": "Matvaretabellen 05.212: 0,1 g per 100 g",
-          "calculation": "120 g × 0,1 ÷ 100 = 0,12 g"
+          "calculation": "94,4 g × 0,1 ÷ 100 = 0,0944 g"
         },
         "g_carbohydrate": {
-          "value": 91.08,
+          "value": 71.6496,
           "source": "Matvaretabellen 05.212: 75,9 g per 100 g",
-          "calculation": "120 g × 75,9 ÷ 100 = 91,08 g"
+          "calculation": "94,4 g × 75,9 ÷ 100 = 71,6496 g"
         },
         "g_sugar": {
-          "value": 0.12,
+          "value": 0.0944,
           "source": "Matvaretabellen 05.212: 0,1 g per 100 g",
-          "calculation": "120 g × 0,1 ÷ 100 = 0,12 g"
+          "calculation": "94,4 g × 0,1 ÷ 100 = 0,0944 g"
         },
         "g_fiber": {
-          "value": 1.2,
+          "value": 0.944,
           "source": "Matvaretabellen 05.212: 1 g per 100 g",
-          "calculation": "120 g × 1 ÷ 100 = 1,2 g"
+          "calculation": "94,4 g × 1 ÷ 100 = 0,944 g"
         },
         "g_salt": {
           "value": 0.0,
           "source": "Matvaretabellen 05.212: 0 g per 100 g",
-          "calculation": "120 g × 0 ÷ 100 = 0 g"
+          "calculation": "94,4 g × 0 ÷ 100 = 0 g"
         },
         "kg_co2e": {
-          "value": 0.534,
+          "value": 0.42008,
           "source": "Poore & Nemecek (2018) Rice: 4,45 kg CO2e per kg",
-          "calculation": "120 g × 4,45 ÷ 1000 = 0,534 kg CO2e"
+          "calculation": "94,4 g × 4,45 ÷ 1000 = 0,42008 kg CO2e"
         },
         "nok": {
-          "value": 2.154,
+          "value": 1.69448,
           "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): «Middagsris 2kg First Price», Meny, 35,9 kr (17,95 kr/kg)",
-          "calculation": "120 g × 17,95 kr/kg ÷ 1000 = 2,154 kr"
+          "calculation": "94,4 g × 17,95 kr/kg ÷ 1000 = 1,69448 kr"
         },
         "nok_low": {
-          "value": 2.154,
+          "value": 1.69448,
           "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): «Middagsris 2kg First Price», Meny, 35,9 kr (17,95 kr/kg)",
-          "calculation": "120 g × 17,95 kr/kg ÷ 1000 = 2,154 kr"
+          "calculation": "94,4 g × 17,95 kr/kg ÷ 1000 = 1,69448 kr"
         },
         "nok_high": {
-          "value": 5.028,
+          "value": 3.95536,
           "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): øvre spenn i prisraden (41,9 kr/kg)",
-          "calculation": "120 g × 41,9 kr/kg ÷ 1000 = 5,028 kr"
+          "calculation": "94,4 g × 41,9 kr/kg ÷ 1000 = 3,95536 kr"
         }
       }
     },
@@ -576,64 +576,64 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 1215.54,
+      "value": 563.866,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(411,6 + 319,2 + 240,84 + 108,18 + 106,56 + 29,16) ÷ 1 porsjoner = 1215,54 kcal"
+      "calculation": "(323,792 + 319,2 + 240,84 + 108,18 + 106,56 + 29,16) ÷ 2 porsjoner = 563,866 kcal"
     },
     "g_protein": {
-      "value": 48.963,
+      "value": 23.4831,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(9,36 + 32,16 + 0,054 + 3,816 + 3,276 + 0,297) ÷ 1 porsjoner = 48,963 g"
+      "calculation": "(7,3632 + 32,16 + 0,054 + 3,816 + 3,276 + 0,297) ÷ 2 porsjoner = 23,4831 g"
     },
     "g_fat": {
-      "value": 65.25,
+      "value": 32.5354,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,84 + 20,4 + 26,73 + 9,378 + 7,902 + 0) ÷ 1 porsjoner = 65,25 g"
+      "calculation": "(0,6608 + 20,4 + 26,73 + 9,378 + 7,902 + 0) ÷ 2 porsjoner = 32,5354 g"
     },
     "g_saturated_fat": {
-      "value": 9.402,
+      "value": 4.6882,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,12 + 3,36 + 3,78 + 0,738 + 1,404 + 0) ÷ 1 porsjoner = 9,402 g"
+      "calculation": "(0,0944 + 3,36 + 3,78 + 0,738 + 1,404 + 0) ÷ 2 porsjoner = 4,6882 g"
     },
     "g_carbohydrate": {
-      "value": 105.777,
+      "value": 43.1733,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(91,08 + 1,44 + 0 + 1,188 + 5,292 + 6,777) ÷ 1 porsjoner = 105,777 g"
+      "calculation": "(71,6496 + 1,44 + 0 + 1,188 + 5,292 + 6,777) ÷ 2 porsjoner = 43,1733 g"
     },
     "g_sugar": {
-      "value": 9.597,
+      "value": 4.7857,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,12 + 1,44 + 0 + 1,188 + 1,062 + 5,787) ÷ 1 porsjoner = 9,597 g"
+      "calculation": "(0,0944 + 1,44 + 0 + 1,188 + 1,062 + 5,787) ÷ 2 porsjoner = 4,7857 g"
     },
     "g_fiber": {
-      "value": 5.13,
+      "value": 2.437,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,2 + 0,96 + 0 + 1,98 + 0,54 + 0,45) ÷ 1 porsjoner = 5,13 g"
+      "calculation": "(0,944 + 0,96 + 0 + 1,98 + 0,54 + 0,45) ÷ 2 porsjoner = 2,437 g"
     },
     "g_salt": {
-      "value": 0.009,
+      "value": 0.0045,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 0 + 0 + 0 + 0 + 0,009) ÷ 1 porsjoner = 0,009 g"
+      "calculation": "(0 + 0 + 0 + 0 + 0 + 0,009) ÷ 2 porsjoner = 0,0045 g"
     },
     "kg_co2e": {
-      "value": 1.46529,
+      "value": 0.675685,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,534 + 0,7584 + 0,14634 + 0,00774 + 0,00774 + 0,01107) ÷ 1 porsjoner = 1,46529 kg CO2e"
+      "calculation": "(0,42008 + 0,7584 + 0,14634 + 0,00774 + 0,00774 + 0,01107) ÷ 2 porsjoner = 0,675685 kg CO2e"
     },
     "nok": {
-      "value": 53.1867,
+      "value": 26.36359,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(2,154 + 40,68 + 2,697 + 2,8728 + 3,7425 + 1,0404) ÷ 1 porsjoner = 53,1867 kr"
+      "calculation": "(1,69448 + 40,68 + 2,697 + 2,8728 + 3,7425 + 1,0404) ÷ 2 porsjoner = 26,36359 kr"
     },
     "nok_low": {
-      "value": 43.47672,
+      "value": 21.5086,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(2,154 + 31,3008 + 2,697 + 2,8728 + 3,58992 + 0,8622) ÷ 1 porsjoner = 43,47672 kr"
+      "calculation": "(1,69448 + 31,3008 + 2,697 + 2,8728 + 3,58992 + 0,8622) ÷ 2 porsjoner = 21,5086 kr"
     },
     "nok_high": {
-      "value": 72.32694,
+      "value": 35.62715,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(5,028 + 47,0232 + 5,994 + 6,291 + 6,62634 + 1,3644) ÷ 1 porsjoner = 72,32694 kr"
+      "calculation": "(3,95536 + 47,0232 + 5,994 + 6,291 + 6,62634 + 1,3644) ÷ 2 porsjoner = 35,62715 kr"
     }
   },
   "completeness": {
@@ -642,11 +642,11 @@
     "price": false
   },
   "notes": [
-    "Masse per porsjon: 912 g råvarer, med tørr ris og vannet den kokes i.",
+    "Masse per porsjon: 443,2 g råvarer, med tørr ris og vannet den kokes i.",
     "Salt etter smak har ingen mengde (regel 6b54d4c1), så næring og pris er delsummer.",
     "Laurbærblad, pepperkorn, kanelstang og nellik er hele krydder i stykk og teller ikke med (regel 4ea97974).",
-    "Kilden sier 1 porsjon. Det er en stor porsjon, med 120 g tørr ris og 240 g tofu.",
-    "Ris: kildens «½ cup (120 g)» er mer enn en halv kopp basmatiris vanligvis veier (rundt 95 g). Vekten i kilden brukes.",
+    "Kilden sier 1 porsjon som hovedrett og 2 som tilbehør. Med 94 g tørr ris og 240 g tofu er det mye mat til én, så appen regner to.",
+    "Ris: kildens «½ cup (120 g)» er mer enn en halv kopp basmatiris veier. Koppen brukes: 118 ml er 94,4 g.",
     "Mandler: kilden bruker skåldede mandler i staver. Næringen er for vanlige mandler, og vekten per dl er for hele.",
     "Klimatallet for nøtter er et globalt snitt der trærne binder karbon. Det er derfor svært lavt og usikkert.",
     "Vannet teller i vekten, men gir ingen næring, klima eller pris."

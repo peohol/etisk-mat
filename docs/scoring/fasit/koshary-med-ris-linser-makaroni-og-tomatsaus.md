@@ -1,7 +1,7 @@
 # Koshary med ris, linser, makaroni og tomatsaus
 
 Utregning til [`koshary-med-ris-linser-makaroni-og-tomatsaus.json`](koshary-med-ris-linser-makaroni-og-tomatsaus.json), regnet av Kunnskap 28.12.2026 fra kildetallene
-(#908). Tallene gjelder 7 porsjoner; hver verdi med kilde står i JSON-fila.
+(#908). Porsjonstallet endret 01.01.2027. Tallene gjelder 5 porsjoner; hver verdi med kilde står i JSON-fila.
 
 | Linje | Gram | kcal | Protein (g) | Salt (g) | kg CO2e | Pris (kr) |
 |---|---|---|---|---|---|---|
@@ -16,13 +16,13 @@ Utregning til [`koshary-med-ris-linser-makaroni-og-tomatsaus.json`](koshary-med-
 | spisskummen | 6,0 | 25,7 | 1,07 | 0,024 | ikke aktuelt | 6,89 |
 | pepper | 3,0 | 8,3 | 0,31 | 0,003 | ikke aktuelt | 1,82 |
 | vineddik | 5,0 | 0,2 | 0,02 | 0,000 | 0,0048 | 0,80 |
-| **Per porsjon** | 157,8 | 313,7 | 13,60 | 0,244 | 0,2945 | 7,31 |
+| **Per porsjon** | 220,9 | 439,2 | 19,05 | 0,341 | 0,4123 | 10,24 |
 
-Prisspenn per porsjon: 6,50–13,17 kr.
+Prisspenn per porsjon: 9,10–18,43 kr.
 
 ## Merknader
 
-- Masse per porsjon: 157,8 g råvarer, med tørr ris, pasta og belgvekster, og bare vannet i sausen.
+- Masse per porsjon: 220,9 g råvarer, med tørr ris, pasta og belgvekster, og bare vannet i sausen.
 - Pasta: Matvaretabellens 35 g per dl gjelder pasta generelt. Små albuemakaroni pakker seg tettere, så FAOs tall for makaroni brukes (39 g per dl).
 - Linser: Matvaretabellen har ikke brune linser. Næring og vekt per dl er for grønne, tørre linser.
 - Tomatpuré: klimatallet er for ferske tomater. Tomatpuré er konsentrert, så det egentlige tallet er trolig høyere (AGRIBALYSE har 2,42 for tomatkonsentrat).
