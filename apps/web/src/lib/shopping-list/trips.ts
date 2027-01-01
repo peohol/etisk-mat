@@ -98,10 +98,16 @@ export const needsShopping = ({ cooked, leftoversOf }: PlannedDish): boolean =>
 /** Det er ikke verdt å si fra om en mindre del av en pakke enn dette. */
 const SMALLEST_SURPLUS = 0.1;
 
+type DishUse = DatedUse & {
+  dishId: string;
+  /** Alt retten trenger, også det som ikke kan regnes i pakker. */
+  ingredientIds: readonly string[];
+};
+
 /** Hva åpnede pakker gjør med én handletur, og hva som blir til overs etter den. */
 function packagesOnTrip(
   dishIds: readonly string[],
-  all: readonly (DatedUse & { dishId: string })[],
+  all: readonly DishUse[],
   keepsDaysOf: PackageChoices["keepsDaysOf"],
 ): {
   openPacks: Map<string, OpenPack & { coversAll: boolean }>;
@@ -118,9 +124,14 @@ function packagesOnTrip(
   const openPacks = new Map<string, OpenPack & { coversAll: boolean }>();
   const surplus: Omit<Surplus, "name">[] = [];
   for (const [ingredientId, need] of needs) {
+    // Oppgir en av rettene ikke mengden, vet vi ikke hva som er igjen.
+    const isMeasured = ofTheTrip.every(
+      (dish) => dish.needs.has(ingredientId) || !dish.ingredientIds.includes(ingredientId),
+    );
+    if (!isMeasured) continue;
     const keepsDays = keepsDaysOf(ingredientId)!;
     const stock = stockOf(need, keepsDays);
-    const { rest, buy, open } = useAfter(ingredientId, ofTheTrip, earlier, stock);
+    const { rest, buy, open, expired } = useAfter(ingredientId, ofTheTrip, earlier, stock);
     const { buy: plain } = useAfter(ingredientId, ofTheTrip, [], {
       ...stock,
       keepsDays: undefined,
@@ -134,12 +145,13 @@ function packagesOnTrip(
         coversAll: buy === 0,
       });
     const isUsed = open && usesOf(ingredientId, later).some(({ day }) => day <= open.until);
-    if (open && !isUsed && open.amount >= SMALLEST_SURPLUS)
-      surplus.push({
-        ingredientId,
-        amount: surplusAmount(open.amount, need.pack),
-        until: addDays(dates.get(open.since)!, keepsDays),
-      });
+    for (const { amount, since } of open && !isUsed ? [...expired, open] : expired)
+      if (amount >= SMALLEST_SURPLUS)
+        surplus.push({
+          ingredientId,
+          amount: surplusAmount(amount, need.pack),
+          until: addDays(dates.get(since)!, keepsDays),
+        });
   }
   return { openPacks, surplus };
 }
@@ -186,13 +198,16 @@ export function calendarTrips({
     const parts = sides ? [recipe, sides.view] : [recipe];
     return { dish, parts, lines: mealContributions(parts, scale, quantityMode) };
   };
-  const packageUses = dishes.flatMap((dish): (DatedUse & { dishId: string })[] => {
+  const packageUses = dishes.flatMap((dish): DishUse[] => {
     const date = openedOn(dish, today);
     const lines = date && partsOf(dish)?.lines;
     return date && lines
       ? [
           {
             dishId: dish.id,
+            ingredientIds: lines
+              .filter(({ estimate }) => estimate !== "calculation")
+              .map(({ ingredientId }) => ingredientId),
             date,
             day: daysBetween(today, date),
             needs: trackedNeeds(lines, { keepsDaysOf, pantry }),
@@ -233,21 +248,25 @@ export function calendarTrips({
         (needs[ingredientId] ??= []).push({ dishId: dish.id, ingredientId, grams });
       }
     }
-    const checked = new Set<string>();
+    /** Varene som er krysset av, og om krysset betyr at brukeren har dem hjemme. */
+    const checkedAtHome = new Map<string, boolean>();
     const bought = new Map<string, number>();
     const alreadyBought: Record<string, ShoppingPurchase[]> = {};
     for (const [ingredientId, needed] of Object.entries(needs)) {
       const { covered, grams } = purchased(needed, purchases);
-      if (covered) {
-        checked.add(ingredientId);
-        continue;
-      }
-      if (grams > 0) bought.set(ingredientId, grams);
       const earlier = purchases.filter(
         (purchase) =>
           purchase.ingredientId === ingredientId &&
           needed.some(({ dishId }) => dishId === purchase.dishId),
       );
+      if (covered) {
+        checkedAtHome.set(
+          ingredientId,
+          earlier.every(({ atHome }) => atHome),
+        );
+        continue;
+      }
+      if (grams > 0) bought.set(ingredientId, grams);
       if (earlier.length > 0) alreadyBought[ingredientId] = earlier;
     }
 
@@ -257,13 +276,18 @@ export function calendarTrips({
       packageUses,
       keepsDaysOf,
     );
-    // Det som er krysset av, blir stående der brukeren krysset det av.
-    const isRest = (id: string) => openPacks.get(id)?.coversAll === true && !checked.has(id);
+    // En vare som er krysset av, blir stående der brukeren krysset den av.
+    const isRest = (id: string) => checkedAtHome.get(id) ?? openPacks.get(id)?.coversAll === true;
+    for (const [id, needed] of Object.entries(needs)) {
+      const atHome = isRest(id);
+      if (!atHome && !alreadyBought[id]?.some((purchase) => purchase.atHome)) continue;
+      needs[id] = needed.map((need) => ({ ...need, atHome }));
+    }
     const isAtHome = ({ ingredientId }: ShoppingContribution) =>
       pantry.has(ingredientId) || isRest(ingredientId);
     const list = summarize(
       lines.filter((line) => !isAtHome(line)),
-      checked,
+      new Set(checkedAtHome.keys()),
       bought,
       openPacks,
     );
@@ -272,7 +296,7 @@ export function calendarTrips({
       lines
         .filter(isAtHome)
         .map((line) => (isRest(line.ingredientId) ? { ...line, need: undefined } : line)),
-      checked,
+      new Set(checkedAtHome.keys()),
       bought,
       openPacks,
     );

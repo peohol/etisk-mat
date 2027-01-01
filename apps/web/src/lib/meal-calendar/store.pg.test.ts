@@ -16,6 +16,7 @@ const MIGRATIONS = [
   "20261228100000_meal_calendar_feedback.sql",
   "20261231050000_calendar_shopping.sql",
   "20270101180000_planned_dish_sides.sql",
+  "20270101220000_shopping_purchase_at_home.sql",
 ].map((name) => new URL(`../../../../../supabase/migrations/${name}`, import.meta.url));
 const ANNE = "00000000-0000-4000-8000-00000000000a";
 const BO = "00000000-0000-4000-8000-00000000000b";
@@ -183,8 +184,10 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     await client.query(BUY, [ANNE, DISH, 200]);
     await client.query(BUY, [ANNE, DISH, 200]);
     await client.query("update shopping_purchases set grams = 350 where grams < 350");
-    const { rows } = await client.query("select grams from shopping_purchases");
-    expect(rows).toEqual([{ grams: "350" }]);
+    const bought = "select grams, at_home from shopping_purchases";
+    expect((await client.query(bought)).rows).toEqual([{ grams: "350", at_home: false }]);
+    await client.query("update shopping_purchases set at_home = true");
+    expect((await client.query(bought)).rows).toEqual([{ grams: "350", at_home: true }]);
     await client.query("delete from preparations");
     await client.query("delete from planned_dishes");
     expect(await count("shopping_purchases")).toBe(0);

@@ -14,6 +14,7 @@ describe("usePackages", () => {
       buy: 1,
       left: 0,
       open: null,
+      expired: [],
     });
   });
 
@@ -33,6 +34,7 @@ describe("usePackages", () => {
       buy: 2,
       left: 1,
       open: { amount: 0.5, since: 4, until: 7 },
+      expired: [{ amount: 0.5, since: 0, until: 3 }],
     });
   });
 

@@ -56,6 +56,21 @@ describe("kryssene på handlelista", () => {
     expect(requests[1]!.url.searchParams.get("planned_dish_id")).toBe(`eq.${other.dishId}`);
   });
 
+  it("skiller det som er sjekket hjemme, fra det som er kjøpt", async () => {
+    const { store, requests } = storeWith();
+    await store.buy([{ ...ONION, atHome: true }]);
+    expect(requests.map(({ body }) => body)).toEqual([
+      [{ user_id: ANNE, planned_dish_id: DISH, ingredient_id: "løk", grams: 200, at_home: true }],
+      { at_home: true },
+      { grams: 200 },
+    ]);
+    const row = { planned_dish_id: DISH, ingredient_id: "løk", grams: 200 };
+    expect(await storeWith([row]).store.purchases([DISH])).toEqual([ONION]);
+    expect(await storeWith([{ ...row, at_home: true }]).store.purchases([DISH])).toEqual([
+      { ...ONION, atHome: true },
+    ]);
+  });
+
   it("sier fra når retten er tatt bort, og kaster ved andre feil", async () => {
     const gone = storeWith({ code: "23503", message: "mangler" }, 409);
     expect(await gone.store.buy([ONION])).toBe(false);

@@ -66,6 +66,7 @@ const RECIPES = new Map(
       ["bønner", 250, 12.5],
       ["rødløk", 50, 2],
     ]),
+    recipe("bønner-etter-smak", 2, [["bønner", undefined]]),
   ].map((view) => [view.id, view]),
 );
 
@@ -318,6 +319,11 @@ describe("handlelista fra kalenderen", () => {
       expect(beans.openPack).toMatchObject({ extra: 1, restFrom: null });
       // To bokser à 20 kr, og ikke handlet selv om den første er krysset av.
       expect(beans.priceCentralNok).toBeCloseTo(40);
+      // 275 g igjen i hver av dem: den første går ut mandag, den andre lørdag.
+      expect(trip!.surplus.map(({ amount, until }) => [amount.quantity, until])).toEqual([
+        [275, "2027-01-04"],
+        [275, "2027-01-09"],
+      ]);
       const [one] = build([salad("a", TODAY)], { keepsDaysOf });
       const [partly] = build(dishes, { keepsDaysOf, purchases: buy(one, "bønner") });
       expect(beansIn(partly!.list)!.checked).toBe(false);
@@ -338,15 +344,52 @@ describe("handlelista fra kalenderen", () => {
       expect(restFrom({})).toBeUndefined();
     });
 
-    it("lar det som er krysset av, bli stående på lista", () => {
+    it("lar det som er krysset av, bli stående der brukeren krysset det av", () => {
       const cooked = { id: "laget", on: TODAY, used: 0, feedback: null };
-      const [both] = build([salad("a", TODAY), salad("b", FRIDAY)], { keepsDaysOf });
-      const [trip] = build([salad("a", TODAY, { cooked }), salad("b", FRIDAY)], {
-        keepsDaysOf,
-        purchases: buy(both, "bønner"),
-      });
-      expect(beansIn(trip!.list)).toMatchObject({ checked: true });
+      const [before] = build([salad("a", TODAY), salad("b", FRIDAY)], { keepsDaysOf });
+      const rest = [salad("a", TODAY, { cooked }), salad("b", FRIDAY)];
+
+      // Kjøpt til begge rettene. Den første er laget, og resten dekker den andre.
+      const [bought] = build(rest, { keepsDaysOf, purchases: buy(before, "bønner") });
+      expect(beansIn(bought!.list)).toMatchObject({ checked: true });
+      expect(beansIn(bought!.atHome)).toBeUndefined();
+
+      // Sjekket hjemme. Da er det ikke kjøpt noe, og prisen skal ikke med.
+      const [toCheck] = build(rest, { keepsDaysOf });
+      const checks = buy(toCheck, "bønner");
+      expect(checks).toMatchObject([{ dishId: "b", atHome: true }]);
+      const [found] = build(rest, { keepsDaysOf, purchases: checks });
+      expect(beansIn(found!.atHome)).toMatchObject({ checked: true });
+      expect(beansIn(found!.list)).toBeUndefined();
+      expect(found!.list.totalCentralNok).toBeCloseTo(toCheck!.list.totalCentralNok);
+
+      // En rett til trenger mer enn resten. Da er det et kjøp, også for retten som var sjekket.
+      const more = { portions: { servings: 8, eating: 8, leftovers: [] } };
+      const [both] = build([...rest, salad("c", SUNDAY, more)], { keepsDaysOf, purchases: checks });
+      expect(buy(both, "bønner")).toMatchObject([
+        { dishId: "b", atHome: false },
+        { dishId: "c", atHome: false },
+      ]);
+    });
+
+    it("teller hver boks når tre retter må ha sin egen", () => {
+      const short = build(
+        [TODAY, SUNDAY, "2027-01-06"].map((date, index) => salad(`s${index}`, date)),
+        { keepsDaysOf: (id) => (id === "bønner" ? 2 : undefined) },
+      )[0]!;
+      expect(shoppingAmount(beansIn(short.list)!)).toBe("3 bokser à 400 g (du trenger 375 g)");
+      expect(beansIn(short.list)!.openPack?.extra).toBe(2);
+    });
+
+    it("sier ingenting om resten når en av rettene ikke oppgir mengden", () => {
+      const cooked = { id: "laget", on: TODAY, used: 0, feedback: null };
+      const [trip] = build(
+        [salad("a", TODAY, { cooked }), salad("b", FRIDAY), dish("bønner-etter-smak", SUNDAY)],
+        { keepsDaysOf },
+      );
       expect(beansIn(trip!.atHome)).toBeUndefined();
+      expect(beansIn(trip!.list)).toBeDefined();
+      expect(trip!.surplus).toEqual([]);
     });
   });
 

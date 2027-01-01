@@ -24,8 +24,17 @@ export interface PackagesUsed {
   buy: number;
   /** Det som er igjen når perioden er over, også det som ikke holdt seg. */
   left: number;
-  /** Resten i den siste åpne pakken, som fortsatt kan brukes til og med `until`. Null når det ikke er noe igjen i den. */
-  open: { amount: number; since: number; until: number } | null;
+  /** Resten i den siste åpne pakken. Null når det ikke er noe igjen i den. */
+  open: OpenPackage | null;
+  /** Rester som gikk ut før neste bruk. */
+  expired: OpenPackage[];
+}
+
+/** Det som er igjen i en pakke som ble åpnet dagen `since`, og som kan brukes til og med `until`. */
+export interface OpenPackage {
+  amount: number;
+  since: number;
+  until: number;
 }
 
 /** Støy i flyttall skal verken gi en pakke til eller en rest. */
@@ -36,11 +45,15 @@ export function usePackages(
   { perPackage, atHome = 0, atHomeSince, keepsDays = Infinity, shortfall = 0 }: PackagedStock,
 ): PackagesUsed {
   const inOrder = [...uses].sort((a, b) => a.day - b.day);
-  const used: PackagesUsed = { need: 0, buy: 0, left: 0, open: null };
+  const used: PackagesUsed = { need: 0, buy: 0, left: 0, open: null, expired: [] };
   let open = atHome;
   let since = atHomeSince ?? inOrder[0]?.day ?? 0;
+  const rest = (): OpenPackage | null =>
+    open > NOISE * perPackage ? { amount: open, since, until: since + keepsDays } : null;
   for (const { day, amount } of inOrder) {
     if (day - since > keepsDays) {
+      const gone = rest();
+      if (gone) used.expired.push(gone);
       used.left += open;
       open = 0;
     }
@@ -55,6 +68,6 @@ export function usePackages(
     used.need += amount;
   }
   used.left += open;
-  if (open > NOISE * perPackage) used.open = { amount: open, since, until: since + keepsDays };
+  used.open = rest();
   return used;
 }

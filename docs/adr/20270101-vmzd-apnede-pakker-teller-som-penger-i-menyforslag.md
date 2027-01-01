@@ -38,5 +38,7 @@ Beregningen ligger ett sted, `usePackages` i `packages/domain`.
   ([#1068](https://github.com/peohol/etisk-mat/issues/1068)).
 - Handlelista bruker samme beregning på tvers av handleturene:
   - En rest som dekker behovet, flyttes til «Sjekk at du har nok hjemme», siden vi ikke vet om den fortsatt finnes.
+    Et kryss der lagres som «har hjemme», ikke som kjøpt, så varen blir stående og prisen holdes utenfor.
   - Holder resten ikke til neste rett, kjøpes en enhet til, og raden sier hvorfor.
-  - Det ingen planlagt rett bruker i tide, står under «Blir til overs», lukket fra start.
+  - Det ingen planlagt rett bruker i tide, står under «Blir til overs», lukket fra start. Det gjelder også det som går ut før neste rett.
+  - Selges varen i ulike størrelser, eller oppgir en av rettene ikke mengden, vet vi ikke hva som er igjen. Da handles den som før.

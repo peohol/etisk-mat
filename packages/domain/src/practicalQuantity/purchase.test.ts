@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { CandidateLine } from "./candidates";
-import { addPurchaseNeeds, partOfNeed, purchaseFor, purchaseNeed } from "./purchase";
+import {
+  addPurchaseNeeds,
+  partOfNeed,
+  purchaseFor,
+  purchaseNeed,
+  unitsNeeded,
+  withUnits,
+} from "./purchase";
 import type { IngredientPack, LineQuantityRule } from "./rules";
 
 const box = (netGrams: number, drainedGrams?: number): IngredientPack => ({
@@ -117,6 +124,29 @@ describe("det man må kjøpe", () => {
     expect(purchaseFor(need)!.ratio).toBeCloseTo(5 / 3);
     expect(purchaseFor(partOfNeed(need, 0.5))!.ratio).toBeCloseTo(10 / 3);
     expect(purchaseFor(partOfNeed(need, 0))).toBeNull();
+  });
+
+  it("teller pakker bare når de er omtrent like store", () => {
+    const needOf = (packs: IngredientPack[], amount: number) =>
+      purchaseNeed(grams(amount, { packs }), 1);
+    expect(unitsNeeded(needOf([box(400)], 200))).toMatchObject({ count: 0.5 });
+    expect(unitsNeeded(needOf([box(400), box(390)], 200))).toMatchObject({ count: 0.5 });
+    // 200 g er en femdel av det ene begeret og to tredeler av det andre. Vi vet ikke hvilket som er åpnet.
+    expect(unitsNeeded(needOf([box(1000), box(300)], 200))).toBeNull();
+  });
+
+  it("legger til og trekker fra pakker, også når kjøpet blander to nesten like størrelser", () => {
+    const pack = box(400);
+    const counts = (units: { count: number; pack?: IngredientPack }[], extra: number) =>
+      withUnits({ units, ratio: 1 } as Parameters<typeof withUnits>[0], extra);
+    expect(counts([{ count: 2, pack }], 1)).toMatchObject({ units: [{ count: 3 }], ratio: 1.5 });
+    const mixed = [
+      { count: 2, pack },
+      { count: 1, pack: box(390) },
+    ];
+    expect(counts(mixed, 1).units.map(({ count }) => count)).toEqual([2, 2]);
+    expect(counts(mixed, -1).units.map(({ count }) => count)).toEqual([2]);
+    expect(counts(mixed, -5).units.map(({ count }) => count)).toEqual([1]);
   });
 
   it("holder seg innenfor en streng toleranse", () => {

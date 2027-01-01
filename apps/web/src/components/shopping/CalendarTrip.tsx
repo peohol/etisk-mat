@@ -110,7 +110,7 @@ export function CalendarTripList({
         <Notes label={`Blir til overs (${surplus.length})`}>
           <ul>
             {surplus.map(({ ingredientId, name, amount, until }) => (
-              <li key={ingredientId}>
+              <li key={`${ingredientId}:${until}`}>
                 {name}: {approximateAmountText(amount.quantity, amount.unit)}, kan brukes til{" "}
                 {formatDay(until)}
               </li>
