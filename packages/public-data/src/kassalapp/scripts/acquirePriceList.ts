@@ -28,7 +28,7 @@ import {
 import { productPricePerKg, withSharedPackageSize } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
 import { nonRepresentativeFlags } from "../representativeness";
-import { preferGroceryStores, storeTypeOf, type StoreType } from "../storeType";
+import { selectCountedOffers, storeTypeOf, type StoreType } from "../storeType";
 import { computePriceBand, type PriceBand } from "../priceBand";
 import type { KassalappPriceSelectionRow } from "../priceList";
 
@@ -155,8 +155,11 @@ async function main(): Promise<number> {
         missing.push(m.ingredientId);
         console.log(`  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean}).`);
       } else {
-        // Hovedtall: laveste gyldige NOK/kg for det kuraterte produktet, dagligvare først (deterministisk).
-        const { counted } = preferGroceryStores(candidates, ({ storeType }) => storeType);
+        // Hovedtall: laveste gyldige NOK/kg for det kuraterte produktet blant butikkene som teller med (deterministisk).
+        const { counted } = selectCountedOffers(candidates, {
+          priceDate: ({ row }) => row.sourcePriceDate,
+          storeType: ({ storeType }) => storeType,
+        });
         const best = counted.map(({ row }) => row).sort((a, b) => a.nokPerKg - b.nokPerKg)[0]!;
         // Typisk spenn: trimmet bånd fra sammenlignbare hverdagsvarer (ekskl. økologisk/premium).
         // Båndet er VALGFRITT – en transient feil her (f.eks. 429) skal degradere til «uten spenn»,

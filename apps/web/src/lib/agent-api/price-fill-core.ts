@@ -30,14 +30,14 @@ import {
   computePriceBand,
   currentPriceDate,
   currentPriceNok,
-  splitByFreshness,
   DRAINED_FRACTION_TABLES,
   drainedFractionFor,
   KASSALAPP_CATEGORY_MIN_LENGTH,
   kassalappProductToObservation,
   KassalappRateLimitError,
   nonRepresentativeFlags,
-  preferGroceryStores,
+  selectCountedOffers,
+  type CountedOffers,
   PRICE_PER_KG_REASON_TEXT,
   priceBandLimits,
   priceItemsOf,
@@ -196,22 +196,13 @@ function typicalByPrice<T extends { nokPerKg: number }>(
   return sorted[Math.floor((sorted.length - 1) / 2)];
 }
 
-/**
- * Butikken i midten blant butikkene som teller med (`counted`): de med fersk pris, og av dem bare dagligvare
- * når varen finnes der. Kassalapp beholder den siste prisen fra butikker den ikke lenger følger, og de prisene
- * kan være flere år gamle (#640). Grossister og restsalg tar andre priser enn folk vanligvis betaler (#641).
- */
+/** Butikken i midten blant butikkene som teller med (`selectCountedOffers`). */
 function typicalAmongCounted<T extends { nokPerKg: number }>(
   rows: readonly T[],
-  of: {
-    priceDate: (row: T) => string | null | undefined;
-    storeType: (row: T) => StoreType;
-    price?: (row: T) => number;
-  },
-): { typical: T | undefined; counted: T[]; outdated: T[]; notGrocery: T[] } {
-  const { fresh, outdated } = splitByFreshness(rows, of.priceDate);
-  const { counted, others } = preferGroceryStores(fresh, of.storeType);
-  return { typical: typicalByPrice(counted, of.price), counted, outdated, notGrocery: others };
+  of: Parameters<typeof selectCountedOffers<T>>[1] & { price?: (row: T) => number },
+): CountedOffers<T> & { typical: T | undefined } {
+  const offers = selectCountedOffers(rows, of);
+  return { ...offers, typical: typicalByPrice(offers.counted, of.price) };
 }
 
 /** Om prisen var gammel allerede da den ble hentet. */
