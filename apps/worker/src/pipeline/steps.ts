@@ -109,6 +109,7 @@ import {
   unconfirmedLineMatches,
   unionIngredientWelfareSources,
   ingredientIdForCondition,
+  stepQuantityProblems,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
@@ -1973,10 +1974,21 @@ export async function runEquipStep(
     : generation.data.steps;
   // Rekkefølgen er til hjelp i matlagingen, men aldri et krav: henger den ikke sammen, kjøres oppskriften uten den. Den
   // kontrolleres slik agenten skrev den, for `completeGeneratedSteps` tar bort henvisninger til steg som ikke finnes.
-  const steps = completeGeneratedSteps(
-    withUsableFlow(written),
-    await stepLines(recipe.ingredients, stores),
+  const lines = await stepLines(recipe.ingredients, stores);
+  const steps = completeGeneratedSteps(withUsableFlow(written), lines);
+  const quantityProblems = stepQuantityProblems(
+    recipe.ingredients,
+    steps,
+    (position) => lines[position]?.ingredient.canonicalName ?? `Linje ${position}`,
   );
+  if (quantityProblems.length > 0) {
+    const halted = await haltCandidate(
+      candidate,
+      `Mengdene i stegene stemmer ikke med ingredienslinjene. ${quantityProblems.join(" ")}`,
+      stores,
+    );
+    return { candidate: halted, run: generation.run, outcome: "halted" };
+  }
   const result = { ...generation.data, steps };
   const updatedRecipe = validateOrThrow(
     Recipe,

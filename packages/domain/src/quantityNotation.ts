@@ -220,12 +220,13 @@ export const UNIT = `(?:${alternatives([
   ...["boks", "bokser", "pakke", "pakker", "pose", "poser", "beger", "bunt", "bunter"],
   ...["fedd", "skive", "skiver", "stilk", "stilker", "kvist", "kvister", "hode", "hoder", "stk"],
 ])})(?![\\p{L}])`;
-/** Størrelsesord mellom tallet og målet («1 heaped tbsp», «en liten boks»). */
-export const SIZE = `(?:${alternatives([
+const SIZE_WORD = `(?:${alternatives([
   ...["level", "heaped", "heaping", "scant", "generous", "large", "small", "whole", "full"],
   ...["stor", "store", "stort", "små", "liten", "lite", "hel", "helt", "hele"],
   ...["strøken", "strøkne", "toppet", "toppede"],
-])})\\s+`;
+])})`;
+/** Størrelsesord mellom tallet og målet («1 heaped tbsp», «en liten boks»). */
+export const SIZE = `${SIZE_WORD}\\s+`;
 
 /** Pakninger der et intervall sier hva pakningen inneholder («1 can (14–16 oz)»). */
 export const PACKAGE_UNIT = `(?:${alternatives([
@@ -355,6 +356,8 @@ const HALF_AFTER_UNIT = new RegExp(
   `(?<![\\p{L}\\d.,/-])(\\d+|${COUNT_WORD}|${ARTICLE})\\s+(${UNIT})\\s+((?:and|og)\\s+(?:${ARTICLE}\\s+)?${FRACTION_WORD})(?=\\s+(?:of|av)\\s|\\s*(?:$|[,;)]))`,
   "giu",
 );
+/** «1 (heaping) tbsp» er det samme som «1 heaping tbsp». */
+const SIZE_IN_PARENTHESES = new RegExp(`\\(\\s*(${SIZE_WORD})\\s*\\)\\s*(?=${UNIT})`, "giu");
 const NUMBER_BEFORE_UNIT = new RegExp(`(${SINGLE})[\\s-]*(?:${SIZE})?(?=${UNIT})`, "giu");
 
 /**
@@ -366,6 +369,7 @@ const NUMBER_BEFORE_UNIT = new RegExp(`(${SINGLE})[\\s-]*(?:${SIZE})?(?=${UNIT})
 export function normalizeQuantityText(text: string): string {
   const withPlainFractions = text
     .replace(/(\d)\s*[/⁄]\s*(?=\d)/gu, "$1/")
+    .replace(SIZE_IN_PARENTHESES, "$1 ")
     .replace(FRACTION_OF_A, "$1 ")
     .replace(HALF_AFTER_UNIT, "$1 $3 $2");
   return withPlainFractions

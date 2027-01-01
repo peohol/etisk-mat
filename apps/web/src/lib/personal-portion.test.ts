@@ -7,14 +7,16 @@ const views = committedSiteViews();
 const view = (slug: string) => views.find((candidate) => candidate.slug === slug)!;
 
 describe("kcal-målet i de ekte rettene", () => {
-  it("treffer målet for alle hele måltider, og skalerer dem ikke forbi 1,5 ganger vanlig vekt", () => {
+  it("treffer målet for alle hele måltider, eller stopper på 1,5 ganger vanlig vekt", () => {
     const meals = views.filter(({ personalPortion }) => personalPortion?.covers === "retten");
     expect(meals.length).toBeGreaterThan(10);
-    for (const { title, personalPortion, energyPerServingKcal } of meals)
-      expect(
-        personalPortionFactor(600, personalPortion) * energyPerServingKcal!,
-        title,
-      ).toBeCloseTo(600);
+    for (const { title, personalPortion, energyPerServingKcal } of meals) {
+      const factor = personalPortionFactor(600, personalPortion);
+      const reached = factor * energyPerServingKcal!;
+      // En lett rett med mye vekt når taket først.
+      if (reached < 599.99) expect(factor, title).toBe(personalPortion!.maxFactor);
+      else expect(reached, title).toBeCloseTo(600);
+    }
     // Auberginepanne: 347 kcal og ca. 475 g. 1,5 × 600 g er 900 g, altså 1,9 ganger porsjonen.
     const aubergine = view("auberginepanne-med-kikerter-og-brokkoli").personalPortion;
     expect(personalPortionFactor(600, aubergine)).toBeCloseTo(600 / 347, 2);
