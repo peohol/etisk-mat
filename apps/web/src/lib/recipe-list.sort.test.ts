@@ -193,6 +193,34 @@ describe("Mest for pengene", () => {
     ]);
   });
 
+  it("sammenligner hele måltider når retten har tilbehør, men bare her", () => {
+    const meal = { scores: [score("ethics", 85)], comparablePriceNok: 25, personalPortion: null };
+    const withRice = dish("Gryte med ris ved siden av", 60, 20, { wholeMeal: meal });
+    const riceInside = dish("Gryte der risen er med", 80, 25);
+    expect(sort([riceInside, withRice])[0]).toBe("Gryte med ris ved siden av");
+    expect(titles(sortRecipes([withRice, riceInside], "ethics", "desc", null))[0]).toBe(
+      "Gryte der risen er med",
+    );
+    // Uten full pris på måltidet brukes ikke rettens egen i stedet.
+    const unpriced = { ...withRice, wholeMeal: { ...meal, comparablePriceNok: undefined } };
+    expect(sort([unpriced, riceInside])[0]).toBe("Gryte der risen er med");
+  });
+
+  it("skalerer måltidet til kcal-målet med energien i tilbehøret", () => {
+    const portion = (mealKcal: number) => ({ covers: "retten" as const, mealKcal, maxFactor: 2 });
+    const withSide = dish("Med tilbehør", 80, 30, {
+      personalPortion: portion(400),
+      wholeMeal: {
+        scores: [score("ethics", 80)],
+        comparablePriceNok: 40,
+        personalPortion: portion(600),
+      },
+    });
+    // 40 kr × 600/600 = 40 kr. Med rettens egne 400 kcal ville det blitt 60 kr.
+    const other = dish("50 kr", 80, 50, { personalPortion: portion(600) });
+    expect(sort([other, withSide], "desc", 600)).toEqual(["Med tilbehør", "50 kr"]);
+  });
+
   it("skiller retter som ser like ut etter avrunding, og ordner helt like etter tittel", () => {
     // Skårene vises begge som «~80» og prisene som «ca. 20 kr».
     expect(sort([dish("A", 79.6, 20), dish("B", 80.4, 20)])).toEqual(["B", "A"]);
