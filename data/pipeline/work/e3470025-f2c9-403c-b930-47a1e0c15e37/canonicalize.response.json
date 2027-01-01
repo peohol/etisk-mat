@@ -1,0 +1,108 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kylling",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kylling",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Hel kylling i deler.",
+      "reviewFlags": [
+        "Vekten er med bein"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-tomater",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-paprikapulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprikapulver",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "mergeConfidence": 1,
+      "mergeReason": "Ferske korianderblader (cilantro)."
+    },
+    {
+      "recipeIngredientId": "ing-kyllingkraft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kyllingkraft",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-safran",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-safran",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-ris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Rå, tørr ris. «Ris» har næringstall for tørr ris."
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-erter",
+      "decision": "create_new",
+      "proposedNameNb": "Hermetiske erter",
+      "categories": [
+        "grønnsak"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Grønne erter på boks. «Erter» er tørre, og frosne erter er en annen vare med mindre salt."
+    }
+  ]
+}

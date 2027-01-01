@@ -6,11 +6,11 @@
       "subjectId": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 68.16441129870402,
+      "value": 67.46807285133562,
       "confidence": 0.8493031769069165,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2027-01-01T21:38:48.585Z",
+      "computedAt": "2027-01-01T22:37:37.456Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -168,8 +168,8 @@
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 28.79326949237954,
-            "value": 82.26648426394155,
+            "contribution": 28.096931045011125,
+            "value": 80.27694584288894,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-ff7872a192c1-g-salt",
@@ -209,7 +209,7 @@
               "ev-mvt-06-259-kcal",
               "ev-mvt-db-aa650b23831c-kcal"
             ],
-            "note": "Delskår 82.3/100 (rettens profil per 100 g: salt 0.6329765002561962 g/100 g → −19.0, salt 0.76 g/porsjon → −22.7; mettet fett 4.571125656817336 g/100 g → −45.7; tilsatt sukker 0 g/100 g → −0.0; energitetthet 134.34540805561969 kcal/100 g → 98.6/100); renormalisert andel 35 %"
+            "note": "Delskår 80.3/100 (rettens profil per 100 g: salt 0.6329765002561962 g/100 g → −19.0, salt 1.26 g/porsjon → −37.8; mettet fett 4.571125656817336 g/100 g → −45.7; tilsatt sukker 0 g/100 g → −0.0; energitetthet 134.34540805561969 kcal/100 g → 98.6/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
@@ -519,7 +519,7 @@
       "confidence": 0.28685727670803307,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2027-01-01T21:38:48.585Z",
+      "computedAt": "2027-01-01T22:37:37.456Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -658,7 +658,7 @@
       "confidence": 0.19999999999999998,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2027-01-01T21:38:48.585Z",
+      "computedAt": "2027-01-01T22:37:37.456Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 41.4 % av kaloriene og trekker skåren til 76.3/100.",
         "factors": [
@@ -701,21 +701,21 @@
       "subjectId": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 69.45788627991303,
+      "value": 69.24425514287113,
       "confidence": 0.3501566494249934,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2027-01-01T21:38:48.585Z",
+      "computedAt": "2027-01-01T22:37:37.456Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 68.16441129870402,
-            "value": 68.16441129870402,
+            "contribution": 67.46807285133562,
+            "value": 67.46807285133562,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "68.2/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "67.5/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",

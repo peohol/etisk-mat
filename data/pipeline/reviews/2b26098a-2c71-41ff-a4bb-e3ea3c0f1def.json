@@ -5,6 +5,10 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
+        "category": "annet",
+        "detail": "Redaksjonens beskjed er fulgt: retten er regnet for tre porsjoner, ikke kildens fem, og mengdene er de samme. Det gir omtrent 140 g rå torsk per person."
+      },
+      {
         "category": "skjult_usikkerhet",
         "detail": "Dyrevelferd (76) har bare 20 % sikkerhet og miljø (64) bare 29 %. Begge må leses som grove anslag. Det står i forklaringen og forbeholdene."
       },
@@ -21,10 +25,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.19999999999999998 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

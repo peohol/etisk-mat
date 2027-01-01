@@ -1,0 +1,24 @@
+{
+  "id": "e3971245-afae-47ce-945a-af3dd71b73fd",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil,_Barley,_and_Tomato_Soup",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentil,_barley,_and_tomato_soup",
+  "recipeId": "recipe-linsesuppe-med-bygg-og-tomat",
+  "submissionId": "754019d9-75b8-56c8-9839-089684ece923",
+  "sourceTitle": "Cookbook:Lentil, Barley, and Tomato Soup",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798842627916-b2c13ecf-cb45-4647-86c3-505031c9cff2",
+    "run-1798842733450-f602f9ad-343e-4618-a498-e3665e249701",
+    "run-1798842760894-ffe9ed20-8d6c-4c29-86bf-410f49bb57c7",
+    "run-1798842895072-cd36b70f-9b71-4c22-bd98-6cf38900d5d3",
+    "44e802a9-3f88-4cff-a69d-c1f40cbf85ee",
+    "f02097e8-d60d-4790-82d9-1d5744f9f31a",
+    "run-1798842933207-86773c43-e325-4517-8650-41e6ba787a3b",
+    "run-1798843003029-f4e222a9-af36-47d9-b221-9f74456a3d58",
+    "run-1798843029853-e4dee4bc-058b-431d-870c-df090572a4be"
+  ],
+  "discoveredAt": "2027-01-01T22:29:36.346Z",
+  "statusChangedAt": "2027-01-01T22:37:10.131Z"
+}

@@ -163,5 +163,25 @@
     "ingredientId": "ing-mvt-kaffeflote",
     "risk": "moderate",
     "commodity": "melk (storfe, soyafôr indirekte)"
+  },
+  {
+    "ingredientId": "ing-mvt-kidneybonner",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-byggryn",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-kikertmel",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-ghee",
+    "risk": "low",
+    "commodity": "vegetabilsk olje (temperert)"
   }
 ]

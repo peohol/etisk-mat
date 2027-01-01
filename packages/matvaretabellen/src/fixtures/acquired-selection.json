@@ -766,5 +766,29 @@
     "canonicalName": "Ingefær, malt",
     "category": "krydder_urter",
     "rationale": "Auto-hentet fra Matvaretabellen («Ingefær, malt», matvarekode 06.155). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "05.001",
+    "ingredientId": "ing-mvt-byggryn",
+    "slug": "byggryn",
+    "canonicalName": "Byggryn",
+    "category": "korn",
+    "rationale": "Auto-hentet fra Matvaretabellen («Byggryn», matvarekode 05.001). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "05.383",
+    "ingredientId": "ing-mvt-kikertmel",
+    "slug": "kikertmel",
+    "canonicalName": "Kikertmel",
+    "category": "korn",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kikertmel», matvarekode 05.383). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "08.252",
+    "ingredientId": "ing-mvt-ghee",
+    "slug": "ghee",
+    "canonicalName": "Ghee",
+    "category": "fett_olje",
+    "rationale": "Auto-hentet fra Matvaretabellen («Ghee», matvarekode 08.252). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

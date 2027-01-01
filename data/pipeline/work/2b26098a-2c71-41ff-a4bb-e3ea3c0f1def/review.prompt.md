@@ -64,15 +64,15 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Ovnsbakt torsk med kokos, ingefær og mynte (5 porsjoner, 9 ulike ingredienser).
+Ovnsbakt torsk med kokos, ingefær og mynte (3 porsjoner, 9 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Coconut Crusted Baked Cod (src-wikibooks-cookbook).
 
 Skårer:
-### health = 68.2/100 (confidence 85 %, health-recipe@1.3.0)
+### health = 67.5/100 (confidence 85 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 20.3, vekt 35 %); Uheldig næringsbelastning (bidrag 28.8, vekt 35 %); Makroprofil/forholdstall (bidrag 11.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 20.3, vekt 35 %); Uheldig næringsbelastning (bidrag 28.1, vekt 35 %); Makroprofil/forholdstall (bidrag 11.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 64.2/100 (confidence 29 %, environment-recipe@1.1.0)
@@ -85,13 +85,13 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 59 %); Torsk (bidrag 0.3, vekt 41 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 69.5/100 (confidence 35 %, ethics-recipe@2.0.0)
+### ethics = 69.2/100 (confidence 35 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 68.2, vekt 30 %); Miljø (rett) (bidrag 64.2, vekt 35 %); Dyrevelferd (rett) (bidrag 76.3, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 67.5, vekt 30 %); Miljø (rett) (bidrag 64.2, vekt 35 %); Dyrevelferd (rett) (bidrag 76.3, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
 Forklaring (kort): Torsken kommer ganske godt ut på helse, miljø og etikk, og litt bedre på dyrevelferd. Tallene for miljø og særlig dyrevelferd er svært usikre.
-Forklaring (teknisk): Helse omtrent 68 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 64 av 100 (sikkerhet 29 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 76 av 100 (sikkerhet 20 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der animalske ingredienser (torsk) står for omtrent 41 % av kaloriene. Etikk omtrent 69 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forklaring (teknisk): Helse omtrent 67 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 64 av 100 (sikkerhet 29 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 76 av 100 (sikkerhet 20 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der animalske ingredienser (torsk) står for omtrent 41 % av kaloriene. Etikk omtrent 69 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
 Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Skårene for miljø og dyrevelferd har lav sikkerhet. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
@@ -127,5 +127,4 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 8. venter på steg 5, 6, 7; hendene er opptatt i omtrent 1–2 min
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
-- Mangler vekt (linje 8): Mynte har nå en kildebelagt vekt fra USDA (peppermynte, 2 tbsp = 3,2 g, PR 1105 er på main). 1 ss hakket mynte veier da 1,6 g. Mengden i kilden, «1 Tbsp chopped mint», er uendret. Kontroll: Vekten for mynte er på main (PR 1105, 07cefc4a), kontrollert: 2 tbsp = 3,2 g gir 1,62 g for 1 ss. Kildens mengde er uendret, så en ny kjøring er riktig løsning.
-- Uklar/uspesifisert mengde (linje 10): Kildens ingrediensliste har ingen olje. Oljen er hentet fra trinnet «Place fillets on an oiled baking pan» og brukes bare til å smøre formen. Ingen regel gir en mengde: regelen om fett i ovnen gjelder uttrykkelig ikke fett til å smøre formen, og olje til en form gir heller ingen sak om manglende ingrediens (ADR 20261226-csfr). Steget sier fortsatt at formen skal smøres med matolje. Det som følger med fisken, er noen få gram. Marinaden har dessuten sesamolje og kokosmelk, som regnes med. Kontroll: Kildens ingrediensliste har ingen olje; den står bare i «Place fillets on an oiled baking pan». Ingen regel gir en mengde for fett til å smøre en form, og andre oppskrifter fører det heller ikke som ingrediens. Skårene endres ikke. Vilkår: steget må fortsatt si at formen smøres. Sjekkes etter ny kjøring.
+- Porsjonen er ikke vurdert: Kontrollørens funn er fulgt, og #1106 er rettet (PR 1111): bare tilbehør som må til, trekkes fra nedre grense. Hele fiskeretten gir ca. 800 kcal. Med ris (178 kcal) kreves 222 kcal per person av fisken: 3 porsjoner gir 267 og er innenfor, 4 gir 200 og er under. 400–540 g ferdig vekt delt på 3 er 133–180 g, vanlig for hvit fisk. Ris må til for et helt måltid; brokkoli er bare anbefalt. Poteter og spinat er alternativer. Kontroll: 3 er det samme som min egen vurdering. 420 g rå torsk gir 140 g per person, og 267 kcal + 178 kcal fra ris gir ca. 445 kcal. Kildens fem gir for lite, og fire gir bare 378 kcal. Ris må til, brokkoli er bare anbefalt.

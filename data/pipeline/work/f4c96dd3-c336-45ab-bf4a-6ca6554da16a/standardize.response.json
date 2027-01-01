@@ -1,0 +1,212 @@
+{
+  "id": "recipe-bonnegryte-med-paprika-og-ris",
+  "title": "Bønnegryte med paprika og ris",
+  "slug": "bonnegryte-med-paprika-og-ris",
+  "description": "Tørkede bønner småkokt med løk, paprika, stangselleri og krydder, servert over kokt ris.",
+  "servings": 6,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kidneybonner",
+      "displayQuantity": 448,
+      "displayUnit": "g",
+      "canonicalQuantity": 448,
+      "canonicalUnit": "g",
+      "condition": "tørket",
+      "note": "eller svarte bønner",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 package (16 oz) dry beans (kidney or black beans preferred)"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 onion, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-paprika-gronn",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 green bell pepper, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-stangselleri",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "stilk",
+      "form": "i tynne skiver",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 celery stalk, sliced thin"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "note": "hele hodet",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 bulb garlic, minced"
+      ]
+    },
+    {
+      "ingredientId": "ing-laurbaerblad",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "2 bay leaves"
+      ]
+    },
+    {
+      "ingredientId": "ing-spisskummen",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 tsp ground cumin"
+      ]
+    },
+    {
+      "ingredientId": "ing-chilipulver",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 tsp chili powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-torket-basilikum",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "condition": "tørket",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1 tsp ground basil"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "Olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "Pepper, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "optional": true,
+      "note": "hel, tørket eller fersk",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "1–2 whole dried or fresh hot peppers (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "unspecifiedQuantity": true,
+      "note": "så det dekker alt i gryten",
+      "section": "Bønnegryte",
+      "sourceLines": [
+        "enough water to cover all ingredients"
+      ]
+    },
+    {
+      "ingredientId": "ing-ris",
+      "displayQuantity": 474,
+      "displayUnit": "ml",
+      "canonicalQuantity": 474,
+      "canonicalUnit": "ml",
+      "section": "Ris",
+      "sourceLines": [
+        "1–2 cups rice"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "unspecifiedQuantity": true,
+      "note": "dobbelt så mye som risen",
+      "section": "Ris",
+      "sourceLines": [
+        "twice as much water"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Bløtlegg bønnene over natten. Du kan i stedet koke dem opp og la dem stå i 1 time."
+  ],
+  "cookingSteps": [
+    "Fres løk og hvitløk i olivenolje i en stor gryte på middels varme til løken er blank.",
+    "Ha i paprika og stangselleri, og fres videre i noen minutter.",
+    "Tilsett bønnene og så mye vann at det dekker alt.",
+    "Ha i laurbærblad, spisskummen, chilipulver, basilikum, salt, pepper og eventuelt chili, og kok opp. Skru ned varmen, legg på lokk og la gryten småkoke i 1–2 timer, til bønnene er møre. Rør av og til. Gamle bønner trenger lengst tid.",
+    "Ha risen i en kjele med dobbelt så mye vann. Kok opp, og la det fosskoke til vannet står like høyt som risen.",
+    "Skru ned til svak varme, legg på lokk og la risen småkoke i 20 minutter.",
+    "Server bønnegryten over risen."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [
+    "vegansk"
+  ],
+  "steps": [
+    "Bløtlegg bønnene over natten. Du kan i stedet koke dem opp og la dem stå i 1 time.",
+    "Fres løk og hvitløk i olivenolje i en stor gryte på middels varme til løken er blank.",
+    "Ha i paprika og stangselleri, og fres videre i noen minutter.",
+    "Tilsett bønnene og så mye vann at det dekker alt.",
+    "Ha i laurbærblad, spisskummen, chilipulver, basilikum, salt, pepper og eventuelt chili, og kok opp. Skru ned varmen, legg på lokk og la gryten småkoke i 1–2 timer, til bønnene er møre. Rør av og til. Gamle bønner trenger lengst tid.",
+    "Ha risen i en kjele med dobbelt så mye vann. Kok opp, og la det fosskoke til vannet står like høyt som risen.",
+    "Skru ned til svak varme, legg på lokk og la risen småkoke i 20 minutter.",
+    "Server bønnegryten over risen."
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kikertmel",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kikertmel",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-bakepulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-bakepulver",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gurkemeie",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gurkemeie",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-paprikapulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprikapulver",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-soyamelk",
+      "decision": "create_new",
+      "proposedNameNb": "Soyamelk",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Drikk av soyabønner. Ingen av kandidatene er plantemelk.",
+      "reviewFlags": [
+        "Kilden oppgir ikke om den er usøtet eller tilsatt kalsium"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{{Recipe}}
+
+{{recipesummary
+| Category = Dal recipes
+| Servings = 4
+| Time = 60 minutes
+| Difficulty = 2
+| Energy = 300 kcal/100 g
+| Rating = 
+}}'''Langar dal''' is a dish consisting of stewed [[Cookbook:Dal|dal]] (split lentils) served at many gurdwaras and mosques. 
+
+== Ingredients ==
+
+* 1 [[Cookbook:Cup|cup]] (240 [[Cookbook:Liter|ml]]) raw dal (any variety)
+* 1 cup (240 ml) water
+* ¼ [[Cookbook:Each|ea]]. medium [[Cookbook:Onion|onion]]
+* ½ [[Cookbook:Teaspoon|tsp]] (2.5 ml) [[Cookbook:Turmeric|turmeric]] powder
+* 1 [[Cookbook:Tablespoon|tbsp]] (15 ml) [[Cookbook:Ghee|ghee]]
+* ½ tsp (2.5 ml) [[Cookbook:Salt|salt]]
+
+== Procedure ==
+
+# Rinse the dal three times and [[Cookbook:Sieve|strain]] out the water. 
+# [[Cookbook:Chop|Chop]] the onion into small cubes about 1 [[Cookbook:Centimetre (cm)|cm]] on each side.
+# Put the ghee in a [[Cookbook:Pressure cooker|pressure cooker]] and let it melt with the lid off.
+# Add the onions into the pot and [[Cookbook:Sautéing|sauté]] them for three minutes.
+# Add the turmeric powder to the pot and mix it well with the onions and ghee.
+# Add the dal, water, and salt.
+# Close the lid and seal the valve.
+# Pressure cook for 12 minutes.
+# Let the pressure release naturally.
+# Enjoy!
+
+== Notes, tips, and variations ==
+
+* Be careful when sautéing the onions; the hot ghee can splash and burn your hand.
+* Be careful when releasing the pressure on the pressure cooker; the steam is very hot. Cover the vent with a towel and use a chopstick or spoon to release the steam.
+
+[[Category:Dal recipes]]
+[[Category:Recipes using clarified butter]]
+[[Category:Recipes using lentil]]
+[[Category:Recipes using onion]]
+[[Category:Recipes using salt]]
+[[Category:Recipes using turmeric]]

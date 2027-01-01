@@ -1,0 +1,20 @@
+{
+  "id": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Arroz_con_Pollo_(Rice_and_Chicken)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:arroz_con_pollo_(rice_and_chicken)",
+  "recipeId": "recipe-kylling-med-safranris-paprika-og-erter",
+  "submissionId": "ed0abe09-3901-5fa6-aa0f-f008f8095437",
+  "sourceTitle": "Cookbook:Arroz con Pollo (Rice and Chicken)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798842627761-91ae3a46-7de5-46dd-a097-8b5523dbcf01",
+    "run-1798842733992-413e000e-2090-4ba0-88f9-a6d8205f4db4",
+    "run-1798842769384-122e51ec-e846-453e-804a-4428440baf16",
+    "run-1798842884728-798aa23c-1ec2-43cc-a6a4-3fb9836e51b5"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kyllingkraft, Hermetiske erter mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T22:29:43.115Z",
+  "statusChangedAt": "2027-01-01T22:35:05.307Z"
+}

@@ -1,0 +1,49 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-linser",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rode-linser",
+      "mergeConfidence": 0.75,
+      "mergeReason": "Dal er delte linser, og kilden godtar alle typer. Røde linser er den vanligste delte linsen i norske butikker.",
+      "reviewFlags": [
+        "Kilden sier «any variety»"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gurkemeie",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gurkemeie",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-ghee",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-ghee",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

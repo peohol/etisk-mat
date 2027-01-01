@@ -1,0 +1,165 @@
+{
+  "recipe": {
+    "id": "recipe-ertesuppe-med-rokt-svinenakke",
+    "title": "Ertesuppe med røkt svinenakke",
+    "slug": "ertesuppe-med-rokt-svinenakke",
+    "description": "Suppe av gule splitterter med kokt, røkt svinenakke, løk og timian.",
+    "servings": 12,
+    "portions": {
+      "source": {
+        "text": "servings=12",
+        "servings": 12
+      }
+    },
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-erter",
+        "displayQuantity": 448,
+        "displayUnit": "g",
+        "canonicalQuantity": 448,
+        "canonicalUnit": "g",
+        "note": "gule, delte",
+        "optional": false,
+        "condition": "tørket",
+        "sourceLines": [
+          "16 oz split yellow Swedish peas"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "displayQuantity": 2844,
+        "displayUnit": "ml",
+        "canonicalQuantity": 2844,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "12 cup water"
+        ]
+      },
+      {
+        "ingredientId": "ing-rokt-svinenakke",
+        "displayQuantity": 1362,
+        "displayQuantityMin": 908,
+        "displayUnit": "g",
+        "canonicalQuantity": 1362,
+        "canonicalUnit": "g",
+        "optional": false,
+        "condition": "røkt",
+        "sourceLines": [
+          "2–3 lb smoked pork butt"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "stor, gul",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 large yellow onion, peeled and chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "note": "svart",
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon black pepper"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon salt"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-timian",
+        "displayQuantity": 0.25,
+        "displayUnit": "ts",
+        "canonicalQuantity": 1.25,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "¼ teaspoon thyme"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "unspecifiedQuantity": true,
+        "note": "til koking av kjøttet",
+        "optional": false
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Bløtlegg ertene over natten i omtrent 950 ml av vannet."
+    ],
+    "cookingSteps": [
+      "Hell resten av vannet over ertene og bløtleggingsvannet, og la ertene småkoke til de er myke.",
+      "Kok svinenakken i vann i en egen gryte. Regn 40 minutter per 454 g kjøtt.",
+      "Skjær svinenakken i små terninger, og ha dem i ertesuppen.",
+      "Tilsett løken og halvparten av saltet og pepperet. Smak til med resten, og rør inn timianen.",
+      "Kok alt sammen i minst 5 minutter. Spe med kokevann fra kjøttet hvis suppen er for tykk, og kok den lenger hvis den er for tynn."
+    ],
+    "steps": [
+      "Bløtlegg ertene over natten i omtrent 950 ml av vannet.",
+      "Hell resten av vannet over ertene og bløtleggingsvannet, og la ertene småkoke til de er myke.",
+      "Kok svinenakken i vann i en egen gryte. Regn 40 minutter per 454 g kjøtt.",
+      "Skjær svinenakken i små terninger, og ha dem i ertesuppen.",
+      "Tilsett løken og halvparten av saltet og pepperet. Smak til med resten, og rør inn timianen.",
+      "Kok alt sammen i minst 5 minutter. Spe med kokevann fra kjøttet hvis suppen er for tykk, og kok den lenger hvis den er for tynn."
+    ],
+    "source": {
+      "id": "srcmeta-ertesuppe-med-rokt-svinenakke",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Ertesuppe (Pea Soup)",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Ertesuppe_(Pea_Soup)",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T22:34:12.807Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [
+      "norsk"
+    ],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T22:34:33.243Z",
+    "updatedAt": "2027-01-01T22:34:48.160Z"
+  },
+  "sourceIngredientLines": [
+    "16 oz split yellow Swedish peas",
+    "12 cup water",
+    "2–3 lb smoked pork butt",
+    "1 large yellow onion, peeled and chopped",
+    "1 teaspoon black pepper",
+    "1 teaspoon salt",
+    "¼ teaspoon thyme"
+  ],
+  "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa"
+}
