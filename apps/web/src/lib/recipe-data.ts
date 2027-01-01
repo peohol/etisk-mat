@@ -1662,24 +1662,29 @@ export type RecipeViewer = (
   extraEvidence?: ReadonlyMap<string, EvidenceItem[]>,
 ) => RecipeView;
 
-function recipeViewerWith(
+/** Av akkurat de linjene oppskriften har. */
+function dishViewerWith(
   live: LiveRecipeData,
   recipesById: ReadonlyMap<string, Recipe>,
 ): RecipeViewer {
   return (recipe, extraEvidence) =>
-    withStandardMeal(recipe, (dish) =>
-      pipelineRecipeView(
-        dish,
-        live.borrows,
-        recipesById,
-        live.welfare.welfareEvidenceByIngredientId,
-        extraEvidence,
-        live.prices,
-        live.adminEvidence,
-        live.displayOverrides,
-        live.closedGaps,
-      ),
+    pipelineRecipeView(
+      recipe,
+      live.borrows,
+      recipesById,
+      live.welfare.welfareEvidenceByIngredientId,
+      extraEvidence,
+      live.prices,
+      live.adminEvidence,
+      live.displayOverrides,
+      live.closedGaps,
     );
+}
+
+/** Med måltidet retten er en del av (`RecipeView.wholeMeal`). */
+function recipeViewerWith(...basis: Parameters<typeof dishViewerWith>): RecipeViewer {
+  const viewOf = dishViewerWith(...basis);
+  return (recipe, extraEvidence) => withStandardMeal(recipe, (dish) => viewOf(dish, extraEvidence));
 }
 
 /** Det som trengs for å regne på en publisert rett med et valgt tilbehør. */
@@ -1696,7 +1701,7 @@ export async function loadMealSource(): Promise<MealSource> {
   ]);
   return {
     recipeById: new Map(recipes.map((recipe) => [recipe.id, recipe])),
-    viewOf: recipeViewerWith(live, new Map(data.recipes.map((recipe) => [recipe.id, recipe]))),
+    viewOf: dishViewerWith(live, new Map(data.recipes.map((recipe) => [recipe.id, recipe]))),
   };
 }
 

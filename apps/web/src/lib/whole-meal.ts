@@ -62,14 +62,12 @@ export interface WholeMealView extends Pick<RecipeView, (typeof MEAL_FIELDS)[num
   personalPortion: RecipeView["personalPortion"];
 }
 
-/** Måltidet med akkurat dette tilbehøret. `dish` er visningen av retten alene. */
+/** Måltidet av visningen av retten alene, og den av retten med tilbehøret. */
 export function wholeMealView(
-  recipe: Recipe,
   dish: Pick<RecipeView, "personalPortion">,
+  meal: RecipeView,
   additions: MealAddition[],
-  viewOf: (recipe: Recipe) => RecipeView,
 ): WholeMealView {
-  const meal = viewOf(withAdditions(recipe, additions));
   const fields = Object.fromEntries(MEAL_FIELDS.map((field) => [field, meal[field]]));
   const mealKcal = meal.energyPerServingKcal;
   return {
@@ -98,7 +96,10 @@ export function withStandardMeal(
   const meal = isMainDish(recipe) ? primaryMealOf(recipe) : undefined;
   const additions = meal && mealAdditions(recipe.portions, meal);
   if (!additions || additions.length === 0) return view;
-  return { ...view, wholeMeal: wholeMealView(recipe, view, additions, viewOf) };
+  return {
+    ...view,
+    wholeMeal: wholeMealView(view, viewOf(withAdditions(recipe, additions)), additions),
+  };
 }
 
 /** Retten slik den sammenlignes med andre måltider: med tilbehøret når den har noe. */

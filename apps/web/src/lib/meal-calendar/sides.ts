@@ -3,6 +3,7 @@ import {
   allowedChoices,
   chosenAdditions,
   isMainDish,
+  isWholeMeal,
   sideChoices,
   withAdditions,
   type MealAddition,
@@ -30,6 +31,8 @@ export interface PlannedSides {
   sidesOf: (dish: DishWithSides) => MealPart | undefined;
   /** Hele måltidet slik det er valgt. */
   mealOf: (dish: DishWithSides) => MealPart | undefined;
+  /** Er retten et helt måltid med det tilbehøret (`isWholeMeal`)? */
+  isWhole: (dish: DishWithSides) => boolean;
 }
 
 export function plannedSides(
@@ -85,5 +88,11 @@ export function plannedSides(
       const { recipe, additions } = chosen;
       return { additions, view: viewOf(withAdditions(recipe, additions)) };
     },
+    isWhole: (dish) =>
+      isWholeMeal(
+        recipeById.get(dish.recipeId)?.portions,
+        dish.meal,
+        chosenFor(dish)?.additions ?? [],
+      ),
   };
 }

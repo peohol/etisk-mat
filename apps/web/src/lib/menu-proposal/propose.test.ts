@@ -3,9 +3,18 @@ import {
   EMPTY_INGREDIENT_PREFERENCES,
   addDays,
   datesFrom,
+  standardSides,
   type PlannedDish,
+  type Recipe,
 } from "@etisk-mat/domain";
-import { committedIngredients, committedSiteViews } from "@/lib/committed-basis";
+import {
+  committedIngredients,
+  committedRecipeView,
+  committedSiteRecipes,
+  committedSiteViews,
+} from "@/lib/committed-basis";
+import { exclusionsOf } from "@/lib/exclusions";
+import { plannedSides } from "@/lib/meal-calendar/sides";
 import { proposeMenu, type MenuProposal, type ProposalInput } from "./propose";
 import { dinnerValue } from "./weights";
 import { NO_WISHES } from "./wishes";
@@ -15,8 +24,13 @@ const recipes = committedSiteViews();
 const byId = new Map(recipes.map((view) => [view.id, view]));
 const idOf = (slug: string) => recipes.find((view) => view.slug === slug)!.id;
 
+const source = {
+  recipeById: new Map(committedSiteRecipes().map((recipe) => [recipe.id, recipe])),
+  viewOf: committedRecipeView,
+};
 const propose = (rest: Partial<ProposalInput> = {}) =>
   proposeMenu({
+    sides: plannedSides(source, exclusionsOf(rest.preferences ?? EMPTY_INGREDIENT_PREFERENCES)),
     dates: datesFrom(MONDAY, 7),
     wishes: NO_WISHES,
     recipes,
@@ -201,12 +215,14 @@ describe("fiskemiddager", () => {
     });
   });
 
-  // Øverst i prisanslaget: fiskerettene 43,5, 53,6, 70,5, 79,9 og 117,2 kr, og de billigste ellers 11,2, 16,1, 18,4, 19,6 og
-  // 21,5 kr. Tre av fiskerettene og fire av de andre koster 232,9 kr, altså 33,3 kr i snitt. Alle fem og to andre: 56 kr.
+  // Øverst i prisanslaget, med tilbehøret: fiskemiddagene 46,9, 59, 79,9, 85 og 122,9 kr, og de billigste ellers 17,3, 21,5,
+  // 23,8, 26, 27 og 33,7 kr. Tre fiskemiddager og fire andre koster 274,4 kr, altså 39,2 kr i snitt. Med to blir snittet
+  // 31,6 kr, og med én 28 kr. Alle fem og to andre: 61,8 kr.
+  // Motoren prøver 33, 37,5, 45 og 60 kr før den foreslår å fjerne grensen på 30, og svaret rundes opp til nærmeste ti.
   it.each([
     { fish: 3, maxPrice: 40, eased: null },
-    { fish: 3, maxPrice: 30, eased: ["Nøy deg med 2 fiskemiddager", "Øk prisen til 40 kr"] },
-    { fish: 5, maxPrice: 30, eased: ["Nøy deg med 2 fiskemiddager", "Øk prisen til 60 kr"] },
+    { fish: 3, maxPrice: 30, eased: ["Nøy deg med 1 fiskemiddag", "Øk prisen til 50 kr"] },
+    { fish: 5, maxPrice: 30, eased: ["Nøy deg med 1 fiskemiddag", "Fjern prisgrensen"] },
   ])("avgjør om $fish fiskemiddager går til høyst $maxPrice kr", ({ eased, ...asked }) => {
     const proposal = propose({ wishes: { ...NO_WISHES, ...asked }, recipes: assessed });
     if (eased === null) return expect(proposal.status).toBe("forslag");
@@ -233,6 +249,8 @@ describe("hva middagene kan koste", () => {
       dates: datesFrom(MONDAY, 2),
       wishes: { ...NO_WISHES, maxPrice },
       recipes: cheap,
+      // Rettene alene. Prisen med tilbehør prøves under «hele måltider».
+      sides: { mealOf: () => undefined, isWhole: () => true },
       ...rest,
     });
 
@@ -257,6 +275,61 @@ describe("hva middagene kan koste", () => {
       status: "ingen",
       eased: [{ label: "Fjern prisgrensen" }],
     });
+  });
+});
+
+describe("hele måltider", () => {
+  const soup = byId.get(idOf("rod-linsesuppe"))!;
+  const beans = byId.get(idOf("ris-med-svarte-bonner-tomat-og-chili"))!;
+  const one = { dates: [MONDAY], recipes: [soup] };
+
+  it("viser tilbehøret retten er regnet med, og bare når den har noe", () => {
+    expect(dinnersOf(propose(one))[0]!.sides).toEqual(["brød"]);
+    expect(dinnersOf(propose({ ...one, recipes: [beans] }))[0]!.sides).toEqual([]);
+  });
+
+  // Øverst i prisanslaget: linsesuppen 11,2 kr og brødet 6,1 kr, og risretten 21,5 kr. I snitt 19,4 kr, og 16,4 kr uten brødet.
+  it.each([
+    { maxPrice: 19, status: "ingen" },
+    { maxPrice: 20, status: "forslag" },
+  ])("regner med prisen på brødet når snittet skal være $maxPrice kr", ({ maxPrice, status }) => {
+    const proposal = propose({
+      dates: datesFrom(MONDAY, 2),
+      recipes: [soup, beans],
+      wishes: { ...NO_WISHES, maxPrice },
+    });
+    expect(proposal.status).toBe(status);
+  });
+
+  const sidesWith = (
+    view: typeof soup,
+    portions: Recipe["portions"],
+    avoided = EMPTY_INGREDIENT_PREFERENCES,
+  ) =>
+    plannedSides(
+      {
+        ...source,
+        recipeById: new Map([[view.id, { ...source.recipeById.get(view.id)!, portions }]]),
+      },
+      exclusionsOf(avoided),
+    );
+
+  it("gir den som ikke tåler brødet, et alternativ. Finnes ingen, foreslås ikke suppen", () => {
+    expect(soup.allergens.certain).not.toContain("gluten");
+    const preferences = {
+      ...EMPTY_INGREDIENT_PREFERENCES,
+      excludedAllergens: ["gluten" as const],
+    };
+    expect(dinnersOf(propose({ ...one, preferences }))[0]!.sides).toEqual(["ris"]);
+    const { portions } = source.recipeById.get(soup.id)!;
+    const onlyBread = { ...portions!, servedWith: standardSides(portions!.servedWith) };
+    const sides = sidesWith(soup, onlyBread, preferences);
+    expect(propose({ ...one, preferences, sides }).status).toBe("ingen");
+  });
+
+  it("foreslår ikke en rett der vi ikke vet om den er en hel middag", () => {
+    const sides = sidesWith(beans, undefined);
+    expect(propose({ ...one, recipes: [beans], sides }).status).toBe("ingen");
   });
 });
 

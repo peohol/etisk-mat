@@ -30,7 +30,7 @@ Regneeksempel: etikk 80 og 40 kr gir 80^0,8 × 50^0,2 = 33,30 × 2,19 = 72,8.
 - **Hele måltider sammenlignes** (Peders svar 01.01.2027, [reglene](../plans/hele-maltider.md)). Har en hovedrett et standardtilbehør, regnes etikkskåren og
   prisen av retten og tilbehøret sammen, med de samme formlene. Ellers taper en gryte som spises med ris, mot en der risen er en linje.
   Alternativene teller ikke. Skårene og prisen som vises på kortet og i oppskriften, er fortsatt rettens egne. Ved innføringen flyttet
-  ingen av de 23 hovedrettene seg mer enn to plasser.
+  karrigryten seg fire plasser (8 til 4, med erter), og ingen av de andre 22 hovedrettene mer enn to. De tre øverste er de samme rettene.
 - **Pris per porsjon**, ikke avrundet. Er et kcal-mål valgt, brukes prisen for den skalerte porsjonen, med energien i tilbehøret. Mangler retten
   energitall da, får den ingen verdi.
 - **Ukjent pris er ikke gratis.** Mangler, er 0 eller er ugyldig: ingen verdi. Det samme gjelder når en ingrediens med
