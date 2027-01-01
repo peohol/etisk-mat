@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatNok,
+  missingPriceNote,
   priceEstimateDisplay,
   priceEstimateLabel,
   roundPriceDisplay,
@@ -68,6 +69,26 @@ describe("priceEstimateLabel", () => {
 
   it("returnerer null uten pris", () => {
     expect(priceEstimateLabel({})).toBeNull();
+  });
+});
+
+describe("missingPriceNote", () => {
+  const names = { priceMissingIngredients: ["Salt", "Pepper"] };
+
+  it("kaller prisen et minstemål bare når en vare med oppgitt mengde mangler pris", () => {
+    expect(missingPriceNote({ ...names, priceComplete: false })).toEqual({
+      minimum: true,
+      text: "Mangler pris for salt og pepper, så tallet er et minstemål.",
+    });
+    expect(missingPriceNote({ ...names, priceComplete: false, comparablePriceNok: 30 })).toEqual({
+      minimum: false,
+      text: "Prisen er uten salt og pepper.",
+    });
+  });
+
+  it("sier ingenting når alt har pris, eller når det ikke vises noen pris", () => {
+    for (const priceComplete of [true, undefined])
+      expect(missingPriceNote({ priceComplete, priceMissingIngredients: [] })).toBeNull();
   });
 });
 

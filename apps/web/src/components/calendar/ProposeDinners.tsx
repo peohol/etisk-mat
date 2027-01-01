@@ -355,6 +355,13 @@ function ProposedDinners({
   const images = new Map(choices.map(({ id, imageUrl }) => [id, imageUrl]));
   // Bare når forslaget kommer. Byttes én dag, skal man bli stående der man er.
   const list = useFocusWhenNew<HTMLUListElement>("forslag");
+  // Knappen mister fokus mens den er låst. Det skal tilbake, med mindre brukeren har gått videre.
+  const pressed = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (disabled) return;
+    if (document.activeElement === document.body) pressed.current?.focus();
+    pressed.current = null;
+  }, [disabled]);
   return (
     <ul ref={list} tabIndex={-1} className="emd-proposal">
       {proposal.dinners.map(({ date, recipeId, slug, title, timeLabel, priceLabel }) => {
@@ -379,7 +386,10 @@ function ProposedDinners({
               className="em-btn em-btn--ghost em-btn--sm"
               aria-label={`Bytt ${title}, ${day}`}
               disabled={disabled}
-              onClick={() => onSwap(date)}
+              onClick={({ currentTarget }) => {
+                pressed.current = currentTarget;
+                onSwap(date);
+              }}
             >
               {busy === date ? "Bytter …" : "Bytt"}
             </button>

@@ -41,6 +41,7 @@ import type { ServerPreferences } from "@/lib/preferences/types";
 import {
   estimatedPriceText,
   formatNok,
+  missingPriceNote,
   roundPriceDisplay,
   unadjustedPriceText,
   uncorrectedPriceText,
@@ -467,6 +468,7 @@ export function RecipeDetail({
     nutritionMode === "perServing" ? perServingNutritionRows : per100gNutritionRows;
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittelen + Helsedir-kilden.)
   const showsNutritionPercent = (perServingNutritionRows ?? []).some((row) => row.percent != null);
+  const missingPrice = missingPriceNote(recipe);
   // Klimatallet har egen minstemål-merknad; andre indikatorer som er delsum får †.
   const isFootnotedEnvironmentRow = (row: { unit: string; partial: boolean }) =>
     row.partial && row.unit !== "kg_co2e";
@@ -1212,17 +1214,9 @@ export function RecipeDetail({
                     ))}
                   </span>
                 </div>
-                <Notes
-                  label={recipe.priceComplete === false ? "Minstemål: om prisen" : "Om prisen"}
-                >
+                <Notes label={missingPrice?.minimum ? "Minstemål: om prisen" : "Om prisen"}>
                   {servingsCaveat}
-                  {recipe.priceComplete === false ? (
-                    <p className="em-faint">
-                      {recipe.priceMissingIngredients.length > 0
-                        ? `Mangler pris for ${ingredientNameList(recipe.priceMissingIngredients)}, så tallet er et minstemål.`
-                        : "Bare noen av ingrediensene har pris ennå, så tallet er et minstemål."}
-                    </p>
-                  ) : null}
+                  {missingPrice ? <p className="em-faint">{missingPrice.text}</p> : null}
                   {recipe.priceUncorrectedIngredients.length > 0 ? (
                     <p className="em-faint">
                       {uncorrectedPriceText(recipe.priceUncorrectedIngredients)}

@@ -4,6 +4,7 @@
 // siffer, der det andre sifferet rundes til nærmeste 5 (1,4 → 1,5; 19 → 20; 63 → 65; 143 → 150;
 // 1387 → 1500). Det gir tall som er lette å forholde seg til, og som ikke ser mer presise ut enn de er.
 
+import type { RecipeView } from "@/lib/recipe-data";
 import { ingredientNameList } from "@/lib/text";
 
 /** Avrundingssteget for et beløp: nærmeste 5 på det andre gjeldende sifferet (1,4→0,5-steg, 143→50-steg). */
@@ -93,6 +94,32 @@ export function estimatedPriceText(names: readonly string[]): string {
 /** Forbeholdet når prisen kan være gammel, men ikke kan justeres. */
 export function unadjustedPriceText(names: readonly string[]): string {
   return `Prisen for ${ingredientNameList(names)} kan være gammel, og vi kan ikke justere den, så dagens pris kan være en annen.`;
+}
+
+/**
+ * Det prisen er uten. Et minstemål er den bare når en vare med oppgitt mengde mangler pris. Salt etter smak og et laurbærblad
+ * har ingen pris å savne (samme regel som «Mest for pengene»).
+ */
+export function missingPriceNote({
+  priceComplete,
+  comparablePriceNok,
+  priceMissingIngredients: names,
+}: Pick<RecipeView, "priceComplete" | "comparablePriceNok" | "priceMissingIngredients">): {
+  minimum: boolean;
+  text: string;
+} | null {
+  if (priceComplete !== false) return null;
+  if (comparablePriceNok === undefined)
+    return {
+      minimum: true,
+      text:
+        names.length > 0
+          ? `Mangler pris for ${ingredientNameList(names)}, så tallet er et minstemål.`
+          : "Bare noen av ingrediensene har pris ennå, så tallet er et minstemål.",
+    };
+  return names.length > 0
+    ? { minimum: false, text: `Prisen er uten ${ingredientNameList(names)}.` }
+    : null;
 }
 
 /** Forbeholdet når prisen ikke kunne rettes for det som ikke spises (issue #645). */
