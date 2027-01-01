@@ -18,6 +18,7 @@ const dish = (id: string, date: string, change: Partial<PlannedDish> = {}): Plan
   locked: false,
   cooked: null,
   portions: { servings: null, eating: null, leftovers: [] },
+  sides: null,
   leftoversOf: null,
   ...change,
 });

@@ -1,3 +1,4 @@
+import type { MealAddition } from "@etisk-mat/domain";
 import { describe, expect, it, vi } from "vitest";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -32,11 +33,12 @@ describe("rettene i kalenderen", () => {
     locked: false,
     cooked: null,
     portions: { servings: null, eating: null, leftovers: [] },
+    sides: null,
     leftoversOf: null,
   };
 
   it("sier fra når oppskriften ikke lenger er synlig, i stedet for å skjule retten", () => {
-    expect(toCalendarDishes([dish], [])).toEqual([{ ...dish, recipe: null }]);
+    expect(toCalendarDishes([dish], [])).toEqual([{ ...dish, recipe: null, sideChoices: [] }]);
   });
 
   it("henter tittel og bilde fra oppskriften", () => {
@@ -58,8 +60,10 @@ describe("kalenderen på forsiden", () => {
     locked: false,
     cooked: null,
     portions: { servings: null, eating: null, leftovers: [] },
+    sides: null,
     leftoversOf: null,
     recipe: { slug: "falafel", title: "Falafel", servings: 4, timeLabel: null },
+    sideChoices: [],
     ...change,
   });
   const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0, feedback: null };
@@ -104,5 +108,20 @@ describe("oppskriftsversjonen", () => {
     const more = [{ ...view.ingredientContributions[0]!, grams: 300 }];
     expect(print({ ingredientContributions: more })).not.toBe(print());
     expect(print({ servings: 4 })).not.toBe(print());
+  });
+
+  it("husker hele måltidet når retten ble laget med tilbehør", () => {
+    const additions = [{ side: "ris" as const, grams: 55 }] as MealAddition[];
+    const rice = { ingredientId: "ing-kokt-ris", name: "Ris", grams: 330, nutrients: {} };
+    const meal = { ...view, ingredientContributions: [...view.ingredientContributions, rice] };
+    const snapshot = recipeSnapshot(view, { additions, view: meal as RecipeView });
+    expect(snapshot.fingerprint).not.toBe(print());
+    expect(snapshot.content).toMatchObject({
+      ingredients: [{ ingredientId: "ing-kikerter" }],
+      meal: {
+        sides: [{ side: "ris", grams: 55 }],
+        ingredients: [{ ingredientId: "ing-kikerter" }, { ingredientId: "ing-kokt-ris" }],
+      },
+    });
   });
 });

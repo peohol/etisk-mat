@@ -39,6 +39,7 @@ const dish = (date: string, recipeId: string): PlannedDish => ({
   locked: false,
   cooked: null,
   portions: { servings: null, eating: null, leftovers: [] },
+  sides: null,
   leftoversOf: null,
 });
 

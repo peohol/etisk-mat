@@ -77,6 +77,7 @@ const dish = (id: string, date: string, change: Partial<PlannedDish> = {}): Plan
   locked: false,
   cooked: null,
   portions: { servings: null, eating: null, leftovers: [] },
+  sides: null,
   leftoversOf: null,
   ...change,
 });
@@ -88,11 +89,13 @@ function build(
     purchases = [],
     pantry = [],
     targetKcal = null,
+    sidesOf,
   }: Partial<{
     weekdays: number[];
     purchases: ShoppingPurchase[];
     pantry: string[];
     targetKcal: number | null;
+    sidesOf: Parameters<typeof calendarTrips>[0]["sidesOf"];
   }> = {},
 ) {
   return calendarTrips({
@@ -100,6 +103,7 @@ function build(
     weekdays,
     dishes,
     recipeById: RECIPES,
+    ...(sidesOf ? { sidesOf } : {}),
     purchases,
     pantry: new Set(pantry),
     quantityMode: "exact",
@@ -213,6 +217,59 @@ describe("handlelista fra kalenderen", () => {
     expect(both!.list.checkedCount).toBe(1);
   });
 
+  describe("med tilbehør", () => {
+    // Suppa til 4: 55 g ris og 25 g løk til hver. Uten valg er begge med.
+    const grams: Record<string, number> = { ris: 220, løk: 100 };
+    const sidesOf = ({ recipeId, sides }: PlannedDish) => {
+      const chosen = recipeId === "suppe" ? (sides ?? ["ris", "løk"]) : [];
+      if (chosen.length === 0) return undefined;
+      const view = recipe(
+        "tilbehør",
+        4,
+        chosen.map((id) => [id, grams[id]!, grams[id]! / 50]),
+      );
+      return { additions: chosen.map((label) => ({ label })), view };
+    };
+    const soup = dish("suppe", TODAY);
+
+    it("handler til retten og tilbehøret, og sier hva retten er med", () => {
+      const [trip] = build([soup, dish("gryte", FRIDAY)], { sidesOf });
+      // Løk: 200 + 100 + 150 g. Ris: 220 + 150 g.
+      expect(rows(trip)).toEqual(["Linser 300 g", "Løk 450 g", "Ris 370 g", "Salt -"]);
+      expect(trip!.dishes.map(({ sides }) => sides)).toEqual([["ris", "løk"], []]);
+      // Retten og tilbehøret er samme behov: 300 g løk til suppa.
+      expect(buy(trip, "løk")).toMatchObject([
+        { dishId: "suppe", grams: 300 },
+        { dishId: "gryte", grams: 150 },
+      ]);
+    });
+
+    it("følger porsjonene og kcal-målet til retten", () => {
+      const portions = { servings: 2, eating: null, leftovers: [] };
+      const [trip] = build([dish("suppe", TODAY, { portions })], { sidesOf, targetKcal: 600 });
+      // Halve oppskriften, og 600 av 400 kcal: 0,75 ganger 300 g løk og 220 g ris, med to gjeldende siffer.
+      expect(buy(trip, "løk")[0]!.grams).toBeCloseTo(225);
+      expect(buy(trip, "ris")[0]!.grams).toBeCloseTo(165);
+    });
+
+    it("viser forskjellen før tilbehøret endres, og tar det bort når retten byttes ut", () => {
+      const chosen = [{ ...soup, sides: ["ris"] }];
+      const diff = (change: CalendarChange) =>
+        shoppingChanges(
+          build(chosen, { sidesOf }),
+          build(applyChange(chosen, change), { sidesOf }),
+          false,
+        )[0]!.toBuy;
+      expect(diff({ kind: "sides", id: "suppe", sides: [] }).removed).toEqual(["Ris 220 g"]);
+      expect(diff({ kind: "sides", id: "suppe", sides: null }).changed).toEqual([
+        "Løk fra 200 g til 300 g",
+      ]);
+      expect(
+        applyChange(chosen, { kind: "replace", id: "suppe", toRecipeId: "gryte" }),
+      ).toMatchObject([{ recipeId: "gryte", sides: null }]);
+    });
+  });
+
   it("setter det brukeren har hjemme for seg, uten pris i summen", () => {
     const [trip] = build([dish("suppe", TODAY)], { pantry: ["linser"] });
     expect(rows(trip)).toEqual(["Løk 200 g", "Salt -"]);
@@ -222,7 +279,7 @@ describe("handlelista fra kalenderen", () => {
 
   it("sier fra om en rett uten oppskrift i stedet for å tie", () => {
     const [trip] = build([dish("borte", TODAY)]);
-    expect(trip!.dishes).toEqual([{ id: "borte", date: TODAY, recipe: null }]);
+    expect(trip!.dishes).toEqual([{ id: "borte", date: TODAY, recipe: null, sides: [] }]);
     expect(trip!.list.itemCount).toBe(0);
   });
 });

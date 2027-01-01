@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   hasFeedback,
   PlannedDish,
+  type ChosenSides,
   type DishFeedback,
   type DishMove,
   type IsoDate,
@@ -43,8 +44,14 @@ export interface MealCalendarStore {
   clearHistory(today: IsoDate): Promise<void>;
   /** Flytter alle rettene eller ingen. */
   rearrange(moves: readonly DishMove[]): Promise<ChangeOutcome>;
-  /** Bytter ut oppskriften. */
-  replace(seen: SeenDish, recipeId: string): Promise<ChangeOutcome>;
+  /** Bytter ut oppskriften, og tilbehøret med den. */
+  replace(seen: SeenDish, recipeId: string, sides: ChosenSides): Promise<ChangeOutcome>;
+  /** `seenSides` er tilbehøret slik brukeren så det. */
+  setSides(
+    seen: SeenDish,
+    seenSides: PlannedDish["sides"],
+    sides: ChosenSides,
+  ): Promise<ChangeOutcome>;
   setLocked(seen: SeenDish, locked: boolean): Promise<ChangeOutcome>;
   /** Porsjonene som lages og spises, og dagene restene skal spises. Alt eller ingenting. */
   setPortions(seen: SeenPortions, portions: Portions): Promise<ChangeOutcome>;
@@ -92,7 +99,7 @@ const LEFTOVER_USES = "leftover_uses";
 const SETTINGS = "meal_calendar_settings";
 const FEEDBACK = "dish_feedback";
 const BLOCKS = "dish_blocks";
-const COLUMNS = `id, planned_on, meal, recipe_id, locked, servings, eating_servings, leftovers_of,
+const COLUMNS = `id, planned_on, meal, recipe_id, locked, servings, eating_servings, leftovers_of, sides,
   preparations (id, cooked_on, made_servings, eaten_servings, leftover_uses (servings),
     dish_feedback (minutes, difficulty, taste, version)),
   leftover_uses (id, used_on)`;
@@ -151,6 +158,7 @@ interface DishRow {
   servings: number | null;
   eating_servings: number | null;
   leftovers_of: string | null;
+  sides: string[] | null;
   preparations: AtMostOne<CookedRow>;
   leftover_uses: AtMostOne<EatenRow>;
 }
@@ -187,6 +195,7 @@ function toDish(row: DishRow, related: readonly DishRow[]): PlannedDish {
       eating: cooked ? cooked.eaten_servings : row.eating_servings,
       leftovers: plannedLeftovers(row.id, related),
     },
+    sides: row.sides,
     leftoversOf: source
       ? {
           dishId: source.id,
@@ -234,13 +243,18 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
   async function update(
     what: string,
     seen: SeenDish,
-    values: { recipe_id: string } | { locked: boolean },
+    values: { recipe_id: string; sides: ChosenSides } | { locked: boolean },
   ): Promise<ChangeOutcome> {
-    const { data, error } = await client
-      .from(DISHES)
-      .update(values)
-      .match(asSeen(seen))
-      .select("id");
+    return ifUnchanged(
+      what,
+      await client.from(DISHES).update(values).match(asSeen(seen)).select("id"),
+    );
+  }
+
+  function ifUnchanged(
+    what: string,
+    { data, error }: { data: unknown[] | null; error: DatabaseError | null },
+  ): ChangeOutcome {
     const result = outcome(what, error);
     return result === "done" && data?.length === 0 ? "changed" : result;
   }
@@ -315,7 +329,18 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
       return outcome("Flytting i kalenderen", error);
     },
 
-    replace: (seen, recipeId) => update("Bytte av en planlagt rett", seen, { recipe_id: recipeId }),
+    replace: (seen, recipeId, sides) =>
+      update("Bytte av en planlagt rett", seen, { recipe_id: recipeId, sides }),
+
+    async setSides(seen, seenSides, sides) {
+      const row = client.from(DISHES).update({ sides }).match(asSeen(seen));
+      return ifUnchanged(
+        "Lagring av tilbehør",
+        await (seenSides ? row.eq("sides", `{${seenSides.join()}}`) : row.is("sides", null)).select(
+          "id",
+        ),
+      );
+    },
 
     setLocked: (seen, locked) => update("Låsing av en planlagt rett", seen, { locked }),
 

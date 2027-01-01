@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDate, Uuid } from "./common";
+import { MealSideId } from "./portionReference";
 import { recipeCategoryIds } from "./recipeCategory";
 
 /**
@@ -65,6 +66,10 @@ export type SavedFeedback = z.infer<typeof SavedFeedback>;
 export const feedbackKey = (cookedId: string, saved: SavedFeedback | null): string =>
   `${cookedId}:${saved?.version ?? ""}`;
 
+/** Tilbehøret brukeren har valgt til en rett. Null er rettens standard, og en tom liste er uten (`chosenAdditions`). */
+export const ChosenSides = z.array(MealSideId).max(10).nullable();
+export type ChosenSides = z.infer<typeof ChosenSides>;
+
 const Registration = z.object({ id: Uuid, on: IsoDate });
 
 export const PlannedDish = z.object({
@@ -81,6 +86,8 @@ export const PlannedDish = z.object({
     feedback: SavedFeedback.nullable(),
   }).nullable(),
   portions: Portions,
+  /** Slik det er lagret (`ChosenSides`). Et tilbehør som er tatt ut av appen siden, skal ikke stoppe kalenderen. */
+  sides: z.array(z.string()).nullable(),
   /** Satt når måltidet er rester av en annen planlagt rett. Da er `portions.eating` det som skal spises. */
   leftoversOf: z
     .object({
@@ -128,7 +135,7 @@ export const swapDays = (a: SeenDish, b: SeenDish): DishMove[] => [
   moveTo(b, a.date),
 ];
 
-export type DayDish = Omit<PlannedDish, "portions">;
+export type DayDish = Omit<PlannedDish, "portions" | "sides">;
 
 /** En laget rett er historikk, en låst rett skal ligge, og rester følger retten de kommer fra. */
 export const canRearrange = (dish: DayDish): boolean =>

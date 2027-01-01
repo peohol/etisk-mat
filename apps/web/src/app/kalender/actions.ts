@@ -6,6 +6,7 @@ import {
   canHaveCookedOn,
   canMoveTo,
   canPlanOn,
+  ChosenSides,
   cookingDay,
   DEFAULT_MEAL,
   DishFeedback,
@@ -15,6 +16,7 @@ import {
   isUuid,
   leftoverDays,
   movesWhenCooked,
+  PlannedDish,
   Portions,
   portionsAddUp,
   reversedMoves,
@@ -24,11 +26,11 @@ import {
   usableLeftovers,
   Uuid,
   type DishMove,
-  type PlannedDish,
   type SavedFeedback,
 } from "@etisk-mat/domain";
+import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { mealCalendar } from "@/lib/meal-calendar/server";
+import { loadSidesToShow, mealCalendar } from "@/lib/meal-calendar/server";
 import { recipeSnapshot } from "@/lib/meal-calendar/snapshot";
 import {
   saveRecipeSnapshot,
@@ -163,15 +165,36 @@ export async function moveDishes(input: DishMove[]): Promise<CalendarResult> {
   });
 }
 
-/** Bytter ut retten med en annen oppskrift samme dag. */
-export async function replaceDish(input: SeenDish, toRecipeId: string): Promise<CalendarResult> {
+/** Bytter ut retten med en annen oppskrift samme dag. `sides` er med når et bytte angres. */
+export async function replaceDish(
+  input: SeenDish,
+  toRecipeId: string,
+  sides: PlannedDish["sides"] = null,
+): Promise<CalendarResult> {
   const seen = SeenDish.safeParse(input);
-  if (!seen.success || !canPlanOn(seen.data.date, todayInNorway())) return { error: INVALID };
+  const chosen = ChosenSides.safeParse(sides);
+  if (!seen.success || !chosen.success || !canPlanOn(seen.data.date, todayInNorway()))
+    return { error: INVALID };
   return change(async (calendar) => {
     const recipe = (await loadVisibleRecipeViews()).find((view) => view.id === toRecipeId);
     if (!recipe) return { error: RECIPE_GONE };
-    return toResult(await calendar.replace(seen.data, recipe.id));
+    return toResult(await calendar.replace(seen.data, recipe.id, chosen.data));
   });
+}
+
+/** Velger tilbehøret til en rett som skal lages. `seenSides` er det brukeren så, og null er standarden. */
+export async function setDishSides(
+  input: SeenDish,
+  seenSides: PlannedDish["sides"],
+  sides: PlannedDish["sides"],
+): Promise<CalendarResult> {
+  const seen = SeenDish.safeParse(input);
+  const chosen = ChosenSides.safeParse(sides);
+  const before = PlannedDish.shape.sides.safeParse(seenSides);
+  if (!seen.success || !chosen.success || !before.success) return { error: INVALID };
+  return change(async (calendar) =>
+    toResult(await calendar.setSides(seen.data, before.data, chosen.data)),
+  );
 }
 
 export async function lockDish(input: SeenDish, locked: boolean): Promise<CalendarResult> {
@@ -221,7 +244,8 @@ export async function markCooked(
     const recipe = (await publishedRecipeViews()).find((view) => view.id === dish.recipeId);
     const admin = createSupabaseAdminClient();
     if (!recipe || !admin) return { error: RECIPE_GONE };
-    const snapshot = recipeSnapshot(recipe);
+    const sides = await loadSidesToShow([dish], await loadPreferences());
+    const snapshot = recipeSnapshot(recipe, sides?.mealOf(dish));
     await saveRecipeSnapshot(admin, snapshot);
     const moved = await moveToCookingDay(calendar, dish, day.data);
     if (!(await calendar.markCooked(dishId, day.data, snapshot.fingerprint))) {

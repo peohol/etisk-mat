@@ -17,12 +17,13 @@ import type { DishChoice } from "@/components/calendar/DishPicker";
 import { ProposeDinners } from "@/components/calendar/ProposeDinners";
 import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
 import { LoginGate } from "@/components/LoginGate";
-import { partitionByExclusions } from "@/lib/exclusions";
+import { exclusionsOf, partitionByExclusions } from "@/lib/exclusions";
 import { LEFTOVER_LOOKBACK_DAYS, PLANNING_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import {
   dishesWithLeftovers,
   loadCalendarSettings,
   loadPlannedDishes,
+  loadSidesToShow,
   toCalendarDishes,
 } from "@/lib/meal-calendar/server";
 import type { CalendarSettings } from "@/lib/meal-calendar/store";
@@ -79,15 +80,16 @@ async function Days({
     isFeatureEnabled("menu_proposals"),
   ]);
   const blocked = new Set(settings.blockedRecipeIds);
-  const { visible, hidden } = partitionByExclusions(recipes, {
-    excludedAllergens: preferences?.ingredients.excludedAllergens ?? [],
-    excludedIngredientIds: preferences?.ingredients.excludedIngredientIds ?? [],
-  });
+  const { visible, hidden } = partitionByExclusions(
+    recipes,
+    exclusionsOf(preferences?.ingredients ?? {}),
+  );
   const choices = visible
     .map((recipe) => toChoice(recipe, blocked))
     .sort((a, b) => a.title.localeCompare(b.title, "nb"));
-  const dishes = toCalendarDishes(planned, recipes);
-  const nearDishes = toCalendarDishes(near, recipes);
+  const sides = await loadSidesToShow([...planned, ...near], preferences);
+  const dishes = toCalendarDishes(planned, recipes, sides);
+  const nearDishes = toCalendarDishes(near, recipes, sides);
 
   return (
     <CalendarEditor

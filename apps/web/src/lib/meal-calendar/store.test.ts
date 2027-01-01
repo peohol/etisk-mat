@@ -17,6 +17,7 @@ const ROW = {
   servings: null,
   eating_servings: null,
   leftovers_of: null,
+  sides: null,
   preparations: null,
   leftover_uses: null,
 };
@@ -161,12 +162,32 @@ describe("lagringen av måltidskalenderen", () => {
 
   it("bytter ut og låser bare retten brukeren så", async () => {
     const { calendar, requests } = calendarWith([]);
-    expect(await calendar.replace(seen, "rec-suppe")).toBe("changed");
+    expect(await calendar.replace(seen, "rec-suppe", null)).toBe("changed");
     expect(await calendar.setLocked(seen, true)).toBe("changed");
     for (const { method, url } of requests) {
       expect(method).toBe("PATCH");
       expect(Object.fromEntries(url.searchParams)).toMatchObject(asSeen);
     }
+  });
+
+  it("nullstiller tilbehøret når retten byttes ut", async () => {
+    const { calendar, requests } = calendarWith([{ id: DISH }]);
+    expect(await calendar.replace(seen, "rec-suppe", null)).toBe("done");
+    expect(requests[0]!.body).toEqual({ recipe_id: "rec-suppe", sides: null });
+  });
+
+  it.each([
+    ["standarden", null, "is.null"],
+    ["et valg", ["ris", "kal"], "eq.{ris,kal}"],
+    ["uten tilbehør", [], "eq.{}"],
+  ])("endrer bare tilbehøret når det er %s brukeren så", async (_, before, filter) => {
+    const { calendar, requests } = calendarWith([]);
+    expect(await calendar.setSides(seen, before, ["erter"])).toBe("changed");
+    expect(requests[0]!.body).toEqual({ sides: ["erter"] });
+    expect(Object.fromEntries(requests[0]!.url.searchParams)).toMatchObject({
+      ...asSeen,
+      sides: filter,
+    });
   });
 
   it.each([

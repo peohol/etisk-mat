@@ -9,6 +9,7 @@ import {
   markCooked,
   moveDishes,
   saveFeedback,
+  setDishSides,
   setPortions,
 } from "./actions";
 
@@ -18,6 +19,7 @@ const calendar = vi.hoisted(() => ({
   undoCooked: vi.fn(),
   rearrange: vi.fn(),
   setPortions: vi.fn(),
+  setSides: vi.fn(),
   useLeftovers: vi.fn(),
   saveFeedback: vi.fn(),
   setBlocked: vi.fn(),
@@ -25,7 +27,11 @@ const calendar = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/meal-calendar/server", () => ({ mealCalendar: async () => calendar }));
+vi.mock("@/app/konto/preferences-actions", () => ({ loadPreferences: async () => null }));
+vi.mock("@/lib/meal-calendar/server", () => ({
+  mealCalendar: async () => calendar,
+  loadSidesToShow: async () => null,
+}));
 vi.mock("@/lib/meal-calendar/snapshot", () => ({
   recipeSnapshot: ({ id }: { id: string }) => ({ fingerprint: `avtrykk-${id}` }),
 }));
@@ -45,6 +51,7 @@ const DISH: PlannedDish = {
   locked: false,
   cooked: null,
   portions: { servings: null, eating: null, leftovers: [] },
+  sides: null,
   leftoversOf: null,
 };
 const COOKED = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0, feedback: null };
@@ -215,5 +222,24 @@ describe("statistikk og forslag", () => {
       ["rec-borte", false],
       ["rec-falafel", true],
     ]);
+  });
+});
+
+describe("tilbehøret til en rett", () => {
+  const { setSides } = vi.mocked(calendar as unknown as MealCalendarStore);
+  const seen = { id: DISH.id, recipeId: DISH.recipeId, date: DISH.date };
+
+  beforeEach(() => vi.resetAllMocks());
+
+  it("lagres bare når kalenderen er slik brukeren så den", async () => {
+    setSides.mockResolvedValueOnce("done").mockResolvedValueOnce("changed");
+    expect(await setDishSides(seen, null, ["ris"])).toEqual({});
+    expect(setSides).toHaveBeenCalledWith(seen, null, ["ris"]);
+    expect((await setDishSides(seen, null, [])).error).toMatch("endret i mellomtiden");
+  });
+
+  it("kan bare være noe appen kjenner", async () => {
+    expect((await setDishSides(seen, null, ["sjokolade"])).error).toBeDefined();
+    expect(setSides).not.toHaveBeenCalled();
   });
 });

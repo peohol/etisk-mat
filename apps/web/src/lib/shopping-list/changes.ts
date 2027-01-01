@@ -3,6 +3,7 @@
 import { z } from "zod";
 import {
   addDays,
+  ChosenSides,
   DishMoves,
   Id,
   Portions,
@@ -25,6 +26,7 @@ export const CalendarChange = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("remove"), id: Uuid }),
   z.object({ kind: z.literal("replace"), id: Uuid, toRecipeId: Id }),
   z.object({ kind: z.literal("portions"), id: Uuid, servings: Portions.shape.servings }),
+  z.object({ kind: z.literal("sides"), id: Uuid, sides: ChosenSides }),
   z.object({ kind: z.literal("move"), moves: DishMoves }),
 ]);
 export type CalendarChange = z.infer<typeof CalendarChange>;
@@ -41,9 +43,9 @@ export function applyChange(dishes: readonly PlannedDish[], change: CalendarChan
       return move ? { ...dish, date: move.to } : dish;
     }
     if (dish.id !== change.id) return dish;
-    return change.kind === "replace"
-      ? { ...dish, recipeId: change.toRecipeId }
-      : { ...dish, portions: { ...dish.portions, servings: change.servings } };
+    if (change.kind === "replace") return { ...dish, recipeId: change.toRecipeId, sides: null };
+    if (change.kind === "sides") return { ...dish, sides: change.sides };
+    return { ...dish, portions: { ...dish.portions, servings: change.servings } };
   });
 }
 

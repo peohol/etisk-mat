@@ -1,4 +1,9 @@
-import { mayContainAnyAllergen, type Allergen, type RecipeAllergens } from "@etisk-mat/domain";
+import {
+  mayContainAnyAllergen,
+  type Allergen,
+  type RecipeAllergens,
+  type UserPreferences,
+} from "@etisk-mat/domain";
 
 /* Ren, rammeverk-uavhengig logikk for å skjule retter brukeren har valgt bort – enten fordi vi ikke kan
    utelukke et valgt allergen (#722), eller fordi de har en ingrediens brukeren har lagt i «unngå»-lista.
@@ -15,6 +20,15 @@ export interface ExclusionPrefs {
   excludedAllergens: readonly Allergen[];
   excludedIngredientIds: readonly string[];
 }
+
+/** Det brukeren har valgt bort i matprofilen. */
+export const exclusionsOf = ({
+  excludedAllergens = [],
+  excludedIngredientIds = [],
+}: Partial<UserPreferences["ingredients"]>): ExclusionPrefs => ({
+  excludedAllergens,
+  excludedIngredientIds,
+});
 
 /** True når retten skal SKJULES gitt brukerens allergen-/ingrediensutelatelser. */
 export function isRecipeExcluded(recipe: ExcludableRecipe, prefs: ExclusionPrefs): boolean {

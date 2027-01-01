@@ -1677,6 +1677,24 @@ function recipeViewerWith(
     );
 }
 
+/** Det som trengs for å regne på en publisert rett med et valgt tilbehør. */
+export interface MealSource {
+  recipeById: ReadonlyMap<string, Recipe>;
+  viewOf: RecipeViewer;
+}
+
+export async function loadMealSource(): Promise<MealSource> {
+  const [recipes, data, live] = await Promise.all([
+    publishedRecipes(),
+    loadPublishedPipelineData(),
+    loadLiveRecipeData(),
+  ]);
+  return {
+    recipeById: new Map(recipes.map((recipe) => [recipe.id, recipe])),
+    viewOf: recipeViewerWith(live, new Map(data.recipes.map((recipe) => [recipe.id, recipe]))),
+  };
+}
+
 /**
  * Samme utregning som på nettsiden, for en oppskrift som ikke er publisert ennå (#708, #755). Brukes av
  * forhåndsvisningene i admin og agentkøen, så de viser de samme tallene som leseren får.

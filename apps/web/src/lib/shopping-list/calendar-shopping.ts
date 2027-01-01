@@ -2,7 +2,7 @@ import "server-only";
 import { addDays, SHOPPING_HORIZON_DAYS, type IsoDate, type PlannedDish } from "@etisk-mat/domain";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { calendarSession } from "@/lib/meal-calendar/server";
+import { calendarSession, loadPlannedSides } from "@/lib/meal-calendar/server";
 import { createMealCalendarStore } from "@/lib/meal-calendar/store";
 import { defaultTargetKcal } from "@/lib/personal-portion";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
@@ -53,6 +53,7 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
   );
   const dishes = [...planned, ...others.filter((dish) => dish !== null)].filter(needsShopping);
   const purchases = await store.purchases(dishes.map(({ id }) => id));
+  const sides = preferences && dishes.length > 0 ? await loadPlannedSides(preferences) : null;
   const recipeById = new Map(views.map((view) => [view.id, view]));
   const pantry = new Set(preferences?.pantryIngredientIds);
   const tripsFor = (calendarDishes: readonly PlannedDish[]) =>
@@ -61,6 +62,7 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
       weekdays,
       dishes: calendarDishes,
       recipeById,
+      sidesOf: sides?.sidesOf,
       purchases,
       pantry,
       quantityMode: preferences?.recipeFilters.quantityMode,

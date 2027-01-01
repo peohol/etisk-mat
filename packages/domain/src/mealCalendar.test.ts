@@ -61,6 +61,7 @@ describe("å flytte og bytte dag", () => {
     locked: false,
     cooked: null,
     portions: { servings: null, eating: null, leftovers: [] },
+    sides: null,
     leftoversOf: null,
     ...change,
   });
