@@ -20,7 +20,7 @@ export function MyData({ hasCalendar }: { hasCalendar: boolean }) {
         </p>
         {/* En vanlig lenke, så nettleseren lagrer fila selv. */}
         <a
-          href="/api/meg/data"
+          href="/konto/mine-data"
           download
           className="em-btn em-btn--ghost em-btn--sm"
           style={{ marginTop: 12 }}
@@ -70,7 +70,19 @@ function ClearHistory() {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
         {confirming ? (
           <>
+            {/* «Avbryt» står der brukeren nettopp trykket og får fokus, så to raske trykk aldri sletter noe. */}
             <button
+              key="avbryt"
+              type="button"
+              autoFocus
+              disabled={pending}
+              onClick={() => setConfirming(false)}
+              className="em-btn em-btn--ghost em-btn--sm"
+            >
+              Avbryt
+            </button>
+            <button
+              key="bekreft"
               type="button"
               disabled={pending}
               onClick={onClear}
@@ -79,17 +91,10 @@ function ClearHistory() {
             >
               {pending ? "Sletter …" : "Ja, slett historikken"}
             </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setConfirming(false)}
-              className="em-btn em-btn--ghost em-btn--sm"
-            >
-              Avbryt
-            </button>
           </>
         ) : (
           <button
+            key="start"
             type="button"
             onClick={() => {
               setDone(false);

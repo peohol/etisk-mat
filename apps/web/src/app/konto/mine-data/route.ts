@@ -3,7 +3,10 @@ import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { loadMyData } from "@/lib/supabase/my-data";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
-/** Alt den innloggede har lagret, som en fil. Leses med brukerens egen tilgang, så databasen stopper andres rader. */
+/**
+ * Alt den innloggede har lagret, som en fil. Leses med brukerens egen tilgang, så databasen stopper andres rader.
+ * Ligger under `/konto`, som er åpen for alle med konto også mens nettstedet er stengt.
+ */
 export const dynamic = "force-dynamic";
 
 const PRIVATE = { "Cache-Control": "private, no-store" };
