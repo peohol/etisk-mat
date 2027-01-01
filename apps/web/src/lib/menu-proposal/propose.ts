@@ -175,9 +175,10 @@ export function proposeMenu({
     day: daysBetween(first, date),
     needs,
   });
-  // En rett som var planlagt, men ikke er laget, har ikke åpnet noe.
+  // En laget rett åpnet pakken dagen den ble laget, også når den står på en senere dag. En rett som var planlagt, men ikke
+  // er laget, har ikke åpnet noe.
   const before = dishes
-    .filter(({ date, cooked }) => date < first && (cooked !== null || date >= today))
+    .filter(({ date, cooked }) => cooked !== null || (date < first && date >= today))
     .map((dish) => asUse(dish.cooked?.on ?? dish.date, needsOf(dish)));
   const items = packagedItems(
     before,
@@ -191,7 +192,7 @@ export function proposeMenu({
       date: dish.date,
       fixed: dish.recipeId,
       proposed: false,
-      needs: needsOf(dish),
+      needs: dish.cooked ? new Map<string, never>() : needsOf(dish),
     })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 

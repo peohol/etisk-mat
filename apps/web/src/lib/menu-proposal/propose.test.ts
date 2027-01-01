@@ -416,6 +416,26 @@ describe("åpnede pakker", () => {
     expect(leftoverOn(addDays(sunday, 4), { planned: [cooked] })).toEqual([]);
   });
 
+  it("regner fra dagen retten ble laget når den står på en senere dag i perioden", () => {
+    const [sunday, tuesday, wednesday, friday] = [-1, 1, 2, 4].map((day) => addDays(MONDAY, day));
+    const early = planned(wednesday!, salmon, {
+      cooked: { id: crypto.randomUUID(), on: sunday!, used: 0, feedback: null },
+    });
+    const dinners = dinnersOf(
+      propose({
+        dates: [tuesday!, friday!],
+        keep: [tuesday!, friday!].map((date) => ({ date, recipeId: spaghetti })),
+        packages,
+        planned: [early],
+      }),
+    );
+    // Begeret fra søndag holder til onsdag, så tirsdag bruker av det, mens fredag må ha et nytt.
+    expect(dinners.map(({ leftover }) => leftover.map(({ openedOn }) => openedOn))).toEqual([
+      [sunday],
+      [],
+    ]);
+  });
+
   it("regner ikke med det som var planlagt, men ikke er laget, eller som brukeren alltid har hjemme", () => {
     const skipped = planned(addDays(MONDAY, -1), salmon);
     expect(leftoverOn(MONDAY, { planned: [skipped] })).toEqual([]);
