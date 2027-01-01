@@ -2943,6 +2943,195 @@
         "flexible": false
       }
     ],
+    "recipe-gulrotsuppe": [
+      {
+        "text": "Hakk løken grovt, og finhakk hvitløken. Ha begge deler i en stor gryte.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Skrell gulrøttene, og del dem i grove biter. Ha dem i en bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 6,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Tilsett olivenoljen i gryten, og fres løk og hvitløk på middels varme til de er blanke.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i omtrent 20 minutter, til gulrøttene er møre.",
+        "after": [
+          2,
+          3
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Kjør suppen helt glatt med en stavmikser.",
+        "after": [
+          4
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn matfløten, og varm opp suppen igjen. Smak til med salt og pepper.",
+        "after": [
+          5
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-karrigryte-med-potet-og-kikerter": [
+      {
+        "text": "Hakk løken, og finhakk hvitløken. Ha begge deler i en bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Skjær potetene i biter, og ha dem i en annen bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Hell kikertene i et dørslag, og la dem renne av. Åpne boksen med kokosmelk.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha vannet i en kjele. Sjekk også hvor lang koketid risen trenger.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett karrien, og stek i et par minutter til.",
+        "after": [
+          5
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.",
+        "after": [
+          2,
+          3,
+          6
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
+        "after": [
+          3,
+          7
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Sett risen til koking mens gryten småkoker. Følg anvisningen på pakken. Blir gryten ferdig først, tar du den av varmen og lar lokket ligge på.",
+        "after": [
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Server gryten med risen.",
+        "after": [
+          8,
+          9
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
     "recipe-kikertgryte-med-squash-og-peanottsmor": [
       {
         "text": "Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, hopper du over dette og neste steg.",
@@ -3499,6 +3688,312 @@
         "flexible": false
       }
     ],
+    "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner": [
+      {
+        "text": "Forvarm ovnen til 180 °C.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hakk persillen. Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor. Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig. Ha den i en dyp tallerken.",
+        "after": [],
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Pisk egget lett i en annen dyp tallerken.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Vend filetene først i egget og så i urteblandingen, til de er jevnt dekket.",
+        "after": [
+          2,
+          3
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Legg filetene i en ildfast form, og drypp over litt olivenolje. Stek i 20 minutter, til paneringen er brun.",
+        "after": [
+          1,
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Gjør klar salaten og dressingen mens fisken steker.",
+        "after": [],
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Drypp litt sitronsaft over fisken, og server med salaten.",
+        "after": [
+          5,
+          6
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder": [
+      {
+        "text": "Hakk løken og paprikaen, og ha begge deler i en bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "La maisen, de svarte bønnene og olivenene renne av i et dørslag. Skjær olivenene i skiver, hvis de er hele. Ha alt i en annen bolle. Åpne boksen med tomater.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Varm olivenoljen i en stor stekepanne på middels varme. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 10,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Kok pastaen i 8–10 minutter mens løken og paprikaen steker, til den er al dente. Hell av vannet.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 8,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør maisen, bønnene, olivenene, tomatene med væsken, salsaen og tacokrydderet inn i pannen sammen med salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.",
+        "after": [
+          2,
+          4
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Vend grønnsakene godt inn i pastaen. Server varm eller kald.",
+        "after": [
+          5,
+          6
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-potetmos": [
+      {
+        "text": "Skrell potetene, og skjær dem i terninger på 2–3 cm.",
+        "after": [],
+        "activeMinutes": {
+          "low": 8,
+          "high": 16
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Ha potetene i en kjele med omtrent 1,5 liter vann og 1 ss salt. Kok dem møre i 15–20 minutter, og hell av vannet.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Press potetene gjennom en potetpresse, og rør inn smør og melk. Uten potetpresse tilsetter du smør og melk først og moser alt med en potetstapper.",
+        "after": [
+          2
+        ],
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Smak til med salt, pepper og eventuelt muskatnøtt, og server varm.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-ris-med-tofu-mandler-og-cashewnotter": [
+      {
+        "text": "Skjær tofuen i terninger, og legg dem på en tallerken.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Hakk cashewnøttene, og ha dem i en liten bolle sammen med mandlene og rosinene.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Skyll risen i flere omganger med kaldt vann, og la den renne av.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      {
+        "text": "Ha ris, vann, laurbærblad, pepperkorn, kanelstang, nellik og salt i en kjele, og kok opp. Skru ned til middels lav varme, legg på lokk, og kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Varm olivenoljen i en stekepanne mens risen koker, og stek tofuen noen minutter på hver side. Løft den ut av oljen, og legg den til side.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 6,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Stek mandler, cashewnøtter og rosiner i den samme oljen til nøttene er gylne og rosinene har svellet. Ta pannen av varmen.",
+        "after": [
+          2,
+          5
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises. Ha risen i en serveringsbolle, og løsne den forsiktig med en gaffel.",
+        "after": [
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Vend tofu, nøtter og rosiner forsiktig inn i risen, og server varm.",
+        "after": [
+          5,
+          6,
+          7
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
     "recipe-sotpotetfries-med-lonnesirup": [
       {
         "text": "Skjær søtpotetene i tynne staver. Dekk dem med vann i en kjele, og kok dem møre.",
@@ -3566,6 +4061,89 @@
         "activeMinutes": {
           "low": 3,
           "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-spro-ovnsbakt-laks-med-panko": [
+      {
+        "text": "Sett ovnen på 190 °C.",
+        "after": [],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Bland hvetemel, salt og pepper i en vid form. Ha pankoen i en annen form og sitronsaften i en stor bolle.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.",
+        "after": [
+          2
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Dekk laksen med olivenolje, og legg den på et stekebrett.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Stek laksen midt i ovnen i 27 minutter, eller til den er nesten gjennomstekt.",
+        "after": [
+          1,
+          4
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Ta laksen ut, slå på grillelementet, og la det bli varmt. Sett laksen inn igjen under grillen til den er godt brunet.",
+        "after": [
+          5
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Server med en gang.",
+        "after": [
+          6
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
         },
         "unattended": false,
         "flexible": false

@@ -194,7 +194,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 16
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
@@ -222,7 +230,17 @@
         },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -246,7 +264,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-1"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-3",
@@ -270,7 +298,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-2"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "source": {
