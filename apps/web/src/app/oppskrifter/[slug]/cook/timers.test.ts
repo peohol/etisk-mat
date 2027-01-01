@@ -52,6 +52,7 @@ describe("timerne i matlagingsmodusen", () => {
   it("legger til og trekker fra tid, også på pause", () => {
     expect(adjust(timer("ris", 10), 300, NOW)).toEqual(timer("ris", 15));
     expect(adjust(timer("ris", 10), -60, NOW)).toEqual(timer("ris", 9));
+    expect(adjust(timer("ris", 10, { totalSeconds: 1200 }), 300, NOW).totalSeconds).toBe(1500);
     const paused = adjust(togglePause(timer("ris", 10), NOW), 60, NOW + 5 * 60_000);
     expect(secondsLeft(paused, NOW + 30 * 60_000)).toBe(11 * 60);
   });
@@ -106,7 +107,7 @@ describe("timerne i matlagingsmodusen", () => {
   it("husker timerne når siden lastes på nytt, men ikke dem fra i går", () => {
     const saved = [timer("ris", 20), timer("ferdig", -5, { done: true }), timer("i går", -1500)];
     expect(parseTimers(JSON.stringify(saved), NOW)).toEqual(saved.slice(0, 2));
-    const paused = [togglePause(timer("ris", 20), NOW)];
+    const paused = [togglePause(timer("ris", 20, { totalSeconds: 1800 }), NOW)];
     expect(parseTimers(JSON.stringify(paused), NOW)).toEqual(paused);
     // En pause på fem timer, så lenge etter at den ellers ville vært ferdig.
     expect(parseTimers(JSON.stringify(paused), NOW + 5 * 3_600_000)).toEqual(paused);
