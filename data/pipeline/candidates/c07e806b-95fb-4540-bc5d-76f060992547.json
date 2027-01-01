@@ -1,0 +1,20 @@
+{
+  "id": "c07e806b-95fb-4540-bc5d-76f060992547",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Garbanzo_Bean_Stew",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:garbanzo_bean_stew",
+  "recipeId": "recipe-kikertgryte-med-potet-safran-og-rokt-paprika",
+  "submissionId": "b0a49403-27ec-5c57-9b62-1725fae742e5",
+  "sourceTitle": "Cookbook:Garbanzo Bean Stew",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798829363336-ec50e8d3-a31d-4d41-90c6-e5b468c2917c",
+    "run-1798829432723-5e866402-2a00-4ba0-a76b-62d34d4cfc6c",
+    "run-1798829455718-8550387f-1d46-4c52-a072-cc3a716fd58a",
+    "run-1798829536194-73e2dd2c-aba0-4f13-ae64-b3a868c0d8e0"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Røkt paprikapulver, Sherry mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T18:48:36.403Z",
+  "statusChangedAt": "2027-01-01T18:52:21.413Z"
+}

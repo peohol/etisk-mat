@@ -630,5 +630,53 @@
     "canonicalName": "Sitron",
     "category": "frukt",
     "rationale": "Auto-hentet fra Matvaretabellen («Sitron, rå», matvarekode 06.550). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.133",
+    "ingredientId": "ing-mvt-kidneybonner-rode",
+    "slug": "kidneybonner-rode",
+    "canonicalName": "Kidneybønner, røde",
+    "category": "belgfrukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kidneybønner, røde, hermetisk», matvarekode 06.133). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.134",
+    "ingredientId": "ing-mvt-hvite-bonner",
+    "slug": "hvite-bonner",
+    "canonicalName": "Hvite bønner",
+    "category": "belgfrukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Hvite bønner, store, hermetisk», matvarekode 06.134). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "08.105",
+    "ingredientId": "ing-mvt-sesamolje",
+    "slug": "sesamolje",
+    "canonicalName": "Sesamolje",
+    "category": "fett_olje",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sesamolje», matvarekode 08.105). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.259",
+    "ingredientId": "ing-mvt-mynte",
+    "slug": "mynte",
+    "canonicalName": "Mynte",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Mynte, rå», matvarekode 06.259). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.179",
+    "ingredientId": "ing-mvt-teriyakisaus",
+    "slug": "teriyakisaus",
+    "canonicalName": "Teriyakisaus",
+    "category": "sauser_smakstilsetninger",
+    "rationale": "Auto-hentet fra Matvaretabellen («Teriyakisaus», matvarekode 10.179). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.189",
+    "ingredientId": "ing-mvt-safran",
+    "slug": "safran",
+    "canonicalName": "Safran",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Safran, tørket», matvarekode 06.189). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

@@ -1,6 +1,17 @@
 {
   "ingredientDrafts": [
     {
+      "id": "ing-allehande",
+      "canonicalName": "Allehånde",
+      "slug": "allehande",
+      "category": "krydder_urter",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:13.218Z",
+      "updatedAt": "2027-01-01T18:52:13.218Z"
+    },
+    {
       "id": "ing-bacon",
       "canonicalName": "Bacon",
       "slug": "bacon",
@@ -193,6 +204,17 @@
       "updatedAt": "2026-12-28T04:24:22.222Z"
     },
     {
+      "id": "ing-ingefaer",
+      "canonicalName": "Ingefær",
+      "slug": "ingefaer",
+      "category": "krydder_urter",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:10.235Z",
+      "updatedAt": "2027-01-01T18:52:10.235Z"
+    },
+    {
       "id": "ing-italiensk-krydder",
       "canonicalName": "Italiensk krydder",
       "slug": "italiensk-krydder",
@@ -214,6 +236,18 @@
       "isExampleData": false,
       "createdAt": "2026-06-17T09:00:36.302Z",
       "updatedAt": "2026-06-29T00:00:00.000Z"
+    },
+    {
+      "id": "ing-kalkunkjottdeig",
+      "canonicalName": "Kalkunkjøttdeig",
+      "slug": "kalkunkjottdeig",
+      "category": "kjøtt",
+      "description": "Kanoniseringsforbehold: Kilden bruker ekstra magert kjøtt av kalkunbryst.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:13.218Z",
+      "updatedAt": "2027-01-01T18:52:13.218Z"
     },
     {
       "id": "ing-kalvekjott",
@@ -239,6 +273,17 @@
       "updatedAt": "2026-06-17T08:39:59.304Z"
     },
     {
+      "id": "ing-kokosflak",
+      "canonicalName": "Kokosflak",
+      "slug": "kokosflak",
+      "category": "nøtter_frø",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:10.235Z",
+      "updatedAt": "2027-01-01T18:52:10.235Z"
+    },
+    {
       "id": "ing-kokosmelk",
       "canonicalName": "Kokosmelk",
       "slug": "kokosmelk",
@@ -248,6 +293,18 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:58.590Z",
       "updatedAt": "2026-12-28T19:21:58.590Z"
+    },
+    {
+      "id": "ing-kokt-brun-ris",
+      "canonicalName": "Naturris",
+      "slug": "kokt-brun-ris",
+      "category": "korn",
+      "description": "Kanoniseringsforbehold: Kilden måler risen kokt (474 ml); næringstall for tørr naturris må regnes om.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:13.218Z",
+      "updatedAt": "2027-01-01T18:52:13.218Z"
     },
     {
       "id": "ing-kokt-ris",
@@ -339,6 +396,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:53.553Z",
       "updatedAt": "2026-12-28T19:21:53.553Z"
+    },
+    {
+      "id": "ing-melasse",
+      "canonicalName": "Melasse",
+      "slug": "melasse",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:07.224Z",
+      "updatedAt": "2027-01-01T18:52:07.224Z"
     },
     {
       "id": "ing-mozzarella",
@@ -433,6 +501,17 @@
       "updatedAt": "2026-07-06T00:00:00.000Z"
     },
     {
+      "id": "ing-rokt-paprikapulver",
+      "canonicalName": "Røkt paprikapulver",
+      "slug": "rokt-paprikapulver",
+      "category": "krydder_urter",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:16.194Z",
+      "updatedAt": "2027-01-01T18:52:16.194Z"
+    },
+    {
       "id": "ing-salat",
       "canonicalName": "Salat",
       "slug": "salat",
@@ -455,6 +534,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:43.034Z",
       "updatedAt": "2026-12-28T19:21:43.034Z"
+    },
+    {
+      "id": "ing-sherry",
+      "canonicalName": "Sherry",
+      "slug": "sherry",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-01T18:52:16.194Z",
+      "updatedAt": "2027-01-01T18:52:16.194Z"
     },
     {
       "id": "ing-sjomat",
@@ -732,7 +822,52 @@
     "ing-vineddik",
     "ing-yoghurt"
   ],
-  "pendingIngredientIds": [],
+  "pendingIngredientIds": [
+    "ing-allehande",
+    "ing-chiliflak",
+    "ing-gronnsakskraft",
+    "ing-hermetiske-kikerter",
+    "ing-ingefaer",
+    "ing-kalkunkjottdeig",
+    "ing-kokosflak",
+    "ing-kokosmelk",
+    "ing-kokt-brun-ris",
+    "ing-kokt-ris",
+    "ing-melasse",
+    "ing-mvt-chilipulver",
+    "ing-mvt-hermetisk-mais",
+    "ing-mvt-hermetiske-tomater",
+    "ing-mvt-hvite-bonner",
+    "ing-mvt-hvitlok",
+    "ing-mvt-hvitlokspulver",
+    "ing-mvt-jalape-o",
+    "ing-mvt-kidneybonner-rode",
+    "ing-mvt-loff",
+    "ing-mvt-lok",
+    "ing-mvt-mynte",
+    "ing-mvt-olivenolje",
+    "ing-mvt-oregano",
+    "ing-mvt-paprika",
+    "ing-mvt-paprika-gronn",
+    "ing-mvt-pepper",
+    "ing-mvt-persille",
+    "ing-mvt-potet",
+    "ing-mvt-rapsolje",
+    "ing-mvt-safran",
+    "ing-mvt-salt",
+    "ing-mvt-sesamolje",
+    "ing-mvt-soyasaus",
+    "ing-mvt-svarte-bonner",
+    "ing-mvt-teriyakisaus",
+    "ing-mvt-tomat",
+    "ing-mvt-tomatpure",
+    "ing-mvt-vann",
+    "ing-rodlok",
+    "ing-rokt-paprikapulver",
+    "ing-sherry",
+    "ing-sterk-chilisaus",
+    "ing-torsk"
+  ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {
       "meals": [
@@ -778,6 +913,17 @@
       ],
       "dishTypes": [
         "kake"
+      ]
+    },
+    "recipe-brun-ris-med-kalkunkjottdeig-og-tomat": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "risrett"
       ]
     },
     "recipe-bruschetta": {
@@ -968,6 +1114,17 @@
         "gryterett"
       ]
     },
+    "recipe-kikertgryte-med-potet-safran-og-rokt-paprika": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
     "recipe-kikertgryte-med-squash-og-peanottsmor": {
       "meals": [
         "lunsj",
@@ -1051,6 +1208,17 @@
       ]
     },
     "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "ovnsrett"
+      ]
+    },
+    "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte": {
       "meals": [
         "middag"
       ],
@@ -1284,6 +1452,17 @@
         "saus_dressing",
         "dipp_rore"
       ]
+    },
+    "recipe-vegansk-chili-med-bonner-og-mais": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
     }
   },
   "recipePortions": {
@@ -1385,6 +1564,12 @@
           "basis": "Ca. 1120 g røre. 10–13 % fordamper."
         },
         "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-brun-ris-med-kalkunkjottdeig-og-tomat": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
       }
     },
     "recipe-bruschetta": {
@@ -1812,6 +1997,12 @@
         }
       ]
     },
+    "recipe-kikertgryte-med-potet-safran-og-rokt-paprika": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      }
+    },
     "recipe-kikertgryte-med-squash-og-peanottsmor": {
       "source": {
         "text": "Servings = 6",
@@ -2035,6 +2226,12 @@
           "alternative": true
         }
       ]
+    },
+    "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte": {
+      "source": {
+        "text": "Servings = 5",
+        "servings": 5
+      }
     },
     "recipe-ovnsbakte-poteter": {
       "source": {
@@ -2453,6 +2650,12 @@
           "basis": "Yoghurt og agurk renner av og mister væske. Hvor mye er usikkert."
         },
         "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-vegansk-chili-med-bonner-og-mais": {
+      "source": {
+        "text": "Servings = 8",
+        "servings": 8
       }
     }
   }

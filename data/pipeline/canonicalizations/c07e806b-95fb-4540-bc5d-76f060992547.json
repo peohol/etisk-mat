@@ -1,0 +1,125 @@
+{
+  "candidateId": "c07e806b-95fb-4540-bc5d-76f060992547",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-rodlok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-paprika",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Rød paprika treffer «Paprika»; grønn er en egen vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-safran",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-potet",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Potet med skall.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-rokt-paprikapulver",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Røkt paprikapulver har en egen røyksmak som bærer retten, og selges som egen vare. Vanlig paprikapulver gir ikke samme smak.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-sherry",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Sterkvin av druer. Ikke samme vare som hvitvin, blant annet fordi den har mer alkohol.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-hermetiske-kikerter",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-hermetiske-tomater",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-gronnsakskraft",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 11,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 12,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Svart pepper.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 13,
+      "ingredientId": "ing-kokt-ris",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kandidaten «Ris» gjelder hvit ris. Linjen er merket kokt, og koden regner om fra kokt til tørr vekt (recipe-mass 1.6.0).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 14,
+      "ingredientId": "ing-mvt-persille",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fersk persille.",
+      "reviewFlags": []
+    }
+  ]
+}

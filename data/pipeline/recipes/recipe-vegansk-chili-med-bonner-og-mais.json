@@ -1,0 +1,302 @@
+{
+  "recipe": {
+    "id": "recipe-vegansk-chili-med-bonner-og-mais",
+    "title": "Vegansk chili med bønner og mais",
+    "slug": "vegansk-chili-med-bonner-og-mais",
+    "description": "Chiligryte med tre slags bønner, mais, tomat og sprø paprika, rundet av med melasse.",
+    "servings": 8,
+    "portions": {
+      "source": {
+        "text": "Servings = 8",
+        "servings": 8
+      }
+    },
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-kidneybonner-rode",
+        "displayQuantity": 840,
+        "displayUnit": "g",
+        "canonicalQuantity": 840,
+        "canonicalUnit": "g",
+        "note": "uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "2 cans (30 oz) red kidney beans"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-svarte-bonner",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can (15 oz) black beans"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvite-bonner",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "små hvite bønner, uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can (15 oz) navy beans"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hermetisk-mais",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "countedUnit": "boks",
+        "note": "uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can corn kernels"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-tomatpure",
+        "displayQuantity": 168,
+        "displayUnit": "g",
+        "canonicalQuantity": 168,
+        "canonicalUnit": "g",
+        "optional": false,
+        "sourceLines": [
+          "1 can (6 oz) tomato paste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-tomat",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "middels stor, eller hermetiserte tomater i terninger",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 medium tomato, chopped (canned diced tomato works too)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-jalape-o",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "note": "eller en annen chili, og gjerne mer for en sterkere gryte",
+        "optional": false,
+        "form": "hakket",
+        "condition": "fersk",
+        "sourceLines": [
+          "2 fresh jalapeños (or your favorite chili pepper works too; more if you like it really hot)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika-gronn",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 green bell pepper, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "rød eller gul",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 red or yellow bell pepper, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "note": "middels store",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "2 medium onions, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "countedUnit": "fedd",
+        "note": "eller knust",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "4 medium cloves of garlic, chopped or crushed"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-chilipulver",
+        "displayQuantity": 2,
+        "displayUnit": "ts",
+        "canonicalQuantity": 10,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "10 ml chili powder"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "en stor klype",
+        "optional": true,
+        "sourceLines": [
+          "1 large pinch salt (optional)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-oregano",
+        "unspecifiedQuantity": true,
+        "note": "en klype",
+        "optional": false,
+        "sourceLines": [
+          "pinch of oregano"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 2,
+        "displayUnit": "ts",
+        "canonicalQuantity": 10,
+        "canonicalUnit": "ml",
+        "note": "eller en annen vegetabilsk olje",
+        "optional": false,
+        "sourceLines": [
+          "10 ml olive oil (or any other kind of vegetable oil)"
+        ]
+      },
+      {
+        "ingredientId": "ing-melasse",
+        "displayQuantity": 50,
+        "displayUnit": "ml",
+        "canonicalQuantity": 50,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "50 ml molasses"
+        ]
+      },
+      {
+        "ingredientId": "ing-sterk-chilisaus",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": true,
+        "sourceLines": [
+          "Chili garlic sauce (optional)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "unspecifiedQuantity": true,
+        "note": "noen dråper, og litt til å spe med ved behov",
+        "optional": false,
+        "sourceLines": [
+          "a few drops of water"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-loff",
+        "unspecifiedQuantity": true,
+        "note": "til servering",
+        "optional": false,
+        "isGarnish": true,
+        "sourceLines": [
+          "bread"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Hakk løken, hvitløken, jalapeñoen, tomaten og paprikaene.",
+      "Hell bort væsken fra bønnene og maisen, og skyll bønnene godt."
+    ],
+    "cookingSteps": [
+      "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løk og hvitløk. Rør til løken er myk, eller til den er lett brunet.",
+      "Fres jalapeñoen med i noen sekunder. Rør inn tomatpuré, tomat, chilipulver, salt og oregano, og la gryten koke opp og småkoke.",
+      "Ha i kidneybønner, svarte bønner, hvite bønner, mais og melasse.",
+      "Smak til. Er gryten ikke sterk nok, kan du ha i litt chilisaus med hvitløk.",
+      "La chilien småkoke under lokk i minst 30 minutter. Spe med litt vann hvis den blir for tykk, eller ta av lokket så væske fordamper hvis den er for tynn.",
+      "Rør inn grønn paprika og paprika, og la dem småkoke med i et minutt eller to, så de fortsatt er sprø.",
+      "Server chilien med brød."
+    ],
+    "steps": [
+      "Hakk løken, hvitløken, jalapeñoen, tomaten og paprikaene.",
+      "Hell bort væsken fra bønnene og maisen, og skyll bønnene godt.",
+      "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løk og hvitløk. Rør til løken er myk, eller til den er lett brunet.",
+      "Fres jalapeñoen med i noen sekunder. Rør inn tomatpuré, tomat, chilipulver, salt og oregano, og la gryten koke opp og småkoke.",
+      "Ha i kidneybønner, svarte bønner, hvite bønner, mais og melasse.",
+      "Smak til. Er gryten ikke sterk nok, kan du ha i litt chilisaus med hvitløk.",
+      "La chilien småkoke under lokk i minst 30 minutter. Spe med litt vann hvis den blir for tykk, eller ta av lokket så væske fordamper hvis den er for tynn.",
+      "Rør inn grønn paprika og paprika, og la dem småkoke med i et minutt eller to, så de fortsatt er sprø.",
+      "Server chilien med brød."
+    ],
+    "source": {
+      "id": "srcmeta-vegansk-chili-med-bonner-og-mais",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Chili (Vegan)",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chili_(Vegan)",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T18:48:36.387Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T18:50:39.052Z",
+    "updatedAt": "2027-01-01T18:52:07.224Z"
+  },
+  "sourceIngredientLines": [
+    "2 cans (30 oz) red kidney beans",
+    "1 can (15 oz) black beans",
+    "1 can (15 oz) navy beans",
+    "1 can corn kernels",
+    "1 can (6 oz) tomato paste",
+    "1 medium tomato, chopped (canned diced tomato works too)",
+    "2 fresh jalapeños (or your favorite chili pepper works too; more if you like it really hot)",
+    "1 green bell pepper, chopped",
+    "1 red or yellow bell pepper, chopped",
+    "2 medium onions, chopped",
+    "4 medium cloves of garlic, chopped or crushed",
+    "10 ml chili powder",
+    "1 large pinch salt (optional)",
+    "pinch of oregano",
+    "10 ml olive oil (or any other kind of vegetable oil)",
+    "50 ml molasses",
+    "Chili garlic sauce (optional)",
+    "a few drops of water",
+    "bread"
+  ],
+  "candidateId": "1b1e9ba1-ecfd-4616-948b-ddbd7fb8fa1d"
+}

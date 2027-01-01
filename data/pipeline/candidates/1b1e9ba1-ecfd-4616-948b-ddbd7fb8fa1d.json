@@ -1,0 +1,20 @@
+{
+  "id": "1b1e9ba1-ecfd-4616-948b-ddbd7fb8fa1d",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chili_(Vegan)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chili_(vegan)",
+  "recipeId": "recipe-vegansk-chili-med-bonner-og-mais",
+  "submissionId": "9bff5c98-5126-505e-8281-8ecb486e4853",
+  "sourceTitle": "Cookbook:Chili (Vegan)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798829363324-5fe02092-ef79-490f-97c6-947f8b3517f6",
+    "run-1798829439053-8245e8af-1018-48d0-abb9-373fbf7a646b",
+    "run-1798829448456-70cd05b5-95c8-444d-86ea-57c280a7c3c0",
+    "run-1798829527224-c4b51fb5-0766-4ddd-b007-f3290af90280"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Melasse mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T18:48:36.387Z",
+  "statusChangedAt": "2027-01-01T18:52:21.507Z"
+}

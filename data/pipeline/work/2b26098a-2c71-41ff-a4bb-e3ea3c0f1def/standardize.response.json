@@ -1,0 +1,151 @@
+{
+  "id": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
+  "title": "Ovnsbakt torsk med kokos, ingefær og mynte",
+  "slug": "ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
+  "description": "Torskefilet marinert i kokosmelk, soyasaus, ingefær og chili, bakt i ovnen og toppet med kokosflak og mynte.",
+  "servings": 5,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kokosmelk",
+      "displayQuantity": 118.5,
+      "displayUnit": "ml",
+      "canonicalQuantity": 118.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ cup coconut milk"
+      ]
+    },
+    {
+      "ingredientId": "ing-soyasaus",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "med mindre salt",
+      "sourceLines": [
+        "1 Tbsp reduced-sodium soy sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-sesamolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 Tbsp sesame oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-chiliflak",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 Tbsp crushed red pepper flakes"
+      ]
+    },
+    {
+      "ingredientId": "ing-ingefaer",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 Tbsp ginger, minced"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 Tbsp black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-torsk",
+      "displayQuantity": 5,
+      "displayUnit": "stk",
+      "countedUnit": "filet",
+      "canonicalQuantity": 420,
+      "canonicalUnit": "g",
+      "note": "eller en annen hvit fisk",
+      "sourceLines": [
+        "5 ea. (15 ounces) cod fillets"
+      ]
+    },
+    {
+      "ingredientId": "ing-mynte",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "condition": "fersk",
+      "isGarnish": true,
+      "note": "til pynt",
+      "sourceLines": [
+        "1 Tbsp chopped mint"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokosflak",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "lett ristet",
+      "isGarnish": true,
+      "note": "til pynt",
+      "sourceLines": [
+        "1 Tbsp coconut flakes, lightly toasted"
+      ]
+    },
+    {
+      "ingredientId": "ing-matolje",
+      "unspecifiedQuantity": true,
+      "note": "til å smøre formen med",
+      "sourceLines": [
+        "oil"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Finhakk ingefæren, og hakk mynten.",
+    "Rist kokosflakene lett."
+  ],
+  "cookingSteps": [
+    "Bland kokosmelk, soyasaus, sesamolje, chiliflak, ingefær og svart pepper i en bolle.",
+    "Legg torsken i marinaden, og la den ligge i 15 minutter.",
+    "Smør en ildfast form med matolje, og legg torskefiletene i formen.",
+    "Stek torsken på 180 °C i 15 minutter, eller til den flaker seg lett.",
+    "Dryss kokosflak og mynte over torsken før servering."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Finhakk ingefæren, og hakk mynten.",
+    "Rist kokosflakene lett.",
+    "Bland kokosmelk, soyasaus, sesamolje, chiliflak, ingefær og svart pepper i en bolle.",
+    "Legg torsken i marinaden, og la den ligge i 15 minutter.",
+    "Smør en ildfast form med matolje, og legg torskefiletene i formen.",
+    "Stek torsken på 180 °C i 15 minutter, eller til den flaker seg lett.",
+    "Dryss kokosflak og mynte over torsken før servering."
+  ]
+}

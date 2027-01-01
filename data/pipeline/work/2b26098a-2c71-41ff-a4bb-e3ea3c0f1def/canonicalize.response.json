@@ -1,0 +1,88 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kokosmelk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokosmelk",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-soyasaus",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-soyasaus",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Soyasaus med mindre salt er samme type vare.",
+      "reviewFlags": [
+        "Kilden bruker soyasaus med redusert saltinnhold, så saltet kan bli regnet litt for høyt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-sesamolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sesamolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-chiliflak",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chiliflak",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Crushed red pepper flakes er chiliflak."
+    },
+    {
+      "recipeIngredientId": "ing-ingefaer",
+      "decision": "create_new",
+      "proposedNameNb": "Ingefær",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Fersk ingefærrot finnes ikke blant kandidatene.",
+      "stateNormalization": "fersk"
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Svart pepper."
+    },
+    {
+      "recipeIngredientId": "ing-torsk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-torsk",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Torskefilet er torsk."
+    },
+    {
+      "recipeIngredientId": "ing-mynte",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-mynte",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fersk mynte."
+    },
+    {
+      "recipeIngredientId": "ing-kokosflak",
+      "decision": "create_new",
+      "proposedNameNb": "Kokosflak",
+      "categories": [
+        "nøtter_frø"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Tørket kokos i flak. Ikke samme vare som kokosmelk.",
+      "stateNormalization": "tørket"
+    },
+    {
+      "recipeIngredientId": "ing-matolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rapsolje",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Kilden sier bare at formen skal smøres med olje. Rapsolje er vanlig nøytral matolje i Norge.",
+      "reviewFlags": [
+        "Kilden oppgir ikke hvilken olje"
+      ]
+    }
+  ]
+}

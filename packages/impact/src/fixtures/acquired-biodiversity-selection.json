@@ -123,5 +123,25 @@
     "ingredientId": "ing-mvt-sitron",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-kidneybonner-rode",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-hvite-bonner",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-hermetisk-mais",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-sesamolje",
+    "risk": "low",
+    "commodity": "vegetabilsk olje (temperert)"
   }
 ]

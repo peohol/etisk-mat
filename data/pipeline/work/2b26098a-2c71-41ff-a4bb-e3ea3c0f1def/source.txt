@@ -1,0 +1,37 @@
+{{Recipe summary
+| Category = Seafood recipes
+| Yield = 16 oz
+| Servings = 5
+| Difficulty = 2
+}}
+
+{{recipe}} | [[Cookbook:Cuisine of the United States|American cuisine]]
+
+==Ingredients==
+*½ [[Cookbook:Cup|cup]] [[Cookbook:Coconut Milk|coconut milk]]
+*1 [[Cookbook:Tablespoon|Tbsp]] reduced-sodium [[Cookbook:Soy Sauce|soy sauce]]
+*1 Tbsp [[Cookbook:Sesame Oil|sesame oil]]
+*1 Tbsp crushed [[Cookbook:Red pepper flakes|red pepper flakes]]
+*1 Tbsp [[Cookbook:Ginger|ginger]], [[Cookbook:Mince|minced]]
+*1 Tbsp black [[Cookbook:Pepper|pepper]]
+*5 [[Cookbook:Each|ea]]. (15 [[Cookbook:Ounce|ounces]]) [[Cookbook:Cod|cod]] fillets
+*1 Tbsp [[Cookbook:Chopping|chopped]] [[Cookbook:Mint|mint]]
+*1 Tbsp [[Cookbook:Coconut|coconut]] flakes, lightly toasted
+
+==Procedure==
+#In a bowl, combine coconut milk, soy sauce, sesame oil, pepper flakes, ginger, and pepper.
+#[[Cookbook:Marinating|Marinate]] cod in this mixture for 15 minutes.  
+#Place fillets on an oiled [[Cookbook:Baking Pan|baking pan]].
+#[[Cookbook:Baking|Bake]] at 350°F for 15 minutes or until flaky.
+#[[Cookbook:Garnish|Garnish]] with coconut flakes and fresh mint.
+
+==Notes, tips, and variations==
+
+* Almost any type of white [[Cookbook:Fish|fish]] can be substituted for the cod.{{DEFAULTSORT:{{PAGENAME}}}}
+[[Category:Recipes using coconut]]
+[[Category:Recipes using cod]]
+[[Category:Baked recipes]]
+[[Category:Main course recipes]]
+[[Category:Recipes using chile flake]]
+[[Category:Recipes using fresh ginger]]
+[[Category:Recipes using mint]]

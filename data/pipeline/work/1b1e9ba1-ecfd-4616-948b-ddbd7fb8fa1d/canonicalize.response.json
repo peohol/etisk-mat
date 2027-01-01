@@ -1,0 +1,149 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kidneybonner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kidneybonner-rode",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Hermetiske røde kidneybønner. «Kidneybønner» uten farge i listen gjelder tørre bønner."
+    },
+    {
+      "recipeIngredientId": "ing-svarte-bonner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-svarte-bonner",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Hermetiske svarte bønner; raden er hentet fra den hermetiske matvaren."
+    },
+    {
+      "recipeIngredientId": "ing-hvite-bonner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvite-bonner",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Navy beans er små hvite bønner på boks. Raden gjelder hermetiske hvite bønner.",
+      "reviewFlags": [
+        "Raden gjelder store hvite bønner; kilden bruker små"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-mais",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetisk-mais",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Maiskorn på boks."
+    },
+    {
+      "recipeIngredientId": "ing-tomatpure",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fersk tomat."
+    },
+    {
+      "recipeIngredientId": "ing-jalapeno",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-jalape-o",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Fersk jalapeño."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Green bell pepper er grønn paprika."
+    },
+    {
+      "recipeIngredientId": "ing-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Rød eller gul paprika treffer «Paprika»; grønn er en egen vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-chilipulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-chilipulver",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Chili powder er chilipulver.",
+      "reviewFlags": [
+        "Amerikansk chili powder er ofte en blanding med blant annet spisskummen og hvitløk, mildere enn rent chilipulver"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-oregano",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-oregano",
+      "mergeConfidence": 0.95,
+      "mergeReason": "En klype oregano."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-melasse",
+      "decision": "create_new",
+      "proposedNameNb": "Melasse",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Mørk sirup fra sukkerproduksjon. Ikke samme vare som sukker, honning eller lønnesirup."
+    },
+    {
+      "recipeIngredientId": "ing-chilisaus-med-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-sterk-chilisaus",
+      "mergeConfidence": 0.78,
+      "mergeReason": "Sterk chilisaus med hvitløk. «Sterk chilisaus» er nærmest; «Søt chilisaus» er en annen vare.",
+      "reviewFlags": [
+        "Kildens saus har tydelig hvitløkssmak"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.99,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-brod",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-loff",
+      "mergeConfidence": 0.75,
+      "mergeReason": "Kilden sier bare «bread» til servering. «Loff» er nærmeste brød i korpuset, som i frittataen."
+    }
+  ]
+}

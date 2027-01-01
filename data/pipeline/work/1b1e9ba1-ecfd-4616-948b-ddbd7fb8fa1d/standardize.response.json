@@ -1,0 +1,237 @@
+{
+  "id": "recipe-vegansk-chili-med-bonner-og-mais",
+  "title": "Vegansk chili med bønner og mais",
+  "slug": "vegansk-chili-med-bonner-og-mais",
+  "description": "Chiligryte med tre slags bønner, mais, tomat og sprø paprika, rundet av med melasse.",
+  "servings": 8,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kidneybonner",
+      "displayQuantity": 840,
+      "displayUnit": "g",
+      "canonicalQuantity": 840,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "note": "uten væsken",
+      "sourceLines": [
+        "2 cans (30 oz) red kidney beans"
+      ]
+    },
+    {
+      "ingredientId": "ing-svarte-bonner",
+      "displayQuantity": 420,
+      "displayUnit": "g",
+      "canonicalQuantity": 420,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "note": "uten væsken",
+      "sourceLines": [
+        "1 can (15 oz) black beans"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvite-bonner",
+      "displayQuantity": 420,
+      "displayUnit": "g",
+      "canonicalQuantity": 420,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "note": "små hvite bønner, uten væsken",
+      "sourceLines": [
+        "1 can (15 oz) navy beans"
+      ]
+    },
+    {
+      "ingredientId": "ing-mais",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "boks",
+      "condition": "hermetisert",
+      "note": "uten væsken",
+      "sourceLines": [
+        "1 can corn kernels"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomatpure",
+      "displayQuantity": 168,
+      "displayUnit": "g",
+      "canonicalQuantity": 168,
+      "canonicalUnit": "g",
+      "sourceLines": [
+        "1 can (6 oz) tomato paste"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "middels stor, eller hermetiserte tomater i terninger",
+      "sourceLines": [
+        "1 medium tomato, chopped (canned diced tomato works too)"
+      ]
+    },
+    {
+      "ingredientId": "ing-jalapeno",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "condition": "fersk",
+      "note": "eller en annen chili, og gjerne mer for en sterkere gryte",
+      "sourceLines": [
+        "2 fresh jalapeños (or your favorite chili pepper works too; more if you like it really hot)"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "sourceLines": [
+        "1 green bell pepper, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-paprika",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "rød eller gul",
+      "sourceLines": [
+        "1 red or yellow bell pepper, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "middels store",
+      "sourceLines": [
+        "2 medium onions, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "hakket",
+      "note": "eller knust",
+      "sourceLines": [
+        "4 medium cloves of garlic, chopped or crushed"
+      ]
+    },
+    {
+      "ingredientId": "ing-chilipulver",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "10 ml chili powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "en stor klype",
+      "optional": true,
+      "sourceLines": [
+        "1 large pinch salt (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-oregano",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "sourceLines": [
+        "pinch of oregano"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "note": "eller en annen vegetabilsk olje",
+      "sourceLines": [
+        "10 ml olive oil (or any other kind of vegetable oil)"
+      ]
+    },
+    {
+      "ingredientId": "ing-melasse",
+      "displayQuantity": 50,
+      "displayUnit": "ml",
+      "canonicalQuantity": 50,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "50 ml molasses"
+      ]
+    },
+    {
+      "ingredientId": "ing-chilisaus-med-hvitlok",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": true,
+      "sourceLines": [
+        "Chili garlic sauce (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "unspecifiedQuantity": true,
+      "note": "noen dråper, og litt til å spe med ved behov",
+      "sourceLines": [
+        "a few drops of water"
+      ]
+    },
+    {
+      "ingredientId": "ing-brod",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "isGarnish": true,
+      "sourceLines": [
+        "bread"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Hakk løken, hvitløken, jalapeñoen, tomaten og paprikaene.",
+    "Hell bort væsken fra bønnene og maisen, og skyll bønnene godt."
+  ],
+  "cookingSteps": [
+    "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løk og hvitløk. Rør til løken er myk, eller til den er lett brunet.",
+    "Fres jalapeñoen med i noen sekunder. Rør inn tomatpuré, tomat, chilipulver, salt og oregano, og la gryten koke opp og småkoke.",
+    "Ha i kidneybønner, svarte bønner, hvite bønner, mais og melasse.",
+    "Smak til. Er gryten ikke sterk nok, kan du ha i litt chilisaus med hvitløk.",
+    "La chilien småkoke under lokk i minst 30 minutter. Spe med litt vann hvis den blir for tykk, eller ta av lokket så væske fordamper hvis den er for tynn.",
+    "Rør inn grønn paprika og paprika, og la dem småkoke med i et minutt eller to, så de fortsatt er sprø.",
+    "Server chilien med brød."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Hakk løken, hvitløken, jalapeñoen, tomaten og paprikaene.",
+    "Hell bort væsken fra bønnene og maisen, og skyll bønnene godt.",
+    "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løk og hvitløk. Rør til løken er myk, eller til den er lett brunet.",
+    "Fres jalapeñoen med i noen sekunder. Rør inn tomatpuré, tomat, chilipulver, salt og oregano, og la gryten koke opp og småkoke.",
+    "Ha i kidneybønner, svarte bønner, hvite bønner, mais og melasse.",
+    "Smak til. Er gryten ikke sterk nok, kan du ha i litt chilisaus med hvitløk.",
+    "La chilien småkoke under lokk i minst 30 minutter. Spe med litt vann hvis den blir for tykk, eller ta av lokket så væske fordamper hvis den er for tynn.",
+    "Rør inn grønn paprika og paprika, og la dem småkoke med i et minutt eller to, så de fortsatt er sprø.",
+    "Server chilien med brød."
+  ]
+}
