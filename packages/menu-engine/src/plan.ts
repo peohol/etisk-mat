@@ -233,7 +233,8 @@ function modelOf(
     if (single) {
       const { sure, possible } = judge(
         ({ id }) =>
-          checkMenu([{ recipeId: id }], [single], byId, ingredientName).results[0]!.status,
+          checkMenu([{ recipeId: id }], [single], () => byId.get(id), ingredientName).results[0]!
+            .status,
       );
       const passing = trustUnclear ? possible : sure;
       const { min, max } = { min: undefined, max: undefined, ...requirement };
@@ -401,7 +402,12 @@ export function planMenu(request: PlanRequest): PlanResult {
   const recipes = inFixedOrder(request.recipes);
   const byId = new Map(recipes.map(({ recipe }) => [recipe.id, recipe]));
   const check = (entries: readonly MenuEntry[]) =>
-    checkMenu(entries, request.requirements, byId, request.ingredientName);
+    checkMenu(
+      entries,
+      request.requirements,
+      ({ recipeId = "" }) => byId.get(recipeId),
+      request.ingredientName,
+    );
 
   const { problem, qualified } = modelOf(request, recipes, false);
   const found = findAllowedMenu(problem);

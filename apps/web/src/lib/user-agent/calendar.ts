@@ -4,7 +4,6 @@ import { DEFAULT_MEAL, type CalendarChange } from "@etisk-mat/domain";
 import { z } from "zod";
 import { ChangedRows } from "@/lib/meal-calendar/agent-changes";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { loadPlannedSides } from "@/lib/meal-calendar/server";
 import { createMealCalendarStore } from "@/lib/meal-calendar/store";
 import { proposeForUser } from "@/lib/menu-proposal/for-user";
 import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
@@ -54,7 +53,6 @@ export async function openAgentCalendar(
     version: opened.value,
     between: store.between,
     settings: store.settings,
-    sidesFor: loadPlannedSides,
     propose: async (request, profile) =>
       (await isFeatureEnabled("menu_proposals"))
         ? proposeForUser(request, store, profile)

@@ -60,7 +60,7 @@ const getCalendarTool = calendarTool({
     const [dishes, settings, sides] = await Promise.all([
       calendar.between(from, addDays(from, days - 1)),
       calendar.settings(),
-      calendar.sidesFor(profileOf(data)),
+      data.loadSides(),
     ]);
     const onDay = new Map<IsoDate, PlannedDish[]>();
     for (const dish of dishes) onDay.set(dish.date, [...(onDay.get(dish.date) ?? []), dish]);

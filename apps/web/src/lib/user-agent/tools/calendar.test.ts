@@ -52,7 +52,6 @@ const calendarWith = (dishes: PlannedDish[]): AgentCalendar => ({
   version: "v1",
   between: async (from, to) => dishes.filter(({ date }) => date >= from && date <= to),
   settings: async () => ({ tracksCooking: false, blockedRecipeIds: [STEW.id] }),
-  sidesFor: async ({ ingredients }) => plannedSides(source, exclusionsOf(ingredients)),
   propose: async ({ dates, wishes, keep, declined }, { ingredients }) =>
     proposeMenu({
       today: TODAY,
@@ -96,6 +95,7 @@ async function call(
         recipes,
         ingredients: [],
         saved: { ...DEFAULT_PREFERENCES, ingredients },
+        sidesFor: async ({ ingredients }) => plannedSides(source, exclusionsOf(ingredients)),
       }),
     async () => calendar,
   );
