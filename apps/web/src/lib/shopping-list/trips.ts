@@ -3,8 +3,11 @@
 import {
   INGREDIENT_CATEGORY_LABELS_NB,
   IngredientCategory,
+  daysBetween,
   purchased,
   shoppingTrips,
+  addDays,
+  type IngredientPack,
   type IsoDate,
   type MealAddition,
   type PlannedDish,
@@ -18,11 +21,21 @@ import { recipeScale } from "@/lib/personal-portion";
 import type { RecipeView } from "@/lib/recipe-data";
 import {
   aggregateShoppingList,
+  type OpenPack,
   type ShoppingContribution,
   type ShoppingItem,
   type ShoppingListView,
 } from "./aggregate";
 import { ingredientMeta, mealContributions } from "./contributions";
+import {
+  openedOn,
+  stockOf,
+  trackedNeeds,
+  useAfter,
+  usesOf,
+  type DatedUse,
+  type PackageChoices,
+} from "./packaged";
 
 export type ShoppingRecipe = Pick<
   RecipeView,
@@ -45,16 +58,34 @@ export interface TripDish {
   sides: string[];
 }
 
+/** Det som blir igjen av en åpnet pakke, og som ingen planlagt rett bruker i tide. */
+export interface Surplus {
+  ingredientId: string;
+  name: string;
+  amount: { quantity: number; unit: "g" | "ml" | "stk" };
+  /** Siste dag det kan planlegges brukt. Et anslag. */
+  until: IsoDate;
+}
+
 export interface CalendarTrip extends ShoppingTrip {
   dishes: TripDish[];
   /** Det som må handles. */
   list: ShoppingListView;
-  /** Varer brukeren har sagt at de har hjemme. Vi vet ikke hvor mye, så de skal sjekkes. */
+  /** Varer brukeren har sagt at de har hjemme, og rester av åpnede pakker. Vi vet ikke hvor mye, så de skal sjekkes. */
   atHome: ShoppingListView;
   /** Hva hver rett trenger, per vare. Det er dette et kryss gjelder. */
   needs: Record<string, ShoppingNeed[]>;
   /** Kryssene på varer det trengs mer av. Dit går lista tilbake når et nytt kryss angres. */
   alreadyBought: Record<string, ShoppingPurchase[]>;
+  /** Det som blir til overs når rettene er laget. */
+  surplus: Surplus[];
+}
+
+/** Hva som er igjen i en åpen pakke, i enheten den måles i. */
+function surplusAmount(packages: number, pack: IngredientPack | undefined): Surplus["amount"] {
+  if (pack?.netGrams) return { quantity: packages * pack.netGrams, unit: "g" };
+  if (pack?.netMl) return { quantity: packages * pack.netMl, unit: "ml" };
+  return { quantity: packages, unit: "stk" };
 }
 
 export const itemsOf = ({ groups }: ShoppingListView): ShoppingItem[] =>
@@ -63,6 +94,55 @@ export const itemsOf = ({ groups }: ShoppingListView): ShoppingItem[] =>
 /** Bare retter som skal lages. Rester er alt handlet, og en laget rett trenger ikke mer. */
 export const needsShopping = ({ cooked, leftoversOf }: PlannedDish): boolean =>
   !cooked && !leftoversOf;
+
+/** Det er ikke verdt å si fra om en mindre del av en pakke enn dette. */
+const SMALLEST_SURPLUS = 0.1;
+
+/** Hva åpnede pakker gjør med én handletur, og hva som blir til overs etter den. */
+function packagesOnTrip(
+  dishIds: readonly string[],
+  all: readonly (DatedUse & { dishId: string })[],
+  keepsDaysOf: PackageChoices["keepsDaysOf"],
+): {
+  openPacks: Map<string, OpenPack & { coversAll: boolean }>;
+  surplus: Omit<Surplus, "name">[];
+} {
+  const ofTheTrip = all.filter(({ dishId }) => dishIds.includes(dishId));
+  const last = Math.max(...ofTheTrip.map(({ day }) => day));
+  const others = all.filter(({ dishId }) => !dishIds.includes(dishId));
+  const earlier = others.filter(({ day }) => day <= last);
+  const later = others.filter(({ day }) => day > last);
+  const dates = new Map(all.map(({ day, date }) => [day, date]));
+  const needs = new Map(ofTheTrip.flatMap((meal) => [...meal.needs]));
+
+  const openPacks = new Map<string, OpenPack & { coversAll: boolean }>();
+  const surplus: Omit<Surplus, "name">[] = [];
+  for (const [ingredientId, need] of needs) {
+    const keepsDays = keepsDaysOf(ingredientId)!;
+    const stock = stockOf(need, keepsDays);
+    const { rest, buy, open } = useAfter(ingredientId, ofTheTrip, earlier, stock);
+    const { buy: plain } = useAfter(ingredientId, ofTheTrip, [], {
+      ...stock,
+      keepsDays: undefined,
+    });
+    const extra = Math.round(buy - plain);
+    const saves = buy < useAfter(ingredientId, ofTheTrip, [], stock).buy;
+    if (extra !== 0 || saves)
+      openPacks.set(ingredientId, {
+        restFrom: saves && rest ? dates.get(rest.since)! : null,
+        extra,
+        coversAll: buy === 0,
+      });
+    const isUsed = open && usesOf(ingredientId, later).some(({ day }) => day <= open.until);
+    if (open && !isUsed && open.amount >= SMALLEST_SURPLUS)
+      surplus.push({
+        ingredientId,
+        amount: surplusAmount(open.amount, need.pack),
+        until: addDays(dates.get(open.since)!, keepsDays),
+      });
+  }
+  return { openPacks, surplus };
+}
 
 export function calendarTrips({
   today,
@@ -73,11 +153,13 @@ export function calendarTrips({
   portionOf = () => undefined,
   purchases,
   pantry,
+  keepsDaysOf,
   quantityMode,
   targetKcal,
-}: {
+}: PackageChoices & {
   today: IsoDate;
   weekdays: readonly number[];
+  /** Rettene som skal lages. De som alt er laget, kan ha åpnet en pakke det er noe igjen av. */
   dishes: readonly PlannedDish[];
   recipeById: ReadonlyMap<string, ShoppingRecipe>;
   /** Tilbehøret til retten, med mengder til like mange porsjoner som oppskriften. */
@@ -85,13 +167,39 @@ export function calendarTrips({
   /** Det kcal-målet deles på når retten har tilbehør. */
   portionOf?: (dish: PlannedDish) => Pick<ShoppingRecipe, "personalPortion"> | undefined;
   purchases: readonly ShoppingPurchase[];
-  pantry: ReadonlySet<string>;
   /** Om brukeren vil ha praktiske eller nøyaktige mengder. */
   quantityMode?: QuantityMode | undefined;
   /** Brukerens faste kcal-mål. */
   targetKcal?: number | null;
 }): CalendarTrip[] {
   const toShop = dishes.filter(needsShopping);
+  const partsOf = (dish: PlannedDish) => {
+    const recipe = recipeById.get(dish.recipeId);
+    if (!recipe) return null;
+    // Et kcal-mål gjelder måltidet som er planlagt. Mengdene er de samme som i forslaget og i matlagingen.
+    const scale = recipeScale(
+      { ...recipe, ...(targetKcal ? portionOf(dish) : undefined) },
+      dish.portions.servings ?? recipe.servings,
+      targetKcal,
+    );
+    const sides = sidesOf(dish);
+    const parts = sides ? [recipe, sides.view] : [recipe];
+    return { dish, parts, lines: mealContributions(parts, scale, quantityMode) };
+  };
+  const packageUses = dishes.flatMap((dish): (DatedUse & { dishId: string })[] => {
+    const date = openedOn(dish, today);
+    const lines = date && partsOf(dish)?.lines;
+    return date && lines
+      ? [
+          {
+            dishId: dish.id,
+            date,
+            day: daysBetween(today, date),
+            needs: trackedNeeds(lines, { keepsDaysOf, pantry }),
+          },
+        ]
+      : [];
+  });
   return shoppingTrips(today, weekdays).flatMap((trip): CalendarTrip[] => {
     const ofTheTrip = toShop
       .filter(({ date }) => date >= trip.from && date <= trip.to)
@@ -99,30 +207,22 @@ export function calendarTrips({
     if (ofTheTrip.length === 0) return [];
 
     const known = ofTheTrip.flatMap((dish) => {
-      const recipe = recipeById.get(dish.recipeId);
-      if (!recipe) return [];
-      // Et kcal-mål gjelder måltidet som er planlagt. Mengdene er de samme som i forslaget og i matlagingen.
-      const scale = recipeScale(
-        { ...recipe, ...(targetKcal ? portionOf(dish) : undefined) },
-        dish.portions.servings ?? recipe.servings,
-        targetKcal,
-      );
-      const sides = sidesOf(dish);
-      const parts = sides ? [recipe, sides.view] : [recipe];
-      const lines = mealContributions(parts, scale, quantityMode);
-      return [{ dish, parts, lines }];
+      const parts = partsOf(dish);
+      return parts ? [parts] : [];
     });
     const metaById = ingredientMeta(known.flatMap(({ parts }) => parts));
     const summarize = (
       contributions: readonly ShoppingContribution[],
       checkedIngredientIds: ReadonlySet<string> = new Set(),
       boughtGramsById?: ReadonlyMap<string, number>,
+      openPacks?: ReadonlyMap<string, OpenPack>,
     ) =>
       aggregateShoppingList({
         contributions,
         metaById,
         checkedIngredientIds,
         boughtGramsById,
+        openPacks,
         categoryOrder: IngredientCategory.options,
         categoryLabels: INGREDIENT_CATEGORY_LABELS_NB,
       });
@@ -152,13 +252,30 @@ export function calendarTrips({
     }
 
     const lines = known.flatMap((dish) => dish.lines);
-    const isAtHome = ({ ingredientId }: ShoppingContribution) => pantry.has(ingredientId);
+    const { openPacks, surplus } = packagesOnTrip(
+      ofTheTrip.map(({ id }) => id),
+      packageUses,
+      keepsDaysOf,
+    );
+    // Det som er krysset av, blir stående der brukeren krysset det av.
+    const isRest = (id: string) => openPacks.get(id)?.coversAll === true && !checked.has(id);
+    const isAtHome = ({ ingredientId }: ShoppingContribution) =>
+      pantry.has(ingredientId) || isRest(ingredientId);
     const list = summarize(
       lines.filter((line) => !isAtHome(line)),
       checked,
       bought,
+      openPacks,
     );
-    const atHome = summarize(lines.filter(isAtHome), checked, bought);
+    const atHome = summarize(
+      // Av en rest trengs bare mengden, ikke en hel pakke.
+      lines
+        .filter(isAtHome)
+        .map((line) => (isRest(line.ingredientId) ? { ...line, need: undefined } : line)),
+      checked,
+      bought,
+      openPacks,
+    );
     // Et kryss som alt gjelder hele varen, har ikke noe tidligere å gå tilbake til når det tas bort.
     for (const { ingredientId, checked: isBought } of [...itemsOf(list), ...itemsOf(atHome)])
       if (isBought) delete alreadyBought[ingredientId];
@@ -179,6 +296,10 @@ export function calendarTrips({
         atHome,
         needs,
         alreadyBought,
+        surplus: surplus.map((rest) => ({
+          ...rest,
+          name: metaById.get(rest.ingredientId)?.name ?? rest.ingredientId,
+        })),
       },
     ];
   });

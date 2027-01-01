@@ -15,7 +15,9 @@ import {
   partOfNeed,
   purchaseFor,
   TAP_WATER_IDS,
+  withUnits,
   type IngredientCategory,
+  type IsoDate,
   type Purchase,
   type PurchaseNeed,
 } from "@etisk-mat/domain";
@@ -42,6 +44,14 @@ export interface ShoppingContribution {
   priceUncorrected?: true;
   /** Når den gamle butikkprisen gjaldt, når prisen er anslått fra den. */
   priceEstimatedFrom?: string;
+}
+
+/** Hva en åpnet pakke gjør med innkjøpet. */
+export interface OpenPack {
+  /** Dagen pakken ble åpnet, når det er noe igjen som kan brukes. */
+  restFrom: IsoDate | null;
+  /** Enheter som må kjøpes utover summen av behovet, fordi en rest ikke holder. Negativt når en rest sparer et kjøp. */
+  extra: number;
 }
 
 /** Navn og kategori for en ingrediens, til visning. */
@@ -78,6 +88,8 @@ export interface ShoppingItem {
   boughtGrams?: number;
   /** Det samme i hele pakninger eller stykker. */
   bought?: Purchase;
+  /** Utelatt når ingen åpnet pakke endrer innkjøpet. */
+  openPack?: OpenPack;
 }
 
 export interface ShoppingGroup {
@@ -113,6 +125,7 @@ export interface AggregateShoppingListArgs {
   checkedIngredientIds: ReadonlySet<string>;
   /** Gram som er krysset av for varene som ikke er dekket. */
   boughtGramsById?: ReadonlyMap<string, number>;
+  openPacks?: ReadonlyMap<string, OpenPack>;
   categoryOrder: readonly IngredientCategory[];
   categoryLabels: Readonly<Record<IngredientCategory, string>>;
 }
@@ -147,8 +160,10 @@ function asPurchase(
   need: PurchaseNeed | undefined,
   calculated: Prices = {},
 ): ShoppingItem {
-  const purchase = need && purchaseFor(need);
-  if (!purchase) return item;
+  const plain = need && purchaseFor(need);
+  if (!plain) return item;
+  const { extra = 0 } = item.openPack ?? {};
+  const purchase = withUnits(plain, extra);
   const prices = PRICES.flatMap((field) => {
     const price = item[field];
     if (price === undefined) return [];
@@ -160,7 +175,7 @@ function asPurchase(
   const priced = { ...item, ...Object.fromEntries(prices), purchase };
   if (!bought) return priced;
   // Boksen fra den første retten kan ha nok til den neste også. Da er varen handlet.
-  return !item.purchaseIncomplete && bought.ratio * part >= 1 - need.shortfall
+  return !item.purchaseIncomplete && extra <= 0 && bought.ratio * part >= 1 - need.shortfall
     ? { ...priced, checked: true, boughtGrams: undefined }
     : { ...priced, bought };
 }
@@ -183,6 +198,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
       category: meta?.category ?? FALLBACK_CATEGORY,
       checked: args.checkedIngredientIds.has(ingredientId),
       boughtGrams: args.boughtGramsById?.get(ingredientId),
+      openPack: args.openPacks?.get(ingredientId),
     };
     // Mangler én rett kjøpsenhet, er summen bare kjent i gram. En rett uten mengde gir «minst».
     const { need } = contribution;

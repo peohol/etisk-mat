@@ -5,9 +5,11 @@ import Link from "next/link";
 import type { IsoDate, ShoppingNeed } from "@etisk-mat/domain";
 import { EmptyState } from "@etisk-mat/ui";
 import { setBought } from "@/app/handleliste/actions";
-import { relativeDay } from "@/lib/meal-calendar/dates";
+import { formatDay, relativeDay } from "@/lib/meal-calendar/dates";
+import { approximateAmountText } from "@/lib/format-quantity";
+import { Notes } from "@/components/Notes";
 import { wordList } from "@/lib/text";
-import type { CalendarTrip } from "@/lib/shopping-list/trips";
+import { itemsOf, type CalendarTrip } from "@/lib/shopping-list/trips";
 import { ShoppingGroups, ShoppingNotes, ShoppingSummary } from "./ShoppingRows";
 import { checkable, useChecks } from "./useChecks";
 
@@ -21,7 +23,7 @@ export function CalendarTripList({
   title: string;
   today: IsoDate;
 }) {
-  const { list, atHome, needs, alreadyBought, dishes } = trip;
+  const { list, atHome, needs, alreadyBought, dishes, surplus } = trip;
   const toBuy = useMemo(() => list.groups.flatMap((group) => group.items.map(checkable)), [list]);
   const toCheck = useMemo(
     () => atHome.groups.flatMap((group) => group.items.map(checkable)),
@@ -76,7 +78,10 @@ export function CalendarTripList({
           <div>
             <h3 className="em-listtitle">Sjekk at du har nok hjemme</h3>
             <p className="em-muted">
-              Du har sagt at du har disse varene. Prisen er ikke med i summen.
+              {itemsOf(atHome).some(({ openPack }) => openPack?.restFrom)
+                ? "Varer du har sagt at du har, og rester fra tidligere retter."
+                : "Du har sagt at du har disse varene."}{" "}
+              Prisen er ikke med i summen.
             </p>
           </div>
           <ShoppingGroups
@@ -100,6 +105,19 @@ export function CalendarTripList({
           list={list}
           amounts="Mengdene er summert på tvers av rettene, for porsjonene du har valgt i kalenderen, og rundet opp til hele pakninger og stykker når vi vet hvordan varen selges."
         />
+      ) : null}
+      {surplus.length > 0 ? (
+        <Notes label={`Blir til overs (${surplus.length})`}>
+          <ul>
+            {surplus.map(({ ingredientId, name, amount, until }) => (
+              <li key={ingredientId}>
+                {name}: {approximateAmountText(amount.quantity, amount.unit)}, kan brukes til{" "}
+                {formatDay(until)}
+              </li>
+            ))}
+          </ul>
+          <p className="em-faint">Anslag for å planlegge. Det som står på pakken, går foran.</p>
+        </Notes>
       ) : null}
     </section>
   );

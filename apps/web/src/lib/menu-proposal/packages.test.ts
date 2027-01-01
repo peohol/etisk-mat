@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, type IngredientPack } from "@etisk-mat/domain";
-import type { PackagedNeed } from "@/lib/shopping-list/packaged";
-import { packagedItems, usesLeftover, type DatedUse } from "./packages";
+import type { DatedUse, PackagedNeed } from "@/lib/shopping-list/packaged";
+import { packagedItems, usesLeftover } from "./packages";
 
 /* Oppdiktede mengder, regnet for hånd. En boks kokosmelk koster 20 kroner og holder tre dager etter åpning. */
 

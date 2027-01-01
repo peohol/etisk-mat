@@ -90,6 +90,21 @@ export const partOfNeed = (need: PurchaseNeed, part: number): PurchaseNeed => ({
   pieces: need.pieces && need.pieces * part,
 });
 
+/**
+ * Kjøpet med `extra` enheter mer eller mindre, når en åpnet pakke ikke holder til neste rett, eller når det er igjen av en.
+ * Uendret når behovet dekkes av flere pakningsstørrelser, for da vet vi ikke hvilken det gjelder.
+ */
+export function withUnits(purchase: Purchase, extra: number): Purchase {
+  const [unit, ...others] = purchase.units;
+  if (!unit || others.length > 0) return purchase;
+  const count = Math.max(1, unit.count + extra);
+  return {
+    ...purchase,
+    units: [{ ...unit, count }],
+    ratio: (purchase.ratio * count) / unit.count,
+  };
+}
+
 /** Antall hele for å dekke `exact`. Flyttallsstøy skal ikke gi en pakning til. */
 const wholeUnits = (exact: number): number => Math.max(0, Math.ceil(exact - 1e-9));
 

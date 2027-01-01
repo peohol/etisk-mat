@@ -17,7 +17,7 @@ import { exclusionsOf } from "@/lib/exclusions";
 import { plannedSides } from "@/lib/meal-calendar/sides";
 import { calendarTrips } from "@/lib/shopping-list/trips";
 import { proposeMenu, type MenuProposal, type ProposalInput } from "./propose";
-import type { PackageChoices } from "./packages";
+import type { MenuPackages } from "./packages";
 import { dinnerValue, menuWeights } from "./weights";
 import { NO_WISHES } from "./wishes";
 
@@ -31,7 +31,7 @@ const source = {
   viewOf: committedRecipeView,
 };
 /** Uten kjent holdbarhet regner forslaget ikke med rester av pakker. */
-const NO_PACKAGES: PackageChoices = {
+const NO_PACKAGES: MenuPackages = {
   keepsDaysOf: () => undefined,
   quantityMode: undefined,
   pantry: new Set(),
@@ -361,6 +361,7 @@ describe("hele måltider", () => {
         portionOf: sides.portionOf,
         purchases: [],
         pantry: new Set(),
+        keepsDaysOf: () => undefined,
         quantityMode: "exact",
         targetKcal,
       })[0]!.needs[ingredientId]!.reduce((sum, { grams }) => sum + grams!, 0) / stew.servings;
@@ -396,7 +397,7 @@ describe("åpnede pakker", () => {
   /* Laksen med chilisaus bruker 100 g av et beger crème fraîche på 300 g, og spagettien 15 g. */
   const salmon = idOf("ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker");
   const spaghetti = idOf("spagetti-med-laks-flotesaus-og-dill");
-  const packages: PackageChoices = {
+  const packages: MenuPackages = {
     ...NO_PACKAGES,
     keepsDaysOf: (id) => (id === "ing-creme-fraiche" ? 3 : undefined),
   };

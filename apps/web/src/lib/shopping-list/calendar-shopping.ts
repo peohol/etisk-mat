@@ -1,5 +1,6 @@
 import "server-only";
 import { addDays, SHOPPING_HORIZON_DAYS, type IsoDate, type PlannedDish } from "@etisk-mat/domain";
+import { keepsDaysOf } from "@/data/quantity-rules";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { calendarSession, loadPlannedSides } from "@/lib/meal-calendar/server";
@@ -18,6 +19,7 @@ import {
   type CalendarChange,
   type TripChanges,
 } from "./changes";
+import { OPENED_LOOKBACK_DAYS } from "./packaged";
 import { calendarTrips, needsShopping, type CalendarTrip } from "./trips";
 
 /* Handlelista fra kalenderen til den som er innlogget. Brukeren kommer alltid fra økten, aldri fra klienten. */
@@ -43,7 +45,10 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
   const calendar = createMealCalendarStore(session.client, session.userId);
   const today = todayInNorway();
   const [planned, weekdays, views, preferences] = await Promise.all([
-    calendar.between(today, addDays(today, SHOPPING_HORIZON_DAYS - 1)),
+    calendar.between(
+      addDays(today, -OPENED_LOOKBACK_DAYS),
+      addDays(today, SHOPPING_HORIZON_DAYS - 1),
+    ),
     store.weekdays(),
     loadVisibleRecipeViews(),
     loadPreferences(),
@@ -51,8 +56,10 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
   const others = await Promise.all(
     alsoIds.filter((id) => !planned.some((dish) => dish.id === id)).map((id) => calendar.find(id)),
   );
-  const dishes = [...planned, ...others.filter((dish) => dish !== null)].filter(needsShopping);
-  const purchases = await store.purchases(dishes.map(({ id }) => id));
+  const dishes = [...planned, ...others.filter((dish) => dish !== null)].filter(
+    (dish) => dish.cooked !== null || dish.date >= today || alsoIds.includes(dish.id),
+  );
+  const purchases = await store.purchases(dishes.filter(needsShopping).map(({ id }) => id));
   const sides = preferences && dishes.length > 0 ? await loadPlannedSides(preferences) : null;
   const recipeById = new Map(views.map((view) => [view.id, view]));
   const pantry = new Set(preferences?.pantryIngredientIds);
@@ -66,6 +73,7 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
       portionOf: sides?.portionOf,
       purchases,
       pantry,
+      keepsDaysOf,
       quantityMode: preferences?.recipeFilters.quantityMode,
       targetKcal: defaultTargetKcal(preferences?.recipeFilters),
     });

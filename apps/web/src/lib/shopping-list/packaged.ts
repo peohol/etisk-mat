@@ -1,7 +1,25 @@
 // Hva en rett bruker av varene som selges i hele pakker eller stykker, så det som blir til overs, kan brukes i en annen rett.
 
-import { unitsNeeded, type IngredientPack, type PackagedStock } from "@etisk-mat/domain";
+import {
+  usePackages,
+  unitsNeeded,
+  type IngredientPack,
+  type IsoDate,
+  type PackagedStock,
+  type PackagesUsed,
+  type PlannedDish,
+} from "@etisk-mat/domain";
 import type { ShoppingContribution } from "./aggregate";
+
+export interface PackageChoices {
+  /** Dager resten av varen kan brukes etter at den er åpnet. Utelatt når det er ukjent. */
+  keepsDaysOf: (ingredientId: string) => number | undefined;
+  /** Varene brukeren har sagt at de har hjemme. Dem må ingen kjøpe. */
+  pantry: ReadonlySet<string>;
+}
+
+/** Så langt tilbake ser vi etter pakker som kan stå åpne. */
+export const OPENED_LOOKBACK_DAYS = 28;
 
 export interface PackagedNeed {
   /** Antall pakker eller stykker, uavrundet. */
@@ -35,6 +53,57 @@ export function packagedNeeds(
     });
   }
   return new Map([...needs].flatMap(([id, need]) => (need ? [[id, need] as const] : [])));
+}
+
+/** Behovet for varene vi vet hvor lenge holder seg, og som ikke er hjemme fra før. */
+export const trackedNeeds = (
+  contributions: readonly ShoppingContribution[],
+  { keepsDaysOf, pantry }: PackageChoices,
+): Map<string, PackagedNeed> =>
+  new Map(
+    [...packagedNeeds(contributions)].filter(
+      ([id]) => keepsDaysOf(id) !== undefined && !pantry.has(id),
+    ),
+  );
+
+/** Et måltid som er laget eller bestemt, og det det bruker. */
+export interface DatedUse {
+  date: IsoDate;
+  /** Dager fra en felles startdag. */
+  day: number;
+  needs: ReadonlyMap<string, PackagedNeed>;
+}
+
+export const usesOf = (id: string, meals: readonly DatedUse[]) =>
+  meals.flatMap(({ day, needs }) => {
+    const need = needs.get(id);
+    return need ? [{ day, amount: need.amount }] : [];
+  });
+
+/** Dagen retten åpnet pakkene sine. Null når den ikke gjorde det: rester, og retter som var planlagt, men ikke ble laget. */
+export const openedOn = (
+  { date, cooked, leftoversOf }: Pick<PlannedDish, "date" | "cooked" | "leftoversOf">,
+  today: IsoDate,
+): IsoDate | null =>
+  leftoversOf !== null ? null : cooked ? cooked.on : date >= today ? date : null;
+
+/** Det `meals` bruker av varen når det som er åpnet til `earlier` og fortsatt holder, brukes først. */
+export function useAfter(
+  id: string,
+  meals: readonly DatedUse[],
+  earlier: readonly DatedUse[],
+  stock: PackagedStock,
+): PackagesUsed & { rest: NonNullable<PackagesUsed["open"]> | null } {
+  const { open } = usePackages(usesOf(id, earlier), stock);
+  const uses = usesOf(id, meals);
+  const rest = open && uses.some(({ day }) => day <= open.until) ? open : null;
+  return {
+    ...usePackages(uses, {
+      ...stock,
+      ...(rest ? { atHome: rest.amount, atHomeSince: rest.since } : {}),
+    }),
+    rest,
+  };
 }
 
 /** Lageret av varen, målt i pakker. Holdbarheten må være kjent, ellers sier vi ingenting om resten. */

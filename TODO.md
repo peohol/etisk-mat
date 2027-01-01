@@ -61,7 +61,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
             ([ADR 20270101-djdk](docs/adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md))
       - [x] Leveranse 10, del 1: «Foreslå middager» regner med åpnede pakker ([ADR 20270101-vmzd](docs/adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)). Virker når varene får holdbarhet
       - [ ] Leveranse 10: holdbarhet og pakninger for varene som oftest blir til overs (Kunnskap, [#1068](https://github.com/peohol/etisk-mat/issues/1068))
-      - [ ] Leveranse 10, del 2: handlelista viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
+      - [x] Leveranse 10, del 2: handlelista bruker rester på tvers av handleturene, viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
       - [ ] Neste endring i `apply_calendar_changes`: bygg `after` bare av radene funksjonen selv endret (kontrollen av #1066)
       - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
