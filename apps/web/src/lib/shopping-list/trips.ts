@@ -70,6 +70,7 @@ export function calendarTrips({
   dishes,
   recipeById,
   sidesOf = () => undefined,
+  portionOf = () => undefined,
   purchases,
   pantry,
   quantityMode,
@@ -81,6 +82,8 @@ export function calendarTrips({
   recipeById: ReadonlyMap<string, ShoppingRecipe>;
   /** Tilbehøret til retten, med mengder til like mange porsjoner som oppskriften. */
   sidesOf?: (dish: PlannedDish) => ShoppingSides | undefined;
+  /** Det kcal-målet deles på når retten har tilbehør. */
+  portionOf?: (dish: PlannedDish) => Pick<ShoppingRecipe, "personalPortion"> | undefined;
   purchases: readonly ShoppingPurchase[];
   pantry: ReadonlySet<string>;
   /** Om brukeren vil ha praktiske eller nøyaktige mengder. */
@@ -98,8 +101,13 @@ export function calendarTrips({
     const known = ofTheTrip.flatMap((dish) => {
       const recipe = recipeById.get(dish.recipeId);
       if (!recipe) return [];
-      const scale = recipeScale(recipe, dish.portions.servings ?? recipe.servings, targetKcal);
-      // Tilbehøret regnes for seg, så rettens egne mengder er de samme som på oppskriftssiden.
+      // Et kcal-mål gjelder måltidet som er planlagt. Mengdene er de samme som i forslaget og i matlagingen.
+      const scale = recipeScale(
+        { ...recipe, ...(targetKcal ? portionOf(dish) : undefined) },
+        dish.portions.servings ?? recipe.servings,
+        targetKcal,
+      );
+      // Tilbehøret regnes for seg, så avrundingen av rettens mengder ikke påvirkes av det.
       const sides = sidesOf(dish);
       const parts = sides ? [recipe, sides.view] : [recipe];
       const lines = parts.flatMap((part) => recipeContributions(part, scale, quantityMode));

@@ -59,6 +59,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Slå på «Foreslå middager»: Peder har valgt mye variasjon, og middagene regnes som hele måltider
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
+      - [ ] Menyforslag: la kostholdet også gjelde alternativt tilbehør (linsesuppen er vegansk med pitabrød eller ris, men ikke
+            med loff, så den foreslås ikke til veganere)
       - [ ] Menyforslag: beskjed om lite protein (reglene er klare: docs/plans/hele-maltider.md, del 1)
       - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
             (ønske fra Kunnskap)

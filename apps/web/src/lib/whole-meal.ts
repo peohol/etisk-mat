@@ -62,6 +62,15 @@ export interface WholeMealView extends Pick<RecipeView, (typeof MEAL_FIELDS)[num
   personalPortion: RecipeView["personalPortion"];
 }
 
+/** Det kcal-målet deles på når retten spises med tilbehør: energien i hele måltidet. Null når den er ukjent. */
+export const mealPortion = (
+  dish: Pick<RecipeView, "personalPortion">,
+  mealKcal: number | null,
+): RecipeView["personalPortion"] =>
+  dish.personalPortion && mealKcal
+    ? { covers: "retten_og_tilbehoret", mealKcal, maxFactor: dish.personalPortion.maxFactor }
+    : null;
+
 /** Måltidet av visningen av retten alene, og den av retten med tilbehøret. */
 export function wholeMealView(
   dish: Pick<RecipeView, "personalPortion">,
@@ -69,18 +78,10 @@ export function wholeMealView(
   additions: MealAddition[],
 ): WholeMealView {
   const fields = Object.fromEntries(MEAL_FIELDS.map((field) => [field, meal[field]]));
-  const mealKcal = meal.energyPerServingKcal;
   return {
     ...(fields as Pick<RecipeView, (typeof MEAL_FIELDS)[number]>),
     additions,
-    personalPortion:
-      dish.personalPortion && mealKcal
-        ? {
-            covers: "retten_og_tilbehoret",
-            mealKcal,
-            maxFactor: dish.personalPortion.maxFactor,
-          }
-        : null,
+    personalPortion: mealPortion(dish, meal.energyPerServingKcal),
   };
 }
 

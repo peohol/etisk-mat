@@ -15,6 +15,7 @@ import {
 } from "@/lib/committed-basis";
 import { exclusionsOf } from "@/lib/exclusions";
 import { plannedSides } from "@/lib/meal-calendar/sides";
+import { calendarTrips } from "@/lib/shopping-list/trips";
 import { proposeMenu, type MenuProposal, type ProposalInput } from "./propose";
 import { dinnerValue } from "./weights";
 import { NO_WISHES } from "./wishes";
@@ -325,6 +326,33 @@ describe("hele måltider", () => {
     const onlyBread = { ...portions!, servedWith: standardSides(portions!.servedWith) };
     const sides = sidesWith(soup, onlyBread, preferences);
     expect(propose({ ...one, preferences, sides }).status).toBe("ingen");
+  });
+
+  it("gir samme mengde og pris som handlelista når brukeren har et kcal-mål", () => {
+    const stew = byId.get(idOf("karrigryte-med-potet-og-kikerter"))!;
+    const targetKcal = 600;
+    const [dinner] = dinnersOf(propose({ dates: [MONDAY], recipes: [stew], targetKcal }));
+    // Med 100 g erter har en porsjon 502 kcal og koster 14,4–26 kr. 600 / 502 er 1,2, altså 17–31 kr og 120 g erter.
+    // Forslaget viser prisen avrundet til nærmeste 5.
+    expect(dinner!.priceLabel).toBe("ca. 15—30 kr");
+
+    const sides = plannedSides(source, exclusionsOf(EMPTY_INGREDIENT_PREFERENCES));
+    const [trip] = calendarTrips({
+      today: MONDAY,
+      weekdays: [],
+      dishes: [planned(MONDAY, stew.id)],
+      recipeById: byId,
+      sidesOf: sides.sidesOf,
+      portionOf: sides.portionOf,
+      purchases: [],
+      pantry: new Set(),
+      quantityMode: "exact",
+      targetKcal,
+    });
+    const peas = trip!.needs["ing-frosne-erter"]!.reduce((sum, { grams }) => sum + grams!, 0);
+    expect(peas / stew.servings).toBeCloseTo(120, 0);
+    expect(Math.round(trip!.list.totalLowNok / stew.servings)).toBe(17);
+    expect(Math.round(trip!.list.totalHighNok / stew.servings)).toBe(31);
   });
 
   it("foreslår ikke en rett der vi ikke vet om den er en hel middag", () => {
