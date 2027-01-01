@@ -231,6 +231,7 @@ describe("tid", () => {
         [{ recipeId: "falafel" }],
         [MenuRequirement.parse({ kind, maxMinutes: 45, level: "krav" })],
         new Map([["falafel", soaked]]),
+        String,
       ).results;
       expect(result).toMatchObject({
         status: "oppfylt",
