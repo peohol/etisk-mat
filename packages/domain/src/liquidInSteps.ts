@@ -35,9 +35,9 @@ const CONTAINER_LIQUID =
 
 /** Væsken brukes vanligvis i retten. */
 const LIQUID_IS_USED = /tomat|(?:coconut|kokos)/iu;
-/** Kildelinjen sier selv at væsken er med. */
+/** Kildelinjen sier selv at væsken er med. «In juice» sier bare hva varen ligger i. */
 const KEEPS_LIQUID =
-  /(?<!\p{L})(?:undrained|(?:not|ikke)\s+(?:drained|avrent)|(?:with|in|including|med|inkludert)\s+(?:\p{L}+\s+)?(?:juices?|liquid|væsken?|laken?|saften?))(?!\p{L})/iu;
+  /(?<!\p{L})(?:undrained|(?:not|ikke)\s+(?:drained|avrent)|(?:with|including|med|inkludert)\s+(?:\p{L}+\s+)?(?:juices?|liquid|væsken?|laken?|saften?))(?!\p{L})/iu;
 
 const STEP_VERB = [
   "add|stir|mix|cook|heat|bring|simmer|boil|place|put|serve|chop|slice|cut|drain|rinse|strain|combine|toss",

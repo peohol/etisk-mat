@@ -140,6 +140,12 @@ describe("væsken helles av i fremgangsmåten (#1078)", () => {
     expect(withLiquid([[source, "Kikerter"]], ["Drain the chickpeas."])).toEqual([]);
   });
 
+  it("det varen ligger i, er ikke en beskjed om å bruke væsken", () => {
+    const pineapple: Line = ["1 can (20 oz) pineapple chunks in juice", "Ananas, hermetisk"];
+    expect(withLiquid([pineapple], ["Drain the pineapple chunks."])).toEqual(["Ananas, hermetisk"]);
+    expect(withLiquid([pineapple], ["Add the pineapple with its juice."])).toEqual([]);
+  });
+
   it("notatet fra modellen avgjør ingenting, og modellen kan ikke sette merket", () => {
     const noted: Line = [CHICKPEAS[0], "Kikerter", { note: "uten væsken", weightWithLiquid: true }];
     expect(withLiquid([noted], ["Simmer the chickpeas."])).toEqual([]);
