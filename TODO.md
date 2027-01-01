@@ -57,8 +57,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
       - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
       - [ ] Slå på «Foreslå middager» når Peder har avgjort vekter, variasjon og regler for hele måltider
-      - [ ] Menyforslag: ønske om fiskemiddager, beskjed om lite protein og beløpsgrense (krever at salt og pepper
-            uten pris ikke gjør prisen ufullstendig)
+      - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
+      - [ ] Menyforslag: beskjed om lite protein (venter på reglene for hele måltider)
       - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
             (ønske fra Kunnskap)
       - [ ] Kunnskap fyller ut og kontrollerer alle middagene, så resten

@@ -121,7 +121,7 @@ export function proposeMenu({
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   // Ønskene gjelder middagene som foreslås, ikke det brukeren selv har lagt inn. Gjentakelse gjelder alle dagene.
-  const own = wishRequirements(wishes);
+  const own = wishRequirements(wishes, wanted.length);
   const proposedOnly = <R extends MenuRequirement>(requirement: R): R =>
     requirement.kind === "no_repeats" || inPeriod.length === 0
       ? requirement
@@ -154,7 +154,7 @@ export function proposeMenu({
               return view && !isRecipeExcluded(exclusionsOf(view), preferences) ? [view.title] : [];
             })
           : [],
-      eased: easedWishes(wishes, result.relaxations, profile.length),
+      eased: easedWishes(own, wishes, result.relaxations, profile.length),
     };
 
   const proposed = result.entries.flatMap(({ date, recipeId }, index) => {
@@ -175,7 +175,7 @@ export function proposeMenu({
   };
 }
 
-/** Summen per person. «Minst» når en vare med oppgitt mengde mangler pris. Salt etter smak har ingen pris å savne. */
+/** Summen per person. «Minst» når prisen på en av rettene ikke er fullstendig. */
 function priceText(dishes: readonly { view: RecipeView; scale: number }[]): string | null {
   let [low, high, known, complete] = [0, 0, false, true];
   for (const { view, scale } of dishes) {
@@ -183,7 +183,7 @@ function priceText(dishes: readonly { view: RecipeView; scale: number }[]): stri
     low += price?.low ?? 0;
     high += price?.high ?? 0;
     known ||= price !== null;
-    complete &&= view.comparablePriceNok !== undefined;
+    complete &&= price?.complete === true;
   }
   const label = known
     ? priceEstimateLabel({

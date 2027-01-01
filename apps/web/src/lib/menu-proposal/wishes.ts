@@ -20,6 +20,10 @@ export const MenuWishes = z
     diet: RecipeDiet.nullable().default(null),
     /** Minst så mange av de foreslåtte middagene skal være vegetariske. Brukes når `diet` ikke er valgt. */
     vegetarian: z.number().int().min(0).max(MAX_PROPOSED_DAYS).default(0),
+    /** Minst så mange av de foreslåtte middagene skal være bygget rundt fisk eller skalldyr. Brukes når `diet` ikke er valgt. */
+    fish: z.number().int().min(0).max(MAX_PROPOSED_DAYS).default(0),
+    /** Høyeste pris per person i snitt for middagene som foreslås, prøvd mot det høyeste i prisanslaget. Null er ingen grense. */
+    maxPrice: z.number().positive().max(1000).nullable().default(null),
     /** Samme rett kan komme flere ganger. */
     repeats: z.boolean().default(false),
   })
@@ -27,14 +31,18 @@ export const MenuWishes = z
 export type MenuWishes = z.infer<typeof MenuWishes>;
 export const NO_WISHES: MenuWishes = MenuWishes.parse({});
 
-interface WishRequirement {
+/** Et høyere beløp rundes opp til nærmeste tier, så forslaget fortsatt går opp. */
+const PRICE_STEP = 10;
+
+export interface WishRequirement {
   requirement: MenuRequirement;
   /** Ønskene når kravet lettes til dette, eller faller bort. Utelatt når vi aldri foreslår å gi slipp på det. */
   eased?: (becomes: MenuRequirement | undefined) => MenuWishes;
 }
 
-export function wishRequirements(wishes: MenuWishes): WishRequirement[] {
-  const { maxMinutes, diet, vegetarian, repeats } = wishes;
+/** Ønskene som krav. `dinners` er hvor mange middager som skal foreslås, for beløpet gjelder snittet av dem. */
+export function wishRequirements(wishes: MenuWishes, dinners: number): WishRequirement[] {
+  const { maxMinutes, diet, vegetarian, fish, maxPrice, repeats } = wishes;
   return [
     ...(maxMinutes === null
       ? []
@@ -64,6 +72,36 @@ export function wishRequirements(wishes: MenuWishes): WishRequirement[] {
             }),
           },
         ]),
+    ...(fish === 0 || diet !== null
+      ? []
+      : [
+          {
+            requirement: {
+              kind: "main_ingredient",
+              level: "krav",
+              ingredientCategory: "fisk_skalldyr",
+              min: fish,
+            } as const,
+            eased: (becomes?: MenuRequirement) => ({
+              ...wishes,
+              fish: (becomes?.kind === "main_ingredient" && becomes.min) || 0,
+            }),
+          },
+        ]),
+    ...(maxPrice === null
+      ? []
+      : [
+          {
+            requirement: { kind: "max_price", level: "krav", nok: maxPrice * dinners } as const,
+            eased: (becomes?: MenuRequirement) => ({
+              ...wishes,
+              maxPrice:
+                becomes?.kind === "max_price"
+                  ? Math.ceil(becomes.nok / dinners / PRICE_STEP) * PRICE_STEP
+                  : null,
+            }),
+          },
+        ]),
     ...(repeats
       ? []
       : [
@@ -81,24 +119,28 @@ export interface EasedWishes {
   wishes: MenuWishes;
 }
 
-const easedLabel = (from: MenuWishes, to: MenuWishes): string =>
-  from.maxMinutes !== to.maxMinutes
-    ? to.maxMinutes === null
-      ? "Fjern tidsgrensen"
-      : `Øk tiden til ${to.maxMinutes} minutter`
-    : from.vegetarian !== to.vegetarian
-      ? to.vegetarian === 0
-        ? "Fjern kravet om vegetarmiddager"
-        : `Nøy deg med ${to.vegetarian} vegetar${to.vegetarian === 1 ? "middag" : "middager"}`
-      : "La samme rett komme flere ganger";
+const fewerLabel = (kind: "vegetar" | "fiske", count: number): string =>
+  count === 0
+    ? `Fjern kravet om ${kind}middager`
+    : `Nøy deg med ${count} ${kind}${count === 1 ? "middag" : "middager"}`;
+
+function easedLabel(from: MenuWishes, to: MenuWishes): string {
+  if (from.maxMinutes !== to.maxMinutes)
+    return to.maxMinutes === null ? "Fjern tidsgrensen" : `Øk tiden til ${to.maxMinutes} minutter`;
+  if (from.vegetarian !== to.vegetarian) return fewerLabel("vegetar", to.vegetarian);
+  if (from.fish !== to.fish) return fewerLabel("fiske", to.fish);
+  if (from.maxPrice !== to.maxPrice)
+    return to.maxPrice === null ? "Fjern prisgrensen" : `Øk prisen til ${to.maxPrice} kr`;
+  return "La samme rett komme flere ganger";
+}
 
 /** Lettelsene motoren har prøvd, som brukeren kan velge. `offset` er kravene som står foran ønskene. */
 export function easedWishes(
+  own: readonly WishRequirement[],
   wishes: MenuWishes,
   relaxations: readonly Relaxation[],
   offset: number,
 ): EasedWishes[] {
-  const own = wishRequirements(wishes);
   return relaxations.flatMap(({ requirement, becomes }) => {
     const wish = own[requirement - offset];
     if (!wish?.eased) return [];

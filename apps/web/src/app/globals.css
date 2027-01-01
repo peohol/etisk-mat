@@ -4254,10 +4254,23 @@ html.em-gate-locked body {
   flex-wrap: wrap;
   gap: 8px;
 }
+.emd-wishes__more {
+  margin-bottom: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Luft til fokusringen, som ellers klippes av innholdet som folder seg ut. */
+.em-details-inner > .emd-wishes {
+  padding: 3px;
+}
+.emd-wishes__hint {
+  margin: 8px 0 0;
+}
 .emd-wishes .emd-choice__name {
   padding-left: 0;
 }
 .emd-wishes__answer {
+  scroll-margin-top: 16px;
   display: grid;
   gap: 10px;
   padding: 14px;

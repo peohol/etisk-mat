@@ -37,5 +37,15 @@ Valgt i utviklingen:
 - Med bryteren av er kalenderen som før, og de nye handlingene avvises på serveren.
 - Å slå den på krever Peders ja til tallene over og en rad i `feature_switches`, som legges inn i en egen PR.
 - Ingen rett er sikkert ferdig på 30 minutter i dag, så det ønsket kan ikke oppfylles ennå.
-- Beløpsgrense tilbys ikke. Salt og pepper uten pris gjør at 13 av 20 middager ikke har full pris, og da kan ingen love at et beløp holder.
-- Ønske om fisk og beskjeden om lite protein venter på henholdsvis et krav for hovedråvare og reglene for hele måltider.
+- Beskjeden om lite protein venter på reglene for hele måltider.
+
+## Tillegg 01.01.2027: fiskemiddager og prisgrense
+
+- **Ønske om fiskemiddager** teller retter som er *bygget rundt* fisk eller skalldyr, etter den kontrollerte hovedråvaren. Litt
+  ansjos i en saus teller ikke. Er hovedråvaren ikke vurdert, blir ikke retten regnet med. Kravet heter `main_ingredient` og
+  gjelder likt for brukerens KI-agent.
+- **Prisgrensen** gjelder snittet per person for middagene som foreslås, og prøves mot det høyeste i prisanslaget. Den gjelder
+  maten som går med, ikke hele pakker, og det står i skjemaet.
+- **Prisen er fullstendig når alt med oppgitt mengde har pris,** som i «Mest for pengene». Før stengte salt etter smak uten pris
+  ute 13 av 20 middager. Regelen gjelder nå også svarene til brukerens KI-agent.
+- **Skjemaet viser bare dager og «Hva er viktigst?» fra start.** Resten ligger under «Flere valg», som i den tekniske planen.

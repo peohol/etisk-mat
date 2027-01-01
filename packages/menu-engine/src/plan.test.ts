@@ -34,7 +34,11 @@ const recipe = (
   recipe: {
     id,
     title: id,
-    ingredients: ingredientIds.map((name) => ({ id: name, name, category: "annet" })),
+    ingredients: ingredientIds.map((name) => ({
+      id: name,
+      name,
+      category: name === "torsk" ? "fisk_skalldyr" : "annet",
+    })),
     allergens: { certain: [], varying: [], unknown: [] },
     diet,
     ingredientsKnown: true,
@@ -305,6 +309,7 @@ describe("alle krav på små, tilfeldige oppgaver", () => {
         },
         {
           ingredientsKnown: below(4) > 0,
+          mainIngredientIds: pick<string[] | undefined>(["torsk"], ["spinat"], undefined),
           categories: pick<unknown>(
             undefined,
             { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: ["suppe"] },
@@ -339,6 +344,11 @@ describe("alle krav på små, tilfeldige oppgaver", () => {
             category: "suppe",
             ...maybe({ max: 1 + below(2) }),
             ...maybe({ min: 1 }),
+          },
+          {
+            kind: "main_ingredient",
+            ingredientCategory: "fisk_skalldyr",
+            ...maybe({ min: 1 + below(2) }),
           },
           { kind: "total_time", maxMinutes: 20 + 10 * below(3) },
           { kind: "min_score", dimension: "health", value: 60 },

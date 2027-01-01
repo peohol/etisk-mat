@@ -138,6 +138,36 @@ describe("allergener og ingredienser", () => {
   });
 });
 
+describe("antall fiskemiddager", () => {
+  const fish = { kind: "main_ingredient", ingredientCategory: "fisk_skalldyr" } as const;
+  const dinners = new Map(
+    [
+      recipe("ovnsbakt torsk", { ingredients: uses("torsk"), mainIngredientIds: ["torsk"] }),
+      // Litt torsk i en spinatpai gjør den ikke til en fiskemiddag.
+      recipe("pai", { ingredients: uses("torsk", "spinat"), mainIngredientIds: ["spinat"] }),
+      recipe("ikke vurdert", { ingredients: uses("torsk") }),
+      recipe("suppe", { ingredients: uses("linser") }),
+      recipe("ukjente varer", { ingredientsKnown: false }),
+    ].map((item) => [item.id, item]),
+  );
+  const check = (ids: string[], rest: { min?: number; max?: number } = {}) =>
+    checkMenu(menu(...ids), [{ ...fish, level: "krav", ...rest }], dinners, () => undefined).status;
+
+  it("teller retter som er bygget rundt fisk, ikke alle som inneholder det", () => {
+    expect(check(["ovnsbakt torsk"])).toBe("oppfylt");
+    expect(check(["pai"])).toBe("brutt");
+    expect(check(["ovnsbakt torsk", "pai", "suppe"], { min: 1 })).toBe("oppfylt");
+    expect(check(["ovnsbakt torsk", "pai", "suppe"], { min: 2 })).toBe("brutt");
+  });
+
+  it("holder saken åpen når hovedråvaren ikke er vurdert, men ikke når retten er uten fisk", () => {
+    expect(check(["ikke vurdert"])).toBe("uavklart");
+    expect(check(["ukjente varer"])).toBe("uavklart");
+    expect(check(["suppe"])).toBe("brutt");
+    expect(check(["ikke vurdert", "suppe"], { max: 0 })).toBe("uavklart");
+  });
+});
+
 describe("antall vegetarretter", () => {
   const atLeast = (min: number): Loose => ({ kind: "diet", diet: "vegetarisk", min });
 
@@ -404,5 +434,8 @@ describe("hele menyen", () => {
     expect(run([], { kind: "no_repeats" }).status).toBe("uavklart");
     const range = { kind: "category", level: "krav", category: "middag", min: 3, max: 2 };
     expect(MenuRequirement.safeParse(range).success).toBe(false);
+    const fish = { kind: "main_ingredient", level: "krav", ingredientCategory: "fisk_skalldyr" };
+    expect(MenuRequirement.safeParse({ ...fish, min: 3, max: 2 }).success).toBe(false);
+    expect(MenuRequirement.safeParse({ ...fish, min: 2 }).success).toBe(true);
   });
 });

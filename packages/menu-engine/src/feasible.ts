@@ -32,10 +32,28 @@ export function findAllowedMenu(problem: MenuProblem, maxSteps = MAX_STEPS): Fea
   if (!noRepeats.every((group) => enoughDifferentDishes(problem, group)))
     return { status: "umulig" };
 
-  // Plassene med færrest valg først. Da oppdages en blindvei tidlig.
+  const groupsOf = slots.map((_, slot) =>
+    noRepeats.flatMap((group, index) => (group.includes(slot) ? [index] : [])),
+  );
+  // To plasser som er like for alle kravene, kan bytte rett. Da holder det å prøve rettene i én rekkefølge.
+  const slotKind = slots.map(({ candidates, servings }, slot) =>
+    [
+      candidates.join(),
+      groupsOf[slot]!.join(),
+      ...[...quotas, ...budgets].map(({ slots: of }) => (of.includes(slot) ? "1" : "0")),
+      budgets.length > 0 ? servings : "",
+    ].join("|"),
+  );
+  const firstOfKind = slotKind.map((kind) => slotKind.indexOf(kind));
+  // Plassene med færrest valg først, så en blindvei oppdages tidlig. Like plasser må stå samlet.
   const order = slots
     .map((_, slot) => slot)
-    .sort((a, b) => slots[a]!.candidates.length - slots[b]!.candidates.length || a - b);
+    .sort(
+      (a, b) =>
+        slots[a]!.candidates.length - slots[b]!.candidates.length ||
+        firstOfKind[a]! - firstOfKind[b]! ||
+        a - b,
+    );
   const quotaSlots = quotas.map(({ slots: of }) => new Set(of));
   const pricesOf = budgets.map(({ perServing, slots: of }) => {
     const covered = new Set(of);
@@ -58,6 +76,17 @@ export function findAllowedMenu(problem: MenuProblem, maxSteps = MAX_STEPS): Fea
         : 0,
     ),
   );
+  // Der hver plass skal ha sin egen rett, kan et slag ikke telle oftere enn det finnes ubrukte retter av det.
+  const oncePerDish = quotas.map(({ dishes: members, slots: of }, quota) => ({
+    groups: noRepeats.flatMap((group, index) =>
+      of.every((slot) => group.includes(slot)) ? [index] : [],
+    ),
+    dishes: [...members].filter((dish) =>
+      slots.some(
+        ({ candidates }, slot) => quotaSlots[quota]!.has(slot) && candidates.includes(dish),
+      ),
+    ),
+  }));
   const leastPrice = pricesOf.map((priceOf) =>
     suffixSums(order, (slot) =>
       Math.min(...slots[slot]!.candidates.map((dish) => priceOf(dish, slot))),
@@ -76,13 +105,24 @@ export function findAllowedMenu(problem: MenuProblem, maxSteps = MAX_STEPS): Fea
     ].join("|"),
   );
 
-  const menu = new Array<number>(slots.length);
-  const groupsOf = slots.map((_, slot) =>
-    noRepeats.flatMap((group, index) => (group.includes(slot) ? [index] : [])),
+  // De billigste rettene først når det er et beløp.
+  const [firstPrice] = pricesOf;
+  const ranked = slots.map(({ candidates }, slot) =>
+    firstPrice
+      ? [...candidates].sort((a, b) => firstPrice(a, slot) - firstPrice(b, slot))
+      : candidates,
   );
+  const menu = new Array<number>(slots.length);
   /** Rettene som alt står i hver gruppe med plasser som skal ha hver sin rett. */
   const usedIn = noRepeats.map(() => new Set<number>());
   const counts = quotas.map(() => 0);
+  const unused = (quota: number): number => {
+    const { groups, dishes: members } = oncePerDish[quota]!;
+    return Math.min(
+      Infinity,
+      ...groups.map((group) => members.filter((dish) => !usedIn[group]!.has(dish)).length),
+    );
+  };
   let steps = 0;
   const TOO_LONG = Symbol();
 
@@ -91,11 +131,12 @@ export function findAllowedMenu(problem: MenuProblem, maxSteps = MAX_STEPS): Fea
     if (++steps > maxSteps) throw TOO_LONG;
     const slot = order[at]!;
     const tried = new Set<string>();
-    const [firstPrice] = pricesOf;
-    const candidates = firstPrice
-      ? [...slots[slot]!.candidates].sort((a, b) => firstPrice(a, slot) - firstPrice(b, slot))
-      : slots[slot]!.candidates;
-    for (const dish of candidates) {
+    const before = order[at - 1];
+    const from =
+      before !== undefined && slotKind[before] === slotKind[slot]
+        ? ranked[slot]!.indexOf(menu[before]!)
+        : 0;
+    for (const dish of ranked[slot]!.slice(from)) {
       if (groupsOf[slot]!.some((group) => usedIn[group]!.has(dish))) continue;
       const alike = `${kind[dish]}|${usedIn.map((used) => (used.has(dish) ? "1" : "0")).join("")}`;
       if (tried.has(alike)) continue;
@@ -109,19 +150,20 @@ export function findAllowedMenu(problem: MenuProblem, maxSteps = MAX_STEPS): Fea
       const adds = quotas.map(({ dishes: members }, quota) =>
         quotaSlots[quota]!.has(slot) && members.has(dish) ? 1 : 0,
       );
+      menu[slot] = dish;
+      groupsOf[slot]!.forEach((group) => usedIn[group]!.add(dish));
       const fits = quotas.every(({ min = 0, max = Infinity }, quota) => {
         const count = counts[quota]! + adds[quota]!;
         return (
           count + mustStillCount[quota]![at + 1]! <= max &&
-          count + canStillCount[quota]![at + 1]! >= min
+          count + Math.min(canStillCount[quota]![at + 1]!, unused(quota)) >= min
         );
       });
-      if (!fits) continue;
-      menu[slot] = dish;
-      groupsOf[slot]!.forEach((group) => usedIn[group]!.add(dish));
-      adds.forEach((add, quota) => (counts[quota]! += add));
-      if (place(at + 1, prices)) return true;
-      adds.forEach((add, quota) => (counts[quota]! -= add));
+      if (fits) {
+        adds.forEach((add, quota) => (counts[quota]! += add));
+        if (place(at + 1, prices)) return true;
+        adds.forEach((add, quota) => (counts[quota]! -= add));
+      }
       groupsOf[slot]!.forEach((group) => usedIn[group]!.delete(dish));
     }
     return false;
