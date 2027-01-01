@@ -100,6 +100,9 @@ const COUNTED_UNIT_WORDS: Record<string, readonly string[]> = {
   skive: ["slice", "slices", "skive", "skiver"],
   båt: ["wedge", "wedges", "båt", "båter"],
   stilk: ["stalk", "stalks", "stilk", "stilker"],
+  bukett: ["floret", "florets", "bukett", "buketter"],
+  blad: ["leaf", "leaves", "blad", "blader"],
+  filet: ["fillet", "fillets", "filet", "filets", "fileter"],
   kvist: ["sprig", "sprigs", "kvist", "kvister"],
   pakke: ["package", "packages", "packet", "packets", "pack", "packs", "pakke", "pakker"],
   boks: ["can", "cans", "tin", "tins", "boks", "bokser"],
@@ -112,10 +115,14 @@ const COUNTED_UNIT_WORDS: Record<string, readonly string[]> = {
 const OTHER_PARTS = [
   ...["stick", "sticks", "piece", "pieces", "half", "halves", "quarters", "cube", "cubes"],
   ...["chunk", "chunks", "round", "rounds", "bit", "biter", "terning", "terninger"],
+  ...["handful", "handfuls", "neve", "never", "håndfull"],
 ];
-/** Inntil tre ord kan stå foran enheten («2 large garlic cloves»), men ikke et bindeord («2 løk i skiver»). */
+/**
+ * Inntil tre ord kan stå foran enheten («2 large garlic cloves»), men ikke et bindeord («2 løk i skiver») eller et helt
+ * hode («1 head broccoli florets»).
+ */
 const COUNTED_UNIT = new RegExp(
-  "^\\s*(?:(?!(?:in|into|cut|with|and|or|of|to|i|med|og|eller|av|til)\\s)\\p{L}[\\p{L}-]*\\s+){0,3}?" +
+  "^\\s*(?:(?!(?:in|into|cut|with|and|or|of|to|i|med|og|eller|av|til|heads?|hoder?)\\s)\\p{L}[\\p{L}-]*\\s+){0,3}?" +
     `(${alternatives([...Object.values(COUNTED_UNIT_WORDS).flat(), ...OTHER_PARTS])})(?!\\p{L})`,
   "iu",
 );
