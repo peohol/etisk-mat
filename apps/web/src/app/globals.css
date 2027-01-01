@@ -4270,6 +4270,7 @@ html.em-gate-locked body {
   padding-left: 0;
 }
 .emd-wishes__answer {
+  scroll-margin-top: 16px;
   display: grid;
   gap: 10px;
   padding: 14px;

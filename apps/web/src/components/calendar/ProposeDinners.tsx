@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type IsoDate } from "@etisk-mat/domain";
 import { Icon, Sheet } from "@etisk-mat/ui";
 import { addProposal, proposeDinners, undoProposal } from "@/app/kalender/proposal-actions";
@@ -353,8 +353,10 @@ function ProposedDinners({
 }) {
   const { choices } = useCalendarEditor();
   const images = new Map(choices.map(({ id, imageUrl }) => [id, imageUrl]));
+  // Bare når forslaget kommer. Byttes én dag, skal man bli stående der man er.
+  const list = useFocusWhenNew<HTMLUListElement>("forslag");
   return (
-    <ul className="emd-proposal">
+    <ul ref={list} tabIndex={-1} className="emd-proposal">
       {proposal.dinners.map(({ date, recipeId, slug, title, timeLabel, priceLabel }) => {
         const day = relativeDay(date, today);
         return (
@@ -388,6 +390,16 @@ function ProposedDinners({
   );
 }
 
+/** Svaret står øverst, og på mobil har man ofte rullet ned. Fokus viser det, og får skjermleseren til å lese det. */
+function useFocusWhenNew<Element extends HTMLElement>(answer: unknown) {
+  const ref = useRef<Element>(null);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.scrollIntoView({ block: "start" });
+  }, [answer]);
+  return ref;
+}
+
 const MOST_NAMES = 5;
 const shownNames = (names: readonly string[]) =>
   names.length <= MOST_NAMES + 1
@@ -404,15 +416,17 @@ function NoProposal({
   pending: boolean;
   onTry: (wishes: MenuWishes) => void;
 }) {
+  // Hvert svar er et nytt objekt, også når det sier det samme som sist.
+  const answer = useFocusWhenNew<HTMLDivElement>(proposal);
   if (proposal.status === "ikke_avgjort")
     return (
-      <p role="status" className="emd-wishes__answer">
+      <div ref={answer} tabIndex={-1} className="emd-wishes__answer">
         Vi rakk ikke å finne ut om det går. Prøv med færre dager eller færre ønsker.
-      </p>
+      </div>
     );
   const { uncertain, eased } = proposal;
   return (
-    <div role="status" className="emd-wishes__answer">
+    <div ref={answer} tabIndex={-1} className="emd-wishes__answer">
       <p>
         <strong>Vi har ikke nok retter som passer til alt du ba om.</strong>{" "}
         {eased.length > 0
