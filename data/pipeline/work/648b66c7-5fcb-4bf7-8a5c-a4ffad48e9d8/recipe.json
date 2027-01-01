@@ -220,7 +220,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 15
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -253,7 +261,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      }
     },
     {
       "id": "s-2",
@@ -272,7 +288,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-0"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -295,7 +321,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 17,
+          "high": 33
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-4",
@@ -308,7 +344,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-1",
+        "s-3"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-5",
@@ -322,7 +369,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-1",
+        "s-4"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "source": {
