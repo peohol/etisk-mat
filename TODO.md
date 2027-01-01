@@ -249,8 +249,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
   - [x] Pakkene er oppdatert, GitHub-kjøringene er festet til commit-SHA, og Dependabot holder begge ved like.
-  - [ ] CSP med nonce.
-  - [ ] Innstillingene i Supabase (Peder).
+  - [x] Bare appens egne skript kan kjøre på sidene (CSP med nonce).
+  - [ ] Bekrefte at engangskoden utløper etter ti minutter. Resten av innstillingene i Supabase er i orden.
 - [x] Innlogging med engangskode på e-post i stedet for passord (Peder 26.12.2026, ADR 0047).
 - [x] Innlogging med passkey og med QR-kode som skannes med mobilen (Peder 27.12.2026, ADR 20261227-te5c).
 - [x] Engangskoden logger inn av seg selv når alle sifrene er skrevet eller limt inn (Peder 31.12.2026).

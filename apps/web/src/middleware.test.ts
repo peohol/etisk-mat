@@ -59,3 +59,42 @@ describe("middleware", () => {
     });
   });
 });
+
+describe("innholdssikkerhet (CSP)", () => {
+  const policyOf = (response: Response) => response.headers.get("content-security-policy") ?? "";
+  const nonceOf = (response: Response) => /'nonce-([^']+)'/.exec(policyOf(response))?.[1];
+
+  it("gir hver visning en ny nonce, og sender den samme videre til siden", async () => {
+    getUser.mockResolvedValue({ data: { user: ADMIN }, error: null });
+    const [first, second] = [await middleware(request()), await middleware(request())];
+    expect(nonceOf(first)).toBeTruthy();
+    expect(nonceOf(first)).not.toBe(nonceOf(second));
+    expect(first.headers.get("x-middleware-request-x-nonce")).toBe(nonceOf(first));
+    expect(first.headers.get("x-middleware-request-content-security-policy")).toBe(policyOf(first));
+  });
+
+  it("godtar ikke en nonce fra den som spør", async () => {
+    getUser.mockResolvedValue({ data: { user: ADMIN }, error: null });
+    const forged = new NextRequest("https://example.test/admin", { headers: { "x-nonce": "abc" } });
+    const response = await middleware(forged);
+    expect(response.headers.get("x-middleware-request-x-nonce")).toBe(nonceOf(response));
+    expect(nonceOf(response)).not.toBe("abc");
+  });
+
+  it("gjelder også når økten fornyes, ved omdirigering og uten Supabase", async () => {
+    getUser.mockImplementation(async (setAll: SetAll) => {
+      setAll([{ name: "sb-auth-token", value: "ny", options: {} }]);
+      return { data: { user: ADMIN }, error: null };
+    });
+    const renewed = await middleware(request());
+    expect(renewed.headers.get("x-middleware-request-x-nonce")).toBe(nonceOf(renewed));
+
+    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    expect(nonceOf(await middleware(request()))).toBeTruthy();
+
+    vi.stubEnv("SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    const open = await middleware(request());
+    expect(open.headers.get("x-middleware-request-x-nonce")).toBe(nonceOf(open));
+  });
+});
