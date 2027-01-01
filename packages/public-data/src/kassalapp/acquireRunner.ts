@@ -33,6 +33,7 @@ import { productPricePerKg, withSharedPackageSize, type PricePerKgContext } from
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
+import { preferGroceryStores, storeTypeOf, type StoreType } from "./storeType";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SELECTION_FILE = "kassalapp-price-selection.json";
@@ -142,8 +143,8 @@ export function kassalappProductToObservation(
 /**
  * Henter pris for ÉN ingrediens fra Kassalapp og skriver en snapshot-rad. Kaster ALDRI – enhver
  * mangel/feil returneres som en status (best-effort, ADR 0090/0089). Prisen hentes bare for den
- * kuraterte varen (pinnet EAN-oppslag). Av butikkene som har varen, velges DETERMINISTISK den laveste
- * gyldige NOK/kg. Oppslaget gir samme produkt per butikk (ikke et vareutvalg), så «typisk spenn»
+ * kuraterte varen (pinnet EAN-oppslag). Av butikkene som har varen, dagligvare først (`preferGroceryStores`),
+ * velges DETERMINISTISK den laveste gyldige NOK/kg. Oppslaget gir samme produkt per butikk (ikke et vareutvalg), så «typisk spenn»
  * (ADR 0080) overlates til batch-skriptet og til agentens valg av sammenlignbare varer.
  */
 export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceAcquireResult> {
@@ -202,7 +203,7 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     ...(opts.base ? { base: opts.base } : {}),
   };
 
-  const candidates: KassalappPriceSelectionRow[] = [];
+  const candidates: { row: KassalappPriceSelectionRow; storeType: StoreType }[] = [];
   try {
     const offers = withSharedPackageSize(mapping.ean, await productsByEan(mapping.ean, client));
     for (const product of offers) {
@@ -213,7 +214,7 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
         ctx,
         retrievedAt,
       );
-      if (row) candidates.push(row);
+      if (row) candidates.push({ row, storeType: storeTypeOf(product) });
     }
   } catch (error) {
     // Nettverks-/API-feil (401, 429, host not in allowlist, …): skadefritt hopp.
@@ -233,8 +234,8 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
   }
 
   // Deterministisk: laveste gyldige NOK/kg blant butikkene som har den kuraterte varen.
-  candidates.sort((a, b) => a.nokPerKg - b.nokPerKg);
-  const best = candidates[0]!;
+  const { counted } = preferGroceryStores(candidates, ({ storeType }) => storeType);
+  const best = counted.map(({ row }) => row).sort((a, b) => a.nokPerKg - b.nokPerKg)[0]!;
 
   if (!opts.dryRun) {
     const next = existing.filter((r) => r.ingredientId !== ingredientId);

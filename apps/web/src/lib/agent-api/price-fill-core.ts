@@ -34,20 +34,24 @@ import {
   DRAINED_FRACTION_TABLES,
   drainedFractionFor,
   KASSALAPP_CATEGORY_MIN_LENGTH,
-  KASSALAPP_NONREPRESENTATIVE_MARKERS,
   kassalappProductToObservation,
   KassalappRateLimitError,
+  nonRepresentativeFlags,
+  preferGroceryStores,
   PRICE_PER_KG_REASON_TEXT,
   priceBandLimits,
   priceItemsOf,
   productPricePerKg,
+  storeTypeOf,
   withSharedPackageSize,
   type KassalappProduct,
   type KassalappSearchPage,
   type PriceAdjustment,
   type PriceExpansion,
   type PricePerKgContext,
+  type PricePerKgReason,
   type ResolvedPackageWeight,
+  type StoreType,
 } from "@etisk-mat/public-data";
 
 /**
@@ -193,16 +197,21 @@ function typicalByPrice<T extends { nokPerKg: number }>(
 }
 
 /**
- * Butikken i midten blant butikkene med ferske priser. Kassalapp beholder den siste prisen fra butikker den
- * ikke lenger følger, og de prisene kan være flere år gamle (#640).
+ * Butikken i midten blant butikkene som teller med (`counted`): de med fersk pris, og av dem bare dagligvare
+ * når varen finnes der. Kassalapp beholder den siste prisen fra butikker den ikke lenger følger, og de prisene
+ * kan være flere år gamle (#640). Grossister og restsalg tar andre priser enn folk vanligvis betaler (#641).
  */
-function typicalAmongFresh<T extends { nokPerKg: number }>(
+function typicalAmongCounted<T extends { nokPerKg: number }>(
   rows: readonly T[],
-  priceDate: (row: T) => string | null | undefined,
-  priceOfRow?: (row: T) => number,
-): { typical: T | undefined; fresh: T[]; outdated: T[] } {
-  const { fresh, outdated } = splitByFreshness(rows, priceDate);
-  return { typical: typicalByPrice(fresh, priceOfRow), fresh, outdated };
+  of: {
+    priceDate: (row: T) => string | null | undefined;
+    storeType: (row: T) => StoreType;
+    price?: (row: T) => number;
+  },
+): { typical: T | undefined; counted: T[]; outdated: T[]; notGrocery: T[] } {
+  const { fresh, outdated } = splitByFreshness(rows, of.priceDate);
+  const { counted, others } = preferGroceryStores(fresh, of.storeType);
+  return { typical: typicalByPrice(counted, of.price), counted, outdated, notGrocery: others };
 }
 
 /** Om prisen var gammel allerede da den ble hentet. */
@@ -218,9 +227,14 @@ function isExpiredPrice(priceDate: string | null | undefined, retrievedAt: strin
 /** Datoen slik den vises i merknader (YYYY-MM-DD). */
 const dateOnly = (iso: string | null | undefined): string => iso?.slice(0, 10) ?? "ukjent dato";
 
-/** Kassalapps kategori for barnemat; fanger barnemat som ikke har et kjent merke i navnet. */
-const BABY_FOOD_CATEGORY = "barneprodukter";
-const BABY_FOOD_FLAG = "barnemat";
+/** Flagget på en vare som ikke har en fersk, brukbar pris i noen dagligvarebutikk. */
+const notGroceryFlag = (storeType: StoreType): string =>
+  `ingen fersk pris i dagligvare (prisen er fra ${storeType})`;
+
+/** Hvorfor en butikk med pris ikke teller med i butikken i midten. */
+const OUTDATED_STORE_REASON = `prisen er over ${FRESH_PRICE_WINDOW_DAYS} dager eldre enn den nyeste`;
+const notGroceryReason = (storeType: StoreType): string =>
+  `${storeType}, og varen har fersk pris i dagligvare`;
 
 /** Merker varer med en kilopris langt fra de andre treffene; oftest feil pakningsstørrelse i kilden. */
 const UNUSUAL_PRICE_FLAG = "uvanlig kilopris";
@@ -235,15 +249,6 @@ const UNUSUAL_PRICE_MIN_PEERS = 5;
 
 const formatSize = ({ weight, unit }: { weight: number; unit: string }): string =>
   `${weight.toLocaleString("nb-NO", { maximumFractionDigits: 3 })} ${unit}`;
-
-function candidateFlags(product: KassalappProduct): string[] {
-  const name = product.name.toLowerCase();
-  const isBabyFood = product.category?.some((c) => c.name.toLowerCase() === BABY_FOOD_CATEGORY);
-  return [
-    ...KASSALAPP_NONREPRESENTATIVE_MARKERS.filter((marker) => name.includes(marker)),
-    ...(isBabyFood ? [BABY_FOOD_FLAG] : []),
-  ].map((flag) => flag.trim());
-}
 
 /**
  * Koden agenten velger varen med: strekkoden, ellers butikkens rad i Kassalapp (#639). `null` når varen
@@ -283,14 +288,22 @@ export function toPriceCandidate(
       price,
       nokPerKg: price.ok ? round2(price.nokPerKg) : null,
       priceDate: currentPriceDate(product),
+      storeType: storeTypeOf(product),
     };
   });
-  const { typical: middle, outdated } = typicalAmongFresh(
+  const {
+    typical: middle,
+    outdated,
+    notGrocery,
+  } = typicalAmongCounted(
     priced.filter((offer): offer is typeof offer & { nokPerKg: number } => offer.nokPerKg !== null),
-    (offer) => offer.priceDate,
+    { priceDate: (offer) => offer.priceDate, storeType: (offer) => offer.storeType },
   );
   const typical = middle ?? priced[0]!;
-  const ignored = new Set(outdated.map((offer) => offer.product));
+  const notCounted = new Map([
+    ...outdated.map((offer) => [offer.product, OUTDATED_STORE_REASON] as const),
+    ...notGrocery.map((offer) => [offer.product, notGroceryReason(offer.storeType)] as const),
+  ]);
   const { product, price } = typical;
   const disputed = price.ok ? undefined : disputedPackageSizes(product, ctx);
   const ownCode = product.ean?.trim() || null;
@@ -308,10 +321,13 @@ export function toPriceCandidate(
       .filter((offer) => offer.product.store || offer.nokPerKg !== null)
       .map((offer) => ({
         store: offer.product.store?.name ?? null,
+        storeType: offer.storeType,
         packagePriceNok: currentPriceNok(offer.product) ?? null,
         nokPerKg: offer.nokPerKg,
         priceDate: offer.priceDate,
-        outdated: ignored.has(offer.product),
+        notCountedReason: offer.price.ok
+          ? (notCounted.get(offer.product) ?? null)
+          : PRICE_PER_KG_REASON_TEXT[offer.price.reason],
       })),
     // En vare uten strekkode er bare én rad.
     storesComplete: ean === null,
@@ -325,7 +341,8 @@ export function toPriceCandidate(
     priceDate: typical.priceDate,
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: [
-      ...candidateFlags(product),
+      ...nonRepresentativeFlags(offers),
+      ...(middle && middle.storeType !== "dagligvare" ? [notGroceryFlag(middle.storeType)] : []),
       ...(disputed
         ? [`ulik pakningsvekt i butikkene (${disputed.map(formatSize).join(" og ")})`]
         : []),
@@ -442,14 +459,34 @@ export function rankPriceCandidates(
     .map(({ candidate }) => candidate);
 }
 
-/** Så mange varer slås opp på strekkoden per søk, så kvoten rekker til søkene. */
+/**
+ * Så mange varer slås opp på strekkoden per søk, så kvoten rekker til søkene: de mest aktuelle med kilopris,
+ * og like mange som mangler den.
+ */
 const MAX_BARCODE_LOOKUPS = 5;
+
+/** Grunnene en annen rad for strekkoden kan rette opp, fordi den oppgir størrelsen eller den avrente vekten. */
+const OTHER_ROWS_MAY_SOLVE: ReadonlySet<string> = new Set(
+  (
+    [
+      "missing_weight",
+      "package_size_conflict",
+      "package_size_disputed",
+      "drained_weight_unknown",
+      "stock_yield_unknown",
+    ] satisfies PricePerKgReason[]
+  ).map((reason) => PRICE_PER_KG_REASON_TEXT[reason]),
+);
+
+/** Forbeholdet når varen ikke er slått opp: da kan den likevel ha en brukbar pris når den lagres (#665). */
+export const UNCHECKED_ROWS_CAVEAT =
+  "gjelder bare radene søket fant; alle butikkene hentes når prisen lagres, så varen kan likevel være brukbar";
 
 /**
  * Kandidatene, der de mest aktuelle er regnet av alle radene for strekkoden (`storesComplete`), som når
  * prisen lagres. Søket gir bare rader som passer søkeordet og har pris, mens den avrente vekten kan stå på en
- * rad som mangler (#807, #810). Varer butikkene er uenige om, slås opp først. Er kvoten brukt opp, eller
- * feiler et oppslag, vises varen slik søket ga den.
+ * rad som mangler (#807, #810). Varer uten kilopris slås opp når en annen rad kan ha det som mangler (#665). Er
+ * kvoten brukt opp, eller feiler et oppslag, vises varen slik søket ga den, med forbehold når den mangler pris.
  */
 export async function rankCompletedCandidates(
   searches: readonly PriceTermResult[],
@@ -458,14 +495,21 @@ export async function rankCompletedCandidates(
   retrievedAt: string = new Date().toISOString(),
 ): Promise<PriceCandidate[]> {
   const ranked = rankPriceCandidates(searches, ctx, retrievedAt);
-  const isDisputed = ({ notConvertibleReason }: PriceCandidate): boolean =>
-    notConvertibleReason === PRICE_PER_KG_REASON_TEXT.package_size_disputed;
+  const isUnresolved = ({ notConvertibleReason }: PriceCandidate): boolean =>
+    notConvertibleReason !== null && OTHER_ROWS_MAY_SOLVE.has(notConvertibleReason);
+  const withCaveat = (candidate: PriceCandidate): PriceCandidate =>
+    isUnresolved(candidate) && !candidate.storesComplete
+      ? {
+          ...candidate,
+          notConvertibleReason: `${candidate.notConvertibleReason} (${UNCHECKED_ROWS_CAVEAT})`,
+        }
+      : candidate;
+  const mostRelevant = (candidates: readonly PriceCandidate[]): string[] =>
+    candidates.flatMap(({ ean }) => ean ?? []).slice(0, MAX_BARCODE_LOOKUPS);
   const wanted = [
-    ...ranked.filter(isDisputed),
-    ...ranked.filter((candidate) => !isDisputed(candidate)),
-  ]
-    .flatMap(({ ean }) => ean ?? [])
-    .slice(0, MAX_BARCODE_LOOKUPS);
+    ...mostRelevant(ranked.filter(({ nokPerKg }) => nokPerKg !== null)),
+    ...mostRelevant(ranked.filter(isUnresolved)),
+  ];
   const lookups: Array<Promise<[string, KassalappProduct[]]>> = [];
   for (const ean of wanted) {
     if (source.takeCall() > 0) break;
@@ -476,7 +520,7 @@ export async function rankCompletedCandidates(
       lookup.status === "fulfilled" && lookup.value[1].length > 0 ? [lookup.value] : [],
     ),
   );
-  if (rowsByEan.size === 0) return ranked;
+  if (rowsByEan.size === 0) return ranked.map(withCaveat);
   const completed = searches.map((search) => {
     const eans = new Set(search.products.map(({ ean }) => ean?.trim() ?? ""));
     const known = new Set(search.products.map(({ id }) => id));
@@ -489,7 +533,7 @@ export async function rankCompletedCandidates(
   return rankPriceCandidates(completed, ctx, retrievedAt).map((candidate) =>
     candidate.ean && rowsByEan.has(candidate.ean)
       ? { ...candidate, storesComplete: true }
-      : candidate,
+      : withCaveat(candidate),
   );
 }
 
@@ -663,14 +707,14 @@ const storeName = (row: PriceObservation): string => row.store ?? "ukjent butikk
  * og en pris langt fra de andre tyder på feil vare.
  */
 function sameItemProblem(
-  fresh: readonly PriceObservation[],
+  counted: readonly PriceObservation[],
   typical: PriceObservation,
   codeOf: ReadonlyMap<PriceObservation, string>,
   perEdibleKg: (row: PriceObservation) => number,
 ): string | null {
   const codeByStore = new Map<string, string>();
   const { lo, hi } = priceBandLimits(perEdibleKg(typical));
-  for (const row of fresh) {
+  for (const row of counted) {
     const code = codeOf.get(row)!;
     const other = codeByStore.get(storeName(row));
     if (other !== undefined && other !== code) {
@@ -687,7 +731,7 @@ function sameItemProblem(
 
 /**
  * Regner ut en prisversjon fra varene agenten valgte. Alle kodene hentes på nytt fra Kassalapp, og
- * butikken i midten blant de med fersk pris gjelder for varen, også når varen har flere koder (#639).
+ * butikken i midten gjelder for varen (`typicalAmongCounted`), også når varen har flere koder (#639).
  * Første vare er hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
  *
  * Butikker og varer sammenlignes på pris per spiselig kilo (issue #645): samme egg kan stå per stykk i én
@@ -710,6 +754,7 @@ export async function observePrice(
     const label = codes.join("+");
     const rows: PriceObservation[] = [];
     const codeOf = new Map<PriceObservation, string>();
+    const storeTypes = new Map<PriceObservation, StoreType>();
     for (const code of codes) {
       const fetched = await fetchCode(code, input);
       if (!fetched.ok) return fetched;
@@ -722,7 +767,11 @@ export async function observePrice(
           input.ctx,
           input.retrievedAt,
         );
-        return row ? [{ ...row, ean: isEan(code) ? row.ean : null, itemForm }] : [];
+        if (!row) return [];
+        const observation = { ...row, ean: isEan(code) ? row.ean : null, itemForm };
+        codeOf.set(observation, code);
+        storeTypes.set(observation, storeTypeOf(product));
+        return [observation];
       });
       if (priced.length === 0) {
         const named = isEan(code) ? `strekkode ${code}` : `kode ${code}`;
@@ -735,22 +784,22 @@ export async function observePrice(
             : `Fant ingen vare med ${named} i Kassalapp.`,
         );
       }
-      for (const row of priced) codeOf.set(row, code);
       rows.push(...priced);
       const leftOut = leftOutStoresNote(code, products, input.ctx);
       if (leftOut) notes.push(leftOut);
     }
-    const { typical, fresh, outdated } = typicalAmongFresh(
-      rows,
-      (row) => row.sourcePriceDate,
-      perEdibleKg,
-    );
+    const storeType = (row: PriceObservation): StoreType => storeTypes.get(row)!;
+    const { typical, counted, outdated, notGrocery } = typicalAmongCounted(rows, {
+      priceDate: (row) => row.sourcePriceDate,
+      storeType,
+      price: perEdibleKg,
+    });
     if (!typical) return invalidLookup(`Fant ingen pris for ${label} i Kassalapp.`);
     if (codes.length > 1) {
-      const mismatch = sameItemProblem(fresh, typical, codeOf, perEdibleKg);
+      const mismatch = sameItemProblem(counted, typical, codeOf, perEdibleKg);
       if (mismatch) return invalidLookup(mismatch);
-      const counted = fresh.map((row) => `${storeName(row)} «${row.productName}» ${row.nokPerKg}`);
-      notes.push(`Butikkene prisen for ${label} er valgt blant (kr/kg): ${counted.join(", ")}.`);
+      const stores = counted.map((row) => `${storeName(row)} «${row.productName}» ${row.nokPerKg}`);
+      notes.push(`Butikkene prisen for ${label} er valgt blant (kr/kg): ${stores.join(", ")}.`);
     } else if (!isEan(label)) {
       notes.push(
         `«${typical.productName}» har ikke strekkode, så prisen gjelder bare ${storeName(typical)}.`,
@@ -768,11 +817,22 @@ export async function observePrice(
     }
     typicalPerItem.push({
       ...typical,
-      sourceStoreCount: new Set(fresh.map((row) => row.store)).size,
+      sourceStoreCount: new Set(counted.map((row) => row.store)).size,
     });
     if (outdated.length > 0) {
       const stores = outdated.map((row) => `${storeName(row)} (${dateOnly(row.sourcePriceDate)})`);
       notes.push(`Butikker med gammel pris teller ikke med for ${label}: ${stores.join(", ")}.`);
+    }
+    if (notGrocery.length > 0) {
+      const stores = notGrocery.map((row) => `${storeName(row)} (${storeType(row)})`);
+      notes.push(
+        `Butikker utenfor dagligvare teller ikke med for ${label}, for varen har fersk pris i dagligvare: ${stores.join(", ")}.`,
+      );
+    }
+    if (storeType(typical) !== "dagligvare") {
+      notes.push(
+        `Ingen dagligvarebutikk har en fersk, brukbar pris for ${label}. Prisen er fra ${storeName(typical)} (${storeType(typical)}) og kan avvike fra det folk vanligvis betaler; velg helst en vare med fersk pris i dagligvare.`,
+      );
     }
     if (isOldPrice(typical.sourcePriceDate, input.retrievedAt)) {
       notes.push(
