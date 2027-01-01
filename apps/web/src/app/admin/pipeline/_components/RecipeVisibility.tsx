@@ -8,17 +8,21 @@ import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 export function VisibilityButton({
   action,
   candidateId,
+  hiddenAt,
   hint,
   children,
 }: {
   action: (formData: FormData) => Promise<void>;
   candidateId: string;
+  /** Skjulingen siden viser. Er oppskriften skjult på nytt etterpå, blir den stående skjult. */
+  hiddenAt?: string;
   hint?: string;
   children: ReactNode;
 }) {
   return (
     <form action={action} className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
       <input type="hidden" name="candidateId" value={candidateId} />
+      {hiddenAt ? <input type="hidden" name="hiddenAt" value={hiddenAt} /> : null}
       <FormBusyIndicator />
       <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
         {children}

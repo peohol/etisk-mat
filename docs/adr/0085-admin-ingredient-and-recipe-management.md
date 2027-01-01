@@ -83,6 +83,8 @@ oppskriften ble vist igjen. Nå gjelder dette:
   tilstanden og skriver en linje i `recipe_visibility_audit` i samme transaksjon. Historikken kan bare få nye linjer.
 - En permanent sletting kan ikke angres, heller ikke ved å skjule oppskriften på nytt. Før ble den da til «skjult» og
   kunne vises igjen. Samme valg en gang til endrer ingenting.
+- «Vis oppskriften igjen» gjelder skjulingen redaktøren så. Er oppskriften vist og skjult på nytt imens, blir den stående
+  skjult, og siden sier fra.
 - Oppskriftssiden i admin sier om oppskriften er synlig, skjult eller slettet, og har «Skjul oppskriften» og «Vis
   oppskriften igjen». Ingen av dem rører oppskriften.
 - En skjult oppskrift kommer tilbake i den versjonen som alt var godkjent og synlig, så det kreves ingen ny kontroll. En

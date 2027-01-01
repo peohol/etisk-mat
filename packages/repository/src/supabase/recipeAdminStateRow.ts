@@ -30,6 +30,8 @@ export interface SetRecipeVisibilityArgs {
   p_action: RecipeVisibilityAction;
   p_actor: string | null;
   p_note: string | null;
+  /** Skjulingen redaktøren så. Brukes bare når oppskriften skal vises igjen. */
+  p_hidden_at: string | null;
 }
 
 /**

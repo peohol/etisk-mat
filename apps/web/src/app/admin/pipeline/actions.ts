@@ -4,7 +4,12 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { loadRecipeDataGaps } from "@/data/recipe-readiness";
-import { RecipeReviewDecisionType, hasServingRole, openBlockerIssues } from "@etisk-mat/domain";
+import {
+  RecipeReviewDecisionType,
+  hasServingRole,
+  openBlockerIssues,
+  type RecipeVisibilityRequest,
+} from "@etisk-mat/domain";
 import {
   buildRecipeReviewDecision,
   isCandidateAwaitingReview,
@@ -110,11 +115,21 @@ export async function makeRecipeLive(formData: FormData): Promise<void> {
   });
 }
 
+/** Er oppskriften slettet permanent, sier siden det selv. */
+const VISIBILITY_REFUSAL_STATUS = {
+  deleted: "live_changed",
+  stale: "live_stale",
+  no_database: "live_nostore",
+} as const;
+
 /**
  * Skjul en oppskrift som vises på nettstedet, eller vis den igjen (#612). Å vise den igjen henter tilbake versjonen som
  * alt var godkjent og synlig. En nyere versjon må fortsatt gjennom «Gjør synlig» og kravene der (ADR 0190).
  */
-async function changeVisibility(formData: FormData, action: "hide" | "restore"): Promise<never> {
+async function changeVisibility(
+  formData: FormData,
+  request: RecipeVisibilityRequest,
+): Promise<never> {
   await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const recipe = loadCandidateRecipe(candidateId);
@@ -122,8 +137,8 @@ async function changeVisibility(formData: FormData, action: "hide" | "restore"):
   // Siden viser selv om oppskriften nå er synlig, skjult eller slettet, så den trenger bare å vite om noe gikk galt.
   let status = "live_error";
   try {
-    const change = await changeRecipeVisibility(recipe.slug, action);
-    status = !change.ok && change.code === "no_database" ? "live_nostore" : "live_changed";
+    const change = await changeRecipeVisibility(recipe.slug, request);
+    status = change.ok ? "live_changed" : VISIBILITY_REFUSAL_STATUS[change.code];
   } catch (error) {
     console.error(`[synlighet] kunne ikke endre «${recipe.slug}»:`, error);
   }
@@ -131,11 +146,14 @@ async function changeVisibility(formData: FormData, action: "hide" | "restore"):
 }
 
 export async function hideRecipe(formData: FormData): Promise<void> {
-  await changeVisibility(formData, "hide");
+  await changeVisibility(formData, { action: "hide" });
 }
 
 export async function showRecipeAgain(formData: FormData): Promise<void> {
-  await changeVisibility(formData, "restore");
+  await changeVisibility(formData, {
+    action: "restore",
+    hiddenAt: String(formData.get("hiddenAt") ?? ""),
+  });
 }
 
 /** Angre en beslutning: legg kandidaten tilbake i køen (sletter Supabase-raden for kandidaten). */

@@ -25,13 +25,16 @@ from recipe_admin_state s
 where not exists (select 1 from recipe_visibility_audit a where a.recipe_slug = s.recipe_slug);
 
 -- Den ene veien til å endre synligheten. En permanent sletting kan ikke angres, heller ikke ved å skjule på nytt.
--- Samme valg en gang til endrer ingenting og gir ingen ny linje i historikken.
+-- Samme valg en gang til endrer ingenting og gir ingen ny linje i historikken. `p_hidden_at` er skjulingen redaktøren så
+-- da siden ble åpnet: er oppskriften vist og skjult på nytt imens, blir den nye skjulingen stående.
 create or replace function set_recipe_visibility(
-  p_slug text, p_action text, p_actor text, p_note text
+  p_slug text, p_action text, p_actor text, p_note text, p_hidden_at timestamptz
 ) returns jsonb
 language plpgsql set search_path = public, pg_temp as $$
 declare
   v_current text;
+  v_changed_at timestamptz;
+  v_now timestamptz;
   v_next text;
 begin
   if p_action is null or p_action not in ('hide', 'restore', 'delete') then
@@ -41,7 +44,9 @@ begin
 
   -- En synlig oppskrift har ingen rad å låse, så låsen gjelder adressen.
   perform pg_advisory_xact_lock(hashtextextended('recipe_visibility:' || p_slug, 0));
-  select state into v_current from recipe_admin_state where recipe_slug = p_slug;
+  -- Settes etter låsen, så historikken står i den rekkefølgen endringene skjedde.
+  v_now := clock_timestamp();
+  select state, updated_at into v_current, v_changed_at from recipe_admin_state where recipe_slug = p_slug;
 
   if v_current is not distinct from v_next then
     return jsonb_build_object('ok', true, 'changed', false);
@@ -50,16 +55,22 @@ begin
     return jsonb_build_object('ok', false, 'code', 'deleted');
   end if;
 
+  -- Klientene kan ha tidspunktet i hele millisekunder.
+  if p_action = 'restore'
+    and date_trunc('milliseconds', p_hidden_at) is distinct from date_trunc('milliseconds', v_changed_at) then
+    return jsonb_build_object('ok', false, 'code', 'stale');
+  end if;
+
   if v_next is null then
     delete from recipe_admin_state where recipe_slug = p_slug;
   else
-    insert into recipe_admin_state (recipe_slug, state, reviewed_by, note)
-    values (p_slug, v_next, p_actor, p_note)
+    insert into recipe_admin_state (recipe_slug, state, reviewed_by, note, updated_at)
+    values (p_slug, v_next, p_actor, p_note, v_now)
     on conflict (recipe_slug) do update
-      set state = excluded.state, reviewed_by = excluded.reviewed_by, note = excluded.note, updated_at = now();
+      set state = excluded.state, reviewed_by = excluded.reviewed_by, note = excluded.note, updated_at = v_now;
   end if;
-  insert into recipe_visibility_audit (recipe_slug, event, reviewed_by, note)
-  values (p_slug, coalesce(v_next, 'restored'), p_actor, p_note);
+  insert into recipe_visibility_audit (recipe_slug, event, reviewed_by, note, recorded_at)
+  values (p_slug, coalesce(v_next, 'restored'), p_actor, p_note, v_now);
   return jsonb_build_object('ok', true, 'changed', true);
 end $$;
 
@@ -69,16 +80,16 @@ declare
   grantee text;
 begin
   revoke all on recipe_visibility_audit from public;
-  revoke all on function set_recipe_visibility(text, text, text, text) from public;
+  revoke all on function set_recipe_visibility(text, text, text, text, timestamptz) from public;
   foreach grantee in array array['anon', 'authenticated'] loop
     if to_regrole(grantee) is not null then
       execute format('revoke all on recipe_visibility_audit from %I', grantee);
-      execute format('revoke all on function set_recipe_visibility(text, text, text, text) from %I', grantee);
+      execute format('revoke all on function set_recipe_visibility(text, text, text, text, timestamptz) from %I', grantee);
     end if;
   end loop;
   if to_regrole('service_role') is not null then
     revoke all on recipe_visibility_audit from service_role;
     grant select, insert on recipe_visibility_audit to service_role;
-    grant execute on function set_recipe_visibility(text, text, text, text) to service_role;
+    grant execute on function set_recipe_visibility(text, text, text, text, timestamptz) to service_role;
   end if;
 end $$;

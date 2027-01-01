@@ -154,6 +154,10 @@ function LiveStatusBanner({ status }: { status?: string }) {
       tone: amber,
       text: "Databasen er ikke tilgjengelig i dette miljøet, så ingenting ble endret.",
     },
+    live_stale: {
+      tone: amber,
+      text: "Oppskriften er skjult på nytt siden du åpnet siden, så den ble ikke vist. Se historikken under før du viser den igjen.",
+    },
     live_withdrawn: {
       tone: amber,
       text: "Oppskriften er skjult eller slettet, og ble ikke gjort synlig.",
@@ -489,7 +493,7 @@ export default async function AdminRecipeReviewPage({
           <LiveStatusBanner status={status} />
           {catalogVisibility?.withdrawn ? (
             <div className="mt-1 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              {catalogVisibility.withdrawn === "deleted" ? (
+              {catalogVisibility.withdrawn.state === "deleted" ? (
                 <>
                   <p className="font-medium">Oppskriften er slettet permanent.</p>
                   <p className="mt-1">Den vises ikke på nettstedet og kan ikke vises igjen.</p>
@@ -505,7 +509,11 @@ export default async function AdminRecipeReviewPage({
                       ? " En nyere versjon finnes, og kan vises etterpå."
                       : ""}
                   </p>
-                  <VisibilityButton action={showRecipeAgain} candidateId={candidateId}>
+                  <VisibilityButton
+                    action={showRecipeAgain}
+                    candidateId={candidateId}
+                    hiddenAt={catalogVisibility.withdrawn.hiddenAt}
+                  >
                     Vis oppskriften igjen
                   </VisibilityButton>
                 </>

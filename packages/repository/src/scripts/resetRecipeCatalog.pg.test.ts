@@ -130,7 +130,9 @@ describe.skipIf(!DATABASE_URL)(
             now,
           ],
         );
-        await pool.query(`select set_recipe_visibility($1, 'hide', null, null)`, [recipeSlug]);
+        await pool.query(`select set_recipe_visibility($1, 'hide', null, null, null)`, [
+          recipeSlug,
+        ]);
         await pool.query(
           `insert into recipe_overrides (recipe_id, ingredients) values ($1, '[]'::jsonb)`,
           [recipeSlug],

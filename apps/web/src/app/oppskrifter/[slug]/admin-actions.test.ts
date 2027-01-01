@@ -299,7 +299,9 @@ describe("setRecipeVisibilityAction (#612)", () => {
 
   it("sier fra når oppskriften er slettet permanent, og når lagringen svikter", async () => {
     store.visibilityAnswer = { ok: false, code: "deleted" };
-    expect(await setRecipeVisibilityAction({ slug: "testrett", action: "restore" })).toMatchObject({
+    expect(
+      await setRecipeVisibilityAction({ slug: "testrett", action: "restore", hiddenAt: TS }),
+    ).toMatchObject({
       ok: false,
       error: expect.stringContaining("slettet permanent"),
     });

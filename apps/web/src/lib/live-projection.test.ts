@@ -36,7 +36,10 @@ describe("å skrive en oppskrift til nettstedet", () => {
   });
 
   it("sier ikke at en skjult eller slettet oppskrift er synlig, og skriver den ikke (#612)", async () => {
-    visibility.mockResolvedValue({ hidden: new Set(["suppe"]), deleted: new Set(["egg"]) });
+    visibility.mockResolvedValue({
+      hidden: new Map([["suppe", "2027-01-01T00:00:00Z"]]),
+      deleted: new Set(["egg"]),
+    });
     expect(await show("recipe-suppe")).toBe("live_withdrawn");
     expect(await show("recipe-egg")).toBe("live_withdrawn");
     expect(project).not.toHaveBeenCalled();

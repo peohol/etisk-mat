@@ -32,10 +32,20 @@ export type RecipeAdminState = z.infer<typeof RecipeAdminState>;
 export const RecipeVisibilityAction = z.enum(["hide", "restore", "delete"]);
 export type RecipeVisibilityAction = z.infer<typeof RecipeVisibilityAction>;
 
-/** Utfallet av en handling. `changed` er false når oppskriften alt var slik redaktøren ville ha den. */
+/**
+ * Det redaktøren ber om. Å vise igjen gjelder skjulingen redaktøren så (`hiddenAt`), så en gammel side ikke opphever en
+ * nyere skjuling.
+ */
+export type RecipeVisibilityRequest =
+  { action: Exclude<RecipeVisibilityAction, "restore"> } | { action: "restore"; hiddenAt: string };
+
+/**
+ * Utfallet av en handling. `changed` er false når oppskriften alt var slik redaktøren ville ha den. Avslag: den er slettet
+ * permanent (`deleted`), eller skjult på nytt siden redaktøren så den (`stale`).
+ */
 export const RecipeVisibilityChange = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(true), changed: z.boolean() }),
-  z.object({ ok: z.literal(false), code: z.literal("deleted") }),
+  z.object({ ok: z.literal(false), code: z.enum(["deleted", "stale"]) }),
 ]);
 export type RecipeVisibilityChange = z.infer<typeof RecipeVisibilityChange>;
 
@@ -52,7 +62,8 @@ export type RecipeVisibilityAuditEntry = z.infer<typeof RecipeVisibilityAuditEnt
 
 /** Skjulte og slettede slugs utledet fra overleggene – brukt til å filtrere offentlige visninger. */
 export interface RecipeVisibilityIndex {
-  hidden: ReadonlySet<string>;
+  /** Når hver skjulte oppskrift ble skjult, per slug. */
+  hidden: ReadonlyMap<string, string>;
   deleted: ReadonlySet<string>;
 }
 
@@ -60,11 +71,11 @@ export interface RecipeVisibilityIndex {
 export function buildRecipeVisibilityIndex(
   states: readonly RecipeAdminState[],
 ): RecipeVisibilityIndex {
-  const hidden = new Set<string>();
+  const hidden = new Map<string, string>();
   const deleted = new Set<string>();
   for (const state of states) {
     if (state.state === "deleted") deleted.add(state.recipeSlug);
-    else hidden.add(state.recipeSlug);
+    else hidden.set(state.recipeSlug, state.updatedAt);
   }
   return { hidden, deleted };
 }

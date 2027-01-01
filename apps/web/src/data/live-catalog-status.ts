@@ -2,7 +2,6 @@ import {
   isRecipeSlugVisible,
   type CatalogReadiness,
   type RecipeVisibilityIndex,
-  type RecipeVisibilityState,
 } from "@etisk-mat/domain";
 import { loadCatalogReadiness, type CatalogReadinessLookup } from "@etisk-mat/repository";
 import { findPipelineDir, type PipelineCandidateView } from "./pipeline-admin";
@@ -36,8 +35,8 @@ export interface CatalogVisibility {
   includes: string[];
   /** Ligger oppskriften i den live katalogen (Supabase) nå? Se også `withdrawn`. */
   isLive: boolean;
-  /** Har redaktøren skjult eller slettet den? Da ser ingen den, uansett hva som ellers gjelder. */
-  withdrawn?: RecipeVisibilityState;
+  /** Har redaktøren skjult (når) eller slettet den? Da ser ingen den, uansett hva som ellers gjelder. */
+  withdrawn?: { state: "hidden"; hiddenAt: string } | { state: "deleted" };
   /** Er den synlig i en eldre versjon enn den som er ferdig nå? */
   hasNewVersion: boolean;
 }
@@ -61,6 +60,7 @@ export async function loadCatalogVisibility(recipeFixtureId: string): Promise<Ca
   const readiness = readinessOf(recipeFixtureId);
   const live = await loadLiveCatalog();
   const slug = slugOf(recipeFixtureId) ?? "";
+  const hiddenAt = live.visibility.hidden.get(slug);
   return {
     status: readiness.status,
     waitingFor: subRecipesBlocking(readiness).map(titleOf),
@@ -74,9 +74,9 @@ export async function loadCatalogVisibility(recipeFixtureId: string): Promise<Ca
     isLive: live.versions.has(recipeFixtureId),
     hasNewVersion: isNewer(updatedAtOf(recipeFixtureId), live.versions.get(recipeFixtureId)),
     ...(live.visibility.deleted.has(slug)
-      ? { withdrawn: "deleted" as const }
-      : live.visibility.hidden.has(slug)
-        ? { withdrawn: "hidden" as const }
+      ? { withdrawn: { state: "deleted" as const } }
+      : hiddenAt !== undefined
+        ? { withdrawn: { state: "hidden" as const, hiddenAt } }
         : {}),
   };
 }

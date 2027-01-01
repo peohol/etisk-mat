@@ -3,6 +3,7 @@ import {
   RecipeVisibilityChange,
   type RecipeAdminState,
   type RecipeVisibilityAuditEntry,
+  type RecipeVisibilityRequest,
 } from "@etisk-mat/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -28,19 +29,21 @@ export class SupabaseRecipeAdminStateRepository {
     return new SupabaseRecipeAdminStateRepository(createSupabaseRecipeAdminStateStore(client));
   }
 
-  /** Skjul, vis igjen eller slett permanent. En permanent sletting kan ikke angres, og gir `ok: false`. */
-  async change(input: {
-    slug: string;
-    action: RecipeVisibilityAction;
-    actor?: string | undefined;
-    note?: string | undefined;
-  }): Promise<RecipeVisibilityChange> {
+  /** Skjul, vis igjen eller slett permanent. Avslagene står i `RecipeVisibilityChange`. */
+  async change(
+    input: RecipeVisibilityRequest & {
+      slug: string;
+      actor?: string | undefined;
+      note?: string | undefined;
+    },
+  ): Promise<RecipeVisibilityChange> {
     return RecipeVisibilityChange.parse(
       await this.store.change({
         p_slug: input.slug,
         p_action: RecipeVisibilityAction.parse(input.action),
         p_actor: input.actor ?? null,
         p_note: input.note ?? null,
+        p_hidden_at: input.action === "restore" ? input.hiddenAt : null,
       }),
     );
   }

@@ -18,7 +18,7 @@ import {
   type RecipeIngredient,
   type RecipeOverride,
   type RecipeStep,
-  type RecipeVisibilityAction,
+  type RecipeVisibilityRequest,
   type StepKind,
 } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
@@ -493,7 +493,7 @@ export async function saveRecipeAdminEdits(
     // Innsendingen står uansett; skjulingen er best-effort og rapporteres ærlig i svaret.
     const hidden = await changeRecipeVisibility(
       payload.slug,
-      "hide",
+      { action: "hide" },
       "Skjult automatisk: venter på innhenting av ny ingrediens.",
     ).then(
       (change) => change.ok,
@@ -697,24 +697,23 @@ export async function undoLastRecipeEdit(input: {
   return { ok: true };
 }
 
+const VISIBILITY_REFUSAL = {
+  deleted: "Oppskriften er slettet permanent og kan ikke endres.",
+  stale: "Oppskriften er skjult på nytt siden du åpnet siden. Sjekk den før du viser den igjen.",
+  no_database: "Databasen er ikke tilgjengelig i dette miljøet.",
+} as const;
+
 /** Skjul, vis igjen eller slett en oppskrift – admin-valgene nederst på oppskriftssiden (ADR 0085). */
-export async function setRecipeVisibilityAction(input: {
-  slug: string;
-  action: RecipeVisibilityAction;
-}): Promise<AdminActionResult> {
+export async function setRecipeVisibilityAction({
+  slug: rawSlug,
+  ...request
+}: RecipeVisibilityRequest & { slug: string }): Promise<AdminActionResult> {
   await assertAdminAction();
-  const slug = input.slug.trim();
+  const slug = rawSlug.trim();
   if (!slug) return { ok: false, error: "Ugyldig oppskrift." };
   try {
-    const change = await changeRecipeVisibility(slug, input.action);
-    if (change.ok) return { ok: true };
-    return {
-      ok: false,
-      error:
-        change.code === "deleted"
-          ? "Oppskriften er slettet permanent og kan ikke endres."
-          : "Databasen er ikke tilgjengelig i dette miljøet.",
-    };
+    const change = await changeRecipeVisibility(slug, request);
+    return change.ok ? { ok: true } : { ok: false, error: VISIBILITY_REFUSAL[change.code] };
   } catch {
     return { ok: false, error: "Klarte ikke å lagre valget. Prøv igjen." };
   }

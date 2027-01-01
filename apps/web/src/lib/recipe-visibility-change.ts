@@ -1,9 +1,9 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import type {
-  RecipeVisibilityAction,
   RecipeVisibilityAuditEntry,
   RecipeVisibilityChange,
+  RecipeVisibilityRequest,
 } from "@etisk-mat/domain";
 import { getRecipeAdminStateRepository } from "@/lib/supabase/recipe-admin-state";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -31,12 +31,12 @@ export function revalidateRecipe(slug: string): void {
  */
 export async function changeRecipeVisibility(
   slug: string,
-  action: RecipeVisibilityAction,
+  request: RecipeVisibilityRequest,
   note?: string,
 ): Promise<RecipeVisibilityChange | { ok: false; code: "no_database" }> {
   const repo = getRecipeAdminStateRepository();
   if (!repo) return { ok: false, code: "no_database" };
-  const result = await repo.change({ slug, action, actor: await adminActor(), note });
+  const result = await repo.change({ ...request, slug, actor: await adminActor(), note });
   revalidateRecipe(slug);
   return result;
 }

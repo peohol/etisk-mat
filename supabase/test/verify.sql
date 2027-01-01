@@ -73,7 +73,7 @@ declare
     'approve_image_candidate(uuid, text, text, text, text)',
     'reject_image_candidate(uuid, text, text)',
     'review_recipe_menu_facts(uuid, boolean, uuid, text, text)',
-    'set_recipe_visibility(text, text, text, text)',
+    'set_recipe_visibility(text, text, text, text, timestamptz)',
     'agent_oauth_issue(uuid, text, text, text)',
     'agent_oauth_exchange(text, text, text, text, text, text, text)',
     'agent_oauth_refresh(text, text, text, text)',

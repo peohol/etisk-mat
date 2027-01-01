@@ -22,13 +22,21 @@ describe("SupabaseRecipeAdminStateRepository", () => {
     const { repo, calls } = repository();
     await repo.change({ slug: "tzatziki", action: "hide", actor: "redaktør" });
     expect(calls).toEqual([
-      { p_slug: "tzatziki", p_action: "hide", p_actor: "redaktør", p_note: null },
+      {
+        p_slug: "tzatziki",
+        p_action: "hide",
+        p_actor: "redaktør",
+        p_note: null,
+        p_hidden_at: null,
+      },
     ]);
   });
 
   it("gir avslaget videre, og godtar ikke et svar den ikke kjenner", async () => {
     const refused = repository({ change: async () => ({ ok: false, code: "deleted" }) });
-    expect(await refused.repo.change({ slug: "x", action: "restore" })).toEqual({
+    expect(
+      await refused.repo.change({ slug: "x", action: "restore", hiddenAt: "2027-01-01T00:00:00Z" }),
+    ).toEqual({
       ok: false,
       code: "deleted",
     });

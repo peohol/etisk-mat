@@ -19,7 +19,10 @@ const liveCatalog = (
   { hidden = [], deleted = [] }: { hidden?: string[]; deleted?: string[] } = {},
 ): LiveCatalog => ({
   versions: new Map(Object.entries(versions)),
-  visibility: { hidden: new Set(hidden), deleted: new Set(deleted) },
+  visibility: {
+    hidden: new Map(hidden.map((id) => [id, "2027-01-01T00:00:00Z"])),
+    deleted: new Set(deleted),
+  },
 });
 
 describe("selectPublishedNotLive", () => {
