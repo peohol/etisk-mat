@@ -72,8 +72,8 @@ export const portionFacts = (
 
 /**
  * Hvorfor en vurdering ikke kan brukes, eller `null`. `after` er oppskriften med vurderingen, og `facts` tallene for den.
- * Kildens antall står når det er innenfor. Ellers gjelder det nærmeste som er det, og finnes ikke det, velger agenten. Hvert
- * avvik må være godtatt ved navn. Repo-eier har gitt agentene lov til å velge et annet antall enn kilden (ADR 20270101-h4x4).
+ * Et annet antall enn kildens må være det `suggestedServings` gir. Kildens antall kan alltid stå, men hvert avvik må være
+ * godtatt ved navn. Repo-eier har gitt agentene lov til å velge et annet antall enn kilden (ADR 20270101-h4x4).
  */
 export function portionDecisionProblem(after: Recipe, facts: PortionEnergy): string | null {
   const { source = {}, review } = after.portions ?? {};
@@ -83,10 +83,10 @@ export function portionDecisionProblem(after: Recipe, facts: PortionEnergy): str
     if (!portion)
       return `For lite av energien i retten er kjent til å velge et annet antall enn kildens (${stated}).`;
     const nearest = suggestedServings({ ...portion, servings: stated });
-    if (nearest?.accepted.length === 0 && nearest.servings !== after.servings)
-      return nearest.servings === stated
-        ? `Kildens antall (${stated}) gir en vanlig porsjon, så det skal beholdes.`
-        : `Kilden oppgir ${stated}. Det nærmeste antallet som gir en vanlig porsjon, er ${nearest.servings}.`;
+    if (!nearest || nearest.servings === stated)
+      return `Behold kildens antall (${stated}). Ikke noe annet antall gir en vanligere porsjon.`;
+    if (nearest.servings !== after.servings)
+      return `Kilden oppgir ${stated}. Skal antallet endres, må det være ${nearest.servings}.`;
   }
   const signals = portion ? portionSignals(portion) : [];
   const unused = review?.accepted?.signals.filter((signal) => !signals.includes(signal)) ?? [];

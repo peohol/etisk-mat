@@ -41,7 +41,8 @@ nærmeste hele antallet som er det. 28 av 38 retter beholder antallet.
   åpnes når de andre problemene i oppskriften er avgjort, så alt tas i bruk i én ny kjøring.
 - Koden avviser et annet antall enn kildens når kildens er innenfor. Er det utenfor, godtar
   den bare det nærmeste antallet som er innenfor. Repo-eier ga agentene lov til dette i alle nye oppskrifter 01.01.2027
-  («Ja, fra nå av»). Finnes det ikke noe slikt antall, velger agenten, og kontrolløren vurderer begrunnelsen.
+  («Ja, fra nå av»). Finnes det ikke noe slikt antall, går de øvre
+  grensene foran (punkt 3 i referansene), og kontrolløren vurderer begrunnelsen for avviket.
 - De ni oppskriftene i filene som ikke er på nettstedet, må vurderes før de kan vises.
 - `servingsNotInSource`, `servingsEstimateApproved` og `servingsRange` brukes fortsatt. Oppryddingen er #1034.
 - `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert. Et nytt antall er en ny versjon av
