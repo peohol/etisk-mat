@@ -193,7 +193,7 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    pakningsstørrelser. `searches` viser antall treff per ord, og `matchedTerms` hvilke ord som fant hver
    vare. Svaret har én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikkene og
    prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
-   (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist. «Uvanlig kilopris» betyr at
+   (økologisk, barnemat, pris fra grossist …). Hverdagsvarer står først, varer med flagg sist. «Uvanlig kilopris» betyr at
    varen ligger mer enn 20 ganger over eller under de andre treffene, oftest fordi kilden har feil
    pakningsstørrelse. Varer der pakningsvekten strider mot navnet, eller prisen er en plassholder
    (nøyaktig 1000 kr), får ingen kr/kg, og `notConvertibleReason` sier hvorfor.
@@ -203,7 +203,10 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    Varer uten pris vises ikke. `lookupCode` er koden varen velges med: strekkoden, ellers Kassalapps id og
    butikken (`5103@JOKER_NO`). `shortCode` er butikkens korte kode, bare til opplysning.
    `priceDate` er når Kassalapp sist så prisen. Butikker med pris mer enn 90 dager eldre enn den nyeste
-   (`outdated: true`) teller ikke med i butikken i midten. Flagget «gammel pris» betyr at ingen butikk har
+   teller ikke med i butikken i midten. Har varen fersk pris i dagligvare, teller heller ikke grossister, restsalg og
+   spesialbutikker (`storeType`). `notCountedReason` sier hvorfor en butikk ikke teller med. Flagget «ingen fersk pris i
+   dagligvare» betyr at prisen er fra en annen type butikk: let etter en tilsvarende vare uten flagget
+   ([ADR 20270101-vjbr](../adr/20270101-vjbr-dagligvarepris-foran-grossist-og-restsalg-i-prissoket.md)). Flagget «gammel pris» betyr at ingen butikk har
    fersk pris: let først etter en tilsvarende vare med ferskere pris. Finnes ingen, bruk varen likevel;
    koden justerer da prisen med SSBs prisindeks. En vare med «for gammel pris» (over tre år) kan ikke være
    hovedvare, og utelates fra «typisk spenn».
@@ -232,8 +235,8 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
    `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to, og
-   hvert søk opptil fem oppslag på strekkode). Kandidater med `storesComplete: false` er bare regnet av
-   søketreffene, så kiloprisen kan bli en annen når prisen lagres.
+   hvert søk opptil ti oppslag på strekkode). Kandidater med `storesComplete: false` er bare regnet av
+   søketreffene, så kiloprisen kan bli en annen når prisen lagres, og en vare uten kilopris kan likevel være brukbar.
    Er grensen nådd, sier svaret hvor mange sekunder du må vente.
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den

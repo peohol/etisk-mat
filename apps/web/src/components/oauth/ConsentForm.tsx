@@ -10,9 +10,13 @@ import type { ConsentAnswer } from "@/lib/oauth/server";
  */
 export function ConsentForm({
   onAnswer,
+  extra,
 }: {
-  onAnswer: (approved: boolean) => Promise<ConsentAnswer>;
+  onAnswer: (approved: boolean, extraApproved: boolean) => Promise<ConsentAnswer>;
+  /** En tillatelse til som brukeren kan gi. Av til hen krysser av. */
+  extra?: { label: string; detail: string };
 }) {
+  const [extraApproved, setExtraApproved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useActionLoading(busy);
@@ -21,7 +25,7 @@ export function ConsentForm({
     setBusy(true);
     setError(null);
     try {
-      const result = await onAnswer(approved);
+      const result = await onAnswer(approved, extraApproved);
       if ("url" in result) {
         window.location.assign(result.url);
         return;
@@ -35,6 +39,22 @@ export function ConsentForm({
 
   return (
     <div>
+      {extra ? (
+        <label className="emd-options__choice" style={{ marginBottom: 16 }}>
+          <input
+            type="checkbox"
+            checked={extraApproved}
+            disabled={busy}
+            onChange={({ target }) => setExtraApproved(target.checked)}
+          />
+          <span>
+            {extra.label}
+            <small className="em-muted" style={{ display: "block", fontSize: 13 }}>
+              {extra.detail}
+            </small>
+          </span>
+        </label>
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <button
           type="button"

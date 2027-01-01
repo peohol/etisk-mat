@@ -10,6 +10,7 @@ import { loadIngredientSearchItems } from "@/lib/search-data";
 import { toServerPreferences } from "@/lib/preferences/types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
+import { isCalendarOpenToAgents } from "@/lib/supabase/feature-switch";
 import { loadUserAgentConnections } from "@/lib/supabase/user-agent";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { ConnectedAgents, type ConnectedAgentView } from "./ConnectedAgents";
@@ -48,7 +49,11 @@ async function loadConnectedAgents(userId: string): Promise<ConnectedAgentView[]
   const client = createSupabaseAdminClient();
   if (!client) return [];
   try {
-    return (await loadUserAgentConnections(client, userId)).map((agent) => ({
+    const [connections, calendarOpen] = await Promise.all([
+      loadUserAgentConnections(client, userId),
+      isCalendarOpenToAgents(),
+    ]);
+    return connections.map((agent) => ({
       id: agent.id,
       name: agent.name,
       detail: [
@@ -57,6 +62,7 @@ async function loadConnectedAgents(userId: string): Promise<ConnectedAgentView[]
           ? "Ikke brukt ennå."
           : `Sist brukt ${DATE.format(new Date(agent.lastUsedAt))}.`,
       ].join(" "),
+      calendarAccess: calendarOpen ? agent.calendarAccess : null,
     }));
   } catch (cause) {
     // Resten av kontosiden skal virke selv om denne delen ikke gjør det.

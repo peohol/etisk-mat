@@ -307,6 +307,34 @@ describe("countedUnitCheck", () => {
     expect(check("1 can of beans", 1)).toEqual({ ok: false, expected: ["boks"] });
     expect(check("2 pieces of ginger", 2)).toEqual({ ok: false, expected: [] });
   });
+  it("leser stilk, bukett, blad og filet (#1064)", () => {
+    for (const [text, unit] of [
+      ["2 stalks celery", "stilk"],
+      ["2 large broccoli florets", "bukett"],
+      ["2 iceberg lettuce leaves", "blad"],
+      ["2 skinless salmon fillets", "filet"],
+      ["2 laksefileter", null],
+    ] as const) {
+      expect(check(text, 2), text).toEqual(
+        unit === null ? { ok: true } : { ok: false, expected: [unit] },
+      );
+      if (unit !== null) expect(check(text, 2, unit), text).toEqual({ ok: true });
+    }
+    expect(check("1 handful mint leaves", 1, "blad")).toEqual({ ok: false, expected: [] });
+    expect(check("1 head broccoli florets", 1)).toEqual({ ok: true });
+  });
+  it("en ingrediens som selv er delen, telles i hele stykker", () => {
+    const named = (text: string, name: string, countedUnit?: string) =>
+      countedUnitCheck(
+        [text],
+        { displayQuantity: 2, ...(countedUnit ? { countedUnit } : {}) },
+        name,
+      );
+    expect(named("2 chicken fillets", "Kyllingfilet")).toEqual({ ok: true });
+    expect(named("2 chicken fillets", "Kyllingfilet", "filet").ok).toBe(false);
+    expect(named("2 bay leaves", "Laurbærblad")).toEqual({ ok: true });
+    expect(named("2 salmon fillets", "Laks").ok).toBe(false);
+  });
   it("hele stykker har ingen enhet", () => {
     for (const text of [
       "2 large onions, cut into wedges",

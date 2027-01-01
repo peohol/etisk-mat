@@ -25,6 +25,7 @@ import {
   type LiquidPacking,
 } from "./liquidPacking";
 import { splitByFreshness } from "./priceFreshness";
+import { productShelves } from "./shelves";
 
 /** Hvorfor en pris ikke kunne regnes om til NOK/kg. */
 export type PricePerKgReason =
@@ -354,6 +355,25 @@ const LIQUID_PACKED_PATTERN = wordPattern(LIQUID_PACKED_WORDS);
 const BUNDLE_PATTERN = wordPattern(BUNDLE_WORDS);
 /** Ord i varenavnet som betyr at varen er en levende plante i potte (urter o.l.). */
 const POTTED_PATTERN = wordPattern(["potte", "potter", "i potte"]);
+/** Hylla for ferske urter, men ikke «krydderurter-frosne». */
+const FRESH_HERB_SHELF = /^krydderurter$/iu;
+/** Størrelsen på potta: «Koriander 12cm Stor». */
+const POT_SIZE = /\d\s*cm(?!\p{L})/iu;
+/**
+ * Ferske urter i pakker på minst så mange kilo er potteplanter. I et utvalg 1.1.2027 veide skårne urter 20–40 g
+ * og potteplantene 171–650 g, også de som ikke sa det i navnet («Koriander 650g Ravnsborg»).
+ */
+const MIN_POTTED_HERB_KG = 0.15;
+
+/** Er varen en levende plante i potte? Veies den, er jord og potte med i vekten. */
+function isPottedPlant(product: PricedProductInput, size: ParsedWeight): boolean {
+  if (POTTED_PATTERN.test(product.name)) return true;
+  if (!productShelves(product).some((shelf) => FRESH_HERB_SHELF.test(shelf))) return false;
+  const base = baseSize(size);
+  return (
+    POT_SIZE.test(product.name) || (base?.kind === "mass" && base.amount >= MIN_POTTED_HERB_KG)
+  );
+}
 
 /**
  * Ligger varen i lake, olje eller vann? Leses bare fra varenavnet: beskrivelser har ofte tilberedning
@@ -507,7 +527,7 @@ export function productToPricePerKg(
 
 /** Det en Kassalapp-vare trenger for å regnes om (felt fra `KassalappProduct`). */
 export interface PricedProductInput extends Partial<
-  Pick<KassalappProduct, "current_price" | "price_history" | "ingredients" | "category">
+  Pick<KassalappProduct, "current_price" | "price_history" | "ingredients" | "category" | "url">
 > {
   name: string;
   description?: string | null;
@@ -699,7 +719,7 @@ export function productPricePerKg(
   if (!pkg) return { ok: false, reason: "missing_weight" };
   // En potteplante veies med jord og potte: kiloprisen ville bli flere ganger for lav (pilotfunn
   // 2026-12-10: basilikum, koriander, persille og dill på 94–134 kr/kg mot 750–1000 kr/kg for skårne).
-  if (POTTED_PATTERN.test(product.name) && !isPieceUnit(pkg.unit)) {
+  if (!isPieceUnit(pkg.unit) && isPottedPlant(product, pkg)) {
     return { ok: false, reason: "potted_plant", package: pkg };
   }
   // «1 stk» som egentlig er én bunt/potte/pakke: antallet sier ingenting om hvor mange stykk som er i.

@@ -43,6 +43,8 @@ oppgis for `stk`-linjer.
    som et kildebelagt faktatall med `AttributeProvenance` (ADR 0007). Telte ingredienser uten kilde holdes
    da utenfor publiserbare masse-baserte skårer (gaten finnes allerede), men kan fortsatt vises og brukes.
 
+   Hvilke vekter som er i bruk, og hvordan de velges, står i [vekt per stykk](vekt-per-stykk.md).
+
 ## Oppsummert prinsipp
 
 Vis råvaren slik brukeren faktisk håndterer den. Konverter til masse **kun internt og kun når det er

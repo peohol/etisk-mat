@@ -22,6 +22,7 @@ const EXPORTED: Readonly<Record<UserOwnedTable, ExportedTable | null>> = {
   dish_feedback: { title: "Notater etter matlaging", orderBy: ["preparation_id"] },
   dish_blocks: { title: "Ikke foreslå igjen", orderBy: ["recipe_id"] },
   meal_calendar_settings: { title: "Valg for kalenderen", orderBy: [] },
+  agent_calendar_changes: { title: "Endret av KI-assistenter", orderBy: ["id"] },
   shopping_purchases: {
     title: "Krysset av på handlelista",
     orderBy: ["planned_dish_id", "ingredient_id"],

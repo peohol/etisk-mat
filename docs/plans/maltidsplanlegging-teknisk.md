@@ -197,6 +197,10 @@ Prøvd 27.12.2026 i en liten side utenfor appen: reglene fra [Smett](https://git
 | `change_settings` | Varige valg | Endre innstillinger |
 | `undo` | Angrer en handling agenten gjorde | Samme som handlingen |
 
+**Bygget 01.01.2027** ([ADR 20270101-djdk](../adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md)):
+`get_calendar` (plan og historikk), `propose_dinners`, `change_calendar` og `undo_calendar_change`, med én tillatelse for kalenderen.
+`record_meal` og `change_settings` er ikke bygget.
+
 - **Simulering lagrer ingenting i planen** og sier det i svaret. Et spørsmål gir aldri en endring.
 - **En klar bestilling utføres uten nytt spørsmål.** Svaret sier hva som ble gjort, hva som fulgte med og hvordan det angres. Appen viser det samme, merket med hvilken agent som gjorde det.
 - **Skrivetilgang er et eget samtykke.** Dagens tilkoblinger får det ikke automatisk. Brukeren kan slå av hver tillatelse for seg. De redaksjonelle verktøyene holdes helt adskilt, som i dag.
@@ -238,7 +242,7 @@ Hver leveranse kan brukes alene, slås av og kontrolleres for seg.
 | 5 | Hele måltider | Kombinasjoner og enkle komponenter | 4, regler fra Kunnskap |
 | 6 | Motoren uten skjerm | Ingenting synlig. Prøves på testmenyene | 2, 4, 5 og testmenyer fra Kunnskap |
 | 7 | Menyforslag i appen | «Foreslå middager», bytt én dag, alternativer, forklaring | 6, nok middager, vedtatte vekter |
-| 8 | Agenten kan planlegge | Verktøyene i del 7. Lesing av plan kan komme rett etter 2 | 2, 7, ja til skrivetilgang |
+| 8 | Agenten kan planlegge (bygget) | Verktøyene i del 7. Lesing av plan kan komme rett etter 2 | 2, 7, ja til skrivetilgang |
 | 9 | Dra-og-slipp (bygget) | Dra måltider mellom dager | 2 |
 | 10 | Pakninger, beholdning og holdbarhet | Mindre svinn, rester over ukegrensen | 3, 7, kilder godkjent |
 | 11 | Innsikt | Siste 30 dager, deretter ernæring | 2 og en måned med historikk. Ernæring krever [#846](https://github.com/peohol/etisk-mat/issues/846) |

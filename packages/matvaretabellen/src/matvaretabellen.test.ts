@@ -5,13 +5,14 @@ import {
   Ingredient,
   Recipe,
   SourceRecord,
+  lineGrams,
 } from "@etisk-mat/domain";
 import {
   assessEvidenceSourceApproval,
   estimateRecipeNutrientsPerServing,
 } from "@etisk-mat/scoring";
 import snapshotJson from "./fixtures/matvaretabellen-test-snapshot.json";
-import { resolvePortionMassFacts, resolveSpoonDensityFact } from "./mapFood";
+import { resolvePortionMassFacts, resolveSpoonDensityFact, servingPortionOf } from "./mapFood";
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
@@ -146,7 +147,7 @@ describe("Mapping til Ingredient", () => {
       gramPerPiece: 55,
       gramPerPieceBySize: { liten: 30, stor: 100 },
     });
-    expect(byId.get("ing-mvt-gulrot")?.gramPerPieceBySize).toBeUndefined();
+    expect(byId.get("ing-mvt-nepe")?.gramPerPieceBySize).toBeUndefined();
     // Vekten av en liten løk er fra USDA (ADR 20261231-d6v7).
     expect(byId.get("ing-mvt-lok")?.gramPerPieceBySize).toEqual({ liten: 70 });
     expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBe(45);
@@ -339,6 +340,33 @@ describe("resolvePortionMassFacts: delenhets-standardvekter (ADR 0123)", () => {
         { portionName: "båt", portionUnit: "stk", quantity: 12, unit: "g" },
       ]),
     ).toEqual({ skive: 10, båt: 12 });
+  });
+
+  it("«2 stalks celery» veier to stilker, og «2 celery» to hele (#1064)", () => {
+    // Matvaretabellen 06.068: 1 stilk = 33 g, 1 stk = 380 g.
+    const celery = matvaretabellenImport.ingredients.find(
+      ({ id }) => id === "ing-mvt-stangselleri",
+    )!;
+    const two = { displayQuantity: 2, displayUnit: "stk" };
+    expect(lineGrams({ ...two, countedUnit: "stilk" }, celery)).toBe(66);
+    expect(lineGrams({ ...two, countedUnit: null }, celery)).toBe(760);
+    // 06.748: 1 bukett = 25 g.
+    const broccoli = matvaretabellenImport.ingredients.find(({ id }) => id === "ing-mvt-brokkoli")!;
+    expect(broccoli.gramPerCountedUnit).toEqual({ bukett: 25 });
+  });
+
+  it("leser filet og blad, og porsjonen er fortsatt tabellens egen", () => {
+    // 04.220 Laks, oppdrett, rå og 06.059 Isbergsalat, rå.
+    const salmon = [
+      { portionName: "filet", portionUnit: "stk", quantity: 125, unit: "g" },
+      { portionName: "porsjon", portionUnit: "stk", quantity: 175, unit: "g" },
+    ];
+    expect(subUnits(salmon)).toEqual({ filet: 125 });
+    const row = { ...matvaretabellenTestSnapshot.rows[0]!, portions: salmon };
+    expect(servingPortionOf(row)?.grams).toBe(175);
+    expect(
+      subUnits([{ portionName: "blad", portionUnit: "stk", quantity: 40, unit: "g" }]),
+    ).toEqual({ blad: 40 });
   });
 
   it("ikke-delenheter (spiseskje/glass/boks) gir INGEN delenhets-vekt", () => {

@@ -77,3 +77,13 @@ Hel-vare-vekten brukes aldri for en delenhet (ADR 0099 bevart).
   Forkastet.
 - **Egen visningsenhet «fedd»/«skive»/«båt» i enhetsvokabularet:** forkastet allerede i ADR 0099 (ville utvidet
   det kontrollerte g/ml/ts/ss/stk-vokabularet med ingrediens-spesifikke enheter).
+
+## Tillegg 1.1.2027: stilk, bukett, blad og filet (#1064)
+
+Vokabularet er utvidet med delene Matvaretabellen har vekt for og oppskriftene teller: `stilk` (stangselleri 33 g),
+`bukett` (brokkoli 25 g), `blad` (isbergsalat 40 g) og `filet` (laks 125 g). «2 stalks celery» er 66 g, ikke ukjent.
+
+- **Ikke en porsjon.** Bare fedd, skive og båt regnes som én porsjon til servering (`SERVING_PARTS`). En laks til servering
+  er fortsatt tabellens egen «porsjon» (175 g).
+- **En ingrediens som selv er delen**, som kyllingfilet og laurbærblad, telles i hele stykker uten `countedUnit`.
+- **Urter i blader** følger fortsatt ADR 0184 pkt. 19: de vises med antallet og telles ikke.

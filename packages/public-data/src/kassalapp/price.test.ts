@@ -316,6 +316,32 @@ describe("productPricePerKg: varer i lake og bunter", () => {
     ).toBeUndefined();
   });
 
+  it("potteplanter uten ordet «potte» kjennes igjen på hylla, pottemålet og vekten (#641)", () => {
+    const herb = (name: string, weight: number, shelf: { category?: string; url?: string }) =>
+      productPricePerKg({
+        name,
+        weight,
+        weight_unit: "g",
+        currentPrice: 39.9,
+        url: shelf.url,
+        category: shelf.category ? [{ name: "Frukt & grønt" }, { name: shelf.category }] : null,
+      });
+    const herbs = { category: "Krydderurter" };
+    const meny = "https://meny.no/Varer/frukt-gront/krydderurter/koriander/koriander-7027620023007";
+    for (const potted of [
+      herb("Koriander 12cm Stor", 425, herbs),
+      herb("Koriander 12cm Stor", 425, { url: meny }),
+      herb("Koriander 650g Ravnsborg", 650, herbs),
+    ]) {
+      expect(potted).toMatchObject({ ok: false, reason: "potted_plant" });
+    }
+    // 39,90 kr / 0,040 kg = 997,50 kr/kg.
+    const cut = herb("Koriander 40g pakke", 40, herbs);
+    expect(cut.ok && cut.nokPerKg).toBeCloseTo(997.5);
+    // Et mål i centimeter betyr bare potte for urter.
+    expect(herb("Kakebunn 28cm 550g", 550, { category: "Kaker" }).ok).toBe(true);
+  });
+
   it("en bunt, potte eller pakke regnes aldri som ett stykk", () => {
     const ctx = { gramPerPiece: 5 };
     expect(

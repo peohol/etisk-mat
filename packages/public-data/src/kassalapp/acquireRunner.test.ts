@@ -101,7 +101,13 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
       fetchImpl,
       fixturesDir,
       mapping: [
-        { ingredientId: "ing-mvt-melk", ean: "111", search: "melk", match: "lettmelk", note: "test" },
+        {
+          ingredientId: "ing-mvt-melk",
+          ean: "111",
+          search: "melk",
+          match: "lettmelk",
+          note: "test",
+        },
       ],
       retrievedAt: "2026-06-16T00:00:00.000Z",
     });
@@ -212,8 +218,22 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
           data: {
             ean: "111",
             products: [
-              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 20, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
-              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 24, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
+              {
+                name: "Møllerens Hvetemel 1kg",
+                ean: "111",
+                current_price: 20,
+                weight: 1,
+                weight_unit: "kg",
+                store: { name: "KIWI" },
+              },
+              {
+                name: "Møllerens Hvetemel 1kg",
+                ean: "111",
+                current_price: 24,
+                weight: 1,
+                weight_unit: "kg",
+                store: { name: "MENY" },
+              },
             ],
           },
         }),
@@ -230,6 +250,57 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     expect(result.status).toBe("acquired");
     expect(result.nokPerKg).toBe(20);
     expect(readRows()[0]?.nokPerKgLow).toBeUndefined();
+  });
+
+  it("velger dagligvare foran en billigere restsalgsbutikk (#641)", async () => {
+    const row = (price: number, name: string, code: string) => ({
+      name: "Møllerens Hvetemel 1kg",
+      current_price: price,
+      weight: 1,
+      weight_unit: "kg",
+      store: { name, code },
+    });
+    const products = [row(9, "Holdbart", "HOLDBART"), row(24, "Meny", "MENY_NO")];
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ data: { ean: "111", products } })),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
+    expect(result).toMatchObject({ status: "acquired", nokPerKg: 24, store: "Meny" });
+  });
+
+  it("en fersk pris fra en annen butikk slår en gammel dagligvarepris (#640 før #641)", async () => {
+    const row = (price: number, name: string, code: string, date: string) => ({
+      name: "Møllerens Hvetemel 1kg",
+      current_price: { price, date },
+      weight: 1,
+      weight_unit: "kg",
+      store: { name, code },
+    });
+    const products = [
+      row(18, "Meny", "MENY_NO", "2023-05-02T00:00:00.000Z"),
+      row(31, "Engrosnett", "ENGROSSNETT_NO", "2026-12-30T00:00:00.000Z"),
+    ];
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ data: { ean: "111", products } })),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
+    expect(result).toMatchObject({ status: "acquired", nokPerKg: 31, store: "Engrosnett" });
   });
 
   it("nettverks-/API-feil → status error (kaster ALDRI), ingenting skrevet", async () => {

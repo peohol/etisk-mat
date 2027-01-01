@@ -34,6 +34,7 @@ import {
   searchPriceTerms,
   storedPriceRationale,
   toPriceCandidate,
+  UNCHECKED_ROWS_CAVEAT,
   usesAssumedDensity,
   WATER_DENSITY_ASSUMPTION_NOTE,
   WATER_DENSITY_GRAM_PER_ML,
@@ -45,6 +46,7 @@ function product(
   weight: number,
   unit = "g",
   store = "Meny",
+  storeCode = "MENY_NO",
 ): KassalappProduct {
   return {
     name: `Vare ${ean}`,
@@ -52,7 +54,7 @@ function product(
     current_price: price,
     weight,
     weight_unit: unit,
-    store: { name: store },
+    store: { name: store, code: storeCode },
   } as KassalappProduct;
 }
 
@@ -158,10 +160,9 @@ describe("prisversjon fra agentens strekkoder", () => {
     const [first, ...rest] = butter(BUTTER);
     const candidate = toPriceCandidate([first!, ...rest], {}, "2026-12-26T07:00:00.000Z");
     expect(candidate).toMatchObject({ nokPerKg: 137.8, store: "Meny", flags: [] });
-    expect(candidate.stores.filter((s) => s.outdated).map((s) => s.store)).toEqual([
-      "Coop",
-      "KIWI",
-    ]);
+    expect(
+      candidate.stores.filter((s) => s.notCountedReason?.includes("eldre")).map((s) => s.store),
+    ).toEqual(["Coop", "KIWI"]);
   });
 
   it("har ingen butikk fersk pris, brukes de nyeste, og det sies fra (#640)", async () => {
@@ -418,11 +419,14 @@ describe("kandidater og underkjenning", () => {
     // Faktiske treff på «sukker» 26.12.2026: tom kode og kort butikkode.
     const candidates = rankPriceCandidates(
       [
-        found("sukker", [
-          offer("Kakemiks uten sukker glutenfri", "", 58, 440),
-          offer("Fanta Lemon u/Sukker 0,33l", "1277", 309, 6600),
-          offer("Sukker 1kg Eldorado", "7311041000359", 38, 1000),
-        ]),
+        found(
+          "sukker",
+          [
+            offer("Kakemiks uten sukker glutenfri", "", 58, 440),
+            offer("Fanta Lemon u/Sukker 0,33l", "1277", 309, 6600),
+            offer("Sukker 1kg Eldorado", "7311041000359", 38, 1000),
+          ].map((row) => ({ ...row, store: { name: "Meny" } })),
+        ),
       ],
       {},
     );
@@ -1058,7 +1062,7 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
       current_price: price,
       weight: grams,
       weight_unit: "g",
-      store: store ? { name: store } : null,
+      store: store ? { name: store, code: "MENY_NO" } : null,
     }) as KassalappProduct;
   const inSearch = [
     row(1, "Meny", "Mozzarella Norsk 225g Tine", 225, 33.5),
@@ -1143,7 +1147,7 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
     }
   });
 
-  it("slår opp høyst fem varer, de uenige først", async () => {
+  it("slår opp høyst fem varer med kilopris, og varen uten i tillegg", async () => {
     const others = Array.from({ length: 7 }, (_, index) => ({
       ...product(`703801000000${index}`, 30, 200),
       id: 100 + index,
@@ -1160,9 +1164,122 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
         takeCall: () => 0,
       },
     );
-    expect(asked).toHaveLength(5);
-    expect(asked[0]).toBe(EAN);
-    expect(candidates.filter(({ storesComplete }) => storesComplete)).toHaveLength(5);
+    expect(asked).toHaveLength(6);
+    expect(asked).toContain(EAN);
+    expect(candidates.filter(({ storesComplete }) => storesComplete)).toHaveLength(6);
+  });
+});
+
+describe("grossister og restsalg (#641)", () => {
+  const SALT = "5701027004259";
+  const salt = (id: number, code: string, name: string, price: number, day = "2027-01-01") =>
+    storeProduct(id, code, name, SALT, "Salt Fint u/jod 1kg Jozo", price, 1000, day);
+  const observeSalt = (products: KassalappProduct[]) =>
+    observePrice({
+      ingredientId: "ing-mvt-salt",
+      items: marked([SALT]),
+      ctx: {},
+      retrievedAt: "2027-01-01T18:00:00.000Z",
+      fetchById: noStoreProduct,
+      fetchByEan: async () => products,
+    });
+  const joker = salt(1, "JOKER_NO", "Joker", 17.9);
+  const meny = salt(2, "MENY_NO", "Meny", 16.9);
+  const engros = salt(3, "ENGROSSNETT_NO", "Engrosnett", 24.1);
+  const havaristen = salt(4, "HAVARISTEN", "Havaristen", 5);
+  const holdbart = salt(7, "HOLDBART", "Holdbart", 6);
+
+  it("velger en dagligvarepris når varen finnes der, både i søket og ved lagring", async () => {
+    // Uten regelen ville nedre midt av 5 / 17,90 vært Havaristen.
+    const offers: [KassalappProduct, ...KassalappProduct[]] = [joker, havaristen];
+    expect(toPriceCandidate(offers, {}, "2027-01-01T18:00:00.000Z")).toMatchObject({
+      nokPerKg: 17.9,
+      store: "Joker",
+      flags: [],
+      stores: [
+        { store: "Joker", storeType: "dagligvare", notCountedReason: null },
+        { store: "Havaristen", storeType: "restsalg", notCountedReason: expect.any(String) },
+      ],
+    });
+    // Nedre midt av 5 / 6 / 16,90 / 17,90 ville vært Holdbart. Av dagligvare alene er den Meny.
+    const result = await observeSalt([holdbart, havaristen, joker, meny]);
+    expect(result).toMatchObject({
+      ok: true,
+      observation: { nokPerKg: 16.9, store: "Meny", sourceStoreCount: 2 },
+      notes: [expect.stringContaining("Holdbart (restsalg), Havaristen (restsalg)")],
+    });
+  });
+
+  it("sier fra når bare grossisten har fersk pris", async () => {
+    // Jozo salt med jod 1.1.2027: dagligvareprisene er over ett år gamle, og grossisten står igjen.
+    const offers: [KassalappProduct, ...KassalappProduct[]] = [
+      engros,
+      salt(5, "MENY_NO", "Meny", 16.9, "2025-10-02"),
+    ];
+    expect(toPriceCandidate(offers, {}, "2027-01-01T18:00:00.000Z")).toMatchObject({
+      nokPerKg: 24.1,
+      store: "Engrosnett",
+      flags: ["ingen fersk pris i dagligvare (prisen er fra grossist)"],
+    });
+    const result = await observeSalt(offers);
+    expect(result).toMatchObject({ ok: true, observation: { nokPerKg: 24.1 } });
+    if (result.ok) expect(result.notes.join(" ")).toContain("Ingen dagligvarebutikk har en fersk");
+  });
+
+  it("en butikk vi ikke kjenner, styrer ikke prisen i det stille", () => {
+    const unknown = salt(6, "NY_BUTIKK", "Ny butikk", 10);
+    const at = "2027-01-01T18:00:00.000Z";
+    expect(toPriceCandidate([unknown, joker], {}, at)).toMatchObject({ store: "Joker", flags: [] });
+    expect(toPriceCandidate([unknown], {}, at).flags).toEqual([
+      "ingen fersk pris i dagligvare (prisen er fra ukjent butikktype)",
+    ]);
+  });
+});
+
+describe("samme svar om pakningsstørrelsen i søk og lagring (#665)", () => {
+  // Solegg 7039610005870 i Kassalapp: fire butikker skriver «6pk» uten størrelse, REMA 1000 har den i navnet.
+  const EAN = "7039610005870";
+  const egg = (id: number, code: string, store: string, name: string, price: number) => ({
+    ...storeProduct(id, code, store, EAN, name, price, 1),
+    weight: null,
+    weight_unit: null,
+  });
+  const rows = [
+    egg(1, "JOKER_NO", "Joker", "Solegg Frittgående M/L/XL 6pk Prior", 35.9),
+    egg(2, "MENY_NO", "Meny", "Solegg Frittgående M/L/XL 6pk Prior", 29.3),
+    egg(3, "REMA_1000", "REMA 1000", "SOLEGG M/L/XL 6STK FRITTGÅENDE", 27.9),
+  ];
+  const ctx = { gramPerPiece: 55 };
+  const withoutRema = [found("egg frittgående prior", rows.slice(0, 2))];
+
+  it("henter størrelsen fra butikken søket ikke fant", async () => {
+    const source = { fetchByEan: async () => rows, takeCall: () => 0 };
+    const [candidate] = await rankCompletedCandidates(withoutRema, ctx, source);
+    // Midten av 27,90 / 29,30 / 35,90 er 29,30 kr. 6 × 55 g = 0,33 kg → 88,79 kr/kg.
+    expect(candidate).toMatchObject({ nokPerKg: 88.79, store: "Meny", storesComplete: true });
+  });
+
+  it("tar forbehold når kvoten ikke rekker til oppslaget", async () => {
+    const source = { fetchByEan: async () => rows, takeCall: () => 30 };
+    const [candidate] = await rankCompletedCandidates(withoutRema, ctx, source);
+    expect(candidate!.notConvertibleReason).toBe(
+      `mangler pakningsstørrelse (${UNCHECKED_ROWS_CAVEAT})`,
+    );
+  });
+
+  it("viser grunnen for hver butikk", () => {
+    const corn = (id: number, name: string, grams: number | null) => ({
+      ...storeProduct(id, "MENY_NO", `Butikk ${id}`, "3083681127621", name, 60, 1),
+      weight: grams,
+    });
+    const candidate = toPriceCandidate(
+      [corn(1, "Mais Crispy 3pk", null), corn(2, "Mais Crispy 3pk 450g", 450000)],
+      {},
+    );
+    expect(candidate.stores.map(({ notCountedReason }) => notCountedReason)).toEqual([
+      "mangler pakningsstørrelse",
+      "pakningsstørrelsen i Kassalapp strider mot størrelsen i varenavnet",
+    ]);
   });
 });
 
@@ -1174,7 +1291,7 @@ describe("butikker og kilopriser som ikke stemmer (#642)", () => {
       current_price: price,
       weight,
       weight_unit: weight === null ? null : "piece",
-      store: { name: store },
+      store: { name: store, code: "MENY_NO" },
     }) as KassalappProduct;
   const observeProducts = (
     ean: string,
