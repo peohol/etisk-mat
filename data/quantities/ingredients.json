@@ -3,6 +3,15 @@
     "name": "Bønnespirer",
     "sensitivity": "low",
     "leftover": "high",
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 180,
+        "ean": "7040518203015",
+        "checkedAt": "2027-01-01",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged"
   },
   "ing-brodsmuler": {
@@ -133,6 +142,18 @@
       "down": 0.2
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 4
+      },
+      "from": "opened",
+      "about": "safety",
+      "source": "src-ndsu-food-storage-guide",
+      "sourceRef": "FN579, s. 9 «Canned vegetables (opened)» 3–4 dager og s. 15 «Canned foods, opened: vegetables» 2 dager",
+      "readAt": "2027-01-01",
+      "confidence": 0.6
+    },
     "packs": [
       {
         "unit": "boks",
@@ -154,6 +175,18 @@
       "down": 0.15
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 4
+      },
+      "from": "opened",
+      "about": "safety",
+      "source": "src-ndsu-food-storage-guide",
+      "sourceRef": "FN579, s. 9 «Canned vegetables (opened)» 3–4 dager og s. 15 «Canned foods, opened: vegetables» 2 dager",
+      "readAt": "2027-01-01",
+      "confidence": 0.6
+    },
     "packs": [
       {
         "unit": "boks",
@@ -211,6 +244,18 @@
     "name": "Kjernemelk",
     "sensitivity": "moderate",
     "leftover": "medium",
+    "keeps": {
+      "days": {
+        "low": 7,
+        "high": 14
+      },
+      "from": "opened",
+      "about": "quality",
+      "source": "src-pnw-storing-food",
+      "sourceRef": "PNW 612, tabell 2, s. 12 «Buttermilk»",
+      "readAt": "2027-01-01",
+      "confidence": 0.45
+    },
     "packs": [
       {
         "unit": "kartong",
@@ -523,6 +568,27 @@
       "down": 0.25
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 7,
+        "high": 10
+      },
+      "from": "bought",
+      "about": "quality",
+      "source": "src-pnw-storing-food",
+      "sourceRef": "PNW 612, tabell 3, s. 18 «Herbs, fresh»",
+      "readAt": "2027-01-01",
+      "confidence": 0.4
+    },
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 40,
+        "ean": "7025990003155",
+        "checkedAt": "2027-01-01",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged"
   },
   "ing-mvt-egg": {
@@ -649,6 +715,18 @@
       "down": 0.2
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 4
+      },
+      "from": "opened",
+      "about": "safety",
+      "source": "src-ndsu-food-storage-guide",
+      "sourceRef": "FN579, s. 9 «Canned vegetables (opened)» 3–4 dager og s. 15 «Canned foods, opened: vegetables» 2 dager",
+      "readAt": "2027-01-01",
+      "confidence": 0.6
+    },
     "packs": [
       {
         "unit": "boks",
@@ -670,6 +748,18 @@
       "down": 0.15
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 3,
+        "high": 7
+      },
+      "from": "opened",
+      "about": "quality",
+      "source": "src-ndsu-food-storage-guide",
+      "sourceRef": "FN579, tomatbasert saus, åpnet: s. 14 «sauce, tomato-based» 3–5 dager og s. 15 «tomato sauce» 5–7 dager",
+      "readAt": "2027-01-01",
+      "confidence": 0.55
+    },
     "packs": [
       {
         "unit": "boks",
@@ -831,6 +921,27 @@
       }
     ],
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 3
+      },
+      "from": "bought",
+      "about": "quality",
+      "source": "src-clemson-hgic",
+      "sourceRef": "https://hgic.clemson.edu/factsheet/selecting-storing-fruits-vegetables/ «Cilantro»",
+      "readAt": "2027-01-01",
+      "confidence": 0.5
+    },
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 40,
+        "ean": "7025990000253",
+        "checkedAt": "2027-01-01",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged"
   },
   "ing-mvt-korianderfro": {
@@ -964,6 +1075,18 @@
       "down": 0.15
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 7,
+        "high": 7
+      },
+      "from": "opened",
+      "about": "safety",
+      "source": "src-pnw-storing-food",
+      "sourceRef": "PNW 612, tabell 2, s. 12 «Cream, light or half and half (UHT process, opened)»",
+      "readAt": "2027-01-01",
+      "confidence": 0.55
+    },
     "packs": [
       {
         "unit": "kartong",
@@ -1211,6 +1334,27 @@
       }
     ],
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 3
+      },
+      "from": "bought",
+      "about": "quality",
+      "source": "src-clemson-hgic",
+      "sourceRef": "https://hgic.clemson.edu/factsheet/selecting-storing-fruits-vegetables/ «Parsley»",
+      "readAt": "2027-01-01",
+      "confidence": 0.5
+    },
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 40,
+        "ean": "7025990003162",
+        "checkedAt": "2027-01-01",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged"
   },
   "ing-mvt-pinjekjerner": {
@@ -1368,6 +1512,18 @@
       "count": 12
     },
     "leftover": "medium",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 7
+      },
+      "from": "bought",
+      "about": "quality",
+      "source": "src-clemson-hgic",
+      "sourceRef": "Food Storage: Refrigerator & Freezer, «Mushrooms, okra»",
+      "readAt": "2027-01-01",
+      "confidence": 0.55
+    },
     "packs": [
       {
         "unit": "pakke",
@@ -1490,6 +1646,18 @@
       "down": 0.15
     },
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 4
+      },
+      "from": "opened",
+      "about": "safety",
+      "source": "src-ndsu-food-storage-guide",
+      "sourceRef": "FN579, s. 9 «Canned vegetables (opened)» 3–4 dager og s. 15 «Canned foods, opened: vegetables» 2 dager",
+      "readAt": "2027-01-01",
+      "confidence": 0.6
+    },
     "packs": [
       {
         "unit": "boks",
@@ -1534,6 +1702,18 @@
       "down": 0.2
     },
     "leftover": "medium",
+    "keeps": {
+      "days": {
+        "low": 3,
+        "high": 7
+      },
+      "from": "opened",
+      "about": "quality",
+      "source": "src-matvett-brukopp",
+      "sourceRef": "https://www.matvett.no/brukopp-leksikon/sauser-pureer-og-pesto",
+      "readAt": "2027-01-01",
+      "confidence": 0.6
+    },
     "packs": [
       {
         "unit": "boks",
@@ -1586,6 +1766,27 @@
     "name": "Pak choi",
     "sensitivity": "low",
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 2,
+        "high": 3
+      },
+      "from": "bought",
+      "about": "quality",
+      "source": "src-pnw-storing-food",
+      "sourceRef": "PNW 612, tabell 3, s. 17 «Bok Choy»",
+      "readAt": "2027-01-01",
+      "confidence": 0.5
+    },
+    "packs": [
+      {
+        "unit": "pakke",
+        "netGrams": 250,
+        "ean": "7039281546740",
+        "checkedAt": "2027-01-01",
+        "basis": "documented"
+      }
+    ],
     "basis": "judged"
   },
   "ing-panko": {
@@ -1641,6 +1842,18 @@
     "name": "Salat",
     "sensitivity": "very_low",
     "leftover": "high",
+    "keeps": {
+      "days": {
+        "low": 3,
+        "high": 7
+      },
+      "from": "bought",
+      "about": "quality",
+      "source": "src-pnw-storing-food",
+      "sourceRef": "PNW 612, tabell 3, s. 18 «Lettuce, leaf»",
+      "readAt": "2027-01-01",
+      "confidence": 0.55
+    },
     "basis": "judged"
   },
   "ing-salsa": {
@@ -1761,6 +1974,18 @@
       "down": 0.15
     },
     "leftover": "medium",
+    "keeps": {
+      "days": {
+        "low": 7,
+        "high": 14
+      },
+      "from": "opened",
+      "about": "quality",
+      "source": "src-ndsu-food-storage-guide",
+      "sourceRef": "FN579, s. 7 «Yogurt»",
+      "readAt": "2027-01-01",
+      "confidence": 0.45
+    },
     "packs": [
       {
         "unit": "beger",

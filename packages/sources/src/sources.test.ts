@@ -339,6 +339,24 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/usda-canned-ripe-olives.md");
   });
 
+  it("kildene til holdbarhet er godkjent bare for shelf_life, og den eldre Mattilsynet-kilden er ikke utvidet", () => {
+    const shelfLife = sourceRecords.filter(({ allowedForDimensions }) =>
+      allowedForDimensions.includes("shelf_life"),
+    );
+    expect(shelfLife.map(({ id }) => id).sort()).toEqual([
+      "src-clemson-hgic",
+      "src-efsa-apnet-mat",
+      "src-mattilsynet-holdbarhet",
+      "src-matvett-brukopp",
+      "src-ndsu-food-storage-guide",
+      "src-pnw-storing-food",
+    ]);
+    for (const { id, allowedForDimensions } of shelfLife) {
+      expect(allowedForDimensions).toEqual(["shelf_life"]);
+      expect(publishable(id, "shelf_life")).toBe(true);
+    }
+  });
+
   it("GBD/IHME er approved + full for scoring_methodology (ikke-kommersielt prosjekt)", () => {
     const gbd = rec("src-gbd-ihme");
     expect(gbd.approvalStatus).toBe("approved");
