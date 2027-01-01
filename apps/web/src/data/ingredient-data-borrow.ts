@@ -34,6 +34,7 @@ import {
   type SnapshotMassSource,
   type SnapshotPieceWeights,
   withReserveWeights,
+  withStoredAndReserveWeights,
 } from "@etisk-mat/matvaretabellen";
 
 /** Deterministisk tidsstempel for de genererte lånte bevisene (rene datalån; ingen henting). */
@@ -159,7 +160,7 @@ export interface BorrowExpansion {
    * ingrediensen med bare sine egne tall: en egen vekt går alltid foran.
    */
   weightStandInFor(
-    own: Pick<Ingredient, "id"> & MassFields,
+    own: Pick<Ingredient, "id"> & Partial<Pick<Ingredient, "canonicalName">> & MassFields,
     attribute: MassAttribute,
   ): string | undefined;
   /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
@@ -284,21 +285,20 @@ export function expandBorrowsFor(
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
       const edibleFraction =
         ingredient.edibleFraction ?? edibleFractionByIngredientId.get(ingredient.id);
-      const withWeights = withReserveWeights(
-        ingredient.canonicalName,
-        applySnapshotPieceWeights(
-          edibleFraction === ingredient.edibleFraction
-            ? ingredient
-            : { ...ingredient, edibleFraction },
-          snapshotPieceWeightsByIngredientId.get(ingredient.id),
-        ),
+      const withWeights = withStoredAndReserveWeights(
+        edibleFraction === ingredient.edibleFraction
+          ? ingredient
+          : { ...ingredient, edibleFraction },
+        snapshotPieceWeightsByIngredientId.get(ingredient.id),
       );
       if (withWeights.densityGramPerMl !== undefined) return withWeights;
       const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
       return borrowed ? { ...withWeights, densityGramPerMl: borrowed.value } : withWeights;
     },
     weightStandInFor(own, attribute) {
-      if (massValueOf(own, attribute) !== undefined) return undefined;
+      // Reservekildene har vekten av samme vare, og går foran et lån.
+      const known = withReserveWeights(own.canonicalName ?? "", own);
+      if (massValueOf(known, attribute) !== undefined) return undefined;
       const declaration = borrowByIngredientId.get(own.id);
       const densityFrom =
         attribute === "densityGramPerMl"

@@ -23,8 +23,6 @@ export interface PracticalLine extends CandidateLine {
   isFixed?: true;
   /** Det linjen veier i retten slik oppskriften er skrevet, i gram. Brukes bare til å vurdere hele retten. */
   mass?: number;
-  /** Er det væske (melk, vann, kraft)? Da holdes også forholdet mellom væske og det andre. */
-  isLiquid?: true;
   /** Energien fra linjen slik oppskriften er skrevet, i kcal. */
   energy?: number;
 }
@@ -109,7 +107,7 @@ const byCost = (a: QuantityCandidate, b: QuantityCandidate): number => {
 
 /** Praktiske mengder innenfor toleransen, den beste først. Alltid minst én når linjen har mengde. */
 function ranked(line: PracticalLine, scale: number): QuantityCandidate[] {
-  const all = quantityCandidates(line, scale);
+  const all = quantityCandidates(line, scale).filter((option) => keepsRange(line, scale, option));
   const { rule } = line;
   const allowed = all
     .filter((option) => isWithin(rule, option))
@@ -162,6 +160,14 @@ function lowerBound(
   )[0];
   return (best ?? nearest)?.quantity;
 }
+
+/** Et intervall i volum vises bare i antall når begge endene kan det. Ellers ville «60–120 ml løk» blitt «½ løk». */
+const keepsRange = (line: PracticalLine, scale: number, option: QuantityCandidate): boolean =>
+  line.displayQuantityMin === undefined ||
+  line.displayUnit === "stk" ||
+  option.unit !== "stk" ||
+  option.pack !== undefined ||
+  lowerBound(line, scale, option) !== undefined;
 
 /** Kildens mengde ganget med skalaen. */
 function plainQuantity(
@@ -303,15 +309,35 @@ function balance(all: readonly PracticalLine[], choices: Choice[]): void {
   }
 }
 
+/**
+ * Antallet for en grønnsak kilden måler i volum, ved oppskriftens eget porsjonstall. Mengden er oppskriftens egen, bare
+ * i et annet mål, så `factor` er 1: næring, skår og pris er de samme som før.
+ */
+function countAtOwnServings(line: PracticalLine): PracticalQuantity | undefined {
+  if (line.displayUnit === "stk" || !line.rule.countable) return undefined;
+  const [best] = ranked(line, 1);
+  if (best?.unit !== "stk" || best.pack || best.reason === "outside_tolerance") return undefined;
+  const quantityMin = lowerBound(line, 1, best);
+  return {
+    unit: "stk",
+    quantity: best.quantity,
+    ...(quantityMin === undefined ? {} : { quantityMin }),
+    factor: 1,
+    reason: best.reason,
+  };
+}
+
 /** Skal mengden i linjen velges av motoren, eller stå? `null` når linjen ikke har mengde. */
 function fixedQuantity(line: PracticalLine, scale: number): PracticalQuantity | null | undefined {
   if (!(line.displayQuantity! > 0) || line.displayUnit === undefined || !(scale > 0)) return null;
   // Et anslag måles ikke opp. Tallet avrundes der det vises, og næringen følger det nøyaktige.
   if (line.isFixed) return plainQuantity(line, scale, "exact");
   if (line.rule.exact) return exactQuantity(line, scale);
-  if (Math.abs(scale - 1) < EPSILON && keepsSourceAmount(line))
-    return plainQuantity(line, scale, "source");
-  return undefined;
+  if (Math.abs(scale - 1) >= EPSILON) return undefined;
+  return (
+    countAtOwnServings(line) ??
+    (keepsSourceAmount(line) ? plainQuantity(line, scale, "source") : undefined)
+  );
 }
 
 /**

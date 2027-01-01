@@ -186,6 +186,8 @@ function repeatsLine(segment: string, line: PresentedLine): boolean {
 export interface PresentedIngredient {
   /** Det som skal stå på linjen, med liten forbokstav: «kvernet kalvekjøtt», «rikelig med smør til steking». */
   name: string;
+  /** Navnet når en linje i volum vises i antall: «squash, hakket» i stedet for «hakket squash». */
+  countedName?: string;
   /** Tilleggsopplysninger etter navnet: «eller margarin eller matolje». */
   details?: string;
   /**
@@ -217,11 +219,12 @@ export function presentIngredientLine(line: RecipeIngredient, name: string): Pre
     .filter((segment) => !isCalculationNote(segment) && !repeatsLine(segment, line))
     .join("; ");
 
-  let text = withProperties(
-    { form: line.form, condition: line.condition, note: details || undefined },
-    lineFoodName(line, name),
-    hasAmount && VOLUME_UNITS.has(line.displayUnit),
-  );
+  const properties = { form: line.form, condition: line.condition, note: details || undefined };
+  const foodName = lineFoodName(line, name);
+  const byVolume = hasAmount && VOLUME_UNITS.has(line.displayUnit);
+  let text = withProperties(properties, foodName, byVolume);
+  const unprepared = withProperties(properties, foodName, false);
+  const countedName = text === unprepared ? undefined : `${unprepared}, ${line.form}`;
   const take = (pattern: RegExp): string | undefined => {
     const match = pattern.exec(details)?.[1];
     if (match !== undefined) details = details.slice(match.length).replace(JOINER, "");
@@ -239,6 +242,7 @@ export function presentIngredientLine(line: RecipeIngredient, name: string): Pre
   }
   return {
     name: text,
+    ...(countedName ? { countedName } : {}),
     ...(details ? { details } : {}),
     ...(estimate ? { estimateBasis: basis.replace(/^,\s*/u, "") } : {}),
     ...(calculationNote ? { calculationNote } : {}),

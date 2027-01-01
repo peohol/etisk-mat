@@ -3,10 +3,31 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2027-01-01T18:29:45.800Z",
-    "contentHash": "sha256:fa530ad9240997f0731e819a0b2cdd9bb58d030e6261af052d4fb6c38a48344f"
+    "retrievedAt": "2027-01-01T18:41:58.470Z",
+    "contentHash": "sha256:6ed62215f275b77dda081bb1e3b9be14f9b860fd228087f69f59861095e90d97"
   },
   "foods": [
+    {
+      "fdcId": "168156",
+      "description": "Lime juice, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup",
+          "grams": 242
+        },
+        {
+          "amount": 1,
+          "measure": "fl oz",
+          "grams": 30.8
+        },
+        {
+          "amount": 1,
+          "measure": "lime yields",
+          "grams": 44
+        }
+      ]
+    },
     {
       "fdcId": "169225",
       "description": "Cucumber, peeled, raw",

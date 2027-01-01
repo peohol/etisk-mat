@@ -10,7 +10,7 @@ import {
 import { servingsLabel } from "@/lib/format-servings";
 import { difficultyLabel, roundedRange, timeLabel } from "@/lib/format-time";
 import { recipePrice } from "@/lib/menu-recipe";
-import { measuredAmountText, type ShownQuantities } from "@/lib/practical-quantities";
+import { lineNameFor, measuredAmountText, type ShownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import { resolveSiteUrl } from "@/lib/site-url";
 
@@ -110,7 +110,7 @@ export function ingredientLine(view: RecipeView, shown: ShownQuantities, index: 
     .join("; ");
   return [
     ...(quantity ? [quantity] : []),
-    line.lineName,
+    lineNameFor(line, shownLine.options[0]),
     ...(details ? [`(${details})`] : []),
     ...(line.optional ? ["(valgfritt, kan sløyfes)"] : []),
   ].join(" ");

@@ -206,6 +206,8 @@ export interface LineQuantityRule {
   precise?: true;
   exact?: true;
   divisible: Divisibility;
+  /** Grønnsaker og frukt som også telles når kilden måler dem i volum: «1½ squash» for 7 dl hakket squash. */
+  countable?: true;
   weightFrom?: number;
   measure?: IngredientQuantityRule["measure"];
   pinchMl?: number;
@@ -223,6 +225,17 @@ export interface LineQuantityRule {
 }
 
 const WHOLE_ITEM = "stk";
+const PRODUCE_CATEGORIES: ReadonlySet<IngredientCategory> = new Set(["grønnsak", "frukt"]);
+/** Tilstander der varen fortsatt er hel når den kjøpes. En boks eller pose frosne grønnsaker telles ikke. */
+const COUNTABLE_CONDITIONS: ReadonlySet<string | undefined> = new Set([
+  undefined,
+  "rå",
+  "fersk",
+  "moden",
+  "romtemperert",
+]);
+/** Er noe tatt bort før målingen, trengs det flere enn vekten av hele varer sier: «hakket tomat, uten frø». */
+const PART_REMOVED = /(?<!\p{L})uten (?:frø|kjerner?|innmat)(?!\p{L})/iu;
 
 function toleranceOf(rule: {
   sensitivity?: QuantitySensitivity | undefined;
@@ -238,7 +251,13 @@ const PRECISION_LIMIT = SENSITIVITY_TOLERANCE.high;
 
 /** Reglene for linjen: unntaket i oppskriften går foran ingrediensen, som går foran kategorien. */
 export function lineQuantityRule(
-  line: { ingredientId: string; category: IngredientCategory; countedUnit?: string | undefined },
+  line: {
+    ingredientId: string;
+    category: IngredientCategory;
+    countedUnit?: string | undefined;
+    condition?: string | undefined;
+    note?: string | undefined;
+  },
   ingredientRule: IngredientQuantityRule | undefined,
   recipeRule: RecipeQuantityRule | undefined,
 ): LineQuantityRule {
@@ -256,6 +275,12 @@ export function lineQuantityRule(
   const divisible =
     ingredientRule?.counts?.find((count) => count.unit === unit)?.divisible ??
     (line.countedUnit === undefined ? fallback.divisible : "whole");
+  const isCountable =
+    PRODUCE_CATEGORIES.has(line.category) &&
+    line.countedUnit === undefined &&
+    COUNTABLE_CONDITIONS.has(line.condition) &&
+    !PART_REMOVED.test(line.note ?? "") &&
+    ingredientRule?.counts?.some((count) => count.unit === WHOLE_ITEM) === true;
   const ratioGroup = recipeRule?.keepRatio?.findIndex((ids) => ids.includes(line.ingredientId));
   const { weightFrom, weightBelow, pinchMl, strictSpoon, weighedDrained, loose, packs } =
     ingredientRule ?? {};
@@ -269,6 +294,7 @@ export function lineQuantityRule(
     leftover: ingredientRule?.leftover ?? fallback.leftover,
     ...(isPrecise ? { precise: true as const } : {}),
     ...(override?.exact ? { exact: true as const } : {}),
+    ...(isCountable ? { countable: true as const } : {}),
     ...(weightFrom?.unit === unit ? { weightFrom: weightFrom.count } : {}),
     ...(measure ? { measure } : {}),
     ...(weightBelow?.unit === unit && !override?.wholeUp

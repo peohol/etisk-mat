@@ -25,6 +25,7 @@ import { cookChoices, cookedServings, cookedTargetKcal } from "@/lib/cook-link";
 import { defaultTargetKcal, recipeScale } from "@/lib/personal-portion";
 import { portionCount } from "@/lib/format-servings";
 import {
+  lineNameFor,
   measuredAmountText,
   shownQuantities,
   type ShownQuantities,
@@ -91,7 +92,7 @@ function buildGatherGroups(
     const items = byCategory.get(line.category) ?? [];
     items.push({
       position,
-      name: line.lineName,
+      name: lineNameFor(line, shown.lines[position]!.options[0]),
       quantity: measuredAmountText(line, shown.lines[position]!),
       note: [shown.noteOf(position), weighing].filter(Boolean).join(", ") || undefined,
       optional: line.optional,

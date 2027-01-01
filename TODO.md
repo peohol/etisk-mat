@@ -426,15 +426,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Matlagingsmodus: flere timere samtidig, som tåler at siden lastes på nytt, og egen timer for ris og pasta.
   - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
   - [x] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
-- [ ] Vekt per stykk fra kildene ([#1064](https://github.com/peohol/etisk-mat/issues/1064), høy, del av #613):
+- [x] Vekt per stykk fra kildene ([#1064](https://github.com/peohol/etisk-mat/issues/1064), høy, del av #613):
   - [x] Stilk, bukett, blad og filet leses fra Matvaretabellen (ADR 0123, tillegg).
-  - [ ] Store stykker og saften av en lime fra USDA.
-  - [ ] Grønnsaker i volum vises i antall.
+  - [x] Store stykker, små hoder og saften av en lime fra USDA (ADR 20261231-d6v7).
+  - [x] Grønnsaker i volum vises i antall (ADR 20261231-jedn).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
   - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt
         ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
-  - [ ] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
+  - [x] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
   - [x] Forberedelsene kan skjules og vises i matlagingsmodusen, og valget huskes på enheten.
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):

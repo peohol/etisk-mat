@@ -294,6 +294,70 @@ describe("stykker", () => {
   });
 });
 
+describe("grønnsaker kilden måler i volum", () => {
+  const STK = [{ unit: "stk", divisible: "half" as const }];
+  const volume = (
+    ml: number,
+    own: Partial<IngredientQuantityRule> = {},
+    line: Partial<PracticalLine> = {},
+  ): PracticalLine => ({
+    displayQuantity: ml,
+    displayUnit: "ml",
+    densityGramPerMl: 0.55,
+    gramPerPiece: 285,
+    rule: rule("grønnsak", { sensitivity: "low", counts: STK, ...own }),
+    ...line,
+  });
+
+  it("viser antallet, også i begge ender av et intervall, uten å endre mengden i oppskriften", () => {
+    // 711 ml × 0,55 = 391 g, og 391 ÷ 285 = 1,37. 474 ml er 261 g og 0,91 squash.
+    const squash = volume(711, {}, { displayQuantityMin: 474 });
+    expect(amount(squash, 1)).toBe("1–1.5 stk");
+    expect(chosen(squash, 1).factor).toBe(1);
+    // Til dobbelt så mange trengs 2,74 og 1,83. Tre er 9 % mer, og da følger næringen det.
+    expect(amount(squash, 2)).toBe("2–3 stk");
+    expect(chosen(squash, 2).factor).toBeCloseTo((3 * 285) / (2 * 711 * 0.55), 6);
+  });
+
+  it("beholder intervallet i volum når nedre verdi er for liten til å telles", () => {
+    // 120 ml × 0,55 ÷ 160 er 0,41 løk, men 60 ml er bare 0,21.
+    const onion = volume(120, {}, { displayQuantityMin: 60, gramPerPiece: 160 });
+    expect(amount(onion, 1)).toBe("60–120 ml");
+    expect(amount(onion, 2)).toBe("120–250 ml");
+    // Til fire ganger så mange er det 0,83 og 1,65 løk, og begge endene kan telles.
+    expect(amount(onion, 4)).toBe("0.75–1.5 stk");
+  });
+
+  it("gjør det samme når kilden oppgir milliliter selv", () => {
+    expect(amount(volume(700, {}, { isMetricInSource: true }), 1)).toBe("1.5 stk");
+  });
+
+  it("blir i volum når antallet er for unøyaktig, for stort eller ukjent", () => {
+    const metric = { isMetricInSource: true };
+    // 150 g er 0,53 av en vare som bare brukes hel.
+    const whole = { counts: [{ unit: "stk", divisible: "whole" as const }] };
+    expect(amount(volume(273, whole, metric), 1)).toBe("273 ml");
+    expect(amount(volume(700, { weightFrom: { unit: "stk", count: 1 } }, metric), 1)).toBe(
+      "700 ml",
+    );
+    for (const missing of [{ densityGramPerMl: undefined }, { gramPerPiece: undefined }])
+      expect(amount({ ...volume(700), ...missing } as PracticalLine, 1)).toBe("700 ml");
+  });
+
+  it("lar skjemål, væske, små ting, bakst og linjer i gram være", () => {
+    const metric = { isMetricInSource: true };
+    expect(amount(volume(60, {}, { ...metric, gramPerPiece: 33 }), 1)).toBe("60 ml");
+    expect(amount(volume(120, {}, { ...metric, gramPerPiece: 33, isLiquid: true }), 1)).toBe(
+      "120 ml",
+    );
+    expect(amount(volume(120, {}, { ...metric, gramPerPiece: 4 }), 1)).toBe("120 ml");
+    const cake = { title: "Kake", precision: true as const };
+    const inCake = { ...metric, rule: rule("grønnsak", { counts: STK }, undefined, cake) };
+    expect(amount(volume(700, {}, inCake), 1)).toBe("700 ml");
+    expect(amount(volume(400, {}, { ...metric, displayUnit: "g" }), 1)).toBe("400 g");
+  });
+});
+
 describe("pakninger", () => {
   const cans = (own: Partial<IngredientQuantityRule>): PracticalLine => ({
     ...grams(400),

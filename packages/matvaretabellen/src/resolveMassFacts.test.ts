@@ -32,11 +32,10 @@ describe("resolveIngredientMassFacts", () => {
     expect(resolveIngredientMassFacts("ing-x", "Fantasivare uten kilde", TS)).toBeUndefined();
   });
 
-  it("masse-faktatall-resolveren dekker IKKE limesaft (låner nå tetthet via ADR 0130, ikke FAO)", () => {
-    // Tidligere (ADR 0127) lånte limesaft tetthet fra FAO «Orange juice». Nå låner den fra sitronsaft
-    // via det deklarative datalånet (ADR 0130), så FAO-aliaset er fjernet og denne resolveren gir
-    // undefined for limesaft. Lånet testes i domenet (ingredientDataBorrow) og web-laget.
-    expect(resolveIngredientMassFacts("ing-limesaft", "Limesaft", TS)).toBeUndefined();
+  it("gir limesaft vekten av saften fra USDA, men ingen tetthet (den lånes, ADR 0130)", () => {
+    const facts = resolveIngredientMassFacts("ing-limesaft", "Limesaft", TS);
+    expect(facts).toMatchObject({ source: "usda", gramPerPiece: 44 });
+    expect(facts?.densityGramPerMl).toBeUndefined();
   });
 
   it("utleder skje-tetthet (ADR 0126) for et krydder uten dl/FAO: pepper «1 ts = 3 g» → 0,6", () => {

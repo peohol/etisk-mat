@@ -40,6 +40,8 @@ Reglene og tallene er forklart i [praktiske mengder](../product/praktiske-mengde
 
 - Næring, miljø og pris per porsjon endrer seg litt med porsjonstallet, fordi de følger det som faktisk lages.
   Skåringsmetoden er uendret. Ved oppskriftens eget porsjonstall vises kildens mengder. Omregnede kopper og pund
-  (237 ml) gjøres praktiske også der.
+  (237 ml) gjøres praktiske også der. Unntak fra 1.1.2027 (#1064): grønnsaker og frukt i volum vises i antall ved alle
+  porsjonstall, så målet ikke skifter mellom dem. Ved oppskriftens eget er det bare visningen som endres, ikke mengden
+  næring, skår og pris regnes av.
 - Nye ingredienser virker uten klassifisering, men med trangere valg. Rapporten viser hvilke det gjelder.
 - `pnpm mengder:rapport` viser alle publiserte oppskrifter ved åtte porsjonstall, og kjøres når regler eller vekter endres.

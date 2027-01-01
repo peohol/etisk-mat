@@ -1,5 +1,6 @@
 /** Matvarene i USDA SR Legacy vi bruker vekter fra. En ny matvare legges til her, og så kjøres `import-usda-weights`. */
 export const USDA_WEIGHT_FOOD_IDS = [
+  "168156", // Lime juice, raw
   "169225", // Cucumber, peeled, raw
   "169251", // Mushrooms, white, raw
   "169291", // Squash, summer, zucchini, includes skin, raw

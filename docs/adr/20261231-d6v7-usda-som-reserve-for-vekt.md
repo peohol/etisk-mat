@@ -21,13 +21,16 @@ pasta har samme vekt per volum, selv om FAO har et eget tall for makaroni.
    leses fra en fil `import-usda-weights` lager av USDAs CSV-pakke. Filen har en kontrollsum, så et tall endret for hånd
    blir avvist.
 3. **En liten vare må veie mindre enn en vanlig.** Er USDAs tall for «small» like høyt eller høyere enn den norske
-   standardvekten, brukes det ikke. Vi tar ikke inn USDAs store løk (150 g), fordi den er lettere enn den norske
-   standardløken (160 g).
+   standardvekten, brukes det ikke. **En stor vare må veie mer** (1.1.2027, #1064): stor tomat er 182 g, men «1 large
+   onion» forblir 160 g, fordi USDAs store løk (150 g) er lettere enn den norske standardløken. «Small head of cabbage»
+   er en liten hel vare, ikke en del av den.
 4. **Varianter gjelder bare linjer som nevner dem.** En ingrediens kan ha `variantWeights`: bakepotet (170, 213 og 369 g) og
    makaroni (0,39 g/ml). Vekten brukes når linjens merknad eller kildelinje nevner nettopp én variant med hele ord. Næring,
    miljø og kilopris følger fortsatt ingrediensen. Uten ordet i oppskriften gjelder den vanlige vekten. Bakepoteten er
    veid med skallet og spises slik, så prisen gjelder hele vekten
    ([recipe-price@1.6.0](../scoring/recipe-price-1.6.0.md)).
+   Vekten av ett stykk kan også komme fra USDA når de to første mangler den. Saften av én lime er 44 g, i stedet for
+   sitronens 33 g.
 5. **Sikkerhet 0,7**, som for næring fra USDA. Ingredienssiden viser tallene og kilden.
 6. **Utledes, lagres ikke.** `variantWeights` er ikke i databasen. Nettstedet, oppskriftsrettingene og pipelinen kaller den
    samme funksjonen.
@@ -38,7 +41,7 @@ pasta har samme vekt per volum, selv om FAO har et eget tall for makaroni.
   godtar fortsatt bare næring fra USDA.
 - Når kilden er amerikansk og ikke oppgir størrelsen på en potet, bruker vi fortsatt Matvaretabellens 55 g. Det er et eget
   spørsmål om metode, og er ikke avgjort her.
-- USDAs tetthet går også foran tettheten i en lagret næringsrad i databasen. I dag er den eneste slike raden (tomat) lånt fra
+- USDAs tetthet og vekt per stykk går også foran tallet i en lagret næringsrad i databasen. I dag er den eneste slike raden (tomat) lånt fra
   agurk, så det er riktig. Får en vare en rad for seg selv med tetthet, skal den ikke ha en tetthet fra USDA.
 - `assessMassProvenanceCoverage` ser bare ingrediensens egen vekt, ikke variantens. Den brukes ikke ved publisering i dag, og
   rettes når publiseringskravet strammes inn (steg 5 i planen).
