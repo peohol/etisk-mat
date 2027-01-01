@@ -437,6 +437,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt
         ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
   - [x] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
+  - [x] Dev: volum når antallet er mer enn 20 % unna, og limesaft i skje i stedet for gram (#1099).
   - [x] Forberedelsene kan skjules og vises i matlagingsmodusen, og valget huskes på enheten.
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):

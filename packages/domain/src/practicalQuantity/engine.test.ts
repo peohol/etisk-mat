@@ -344,6 +344,28 @@ describe("grønnsaker kilden måler i volum", () => {
       expect(amount({ ...volume(700), ...missing } as PracticalLine, 1)).toBe("700 ml");
   });
 
+  it("viser volumet når antallet er mer enn 20 % unna det, også med videre toleranse", () => {
+    // Løk tåler 35 % for mye og 30 % for lite, men «¼ løk» er ikke 100 ml.
+    const onion = (ml: number) =>
+      volume(
+        ml,
+        {
+          tolerance: { up: 0.35, down: 0.3 },
+          counts: [{ unit: "stk", divisible: "quarter" }],
+        },
+        { gramPerPiece: 160, isMetricInSource: true },
+      );
+    // 98 ml er 0,34 løk, så ¼ er 26 % for lite. 118 ml er 0,41 løk, så ½ er 23 % for mye.
+    expect(amount(onion(98), 1)).toBe("98 ml");
+    expect(amount(onion(49), 2)).toBe("100 ml");
+    expect(amount(onion(118), 1)).toBe("118 ml");
+    // 360 ml er 1,24 løk, så én er 19 % for lite. 350 ml er 1,2 og 370 ml er 1,27 (21 % for lite).
+    expect(amount(onion(360), 1)).toBe("1 stk");
+    expect(amount(onion(370), 1)).not.toBe("1 stk");
+    // Nedre ende av et intervall følger samme grense: 250 ml er 0,86 og 98 ml er 0,34 løk.
+    expect(amount({ ...onion(250), displayQuantityMin: 98 }, 1)).toBe("98–250 ml");
+  });
+
   it("lar skjemål, væske, små ting, bakst og linjer i gram være", () => {
     const metric = { isMetricInSource: true };
     expect(amount(volume(60, {}, { ...metric, gramPerPiece: 33 }), 1)).toBe("60 ml");
@@ -355,6 +377,58 @@ describe("grønnsaker kilden måler i volum", () => {
     const inCake = { ...metric, rule: rule("grønnsak", { counts: STK }, undefined, cake) };
     expect(amount(volume(700, {}, inCake), 1)).toBe("700 ml");
     expect(amount(volume(400, {}, { ...metric, displayUnit: "g" }), 1)).toBe("400 g");
+  });
+});
+
+describe("saften av en frukt", () => {
+  /** Saften av ½ lime til åtte. Én lime gir 44 ml. */
+  const lime = (own: Partial<IngredientQuantityRule> = {}): PracticalLine => ({
+    ...pieces(0.5),
+    isLiquid: true,
+    gramPerPiece: 44,
+    densityGramPerMl: 1,
+    rule: rule("krydder_urter", {
+      tolerance: { up: 0.15, down: 0.25 },
+      counts: [{ unit: "stk", divisible: "half" }],
+      leftover: "low",
+      ...own,
+    }),
+  });
+  const forServings = (servings: number, line = lime()) => amount(line, servings / 8);
+
+  it("vises i hele og delte frukter når de går opp, ellers i skje", () => {
+    // 2,75, 5,5, 8,25, 13,75 og 16,5 ml.
+    expect([1, 2, 3, 5, 6].map((servings) => forServings(servings))).toEqual([
+      "0.5 ts",
+      "1 ts",
+      "1.5 ts",
+      "2.5 ts",
+      "1 ss",
+    ]);
+    expect([4, 8, 12, 16, 24].map((servings) => forServings(servings))).toEqual([
+      "0.25 stk",
+      "0.5 stk",
+      "0.75 stk",
+      "1 stk",
+      "1.5 stk",
+    ]);
+  });
+
+  it("veies aldri, heller ikke når det er mye", () => {
+    for (let servings = 1; servings <= 80; servings += 1)
+      expect(chosen(lime(), servings / 8).unit, `${servings}`).not.toBe("g");
+  });
+
+  it("beholder begge ender av et intervall", () => {
+    // ½–1 lime er 22–44 ml. Til tre åttedeler så mange er det 8,25–16,5 ml.
+    const range = { ...lime(), displayQuantity: 1, displayQuantityMin: 0.5 };
+    expect(amount(range, 3 / 8)).toBe("0.5–1 ss");
+  });
+
+  it("telles når vi ikke vet hvor mye saft det er i én", () => {
+    expect(forServings(4, { ...lime(), gramPerPiece: undefined } as PracticalLine)).toBe(
+      "0.25 stk",
+    );
   });
 });
 
