@@ -4,7 +4,7 @@ import type { RecipeNutrientsPerServing } from "./recipeNutrients";
 /**
  * Energigrunnlag for kcal-skalering av en oppskrift (Fase 8).
  *
- * kcal-skalering (`energyScaleFactor` i web) ganger ingrediensmengdene med `mål / base` for å treffe
+ * kcal-skalering (`personalPortionFactor`) ganger ingrediensmengdene med `mål / base` for å treffe
  * et ønsket kcal-mål per porsjon. Det krever et PÅLITELIG `base`-tall. Tidligere ble basen bare brukt
  * når energien var 100 % kildebelagt (all masse løst OG kcal-bevis for alle linjer). Mange oppskrifter
  * med nesten-full dekning fikk derfor ikke noe kcal-mål.

@@ -19,8 +19,8 @@ import {
   type GlobalSubstitutionView,
 } from "@/lib/preferences/global-substitutions";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import { cookChoices, cookedServings } from "@/lib/cook-link";
-import { energyScaleFactor } from "@/lib/energy-scaling";
+import { cookChoices, cookedServings, cookedTargetKcal } from "@/lib/cook-link";
+import { defaultTargetKcal, recipeScale } from "@/lib/personal-portion";
 import { portionCount } from "@/lib/format-servings";
 import {
   measuredAmountText,
@@ -167,10 +167,10 @@ export default async function CookPage({
     },
     recipe.servings,
   );
+  const targetKcal = cookedTargetKcal(chosen, defaultTargetKcal(userPrefs?.recipeFilters));
   const shown = shownQuantities(
     view,
-    (servings / recipe.servings) *
-      energyScaleFactor(chosen.targetKcal ?? null, view.energyPerServingKcal),
+    recipeScale(view, servings, targetKcal),
     chosen.quantityMode ?? userPrefs?.recipeFilters.quantityMode,
   );
   const gatherGroups = buildGatherGroups(

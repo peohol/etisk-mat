@@ -4,6 +4,7 @@ import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { calendarSession } from "@/lib/meal-calendar/server";
 import { createMealCalendarStore } from "@/lib/meal-calendar/store";
+import { defaultTargetKcal } from "@/lib/personal-portion";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import {
   createCalendarShoppingStore,
@@ -63,6 +64,7 @@ async function shoppingBasis(alsoIds: readonly string[] = []) {
       purchases,
       pantry,
       quantityMode: preferences?.recipeFilters.quantityMode,
+      targetKcal: defaultTargetKcal(preferences?.recipeFilters),
     });
   return { store, today, weekdays, dishes, tripsFor };
 }

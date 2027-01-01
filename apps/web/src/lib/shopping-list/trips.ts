@@ -13,6 +13,7 @@ import {
   type ShoppingTrip,
 } from "@etisk-mat/domain";
 import type { QuantityRecipe } from "@/lib/practical-quantities";
+import { recipeScale } from "@/lib/personal-portion";
 import type { RecipeView } from "@/lib/recipe-data";
 import {
   aggregateShoppingList,
@@ -22,7 +23,10 @@ import {
 } from "./aggregate";
 import { ingredientMeta, recipeContributions } from "./contributions";
 
-export type ShoppingRecipe = Pick<RecipeView, "id" | "slug" | "title" | "servings"> &
+export type ShoppingRecipe = Pick<
+  RecipeView,
+  "id" | "slug" | "title" | "servings" | "personalPortion"
+> &
   QuantityRecipe;
 
 export interface TripDish {
@@ -59,6 +63,7 @@ export function calendarTrips({
   purchases,
   pantry,
   quantityMode,
+  targetKcal,
 }: {
   today: IsoDate;
   weekdays: readonly number[];
@@ -68,6 +73,8 @@ export function calendarTrips({
   pantry: ReadonlySet<string>;
   /** Om brukeren vil ha praktiske eller nøyaktige mengder. */
   quantityMode?: QuantityMode | undefined;
+  /** Brukerens faste kcal-mål. */
+  targetKcal?: number | null;
 }): CalendarTrip[] {
   const toShop = dishes.filter(needsShopping);
   return shoppingTrips(today, weekdays).flatMap((trip): CalendarTrip[] => {
@@ -79,7 +86,7 @@ export function calendarTrips({
     const known = ofTheTrip.flatMap((dish) => {
       const recipe = recipeById.get(dish.recipeId);
       if (!recipe) return [];
-      const scale = (dish.portions.servings ?? recipe.servings) / recipe.servings;
+      const scale = recipeScale(recipe, dish.portions.servings ?? recipe.servings, targetKcal);
       return [{ dish, recipe, lines: recipeContributions(recipe, scale, quantityMode) }];
     });
     const metaById = ingredientMeta(known.map(({ recipe }) => recipe));

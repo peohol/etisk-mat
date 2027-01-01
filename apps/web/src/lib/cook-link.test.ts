@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cookChoices, cookedServings, cookHref } from "./cook-link";
+import { cookChoices, cookedServings, cookedTargetKcal, cookHref } from "./cook-link";
 
 describe("valgene som følger med til matlagingsmodusen", () => {
   it("er de samme på begge sider av lenken", () => {
@@ -19,6 +19,13 @@ describe("valgene som følger med til matlagingsmodusen", () => {
     expect(cookedServings({}, today, 4)).toBe(2);
     expect(cookedServings({}, { servings: null, isOpenedFromCalendar: true }, 4)).toBe(4);
     expect(cookedServings({ servings: 6 }, null, 4)).toBe(6);
+  });
+
+  it("bruker det faste kcal-målet bare når leseren ikke har vært innom oppskriftssiden", () => {
+    expect(cookedTargetKcal({}, 700)).toBe(700);
+    expect(cookedTargetKcal({ servings: 4, targetKcal: 500 }, 700)).toBe(500);
+    // Der kan målet være nullstilt.
+    expect(cookedTargetKcal({ servings: 4 }, 700)).toBeNull();
   });
 
   it("ser bort fra ugyldige valg", () => {

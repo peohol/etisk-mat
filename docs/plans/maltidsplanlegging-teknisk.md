@@ -29,7 +29,7 @@
 | `filterRecipes`, `partitionByExclusions`, allergenreglene | Hvilke retter motoren får velge blant |
 | `checkMenu` og `menuPrice` (`packages/domain/src/menuCheck.ts`) | Uavhengig kontroll av hver meny motoren foreslår |
 | `shoppingContributions`, `aggregateShoppingList`, `matchRecipesByPantry` | Handleliste og «har hjemme» |
-| `energyScaleFactor` | Porsjoner etter ønsket energi |
+| `recipeScale` | Porsjoner etter antall og ønsket energi i måltidet |
 | Kategoriene måltid, serveringsrolle og rettstype | Hva som er en middag |
 | Matlagingsmodus med steg, nedtelling, våken skjerm og gjenopptak | Startes fra et planlagt måltid |
 | `/api/bruker/mcp` med innlogging, samtykke, bryter og kallgrense ([ADR](../adr/20261227-hk4j-brukerens-egen-ki-agent-far-egen-lesende-tilgang.md)) | Inngangen for brukerens agent |

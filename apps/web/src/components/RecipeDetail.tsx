@@ -35,7 +35,7 @@ import { Notes } from "@/components/Notes";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { cookHref } from "@/lib/cook-link";
-import { energyScaleFactor } from "@/lib/energy-scaling";
+import { defaultTargetKcal, recipeScale, targetExplanation } from "@/lib/personal-portion";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { ServerPreferences } from "@/lib/preferences/types";
 import {
@@ -355,7 +355,7 @@ export function RecipeDetail({
   const equipmentGroups = recipeEquipmentGroups(recipe.equipment, guidedSteps ?? []);
   // Næringsvisning: per porsjon (standard) eller per 100 g av retten. Faneknapp-veksling (ADR 0102).
   const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");
-  // Ønsket energi (kcal) per porsjon. `null` = ikke oppgitt (standard) → oppskriftens egen energi.
+  // Ønsket energi (kcal) i hele måltidet. `null` = ikke oppgitt (standard) → oppskriftens egen porsjon.
   const [targetKcal, setTargetKcal] = useState<number | null>(null);
   // Oppskriftens naturlige kcal/porsjon (satt når energien er tilstrekkelig kildebelagt, Fase 8). Når
   // den finnes kan brukeren oppgi et kcal-mål, og ingredienslisten skaleres for å treffe det.
@@ -364,23 +364,20 @@ export function RecipeDetail({
   // overstyrer det oppskriftens naturlige kcal automatisk når siden åpnes. Leses fra kontoen (innlogget)
   // eller localStorage. Brukeren kan fortsatt endre/nullstille målet på selve oppskriftssiden.
   const { prefs, ready: prefsReady } = usePreferences(serverInitial);
-  const defaultTargetKcal = prefs.recipeFilters.applyTargetKcalAsDefault
-    ? prefs.recipeFilters.targetKcal
-    : null;
+  const standardTargetKcal = defaultTargetKcal(prefs.recipeFilters);
   const [defaultApplied, setDefaultApplied] = useState(false);
   useEffect(() => {
     if (!prefsReady || defaultApplied) return;
     setDefaultApplied(true);
-    if (defaultTargetKcal != null && baseKcal != null) setTargetKcal(defaultTargetKcal);
-  }, [prefsReady, defaultApplied, defaultTargetKcal, baseKcal]);
+    if (standardTargetKcal != null && baseKcal != null) setTargetKcal(standardTargetKcal);
+  }, [prefsReady, defaultApplied, standardTargetKcal, baseKcal]);
   // Ved delvis (men tilstrekkelig) energidekning er basen et ANSLAG: vis «~» og en fotnote, så et
   // kcal-mål ikke fremstår som mer presist enn grunnlaget tillater.
   const baseKcalIsEstimate = recipe.energyPerServingKcalIsEstimate;
-  const baseKcalText = baseKcal != null ? `${baseKcalIsEstimate ? "~" : ""}${baseKcal}` : "";
-  const energyScale = energyScaleFactor(targetKcal, baseKcal);
-  // Samlet skala: porsjonsvalg × energiskala. Energiskalaen påvirker ikke kcal/porsjon-relasjonen
-  // til porsjonsvalget – den justerer mengdene slik at hver porsjon treffer kcal-målet.
-  const scale = (servings / recipe.servings) * energyScale;
+  const baseKcalText = baseKcal != null ? `${baseKcalIsEstimate ? "~" : "ca. "}${baseKcal}` : "";
+  // Hvor mye større hver porsjon blir av kcal-målet, og hvor mye mat det blir i alt.
+  const energyScale = recipeScale(recipe, recipe.servings, targetKcal);
+  const scale = recipeScale(recipe, servings, targetKcal);
 
   // Tallene per porsjon er omtrentlige når kilden ikke oppgir ett bestemt antall porsjoner (#674).
   const servingsNoteText = servingsNote(recipe);
@@ -683,7 +680,7 @@ export function RecipeDetail({
               <Notes
                 label={
                   targetKcal != null
-                    ? `Tilpasset ${targetKcal} kcal per porsjon`
+                    ? `Tilpasset et måltid på ${targetKcal} kcal`
                     : "Tilpass til et kaloriantall"
                 }
               >
@@ -699,7 +696,7 @@ export function RecipeDetail({
                     }}
                   >
                     <Icon name="energy" size={14} />
-                    Energi per porsjon
+                    Energi i måltidet
                   </label>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <input
@@ -709,7 +706,7 @@ export function RecipeDetail({
                       min={1}
                       step={10}
                       value={targetKcal ?? ""}
-                      placeholder={String(baseKcal)}
+                      placeholder={String(Math.round(recipe.personalPortion?.mealKcal ?? baseKcal))}
                       onChange={(event) => {
                         const raw = event.target.value;
                         if (raw === "") {
@@ -748,9 +745,9 @@ export function RecipeDetail({
                     className="em-faint"
                     style={{ fontSize: 11.5, flexBasis: "100%" }}
                   >
-                    {targetKcal != null
-                      ? `Mengdene er skalert for å gi ca. ${targetKcal} kcal per porsjon. Oppskriften gir ellers ca. ${baseKcalText} kcal.`
-                      : `Oppskriften gir ca. ${baseKcalText} kcal per porsjon. Oppgi et eget mål for å skalere ingredienslisten.`}
+                    {targetKcal != null && recipe.personalPortion
+                      ? `${targetExplanation(targetKcal, recipe.personalPortion, baseKcal)} Oppskriften gir ellers ${baseKcalText} kcal per porsjon.`
+                      : `Oppskriften gir ${baseKcalText} kcal per porsjon. Skriv hvor mange kcal du vil ha i hele måltidet, så tilpasses mengdene.`}
                     {baseKcalIsEstimate ? (
                       <>
                         {" "}
@@ -1027,9 +1024,8 @@ export function RecipeDetail({
                     ) : null}
                     {nutritionMode === "perServing" && showKcalRoundingNote ? (
                       <p className="em-faint">
-                        * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små
-                        avvik mellom hvor mange kcal du ba om og hvor mange kcal du faktisk får av
-                        en porsjon.
+                        * Kcal-målet gjelder hele måltidet, mens tallet her er for denne retten.
+                        Mengdene rundes også av, så det kan bli små avvik.
                       </p>
                     ) : null}
                     {hasPartialNutritionRow ? (

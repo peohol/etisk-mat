@@ -4,6 +4,7 @@ import { ChoiceFields } from "@/components/ChoiceFields";
 import { useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
+  personalPortionFactor,
   NO_RECIPE_CATEGORIES,
   countRecipeCategories,
   savedCategoryChoices,
@@ -20,7 +21,6 @@ import type { IngredientSearchItem } from "@/lib/search-data";
 import { activeFilters, type FilterState } from "@/lib/active-filters";
 import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
-import { energyScaleFactor } from "@/lib/energy-scaling";
 import {
   DEFAULT_FILTERS,
   DIET_OPTIONS,
@@ -166,7 +166,7 @@ function FilterFields({
 
       <div className="emd-rail__group">
         <label className="em-eyebrow" htmlFor="filter-kcal">
-          kcal per porsjon
+          kcal per måltid
         </label>
         <input
           id="filter-kcal"
@@ -181,7 +181,7 @@ function FilterFields({
           }}
           onBlur={flushKcal}
           placeholder="naturlig"
-          aria-label="Mål-kalorier per porsjon (skalerer prisen)"
+          aria-label="Kalorier du vil ha i et helt måltid (endrer porsjonen og prisen)"
           style={{
             width: "100%",
             height: 34,
@@ -200,7 +200,7 @@ function FilterFields({
             />
             Bruk som standard
           </label>
-          <Tooltip content="Når dette er huket av, lagres kcal-målet ditt og brukes automatisk når du åpner en oppskrift – oppskriftens egen kcal per porsjon overstyres da. Er du innlogget, huskes valget på kontoen din; ellers lagres det i nettleseren. La det stå av for at hver oppskrift skal beholde sin naturlige porsjonsstørrelse.">
+          <Tooltip content="Målet gjelder et helt måltid, for eksempel fisk med poteter. Tilbehør og snacks blir bare litt større eller mindre. Huk av for å bruke målet i alle oppskrifter, og i handlelista fra kalenderen. Er du innlogget, huskes valget på kontoen din, ellers i nettleseren. Uten dette beholder hver oppskrift sin egen porsjon.">
             <Icon name="help" size={15} />
           </Tooltip>
         </div>
@@ -626,7 +626,7 @@ export function RecipesList({
                   href={`/oppskrifter/${recipe.slug}`}
                   title={recipe.title}
                   description={recipe.description}
-                  meta={metaFor(recipe, energyScaleFactor(targetKcal, recipe.energyPerServingKcal))}
+                  meta={metaFor(recipe, personalPortionFactor(targetKcal, recipe.personalPortion))}
                   chips={recipe.dietChips}
                   rating={recipe.rating}
                   scores={recipe.scores}

@@ -47,12 +47,13 @@ export function priceText(
 
 export function recipePrice(
   view: RecipeView,
+  factor = 1,
 ): { low: number; high: number; complete: boolean } | null {
   const { pricePerServingNok: central, priceRangeLowNok, priceRangeHighNok } = view;
   if (central === undefined) return null;
   return {
-    low: priceRangeLowNok ?? central,
-    high: priceRangeHighNok ?? central,
+    low: (priceRangeLowNok ?? central) * factor,
+    high: (priceRangeHighNok ?? central) * factor,
     complete: view.priceComplete === true,
   };
 }
@@ -65,35 +66,35 @@ function allergenSummary({ certain, varying, unknown }: RecipeAllergens) {
   };
 }
 
-function climateText(view: RecipeView): string {
+function climateText(view: RecipeView, factor: number): string {
   const row = view.environmentRows?.find(({ unit }) => unit === "kg_co2e");
   if (row === undefined) return "ukjent";
-  return `${row.partial ? "minst " : "ca. "}${formatEnvironmentValue(row.unit, row.amountPerServing)}`;
+  return `${row.partial ? "minst " : "ca. "}${formatEnvironmentValue(row.unit, row.amountPerServing * factor)}`;
 }
 
-/** Energien i én porsjon slik oppskriften er skrevet, så agenten ser om porsjonen er en middag eller et tilbehør. */
-export function energyText(view: RecipeView): string {
+/** Energien i én porsjon, `factor` ganger så stor som oppskriftens egen, så agenten ser om porsjonen er en middag eller et tilbehør. */
+export function energyText(view: RecipeView, factor: number): string {
   if (view.energyPerServingKcal === null) return "ukjent";
   const estimate = view.energyPerServingKcalIsEstimate ? " (anslag)" : "";
-  return `ca. ${fmtQty(view.energyPerServingKcal)} kcal${estimate}`;
+  return `ca. ${fmtQty(view.energyPerServingKcal * factor)} kcal${estimate}`;
 }
 
-/** Det agenten trenger for å velge mellom retter. */
-export function recipeSummary(view: RecipeView) {
+/** Det agenten trenger for å velge mellom retter. Tallene gjelder en porsjon `factor` ganger så stor som oppskriftens. */
+export function recipeSummary(view: RecipeView, factor: number) {
   return {
     id: view.id,
     title: view.title,
     url: recipeUrl(view),
     servings: servingsLabel(view),
-    energyPerServing: energyText(view),
+    energyPerServing: energyText(view, factor),
     totalMinutes: view.totalTimeMinutes ?? "ukjent",
     diet: view.diet ?? view.dietCondition ?? "ikke merket",
     allergens: allergenSummary(view.allergens),
     scores: Object.fromEntries(
       DETAIL_DIMENSIONS.map((dimension) => [dimension, scoreText(view, dimension)]),
     ),
-    pricePerServing: priceText(recipePrice(view)),
-    climatePerServing: climateText(view),
+    pricePerServing: priceText(recipePrice(view, factor)),
+    climatePerServing: climateText(view, factor),
   };
 }
 

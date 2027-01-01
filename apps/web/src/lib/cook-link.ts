@@ -39,6 +39,15 @@ export function cookedServings(
   );
 }
 
+/**
+ * Kcal-målet i matlagingsmodusen. Lenken fra oppskriftssiden har alltid porsjonene med, så mangler de, har leseren ikke
+ * valgt noe der, og brukerens faste mål gjelder, som på handlelista.
+ */
+export const cookedTargetKcal = (
+  { servings, targetKcal }: CookChoices,
+  standard: number | null,
+): number | null => targetKcal ?? (servings === undefined ? standard : null);
+
 /** Valgene i adressen. Alt som ikke er gyldig, ses bort fra. */
 export function cookChoices(params: SearchParams): CookChoices {
   const numberOf = (name: string, max: number) => {

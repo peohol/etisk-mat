@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { RECIPE_CATEGORY_DIMENSIONS } from "@etisk-mat/domain";
+import { defaultTargetKcal } from "@/lib/personal-portion";
 import {
   Allergen,
   Id,
@@ -18,7 +19,7 @@ import {
   sortRecipes,
   type RecipeListItem,
 } from "@/lib/recipe-list";
-import { ingredientName, type MenuData } from "../menu-data";
+import { ingredientName, type MenuData, scaleFor } from "../menu-data";
 import { recipeSummary } from "../present";
 import { assertKnownIngredients, menuTool } from "../tool";
 
@@ -168,7 +169,7 @@ function sorted(
     entries.map(({ item }) => item),
     sort,
     direction ?? (sort === "price" ? "asc" : "desc"),
-    null,
+    defaultTargetKcal(data.recipeFilters),
   ).flatMap((item) => byItem.get(item) ?? []);
 }
 
@@ -226,7 +227,7 @@ export const searchRecipesTool = menuTool({
         const pantry = pantryById.get(view.id);
         const uses = view.allIngredients.filter(({ id }) => useIngredientIds.includes(id));
         return {
-          ...recipeSummary(view),
+          ...recipeSummary(view, scaleFor(data, view)),
           ...(uses.length > 0 ? { uses: uses.map(({ name }) => name) } : {}),
           ...(pantry
             ? {

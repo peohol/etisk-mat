@@ -1,8 +1,12 @@
 import {
+  personalPortion,
+  personalPortionOfUnknown,
+  portionCaseOf,
   portionProblems,
   type CookedForm,
   type EnergyBasis,
   type Ingredient,
+  type PersonalPortion,
   type PortionEnergy,
   type PortionProblem,
   type Recipe,
@@ -65,3 +69,14 @@ export const recipePortionProblems = (
   view: ViewNumbers,
   ingredientsById: ReadonlyMap<string, Ingredient>,
 ): PortionProblem[] => portionProblems(recipe, portionFactsOf(recipe, view, ingredientsById));
+
+/** Grunnlaget for et kcal-mål, eller `null` når for lite av energien er kjent. */
+export function personalPortionOf(
+  recipe: Recipe,
+  view: ViewNumbers,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): PersonalPortion | null {
+  if (!view.energyPerServingKcal) return null;
+  const portion = portionCaseOf(recipe, portionFactsOf(recipe, view, ingredientsById));
+  return portion ? personalPortion(portion) : personalPortionOfUnknown(view.energyPerServingKcal);
+}

@@ -1,4 +1,5 @@
 import type {
+  PersonalPortion,
   DisplayUnit,
   EvidenceItem,
   Ingredient,
@@ -94,6 +95,7 @@ import {
 import { fixedAmountsOf, quantityRuleFor } from "@/data/quantity-rules";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
+import { personalPortionOf } from "@/lib/portion-check";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
@@ -753,6 +755,8 @@ export interface RecipeView extends ServingsInfo {
    * terskelen). UI markerer da kcal-målet med «~» + fotnote, som avrundings-fotnoten.
    */
   energyPerServingKcalIsEstimate: boolean;
+  /** Hva et kcal-mål gjelder for retten. `null` når for lite av energien er kjent. */
+  personalPortion: PersonalPortion | null;
   /**
    * Per-linje-bidrag (rekkefølge = `ingredients`) til hvert faktatall ved oppskriftens base. Lar
    * detaljsiden re-beregne per-porsjon-kortene fra de AVRUNDEDE ingrediensmengdene brukeren måler opp.
@@ -1393,6 +1397,15 @@ export function pipelineRecipeView(
   }));
   const known = contents.flatMap(({ ingredient }) => ingredient ?? []);
   const ingredientsKnown = known.length === contents.length;
+  const ingredientContributions = buildIngredientContributions(
+    recipe,
+    effectiveRecipe,
+    lineOrigins,
+    ingredientsById,
+    evidenceByIngredientId,
+    prices,
+    energyKcalDisplayFactor,
+  );
   const { diet, condition: dietCondition = null } = ingredientsKnown ? recipeDietOf(known) : {};
   const dietChips: RecipeCardChip[] =
     diet !== undefined ? [{ kind: "neutral", icon: "leaf", label: DIET_LABELS_NB[diet] }] : [];
@@ -1470,15 +1483,12 @@ export function pipelineRecipeView(
     energyLabel: null,
     energyPerServingKcal,
     energyPerServingKcalIsEstimate,
-    ingredientContributions: buildIngredientContributions(
+    personalPortion: personalPortionOf(
       recipe,
-      effectiveRecipe,
-      lineOrigins,
+      { energyPerServingKcal, ingredientContributions },
       ingredientsById,
-      evidenceByIngredientId,
-      prices,
-      energyKcalDisplayFactor,
     ),
+    ingredientContributions,
   };
 }
 
