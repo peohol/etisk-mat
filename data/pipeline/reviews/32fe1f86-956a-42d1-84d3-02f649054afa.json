@@ -1,0 +1,38 @@
+{
+  "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren har bare 29 % sikkerhet, selv om svinenakken står for mesteparten av kaloriene. Tallet er et grovt anslag."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Kilden oppgir 2–3 pund svinenakke, og skårene er regnet med det høyeste tallet. Med den minste mengden blir både salt og miljøbelastning lavere."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Salt per porsjon er regnet til over 4 g, fordi alt saltet i den røkte svinenakken teller. Noe av det går ut i kokevannet, som bare brukes til å spe suppen."
+      },
+      {
+        "category": "annet",
+        "detail": "Kilden oppgir koketiden som 40 minutter per pund. Steget sier drøyt 40 minutter per halve kilo, som er det samme i norske mål."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Uklar/uspesifisert mengde (linje 8)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.2625 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

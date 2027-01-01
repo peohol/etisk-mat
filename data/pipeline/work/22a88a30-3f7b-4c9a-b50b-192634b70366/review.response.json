@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Laksen mangler vekt per spiselig del og er ikke med i skårene. Skårene beskriver da bare sausen, ikke retten. Kilden oppgir 24 ounces for de fire filetene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et anslag ut fra fire fileter."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Salt, pepper og hvetemel har ingen mengde i kilden og er ikke med i skårene. Hvetemelet betyr litt for kaloriene."
+    },
+    {
+      "category": "annet",
+      "detail": "Sausen skal holdes på 63 °C mens laksen brunes i en annen panne. Det krever et steketermometer og litt oppmerksomhet på to panner, men det er kildens metode."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

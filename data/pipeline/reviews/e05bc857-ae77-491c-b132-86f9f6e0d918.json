@@ -1,0 +1,45 @@
+{
+  "candidateId": "e05bc857-ae77-491c-b132-86f9f6e0d918",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et anslag, og tall per porsjon avhenger av det."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Salt per porsjon er omtrent 4,4 g, nesten bare fra spiseskjeen med hvitløkssalt. Det er kildens mengde, men det er mye, så kokken bør smake før det saltes mer."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kokevannet til linsene helles av, men er med i vekten skårene regnes fra. Det gjør tallene per 100 g for lave."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Hamburgerbrødene har ingen mengde i kilden og er ikke med i skårene. Skårene gjelder derfor burgerne uten brød."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Kilden oppgir ¼–1 cup brødsmuler, og skårene er regnet med det høyeste tallet. Kokken bruker ofte mindre."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 13)",
+      "Uklar/uspesifisert mengde (linje 14)",
+      "Uklar/uspesifisert mengde (linje 15)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.2579057401697158 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

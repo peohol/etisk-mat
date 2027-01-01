@@ -1,0 +1,125 @@
+{
+  "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+  "issues": [
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 6 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 6
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z"
+    },
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-missing_weight-line11",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "ingredientId": "ing-mvt-safran",
+      "linePosition": 11,
+      "explanation": "«Safran» er ikke med i skårene: mengden er «8 tråd», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "8 saffron threads or 1 teaspoon food coloring for yellow rice",
+        "sourceLines": [
+          "8 saffron threads or 1 teaspoon food coloring for yellow rice"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z",
+      "firstFoundAt": "2027-01-01T23:28:38.717Z"
+    },
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line1",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 1,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z",
+      "context": {
+        "sourceLines": [
+          "Salt to taste"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:38.717Z"
+    },
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line2",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 2,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z",
+      "context": {
+        "sourceLines": [
+          "Pepper to taste"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:38.717Z"
+    },
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line3",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "ingredientId": "ing-mvt-olivenolje",
+      "linePosition": 3,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z",
+      "context": {
+        "sourceLines": [
+          "Olive oil"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:38.717Z"
+    },
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-missing_welfare-line10",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "ingredientId": "ing-kyllingkraft",
+      "linePosition": 10,
+      "explanation": "Ingrediensen på linje 11 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z",
+      "context": {
+        "sourceLines": [
+          "1.4 liter (6 cups) chicken stock"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:38.717Z"
+    },
+    {
+      "id": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.717Z"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Suppen kommer middels ut på helse, og godt ut på miljø, dyrevelferd og etikk. Kikertene mangler vekt i beregningen og er ikke med i tallene. Vi mangler også egne dyrevelferdstall for kyllingkraft, så skårene er svært usikre.",
+    "technicalText": "Helse omtrent 52 av 100 (sikkerhet 53 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 82 av 100 (sikkerhet 47 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 95 av 100 (sikkerhet 14 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kyllingkraft står for omtrent 9 % av kaloriene. Skåren for kyllingkraft er lånt: omtrent 50 av 100, medianen av sau, geit, gris, slaktekylling, kalkun, and og storfe. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 15 % og etikken med omtrent 6 %. Etikk omtrent 75 av 100 (sikkerhet 31 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Hermetiske kikerter og garam masala mangler vekt og er ikke med i skårene.",
+    "caveats": [
+      "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+      "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.",
+      "Skåren for kyllingkraft er lånt fra andre dyr, fordi egne tall mangler.",
+      "Hermetiske kikerter og garam masala er ikke med i skårene, fordi vekten mangler.",
+      "Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag."
+    ]
+  }
+}

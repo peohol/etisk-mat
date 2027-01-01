@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et anslag ut fra mengden linser og ris, og tall per porsjon avhenger av det."
+      "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et godkjent anslag ut fra mengden linser og ris, og tall per porsjon avhenger av det."
     },
     {
       "category": "skjult_usikkerhet",

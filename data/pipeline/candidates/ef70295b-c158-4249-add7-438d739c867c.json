@@ -1,6 +1,6 @@
 {
   "id": "ef70295b-c158-4249-add7-438d739c867c",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Sweet_and_Sour_Fish_Casserole",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:sweet_and_sour_fish_casserole",
@@ -17,8 +17,12 @@
     "087f4ca3-ecc4-4e24-9d02-4047a67a0a53",
     "run-1798839426301-783f5826-b448-48f6-87a2-2d16c23bf580",
     "run-1798839486107-7eaa8f53-3241-4875-aa90-375699978bc9",
-    "run-1798839500727-a88320b2-a2cd-491d-947d-87322d1236b4"
+    "run-1798839500727-a88320b2-a2cd-491d-947d-87322d1236b4",
+    "b33771be-249c-4e1b-b28e-ed1a3b3d9341",
+    "run-1798845714429-49504403-ed33-492e-9c71-2f448c2cafa6",
+    "run-1798845993438-be2d07b0-4383-4f94-8eb4-8ab718e86c90",
+    "run-1798846121604-b4efb3df-8196-4508-8ad6-5bafdbc1cda2"
   ],
   "discoveredAt": "2027-01-01T21:31:49.484Z",
-  "statusChangedAt": "2027-01-01T21:38:21.082Z"
+  "statusChangedAt": "2027-01-01T23:28:41.919Z"
 }

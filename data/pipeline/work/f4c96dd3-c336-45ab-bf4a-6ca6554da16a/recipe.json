@@ -129,8 +129,11 @@
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
-      "unspecifiedQuantity": true,
-      "note": "til steking",
+      "displayQuantity": 12,
+      "displayUnit": "g",
+      "canonicalQuantity": 12,
+      "canonicalUnit": "g",
+      "note": "anslått mengde; til steking",
       "section": "Bønnegryte",
       "optional": false,
       "sourceLines": [
@@ -140,6 +143,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "section": "Bønnegryte",
       "optional": false,
@@ -150,6 +154,7 @@
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "section": "Bønnegryte",
       "optional": false,
@@ -172,6 +177,7 @@
     {
       "ingredientId": "ing-mvt-vann",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "så det dekker alt i gryten",
       "section": "Bønnegryte",
       "optional": false,
@@ -195,6 +201,7 @@
     {
       "ingredientId": "ing-mvt-vann",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "dobbelt så mye som risen",
       "section": "Ris",
       "optional": false,
@@ -468,7 +475,7 @@
       "id": "fres-lok",
       "order": 6,
       "kind": "cook",
-      "text": "Varm olivenolje i en stor gryte på middels varme. Fres løken og hvitløken til løken er blank.",
+      "text": "Varm olivenoljen i en stor gryte på middels varme. Fres løken og hvitløken til løken er blank.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 9
@@ -749,5 +756,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T22:32:13.703Z",
-  "updatedAt": "2027-01-01T22:36:43.058Z"
+  "updatedAt": "2027-01-01T23:26:33.456Z"
 }

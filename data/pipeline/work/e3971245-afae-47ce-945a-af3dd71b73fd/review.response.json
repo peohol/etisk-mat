@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ikke antall porsjoner. 4 er et anslag som må vurderes før tallene per porsjon kan brukes."
+      "detail": "Kilden oppgir ikke antall porsjoner. Tre porsjoner er et godkjent anslag, og tall per porsjon avhenger av det. Suppen er lett og trenger brød ved siden av."
     },
     {
       "category": "skjult_usikkerhet",

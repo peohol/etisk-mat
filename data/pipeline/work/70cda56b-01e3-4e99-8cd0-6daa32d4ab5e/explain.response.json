@@ -1,0 +1,12 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Retten kommer middels ut på helse og godt ut på miljø, men kjøttet mangler vekt i beregningen. Tallene sier derfor lite om den ferdige retten. Dyrevelferd og etikk er ikke vurdert ennå.",
+  "technicalText": "Helse omtrent 66 av 100 (sikkerhet 55 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 83 av 100 (sikkerhet 55 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd og etikk er ikke skåret. Entrecôte mangler vekt og er ikke med i skårene. Salt, pepper og peanøttolje har ingen mengde i oppskriften og er ikke med i skårene.",
+  "caveats": [
+    "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.",
+    "Dyrevelferd og etikk er ikke skåret ennå.",
+    "Entrecôte er ikke med i skårene, fordi vekten mangler.",
+    "Salt, pepper og peanøttolje er ikke med i skårene, fordi oppskriften ikke oppgir mengde."
+  ]
+}

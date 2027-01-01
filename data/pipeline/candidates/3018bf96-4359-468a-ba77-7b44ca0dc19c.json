@@ -1,6 +1,6 @@
 {
   "id": "3018bf96-4359-468a-ba77-7b44ca0dc19c",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Smoked_Salmon_Chowder",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:smoked_salmon_chowder",
@@ -12,9 +12,13 @@
     "run-1798838924239-0069f314-0748-4e55-88a5-446a96bc7a38",
     "run-1798839064167-5b664028-5f32-4100-86b3-491c93533d32",
     "run-1798839158233-a2364497-97f9-452b-a6a4-c421affe25b7",
-    "run-1798839360190-426783d1-ade8-477e-bc2a-6bd786bef7d0"
+    "run-1798839360190-426783d1-ade8-477e-bc2a-6bd786bef7d0",
+    "1e30e3a6-6137-4599-bee7-9fe13c1760fc",
+    "2df92b44-c2c8-4a21-8e7f-f603e9210509",
+    "run-1798845707208-b99c014d-4640-4728-a1b9-ff89b02c3f30",
+    "run-1798845986260-6841e9cf-a85e-4fab-8f4d-43e6de6613c8",
+    "run-1798846111381-f1f95047-d4eb-48ea-91ae-fad897890333"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Røkt laks, Fiskekraft mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T21:27:58.361Z",
-  "statusChangedAt": "2027-01-01T21:36:37.191Z"
+  "statusChangedAt": "2027-01-01T23:28:31.663Z"
 }

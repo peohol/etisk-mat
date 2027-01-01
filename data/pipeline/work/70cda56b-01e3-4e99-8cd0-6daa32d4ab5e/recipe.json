@@ -153,7 +153,17 @@
       ]
     }
   ],
-  "equipment": [],
+  "equipment": [
+    "kniv",
+    "skjærefjøl",
+    "2 boller",
+    "grønnsaksskreller",
+    "måleskjeer",
+    "tallerken",
+    "wok eller stor stekepanne",
+    "stekespade",
+    "fat"
+  ],
   "preparationSteps": [
     "Finhakk løken, hvitløken og chilien. Skrell gulroten, og skjær gulroten og vårløken i tynne strimler.",
     "Skjær entrecôten på skrå i tynne skiver, på tvers av fibrene. Dryss over salt og pepper."
@@ -173,6 +183,397 @@
     "Ha chili, gulrot, soyasaus, honning, riseddik og vårløk i woken. Stek under omrøring til grønnsakene er lett brunet i kantene.",
     "Ha løken, hvitløken og kjøttet tilbake i woken, og vend alt sammen til det er gjennomvarmt.",
     "Strø over sesamfrøene, og server."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 0.5,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 0.5,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 59,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "2 boller",
+        "grønnsaksskreller",
+        "måleskjeer",
+        "tallerken",
+        "wok eller stor stekepanne",
+        "stekespade",
+        "fat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "lok",
+      "order": 2,
+      "kind": "prep",
+      "text": "Finhakk løken og hvitløken, og ha begge deler i en bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "gronnsaker",
+      "order": 3,
+      "kind": "prep",
+      "text": "Skrell gulroten, og skjær gulroten og vårløken i tynne strimler. Finhakk chilien, og ha alt i en annen bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle",
+        "grønnsaksskreller"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "saus",
+      "order": 4,
+      "kind": "combine",
+      "text": "Tilsett soyasausen, honningen og riseddiken i bollen med grønnsakene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "bolle",
+        "måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "kjott",
+      "order": 5,
+      "kind": "prep",
+      "text": "Skjær entrecôten på skrå i tynne skiver, på tvers av fibrene, og legg skivene på en tallerken. Dryss over salt og pepper. Vask hendene, kniven og fjølen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "tallerken"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "lok",
+        "gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-lok",
+      "order": 6,
+      "kind": "cook",
+      "text": "Varm litt peanøttolje i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Legg dem på et rent fat, og hold dem varme.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "wok eller stor stekepanne",
+        "stekespade",
+        "fat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "lok",
+        "saus",
+        "kjott"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-kjott",
+      "order": 7,
+      "kind": "cook",
+      "text": "Stek noen få skiver kjøtt om gangen til de er godt brunet og ikke lenger rosa. Legg dem over på fatet etter hvert.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "wok eller stor stekepanne",
+        "stekespade",
+        "fat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-lok",
+        "kjott"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-gronnsaker",
+      "order": 8,
+      "kind": "cook",
+      "text": "Ha grønnsakene og soyasausblandingen i woken. Stek under omrøring til grønnsakene er lett brunet i kantene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "wok eller stor stekepanne",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-kjott",
+        "saus"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "server",
+      "order": 9,
+      "kind": "serve",
+      "text": "Ha løken, hvitløken og kjøttet tilbake i woken, og vend alt sammen til det er gjennomvarmt. Strø over sesamfrøene, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "wok eller stor stekepanne",
+        "stekespade",
+        "måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-gronnsaker",
+        "stek-lok",
+        "stek-kjott"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
   ],
   "source": {
     "id": "srcmeta-wokket-biff-med-chili-gulrot-og-honning",
@@ -200,5 +601,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:30:59.575Z",
-  "updatedAt": "2027-01-01T21:35:17.318Z"
+  "updatedAt": "2027-01-01T23:26:28.715Z"
 }

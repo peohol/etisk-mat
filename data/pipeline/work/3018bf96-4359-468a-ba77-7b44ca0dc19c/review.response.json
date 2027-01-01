@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Ti porsjoner er et anslag ut fra omtrent 3,8 liter væske, og bare 22 g røkt laks per person gjør suppen lett. Porsjonen og tilbehøret må vurderes."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferden for fiskekraft er lånt som en median av landdyr og kylling, ikke fisk. Kraften står for omtrent 14 % av kaloriene, så skåren er et grovt anslag. Det står i forklaringen."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden sier bare at melken skal tilsettes før servering. Stegene ber kokken varme suppen igjen, fordi nesten to liter kald melk ellers gir lunken suppe."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden sier ikke om potetene skal skrelles eller hvor lenge de skal koke. Stegene sier bare at de skal være møre."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

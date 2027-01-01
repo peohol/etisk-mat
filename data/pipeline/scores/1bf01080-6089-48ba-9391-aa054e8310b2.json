@@ -1,0 +1,321 @@
+{
+  "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-kylling-med-paprika-og-flote",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 73.71399199523134,
+      "confidence": 0.5090934065934072,
+      "formulaVersion": "health-recipe@1.3.0",
+      "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+      "computedAt": "2027-01-01T23:19:42.034Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Gunstig næringstetthet",
+            "contribution": 27.28392994774043,
+            "value": 77.95408556497266,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-06-164-g-fiber",
+              "ev-mvt-01-108-g-fiber",
+              "ev-mvt-06-729-g-fiber",
+              "ev-mvt-06-164-kcal",
+              "ev-mvt-01-108-kcal",
+              "ev-mvt-06-729-kcal",
+              "ev-mvt-06-164-g-protein",
+              "ev-mvt-01-108-g-protein",
+              "ev-mvt-06-729-g-protein",
+              "ev-mvt-06-164-mg-iron",
+              "ev-mvt-01-108-mg-iron",
+              "ev-mvt-06-729-mg-iron",
+              "ev-mvt-06-164-mg-zinc",
+              "ev-mvt-01-108-mg-zinc",
+              "ev-mvt-06-729-mg-zinc",
+              "ev-mvt-06-164-mg-calcium",
+              "ev-mvt-01-108-mg-calcium",
+              "ev-mvt-06-729-mg-calcium",
+              "ev-mvt-06-164-mg-magnesium",
+              "ev-mvt-01-108-mg-magnesium",
+              "ev-mvt-06-729-mg-magnesium",
+              "ev-mvt-06-164-mg-potassium",
+              "ev-mvt-01-108-mg-potassium",
+              "ev-mvt-06-729-mg-potassium",
+              "ev-mvt-06-164-µg-folate",
+              "ev-mvt-01-108-µg-folate",
+              "ev-mvt-06-729-µg-folate",
+              "ev-mvt-06-164-µg-b12",
+              "ev-mvt-01-108-µg-b12",
+              "ev-mvt-06-729-µg-b12",
+              "ev-mvt-06-164-µg-vitamin-d",
+              "ev-mvt-01-108-µg-vitamin-d",
+              "ev-mvt-06-729-µg-vitamin-d",
+              "ev-mvt-06-164-mg-vitamin-c",
+              "ev-mvt-01-108-mg-vitamin-c",
+              "ev-mvt-06-729-mg-vitamin-c",
+              "ev-mvt-06-164-mg-vitamin-e",
+              "ev-mvt-01-108-mg-vitamin-e",
+              "ev-mvt-06-729-mg-vitamin-e",
+              "ev-mvt-06-164-µg-vitamin-a-rae",
+              "ev-mvt-01-108-µg-vitamin-a-rae",
+              "ev-mvt-06-729-µg-vitamin-a-rae",
+              "ev-mvt-01-108-µg-iodine",
+              "ev-mvt-06-729-µg-iodine",
+              "ev-mvt-06-164-µg-selenium",
+              "ev-mvt-01-108-µg-selenium",
+              "ev-mvt-06-729-µg-selenium"
+            ],
+            "note": "Delskår 78.0/100 (rettens profil per 100 g: fiber 3.767857142857143 g/100 g → 62.8/100; fiber 3.15 g/100 kcal → 100.0/100; protein 3.10 g/100 kcal → 62.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 87.0/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Uheldig næringsbelastning",
+            "contribution": 30.46585526315789,
+            "value": 87.0453007518797,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-06-164-g-salt",
+              "ev-mvt-01-108-g-salt",
+              "ev-mvt-06-729-g-salt",
+              "ev-mvt-06-164-g-saturated-fat",
+              "ev-mvt-01-108-g-saturated-fat",
+              "ev-mvt-06-729-g-saturated-fat",
+              "ev-mvt-06-164-g-added-sugar",
+              "ev-mvt-01-108-g-added-sugar",
+              "ev-mvt-06-729-g-added-sugar",
+              "ev-mvt-06-164-kcal",
+              "ev-mvt-01-108-kcal",
+              "ev-mvt-06-729-kcal"
+            ],
+            "note": "Delskår 87.0/100 (rettens profil per 100 g: salt 0.09285714285714286 g/100 g → −2.8, salt 0.04 g/porsjon → −1.2; mettet fett 4.725 g/100 g → −47.3; tilsatt sukker 0 g/100 g → −0.0; energitetthet 119.57142857142857 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Makroprofil/forholdstall",
+            "contribution": 10.285635355761583,
+            "value": 51.42817677880791,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-mvt-06-164-g-carbohydrate",
+              "ev-mvt-01-108-g-carbohydrate",
+              "ev-mvt-06-729-g-carbohydrate",
+              "ev-mvt-06-164-g-fiber",
+              "ev-mvt-01-108-g-fiber",
+              "ev-mvt-06-729-g-fiber",
+              "ev-mvt-06-164-g-total-sugar",
+              "ev-mvt-01-108-g-total-sugar",
+              "ev-mvt-06-729-g-total-sugar",
+              "ev-mvt-06-164-g-fat",
+              "ev-mvt-01-108-g-fat",
+              "ev-mvt-06-729-g-fat",
+              "ev-mvt-06-164-g-saturated-fat",
+              "ev-mvt-01-108-g-saturated-fat",
+              "ev-mvt-06-729-g-saturated-fat"
+            ],
+            "note": "Delskår 51.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 72.8 % → 100.0; sukker/karbo 83.4 % → 16.6); fettkvalitet (mettet/totalt fett 55.4 % → 44.6/100)); renormalisert andel 20 %"
+          },
+          {
+            "label": "Kostråd-samsvar (matgruppe)",
+            "contribution": 5.678571428571429,
+            "value": 56.785714285714285,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Delskår 56.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 56.8/100 (massedekning 100 %)); renormalisert andel 10 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-06-164-g-fiber",
+          "ev-mvt-01-108-g-fiber",
+          "ev-mvt-06-729-g-fiber",
+          "ev-mvt-06-164-kcal",
+          "ev-mvt-01-108-kcal",
+          "ev-mvt-06-729-kcal",
+          "ev-mvt-06-164-g-protein",
+          "ev-mvt-01-108-g-protein",
+          "ev-mvt-06-729-g-protein",
+          "ev-mvt-06-164-mg-iron",
+          "ev-mvt-01-108-mg-iron",
+          "ev-mvt-06-729-mg-iron",
+          "ev-mvt-06-164-mg-zinc",
+          "ev-mvt-01-108-mg-zinc",
+          "ev-mvt-06-729-mg-zinc",
+          "ev-mvt-06-164-mg-calcium",
+          "ev-mvt-01-108-mg-calcium",
+          "ev-mvt-06-729-mg-calcium",
+          "ev-mvt-06-164-mg-magnesium",
+          "ev-mvt-01-108-mg-magnesium",
+          "ev-mvt-06-729-mg-magnesium",
+          "ev-mvt-06-164-mg-potassium",
+          "ev-mvt-01-108-mg-potassium",
+          "ev-mvt-06-729-mg-potassium",
+          "ev-mvt-06-164-µg-folate",
+          "ev-mvt-01-108-µg-folate",
+          "ev-mvt-06-729-µg-folate",
+          "ev-mvt-06-164-µg-b12",
+          "ev-mvt-01-108-µg-b12",
+          "ev-mvt-06-729-µg-b12",
+          "ev-mvt-06-164-µg-vitamin-d",
+          "ev-mvt-01-108-µg-vitamin-d",
+          "ev-mvt-06-729-µg-vitamin-d",
+          "ev-mvt-06-164-mg-vitamin-c",
+          "ev-mvt-01-108-mg-vitamin-c",
+          "ev-mvt-06-729-mg-vitamin-c",
+          "ev-mvt-06-164-mg-vitamin-e",
+          "ev-mvt-01-108-mg-vitamin-e",
+          "ev-mvt-06-729-mg-vitamin-e",
+          "ev-mvt-06-164-µg-vitamin-a-rae",
+          "ev-mvt-01-108-µg-vitamin-a-rae",
+          "ev-mvt-06-729-µg-vitamin-a-rae",
+          "ev-mvt-01-108-µg-iodine",
+          "ev-mvt-06-729-µg-iodine",
+          "ev-mvt-06-164-µg-selenium",
+          "ev-mvt-01-108-µg-selenium",
+          "ev-mvt-06-729-µg-selenium",
+          "ev-mvt-06-164-g-salt",
+          "ev-mvt-01-108-g-salt",
+          "ev-mvt-06-729-g-salt",
+          "ev-mvt-06-164-g-saturated-fat",
+          "ev-mvt-01-108-g-saturated-fat",
+          "ev-mvt-06-729-g-saturated-fat",
+          "ev-mvt-06-164-g-added-sugar",
+          "ev-mvt-01-108-g-added-sugar",
+          "ev-mvt-06-729-g-added-sugar",
+          "ev-mvt-06-164-kcal",
+          "ev-mvt-01-108-kcal",
+          "ev-mvt-06-729-kcal",
+          "ev-mvt-06-164-g-carbohydrate",
+          "ev-mvt-01-108-g-carbohydrate",
+          "ev-mvt-06-729-g-carbohydrate",
+          "ev-mvt-06-164-g-fiber",
+          "ev-mvt-01-108-g-fiber",
+          "ev-mvt-06-729-g-fiber",
+          "ev-mvt-06-164-g-total-sugar",
+          "ev-mvt-01-108-g-total-sugar",
+          "ev-mvt-06-729-g-total-sugar",
+          "ev-mvt-06-164-g-fat",
+          "ev-mvt-01-108-g-fat",
+          "ev-mvt-06-729-g-fat",
+          "ev-mvt-06-164-g-saturated-fat",
+          "ev-mvt-01-108-g-saturated-fat",
+          "ev-mvt-06-729-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ikke med i skåren fordi vekten mangler: Kyllingfilet, Smelteost.",
+          "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+          "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+          "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-kylling-med-paprika-og-flote",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 59.74405152652394,
+      "confidence": 0.6250000000000001,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2027-01-01T23:19:42.034Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 17.515582296725583,
+            "value": 63.056096268212094,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-kaffeflote",
+              "ev-pn-co2e-ing-mvt-sitronsaft"
+            ],
+            "note": "Delskår 63.1/100 (rettens massevektede intensitet: 2.598 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 8.510232428323839,
+            "value": 51.06139456994304,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-kaffeflote",
+              "ev-pn-land-ing-mvt-sitronsaft"
+            ],
+            "note": "Delskår 51.1/100 (rettens massevektede intensitet: 7.332 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 7.4972335198520135,
+            "value": 67.47510167866812,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-fb-ecotox-ing-mvt-kaffeflote",
+              "ev-agb-ecotox-ing-mvt-sitronsaft"
+            ],
+            "note": "Delskår 67.5/100 (rettens massevektede intensitet: 30.92 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 3.7321101889134556,
+            "value": 33.5889917002211,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-kaffeflote",
+              "ev-pn-watersc-ing-mvt-sitronsaft"
+            ],
+            "note": "Delskår 33.6/100 (rettens massevektede intensitet: 16761.58 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 13.333333333333332,
+            "value": 60,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-kaffeflote",
+              "ev-deduce-bio-ing-mvt-sitronsaft"
+            ],
+            "note": "Delskår 60.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 60.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 9.155559759375727,
+            "value": 82.40003783438155,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-kaffeflote",
+              "ev-pn-so2e-ing-mvt-sitronsaft",
+              "ev-pn-po4e-ing-mvt-kaffeflote",
+              "ev-pn-po4e-ing-mvt-sitronsaft"
+            ],
+            "note": "Delskår 82.4/100 (rettens massevektede intensitet: snitt av 16.816 g SO2e/kg → 100 − 15·log2(1 + v/10) og 8.968 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-kaffeflote",
+          "ev-pn-co2e-ing-mvt-sitronsaft",
+          "ev-pn-land-ing-mvt-kaffeflote",
+          "ev-pn-land-ing-mvt-sitronsaft",
+          "ev-agb-fb-ecotox-ing-mvt-kaffeflote",
+          "ev-agb-ecotox-ing-mvt-sitronsaft",
+          "ev-pn-watersc-ing-mvt-kaffeflote",
+          "ev-pn-watersc-ing-mvt-sitronsaft",
+          "ev-deduce-bio-ing-mvt-kaffeflote",
+          "ev-deduce-bio-ing-mvt-sitronsaft",
+          "ev-pn-so2e-ing-mvt-kaffeflote",
+          "ev-pn-so2e-ing-mvt-sitronsaft",
+          "ev-pn-po4e-ing-mvt-kaffeflote",
+          "ev-pn-po4e-ing-mvt-sitronsaft"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ikke med i skåren fordi vekten mangler: Kyllingfilet, Smelteost.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    }
+  ]
+}

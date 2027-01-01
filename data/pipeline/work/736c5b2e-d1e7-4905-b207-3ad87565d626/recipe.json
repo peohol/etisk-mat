@@ -23,7 +23,8 @@
       "condition": "tørket",
       "sourceLines": [
         "1 cup (240 ml) raw dal (any variety)"
-      ]
+      ],
+      "confirmedIngredientId": "ing-mvt-rode-linser"
     },
     {
       "ingredientId": "ing-mvt-vann",
@@ -390,5 +391,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T22:32:13.653Z",
-  "updatedAt": "2027-01-01T22:36:43.052Z"
+  "updatedAt": "2027-01-01T23:26:28.727Z"
 }

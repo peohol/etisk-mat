@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Seks porsjoner er et anslag ut fra én hel kylling og 370 g ris."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr. Kraften står for omtrent 17 % av kaloriene, så skåren er et grovt anslag. Det står i forklaringen."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden lar kokken velge om kyllingen skal tas ut av pannen eller ligge i. Stegene velger å la den ligge, så den koker sammen med risen. Da blir stykkene gjennomkokt, og leddet der kyllingen varmes i 2–3 minutter, trengs ikke."
+    },
+    {
+      "category": "annet",
+      "detail": "Det er mye i stekepannen når kylling, grønnsaker og tomater er der samtidig. Kokken trenger en stor panne, og det står i steget."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Olivenoljen har ingen mengde i kilden og er ikke med i skårene."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

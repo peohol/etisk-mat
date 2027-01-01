@@ -170,7 +170,21 @@
       ]
     }
   ],
-  "equipment": [],
+  "equipment": [
+    "kniv",
+    "skjærefjøl",
+    "liten skål",
+    "2 boller",
+    "måleskjeer",
+    "stor gryte",
+    "målebeger",
+    "kjøkkenvekt",
+    "dørslag",
+    "stor stekepanne",
+    "stekespade",
+    "sleiv",
+    "serveringsskje"
+  ],
   "preparationSteps": [
     "Krydre kyllingstykkene med to klyper salt og en klype pepper."
   ],
@@ -192,6 +206,500 @@
     "Rør inn risen. La den småkoke på middels varme til den er kokt og væsken er trukket inn. Spe med mer kraft eller vann hvis det koker tørt før risen er ferdig.",
     "Legg kyllingen i gryten hvis du tok den ut, og dekk den med ris. La den bli varm i 2–3 minutter.",
     "Strø ertene over risen."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 4,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 225,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 425,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 7.5,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 14,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 1400,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 8,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 370,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 13,
+          "displayQuantity": 225,
+          "displayUnit": "g"
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten skål",
+        "2 boller",
+        "måleskjeer",
+        "stor gryte",
+        "målebeger",
+        "kjøkkenvekt",
+        "dørslag",
+        "stor stekepanne",
+        "stekespade",
+        "sleiv",
+        "serveringsskje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "hvitlok",
+      "order": 2,
+      "kind": "prep",
+      "text": "Finhakk hvitløken, og ha den i en liten skål.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten skål"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "gronnsaker",
+      "order": 3,
+      "kind": "prep",
+      "text": "Hakk løken, og skjær paprikaen i terninger. Ha begge deler i en bolle sammen med tomatene og paprikapulveret.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle",
+        "måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "kraft",
+      "order": 4,
+      "kind": "prep",
+      "text": "Hakk korianderen, og ha den i en stor gryte sammen med kyllingkraften og safranen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "stor gryte",
+        "målebeger"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "ris",
+      "order": 5,
+      "kind": "prep",
+      "text": "Vei opp risen, og ha den i en annen bolle. Hell ertene i et dørslag, og la dem renne godt av.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "bolle",
+        "dørslag"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "kylling",
+      "order": 6,
+      "kind": "prep",
+      "text": "Del kyllingen i serveringsstykker, og krydre dem med to klyper salt og en klype pepper. Vask hendene, kniven og fjølen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "hvitlok",
+        "gronnsaker",
+        "kraft"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 15
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "brun",
+      "order": 7,
+      "kind": "cook",
+      "text": "Hell så mye olivenolje i en stor stekepanne at den så vidt dekker bunnen. Brun kyllingen i oljen, og la den ligge i pannen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "kylling",
+        "ris"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 15
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-hvitlok",
+      "order": 8,
+      "kind": "cook",
+      "text": "Tilsett hvitløken, og stek den til den er brun. Pass på, for den brenner seg lett.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "brun",
+        "hvitlok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-gronnsaker",
+      "order": 9,
+      "kind": "cook",
+      "text": "Rør inn løken, paprikaen og tomatene, og stek til grønnsakene er møre.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-hvitlok",
+        "gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 12
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "kok-opp",
+      "order": 10,
+      "kind": "cook",
+      "text": "Ha alt fra pannen over i gryten med kraften, og kok opp.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "stor gryte",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-gronnsaker",
+        "kraft"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "kok-ris",
+      "order": 11,
+      "kind": "cook",
+      "text": "Rør inn risen, og la den småkoke på middels varme til den er kokt og væsken er trukket inn. Koker det tørt før risen er ferdig, sper du med mer kraft eller vann.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "kok-opp",
+        "ris"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "server",
+      "order": 12,
+      "kind": "serve",
+      "text": "Sjekk at kyllingen er gjennomkokt. Strø ertene over risen, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "kniv",
+        "serveringsskje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "kok-ris",
+        "ris"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
   ],
   "source": {
     "id": "srcmeta-kylling-med-safranris-paprika-og-erter",
@@ -221,5 +729,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T22:32:13.988Z",
-  "updatedAt": "2027-01-01T22:34:44.730Z"
+  "updatedAt": "2027-01-01T23:26:31.325Z"
 }
