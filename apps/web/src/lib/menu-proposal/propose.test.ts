@@ -17,7 +17,8 @@ import { exclusionsOf } from "@/lib/exclusions";
 import { plannedSides } from "@/lib/meal-calendar/sides";
 import { calendarTrips } from "@/lib/shopping-list/trips";
 import { proposeMenu, type MenuProposal, type ProposalInput } from "./propose";
-import { dinnerValue } from "./weights";
+import type { PackageChoices } from "./packages";
+import { dinnerValue, menuWeights } from "./weights";
 import { NO_WISHES } from "./wishes";
 
 const MONDAY = "2027-01-04";
@@ -29,8 +30,16 @@ const source = {
   recipeById: new Map(committedSiteRecipes().map((recipe) => [recipe.id, recipe])),
   viewOf: committedRecipeView,
 };
+/** Uten kjent holdbarhet regner forslaget ikke med rester av pakker. */
+const NO_PACKAGES: PackageChoices = {
+  keepsDaysOf: () => undefined,
+  quantityMode: undefined,
+  pantry: new Set(),
+};
 const propose = (rest: Partial<ProposalInput> = {}) =>
   proposeMenu({
+    today: MONDAY,
+    packages: NO_PACKAGES,
     sides: plannedSides(source, exclusionsOf(rest.preferences ?? EMPTY_INGREDIENT_PREFERENCES)),
     dates: datesFrom(MONDAY, 7),
     wishes: NO_WISHES,
@@ -251,7 +260,12 @@ describe("hva middagene kan koste", () => {
       wishes: { ...NO_WISHES, maxPrice },
       recipes: cheap,
       // Rettene alene. Prisen med tilbehør prøves under «hele måltider».
-      sides: { mealOf: () => undefined, isWhole: () => true },
+      sides: {
+        mealOf: () => undefined,
+        isWhole: () => true,
+        sidesOf: () => undefined,
+        portionOf: () => undefined,
+      },
       ...rest,
     });
 
@@ -376,4 +390,47 @@ describe("hvor god en middag er", () => {
     const view = { ...byId.get(idOf("falafel"))!, comparablePriceNok: undefined };
     expect(dinnerValue(view, "balansert", 1)).toBeUndefined();
   });
+});
+
+describe("åpnede pakker", () => {
+  /* Laksen med chilisaus bruker 100 g av et beger crème fraîche på 300 g, og spagettien 15 g. */
+  const salmon = idOf("ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker");
+  const spaghetti = idOf("spagetti-med-laks-flotesaus-og-dill");
+  const packages: PackageChoices = {
+    ...NO_PACKAGES,
+    keepsDaysOf: (id) => (id === "ing-creme-fraiche" ? 3 : undefined),
+  };
+  const leftoverOn = (date: string, rest: Partial<ProposalInput>) =>
+    dinnersOf(
+      propose({ dates: [date], keep: [{ date, recipeId: spaghetti }], packages, ...rest }),
+    )[0]!.leftover;
+
+  it("sier fra når en middag bruker resten av det som ble åpnet, også uka før", () => {
+    const sunday = addDays(MONDAY, -1);
+    const cooked = planned(sunday, salmon, {
+      cooked: { id: crypto.randomUUID(), on: sunday, used: 0, feedback: null },
+    });
+    expect(leftoverOn(MONDAY, { planned: [cooked] })).toEqual([
+      { name: "Crème fraîche", openedOn: sunday },
+    ]);
+    expect(leftoverOn(addDays(sunday, 4), { planned: [cooked] })).toEqual([]);
+  });
+
+  it("regner ikke med det som var planlagt, men ikke er laget, eller som brukeren alltid har hjemme", () => {
+    const skipped = planned(addDays(MONDAY, -1), salmon);
+    expect(leftoverOn(MONDAY, { planned: [skipped] })).toEqual([]);
+    expect(leftoverOn(addDays(MONDAY, 1), { planned: [planned(MONDAY, salmon)] })).toHaveLength(1);
+    expect(
+      leftoverOn(addDays(MONDAY, 1), {
+        planned: [planned(MONDAY, salmon)],
+        packages: { ...packages, pantry: new Set(["ing-creme-fraiche"]) },
+      }),
+    ).toEqual([]);
+  });
+});
+
+it("en krone som kastes, teller som en krone dyrere middag", () => {
+  // 65^0,8 × 50^0,2 = 61,676 til 40 kr, og 65^0,8 × 48,766^0,2 = 61,368 til 41 kr. Delt på fire som spiser.
+  expect(menuWeights("balansert", 4).wastePerNok).toBeCloseTo(0.0030758 / 4, 6);
+  expect(menuWeights("pris", 4).wastePerNok).toBeGreaterThan(0.0030758 / 4);
 });

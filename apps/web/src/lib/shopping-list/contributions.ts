@@ -81,6 +81,13 @@ export function recipeContributions(
   });
 }
 
+/** Det samme for retten og tilbehøret, regnet hver for seg, så avrundingen av rettens mengder ikke påvirkes av det. */
+export const mealContributions = (
+  parts: readonly QuantityRecipe[],
+  scale: number,
+  mode: QuantityMode | undefined,
+): ShoppingContribution[] => parts.flatMap((part) => recipeContributions(part, scale, mode));
+
 /**
  * Bidragene for ingrediensene brukeren mangler. En ingrediens uten masse er med uten mengde og pris.
  */

@@ -77,6 +77,8 @@ export const SourceDimension = z.enum([
   // Fysiske mål for enhetsomregning (vekt↔volum), f.eks. tetthet (g/ml) som gjør `ml`→`g`-masse
   // sporbar. Egen dimensjon fordi tetthet ikke er næring/miljø/etc.; se ADR 0082.
   "density",
+  // Hvor lenge mat holder seg, til planlegging (docs/product/holdbarhet-og-oppbevaring.md).
+  "shelf_life",
 ]);
 export type SourceDimension = z.infer<typeof SourceDimension>;
 

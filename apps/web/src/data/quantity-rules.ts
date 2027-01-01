@@ -26,4 +26,13 @@ export function fixedAmountsOf(recipeId: string): { fixedAmounts?: readonly stri
   return fixedAmounts ? { fixedAmounts } : {};
 }
 
+/** Er vi mindre sikre enn dette på holdbarheten, planlegges resten som om den er ukjent. */
+const LOWEST_CONFIDENCE = 0.5;
+
+/** Dager resten av en åpnet eller kjøpt vare kan planlegges brukt. Utelatt når vi ikke vet det. */
+export function keepsDaysOf(ingredientId: string): number | undefined {
+  const keeps = ingredientRules[ingredientId]?.keeps;
+  return keeps && keeps.confidence >= LOWEST_CONFIDENCE ? keeps.days.low : undefined;
+}
+
 export { ingredientRules, recipeRules };

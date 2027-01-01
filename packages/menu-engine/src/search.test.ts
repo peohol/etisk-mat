@@ -170,12 +170,12 @@ describe("bytte av én dag (Kunnskaps prøve 8)", () => {
   );
 
   it("regner om innkjøpet", () => {
-    expect(purchases(problem, [0, 1, 2, 3, 4]).get("spinat")).toEqual({
+    expect(purchases(problem, [0, 1, 2, 3, 4]).get("spinat")).toMatchObject({
       need: 250,
       buy: 200,
       left: 0,
     });
-    expect(purchases(problem, [0, 1, 5, 3, 4]).get("spinat")).toEqual({
+    expect(purchases(problem, [0, 1, 5, 3, 4]).get("spinat")).toMatchObject({
       need: 200,
       buy: 200,
       left: 50,

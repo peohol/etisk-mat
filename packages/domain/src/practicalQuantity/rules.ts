@@ -34,6 +34,30 @@ export type LeftoverRisk = z.infer<typeof LeftoverRisk>;
 
 const Basis = z.enum(["documented", "judged"]);
 
+/**
+ * Hvor lenge det som er igjen av varen, kan planlegges brukt (docs/product/holdbarhet-og-oppbevaring.md). Et anslag for
+ * planlegging, aldri en garanti for at maten er trygg. Utelatt betyr ukjent, og da planlegges ikke resten.
+ */
+export const ShelfLife = z
+  .object({
+    /** Dager etter at varen er åpnet, delt eller kjøpt. Vi planlegger etter det laveste. */
+    days: z
+      .object({ low: z.number().int().min(0), high: z.number().int().min(0) })
+      .strict()
+      .refine(({ low, high }) => low <= high, "Det laveste kan ikke være høyere enn det høyeste."),
+    from: z.enum(["opened", "bought"]),
+    /** Hva som skjer etterpå: maten kan gjøre deg syk, eller den er ikke så god lenger. */
+    about: z.enum(["safety", "quality"]),
+    /** Kilden i kilderegisteret, godkjent for `shelf_life`. */
+    source: z.string().min(1),
+    /** Hvor i kilden tallet står. */
+    sourceRef: z.string().min(1),
+    readAt: z.string().date(),
+    confidence: z.number().min(0).max(1),
+  })
+  .strict();
+export type ShelfLife = z.infer<typeof ShelfLife>;
+
 export const IngredientPack = z
   .object({
     /** Beholderen i entall: «boks», «pose», «beger». */
@@ -95,6 +119,7 @@ export const IngredientQuantityRule = z
     /** Toleransen gjelder også under ⅛ ts. For hevemidler. */
     strictSpoon: z.literal(true).optional(),
     leftover: LeftoverRisk.optional(),
+    keeps: ShelfLife.optional(),
     /** Oppskrifter oppgir vekten uten væsken varen selges i, uten å si det: 125 g mozzarella er bare osten. */
     weighedDrained: z.literal(true).optional(),
     /** Kan kjøpes enkeltvis. */

@@ -17,6 +17,7 @@ import {
   type Dish,
   type Menu,
   type MenuProblem,
+  type PackagedAmountOf,
   type PackagedItem,
   type PackagedUse,
   type PastMeal,
@@ -47,6 +48,8 @@ export interface PlanDay {
   servings: number;
   /** Måltidet som er bestemt fra før, og som ikke skal endres. */
   fixed?: Pick<MenuEntry, "recipeId" | "title">;
+  /** Det det bestemte måltidet bruker av pakkevarer, når det er en annen mengde enn oppskriften sier. */
+  uses?: readonly PackagedAmountOf[];
 }
 
 export interface PlanRequest {
@@ -279,9 +282,10 @@ function modelOf(
   return {
     problem: {
       dishes,
-      slots: days.map(({ date, servings }, slot) => ({
+      slots: days.map(({ date, servings, uses }, slot) => ({
         day: Math.round((Date.parse(date) - firstDay) / 86_400_000),
         servings,
+        ...(uses ? { uses } : {}),
         candidates: fixed[slot] === undefined ? choices[slot]! : [fixed[slot]!],
       })),
       quotas,

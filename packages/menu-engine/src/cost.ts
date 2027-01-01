@@ -1,3 +1,4 @@
+import { usePackages, type PackagedAmount, type PackagesUsed } from "@etisk-mat/domain";
 import { UNKNOWN_VALUE, repeatAfter, similarityAfter } from "./assumptions";
 import {
   TRAITS,
@@ -34,53 +35,25 @@ function addLikeness(
   if (a.id === b.id) terms.repeat += repeat * repeatAfter(days);
 }
 
-export interface Purchase {
-  need: number;
-  buy: number;
-  /** Det som er igjen når perioden er over, også det som ikke holdt seg. */
-  left: number;
-}
-
 /** Hva som må kjøpes av hver pakkevare når varene brukes i rekkefølge. */
 export function purchases(
   { dishes, slots, items }: MenuProblem,
   menu: Menu,
-): Map<string, Purchase> {
-  const needs = new Map<string, { day: number; amount: number }[]>();
+): Map<string, PackagesUsed> {
+  const uses = new Map<string, PackagedAmount[]>();
   menu.forEach((dish, slot) => {
-    const { day, servings } = slots[slot]!;
-    for (const { item, perServing } of dishes[dish]!.uses ?? []) {
-      if (!items?.has(item)) continue;
-      const list = needs.get(item) ?? [];
-      list.push({ day, amount: perServing * servings });
-      needs.set(item, list);
-    }
+    const { day, servings, uses: known } = slots[slot]!;
+    const use = (item: string, amount: number) => {
+      if (!items?.has(item)) return;
+      const list = uses.get(item) ?? [];
+      list.push({ day, amount });
+      uses.set(item, list);
+    };
+    if (known) for (const { item, amount } of known) use(item, amount);
+    else
+      for (const { item, perServing } of dishes[dish]!.uses ?? []) use(item, perServing * servings);
   });
-  return new Map(
-    [...needs].map(([id, uses]) => {
-      const { perPackage, atHome = 0, keepsDays = Infinity } = items!.get(id)!;
-      uses.sort((a, b) => a.day - b.day);
-      const purchase = { need: 0, buy: 0, left: 0 };
-      let open = atHome;
-      let openedOn = uses[0]!.day;
-      for (const { day, amount } of uses) {
-        if (day - openedOn > keepsDays) {
-          purchase.left += open;
-          open = 0;
-        }
-        if (open < amount) {
-          const bought = Math.ceil((amount - open) / perPackage - 1e-9) * perPackage;
-          purchase.buy += bought;
-          open += bought;
-          openedOn = day;
-        }
-        open -= amount;
-        purchase.need += amount;
-      }
-      purchase.left += open;
-      return [id, purchase];
-    }),
-  );
+  return new Map([...uses].map(([id, amounts]) => [id, usePackages(amounts, items!.get(id)!)]));
 }
 
 /** Verdien av det som blir til overs. */

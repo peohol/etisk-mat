@@ -55,6 +55,12 @@ const calendarWith = (dishes: PlannedDish[]): AgentCalendar => ({
   sidesFor: async ({ ingredients }) => plannedSides(source, exclusionsOf(ingredients)),
   propose: async ({ dates, wishes, keep, declined }, { ingredients }) =>
     proposeMenu({
+      today: TODAY,
+      packages: {
+        keepsDaysOf: () => undefined,
+        quantityMode: undefined,
+        pantry: new Set(),
+      },
       dates,
       wishes,
       keep,
@@ -148,6 +154,12 @@ describe("kalenderen for KI-agenten", () => {
   it("foreslår den samme menyen som appen, uten å lagre noe", async () => {
     const dates = ["2027-01-05", "2027-01-06", "2027-01-07"];
     const app = proposeMenu({
+      today: TODAY,
+      packages: {
+        keepsDaysOf: () => undefined,
+        quantityMode: undefined,
+        pantry: new Set(),
+      },
       dates,
       wishes: { ...NO_WISHES, vegetarian: 2, maxMinutes: 60 },
       recipes,

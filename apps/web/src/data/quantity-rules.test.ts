@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findTextAmounts, practicalQuantities } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { sourceRecords } from "@etisk-mat/sources";
 import priceBasis from "../../../../docs/scoring/fasit/grunnlag/prisrader.json";
 import priceSelection from "../../../../packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json";
 import { practicalLinesOf } from "@/lib/practical-quantities";
@@ -26,6 +27,18 @@ const textsOf = (view: (typeof recipeViews)[number]) => [
 describe("data/quantities/ingredients.json", () => {
   it("gjelder ingredienser som finnes", () => {
     expect(Object.keys(ingredientRules).filter((id) => !ingredientIds.has(id))).toEqual([]);
+  });
+
+  it("henter holdbarheten fra en kilde som er godkjent for den", () => {
+    const approved = new Set(
+      sourceRecords.flatMap(({ id, approvalStatus, allowedForDimensions }) =>
+        approvalStatus === "approved" && allowedForDimensions.includes("shelf_life") ? [id] : [],
+      ),
+    );
+    const wrong = Object.values(ingredientRules).flatMap(({ name, keeps }) =>
+      keeps && !approved.has(keeps.source) ? [name] : [],
+    );
+    expect(wrong).toEqual([]);
   });
 
   it("oppgir samme vekt som prisraden for samme strekkode", () => {

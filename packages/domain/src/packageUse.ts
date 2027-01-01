@@ -1,0 +1,60 @@
+/**
+ * Pakker som åpnes og brukes i rekkefølge: hva som må kjøpes, og hva som blir igjen. Felles for menymotoren, handlelista og
+ * det som vises som rest. Mengden kan være i gram, ml eller deler av en pakke, bare den er lik for hele varen.
+ */
+export interface PackagedStock {
+  perPackage: number;
+  /** Det som er åpnet hjemme fra før, og dagen det ble åpnet. Uten dag regnes det fra første bruk. */
+  atHome?: number;
+  atHomeSince?: number;
+  /** Dager fra pakken åpnes til resten ikke kan brukes lenger. Utelatt når det ikke setter noen grense i perioden. */
+  keepsDays?: number;
+  /** Så stor del av mengden kan mangle før det åpnes en pakke til. */
+  shortfall?: number;
+}
+
+export interface PackagedAmount {
+  /** Dager fra periodens start. */
+  day: number;
+  amount: number;
+}
+
+export interface PackagesUsed {
+  need: number;
+  buy: number;
+  /** Det som er igjen når perioden er over, også det som ikke holdt seg. */
+  left: number;
+  /** Resten i den siste åpne pakken, som fortsatt kan brukes til og med `until`. Null når det ikke er noe igjen i den. */
+  open: { amount: number; since: number; until: number } | null;
+}
+
+/** Støy i flyttall skal verken gi en pakke til eller en rest. */
+const NOISE = 1e-9;
+
+export function usePackages(
+  uses: readonly PackagedAmount[],
+  { perPackage, atHome = 0, atHomeSince, keepsDays = Infinity, shortfall = 0 }: PackagedStock,
+): PackagesUsed {
+  const inOrder = [...uses].sort((a, b) => a.day - b.day);
+  const used: PackagesUsed = { need: 0, buy: 0, left: 0, open: null };
+  let open = atHome;
+  let since = atHomeSince ?? inOrder[0]?.day ?? 0;
+  for (const { day, amount } of inOrder) {
+    if (day - since > keepsDays) {
+      used.left += open;
+      open = 0;
+    }
+    if (open < amount * (1 - shortfall)) {
+      const missing = amount * (1 - shortfall) - open;
+      const bought = Math.ceil(missing / perPackage - NOISE) * perPackage;
+      used.buy += bought;
+      open += bought;
+      since = day;
+    }
+    open = Math.max(0, open - amount);
+    used.need += amount;
+  }
+  used.left += open;
+  if (open > NOISE * perPackage) used.open = { amount: open, since, until: since + keepsDays };
+  return used;
+}
