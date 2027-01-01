@@ -18,7 +18,7 @@ kilopris.
    butikk som ikke står der, regnes ikke som dagligvare.
 2. **Dagligvare går foran.** Har varen fersk, brukbar pris i dagligvare, teller bare dagligvarebutikkene. Regelen
    gjelder i søket, ved lagring og i fil-innhentingen.
-3. **90-dagersregelen (#640) gjelder først, uendret.** Er alle dagligvareprisene for gamle, blir grossistprisen
+3. **90-dagersregelen ([ADR 0179](0179-versjonerte-prisrader-i-databasen.md)) gjelder først.** Er alle dagligvareprisene for gamle, blir grossistprisen
    stående, med flagg i søket og merknad ved lagring. Agenten skal da lete etter en annen vare.
 4. **Flaggene bygger på navn, merkevare, varehylle og alder** (`representativeness.ts`). Hylla er Kassalapps kategori
    eller mappene i butikkens nettadresse. Kassalapp setter økologimerkene også på vanlige varer (Babybel, Dolmio), så et

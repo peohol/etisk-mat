@@ -254,7 +254,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       hver måned.
 - [x] Prissøket varsler om barnemat, økologiske varer, grossistpriser og urter i potte, og velger dagligvarepris når
       varen har det ([#641](https://github.com/peohol/etisk-mat/issues/641),
-      [#665](https://github.com/peohol/etisk-mat/issues/665)).
+      [#665](https://github.com/peohol/etisk-mat/issues/665)). En butikkpris over 90 dager slår aldri en fersk
+      (ADR 0179).
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
