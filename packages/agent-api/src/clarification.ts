@@ -379,7 +379,7 @@ export function clarificationActions(deps: {
 
   const answerInput = z
     .object({
-      taskId: z.string().uuid(),
+      taskId: z.guid(),
       answer: z.string().trim().min(5).max(2000),
     })
     .strict();
@@ -473,7 +473,7 @@ export function clarificationActions(deps: {
       options: ClarificationOptions,
       recommendedOption: z.number().int().min(0).max(3).nullable().default(null),
       scope: ClarificationScope,
-      taskIds: z.array(z.string().uuid()).max(100).default([]),
+      taskIds: z.array(z.guid()).max(100).default([]),
     })
     .strict()
     .refine(
@@ -499,7 +499,7 @@ export function clarificationActions(deps: {
 
   const decideInput = z
     .object({
-      clarificationId: z.string().uuid(),
+      clarificationId: z.guid(),
       chosenOption: z.number().int().min(0).max(3).nullable().default(null),
       comment: z.string().trim().max(CLARIFICATION_COMMENT_MAX).default(""),
       decidedBy: z.string().trim().min(3).max(200),
@@ -554,7 +554,7 @@ export function clarificationActions(deps: {
 
   const closeInput = z
     .object({
-      clarificationId: z.string().uuid(),
+      clarificationId: z.guid(),
       note: z.string().trim().min(5).max(2000),
     })
     .strict();

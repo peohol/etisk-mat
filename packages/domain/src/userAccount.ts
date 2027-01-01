@@ -99,12 +99,13 @@ export type RecipeFilterPreferences = z.infer<typeof RecipeFilterPreferences>;
  * Brukes til å avgjøre om et valg som kommer sent frem, alt er lagret eller er endret et annet sted.
  */
 export const PreferenceChangeLog = z.record(
+  z.string(),
   z.object({ at: IsoDateTime, device: z.string().min(1).max(64), seq: z.number().int() }),
 );
 export type PreferenceChangeLog = z.infer<typeof PreferenceChangeLog>;
 
 /** Enkeltvalg → ny verdi (f.eks. `allergen:melk` → `true`). `null` betyr at valget er tatt bort. */
-export const PreferenceChange = z.record(z.unknown());
+export const PreferenceChange = z.record(z.string(), z.unknown());
 export type PreferenceChange = z.infer<typeof PreferenceChange>;
 
 /** Valg gjort samtidig på én enhet. */
@@ -130,8 +131,8 @@ export type PreferenceUpdate = z.infer<typeof PreferenceUpdate>;
  */
 export const UserPreferences = z.object({
   userId: Id,
-  recipeFilters: RecipeFilterPreferences.default({}),
-  ingredients: IngredientPreferences.default({}),
+  recipeFilters: RecipeFilterPreferences.prefault({}),
+  ingredients: IngredientPreferences.prefault({}),
   ingredientChanges: PreferenceChangeLog.default({}),
   /** «Hva har jeg»-utvalget (ingrediens-id-er), lagret så brukeren slipper å fylle ut på nytt. */
   pantryIngredientIds: z.array(Id).default([]),

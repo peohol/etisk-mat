@@ -124,7 +124,7 @@ export type ClarificationOption = z.infer<typeof ClarificationOption>;
 export const ClarificationOptions = z.array(ClarificationOption).min(2).max(4);
 
 export const Clarification = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   status: ClarificationStatus,
   /** Kort overskrift i hverdagsspråk («Hvilken tetthet skal vaniljeekstrakt ha?»). */
   title: z.string().min(5).max(200),
@@ -138,7 +138,7 @@ export const Clarification = z.object({
   recommendedOption: z.number().int().min(0).max(3).nullable(),
   scope: ClarificationScope,
   /** Blokkerte oppgaver som venter på svaret og settes i gang igjen når det kommer. */
-  taskIds: z.array(z.string().uuid()),
+  taskIds: z.array(z.guid()),
   raisedBy: z.string().min(1),
   raisedAt: IsoDateTime,
   /** Regelen slik den gjelder etter avgjørelsen (valgt svar + eventuell merknad). */

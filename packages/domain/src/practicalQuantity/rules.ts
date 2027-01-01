@@ -132,7 +132,7 @@ export const IngredientQuantityRule = z
 export type IngredientQuantityRule = z.infer<typeof IngredientQuantityRule>;
 
 /** Innholdet i `data/quantities/ingredients.json`, med ingrediensens id som nøkkel. */
-export const IngredientQuantityRules = z.record(IngredientQuantityRule);
+export const IngredientQuantityRules = z.record(z.string(), IngredientQuantityRule);
 export type IngredientQuantityRules = z.infer<typeof IngredientQuantityRules>;
 
 export const RecipeLineQuantityRule = z
@@ -155,7 +155,7 @@ export const RecipeQuantityRule = z
     /** Bakst og andre retter der forholdet mellom ingrediensene avgjør resultatet. */
     precision: z.literal(true).optional(),
     keepRatio: z.array(z.array(z.string().min(1)).min(2)).optional(),
-    lines: z.record(RecipeLineQuantityRule).optional(),
+    lines: z.record(z.string(), RecipeLineQuantityRule).optional(),
     /** Utdrag av notater og steg der tallene ikke skal følge porsjonene. */
     fixedAmounts: z.array(z.string().min(1)).optional(),
   })
@@ -163,7 +163,7 @@ export const RecipeQuantityRule = z
 export type RecipeQuantityRule = z.infer<typeof RecipeQuantityRule>;
 
 /** Innholdet i `data/quantities/recipes.json`, med oppskriftens id som nøkkel. */
-export const RecipeQuantityRules = z.record(RecipeQuantityRule);
+export const RecipeQuantityRules = z.record(z.string(), RecipeQuantityRule);
 export type RecipeQuantityRules = z.infer<typeof RecipeQuantityRules>;
 
 interface CategoryDefault {

@@ -160,8 +160,8 @@ export function borrowedWeightActions(helpers: TaskHelpers): ActionDefinition[] 
 
   const reviewInput = z
     .object({
-      taskId: z.string().uuid(),
-      claimToken: z.string().uuid(),
+      taskId: z.guid(),
+      claimToken: z.guid(),
       verdict: z.enum(["approve", "reject"]),
       reason: z.string().trim().min(10).max(2000),
     })

@@ -238,9 +238,7 @@ export function recipeImportActions(
     },
   };
 
-  const followInput = z
-    .object({ taskId: z.string().uuid(), claimToken: z.string().uuid() })
-    .strict();
+  const followInput = z.object({ taskId: z.guid(), claimToken: z.guid() }).strict();
   const follow: ActionDefinition<typeof followInput> = {
     name: "follow_up_import",
     description:

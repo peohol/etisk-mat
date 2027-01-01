@@ -32,7 +32,7 @@ export class ValidationError extends Error {
 }
 
 /** Validerer ukjente data mot et Zod-skjema uten å kaste. */
-export function validate<TSchema extends z.ZodTypeAny>(
+export function validate<TSchema extends z.ZodType>(
   schema: TSchema,
   data: unknown,
 ): ValidationResult<z.infer<TSchema>> {
@@ -44,7 +44,7 @@ export function validate<TSchema extends z.ZodTypeAny>(
 }
 
 /** Validerer og kaster `ValidationError` ved feil. */
-export function validateOrThrow<TSchema extends z.ZodTypeAny>(
+export function validateOrThrow<TSchema extends z.ZodType>(
   schema: TSchema,
   data: unknown,
   context = "data",

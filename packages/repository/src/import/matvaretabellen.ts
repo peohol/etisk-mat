@@ -98,7 +98,7 @@ function entityId(item: unknown): string | undefined {
 }
 
 function collectSchemaErrors(
-  schema: z.ZodTypeAny,
+  schema: z.ZodType,
   items: readonly unknown[],
   name: string,
   errors: string[],

@@ -34,9 +34,7 @@ function defaultGetId(entity: unknown): string {
  * Validerer ALL input mot det oppgitte Zod-skjemaet før lagring, slik at en
  * fremtidig Supabase/Postgres-implementasjon kan følge nøyaktig samme kontrakt.
  */
-export class InMemoryRepository<TSchema extends z.ZodTypeAny> implements Repository<
-  z.infer<TSchema>
-> {
+export class InMemoryRepository<TSchema extends z.ZodType> implements Repository<z.infer<TSchema>> {
   private readonly store = new Map<string, z.infer<TSchema>>();
   private readonly schema: TSchema;
   private readonly getId: (entity: z.infer<TSchema>) => string;

@@ -23,10 +23,10 @@ import { menuTool } from "../tool";
  * den ikke. Innholdet valideres med unionen etterpå.
  */
 function flatRequirement() {
-  const shape: Record<string, z.ZodTypeAny> = {};
+  const shape: Record<string, z.ZodType> = {};
   const kinds: string[] = [];
   for (const option of MenuRequirementKinds.options) {
-    const { kind, level, label, weekdays, ...own } = option.shape as Record<string, z.ZodTypeAny>;
+    const { kind, level, label, weekdays, ...own } = option.shape as Record<string, z.ZodType>;
     const fields = Object.entries(own).map(
       ([name, schema]) => `${name}${schema.isOptional() ? "?" : ""}`,
     );
@@ -46,7 +46,7 @@ function flatRequirement() {
     .strict();
 }
 
-const inputWith = <T extends z.ZodTypeAny>(requirement: T) =>
+const inputWith = <T extends z.ZodType>(requirement: T) =>
   z
     .object({
       menu: z.array(MenuEntry).min(1).max(42),

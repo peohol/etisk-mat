@@ -19,16 +19,16 @@ export interface MenuTool {
   run(context: ToolContext, args: unknown): unknown;
 }
 
-interface ToolSpec<T extends z.ZodTypeAny> {
+interface ToolSpec<T extends z.ZodType> {
   name: string;
   title: string;
   description: string;
   input: T;
   /** Skjemaet agenten får se, når det skal være enklere enn det som valideres. */
-  advertised?: z.ZodTypeAny;
+  advertised?: z.ZodType;
 }
 
-function createTool<T extends z.ZodTypeAny>(
+function createTool<T extends z.ZodType>(
   { name, title, description, input, advertised }: ToolSpec<T>,
   writes: boolean,
   run: (context: ToolContext, input: z.output<T>) => unknown,
@@ -56,7 +56,7 @@ function createTool<T extends z.ZodTypeAny>(
 }
 
 /** Et verktøy som bare leser oppskrifter og preferanser, og regner. */
-export const menuTool = <T extends z.ZodTypeAny>({
+export const menuTool = <T extends z.ZodType>({
   run,
   ...spec
 }: ToolSpec<T> & { run(data: MenuData, input: z.output<T>): unknown }): MenuTool =>
@@ -69,7 +69,7 @@ export function unlessRefused<T extends object>(result: T | CalendarRefusal): T 
 }
 
 /** Et verktøy som bruker kalenderen. Krever at brukeren har gitt lov. `writes` når det endrer noe. */
-export const calendarTool = <T extends z.ZodTypeAny>({
+export const calendarTool = <T extends z.ZodType>({
   run,
   writes = false,
   ...spec
