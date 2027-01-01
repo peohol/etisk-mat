@@ -136,13 +136,16 @@ describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
     expect(view.dietCondition).toBeNull();
   });
 
-  // Den innebygde katalogen er gått gjennom for hånd 26.12.2026. Slår testen ut, er en ny vare kommet
-  // til: kontrollér at den faktisk er animalsk, og oppdater lista.
-  it("honning og majones er de eneste animalske varene i andre kategorier i den innebygde katalogen", () => {
+  // Katalogen er gått gjennom for hånd. Slår testen ut, er en ny vare kommet til: kontrollér at den faktisk er
+  // animalsk, og før den opp her. Worcestersaus inneholder ansjos.
+  const REVIEWED = ["ing-mvt-honning", "ing-mvt-majones", "ing-mvt-worcestersaus"];
+
+  it("alle animalske varer i andre kategorier i den innebygde katalogen er gjennomgått", () => {
     const outside = matvaretabellenImport.ingredients
       .filter((ingredient) => !isAnimalCategory(ingredient.category))
       .filter(isWelfareRelevant)
       .map((ingredient) => ingredient.id);
-    expect(outside.sort()).toEqual(["ing-mvt-honning", "ing-mvt-majones"]);
+    expect(outside.filter((id) => !REVIEWED.includes(id))).toEqual([]);
+    expect(outside).toEqual(expect.arrayContaining(["ing-mvt-honning", "ing-mvt-majones"]));
   });
 });

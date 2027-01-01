@@ -68,9 +68,6 @@ export const PIPELINE_SUBDIRS = [
   "canonicalizations",
 ] as const;
 
-/** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
-const MAX_COMPARABLE_RECIPES = 25;
-
 /** Importert oppskriftsutkast + kilde-ingredienslinjene (trengs som navnegrunnlag for dedup). */
 export interface ImportedRecipeFile {
   recipe: Recipe;
@@ -823,13 +820,13 @@ export function createFilePipelineStores(
         return false;
       },
       findComparableRecipes: async (): Promise<RecipeDedupExistingRecipe[]> => {
-        // Lite korpus i lang tid: gi agenten hele listen (med tak) og la den dømme.
-        // Tittel-/ingrediensbasert forhåndsfiltrering innføres når korpuset vokser.
+        // Alle er med, uten tak: en oppskrift som utelates, kan ikke bli funnet som duplikat. 51 oppskrifter er 15 000
+        // tegn. Blir det for mye, må et forfilter sortere etter likhet, aldri etter filnavn.
         // Kandidatens egen oppskrift finnes alt når kilden er hentet på nytt, og er ikke en annen rett.
         const imported = (await listImportedRecipes(baseDir)).filter(
           (entry) => entry.candidateId !== options.excludeCandidateId,
         );
-        return imported.slice(0, MAX_COMPARABLE_RECIPES).map((entry) => ({
+        return imported.map((entry) => ({
           recipeId: entry.recipe.id,
           title: entry.recipe.title,
           ingredientNames: entry.sourceIngredientLines,

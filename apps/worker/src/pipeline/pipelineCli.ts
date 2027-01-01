@@ -15,6 +15,7 @@ import {
   withLiquidFromSteps,
   type EvidenceItem,
   type SourceRecord,
+  type RecipeCandidate,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
@@ -522,7 +523,12 @@ export async function handleSubmit(
     equip: "explained",
     review: "equipped",
   };
-  const candidate = await loadCandidate(baseDir, candidateId);
+  const stored = await loadCandidate(baseDir, candidateId);
+  // En feil i uthentingen oppdages ofte først når standardiseringen stoppes. Da sendes den inn på nytt.
+  const candidate: RecipeCandidate =
+    step === "extract" && stored.status === "extracted"
+      ? { ...stored, status: "prefiltered" }
+      : stored;
   if (candidate.status !== expectedStatus[step]) {
     return {
       ok: false,
@@ -743,10 +749,14 @@ export async function handleSubmit(
     if (result.outcome !== "advanced" || !result.data) {
       return { ok: false, message: describeHalt(result) };
     }
-    await writeText(
-      workPath(baseDir, candidateId, "extract.json"),
-      JSON.stringify(result.data, null, 2),
-    );
+    const extractText = JSON.stringify(result.data, null, 2);
+    const previousText = await readFile(workPath(baseDir, candidateId, "extract.json"), "utf8")
+      .then((text) => text.trim())
+      .catch(() => undefined);
+    // Et svar som bygger på en annen uthenting, gjelder ikke lenger.
+    if (previousText !== extractText)
+      await rm(workPath(baseDir, candidateId, "standardize.response.json"), { force: true });
+    await writeText(workPath(baseDir, candidateId, "extract.json"), extractText);
     await writeText(
       workPath(baseDir, candidateId, "standardize.prompt.md"),
       recipeStandardizationPrompt({

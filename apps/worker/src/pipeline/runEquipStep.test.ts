@@ -194,6 +194,26 @@ describe("runEquipStep", () => {
     }
   });
 
+  it("stopper når delene i stegene ikke blir hele mengden, og sier hvilken ingrediens det gjelder", async () => {
+    const halfOnion = JSON.parse(guidedResponse()) as {
+      steps: { id: string; ingredientRefs?: object[] }[];
+    };
+    const half = { recipeIngredientPosition: 0, displayQuantity: 50, displayUnit: "g" };
+    const chop = halfOnion.steps.find(({ id }) => id === "s-2")!;
+    const fry = halfOnion.steps.find(({ id }) => id === "s-3")!;
+    chop.ingredientRefs = [half];
+    const run = () => {
+      const client = createStubModelClient(() => JSON.stringify(halfOnion));
+      return runEquipStep(candidate(), recipe(), client, stores({ candidates: [] }));
+    };
+    const halted = await run();
+    expect(halted.outcome).toBe("halted");
+    expect(halted.candidate.lastError).toContain("50 g i «s-2», men ingredienslinjen har 100 g");
+    // Den andre halvparten i steget etter: 50 + 50 er 100 g.
+    fry.ingredientRefs = [half];
+    expect((await run()).outcome).toBe("advanced");
+  });
+
   it("stopper (halted) ved ugyldig svar uten å avansere", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     // Ingen steg har utstyr ⇒ valideringsfeil ⇒ ingen data.
