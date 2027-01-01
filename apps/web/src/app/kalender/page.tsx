@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   addDays,
   canPlanOn,
@@ -16,12 +17,14 @@ import { CalendarOptions } from "@/components/calendar/CalendarOptions";
 import { CalendarWeek } from "@/components/calendar/CalendarWeek";
 import type { DishChoice } from "@/components/calendar/DishPicker";
 import { ProposeDinners } from "@/components/calendar/ProposeDinners";
+import { MealSummary } from "@/components/calendar/MealSummary";
 import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
 import { LoginGate } from "@/components/LoginGate";
 import { exclusionsOf, partitionByExclusions } from "@/lib/exclusions";
 import { loadRecentAgentChanges } from "@/lib/meal-calendar/agent-change-store";
 import { describeChanges } from "@/lib/meal-calendar/agent-changes";
 import { LEFTOVER_LOOKBACK_DAYS, PLANNING_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
+import { loadRecentHistory } from "@/lib/meal-calendar/history";
 import {
   dishesWithLeftovers,
   loadCalendarSettings,
@@ -62,6 +65,12 @@ const lastEating = (dishes: readonly PlannedDish[]): number | null =>
   dishes
     .flatMap(({ portions, leftoversOf }) => (leftoversOf ? [] : (portions.eating ?? [])))
     .at(-1) ?? null;
+
+/** Kalenderen kan brukes uten, så resten av siden venter ikke på den. */
+async function History({ today, tracksCooking }: { today: IsoDate; tracksCooking: boolean }) {
+  const history = await loadRecentHistory(today);
+  return history && <MealSummary {...history} tracksCooking={tracksCooking} />;
+}
 
 async function Days({
   first,
@@ -133,6 +142,9 @@ async function Days({
           return recipe ? [{ id, title: recipe.title }] : [];
         })}
       />
+      <Suspense>
+        <History today={today} tracksCooking={settings.tracksCooking} />
+      </Suspense>
     </CalendarEditor>
   );
 }

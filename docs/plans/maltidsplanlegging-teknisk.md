@@ -245,7 +245,7 @@ Hver leveranse kan brukes alene, slås av og kontrolleres for seg.
 | 8 | Agenten kan planlegge (bygget) | Verktøyene i del 7. Lesing av plan kan komme rett etter 2 | 2, 7, ja til skrivetilgang |
 | 9 | Dra-og-slipp (bygget) | Dra måltider mellom dager | 2 |
 | 10 | Pakninger, beholdning og holdbarhet (bygget, venter på tall i [#1068](https://github.com/peohol/etisk-mat/issues/1068), [ADR](../adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)) | Mindre svinn, rester over ukegrensen | 3, 7, kilder godkjent |
-| 11 | Innsikt | Siste 30 dager, deretter ernæring | 2 og en måned med historikk. Ernæring krever [#846](https://github.com/peohol/etisk-mat/issues/846) |
+| 11 | Innsikt (siste 30 dager er bygget, [ADR](../adr/20270101-b7xm-oppsummeringen-av-maltidene-regnes-av-det-som-er-laget-og-sp.md)) | Siste 30 dager, deretter ernæring | 2 og en måned med historikk. Ernæring krever [#846](https://github.com/peohol/etisk-mat/issues/846) |
 | 12 | Personlige anslag | Steg 1 i del 8 | 11 |
 
 Enkel handleliste er flyttet foran motoren, fordi mye av beregningen alt finnes og den gir verdi uten den. Pakninger og beholdning blir stående senere, som i produktplanen. Egne oppskrifter er et separat spor og påvirkes ikke.
