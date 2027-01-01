@@ -15,6 +15,7 @@ const MIGRATIONS = [
   "20261228080000_meal_calendar_portions.sql",
   "20261228100000_meal_calendar_feedback.sql",
   "20261231050000_calendar_shopping.sql",
+  "20270101180000_planned_dish_sides.sql",
 ].map((name) => new URL(`../../../../../supabase/migrations/${name}`, import.meta.url));
 const ANNE = "00000000-0000-4000-8000-00000000000a";
 const BO = "00000000-0000-4000-8000-00000000000b";
@@ -201,6 +202,18 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     );
     expect(rows).toEqual([{ tracks_cooking: true, shopping_weekdays: [6] }]);
     expect(await rejection(set("shopping_weekdays"), [ANNE, [8]])).toBe("23514");
+  });
+
+  it("lagrer valgt tilbehør til retten er laget, og lar ingen endre en annens", async () => {
+    const choose = "update planned_dishes set sides = $1 returning sides";
+    expect(await rejection(choose, [["ris"]])).toBe("55000");
+    await client.query("delete from preparations");
+    for (const sides of [["ris", "kal"], [], null])
+      expect((await client.query(choose, [sides])).rows).toEqual([{ sides }]);
+    expect(await rejection(choose, [Array.from({ length: 11 }, () => "ris")])).toBe("23514");
+    expect(await rejection(choose, [["ris", null]])).toBe("23514");
+    await as(BO);
+    expect((await client.query(choose, [["ris"]])).rows).toEqual([]);
   });
 
   it("lar ingen endre eieren av en rad, heller ikke sin egen", async () => {
