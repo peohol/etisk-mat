@@ -20,7 +20,10 @@ export const KOSTRAD_FOOD_GROUP_REFINEMENTS: Readonly<Record<string, FoodGroupRe
   "ing-mvt-potet": { isPotato: true },
   // Korn: skill fullkorn fra raffinert (kostrådet gjelder fullkorn).
   "ing-mvt-bulgurgryn": { wholegrain: true },
+  "ing-kokt-brun-ris": { wholegrain: true },
   "ing-mvt-loff": { wholegrain: false },
+  // Kjøtt: fjørfe er hvitt kjøtt og teller ikke i grensen for rødt og bearbeidet kjøtt.
+  "ing-kalkunkjottdeig": { meatType: "white" },
 };
 
 /** Slår opp forfiningen for én ingrediens (tom forfining hvis ingen er kuratert). */

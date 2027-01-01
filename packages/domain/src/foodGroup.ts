@@ -39,6 +39,7 @@ const INGREDIENTS_BY_GROUP: Record<FoodGroup, readonly string[]> = {
     // Panering, strø og jevning.
     "ing-brodsmuler",
     "ing-panko",
+    "ing-kokosflak",
     "ing-mvt-hvetemel",
     // Meieri som gir fett og ikke protein.
     "ing-mvt-smor",
@@ -52,8 +53,10 @@ const INGREDIENTS_BY_GROUP: Record<FoodGroup, readonly string[]> = {
     "ing-mvt-vann",
     "ing-gronnsakskraft",
     "ing-hvitvin",
+    "ing-sherry",
     "ing-kokosmelk",
     "ing-mvt-soyasaus",
+    "ing-mvt-teriyakisaus",
     "ing-mvt-miso",
     "ing-sterk-chilisaus",
     "ing-dijonsennep",
@@ -65,6 +68,7 @@ const INGREDIENTS_BY_GROUP: Record<FoodGroup, readonly string[]> = {
     "ing-sukkerkulor",
     "ing-mvt-sukker",
     "ing-brunt-sukker",
+    "ing-melasse",
     "ing-lonnesirup",
     "ing-mvt-honning",
     "ing-mvt-rosiner",

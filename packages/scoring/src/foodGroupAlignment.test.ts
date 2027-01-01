@@ -182,7 +182,12 @@ describe("kostråd-forfininger (kostrad-food-group-refinements@1.0.0)", () => {
   it("merker potet, og skiller fullkorn fra raffinert korn", () => {
     expect(foodGroupRefinementFor("ing-mvt-potet").isPotato).toBe(true);
     expect(foodGroupRefinementFor("ing-mvt-bulgurgryn").wholegrain).toBe(true);
+    expect(foodGroupRefinementFor("ing-kokt-brun-ris").wholegrain).toBe(true);
     expect(foodGroupRefinementFor("ing-mvt-loff").wholegrain).toBe(false);
+  });
+
+  it("kalkun er hvitt kjøtt", () => {
+    expect(foodGroupRefinementFor("ing-kalkunkjottdeig").meatType).toBe("white");
   });
 
   it("gir tom forfining for ukjent ingrediens (klassifiseres fra kategori alene)", () => {

@@ -61,6 +61,7 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
       ["ing-mvt-chilisaus", 80, "src-deduce-deforestation"],
       ["ing-mvt-avokado", 55, "src-deduce-deforestation"],
       ["ing-brunt-sukker", 55, "src-poore-nemecek-2018"],
+      ["ing-melasse", 55, "src-poore-nemecek-2018"],
       ["ing-mvt-honning", 90, "src-agribalyse"],
       ["ing-lonnesirup", 90, "src-agribalyse"],
       ["ing-mvt-bakepulver", 90, "src-deduce-deforestation"],
@@ -86,6 +87,15 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
     expect(risk("ing-mvt-cashewnotter")?.claim).toContain("tropisk");
     expect(risk("ing-mvt-cashewnotter")?.claim).not.toContain("temperert");
     expect(risk("ing-mvt-rosiner")?.value).toBe(80);
+  });
+
+  it("teriyakisaus følger soyasaus (#696)", () => {
+    const risk = (id: string) =>
+      pipelineEnvironmentEvidenceByIngredientId
+        .get(id)
+        ?.find((candidate) => candidate.valueUnit === "biodiversity_risk")?.value;
+    expect(risk("ing-mvt-teriyakisaus")).toBe(25); // Svært høy (ADR 0044).
+    expect(risk("ing-mvt-teriyakisaus")).toBe(risk("ing-mvt-soyasaus"));
   });
 
   it("stedfortredere har lavere sikkerhet og sier hvorfor", () => {
