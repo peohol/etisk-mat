@@ -131,6 +131,21 @@ describe("lagringen av måltidskalenderen", () => {
     });
   });
 
+  it("sletter bare brukerens egen historikk, og matlagingen før retten", async () => {
+    const { calendar, requests } = calendarWith();
+    await calendar.clearHistory("2026-12-30");
+    expect(
+      requests.map(({ method, url }) => [
+        method,
+        url.pathname.split("/").at(-1),
+        Object.fromEntries(url.searchParams),
+      ]),
+    ).toEqual([
+      ["DELETE", "preparations", { user_id: `eq.${ANNE}` }],
+      ["DELETE", "planned_dishes", { user_id: `eq.${ANNE}`, planned_on: "lt.2026-12-30" }],
+    ]);
+  });
+
   it("melder en ukjent feil videre i stedet for å si at det gikk bra", async () => {
     const { calendar } = calendarWith({ code: "42501", message: "nektet" }, 403);
     await expect(calendar.rearrange([])).rejects.toThrow("nektet");

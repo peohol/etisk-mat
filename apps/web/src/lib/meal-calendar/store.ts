@@ -36,6 +36,11 @@ export interface MealCalendarStore {
   ): Promise<{ outcome: ChangeOutcome; added: SeenDish[] }>;
   /** «cooked» når retten alt er laget. Da må registreringen angres først. */
   remove(seen: SeenDish): Promise<ChangeOutcome | "cooked">;
+  /**
+   * Sletter alt som er registrert som laget, spist og notert, og det som var planlagt før `today`. Feiler den midtveis,
+   * kan den kjøres på nytt.
+   */
+  clearHistory(today: IsoDate): Promise<void>;
   /** Flytter alle rettene eller ingen. */
   rearrange(moves: readonly DishMove[]): Promise<ChangeOutcome>;
   /** Bytter ut oppskriften. */
@@ -295,6 +300,14 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
       const current = await find(seen.id);
       if (!current) return "done";
       return current.locked ? "fixed" : "changed";
+    },
+
+    async clearHistory(today) {
+      // Notatene og restene følger matlagingen, og en rett kan ikke slettes før den.
+      const cooked = await client.from(PREPARATIONS).delete().eq("user_id", userId);
+      check("Sletting av historikken", cooked.error);
+      const past = await client.from(DISHES).delete().eq("user_id", userId).lt("planned_on", today);
+      check("Sletting av tidligere planer", past.error);
     },
 
     async rearrange(moves) {

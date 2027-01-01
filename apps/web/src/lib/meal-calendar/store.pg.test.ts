@@ -122,6 +122,29 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     for (const table of PRIVATE_TABLES) expect(await count(table)).toBe(1);
   });
 
+  it("lar brukeren slette historikken, og bare sin egen", async () => {
+    await fillTables();
+    await client.query(PLAN.replace("2026-12-28", "2026-12-30"), [
+      "00000000-0000-4000-8000-0000000000d3",
+      ANNE,
+    ]);
+    // Det samme som `clearHistory`: matlagingen først, så dagene som er passert.
+    const clear = async () => {
+      await client.query("delete from preparations");
+      await client.query("delete from planned_dishes where planned_on < '2026-12-30'");
+    };
+    await as(BO);
+    await clear();
+    await as(ANNE);
+    expect(await count("planned_dishes")).toBe(2);
+    await clear();
+    for (const table of ["preparations", "leftover_uses", "dish_feedback", "shopping_purchases"])
+      expect(await count(table)).toBe(0);
+    // Planen fremover og valgene står.
+    expect(await count("planned_dishes")).toBe(1);
+    expect(await count("dish_blocks")).toBe(1);
+  });
+
   it("lar ingen annen lese, slette eller skrive i en annens navn", async () => {
     await fillTables();
     const { rows } = await client.query("select id from preparations");

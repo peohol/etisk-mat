@@ -22,3 +22,5 @@ export const USER_OWNED_TABLES = [
   "user_agent_connections",
   "qr_login_requests",
 ] as const;
+
+export type UserOwnedTable = (typeof USER_OWNED_TABLES)[number];
