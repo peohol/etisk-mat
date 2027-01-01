@@ -68,6 +68,9 @@ importers:
       '@etisk-mat/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@etisk-mat/menu-engine':
+        specifier: workspace:*
+        version: link:../../packages/menu-engine
       '@etisk-mat/prompts':
         specifier: workspace:*
         version: link:../../packages/prompts

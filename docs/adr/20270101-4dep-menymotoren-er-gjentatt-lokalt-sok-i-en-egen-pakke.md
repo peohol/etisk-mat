@@ -21,11 +21,11 @@ Peder bestilte resten av planen fortløpende 01.01.2027. Leveranse 6 er motoren 
   resten bare ikke gjøre bruddet verre, og kontrollen sier fra om bruddet.
 - **Går det ikke, prøves én og én lettelse på ordentlig,** og bare de som hjelper, foreslås. Allergier og varer man unngår, foreslås
   aldri lettet på, for en vare kan være unngått på grunn av allergi.
-- **Et ønske koster, et krav stenger.** Skår rundes til nærmeste 5 poeng og pris til nærmeste 5 kroner før de veies, så forskjeller
-  under usikkerheten ikke avgjør. Et ukjent hensyn regnes som midt på skalaen.
+- **Et ønske koster, et krav stenger.** Hvor god en rett er alene, er ett tall fra 0 til 1 som kalleren regner ut. Er det ukjent, regnes
+  det som midt på skalaen.
 - **Motoren har ingen standardvekter.** De er et normativt valg for Peder (leveranse 7). Kalleren må oppgi dem, og testene bruker egne.
-- **Tallene den legger til grunn selv, er forslag og ikke vedtatt.** De står samlet i `assumptions.ts`: 5 poeng og 5 kroner som
-  minste forskjell, prisskala til 100 kroner per porsjon, midt på skalaen for det ukjente og for foreløpige skårer, og hvor fort trekket for like middager avtar.
+- **Tallene den legger til grunn selv, er forslag og ikke vedtatt.** De står samlet i `assumptions.ts`: midt på skalaen for
+  det ukjente, og hvor fort trekket for like middager avtar.
   Peder avgjør dem sammen med vektene, før motoren tas i bruk i appen.
 
 ## Konsekvenser

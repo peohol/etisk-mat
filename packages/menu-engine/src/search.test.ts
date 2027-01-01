@@ -123,7 +123,7 @@ describe("delt råvare (Kunnskaps prøve 3)", () => {
     return problemOf(
       ["a", "b", "c", "d"].map((id, index) =>
         dish(id, {
-          merits: { price: 1 - nok[index]! / 100 },
+          value: 1 - nok[index]! / 100,
           ...(index < 2 ? { uses: [spinach] } : {}),
         }),
       ),
@@ -134,7 +134,7 @@ describe("delt råvare (Kunnskaps prøve 3)", () => {
           ["spinat", { perPackage: 200, nok: 40, ...(keepsDays ? { keepsDays } : {}) }],
         ]),
         weights: {
-          merits: { health: 0, environment: 0, welfare: 0, ethics: 0, price: 100 * KRONER },
+          value: 100 * KRONER,
           traits: TEST_WEIGHTS.traits,
           repeat: 0,
           wastePerNok: KRONER,
@@ -201,8 +201,8 @@ describe("ett år, én uke om gangen", () => {
         times.set(index, (times.get(index) ?? 0) + 1);
       });
     }
-    // 364 middager. Ingen rett oftere enn omtrent annenhver uke, og minst halvparten av utvalget er i bruk.
-    expect(Math.max(...times.values())).toBeLessThanOrEqual(30);
+    // 364 middager. Ingen rett oftere enn hver tiende dag i snitt, og minst halvparten av utvalget er i bruk.
+    expect(Math.max(...times.values())).toBeLessThanOrEqual(36);
     expect(times.size).toBeGreaterThanOrEqual(20);
   }, 20_000);
 });

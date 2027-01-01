@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createSupabaseAdminClient } from "./admin";
 
 /** Funksjoner som kan slås av og på i databasen (`feature_switches`), uten ny utrulling. */
-export type FeatureName = "meal_calendar";
+export type FeatureName = "meal_calendar" | "menu_proposals";
 
 /** Uten et sikkert ja er funksjonen av, også når tabellen ikke finnes ennå. */
 export const isFeatureEnabled = cache(async (name: FeatureName): Promise<boolean> => {

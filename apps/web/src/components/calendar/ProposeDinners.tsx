@@ -1,0 +1,367 @@
+"use client";
+
+import { useState } from "react";
+import { type IsoDate } from "@etisk-mat/domain";
+import { Icon, Sheet } from "@etisk-mat/ui";
+import { addProposal, proposeDinners, undoProposal } from "@/app/kalender/proposal-actions";
+import { EntityThumbnail } from "@/components/EntityThumbnail";
+import { Stepper } from "@/components/Stepper";
+import { relativeDay } from "@/lib/meal-calendar/dates";
+import type { MenuProposal } from "@/lib/menu-proposal/propose";
+import { upperFirst, wordList } from "@/lib/text";
+import { NO_WISHES, type MenuWishes, type Priority } from "@/lib/menu-proposal/wishes";
+import { useCalendarEditor } from "./CalendarEditor";
+import { useAnnounce } from "./CalendarNotices";
+import { useCalendarAction } from "./useCalendarAction";
+
+/* «Foreslå middager»: velg dager og ønsker, se forslaget, bytt enkeltdager, og legg alt i kalenderen. Ingenting lagres før
+   brukeren legger det inn. */
+
+const PRIORITY_LABELS: Readonly<Record<Priority, string>> = {
+  balansert: "Litt av alt",
+  helse: "Helse",
+  miljo: "Miljø",
+  dyrevelferd: "Dyrevelferd",
+  pris: "Lav pris",
+};
+const TIME_LIMITS = [null, 30, 45, 60] as const;
+
+const dinnerCount = (count: number) => `${count} ${count === 1 ? "middag" : "middager"}`;
+
+export function ProposeDinners({
+  emptyDays,
+  today,
+}: {
+  /** Dagene i uka som vises, som ikke har noen middag ennå. */
+  emptyDays: readonly IsoDate[];
+  today: IsoDate;
+}) {
+  const [open, setOpen] = useState(false);
+  if (emptyDays.length === 0) return null;
+  return (
+    <div className="emd-propose">
+      <button type="button" className="em-btn em-btn--primary" onClick={() => setOpen(true)}>
+        <Icon name="utensils" size={16} /> Foreslå middager
+      </button>
+      {open ? (
+        <ProposalSheet emptyDays={emptyDays} today={today} onClose={() => setOpen(false)} />
+      ) : null}
+    </div>
+  );
+}
+
+function ProposalSheet({
+  emptyDays,
+  today,
+  onClose,
+}: {
+  emptyDays: readonly IsoDate[];
+  today: IsoDate;
+  onClose: () => void;
+}) {
+  const announce = useAnnounce();
+  const { pending, error, run, clearError } = useCalendarAction();
+  const [dates, setDates] = useState<readonly IsoDate[]>(emptyDays);
+  const [wishes, setWishes] = useState<MenuWishes>(NO_WISHES);
+  const [proposal, setProposal] = useState<MenuProposal | null>(null);
+  const [declined, setDeclined] = useState<readonly string[]>([]);
+  /** Dagen som byttes, og det som gjorde at den ikke lot seg bytte. */
+  const [swapping, setSwapping] = useState<IsoDate | null>(null);
+  const [stuck, setStuck] = useState<IsoDate | null>(null);
+
+  const change = (next: Partial<MenuWishes>) => setWishes({ ...wishes, ...next });
+  const chosen = [...dates].sort();
+  const vegetarian = Math.min(wishes.vegetarian, chosen.length);
+
+  function propose(asked: MenuWishes) {
+    setWishes(asked);
+    setStuck(null);
+    setSwapping(null);
+    run(() => proposeDinners({ dates: chosen, wishes: asked, declined: [...declined] }), {
+      onSuccess: ({ proposal: found }) => setProposal(found ?? null),
+    });
+  }
+
+  function swap(date: IsoDate) {
+    if (proposal?.status !== "forslag") return;
+    const old = proposal.dinners.find((dinner) => dinner.date === date);
+    if (!old) return;
+    const without = [...declined, old.recipeId];
+    const keep = proposal.dinners
+      .filter((dinner) => dinner !== old)
+      .map(({ date: day, recipeId }) => ({ date: day, recipeId }));
+    setSwapping(date);
+    setStuck(null);
+    run(() => proposeDinners({ dates: chosen, wishes, keep, declined: without }), {
+      onSuccess: ({ proposal: found }) => {
+        // Går det ikke, blir forslaget stående som det var.
+        if (found?.status !== "forslag") return setStuck(date);
+        setDeclined(without);
+        setProposal(found);
+      },
+    });
+  }
+
+  function accept() {
+    if (proposal?.status !== "forslag") return;
+    const dinners = proposal.dinners.map(({ date, recipeId }) => ({ date, recipeId }));
+    run(() => addProposal(dinners), {
+      onSuccess: ({ added }) => {
+        announce({
+          text: `${dinnerCount(dinners.length)} er lagt i kalenderen.`,
+          ...(added ? { undo: () => undoProposal(added) } : {}),
+        });
+        onClose();
+      },
+    });
+  }
+
+  const back = () => {
+    clearError();
+    setProposal(null);
+  };
+  const problem = error ? (
+    <p className="em-formerror" role="alert">
+      {error}
+    </p>
+  ) : null;
+
+  if (proposal?.status === "forslag")
+    return (
+      <Sheet
+        title="Forslag til middager"
+        subtitle={proposal.priceLabel ? `${proposal.priceLabel} per person til sammen` : undefined}
+        onClose={onClose}
+        footer={
+          <div className="emd-shopdiff__actions">
+            {problem}
+            <button
+              type="button"
+              className="em-btn em-btn--primary"
+              disabled={pending}
+              onClick={accept}
+            >
+              Legg i kalenderen
+            </button>
+            <button type="button" className="em-btn" disabled={pending} onClick={back}>
+              Endre ønsker
+            </button>
+          </div>
+        }
+      >
+        <ProposedDinners
+          proposal={proposal}
+          today={today}
+          busy={pending ? swapping : null}
+          disabled={pending}
+          stuck={stuck}
+          onSwap={swap}
+        />
+      </Sheet>
+    );
+
+  return (
+    <Sheet
+      title="Foreslå middager"
+      onClose={onClose}
+      footer={
+        <div className="emd-shopdiff__actions">
+          {problem}
+          <button
+            type="button"
+            className="em-btn em-btn--primary"
+            disabled={pending || chosen.length === 0}
+            onClick={() => propose({ ...wishes, vegetarian })}
+          >
+            {pending ? "Finner middager …" : `Foreslå ${dinnerCount(chosen.length)}`}
+          </button>
+        </div>
+      }
+    >
+      <div className="emd-wishes" aria-busy={pending}>
+        {proposal ? <NoProposal proposal={proposal} pending={pending} onTry={propose} /> : null}
+        <Choices
+          legend="Dager uten middag"
+          options={emptyDays.map((date) => ({
+            id: date,
+            label: upperFirst(relativeDay(date, today)),
+            on: dates.includes(date),
+          }))}
+          onPick={(date) =>
+            setDates(dates.includes(date) ? dates.filter((day) => day !== date) : [...dates, date])
+          }
+        />
+        <Choices
+          legend="Hva er viktigst?"
+          options={(Object.keys(PRIORITY_LABELS) as Priority[]).map((id) => ({
+            id,
+            label: PRIORITY_LABELS[id],
+            on: wishes.priority === id,
+          }))}
+          onPick={(priority) => change({ priority })}
+        />
+        <Choices
+          legend="Hvor lang tid kan det ta?"
+          options={[...new Set([...TIME_LIMITS, wishes.maxMinutes])].map((limit) => ({
+            id: limit,
+            label: limit === null ? "Det er ikke så nøye" : `Høyst ${limit} min`,
+            on: wishes.maxMinutes === limit,
+          }))}
+          onPick={(maxMinutes) => change({ maxMinutes })}
+        />
+        <div className="emd-portions__row">
+          <span className="emd-choice__name">Vegetarmiddager, minst</span>
+          <Stepper
+            text={String(vegetarian)}
+            value={vegetarian}
+            min={0}
+            max={chosen.length}
+            labels={{ fewer: "Færre vegetarmiddager", more: "Flere vegetarmiddager" }}
+            onChange={(count) => change({ vegetarian: count })}
+          />
+        </div>
+        <p className="em-faint">
+          Retter som har eller kan ha noe du unngår, blir ikke foreslått. Det samme gjelder retter
+          du har valgt «Ikke foreslå igjen» for.
+        </p>
+      </div>
+    </Sheet>
+  );
+}
+
+function Choices<Id extends string | number | null>({
+  legend,
+  options,
+  onPick,
+}: {
+  legend: string;
+  options: readonly { id: Id; label: string; on: boolean }[];
+  onPick: (id: Id) => void;
+}) {
+  return (
+    <fieldset className="emd-wishes__group">
+      <legend className="em-cardtitle">{legend}</legend>
+      <div className="emd-wishes__options">
+        {options.map(({ id, label, on }) => (
+          <button
+            key={String(id)}
+            type="button"
+            className="em-filterchip"
+            aria-pressed={on}
+            onClick={() => onPick(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function ProposedDinners({
+  proposal,
+  today,
+  busy,
+  disabled,
+  stuck,
+  onSwap,
+}: {
+  proposal: Extract<MenuProposal, { status: "forslag" }>;
+  today: IsoDate;
+  busy: IsoDate | null;
+  disabled: boolean;
+  stuck: IsoDate | null;
+  onSwap: (date: IsoDate) => void;
+}) {
+  const { choices } = useCalendarEditor();
+  const images = new Map(choices.map(({ id, imageUrl }) => [id, imageUrl]));
+  return (
+    <ul className="emd-proposal">
+      {proposal.dinners.map(({ date, recipeId, slug, title, timeLabel, priceLabel }) => {
+        const day = relativeDay(date, today);
+        return (
+          <li key={date} aria-busy={busy === date}>
+            <EntityThumbnail imageUrl={images.get(recipeId)} icon="book" size={48} />
+            <div className="emd-proposal__dish">
+              <span className="em-faint">{upperFirst(day)}</span>
+              <a href={`/oppskrifter/${slug}`} target="_blank" rel="noreferrer">
+                {title}
+              </a>
+              <span className="em-faint">
+                {[timeLabel, priceLabel].filter(Boolean).join(" · ")}
+              </span>
+              {stuck === date ? (
+                <span role="status">Fant ikke en annen rett som passer denne dagen.</span>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              aria-label={`Bytt ${title}, ${day}`}
+              disabled={disabled}
+              onClick={() => onSwap(date)}
+            >
+              {busy === date ? "Bytter …" : "Bytt"}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const MOST_NAMES = 5;
+const shownNames = (names: readonly string[]) =>
+  names.length <= MOST_NAMES + 1
+    ? names
+    : [...names.slice(0, MOST_NAMES), `${names.length - MOST_NAMES} til`];
+
+/** Hvorfor det ikke gikk, og endringene som er prøvd og virker. */
+function NoProposal({
+  proposal,
+  pending,
+  onTry,
+}: {
+  proposal: Exclude<MenuProposal, { status: "forslag" }>;
+  pending: boolean;
+  onTry: (wishes: MenuWishes) => void;
+}) {
+  if (proposal.status === "ikke_avgjort")
+    return (
+      <p role="status" className="emd-wishes__answer">
+        Vi rakk ikke å finne ut om det går. Prøv med færre dager eller færre ønsker.
+      </p>
+    );
+  const { uncertain, eased } = proposal;
+  return (
+    <div role="status" className="emd-wishes__answer">
+      <p>
+        <strong>Vi har ikke nok retter som passer til alt du ba om.</strong>{" "}
+        {eased.length > 0
+          ? "Dette er nok til at det går:"
+          : "Prøv med færre dager eller færre ønsker."}
+      </p>
+      {eased.length > 0 ? (
+        <div className="emd-wishes__options">
+          {eased.map(({ label, wishes }) => (
+            <button
+              key={label}
+              type="button"
+              className="em-filterchip"
+              disabled={pending}
+              onClick={() => onTry(wishes)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {uncertain.length > 0 ? (
+        <p>
+          Disse passer kanskje, men vi er ikke sikre, så de er ikke foreslått:{" "}
+          {wordList(shownNames(uncertain))}.
+        </p>
+      ) : null}
+    </div>
+  );
+}

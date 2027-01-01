@@ -1,6 +1,6 @@
 import {
-  MENU_SCORE_DIMENSIONS,
   checkMenu,
+  mainIngredientKind,
   weekdayOf,
   type IsoDate,
   type MenuCheck,
@@ -10,7 +10,6 @@ import {
   type MenuStatus,
   type RecipeMenuFacts,
 } from "@etisk-mat/domain";
-import { NOK_SCALE, NOK_STEP, SCORE_STEP, knownScore, priceMerit } from "./assumptions";
 import { costTerms, type CostTerms } from "./cost";
 import { findAllowedMenu } from "./feasible";
 import {
@@ -35,6 +34,8 @@ import { findBestMenu } from "./search";
 /** En rett som kan foreslås. Kalleren har tatt bort det som ikke er en hel middag, ikke er synlig eller mangler mengder. */
 export interface PlanRecipe {
   recipe: MenuRecipe;
+  /** Hvor god retten er alene, fra 0 til 1. Utelatt når det er ukjent. */
+  value?: number | undefined;
   facts?: Pick<RecipeMenuFacts, "mainIngredientIds" | "cuisine"> | undefined;
   uses?: readonly PackagedUse[];
   /** Står alt i planen, men kan ikke foreslås, for eksempel fordi den ikke er en hel middag. */
@@ -86,36 +87,29 @@ export type PlanResult =
       unclear: number[];
       relaxations: Relaxation[];
     }
-  | { status: "umulig"; qualified: number; relaxations: Relaxation[] }
+  | {
+      status: "umulig";
+      qualified: number;
+      relaxations: Relaxation[];
+      /** Beløpene måltidene som var bestemt fra før, sprenger alene, som plass i `requirements`. */
+      spent: number[];
+    }
   | { status: "ikke_avgjort" };
-
-const inSteps = (value: number, step: number) => Math.round(value / step) * step;
-
-export function meritsOf({ scores, price }: Pick<MenuRecipe, "scores" | "price">): Dish["merits"] {
-  const merits: Dish["merits"] = {};
-  for (const dimension of MENU_SCORE_DIMENSIONS) {
-    const score = scores[dimension] && knownScore(scores[dimension]);
-    if (score !== undefined) merits[dimension] = inSteps(score, SCORE_STEP) / 100;
-  }
-  if (price) {
-    const nok = Math.min(inSteps((price.low + price.high) / 2, NOK_STEP), NOK_SCALE);
-    merits.price = priceMerit(1 - nok / NOK_SCALE, price.complete);
-  }
-  return merits;
-}
 
 export const traitsOf = (
   categories: MenuRecipe["categories"],
   facts: PlanRecipe["facts"],
 ): Traits => ({
-  ...(facts ? { mainIngredient: facts.mainIngredientIds } : {}),
+  ...(facts
+    ? { mainIngredient: [...new Set(facts.mainIngredientIds.map(mainIngredientKind))] }
+    : {}),
   ...(categories?.dishTypes.length ? { dishType: categories.dishTypes } : {}),
   ...(facts?.cuisine ? { cuisine: [facts.cuisine] } : {}),
 });
 
-const dishOf = ({ recipe, facts, uses }: PlanRecipe): Dish => ({
+const dishOf = ({ recipe, value, facts, uses }: PlanRecipe): Dish => ({
   id: recipe.id,
-  merits: meritsOf(recipe),
+  ...(value === undefined ? {} : { value }),
   traits: traitsOf(recipe.categories, facts),
   ...(uses ? { uses } : {}),
 });
@@ -128,6 +122,8 @@ interface Model {
   problem: MenuProblem;
   /** Rettene som kan stå på minst én dag som ikke er bestemt. */
   qualified: ReadonlySet<number>;
+  /** Kravene om pris det som er bestemt, alt har brukt mer enn. */
+  spent: readonly number[];
 }
 
 /** Et krav som gjelder hvert måltid for seg, uten antall og ukedager. */
@@ -173,7 +169,7 @@ function modelOf(
     const known = meal.recipeId === undefined ? undefined : positions.get(meal.recipeId);
     if (known !== undefined) return known;
     if (meal.recipeId !== undefined) throw new Error(`Ukjent oppskrift: ${meal.recipeId}`);
-    return dishes.push({ id: `tittel:${meal.title}`, merits: {}, traits: {} }) - 1;
+    return dishes.push({ id: `tittel:${meal.title}`, traits: {} }) - 1;
   });
 
   const affectedBy = ({ weekdays }: MenuRequirement) =>
@@ -196,8 +192,9 @@ function modelOf(
   const quotas: Quota[] = [];
   const budgets: Budget[] = [];
   const noRepeats: number[][] = [];
+  const overspent: number[] = [];
 
-  for (const requirement of requirements) {
+  for (const [index, requirement] of requirements.entries()) {
     const slots = affectedBy(requirement);
     if (slots.length === 0) continue;
     const hard = requirement.level === "krav";
@@ -261,6 +258,7 @@ function modelOf(
         (sum, slot) => sum + (perServing[fixed[slot] ?? -1] ?? 0) * days[slot]!.servings,
         0,
       );
+      if (hard && spent > requirement.nok) overspent.push(index);
       budgets.push(
         hard
           ? { max: requirement.nok - spent, perServing, slots: free }
@@ -295,6 +293,7 @@ function modelOf(
     qualified: new Set(
       choices.flatMap((dishes, slot) => (fixed[slot] === undefined ? dishes : [])),
     ),
+    spent: overspent,
   };
 }
 
@@ -403,7 +402,12 @@ export function planMenu(request: PlanRequest): PlanResult {
   if (perhaps.status === "ikke_avgjort") return perhaps;
   const relaxations = relaxationsFor(request, recipes);
   if (perhaps.status === "umulig")
-    return { status: "umulig", qualified: qualified.size, relaxations };
+    return {
+      status: "umulig",
+      qualified: qualified.size,
+      relaxations,
+      spent: [...lenient.spent],
+    };
   const { results } = check(entriesOf(request, recipes, perhaps.menu));
   return {
     status: "usikkert",

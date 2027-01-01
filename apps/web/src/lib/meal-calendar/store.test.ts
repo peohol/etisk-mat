@@ -31,11 +31,15 @@ const COOKED_ROW = {
 
 /** Kalenderen mot en database som svarer med `body`, og forespørslene den fikk. */
 function calendarWith(body: unknown = [], status = 200) {
-  const requests: { method: string; url: URL }[] = [];
+  const requests: { method: string; url: URL; body?: unknown }[] = [];
   const client = createClient("http://database.test", "nokkel", {
     global: {
       fetch: async (url, init) => {
-        requests.push({ method: init?.method ?? "GET", url: new URL(String(url)) });
+        requests.push({
+          method: init?.method ?? "GET",
+          url: new URL(String(url)),
+          ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}),
+        });
         return new Response(JSON.stringify(body), { status });
       },
     },
@@ -111,6 +115,22 @@ describe("lagringen av måltidskalenderen", () => {
     expect(await calendar.rearrange([])).toBe(outcome);
   });
 
+  it("legger inn flere retter i én forespørsel, alltid på brukeren selv", async () => {
+    const { calendar, requests } = calendarWith([ROW]);
+    const dishes = ["2026-12-28", "2026-12-29"].map(
+      (date) => ({ date, meal: "middag", recipeId: "rec-falafel" }) as const,
+    );
+    expect(await calendar.addAll(dishes)).toEqual({
+      outcome: "done",
+      added: [{ id: DISH, date: "2026-12-28", recipeId: "rec-falafel" }],
+    });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      method: "POST",
+      body: dishes.map(({ date }) => ({ user_id: ANNE, planned_on: date })),
+    });
+  });
+
   it("melder en ukjent feil videre i stedet for å si at det gikk bra", async () => {
     const { calendar } = calendarWith({ code: "42501", message: "nektet" }, 403);
     await expect(calendar.rearrange([])).rejects.toThrow("nektet");
@@ -139,7 +159,7 @@ describe("lagringen av måltidskalenderen", () => {
     ["er låst", { recipe_id: "rec-falafel", locked: true }, "fixed"],
     ["alt er borte", null, "done"],
   ])("fjerner ikke en annen rett når den brukeren så, %s", async (_, change, outcome) => {
-    const requests: { method: string; url: URL }[] = [];
+    const requests: { method: string; url: URL; body?: unknown }[] = [];
     const client = createClient("http://database.test", "nokkel", {
       global: {
         fetch: async (url, init) => {
