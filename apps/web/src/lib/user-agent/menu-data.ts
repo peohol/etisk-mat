@@ -63,9 +63,11 @@ export function createMenuData({
 export const profileOf = ({
   preferences,
   recipeFilters,
-}: MenuData): Pick<UserPreferences, "ingredients" | "recipeFilters"> => ({
+  pantry,
+}: MenuData): Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds"> => ({
   ingredients: preferences,
   recipeFilters,
+  pantryIngredientIds: [...pantry],
 });
 
 /** Hvor mye mat `servings` porsjoner er, delt på oppskriftens egen mengde, med brukerens faste kcal-mål. */

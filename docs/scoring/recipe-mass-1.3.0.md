@@ -34,7 +34,8 @@ To agenter avgjør svaret. Den ene velger butikkvaren, og den andre kontrollerer
 - Andelen i ingredienslisten gjelder varen slik den ble lagt i boksen. Belgvekster kan trekke til seg litt væske, så
   den faktiske vekten kan være noe høyere.
 - Mais varierer mest: 82–85 % i de fleste varene og 63 % i enkelte. Spennet skal stå i begrunnelsen.
-- Koden spør bare når kildelinjen har både boksens vekt og et ord for at væsken helles av.
+- Koden spør bare når kildelinjen har både boksens vekt og et ord for at væsken helles av. Fra
+  [1.8.0](recipe-mass-1.8.0.md) kan det også stå i fremgangsmåten.
 
 ## Versjoner
 

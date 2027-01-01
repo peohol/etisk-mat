@@ -161,7 +161,9 @@ describe("prisversjon fra agentens strekkoder", () => {
     const candidate = toPriceCandidate([first!, ...rest], {}, "2026-12-26T07:00:00.000Z");
     expect(candidate).toMatchObject({ nokPerKg: 137.8, store: "Meny", flags: [] });
     expect(
-      candidate.stores.filter((s) => s.notCountedReason?.includes("eldre")).map((s) => s.store),
+      candidate.stores
+        .filter((s) => s.notCountedReason?.includes("dager gammel"))
+        .map((s) => s.store),
     ).toEqual(["Coop", "KIWI"]);
   });
 
@@ -1224,6 +1226,37 @@ describe("grossister og restsalg (#641)", () => {
     const result = await observeSalt(offers);
     expect(result).toMatchObject({ ok: true, observation: { nokPerKg: 24.1 } });
     if (result.ok) expect(result.notes.join(" ")).toContain("Ingen dagligvarebutikk har en fersk");
+  });
+
+  it("grunnen sier aldri at dagligvareprisen er fersk når den ikke er det", () => {
+    // Som Maarud potetgull i Kassalapp: alle prisene er fra 2023.
+    const offers: [KassalappProduct, ...KassalappProduct[]] = [
+      salt(2, "HAVARISTEN", "Havaristen", 6, "2023-05-02"),
+      salt(5, "MENY_NO", "Meny", 16.9, "2023-04-20"),
+    ];
+    const old = toPriceCandidate(offers, {}, "2025-01-01T18:00:00.000Z");
+    expect(old).toMatchObject({ nokPerKg: 16.9, flags: ["gammel pris"] });
+    expect(old.stores.map((s) => s.notCountedReason)).toEqual([
+      "restsalg, og dagligvare går foran når varen har en like aktuell pris der",
+      null,
+    ]);
+  });
+
+  it("en dagligvarepris over 90 dager slår ikke en fersk pris fra restsalg", () => {
+    // Som Kiddylicious 4x12g: Havaristen 18.11.2026 og Meny 8.9.2026.
+    const offers: [KassalappProduct, ...KassalappProduct[]] = [
+      salt(2, "HAVARISTEN", "Havaristen", 6, "2026-11-18"),
+      salt(5, "MENY_NO", "Meny", 16.9, "2026-09-08"),
+    ];
+    const candidate = toPriceCandidate(offers, {}, "2027-01-01T18:00:00.000Z");
+    expect(candidate).toMatchObject({
+      nokPerKg: 6,
+      flags: ["ingen fersk pris i dagligvare (prisen er fra restsalg)"],
+    });
+    expect(candidate.stores.map((s) => s.notCountedReason)).toEqual([
+      null,
+      "prisen er over 90 dager gammel, og en annen butikk har en nyere",
+    ]);
   });
 
   it("en butikk vi ikke kjenner, styrer ikke prisen i det stille", () => {

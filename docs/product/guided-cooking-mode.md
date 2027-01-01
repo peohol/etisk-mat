@@ -163,6 +163,26 @@ Skjulte forberedelser blir ett stopp i veiledningen. Ingen av stegene regnes som
 og det som må settes i gang i tide (ovnen, bløtlegging), nevnes fortsatt der. Åpner man en timer som hører til et
 skjult steg, vises steget, uten at valget endres.
 
+### Timerne (#1059)
+
+Flere timere går samtidig, hver med navnet på det den gjelder, og stripen nederst viser alle uansett hvilket steg som er
+åpent. Et trykk på en timer gir pause, kortere eller lengre tid, avslutning og veien til steget. Når en timer er ferdig,
+ringer den hvert fjerde sekund i høyst ett minutt, vibrerer der telefonen kan det, skifter farge og står til kokken
+svarer. Tittelen på fanen sier også fra. Var kokken borte, står det hvor lenge siden den ble ferdig.
+
+Nettleseren setter grenser som ikke kan bygges bort:
+
+- **Låst skjerm eller en annen app:** siden sover, og timeren kan ikke ringe. Tiden regnes fra klokkeslettet, så den er
+  riktig med en gang siden vises igjen, og det ringer da. Dette står ved timeren («Den ringer bare når denne siden er
+  åpen og skjermen er på»).
+- **Skjermen holdes våken** mens veiledningen er åpen, og låsen hentes på nytt når kokken kommer tilbake. Den kan
+  utebli i strømsparing, og det er meldt om feil når siden er lagt på hjemskjermen på iPhone.
+- **En annen fane på en datamaskin:** nettleseren sinker klokken, så det kan ringe opptil et minutt for sent.
+- **Lyden** åpnes når kokken starter en timer. Lastes siden på nytt, trengs ett trykk først. iPhone er stille på lydløs;
+  siden ber om å få ringe likevel, men det er ikke prøvd på en ekte telefon. iPhone vibrerer ikke fra nettsider.
+
+Varsler til en låst telefon krever push fra en tjener og samtykke, og er ikke bygget.
+
 ### Navngitte beholdere koblet til steg (ADR 0145)
 
 Beholder-reglene R1–R11 (ADR 0052) sier at forberedelsesstegene skal legge klargjorte ingredienser i

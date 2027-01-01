@@ -3202,6 +3202,16 @@ h2.emd-sectiontitle {
   font-variant-numeric: tabular-nums;
   filter: none;
 }
+.emd-cook__runningtimer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.emd-cook__timernote {
+  margin: 0;
+  color: var(--em-ink-3);
+  font-size: 13px;
+}
 .emd-cook__owntimer {
   align-self: flex-start;
   display: inline-flex;
@@ -3385,14 +3395,15 @@ h2.emd-sectiontitle {
 }
 .emd-timerchip {
   display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding-right: 4px;
-  border-radius: 999px;
+  flex-direction: column;
+  border-radius: 22px;
   border: 1px solid var(--em-data);
   background: var(--em-data-soft);
   color: var(--em-data-ink);
   font-size: 13.5px;
+}
+.emd-timerchip.is-paused {
+  border-style: dashed;
 }
 .emd-timerchip.is-done {
   border-color: var(--em-warn-ink);
@@ -3400,13 +3411,12 @@ h2.emd-sectiontitle {
   color: var(--em-warn-ink);
 }
 .emd-timerchip__open {
-  flex: 1;
   min-width: 0;
-  min-height: 38px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 6px 0 13px;
+  padding: 0 14px;
   border: none;
   background: transparent;
   color: inherit;
@@ -3423,26 +3433,55 @@ h2.emd-sectiontitle {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Navnet vises helt når timeren ringer eller er åpnet. */
+.emd-timerchip.is-done .emd-timerchip__label,
+.emd-timerchip.is-open .emd-timerchip__label {
+  padding: 6px 0;
+  white-space: normal;
+}
+/* Beskjeden står under navnet, så begge får plass på en telefon. */
+.emd-timerchip.is-done .emd-timerchip__open {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding-bottom: 6px;
+}
+.emd-timerchip.is-done .emd-timerchip__label {
+  flex: 1 1 calc(100% - 30px);
+  padding-bottom: 0;
+  max-width: none;
+}
+.emd-timerchip.is-done .emd-timerchip__clock {
+  margin-left: 22px;
+}
 .emd-timerchip__clock {
+  flex-shrink: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.emd-timerchip__x {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: inherit;
+.emd-timerchip__chevron {
   opacity: 0.6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
-.emd-timerchip__x:hover {
-  opacity: 1;
-  background: color-mix(in srgb, currentColor 10%, transparent);
+.emd-timerchip.is-open .emd-timerchip__chevron {
+  transform: rotate(180deg);
+}
+.emd-timerchip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 8px 8px;
+}
+.emd-timerchip__action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: var(--em-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.emd-timerchip__action:disabled {
+  opacity: 0.45;
 }
 .emd-cook__end {
   min-height: 78vh;

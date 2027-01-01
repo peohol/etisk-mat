@@ -185,6 +185,8 @@ export interface RecipeIssueRecipe extends ServingsOrigin {
     gramPerServing?: number;
     /** Kildelinjene linjen bygger på, ordrett, når de er kjent. */
     sourceLines?: string[];
+    /** Fremgangsmåten viser at vekten på boksen er med væsken (#1078). */
+    weightWithLiquid?: true;
   }>;
   equipment: string[];
   preparationSteps: string[];
@@ -1774,7 +1776,7 @@ async function checkEdibleWeight(
       edibleWeight: { statedGrams, edibleGrams: statedGrams, allEdible: true },
     };
   }
-  if (statesWeightWithLiquid(line.sourceLines)) {
+  if (statesWeightWithLiquid(line)) {
     return checkDrainedWeight(fail, port, statedGrams, lookupKey.trim());
   }
   const foodId = nutritionSnapshotFoodId(lookupKey);

@@ -242,12 +242,17 @@ export type {
 // Supabase-backet admin-overlegg for å skjule/slette oppskrifter (ADR 0085). Server-side.
 export { SupabaseRecipeAdminStateRepository } from "./supabase/recipeAdminStateRepository";
 export { createSupabaseRecipeAdminStateStore } from "./supabase/recipeAdminStateStore";
-export { toRecipeAdminStateRow, fromRecipeAdminStateRow } from "./supabase/recipeAdminStateRow";
-export type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./supabase/recipeAdminStateRow";
+export { fromRecipeAdminStateRow } from "./supabase/recipeAdminStateRow";
+export type {
+  RecipeAdminStateRow,
+  RecipeAdminStateRowStore,
+  RecipeVisibilityAuditRow,
+} from "./supabase/recipeAdminStateRow";
 
 // Godkjente «ikke aktuelt»-merkinger av datahull (ADR 0178), bare lesing.
 export {
   listApprovedNotApplicableGaps,
+  type ApprovedNotApplicableGap,
   type IngredientGapRef,
 } from "./supabase/ingredientGapNotApplicable";
 // Supabase-backet IngredientAdminState-repository (ADR 0167): slett-overlegg for katalog-ingredienser.

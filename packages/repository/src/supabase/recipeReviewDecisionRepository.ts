@@ -86,7 +86,7 @@ export class SupabaseRecipeReviewDecisionRepository {
   }
 
   /**
-   * Erstatter en utdatert beslutning (`decidedBeforeRefetch`) med en ny for samme kandidat. Treffer bare den
+   * Erstatter en utdatert beslutning (`decidedForEarlierVersion`) med en ny for samme kandidat. Treffer bare den
    * oppgitte raden: `false` når den er byttet ut eller fjernet imens.
    */
   async replaceOutdated(previousId: string, input: unknown): Promise<boolean> {

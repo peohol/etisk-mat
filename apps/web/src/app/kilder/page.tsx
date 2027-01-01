@@ -88,6 +88,11 @@ const GROUPS: { dimension: string; title: string; blurb: string }[] = [
     blurb:
       "Denne bruker vi til å regne om mellom mål (som desiliter og spiseskjeer) og vekt i gram.",
   },
+  {
+    dimension: "shelf_life",
+    title: "Holdbarhet",
+    blurb: "Her henter vi råd om hvor lenge maten holder seg.",
+  },
 ];
 
 const GROUP_ORDER = GROUPS.map((group) => group.dimension);

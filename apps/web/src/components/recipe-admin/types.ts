@@ -64,6 +64,8 @@ export interface RecipeAdminData extends ServingsInfo {
   corpus: AdminCorpusItem[];
   substitutions: AdminSubstitutionView[];
   visibility: "visible" | "hidden" | "deleted";
+  /** Når oppskriften ble skjult. Sendes med når den vises igjen, så en nyere skjuling blir stående. */
+  hiddenAt?: string;
   /** Forklaring når oppskriften er skjult (f.eks. automatisk skjult i påvente av ingrediensimport). */
   hiddenNote?: string;
   /** Kan den siste lagrede endringen angres trygt? */

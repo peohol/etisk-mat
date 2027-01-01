@@ -3,6 +3,8 @@
  * bedre eller dårligere. Motoren kjenner verken databasen, brukeren eller ordene i kravene (se `plan.ts` for det).
  */
 
+import type { PackagedStock } from "@etisk-mat/domain";
+
 /** Det to middager kan ha til felles. Ukjent utelates, og gir da verken trekk eller fordel. */
 export const TRAITS = ["mainIngredient", "dishType", "cuisine"] as const;
 export type Trait = (typeof TRAITS)[number];
@@ -14,13 +16,15 @@ export interface PackagedUse {
   perServing: number;
 }
 
-export interface PackagedItem {
-  perPackage: number;
+/** Mengden av en pakkevare til et helt måltid. */
+export interface PackagedAmountOf {
+  item: string;
+  amount: number;
+}
+
+export interface PackagedItem extends PackagedStock {
+  /** Prisen for en pakke. */
   nok: number;
-  /** Det som finnes hjemme fra før. */
-  atHome?: number;
-  /** Dager fra pakken åpnes til resten ikke kan brukes lenger. Utelatt når det ikke setter noen grense i perioden. */
-  keepsDays?: number;
 }
 
 export interface Dish {
@@ -36,6 +40,8 @@ export interface Slot {
   /** Dager fra periodens start. */
   day: number;
   servings: number;
+  /** Det et bestemt måltid bruker i alt, når det ikke følger av retten og porsjonene. */
+  uses?: readonly PackagedAmountOf[];
   /** Rettene som kan stå her, som plass i `dishes`. En låst rett er den eneste. */
   candidates: readonly number[];
 }

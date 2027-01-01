@@ -1,5 +1,7 @@
 # Én samlet PR i måneden for pakkene og én for GitHub-kjøringene, så de festede versjonene ikke blir
-# gamle. PR-ene tas som andre PR-er (docs/prosjekter/dev.md). Nye hovedversjoner er eget arbeid.
+# gamle. PR-ene tas som andre PR-er (docs/prosjekter/dev.md). Nye hovedversjoner av pakkene er eget arbeid.
+# Dependabot får ikke hemmelighetene våre, så prøven av sikkerhetskopien feiler i PR-en for
+# GitHub-kjøringene. Hent endringen inn i en egen gren, så den prøves på ekte.
 version: 2
 updates:
   - package-ecosystem: github-actions

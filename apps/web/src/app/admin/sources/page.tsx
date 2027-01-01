@@ -24,6 +24,7 @@ const DIMENSION_LABELS: Record<SourceDimension, string> = {
   animal_welfare: "Dyrevelferd",
   scoring_methodology: "Metode og referanseverdier",
   density: "Vekt og volum",
+  shelf_life: "Holdbarhet",
 };
 
 const DATE_FORMAT = new Intl.DateTimeFormat("nb-NO", { dateStyle: "long" });
@@ -65,9 +66,7 @@ function buildSourceCards(): { cards: SourceCardView[]; testOnlyCount: number } 
         : assessment.relevantDimensions;
     const usedFor = [
       ...new Set(
-        dimensions.map(
-          (dimension) => DIMENSION_LABELS[dimension as SourceDimension] ?? dimension,
-        ),
+        dimensions.map((dimension) => DIMENSION_LABELS[dimension as SourceDimension] ?? dimension),
       ),
     ];
 

@@ -81,6 +81,9 @@ bruker, var 89 av 239 butikkpriser over ett år gamle, blant dem alle fra KIWI o
 
 - **Butikken i midten velges blant de ferske**: butikker med pris inntil 90 dager eldre enn den nyeste for
   samme strekkode. Ukjent dato regnes som gammel når andre butikker har dato.
+  Presisert 1.1.2027 ([#641](https://github.com/peohol/etisk-mat/issues/641)): har minst én butikk en pris som er
+  fersk i dag, teller ingen pris over 90 dager. Det følger av [ADR 20261226-8ene](20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)
+  pkt. 1: ferske butikkpriser går alltid først.
 - **Er alle prisene gamle, brukes de nyeste av dem.** Varen merkes «gammel pris», og prisen kommer på lista
   over priser som bør fornyes. Den gjøres ikke til et hull. Er prisen over ett år gammel, sier oppskriften det.
 - Prisraden lagrer kildens prisdato og antall butikker (`source_price_date`, `source_store_count`). Eldre

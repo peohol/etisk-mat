@@ -73,7 +73,10 @@ export const plannedDishFor = (
   });
 
 /** Det av matprofilen kalenderen regner med. */
-export type ProfileChoices = Pick<UserPreferences, "ingredients" | "recipeFilters">;
+export type ProfileChoices = Pick<
+  UserPreferences,
+  "ingredients" | "recipeFilters" | "pantryIngredientIds"
+>;
 
 /** Tilbehøret til det brukeren har planlagt. */
 export const loadPlannedSides = async ({

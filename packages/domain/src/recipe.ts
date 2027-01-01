@@ -150,6 +150,12 @@ export const RecipeIngredient = z
      */
     confirmedIngredientId: Id.optional(),
     /**
+     * Fremgangsmåten viser at vekten på boksen er med væsken, selv om kildelinjen ikke sier det (#1078). Settes av
+     * koden (`withLiquidFromSteps`), aldri av en modell. Gir spørsmålet om `edibleWeight`, og vekten er ukjent til
+     * det er besvart.
+     */
+    weightWithLiquid: z.literal(true).optional(),
+    /**
      * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein, skall (#868) eller væske (#910). Uten
      * feltet gjelder regelen i `lineEdibleWeight`. Settes av beslutningen `set_edible_weight`, aldri av
      * en modell.
@@ -405,6 +411,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
+ *  - `weightWithLiquid` settes bare av `withLiquidFromSteps` (#1078);
  *  - `edibleWeight`, `coating` og `measuredAs` settes av `planReviewResolutions` etter uavhengig kontroll
  *    (#868, #869, #932);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
@@ -435,6 +442,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
         unspecifiedAccepted: _accepted,
         gramPerServing: _portion,
         confirmedIngredientId: _confirmed,
+        weightWithLiquid: _withLiquid,
         edibleWeight: _edibleWeight,
         coating: _coating,
         measuredAs: _measuredAs,

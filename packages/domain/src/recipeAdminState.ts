@@ -20,7 +20,7 @@ export const RecipeAdminState = z.object({
   /** Oppskriftens slug (referanse til den bundlede oppskriften, ikke FK). Én post per oppskrift. */
   recipeSlug: z.string().min(1),
   state: RecipeVisibilityState,
-  /** Hvem som tok handlingen (admin-identitet; valgfri mens admin er uautentisert). */
+  /** Hvem som tok handlingen (admin-identitet). Mangler på poster fra før #612. */
   reviewedBy: z.string().min(1).optional(),
   note: z.string().min(1).optional(),
   createdAt: IsoDateTime,
@@ -28,9 +28,42 @@ export const RecipeAdminState = z.object({
 });
 export type RecipeAdminState = z.infer<typeof RecipeAdminState>;
 
+/** Det redaktøren kan gjøre med synligheten. `restore` angrer `hide`; en permanent sletting kan ikke angres. */
+export const RecipeVisibilityAction = z.enum(["hide", "restore", "delete"]);
+export type RecipeVisibilityAction = z.infer<typeof RecipeVisibilityAction>;
+
+/**
+ * Det redaktøren ber om. Å vise igjen gjelder skjulingen redaktøren så (`hiddenAt`), så en gammel side ikke opphever en
+ * nyere skjuling.
+ */
+export type RecipeVisibilityRequest =
+  { action: Exclude<RecipeVisibilityAction, "restore"> } | { action: "restore"; hiddenAt: string };
+
+/**
+ * Utfallet av en handling. `changed` er false når oppskriften alt var slik redaktøren ville ha den. Avslag: den er slettet
+ * permanent (`deleted`), eller skjult på nytt siden redaktøren så den (`stale`).
+ */
+export const RecipeVisibilityChange = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), changed: z.boolean() }),
+  z.object({ ok: z.literal(false), code: z.enum(["deleted", "stale"]) }),
+]);
+export type RecipeVisibilityChange = z.infer<typeof RecipeVisibilityChange>;
+
+/** Én endring i synligheten (#612). Historikken skrives sammen med endringen og rettes aldri. */
+export const RecipeVisibilityAuditEntry = z.object({
+  id: z.string().min(1),
+  recipeSlug: z.string().min(1),
+  event: z.enum(["hidden", "restored", "deleted"]),
+  reviewedBy: z.string().min(1).optional(),
+  note: z.string().min(1).optional(),
+  recordedAt: IsoDateTime,
+});
+export type RecipeVisibilityAuditEntry = z.infer<typeof RecipeVisibilityAuditEntry>;
+
 /** Skjulte og slettede slugs utledet fra overleggene – brukt til å filtrere offentlige visninger. */
 export interface RecipeVisibilityIndex {
-  hidden: ReadonlySet<string>;
+  /** Når hver skjulte oppskrift ble skjult, per slug. */
+  hidden: ReadonlyMap<string, string>;
   deleted: ReadonlySet<string>;
 }
 
@@ -38,11 +71,11 @@ export interface RecipeVisibilityIndex {
 export function buildRecipeVisibilityIndex(
   states: readonly RecipeAdminState[],
 ): RecipeVisibilityIndex {
-  const hidden = new Set<string>();
+  const hidden = new Map<string, string>();
   const deleted = new Set<string>();
   for (const state of states) {
     if (state.state === "deleted") deleted.add(state.recipeSlug);
-    else hidden.add(state.recipeSlug);
+    else hidden.set(state.recipeSlug, state.updatedAt);
   }
   return { hidden, deleted };
 }

@@ -59,6 +59,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Slå på «Foreslå middager»: Peder har valgt mye variasjon, og middagene regnes som hele måltider
       - [x] Leveranse 8: brukerens KI-agent kan se, foreslå, endre og angre i kalenderen når brukeren har gitt lov
             ([ADR 20270101-djdk](docs/adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md))
+      - [x] Leveranse 10, del 1: «Foreslå middager» regner med åpnede pakker ([ADR 20270101-vmzd](docs/adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)). Virker når varene får holdbarhet
+      - [ ] Leveranse 10: holdbarhet og pakninger for varene som oftest blir til overs (Kunnskap, [#1068](https://github.com/peohol/etisk-mat/issues/1068))
+      - [ ] Leveranse 10, del 2: handlelista viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
+      - [ ] Neste endring i `apply_calendar_changes`: bygg `after` bare av radene funksjonen selv endret (kontrollen av #1066)
       - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
       - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
@@ -140,7 +144,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
 - [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
-      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`).
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`), også når
+      bare fremgangsmåten sier at væsken helles av ([#1078](https://github.com/peohol/etisk-mat/issues/1078)).
       Nettsiden og brukernes KI-agenter sier det samme om vekten.
 - [x] Gamle priser på kalvekjøtt, hvitvin og 41 andre varer justeres med varegruppen Kunnskap har valgt
       ([#951](https://github.com/peohol/etisk-mat/issues/951)).
@@ -250,7 +255,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       hver måned.
 - [x] Prissøket varsler om barnemat, økologiske varer, grossistpriser og urter i potte, og velger dagligvarepris når
       varen har det ([#641](https://github.com/peohol/etisk-mat/issues/641),
-      [#665](https://github.com/peohol/etisk-mat/issues/665)).
+      [#665](https://github.com/peohol/etisk-mat/issues/665)). En butikkpris over 90 dager slår aldri en fersk
+      (ADR 0179).
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
@@ -385,7 +391,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 - [ ] Pipeline-funn: kanonisering, DB-aliaser og regler pipelinen ikke leser
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
-- [ ] Avpublisering av oppskrifter ([#612](https://github.com/peohol/etisk-mat/issues/612), lav).
+- [x] En synlig oppskrift kan skjules og vises igjen fra admin, med historikk
+      ([#612](https://github.com/peohol/etisk-mat/issues/612), ADR 0085 tillegg).
+- [x] En gammel godkjenning publiserer ikke en ny versjon av oppskriften
+      ([#794](https://github.com/peohol/etisk-mat/issues/794), ADR 20261226-n31x tillegg).
 - [x] Alle 31 oppskriftene er kategorisert etter måltid, serveringsrolle og rettstype, med faglige kriterier i
       [oppskriftskategorier](docs/product/oppskriftskategorier.md) (#826).
 - [x] Utstyr i kategorier med ikoner, på oppskriftssiden og i matlagingsmodus, der oversikten kan skjules
@@ -431,7 +440,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):
   - [x] Modellen for rekkefølge, aktiv tid og tilsyn, reglene for råd, og kommando for eksisterende oppskrifter.
   - [x] Kunnskap: rekkefølge på ti pilotretter.
-  - [ ] Pause, justering og tydelig beskjed på hver timer.
+  - [x] Pause, justering og tydelig beskjed på hver timer.
   - [ ] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
   - [ ] Vurdere nytten i piloten før resten av oppskriftene.
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
@@ -440,8 +449,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#615](https://github.com/peohol/etisk-mat/issues/615), lav).
 - [x] Mengdeintervaller («2–3 skiver») regnes med høyeste verdi og vises i sin helhet
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
-- [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
-      «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
+- [x] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter)
+      ([#616](https://github.com/peohol/etisk-mat/issues/616)).
+- [x] Ingredienssiden viser godkjent «ikke aktuelt» med grunn i stedet for manglende data
+      ([#1057](https://github.com/peohol/etisk-mat/issues/1057)).
 - [x] Enklere fremgangsmåte og riktige ingredienslinjer i 37 oppskrifter
       ([#959](https://github.com/peohol/etisk-mat/issues/959)). Tekstene ligger i `data/pipeline/step-drafts/`.
       Stegene er på plass (#971, #973, #975), og Kunnskap har kontrollert visningen.

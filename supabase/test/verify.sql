@@ -30,7 +30,7 @@ declare
     'entity_image_candidates', 'agent_oauth_tokens',
     'user_agent_access', 'user_agent_connections', 'user_agent_tokens',
     'feature_switches', 'planned_dishes', 'preparations', 'recipe_snapshots',
-    'shopping_purchases', 'shopping_items', 'recipe_menu_facts'
+    'shopping_purchases', 'shopping_items', 'recipe_menu_facts', 'recipe_visibility_audit'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -73,6 +73,7 @@ declare
     'approve_image_candidate(uuid, text, text, text, text)',
     'reject_image_candidate(uuid, text, text)',
     'review_recipe_menu_facts(uuid, boolean, uuid, text, text)',
+    'set_recipe_visibility(text, text, text, text, timestamptz)',
     'agent_oauth_issue(uuid, text, text, text)',
     'agent_oauth_exchange(text, text, text, text, text, text, text)',
     'agent_oauth_refresh(text, text, text, text)',

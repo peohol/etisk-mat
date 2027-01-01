@@ -10,7 +10,7 @@ import { Stepper } from "@/components/Stepper";
 import { DIET_OPTIONS } from "@/lib/recipe-list";
 import { relativeDay } from "@/lib/meal-calendar/dates";
 import type { MenuProposal } from "@/lib/menu-proposal/propose";
-import { upperFirst, wordList } from "@/lib/text";
+import { lowerFirst, upperFirst, wordList } from "@/lib/text";
 import { NO_WISHES, type MenuWishes, type Priority } from "@/lib/menu-proposal/wishes";
 import { useCalendarEditor } from "./CalendarEditor";
 import { useAnnounce } from "./CalendarNotices";
@@ -333,7 +333,8 @@ function ProposedDinners({
   }, [disabled]);
   return (
     <ul ref={list} tabIndex={-1} className="emd-proposal">
-      {proposal.dinners.map(({ date, recipeId, slug, title, sides, timeLabel, priceLabel }) => {
+      {proposal.dinners.map((dinner) => {
+        const { date, recipeId, slug, title, sides, timeLabel, priceLabel, leftover } = dinner;
         const day = relativeDay(date, today);
         return (
           <li key={date} aria-busy={busy === date}>
@@ -347,6 +348,17 @@ function ProposedDinners({
               <span className="em-faint">
                 {[timeLabel, priceLabel].filter(Boolean).join(" · ")}
               </span>
+              {leftover.length > 0 ? (
+                <span className="em-faint">
+                  Bruker resten av{" "}
+                  {wordList(
+                    leftover.map(
+                      ({ name, openedOn }) =>
+                        `${lowerFirst(name)} fra ${relativeDay(openedOn, today)}`,
+                    ),
+                  )}
+                </span>
+              ) : null}
               {stuck === date ? (
                 <span role="status">Fant ikke en annen rett som passer denne dagen.</span>
               ) : null}

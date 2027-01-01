@@ -151,7 +151,7 @@ grunnlag for det manuelle kalibreringsløpet.
    delete from scores where subject_type = 'recipe';      -- behold subject_type='ingredient'
    delete from entity_images where entity_type = 'recipe'; -- behold 'ingredient'
    delete from recipes;                                    -- cascader recipe_ingredients + recipe_steps
-   -- rydd overlegg/pipeline: recipe_admin_state, recipe_overrides, recipe_review_decisions,
+   -- rydd overlegg/pipeline: recipe_admin_state, recipe_visibility_audit, recipe_overrides, recipe_review_decisions,
    --                         recipe_submissions, review_resolutions (+ ev. brukerdata: user_ratings,
    --                         shopping_lists, favoritter som peker på oppskrifts-slug/id)
    ```

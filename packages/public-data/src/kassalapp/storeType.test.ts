@@ -4,7 +4,12 @@ import { selectCountedOffers, storeTypeOf } from "./storeType";
 const offer = (code: string, date: string | null) => ({ store: { name: code, code }, date });
 type Offer = ReturnType<typeof offer>;
 const select = (...offers: Offer[]) => {
-  const result = selectCountedOffers(offers, { priceDate: (o) => o.date, storeType: storeTypeOf });
+  const now = "2027-01-01T12:00:00Z";
+  const result = selectCountedOffers(offers, {
+    priceDate: (o) => o.date,
+    storeType: storeTypeOf,
+    now,
+  });
   const codes = (rows: Offer[]) => rows.map((o) => o.store.code);
   return [codes(result.counted), codes(result.outdated), codes(result.notGrocery)];
 };
