@@ -49,6 +49,7 @@ export * from "./sourceCorrection";
 export * from "./priceAge";
 export * from "./priceLookup";
 export * from "./priceSnapshot";
+export * from "./packageUse";
 export * from "./packageWeight";
 export * from "./packageWeightNote";
 export * from "./welfareSourceSuggestion";

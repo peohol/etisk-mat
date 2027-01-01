@@ -23,7 +23,7 @@ update feature_switches set enabled = true, updated_at = now() where name = 'age
 
 ## Hva en agent har endret
 
-Brukeren ser det siste døgnet øverst i kalenderen og angrer der. Radene ligger 30 dager i `agent_calendar_changes`. De er personlige: slå bare
+Brukeren ser det siste døgnet øverst i kalenderen og angrer der. Radene ligger minst 30 dager i `agent_calendar_changes`; eldre rader slettes neste gang en agent endrer kalenderen. De er personlige: slå bare
 opp når, hvor mange og om de er angret, ikke innholdet.
 
 ```sql

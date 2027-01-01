@@ -1,7 +1,9 @@
 import "server-only";
 import { addDays, type IsoDate, type PlannedDish, type SeenDish } from "@etisk-mat/domain";
 import type { z } from "zod";
+import { keepsDaysOf } from "@/data/quantity-rules";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
+import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { loadPlannedSides, type ProfileChoices } from "@/lib/meal-calendar/server";
 import type { MealCalendarStore } from "@/lib/meal-calendar/store";
 import { defaultTargetKcal } from "@/lib/personal-portion";
@@ -48,6 +50,12 @@ export async function proposeForUser(
   );
   const avoided = new Set(profile.ingredients.excludedIngredientIds);
   return proposeMenu({
+    today: todayInNorway(),
+    packages: {
+      keepsDaysOf,
+      quantityMode: profile.recipeFilters.quantityMode,
+      pantry: new Set(profile.pantryIngredientIds),
+    },
     dates,
     wishes,
     recipes,

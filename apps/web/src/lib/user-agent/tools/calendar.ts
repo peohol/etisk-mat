@@ -147,7 +147,7 @@ const proposeDinnersTool = calendarTool({
       status: "forslag, ikke lagret",
       version: calendar.version,
       dinners: proposal.dinners.map(
-        ({ date, recipeId, slug, title, sides, timeLabel, priceLabel }) => ({
+        ({ date, recipeId, slug, title, sides, timeLabel, priceLabel, leftover }) => ({
           date,
           day: formatDay(date),
           recipeId,
@@ -156,6 +156,7 @@ const proposeDinnersTool = calendarTool({
           ...(sides.length > 0 ? { servedWith: sides } : {}),
           totalTime: timeLabel ?? "ukjent",
           pricePerPerson: priceLabel ?? "ukjent",
+          ...(leftover.length > 0 ? { usesLeftoverOf: leftover } : {}),
         }),
       ),
       pricePerPersonInTotal: proposal.priceLabel ?? "ukjent",

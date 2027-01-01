@@ -90,6 +90,7 @@ Nøkkelen er ingrediensens fil-id. Bare `name` og `basis` er påkrevd. Mangler n
 | `leftover` | `none`, `low`, `medium`, `high` | Går resten av en oppskåret eller åpnet vare til spille? Basisvarer er `none` |
 | `weighedDrained` | `true` | Ligger varen i væske som oppskrifter aldri regner med, som laken rundt fersk mozzarella? |
 | `loose` | `true` | Kan den kjøpes enkeltvis? |
+| `keeps` | `days` (`low`, `high`), `from` (`opened`, `bought`), `about` (`safety`, `quality`), `source`, `sourceRef`, `readAt`, `confidence` | Hvor lenge kan resten planlegges brukt? Utelates når kilden ikke gir et forsvarlig tall. Se [holdbarhet](holdbarhet-og-oppbevaring.md) |
 | `packs` | `unit`, `netGrams` eller `netMl`, `drainedGrams`, `ean`, `checkedAt`, `basis` | Hvilke pakninger er vanlige, og er vekten kontrollert? |
 | `basis` | `documented`, `judged` | Fra en kilde, eller faglig skjønn? |
 

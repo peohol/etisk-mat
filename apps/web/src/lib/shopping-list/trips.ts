@@ -22,7 +22,7 @@ import {
   type ShoppingItem,
   type ShoppingListView,
 } from "./aggregate";
-import { ingredientMeta, recipeContributions } from "./contributions";
+import { ingredientMeta, mealContributions } from "./contributions";
 
 export type ShoppingRecipe = Pick<
   RecipeView,
@@ -107,10 +107,9 @@ export function calendarTrips({
         dish.portions.servings ?? recipe.servings,
         targetKcal,
       );
-      // Tilbehøret regnes for seg, så avrundingen av rettens mengder ikke påvirkes av det.
       const sides = sidesOf(dish);
       const parts = sides ? [recipe, sides.view] : [recipe];
-      const lines = parts.flatMap((part) => recipeContributions(part, scale, quantityMode));
+      const lines = mealContributions(parts, scale, quantityMode);
       return [{ dish, parts, lines }];
     });
     const metaById = ingredientMeta(known.flatMap(({ parts }) => parts));

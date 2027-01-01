@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { findTextAmounts, practicalQuantities } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { sourceRecords } from "@etisk-mat/sources";
 import priceBasis from "../../../../docs/scoring/fasit/grunnlag/prisrader.json";
 import priceSelection from "../../../../packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json";
 import { practicalLinesOf } from "@/lib/practical-quantities";
 import { quantityReport } from "@/lib/quantity-report";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
 import { loadPipelineReference } from "./published-recipes";
-import { ingredientRules, recipeRules } from "./quantity-rules";
+import { ingredientRules, plannableDays, recipeRules } from "./quantity-rules";
 
 /* Verdiene i data/quantities/ (#998). Formatet valideres når filene lastes. Her kontrolleres de mot oppskriftene,
    ingrediensene og prisradene, og motoren prøves på alle publiserte oppskrifter. */
@@ -26,6 +27,34 @@ const textsOf = (view: (typeof recipeViews)[number]) => [
 describe("data/quantities/ingredients.json", () => {
   it("gjelder ingredienser som finnes", () => {
     expect(Object.keys(ingredientRules).filter((id) => !ingredientIds.has(id))).toEqual([]);
+  });
+
+  it("henter holdbarheten fra en kilde som er godkjent for den", () => {
+    const approved = new Set(
+      sourceRecords.flatMap(({ id, approvalStatus, allowedForDimensions }) =>
+        approvalStatus === "approved" && allowedForDimensions.includes("shelf_life") ? [id] : [],
+      ),
+    );
+    const wrong = Object.values(ingredientRules).flatMap(({ name, keeps }) =>
+      keeps && !approved.has(keeps.source) ? [name] : [],
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("planlegger etter det laveste tallet, og bare når det gjelder fra åpning og er sikkert nok", () => {
+    const keeps = {
+      days: { low: 3, high: 5 },
+      from: "opened",
+      about: "quality",
+      source: "kilde",
+      sourceRef: "tabell 1",
+      readAt: "2027-01-01",
+      confidence: 0.5,
+    } as const;
+    expect(plannableDays(keeps)).toBe(3);
+    expect(plannableDays({ ...keeps, confidence: 0.4 })).toBeUndefined();
+    expect(plannableDays({ ...keeps, from: "bought" })).toBeUndefined();
+    expect(plannableDays(undefined)).toBeUndefined();
   });
 
   it("oppgir samme vekt som prisraden for samme strekkode", () => {

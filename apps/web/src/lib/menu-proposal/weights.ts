@@ -1,4 +1,8 @@
-import { VALUE_FOR_MONEY_PARAMETERS, valueForMoney } from "@etisk-mat/scoring";
+import {
+  VALUE_FOR_MONEY_PARAMETERS,
+  valueForMoney,
+  type ValueForMoneyParameters,
+} from "@etisk-mat/scoring";
 import { type MenuScoreDimension } from "@etisk-mat/domain";
 import type { PlanRequest } from "@etisk-mat/menu-engine";
 import { scoreState } from "@etisk-mat/ui";
@@ -46,6 +50,11 @@ function goodness(view: RecipeView, priority: Priority): number | undefined {
   return product;
 }
 
+const parametersFor = (priority: Priority): ValueForMoneyParameters =>
+  priority === "pris"
+    ? { ...VALUE_FOR_MONEY_PARAMETERS, ethicsWeight: ETHICS_WHEN_PRICE_FIRST }
+    : VALUE_FOR_MONEY_PARAMETERS;
+
 /** Hvor god middagen er alene, fra 0 til 1. `scale` er hvor mye mat en porsjon er, mot oppskriftens egen. */
 export function dinnerValue(
   view: RecipeView,
@@ -57,19 +66,30 @@ export function dinnerValue(
       ethics: goodness(view, priority),
       nokPerServing: view.comparablePriceNok && view.comparablePriceNok * scale,
     },
-    priority === "pris"
-      ? { ...VALUE_FOR_MONEY_PARAMETERS, ethicsWeight: ETHICS_WHEN_PRICE_FIRST }
-      : VALUE_FOR_MONEY_PARAMETERS,
+    parametersFor(priority),
   );
   return value === undefined ? undefined : (Math.round(value / VALUE_STEP) * VALUE_STEP) / 100;
 }
 
-/** Hvor mye det betyr at middagene er ulike, mot at hver av dem er god. */
-export const MENU_WEIGHTS: PlanRequest["weights"] = {
+/** Skåren og prisen prisformelen prøves på når vi spør hva en krone betyr. En vanlig middag. */
+const TYPICAL_DINNER = { ethics: 65, nokPerServing: VALUE_FOR_MONEY_PARAMETERS.midpointNok };
+
+/**
+ * Det som blir kastet av en åpnet pakke, er penger brukt på middagen. Det teller derfor like mye som at middagen koster
+ * så mye mer, og er ingen ny vekt.
+ */
+function valuePerNok(priority: Priority): number {
+  const { ethics, nokPerServing } = TYPICAL_DINNER;
+  const parameters = parametersFor(priority);
+  const at = (nok: number) => valueForMoney({ ethics, nokPerServing: nok }, parameters)!;
+  return (at(nokPerServing) - at(nokPerServing + 1)) / 100;
+}
+
+/** Hvor mye det betyr at middagene er ulike, mot at hver av dem er god. `servings` er hvor mange som deler en rett. */
+export const menuWeights = (priority: Priority, servings: number): PlanRequest["weights"] => ({
   value: 1,
   traits: { mainIngredient: 0.8, dishType: 0.4, cuisine: 0.3 },
   repeat: 1,
-  // Hele pakker og svinn kommer i leveranse 10.
-  wastePerNok: 0,
+  wastePerNok: valuePerNok(priority) / servings,
   wish: 1,
-};
+});

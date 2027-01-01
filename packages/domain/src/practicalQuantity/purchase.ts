@@ -59,6 +59,21 @@ export const isKnownNeed = ({ pieces, shares }: PurchaseNeed): boolean =>
 const plus = (a: number | null | undefined, b: number | null | undefined): number | null =>
   a == null || b == null ? null : a + b;
 
+/**
+ * Behovet i enheten varen åpnes og brukes i: hele stykker når den kan kjøpes enkeltvis, ellers den første pakningen som er
+ * oppgitt. `null` når det er ukjent.
+ */
+export function unitsNeeded({
+  packs,
+  shares,
+  pieces,
+}: PurchaseNeed): { count: number; pack?: IngredientPack } | null {
+  if (pieces !== null) return { count: pieces };
+  const [pack] = packs;
+  const [count] = shares;
+  return pack && count != null ? { count, pack } : null;
+}
+
 /** Samlet behov for samme vare i flere retter. Kan ett av dem ikke regnes i en enhet, kan ikke summen det heller. */
 export const addPurchaseNeeds = (a: PurchaseNeed, b: PurchaseNeed): PurchaseNeed => ({
   packs: a.packs,

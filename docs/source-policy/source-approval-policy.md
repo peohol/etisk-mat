@@ -21,7 +21,7 @@ et menneske trygt kan avgjøre om en kilde kan brukes, og at status er synlig.
 > Facts, Mattilsynet-pesticid m.fl.) er `candidate` til lisens/endepunkt er bekreftet. Ingen live
 > import eller crawling skjer ennå; henting fra de godkjente API-ene (Helsedirektoratet/SSB/Kassalapp/
 > Mattilsynet) forutsetter dessuten at vertene legges i miljøets egress-allowlist. **Mattilsynet** er
-> også godkjent for holdbarhet, og **EFSA** bare for mat etter åpning (2026-12-27). De legges i registeret først når dimensjonen finnes, se
+> også godkjent for holdbarhet, og **EFSA** bare for mat etter åpning (2026-12-27). Dimensjonen heter `shelf_life`, og de legges i registeret når det første tallet hentes ([#1068](https://github.com/peohol/etisk-mat/issues/1068)), se
 > [vurderingen](reviews/holdbarhet-mattilsynet-efsa.md).
 
 ## Formål
@@ -82,7 +82,7 @@ Egnethet vurderes **per dimensjon** – en kilde kan være god for én og uegnet
 (f.eks. en kostrådskilde er god som *metodikk* for helse, men er ikke rå ingrediens-næringsdata).
 
 Domenets `SourceRecord.allowedForDimensions` bruker `SourceDimension`:
-`recipe`, `nutrition`, `price`, `environment`, `animal_welfare`, `scoring_methodology`.
+`recipe`, `nutrition`, `price`, `environment`, `animal_welfare`, `shelf_life`, `scoring_methodology`.
 
 Noen konseptuelle skiller finnes ikke som egne domeneverdier ennå, og fanges i vurderingens
 `relevantDimensions`/`qualityNotes` i stedet for å utvide domenet:
