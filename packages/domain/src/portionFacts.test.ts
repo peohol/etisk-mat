@@ -28,6 +28,20 @@ const check = (recipe: Recipe, review: object, total: number | null = TOTAL_KCAL
 };
 
 describe("en agents vurdering av porsjonen", () => {
+  it("må si hvorfor tilbehøret er med", () => {
+    const problem = (purpose?: "ernaering") => {
+      const servedWith = [{ side: "kal" as const, inSource: false, purpose }];
+      const after = dinner(4);
+      const portions = { ...after.portions!, completeFor: ["middag" as const], servedWith };
+      return portionDecisionProblem(
+        { ...after, portions },
+        { energy: null, cookedPerPersonGrams: 0, sidesKcal: 0 },
+      );
+    };
+    expect(problem()).toBe("Si hvorfor tilbehøret er med (purpose): kal.");
+    expect(problem("ernaering")).not.toContain("purpose");
+  });
+
   it("godtar kildens antall når porsjonen er vanlig", () => {
     // 2400 / 4 = 600 kcal
     expect(check(dinner(4), { servings: 4 })).toBeNull();

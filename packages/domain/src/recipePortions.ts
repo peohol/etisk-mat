@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MealComponent } from "./foodGroup";
 import { DishWeightId, Meal, MEAL_SIDES, type MealSide, MealSideId } from "./portionReference";
 import { ServingsRange } from "./servingsRange";
 
@@ -70,6 +71,13 @@ export const PortionReview = z
   .strict();
 export type PortionReview = z.infer<typeof PortionReview>;
 
+/**
+ * Hvorfor tilbehøret er med. `servering`: retten trenger det for å være et måltid. `ernaering`: det anbefales fordi måltidet
+ * ellers har lite av noe, og retten kan serveres uten.
+ */
+export const SidePurpose = z.enum(["servering", "ernaering"]);
+export type SidePurpose = z.infer<typeof SidePurpose>;
+
 export const ServedWith = z
   .object({
     side: MealSideId,
@@ -77,9 +85,58 @@ export const ServedWith = z
     grams: z.number().positive().optional(),
     /** Foreslår kilden det selv? */
     inSource: z.boolean(),
+    /** Utelatt i eldre data. Les det med `sidePurpose`. */
+    purpose: SidePurpose.optional(),
+    /** Et godkjent bytte for standardtilbehøret i samme del av måltidet. Uten feltet er tilbehøret standard. */
+    alternative: z.literal(true).optional(),
   })
   .strict();
 export type ServedWith = z.infer<typeof ServedWith>;
+
+export const sideComponent = (side: MealSideId): MealComponent | undefined => {
+  const { component }: MealSide = MEAL_SIDES[side];
+  return component;
+};
+
+/** Eldre data sier ikke hvorfor: det mettende trengs, og resten anbefales. */
+export const sidePurpose = ({ side, purpose }: ServedWith): SidePurpose =>
+  purpose ?? (sideComponent(side) === "mettende" ? "servering" : "ernaering");
+
+/** Tilbehøret retten regnes med når ingen har valgt noe annet. */
+export const standardSides = (servedWith: readonly ServedWith[] = []): ServedWith[] =>
+  servedWith.filter(({ alternative }) => !alternative);
+
+/** Alt som er galt med listen over tilbehør. Tom når den er i orden. */
+function servedWithProblems(servedWith: readonly ServedWith[]): string[] {
+  const problems: string[] = [];
+  const sides = new Set<MealSideId>();
+  const standards = new Map<MealComponent, ServedWith>();
+  for (const { side } of servedWith) {
+    if (sides.has(side)) problems.push(`«${side}» står flere ganger.`);
+    sides.add(side);
+  }
+  for (const standard of standardSides(servedWith)) {
+    const component = sideComponent(standard.side);
+    if (component === undefined) continue;
+    const other = standards.get(component);
+    if (other)
+      problems.push(
+        `Høyst ett standardtilbehør for hver del av måltidet: «${other.side}» og «${standard.side}» er samme del (${component}). Sett alternative på det ene.`,
+      );
+    else standards.set(component, standard);
+  }
+  for (const served of servedWith.filter(({ alternative }) => alternative)) {
+    const component = sideComponent(served.side);
+    const standard = component && standards.get(component);
+    if (!standard)
+      problems.push(`«${served.side}» er et alternativ, men delen har ikke noe standardtilbehør.`);
+    else if (sidePurpose(standard) !== sidePurpose(served))
+      problems.push(
+        `«${served.side}» må ha samme purpose som «${standard.side}», som det er et alternativ til.`,
+      );
+  }
+  return problems;
+}
 
 export const RecipePortions = z
   .object({
@@ -91,23 +148,17 @@ export const RecipePortions = z
      */
     completeFor: z.array(Meal).optional(),
     /**
-     * Alt retten vanligvis spises med, og som ikke står i ingredienslisten. Ta med det mettende (ris, poteter, brød):
-     * energien trekkes fra måltidets når porsjonen kontrolleres. Det som er én bestemt vare, er rettens standardtilbehør
-     * når hele måltider regnes ut (`mealAdditions`). Derfor høyst ett for hver del av måltidet.
+     * Det retten spises med, og som ikke står i ingredienslisten: høyst ett standardtilbehør for hver del av måltidet, og så
+     * mange godkjente alternativer som passer. Standarden regnes med når hele måltider sammenlignes (`mealAdditions`), og
+     * energien trekkes fra måltidets når porsjonen kontrolleres.
      */
     servedWith: z
       .array(ServedWith)
       .min(1)
-      .refine(
-        (served) => {
-          const filled = served.flatMap(({ side }) => {
-            const { component, madeOf }: MealSide = MEAL_SIDES[side];
-            return madeOf && component ? [component] : [];
-          });
-          return new Set(filled).size === filled.length;
-        },
-        { message: "Høyst ett bestemt tilbehør for hver del av måltidet." },
-      )
+      .superRefine((served, context) => {
+        for (const message of servedWithProblems(served))
+          context.addIssue({ code: z.ZodIssueCode.custom, message });
+      })
       .optional(),
   })
   .strict();

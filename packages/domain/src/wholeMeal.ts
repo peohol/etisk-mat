@@ -1,7 +1,13 @@
 import { type FoodGroup, type MealComponent, mealComponents } from "./foodGroup";
 import { type Meal, MEAL_SIDES, type MealSide, type MealSideId } from "./portionReference";
 import type { Recipe, RecipeIngredient } from "./recipe";
-import type { RecipePortions, ServedWith } from "./recipePortions";
+import {
+  type RecipePortions,
+  type ServedWith,
+  sideComponent,
+  sidePurpose,
+  standardSides,
+} from "./recipePortions";
 import { gramsForServings } from "./standardPortion";
 
 /**
@@ -104,7 +110,8 @@ export interface MealAddition {
   needed: boolean;
 }
 
-function additionOf({ side, grams }: ServedWith): MealAddition | undefined {
+function additionOf(served: ServedWith): MealAddition | undefined {
+  const { side, grams } = served;
   const { label, grams: portion, component, madeOf }: MealSide = MEAL_SIDES[side];
   if (madeOf === undefined || component === undefined) return undefined;
   return {
@@ -113,20 +120,20 @@ function additionOf({ side, grams }: ServedWith): MealAddition | undefined {
     component,
     ingredientId: madeOf.ingredientId,
     grams: (madeOf.grams * (grams ?? portion)) / portion,
-    needed: component === "mettende",
+    needed: sidePurpose(served) === "servering",
   };
 }
 
 /**
- * Tilbehøret som gjør retten til et helt måltid, eller `undefined` når det ikke er vurdert hvordan den serveres. Serveres
+ * Standardtilbehøret som gjør retten til et helt måltid, eller `undefined` når det ikke er vurdert hvordan den serveres. Serveres
  * retten alene til måltidet, gjenstår bare forslagene.
  */
 export function mealAdditions(
-  { completeFor, servedWith = [] }: Pick<RecipePortions, "completeFor" | "servedWith"> = {},
+  { completeFor, servedWith }: Pick<RecipePortions, "completeFor" | "servedWith"> = {},
   meal: Meal,
 ): MealAddition[] | undefined {
   if (completeFor === undefined) return undefined;
-  const additions = servedWith.flatMap((served) => additionOf(served) ?? []);
+  const additions = standardSides(servedWith).flatMap((served) => additionOf(served) ?? []);
   return completeFor.includes(meal) ? additions.filter(({ needed }) => !needed) : additions;
 }
 
@@ -149,8 +156,9 @@ export function withAdditions(recipe: Recipe, additions: readonly MealAddition[]
     };
   });
   const { servedWith = [], ...portions } = recipe.portions ?? { source: {} };
-  const added = new Set(additions.map(({ side }) => side));
-  const rest = servedWith.filter(({ side }) => !added.has(side));
+  // Alternativene til det som er lagt til, er heller ikke tilbehør lenger.
+  const filled = new Set<MealComponent | undefined>(additions.map(({ component }) => component));
+  const rest = servedWith.filter(({ side }) => !filled.has(sideComponent(side)));
   return {
     ...recipe,
     ingredients: [...recipe.ingredients, ...lines],

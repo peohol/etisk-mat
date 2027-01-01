@@ -12,7 +12,7 @@ import {
   WATER_RICH_SHARE,
 } from "./portionReference";
 import { type PortionLine, type PortionLineProblemCode, portionLineProblems } from "./portionLines";
-import type { PortionSignal } from "./recipePortions";
+import { type PortionSignal, standardSides } from "./recipePortions";
 
 /**
  * Kontrollen av standardporsjonen (ADR 20270101-h4x4): samme regel ved registrering, i agentkøen, i admin og før
@@ -332,7 +332,11 @@ export function portionProblems(
     add("reference_changed", `Vurdert mot ${review.reference}.`, false);
   if (isMainDish(recipe) && completeFor === undefined)
     add("complete_for_missing", "Det er ikke vurdert om hovedretten er et helt måltid.");
-  if (mealPartOf(recipe) === "trenger_tilbehor" && servedWith === undefined)
+  // Alternativene er bytter, så bare standarden sier om noe trengs. Eldre data uten `purpose` er vurdert før skillet fantes.
+  if (
+    mealPartOf(recipe) === "trenger_tilbehor" &&
+    standardSides(servedWith).every(({ purpose }) => purpose === "ernaering")
+  )
     add("served_with_missing", "Hovedretten trenger tilbehør, men det er ikke sagt hva.");
   if (facts.energy === null)
     add("energy_unknown", "For lite av energien i retten er kjent til å vurdere porsjonen.", false);

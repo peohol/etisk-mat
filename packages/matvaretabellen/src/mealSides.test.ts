@@ -19,4 +19,11 @@ describe("energien i det en rett spises med", () => {
     ).toBeCloseTo(1.6 * rice + 0.4 * bread, 6);
     expect(servedWithKcal(undefined)).toBe(0);
   });
+
+  it("regner ikke med alternativene", () => {
+    const rice = { side: "ris", inSource: false } as const;
+    expect(servedWithKcal([rice, { side: "brod", inSource: false, alternative: true }])).toBe(
+      servedWithKcal([rice]),
+    );
+  });
 });

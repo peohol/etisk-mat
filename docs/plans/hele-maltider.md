@@ -242,11 +242,11 @@ Grensene regnes ikke som ferdige før de er prøvd på retter de ikke ble laget 
 
 | Oppgave | Hvem | Status |
 |---|---|---|
-| Datafelt for «må til», «anbefales», standard og alternativer | Dev | I arbeid |
+| Datafelt for «må til», «anbefales», standard og alternativer | Dev | Ferdig ([#1051](https://github.com/peohol/etisk-mat/pull/1051)) |
 | Tilbehøret i kalender, handleliste, rangering og «Mest for pengene» | Dev | Gjenstår |
 | Ikke si at noe mettende mangler når retten er vurdert som en hel middag uten | Dev | Gjenstår |
 | Nye tilbehør som kan regnes med (under) | Dev legger dem inn | Gjenstår |
-| Legge tilbehøret i del 4 inn på rettene | Kunnskap | Når datafeltet er klart |
+| Legge tilbehøret i del 4 inn på rettene | Kunnskap | Neste steg |
 | Mulighet for å opprette en ingrediens som bare brukes som tilbehør, så grovt brød og rødkål kan få tall | Dev | Gjenstår. Nye ingredienser kommer i dag bare fra oppskrifter |
 | Prøve grensene på nye oppskrifter | Kunnskap | Ikke startet, 0 av 10 |
 | Mengde eller andel i skårene, [#1050](https://github.com/peohol/etisk-mat/issues/1050) | Kunnskap | Senere |
