@@ -11,6 +11,7 @@ create table if not exists recipe_menu_facts (
   recipe_id       text not null check (length(recipe_id) between 1 and 200),
   facts           jsonb not null check (jsonb_typeof(facts) = 'object'),
   basis           text not null check (length(basis) between 1 and 20000),
+  steps_version   text not null check (length(steps_version) between 1 and 64),
   status          text not null default 'awaiting_review'
     check (status in ('awaiting_review', 'approved', 'rejected', 'replaced')),
   proposed_by     text not null check (length(proposed_by) between 1 and 120),

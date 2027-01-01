@@ -22,8 +22,9 @@ Peder svarte 01.01.2027 «Ja, merket som anslag» på om appen skal vise anslag 
    null og vises som ukjent.
 3. **I databasen, ikke i oppskriftsfila.** Da kan Kunnskap fylle ut og rette feltene uten kjøring, PR eller utrulling.
    Porsjonene og kategoriene ligger i fila fordi de endrer tallene i skårene. Disse feltene gjør ikke det.
-4. **Vurderingen gjelder oppskriften den ble gjort for.** Den lagres med porsjoner, råvarer og nedtellinger. Endres noe av
-   det, vises den ikke, og oppskriften står som `outdated`. Ny ordlyd i stegene endrer ingenting.
+4. **Vurderingen gjelder oppskriften den ble gjort for.** Den lagres med porsjoner, råvarer (mengde og tilstand) og
+   nedtellinger. Endres noe av det, vises den ikke, og oppskriften står som `outdated`. Ny ordlyd i stegene skjuler den ikke,
+   men `stepsChanged` sier fra til agentene, siden 19 av 47 oppskrifter ikke har nedtellinger.
 5. **Koden avviser det som ikke kan stemme** (hovedråvare som ikke er i retten, totaltid kortere enn ett av stegene, aktiv
    tid over totaltiden) og viser kontrolløren avvik fra kildens tid og vanskelighet.
 6. **Gruppen til hovedråvaren (fisk, belgvekst osv.) lagres ikke.** Den utledes av ingrediensen når motoren trenger den.

@@ -31,6 +31,7 @@ function setup() {
     servings: 4,
     totalTimeMinutes: 20,
     ingredients: [{ ingredientId: "ing-laks" }],
+    steps: ["Stek laksen i 20 minutter."],
   } as unknown as Recipe;
   const recipes = [
     laks,
@@ -42,7 +43,7 @@ function setup() {
       rows.filter(
         (row) => row.status !== "replaced" && (recipeId === undefined || row.recipeId === recipeId),
       ),
-    propose: async ({ recipeId, facts, basis, proposedBy }) => {
+    propose: async ({ recipeId, facts, basis, stepsVersion, proposedBy }) => {
       const waiting = rows.find((row) => row.status === "awaiting_review");
       if (waiting) return { created: false, stored: waiting };
       const stored: StoredMenuFacts = {
@@ -50,6 +51,7 @@ function setup() {
         recipeId,
         facts,
         basis,
+        stepsVersion,
         status: "awaiting_review",
         proposedBy,
         proposedAt: `2027-01-01T12:00:0${rows.length}.000Z`,
@@ -196,6 +198,21 @@ describe("opplysninger om retter", () => {
     await review("approve");
     laks.servings = 4;
     expect((await detail()).state).toBe("outdated");
+  });
+
+  it("sier fra når stegene er skrevet om, men lar vurderingen gjelde", async () => {
+    const { laks, propose, review, call, detail } = setup();
+    await propose();
+    await review("approve");
+    const listed = async () =>
+      (await call("les", "list_recipe_menu_facts", {})).data!.recipes as unknown;
+    expect(await listed()).toMatchObject([{ state: "approved", stepsChanged: false }]);
+    const before = (await detail()).recipeVersion;
+    laks.steps = ["Del laksen, og stek den i 20 minutter."];
+    expect(await listed()).toMatchObject([{ state: "approved", stepsChanged: true }]);
+    expect(await propose(FACTS, { recipeVersion: before })).toMatchObject({
+      code: "recipe_changed",
+    });
   });
 
   it("lister bare publiserte oppskrifter", async () => {

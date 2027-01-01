@@ -5,6 +5,7 @@ import {
   DIFFICULTY_LEVELS,
   menuFactsBasis,
   menuFactsErrors,
+  menuFactsStepTexts,
   menuFactsWarnings,
   RecipeMenuFacts,
   type AgentTask,
@@ -40,6 +41,7 @@ export interface RecipeMenuFactsPort {
     recipeId: string;
     facts: RecipeMenuFacts;
     basis: string;
+    stepsVersion: string;
     proposedBy: string;
     proposedByKeyId: string;
   }): Promise<{ created: boolean; stored: StoredMenuFacts }>;
@@ -73,12 +75,14 @@ const REJECTIONS: Record<MenuFactsRejection, string> = {
 /** Id-en vurderingen lagres på: den samme som i oppskriftsfila og på nettstedet. */
 const factsId = (recipe: Recipe) => recipe.externalId ?? recipe.id;
 
+const mark = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 /** Kort merke for oppskriften slik den er nå. Forslaget må oppgi det, så det ikke gjelder en eldre versjon. */
-const versionOf = (basis: string) => createHash("sha256").update(basis).digest("hex").slice(0, 12);
+const versionOf = (recipe: Recipe) => mark(`${menuFactsBasis(recipe)}${stepsVersionOf(recipe)}`);
+const stepsVersionOf = (recipe: Recipe) => mark(menuFactsStepTexts(recipe).join("\n"));
 
 type FactsState = "missing" | "outdated" | "awaiting_review" | "approved";
 
-function stateOf(rows: readonly StoredMenuFacts[], basis: string) {
+function stateOf(rows: readonly StoredMenuFacts[], recipe: Recipe) {
   const approved = rows.find(({ status }) => status === "approved");
   const waiting = rows.find(({ status }) => status === "awaiting_review");
   const rejected = rows
@@ -88,10 +92,14 @@ function stateOf(rows: readonly StoredMenuFacts[], basis: string) {
     ? "awaiting_review"
     : !approved
       ? "missing"
-      : approved.basis === basis
+      : approved.basis === menuFactsBasis(recipe)
         ? "approved"
         : "outdated";
-  return { state, approved, waiting, rejected };
+  const stepsChanged =
+    state === "approved" && approved !== undefined
+      ? approved.stepsVersion !== stepsVersionOf(recipe)
+      : undefined;
+  return { state, stepsChanged, approved, waiting, rejected };
 }
 
 const RULES = [
@@ -154,7 +162,7 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
   const list: ActionDefinition<typeof listInput> = {
     name: "list_recipe_menu_facts",
     description:
-      "Opplysningene menyplanleggingen trenger om rettene: tid, vanskelighet, hovedråvare, kjøkken og rester. Uten recipe: tilstanden for alle publiserte oppskrifter. missing = ikke vurdert, outdated = oppskriften er endret siden, så vurderingen gjelder ikke, awaiting_review = venter på kontroll, approved = vises på nettstedet. Med recipe (id eller slug): gjeldende vurdering, forslaget som venter med avvik fra kilden (warnings), siste underkjenning med begrunnelse, og recipeVersion, som propose_recipe_menu_facts trenger.",
+      "Opplysningene menyplanleggingen trenger om rettene: tid, vanskelighet, hovedråvare, kjøkken og rester. Uten recipe: tilstanden for alle publiserte oppskrifter. missing = ikke vurdert, outdated = oppskriften er endret siden, så vurderingen gjelder ikke, awaiting_review = venter på kontroll, approved = vises på nettstedet. stepsChanged: true betyr at teksten i stegene er ny siden vurderingen; les den, og foreslå på nytt hvis tiden eller vanskeligheten er en annen. Med recipe (id eller slug): gjeldende vurdering, forslaget som venter med avvik fra kilden (warnings), siste underkjenning med begrunnelse, og recipeVersion, som propose_recipe_menu_facts trenger.",
     roles: ["les", "kunnskap", "kontroll", "koordinator"],
     input: listInput,
     handler: async (ports, _caller, input) => {
@@ -164,16 +172,18 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
         const recipe = await findRecipe(ports, input.recipe);
         if (isActionResult(recipe)) return recipe;
         const basis = menuFactsBasis(recipe);
-        const { state, approved, waiting, rejected } = stateOf(
+        const stepsVersion = stepsVersionOf(recipe);
+        const { state, stepsChanged, approved, waiting, rejected } = stateOf(
           await port.list(factsId(recipe)),
-          basis,
+          recipe,
         );
         const present = (row: StoredMenuFacts | undefined) => {
           if (!row) return null;
-          const { basis: rowBasis, recipeId: _recipeId, ...rest } = row;
+          const { basis: rowBasis, stepsVersion: rowSteps, recipeId: _recipeId, ...rest } = row;
           return {
             ...rest,
             appliesToCurrentRecipe: rowBasis === basis,
+            stepsChanged: rowSteps !== stepsVersion,
             warnings: menuFactsWarnings(row.facts, recipe),
           };
         };
@@ -182,7 +192,8 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
           slug: recipe.slug,
           title: recipe.title,
           state,
-          recipeVersion: versionOf(basis),
+          stepsChanged,
+          recipeVersion: versionOf(recipe),
           sourceTotalMinutes: recipe.totalTimeMinutes ?? null,
           approved: present(approved),
           waiting: present(waiting),
@@ -200,15 +211,17 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
       for (const stored of recipes.filter(({ status }) => status === "published")) {
         const recipe = await currentRecipe(shared, stored);
         if (isActionResult(recipe)) return recipe;
+        const { state, stepsChanged } = stateOf(
+          rows.filter(({ recipeId }) => recipeId === factsId(recipe)),
+          recipe,
+        );
         result.push({
           slug: recipe.slug,
           title: recipe.title,
           meals: recipe.categories?.meals ?? [],
           servingRoles: recipe.categories?.servingRoles ?? [],
-          state: stateOf(
-            rows.filter(({ recipeId }) => recipeId === factsId(recipe)),
-            menuFactsBasis(recipe),
-          ).state,
+          state,
+          stepsChanged,
         });
       }
       return ok({ recipes: result });
@@ -235,8 +248,7 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
       if (recipe.status !== "published") {
         return fail("not_published", "Bare publiserte oppskrifter kan få disse opplysningene.");
       }
-      const basis = menuFactsBasis(recipe);
-      if (input.recipeVersion !== versionOf(basis)) {
+      if (input.recipeVersion !== versionOf(recipe)) {
         return fail(
           "recipe_changed",
           "Oppskriften er endret siden du leste den. Les den på nytt, og hent ny recipeVersion med list_recipe_menu_facts.",
@@ -247,7 +259,8 @@ export function recipeMenuFactsActions(helpers: TaskHelpers): ActionDefinition[]
       const { created, stored } = await port.propose({
         recipeId: factsId(recipe),
         facts: input.facts,
-        basis,
+        basis: menuFactsBasis(recipe),
+        stepsVersion: stepsVersionOf(recipe),
         proposedBy: caller.label,
         proposedByKeyId: caller.keyId,
       });

@@ -113,17 +113,35 @@ export const RecipeMenuFacts = z
 export type RecipeMenuFacts = z.infer<typeof RecipeMenuFacts>;
 
 /**
- * Det ved oppskriften vurderingen bygger på: porsjonene, råvarene og nedtellingene. Endres noe av det, gjelder
- * vurderingen ikke lenger. Ny ordlyd i stegene endrer den ikke.
+ * Det ved oppskriften vurderingen bygger på: porsjonene, råvarene med mengde og tilstand, og nedtellingene. Endres noe
+ * av det, gjelder vurderingen ikke lenger. Ny ordlyd i stegene endrer den ikke, se `menuFactsStepTexts`.
  */
 export const menuFactsBasis = (
   recipe: Pick<Recipe, "servings" | "ingredients" | "structuredSteps">,
 ): string =>
   stableJson({
     servings: recipe.servings,
-    ingredientIds: recipe.ingredients.map(({ ingredientId }) => ingredientId).sort(),
+    lines: recipe.ingredients
+      .map((line) =>
+        stableJson({
+          ingredientId: line.ingredientId,
+          quantity: line.canonicalQuantity ?? line.displayQuantity,
+          unit: line.canonicalUnit ?? line.displayUnit,
+          form: line.form,
+          condition: line.condition,
+          note: line.note,
+        }),
+      )
+      .sort(),
     timers: timersOf(recipe).sort((a, b) => a - b),
   });
+
+/**
+ * Stegene slik leseren får dem. Mange oppskrifter mangler nedtellinger, så en ny fremgangsmåte synes ikke i
+ * `menuFactsBasis`. Agentene får derfor se når teksten er en annen enn den som ble vurdert.
+ */
+export const menuFactsStepTexts = (recipe: Pick<Recipe, "steps" | "structuredSteps">): string[] =>
+  recipe.structuredSteps?.map(({ text }) => text) ?? recipe.steps;
 
 const timersOf = ({ structuredSteps }: Pick<Recipe, "structuredSteps">): number[] =>
   (structuredSteps ?? []).flatMap(({ timer }) => (timer ? [timer.durationSeconds] : []));
@@ -181,6 +199,8 @@ export const StoredMenuFacts = z
     facts: RecipeMenuFacts,
     /** `menuFactsBasis` da vurderingen ble gjort. */
     basis: z.string().min(1),
+    /** Merke for `menuFactsStepTexts` da vurderingen ble gjort. */
+    stepsVersion: z.string().min(1),
     status: MenuFactsStatus,
     proposedBy: z.string().min(1),
     proposedAt: IsoDateTime,

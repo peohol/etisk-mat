@@ -62,6 +62,19 @@ describe("menuFactsBasis", () => {
     expect(menuFactsBasis({ ...recipe, ingredients: [recipe.ingredients[0]!] })).not.toBe(basis);
     expect(menuFactsBasis({ ...recipe, structuredSteps: [] })).not.toBe(basis);
   });
+
+  it("endres når mengden eller tilstanden til en råvare endres", () => {
+    const beans = (line: object) =>
+      menuFactsBasis({
+        ...recipe,
+        ingredients: [{ ingredientId: "ing-bonner", ...line }] as Recipe["ingredients"],
+      });
+    const dried = beans({ canonicalQuantity: 200, canonicalUnit: "g", note: "tørkede" });
+    expect(beans({ canonicalQuantity: 200, canonicalUnit: "g", note: "ferdigkokte" })).not.toBe(
+      dried,
+    );
+    expect(beans({ canonicalQuantity: 400, canonicalUnit: "g", note: "tørkede" })).not.toBe(dried);
+  });
 });
 
 describe("menuFactsErrors og menuFactsWarnings", () => {

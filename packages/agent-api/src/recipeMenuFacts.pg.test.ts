@@ -25,8 +25,8 @@ describe.skipIf(!DATABASE_URL)("recipe_menu_facts mot ephemeral Postgres", () =>
   };
   const propose = async (key = worker) => {
     const { rows } = await pool.query<{ id: string }>(
-      `insert into recipe_menu_facts (recipe_id, facts, basis, proposed_by, proposed_by_key)
-       values ('recipe-laks', '{}', 'versjon 1', 'tråd', $1) returning id`,
+      `insert into recipe_menu_facts (recipe_id, facts, basis, steps_version, proposed_by, proposed_by_key)
+       values ('recipe-laks', '{}', 'versjon 1', 'steg 1', 'tråd', $1) returning id`,
       [key],
     );
     return rows[0]!.id;

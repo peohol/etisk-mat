@@ -501,7 +501,8 @@ Tid, vanskelighet, hovedråvare, kjøkken og rester (`RecipeMenuFacts`, ADR 2027
 det en kontrollør har godkjent.
 
 1. `list_recipe_menu_facts` viser tilstanden for alle publiserte oppskrifter: `missing`, `outdated` (oppskriften er endret siden),
-   `awaiting_review` eller `approved`. Ta middagene som er hovedretter, først.
+   `awaiting_review` eller `approved`. Står `stepsChanged: true`, er stegene skrevet om siden; les dem og vurder om anslaget
+   fortsatt holder. Ta middagene som er hovedretter, først.
 2. Les oppskriften med `get_recipe`, og hent `recipeVersion` med `list_recipe_menu_facts '{"recipe":"<slug>"}'`.
 3. `propose_recipe_menu_facts` med `recipe`, `recipeVersion` og `facts`. Et felt du ikke kan anslå forsvarlig, er `null`. Kontrollen
    bestilles av koden. Svaret viser avvik fra kilden i `warnings`.

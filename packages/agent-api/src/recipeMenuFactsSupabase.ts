@@ -15,6 +15,7 @@ export const fromMenuFactsRow = (row: Record<string, unknown>): StoredMenuFacts 
     recipeId: row.recipe_id,
     facts: row.facts,
     basis: row.basis,
+    stepsVersion: row.steps_version,
     status: row.status,
     proposedBy: row.proposed_by,
     proposedAt: iso(row.proposed_at),
@@ -41,6 +42,7 @@ export function createSupabaseRecipeMenuFactsPort(client: SupabaseClient): Recip
           recipe_id: input.recipeId,
           facts: input.facts,
           basis: input.basis,
+          steps_version: input.stepsVersion,
           proposed_by: input.proposedBy,
           proposed_by_key: input.proposedByKeyId,
         })
