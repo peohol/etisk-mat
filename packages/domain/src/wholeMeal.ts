@@ -8,6 +8,7 @@ import {
   sidePurpose,
   standardSides,
 } from "./recipePortions";
+import { WEIGHED_DRY } from "./cookingFat";
 import { gramsForServings } from "./standardPortion";
 
 /**
@@ -123,6 +124,12 @@ function additionOf(served: ServedWith): MealAddition | undefined {
     needed: sidePurpose(served) === "servering",
   };
 }
+
+/** Ris og pasta veies før koking: porsjonen lages av mindre enn den veier når den spises. */
+export const additionWeighing = ({ side }: Pick<MealAddition, "side">): string | undefined => {
+  const { grams, madeOf }: MealSide = MEAL_SIDES[side];
+  return madeOf && madeOf.grams < grams ? WEIGHED_DRY : undefined;
+};
 
 /** Tilbehøret retten kan ha i én del av måltidet. */
 export interface SideChoice {

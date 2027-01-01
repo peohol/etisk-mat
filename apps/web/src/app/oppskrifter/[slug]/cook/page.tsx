@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
+  additionWeighing,
   INGREDIENT_CATEGORY_LABELS_NB,
   portionWeighing,
   withPresentedDetails,
@@ -107,16 +108,18 @@ function buildGatherGroups(
     .sort((a, b) => a.categoryLabel.localeCompare(b.categoryLabel, "nb"));
 }
 
-/** «Server med 220 g ris og 4 gulrøtter.» Står øverst, så tilbehøret kan settes i gang i tide. */
+/** «Server med 220 g ris (veid tørr) og 4 gulrøtter.» Står øverst, så tilbehøret kan settes i gang i tide. */
 function sidesNote(
   { additions, view }: MealPart,
   scale: number,
   quantityMode: QuantityMode | undefined,
 ): string {
   const { lines } = shownQuantities(view, scale, quantityMode);
-  const names = additions.map(({ label }, index) =>
-    [measuredAmountText(view.ingredients[index]!, lines[index]!), label].filter(Boolean).join(" "),
-  );
+  const names = additions.map((addition, index) => {
+    const amount = measuredAmountText(view.ingredients[index]!, lines[index]!);
+    const weighing = amount && additionWeighing(addition);
+    return [amount, addition.label, weighing && `(${weighing})`].filter(Boolean).join(" ");
+  });
   return `Server med ${wordList(names)}.`;
 }
 

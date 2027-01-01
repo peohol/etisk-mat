@@ -30,7 +30,7 @@ import {
 } from "@etisk-mat/domain";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { loadSidesToShow, mealCalendar } from "@/lib/meal-calendar/server";
+import { loadPlannedSides, mealCalendar } from "@/lib/meal-calendar/server";
 import { recipeSnapshot } from "@/lib/meal-calendar/snapshot";
 import {
   saveRecipeSnapshot,
@@ -91,6 +91,8 @@ const NOT_COOKED = "Merk først retten som laget. Da kan restene registreres.";
 const FEEDBACK_CHANGED =
   "Notatet er endret på en annen enhet, eller matlagingen er angret. Åpne det på nytt fra kalenderen.";
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
+const SIDES_CHANGED =
+  "Tilbehøret er endret i kalenderen, så retten ble ikke registrert. Last siden på nytt og prøv igjen.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
 function toResult(outcome: ChangeOutcome): CalendarResult {
@@ -244,8 +246,11 @@ export async function markCooked(
     const recipe = (await publishedRecipeViews()).find((view) => view.id === dish.recipeId);
     const admin = createSupabaseAdminClient();
     if (!recipe || !admin) return { error: RECIPE_GONE };
-    const sides = await loadSidesToShow([dish], await loadPreferences());
-    const snapshot = recipeSnapshot(recipe, sides?.mealOf(dish));
+    // Vet vi ikke hva brukeren unngår, vet vi heller ikke hvilket tilbehør retten hadde. Da registreres ingenting.
+    const preferences = await loadPreferences();
+    if (!preferences) return { error: FAILED };
+    const sides = await loadPlannedSides(preferences);
+    const snapshot = recipeSnapshot(recipe, sides.mealOf(dish));
     await saveRecipeSnapshot(admin, snapshot);
     const moved = await moveToCookingDay(calendar, dish, day.data);
     if (!(await calendar.markCooked(dishId, day.data, snapshot.fingerprint))) {
@@ -254,10 +259,11 @@ export async function markCooked(
     // Leses på nytt, for ved samtidige trykk kan det være den andre registreringen som står.
     const saved = await calendar.find(dishId);
     if (!saved?.cooked) return { error: FAILED };
-    if (saved.recipeId !== recipeId) {
-      // Byttet ut akkurat mens den ble registrert.
+    // Etter registreringen kan verken retten eller tilbehøret endres, så her ser vi om det skjedde akkurat mens den ble lagret.
+    const replaced = saved.recipeId !== recipeId;
+    if (replaced || JSON.stringify(saved.sides) !== JSON.stringify(dish.sides)) {
       await calendar.undoCooked(saved.cooked.id);
-      return { error: DISH_REPLACED };
+      return { error: replaced ? DISH_REPLACED : SIDES_CHANGED };
     }
     return { ...registered(saved, saved.cooked), moved };
   });

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { foodGroupOf } from "./foodGroup";
+import { MealSideId } from "./portionReference";
 import type { Recipe } from "./recipe";
 import { RecipePortions, type ServedWith } from "./recipePortions";
 import {
+  additionWeighing,
   allowedChoices,
   chosenAdditions,
   mealAdditions,
@@ -15,6 +17,11 @@ import {
 const rice = { group: "mettende", grams: 55, kcal: 190, proteinGrams: 4 } as const;
 const fish = { group: "protein", grams: 150, kcal: 150, proteinGrams: 28 } as const;
 const carrot = { group: "gronnsaker", grams: 100, kcal: 25, proteinGrams: 1 } as const;
+
+it("bare ris og pasta er veid tørre", () => {
+  expect(MealSideId.options.filter((side) => additionWeighing({ side }))).toEqual(["ris", "pasta"]);
+  expect(additionWeighing({ side: "ris" })).toBe("veid tørr");
+});
 
 describe("gruppen en ingrediens hører til", () => {
   it("følger kategorien, men potet er mettende og tofu er protein", () => {

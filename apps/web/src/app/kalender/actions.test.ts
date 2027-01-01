@@ -13,6 +13,7 @@ import {
   setPortions,
 } from "./actions";
 
+const account = vi.hoisted(() => ({ preferences: vi.fn(), sides: vi.fn() }));
 const calendar = vi.hoisted(() => ({
   find: vi.fn(),
   markCooked: vi.fn(),
@@ -27,10 +28,10 @@ const calendar = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/app/konto/preferences-actions", () => ({ loadPreferences: async () => null }));
+vi.mock("@/app/konto/preferences-actions", () => ({ loadPreferences: account.preferences }));
 vi.mock("@/lib/meal-calendar/server", () => ({
   mealCalendar: async () => calendar,
-  loadSidesToShow: async () => null,
+  loadPlannedSides: account.sides,
 }));
 vi.mock("@/lib/meal-calendar/snapshot", () => ({
   recipeSnapshot: ({ id }: { id: string }) => ({ fingerprint: `avtrykk-${id}` }),
@@ -41,6 +42,12 @@ vi.mock("@/lib/recipe-data", () => ({
   publishedRecipeViews: async () => [{ id: "rec-falafel" }, { id: "rec-pizza" }],
 }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({}) }));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  account.preferences.mockResolvedValue({});
+  account.sides.mockResolvedValue({ mealOf: () => undefined });
+});
 
 const TODAY = todayInNorway();
 const DISH: PlannedDish = {
@@ -64,7 +71,6 @@ describe("«Ferdig!» gjelder retten brukeren lagde", () => {
   } = vi.mocked(calendar as unknown as MealCalendarStore);
 
   beforeEach(() => {
-    vi.resetAllMocks();
     save.mockResolvedValue(true);
   });
 
@@ -90,6 +96,23 @@ describe("«Ferdig!» gjelder retten brukeren lagde", () => {
       error: expect.stringContaining("byttet ut"),
     });
     expect(undoCooked).toHaveBeenCalledWith(COOKED.id);
+  });
+
+  it("tar registreringen tilbake når tilbehøret endres akkurat da", async () => {
+    find.mockResolvedValueOnce(DISH).mockResolvedValueOnce({ ...DISH, sides: [], cooked: COOKED });
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toEqual({
+      error: expect.stringContaining("Tilbehøret er endret"),
+    });
+    expect(undoCooked).toHaveBeenCalledWith(COOKED.id);
+  });
+
+  it("registrerer ingenting når vi ikke vet hvilket tilbehør retten hadde", async () => {
+    find.mockResolvedValue(DISH);
+    account.sides.mockRejectedValueOnce(new Error("nede"));
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toHaveProperty("error");
+    account.preferences.mockResolvedValueOnce(null);
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toHaveProperty("error");
+    expect(save).not.toHaveBeenCalled();
   });
 });
 
@@ -117,7 +140,6 @@ describe("porsjoner og rester", () => {
   const seen = { id: leftovers.id, recipeId: leftovers.recipeId, date: leftovers.date };
 
   beforeEach(() => {
-    vi.resetAllMocks();
     save.mockResolvedValue("done");
     rearrange.mockResolvedValue("done");
     use.mockResolvedValue({ outcome: "done", useId: COOKED.id });
@@ -181,8 +203,6 @@ describe("statistikk og forslag", () => {
   const VERSION = "00000000-0000-4000-8000-0000000000f1";
   const feedback = { minutes: 45, difficulty: "easy", taste: 4 } as const;
 
-  beforeEach(() => vi.resetAllMocks());
-
   it("gir notatet tilbake når retten alt er registrert, og ingenting for en ny registrering", async () => {
     const { find, markCooked: register } = vi.mocked(calendar as unknown as MealCalendarStore);
     const saved = { ...feedback, version: VERSION };
@@ -228,8 +248,6 @@ describe("statistikk og forslag", () => {
 describe("tilbehøret til en rett", () => {
   const { setSides } = vi.mocked(calendar as unknown as MealCalendarStore);
   const seen = { id: DISH.id, recipeId: DISH.recipeId, date: DISH.date };
-
-  beforeEach(() => vi.resetAllMocks());
 
   it("lagres bare når kalenderen er slik brukeren så den", async () => {
     setSides.mockResolvedValueOnce("done").mockResolvedValueOnce("changed");
