@@ -13,6 +13,7 @@ import { computeSnapshotHash } from "./snapshotHash";
 import { SnapshotRow } from "./rawSchema";
 import type { ApiFood } from "./api";
 import type { IngredientSelection } from "./mapFood";
+import { resolvePortionMassFacts } from "./mapFood";
 
 const RETRIEVED_AT = "2026-06-14T10:00:00.000Z";
 
@@ -75,6 +76,22 @@ describe("buildAcquiredRow", () => {
 
     const withoutPortions = buildAcquiredRow(buildApiFood(), RETRIEVED_AT);
     expect(withoutPortions.portions).toBeUndefined();
+  });
+
+  it("godtar porsjonsmål uten enhet, som «glass (stort)» for drikke, og regner vekten av desiliteren", () => {
+    const row = buildAcquiredRow(
+      buildApiFood({
+        portions: [
+          { portionName: "glass (stort)", portionUnit: "", quantity: 320, unit: "g" },
+          { portionName: "desiliter", portionUnit: "dl", quantity: 100, unit: "g" },
+        ],
+      }),
+      RETRIEVED_AT,
+    );
+    expect(row.portions).toHaveLength(2);
+    expect(resolvePortionMassFacts(row.portions)).toMatchObject([
+      { field: "densityGramPerMl", value: 1 },
+    ]);
   });
 
   it("kaster hvis en mappet konstituent mangler", () => {

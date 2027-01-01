@@ -60,6 +60,7 @@ const INGREDIENTS_BY_GROUP: Record<FoodGroup, readonly string[]> = {
     "ing-rodvin",
     "ing-sherry",
     "ing-kokosmelk",
+    "ing-soyamelk",
     "ing-mvt-soyasaus",
     "ing-mvt-teriyakisaus",
     "ing-mvt-worcestersaus",

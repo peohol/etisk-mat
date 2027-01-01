@@ -192,6 +192,11 @@ describe("kostråd-forfininger (kostrad-food-group-refinements@1.0.0)", () => {
     expect(foodGroupRefinementFor("ing-kjottdeig").meatType).toBe("red");
   });
 
+  it("saltet og røkt svin er bearbeidet kjøtt", () => {
+    expect(foodGroupRefinementFor("ing-rokt-svinenakke").meatType).toBe("processed");
+    expect(foodGroupRefinementFor("ing-bacon").meatType).toBe("processed");
+  });
+
   it("gir tom forfining for ukjent ingrediens (klassifiseres fra kategori alene)", () => {
     expect(foodGroupRefinementFor("ing-ukjent")).toEqual({});
   });

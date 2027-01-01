@@ -27,6 +27,9 @@ export const KOSTRAD_FOOD_GROUP_REFINEMENTS: Readonly<Record<string, FoodGroupRe
   "ing-kalkunkjottdeig": { meatType: "white" },
   "ing-entrecote": { meatType: "red" },
   "ing-kjottdeig": { meatType: "red" },
+  // Saltet og røkt svin er bearbeidet kjøtt.
+  "ing-rokt-svinenakke": { meatType: "processed" },
+  "ing-bacon": { meatType: "processed" },
 };
 
 /** Slår opp forfiningen for én ingrediens (tom forfining hvis ingen er kuratert). */
