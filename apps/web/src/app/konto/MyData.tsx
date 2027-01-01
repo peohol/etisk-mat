@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { clearMealHistory } from "@/app/kalender/actions";
 
 /** Laste ned det man har lagret, og slette historikken uten å slette kontoen. */
@@ -38,6 +38,14 @@ function ClearHistory() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const start = useRef<HTMLButtonElement>(null);
+
+  /** Bekreftelsen forsvinner, så fokus går tilbake til knappen som åpnet den. */
+  function close() {
+    setConfirming(false);
+    setError(null);
+    start.current?.focus();
+  }
 
   function onClear() {
     setError(null);
@@ -46,7 +54,7 @@ function ClearHistory() {
         error: "Vi fikk ikke kontakt. Prøv igjen.",
       }));
       if (result.error) return setError(result.error);
-      setConfirming(false);
+      close();
       setDone(true);
     });
   }
@@ -59,53 +67,49 @@ function ClearHistory() {
         dag og fremover blir stående, men rester av retter som slettes, forsvinner også. Dette kan
         ikke angres.
       </p>
+      {/* Knappen blir stående, og alt som dukker opp, kommer under den. Da treffer to raske trykk aldri «Ja, slett». */}
+      <button
+        ref={start}
+        type="button"
+        aria-expanded={confirming}
+        onClick={() => {
+          setDone(false);
+          setConfirming(true);
+        }}
+        className="em-btn em-btn--ghost em-btn--sm"
+        style={{ marginTop: 12 }}
+      >
+        Slett historikken
+      </button>
+      {confirming ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={close}
+            className="em-btn em-btn--ghost em-btn--sm"
+          >
+            Avbryt
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onClear}
+            className="em-btn em-btn--ghost em-btn--sm"
+            style={{ color: "var(--em-danger)" }}
+          >
+            {pending ? "Sletter …" : "Ja, slett historikken"}
+          </button>
+        </div>
+      ) : null}
       {error ? (
         <p className="em-formerror" role="alert">
           {error}
         </p>
       ) : null}
-      <p role="status" style={{ fontSize: 13.5 }}>
+      <p role="status" style={{ fontSize: 13.5, marginTop: 8 }}>
         {done ? "Historikken er slettet." : null}
       </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
-        {confirming ? (
-          <>
-            {/* «Avbryt» står der brukeren nettopp trykket og får fokus, så to raske trykk aldri sletter noe. */}
-            <button
-              key="avbryt"
-              type="button"
-              autoFocus
-              disabled={pending}
-              onClick={() => setConfirming(false)}
-              className="em-btn em-btn--ghost em-btn--sm"
-            >
-              Avbryt
-            </button>
-            <button
-              key="bekreft"
-              type="button"
-              disabled={pending}
-              onClick={onClear}
-              className="em-btn em-btn--ghost em-btn--sm"
-              style={{ color: "var(--em-danger)" }}
-            >
-              {pending ? "Sletter …" : "Ja, slett historikken"}
-            </button>
-          </>
-        ) : (
-          <button
-            key="start"
-            type="button"
-            onClick={() => {
-              setDone(false);
-              setConfirming(true);
-            }}
-            className="em-btn em-btn--ghost em-btn--sm"
-          >
-            Slett historikken
-          </button>
-        )}
-      </div>
     </div>
   );
 }
