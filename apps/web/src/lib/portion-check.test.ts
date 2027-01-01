@@ -41,8 +41,22 @@ describe("porsjonskontrollen mot utredningen", () => {
   });
 
   const dishes = committedSiteRecipes().map((recipe) => [recipe.id, recipe] as const);
-  it.each(dishes)("%s: er vurdert, med samme antall og avvik som i simuleringen", (id, recipe) => {
-    const assessment = study.recipes.find(({ recipeId }) => recipeId === id)!;
+  it.each(dishes)("%s: er vurdert, og ingenting sperrer", (_id, recipe) => {
+    expect(recipe.portions?.review?.servings).toBe(recipe.servings);
+    expect(blocking(recipe)).toEqual([]);
+  });
+
+  it("sperrer en rett som ikke er vurdert", () => {
+    const [, recipe] = dishes[0]!;
+    expect(blocking({ ...recipe, portions: undefined })).not.toEqual([]);
+  });
+
+  // Utredningen gjelder rettene som fantes da. Nye retter vurderes i agentkøen (#1108).
+  const studied = dishes.flatMap(([id, recipe]) => {
+    const assessment = study.recipes.find(({ recipeId }) => recipeId === id);
+    return assessment ? [[id, recipe, assessment] as const] : [];
+  });
+  it.each(studied)("%s: har samme antall og avvik som i simuleringen", (id, recipe, assessment) => {
     const { servings } = assessment.modelE;
     expect(recipe.servings).toBe(servings);
     const { portionCase } = simulateDish(
@@ -58,6 +72,5 @@ describe("porsjonskontrollen mot utredningen", () => {
     const solved = SOLVED_BY_SIDES[id] ?? [];
     expect(signals).toEqual(expect.arrayContaining([...solved]));
     expect(blocking(open)).toEqual(signals.filter((signal) => !solved.includes(signal)));
-    expect(blocking(recipe)).toEqual([]);
   });
 });
