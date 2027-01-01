@@ -332,7 +332,10 @@ export function portionProblems(
     add("reference_changed", `Vurdert mot ${review.reference}.`, false);
   if (isMainDish(recipe) && completeFor === undefined)
     add("complete_for_missing", "Det er ikke vurdert om hovedretten er et helt måltid.");
-  if (mealPartOf(recipe) === "trenger_tilbehor" && servedWith === undefined)
+  if (
+    mealPartOf(recipe) === "trenger_tilbehor" &&
+    (servedWith ?? []).every(({ purpose }) => purpose === "ernaering")
+  )
     add("served_with_missing", "Hovedretten trenger tilbehør, men det er ikke sagt hva.");
   if (facts.energy === null)
     add("energy_unknown", "For lite av energien i retten er kjent til å vurdere porsjonen.", false);

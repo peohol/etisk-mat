@@ -258,6 +258,11 @@ describe("det som gjenstår før porsjonen er avgjort", () => {
     // Med ris på 180 kcal er plassen til retten 220–620, og 600 er innenfor.
     const servedWith = [{ side: "ris" as const, inSource: true }];
     expect(codes(dish({ ...lunch, servedWith }), { ...facts, sidesKcal: 180 })).toEqual([]);
+    // Bare noe som anbefales, gjør den ikke til et måltid.
+    const recommended = [{ side: "kal" as const, inSource: false, purpose: "ernaering" as const }];
+    expect(codes(dish({ ...lunch, servedWith: recommended }), facts)).toContain(
+      "served_with_missing",
+    );
   });
 
   it("godtar et avvik ved navn, men melder et nytt", () => {
