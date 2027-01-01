@@ -125,4 +125,5 @@ export * from "./fryingOilUptake";
 export * from "./cookingFat";
 export * from "./tapWater";
 export * from "./foodGroup";
+export * from "./mainIngredientKind";
 export * from "./wholeMeal";

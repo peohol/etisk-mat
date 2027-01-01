@@ -29,6 +29,7 @@
     "@etisk-mat/impact": "workspace:*",
     "@etisk-mat/matvaretabellen": "workspace:*",
     "@etisk-mat/mcp": "workspace:*",
+    "@etisk-mat/menu-engine": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
     "@etisk-mat/public-data": "workspace:*",
     "@etisk-mat/recipe-crawler": "workspace:*",

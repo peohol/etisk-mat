@@ -418,30 +418,21 @@ function usesIngredients(
   const uses = (id: string) =>
     slots.filter(({ recipe }) => recipe?.ingredients.some((ingredient) => ingredient.id === id));
   const names = (ids: readonly string[]) => andList.format(ids.map((id) => lower(nameOf(id))));
-  const unused = ingredientIds.filter((id) => uses(id).length === 0);
-  if (unused.length > 0) {
-    const reason = `Ingen av oppskriftene bruker ${names(unused)}.`;
-    return slots.some(({ recipe }) => recipe === null)
-      ? {
-          status: "uavklart",
-          reason: `${reason} ${UNCHECKED_MEALS}`,
-          findings: [],
-        }
+  /** Kan et måltid uten oppskrift bruke varen i tide? Et som er for sent, hjelper ikke. */
+  const notUsed = (reason: string): Outcome =>
+    slots.some(
+      ({ entry, recipe }) =>
+        recipe === null && (by === undefined || entry.date === undefined || entry.date <= by),
+    )
+      ? { status: "uavklart", reason: `${reason} ${UNCHECKED_MEALS}`, findings: [] }
       : { status: "brutt", reason, findings: [] };
-  }
+  const unused = ingredientIds.filter((id) => uses(id).length === 0);
+  if (unused.length > 0) return notUsed(`Ingen av oppskriftene bruker ${names(unused)}.`);
   if (by !== undefined) {
     const late = ingredientIds.filter((id) =>
       uses(id).every(({ entry }) => entry.date !== undefined && entry.date > by),
     );
-    if (late.length > 0) {
-      const reason = `${by} er før ${names(late)} blir brukt.`;
-      const mayBeUsed = slots.some(
-        ({ entry, recipe }) => recipe === null && (entry.date === undefined || entry.date <= by),
-      );
-      return mayBeUsed
-        ? { status: "uavklart", reason: `${reason} ${UNCHECKED_MEALS}`, findings: [] }
-        : { status: "brutt", reason, findings: [] };
-    }
+    if (late.length > 0) return notUsed(`${by} er før ${names(late)} blir brukt.`);
     const undated = ingredientIds.filter(
       (id) => !uses(id).some(({ entry }) => entry.date !== undefined && entry.date <= by),
     );

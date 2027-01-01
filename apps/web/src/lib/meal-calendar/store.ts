@@ -30,6 +30,10 @@ export interface MealCalendarStore {
   find(id: string): Promise<PlannedDish | null>;
   /** `servings` er antall porsjoner som skal lages, når brukeren har valgt det. */
   add(dish: Pick<PlannedDish, "date" | "meal" | "recipeId"> & { servings?: number }): Promise<void>;
+  /** Legger inn alle rettene eller ingen. */
+  addAll(
+    dishes: readonly Pick<PlannedDish, "date" | "meal" | "recipeId">[],
+  ): Promise<{ outcome: ChangeOutcome; added: SeenDish[] }>;
   /** «cooked» når retten alt er laget. Da må registreringen angres først. */
   remove(seen: SeenDish): Promise<ChangeOutcome | "cooked">;
   /** Flytter alle rettene eller ingen. */
@@ -254,6 +258,28 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
         .from(DISHES)
         .insert({ user_id: userId, planned_on: date, meal, recipe_id: recipeId, servings });
       if (error?.code !== UNIQUE_VIOLATION) check("Lagring av en planlagt rett", error);
+    },
+
+    async addAll(all) {
+      const { data, error } = await client
+        .from(DISHES)
+        .insert(
+          all.map(({ date, meal, recipeId }) => ({
+            user_id: userId,
+            planned_on: date,
+            meal,
+            recipe_id: recipeId,
+          })),
+        )
+        .select("id, planned_on, recipe_id");
+      return {
+        outcome: outcome("Lagring av flere planlagte retter", error),
+        added: (data ?? []).map((row) => ({
+          id: String(row.id),
+          date: String(row.planned_on),
+          recipeId: String(row.recipe_id),
+        })),
+      };
     },
 
     async remove(seen) {

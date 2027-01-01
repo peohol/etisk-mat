@@ -1,11 +1,9 @@
-import { UNKNOWN_MERIT, repeatAfter, similarityAfter } from "./assumptions";
+import { UNKNOWN_VALUE, repeatAfter, similarityAfter } from "./assumptions";
 import {
-  MERITS,
   TRAITS,
   type Dish,
   type Menu,
   type MenuProblem,
-  type Merit,
   type Trait,
   type Traits,
   type Weights,
@@ -16,7 +14,7 @@ import { isHard, missedBy, overBudget } from "./rules";
  * Hvor langt en meny er fra det vi helst vil ha. Lavere er bedre, og summen kan deles opp ledd for ledd, så forslaget kan
  * forklares.
  */
-export type CostTerm = Merit | Trait | "repeat" | "waste" | "wishes";
+export type CostTerm = "value" | Trait | "repeat" | "waste" | "wishes";
 export type CostTerms = Record<CostTerm, number>;
 
 const shares = (a: readonly string[] | undefined, b: readonly string[] | undefined): boolean =>
@@ -109,7 +107,7 @@ function wishCost(problem: MenuProblem, menu: Menu): number {
 
 const noCost = (): CostTerms =>
   Object.fromEntries(
-    [...MERITS, ...TRAITS, "repeat", "waste", "wishes"].map((term) => [term, 0]),
+    ["value", ...TRAITS, "repeat", "waste", "wishes"].map((term) => [term, 0]),
   ) as CostTerms;
 
 export function costTerms(problem: MenuProblem, menu: Menu): CostTerms {
@@ -118,8 +116,7 @@ export function costTerms(problem: MenuProblem, menu: Menu): CostTerms {
   menu.forEach((index, slot) => {
     const dish: Dish = dishes[index]!;
     const { day } = slots[slot]!;
-    for (const merit of MERITS)
-      terms[merit] += weights.merits[merit] * (1 - (dish.merits[merit] ?? UNKNOWN_MERIT));
+    terms.value += weights.value * (1 - (dish.value ?? UNKNOWN_VALUE));
     for (let other = 0; other < slot; other++)
       addLikeness(terms, weights, dish, dishes[menu[other]!]!, Math.abs(day - slots[other]!.day));
     for (const { daysBefore, dishId, traits } of past)

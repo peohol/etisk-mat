@@ -3,22 +3,19 @@ import {
   INGREDIENT_CATEGORY_LABELS_NB,
   IngredientCategory,
   IsoDate,
-  MENU_SCORE_DIMENSIONS,
   MenuEntry,
   MenuRequirement,
   MenuRequirementKinds,
   checkMenu,
   menuPrice,
-  type MenuRecipe,
-  type MenuScoreDimension,
   recipeCategoryGroups,
 } from "@etisk-mat/domain";
-import { scoreState } from "@etisk-mat/ui";
+import { profileRequirements, toMenuRecipe } from "@/lib/menu-recipe";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aggregateShoppingList, shoppingAmount } from "@/lib/shopping-list/aggregate";
 import { ingredientMeta, recipeContributions } from "@/lib/shopping-list/contributions";
 import { ingredientName, type MenuData, scaleFor } from "../menu-data";
-import { energyText, priceText, recipePrice, recipeUrl } from "../present";
+import { energyText, priceText, recipeUrl } from "../present";
 import { menuTool } from "../tool";
 
 /**
@@ -67,62 +64,6 @@ const inputWith = <T extends z.ZodTypeAny>(requirement: T) =>
         ),
     })
     .strict();
-
-/** Det brukeren har lagret at hen unngår, som krav. Hele varegrupper er et ønske, for de styrer bytter. */
-function profileRequirements({ preferences }: MenuData): MenuRequirement[] {
-  const label = "Fra matprofilen";
-  const { excludedAllergens, excludedIngredientIds, excludedCategories } = preferences;
-  return [
-    ...(excludedAllergens.length > 0
-      ? [{ kind: "avoid_allergens", level: "krav", label, allergens: excludedAllergens } as const]
-      : []),
-    ...(excludedIngredientIds.length > 0
-      ? [
-          {
-            kind: "avoid_ingredients",
-            level: "krav",
-            label,
-            ingredientIds: excludedIngredientIds,
-          } as const,
-        ]
-      : []),
-    ...(excludedCategories.length > 0
-      ? [
-          {
-            kind: "avoid_ingredient_categories",
-            level: "onske",
-            label,
-            categories: excludedCategories,
-          } as const,
-        ]
-      : []),
-  ];
-}
-
-function toMenuRecipe(view: RecipeView, factor: number): MenuRecipe {
-  const scores: Partial<Record<MenuScoreDimension, { value: number; preliminary: boolean }>> = {};
-  for (const dimension of MENU_SCORE_DIMENSIONS) {
-    const state = scoreState(view.scores.find((score) => score.dimension === dimension));
-    if (state.value !== undefined) {
-      scores[dimension] = { value: state.value, preliminary: state.kind === "preliminary" };
-    }
-  }
-  return {
-    id: view.id,
-    title: view.title,
-    ingredients: view.allIngredients,
-    allergens: view.allergens,
-    diet: view.diet,
-    ingredientsKnown: view.ingredientsKnown,
-    dietCondition: view.dietCondition,
-    categories: view.categories,
-    totalTimeMinutes: view.totalTimeMinutes,
-    time: view.menuFacts?.time,
-    scores,
-    servings: view.servings,
-    price: recipePrice(view, factor),
-  };
-}
 
 const WEEKDAY = new Intl.DateTimeFormat("nb-NO", { weekday: "long", timeZone: "UTC" });
 
@@ -194,7 +135,7 @@ export const checkMenuTool = menuTool({
         return view ? [[view.id, toMenuRecipe(view, scaleFor(data, view))] as const] : [];
       }),
     );
-    const fromProfile = ignoreProfile ? [] : profileRequirements(data);
+    const fromProfile = ignoreProfile ? [] : profileRequirements(data.preferences);
     const saved = new Set(data.preferences.excludedIngredientIds);
     const check = checkMenu(menu, [...fromProfile, ...requirements], recipesById, (id) =>
       data.ingredientById.has(id) || saved.has(id) ? ingredientName(data, id) : undefined,

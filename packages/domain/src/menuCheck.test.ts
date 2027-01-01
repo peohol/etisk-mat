@@ -331,6 +331,9 @@ describe("bruk av varer", () => {
     expect(one([{ recipeId: "spinatpai" }], { ...spinach, by: day(0) }).status).toBe("uavklart");
     const early: MenuEntry = { date: day(0), title: "Rester" };
     expect(one([early, ...entries], { ...spinach, by: day(0) }).status).toBe("uavklart");
+    // Et måltid vi ikke kjenner, men som er etter fristen, kan ikke redde den.
+    const late: MenuEntry = { date: day(3), title: "Rester" };
+    expect(one([...menu("torsk"), late], { ...spinach, by: day(1) }).status).toBe("brutt");
   });
 
   it("holder saken åpen når et måltid ikke er en av våre oppskrifter", () => {

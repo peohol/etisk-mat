@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addDays, DEFAULT_MEAL, IsoDate, type PlannedDish } from "@etisk-mat/domain";
+import {
+  addDays,
+  canPlanOn,
+  datesFrom,
+  DEFAULT_MEAL,
+  IsoDate,
+  type PlannedDish,
+} from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { CalendarEditor } from "@/components/calendar/CalendarEditor";
 import { CalendarOptions } from "@/components/calendar/CalendarOptions";
 import { CalendarWeek } from "@/components/calendar/CalendarWeek";
 import type { DishChoice } from "@/components/calendar/DishPicker";
+import { ProposeDinners } from "@/components/calendar/ProposeDinners";
 import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
 import { LoginGate } from "@/components/LoginGate";
 import { partitionByExclusions } from "@/lib/exclusions";
@@ -20,6 +28,7 @@ import {
 import type { CalendarSettings } from "@/lib/meal-calendar/store";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
+import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Kalender – Etisk mat" };
@@ -64,9 +73,10 @@ async function Days({
   near: readonly PlannedDish[];
   settings: CalendarSettings;
 }) {
-  const [recipes, preferences] = await Promise.all([
+  const [recipes, preferences, proposes] = await Promise.all([
     loadVisibleRecipeListItems(),
     loadPreferences(),
+    isFeatureEnabled("menu_proposals"),
   ]);
   const blocked = new Set(settings.blockedRecipeIds);
   const { visible, hidden } = partitionByExclusions(recipes, {
@@ -88,6 +98,15 @@ async function Days({
       tracksCooking={settings.tracksCooking}
     >
       <LeftoversToUse dishes={dishesWithLeftovers(nearDishes, today)} today={today} />
+      {proposes ? (
+        <ProposeDinners
+          emptyDays={datesFrom(first, DAYS_SHOWN).filter(
+            (date) => canPlanOn(date, today) && !planned.some((dish) => dish.date === date),
+          )}
+          today={today}
+          savedDiet={preferences?.recipeFilters.diet ?? null}
+        />
+      ) : null}
       <CalendarWeek first={first} days={DAYS_SHOWN} today={today} dishes={dishes} />
       <CalendarOptions
         tracksCooking={settings.tracksCooking}

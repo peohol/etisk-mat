@@ -4229,6 +4229,71 @@ html.em-gate-locked body {
   gap: 8px;
 }
 
+/* «Foreslå middager»: ønskene og forslaget. */
+.emd-propose {
+  margin-bottom: 18px;
+}
+.emd-wishes,
+.emd-wishes__group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.emd-wishes {
+  display: grid;
+  gap: 18px;
+  font-size: 14.5px;
+}
+.emd-wishes__group legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.emd-wishes__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.emd-wishes .emd-choice__name {
+  padding-left: 0;
+}
+.emd-wishes__answer {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--em-surface-sunken);
+  border-radius: var(--em-r);
+}
+.emd-proposal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.emd-proposal li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--em-line);
+}
+.emd-proposal li:first-child {
+  border-top: none;
+}
+.emd-proposal__dish {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 14.5px;
+}
+.emd-proposal__dish > span {
+  display: block;
+  font-size: 13px;
+}
+.emd-proposal .em-btn {
+  min-height: 44px;
+}
+
 .emd-leftovers {
   display: flex;
   flex-direction: column;

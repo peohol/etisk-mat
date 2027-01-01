@@ -5,7 +5,7 @@ import { costOf } from "./cost";
 /* Oppdiktede oppgaver til testene, med faste tall for hver `seed`. Retter, skårer, priser og vekter er ikke ekte. */
 
 export const TEST_WEIGHTS: Weights = {
-  merits: { health: 0.25, environment: 0.25, welfare: 0.25, ethics: 0.25, price: 0.4 },
+  value: 1,
   traits: { mainIngredient: 0.8, dishType: 0.4, cuisine: 0.3 },
   repeat: 1,
   wastePerNok: 0.5 / 30,
@@ -13,7 +13,6 @@ export const TEST_WEIGHTS: Weights = {
 
 export const dish = (id: string, rest: Partial<Dish> = {}): Dish => ({
   id,
-  merits: {},
   traits: {},
   ...rest,
 });
@@ -62,13 +61,8 @@ export function randomProblem(seed: number, days: number, count: number): MenuPr
     const used = new Set<number>();
     for (let wanted = 2 + below(3); used.size < wanted;) used.add(below(itemCount));
     return dish(`rett-${index}`, {
-      merits: {
-        health: next(),
-        environment: next(),
-        welfare: next(),
-        ethics: next(),
-        price: next(),
-      },
+      // Spredningen mellom ekte middager er omtrent så stor.
+      value: 0.3 + 0.5 * next(),
       traits: {
         mainIngredient: [`r${below(14)}`],
         dishType: [`t${below(10)}`],

@@ -9,6 +9,7 @@ import {
 } from "@/lib/format-quantity";
 import { servingsLabel } from "@/lib/format-servings";
 import { difficultyLabel, roundedRange, timeLabel } from "@/lib/format-time";
+import { recipePrice } from "@/lib/menu-recipe";
 import { measuredAmountText, type ShownQuantities } from "@/lib/practical-quantities";
 import type { RecipeView } from "@/lib/recipe-data";
 import { resolveSiteUrl } from "@/lib/site-url";
@@ -44,19 +45,6 @@ export function priceText(
     );
   if (!label) return "ukjent";
   return price.complete ? label : `minst ${label} (noe mangler pris)`;
-}
-
-export function recipePrice(
-  view: RecipeView,
-  factor = 1,
-): { low: number; high: number; complete: boolean } | null {
-  const { pricePerServingNok: central, priceRangeLowNok, priceRangeHighNok } = view;
-  if (central === undefined) return null;
-  return {
-    low: (priceRangeLowNok ?? central) * factor,
-    high: (priceRangeHighNok ?? central) * factor,
-    complete: view.priceComplete === true,
-  };
 }
 
 function allergenSummary({ certain, varying, unknown }: RecipeAllergens) {

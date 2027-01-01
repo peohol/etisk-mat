@@ -8,7 +8,7 @@ import {
   type MinuteRange,
   type RecipeDiet,
 } from "@etisk-mat/domain";
-import { meritsOf, planMenu, type PlanRecipe, type PlanRequest } from "./plan";
+import { planMenu, traitsOf, type PlanRecipe, type PlanRequest } from "./plan";
 import { TEST_WEIGHTS, numbers } from "./testProblems";
 
 /** Kunnskaps testmenyer, med fiktive retter (docs/scoring/fasit/menymotor). */
@@ -139,7 +139,7 @@ describe("ingen løsning (Kunnskaps prøve 4)", () => {
   const recipes = test.recipes.map((item) => recipe(item));
 
   it("er umulig, og bare 30 minutter hjelper", () => {
-    expect(planMenu(request(test.input.dinners, recipes, requirements))).toEqual({
+    expect(planMenu(request(test.input.dinners, recipes, requirements))).toMatchObject({
       status: "umulig",
       qualified: 0,
       relaxations: [{ requirement: 1, becomes: { ...requirements[1], maxMinutes: 30 } }],
@@ -278,7 +278,9 @@ describe("det som er bestemt, og som alt bryter et krav", () => {
         }),
       );
     expect(input(40)).toMatchObject({ status: "forslag", entries: [{}, { recipeId: "r10" }] });
-    expect(input(39).status).toBe("umulig");
+    // 30 kr er brukt, og resten rekker ikke. Under 30 kr er det den bestemte retten alene som sprenger beløpet.
+    expect(input(39)).toMatchObject({ status: "umulig", spent: [] });
+    expect(input(29)).toMatchObject({ status: "umulig", spent: [0] });
   });
 });
 
@@ -381,6 +383,48 @@ describe("alle krav på små, tilfeldige oppgaver", () => {
     // Prøven sier bare noe når alle tre svarene er med.
     for (const count of Object.values(seen)) expect(count).toBeGreaterThan(100);
   });
+
+  it("gir samme svar når en dag er bestemt, og den dagen ikke selv bryter noe", () => {
+    const seen = { forslag: 0, usikkert: 0, umulig: 0 };
+    for (let seed = 1; seed <= 1500; seed++) {
+      const input = randomRequest(seed);
+      const byId = new Map(input.recipes.map(({ recipe: item }) => [item.id, item]));
+      const [first, ...rest] = input.days;
+      const recipeId = input.recipes[0]!.recipe.id;
+      const statusOf = (menu: readonly string[], requirements = input.requirements) =>
+        checkMenu(
+          menu.map((id, index) => ({ ...input.days[index]!, recipeId: id })),
+          requirements,
+          byId,
+          (id) => id,
+        ).status;
+      // Krav som gjelder hvert måltid for seg. Resten handler om antall, beløp og gjentakelse, og deles av dagene.
+      const perMeal = input.requirements.filter(
+        (item) =>
+          !["max_price", "use_ingredients", "no_repeats"].includes(item.kind) &&
+          !("min" in item) &&
+          !("max" in item),
+      );
+      // Uten full pris på den bestemte retten kan ingen si sikkert om beløpet holder.
+      const priceKnown =
+        input.recipes[0]!.recipe.price?.complete === true ||
+        input.requirements.every(({ kind }) => kind !== "max_price");
+      if (statusOf([recipeId], perMeal) !== "oppfylt" || !priceKnown) continue;
+      const statuses = new Set(
+        allMenus([...byId.keys()], rest.length).map((menu) => statusOf([recipeId, ...menu])),
+      );
+      const right = statuses.has("oppfylt")
+        ? "forslag"
+        : statuses.has("uavklart")
+          ? "usikkert"
+          : "umulig";
+      const result = planMenu({ ...input, days: [{ ...first!, fixed: { recipeId } }, ...rest] });
+      expect([seed, result.status]).toEqual([seed, right]);
+      if (result.status === "forslag") expect(result.entries[0]!.recipeId).toBe(recipeId);
+      seen[right]++;
+    }
+    for (const count of Object.values(seen)) expect(count).toBeGreaterThan(50);
+  });
 });
 
 describe("andre krav og ønsker", () => {
@@ -453,7 +497,7 @@ describe("andre krav og ønsker", () => {
     const result = planMenu(
       request(1, [nuts], [krav({ kind: "avoid_allergens", allergens: ["nøtter"] })]),
     );
-    expect(result).toEqual({ status: "umulig", qualified: 0, relaxations: [] });
+    expect(result).toMatchObject({ status: "umulig", qualified: 0, relaxations: [] });
   });
 
   it("gir samme svar uansett hvilken rekkefølge rettene kommer i", () => {
@@ -462,25 +506,13 @@ describe("andre krav og ønsker", () => {
   });
 });
 
-describe("hvor god en rett er på hvert hensyn", () => {
-  const scored = (health: number, nok: number) =>
-    meritsOf({
-      scores: {
-        health: { value: health, preliminary: false },
-        welfare: { value: 90, preliminary: true },
-      },
-      price: { low: nok, high: nok, complete: true },
-    });
+describe("likhet mellom retter", () => {
+  const main = (...ids: string[]) =>
+    traitsOf(undefined, { mainIngredientIds: ids, cuisine: null }).mainIngredient;
 
-  it("skiller ikke på forskjeller som er mindre enn usikkerheten, og lar det foreløpige være ukjent", () => {
-    expect(scored(71, 41)).toEqual(scored(72, 39));
-    expect(scored(71, 41)).toEqual({ health: 0.7, price: 0.6 });
-  });
-
-  it("lar en ufullstendig pris telle som dyr, men aldri som billig", () => {
-    const partly = (nok: number) =>
-      meritsOf({ scores: {}, price: { low: nok, high: nok, complete: false } }).price;
-    expect(partly(10)).toBe(0.5);
-    expect(partly(90)).toBeCloseTo(0.1);
+  it("regner tørre og hermetiske kikerter som samme råvare, men ikke kikerter og bønner", () => {
+    expect(main("ing-hermetiske-kikerter")).toEqual(main("ing-mvt-kikerter"));
+    expect(main("ing-kyllingfilet")).toEqual(main("ing-kylling"));
+    expect(main("ing-mvt-svarte-bonner")).not.toEqual(main("ing-mvt-kikerter"));
   });
 });
