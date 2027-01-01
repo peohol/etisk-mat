@@ -59,8 +59,33 @@ export async function loadRecipeDataGapsByCandidate(
   candidateIds: readonly string[],
   gapState?: IngredientGapState,
 ): Promise<Map<string, RecipeDataGap[]>> {
+  const recipes = candidateIds.flatMap((candidateId): [string, Recipe][] => {
+    const recipe = loadCandidateRecipe(candidateId);
+    return recipe ? [[candidateId, recipe]] : [];
+  });
+  return measureRecipeDataGaps(recipes, gapState);
+}
+
+/** Åpne datahull per oppskrift i fil-køen, til den manuelle seeden (#742). Ukjent oppskrift gir ingen oppføring. */
+export async function loadRecipeDataGapsByRecipe(
+  recipeIds: readonly string[],
+): Promise<Map<string, RecipeDataGap[]>> {
+  const recipesById = pipelineRecipesById();
+  return measureRecipeDataGaps(
+    recipeIds.flatMap((id): [string, Recipe][] => {
+      const recipe = recipesById.get(id);
+      return recipe ? [[id, recipe]] : [];
+    }),
+  );
+}
+
+/** Åpne datahull for hver oppskrift, på nøkkelen kalleren gir. */
+async function measureRecipeDataGaps(
+  recipes: readonly (readonly [key: string, recipe: Recipe])[],
+  gapState?: IngredientGapState,
+): Promise<Map<string, RecipeDataGap[]>> {
   const result = new Map<string, RecipeDataGap[]>();
-  if (candidateIds.length === 0) return result;
+  if (recipes.length === 0) return result;
   const [{ all, closedKeys, open }, borrowExpansion, rules, displayOverrides] = await Promise.all([
     gapState ?? loadIngredientGapState(),
     loadActiveBorrowExpansion(),
@@ -92,9 +117,7 @@ export async function loadRecipeDataGapsByCandidate(
     );
     return new Set(view.welfareGapIngredientIds);
   };
-  for (const candidateId of candidateIds) {
-    const recipe = loadCandidateRecipe(candidateId);
-    if (!recipe) continue;
+  for (const [key, recipe] of recipes) {
     const dataGaps = recipeDataGapsWithClosed(
       ingredientIdsWithSubRecipes(recipe, recipesById),
       all,
@@ -105,7 +128,7 @@ export async function loadRecipeDataGapsByCandidate(
       ),
     );
     const lacksWelfare = dataGaps.some((gap) => gap.dimension === "welfare");
-    result.set(candidateId, [
+    result.set(key, [
       ...(lacksWelfare
         ? withoutHandledWelfareGaps(dataGaps, await handledWelfareIds(recipe), isLasting)
         : dataGaps),

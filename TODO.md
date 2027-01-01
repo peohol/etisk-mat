@@ -270,6 +270,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] En rett kan ikke gjøres synlig før underoppskriften er klar
       ([#775](https://github.com/peohol/etisk-mat/issues/775), høy, ADR 0157 tillegg 26.12.2026). Admin viser
       hvilken oppskrift den venter på, og full seed følger samme regel.
+- [x] Den manuelle seed-kjøringen viser ikke oppskrifter som mangler data, og sier hvilke den hoppet over
+      ([#742](https://github.com/peohol/etisk-mat/issues/742), ADR 0190 pkt. 12). Den måler med samme regel som
+      «Gjør synlig».
 - [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
       med i de publiserte rettene i katalogen.

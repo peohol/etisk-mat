@@ -8,13 +8,13 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./published-corpus-dev-seed": "./src/import/publishedCorpusDevSeed.ts",
     "./testing": "./src/testing/postgres.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "seed:matvaretabellen": "tsx src/scripts/seedMatvaretabellenTestImport.ts",
     "seed:example-recipes": "tsx src/scripts/seedExampleRecipes.ts",
-    "seed:published-corpus": "tsx src/scripts/seedPublishedCorpus.ts",
     "inspect:dev-corpus": "tsx src/scripts/inspectDevCorpus.ts",
     "fasit:prisgrunnlag": "tsx src/scripts/exportFasitBasis.ts pris",
     "fasit:klimagrunnlag": "tsx src/scripts/exportFasitBasis.ts klima",
