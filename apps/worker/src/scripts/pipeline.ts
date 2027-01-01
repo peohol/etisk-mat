@@ -25,6 +25,7 @@ import { handleFillIn } from "../pipeline/fillInCli";
 import { handleRegisterDeviations } from "../pipeline/registerDeviationsCli";
 import { handleSetCategories } from "../pipeline/setCategoriesCli";
 import { handleSetPortions } from "../pipeline/setPortionsCli";
+import { handleSetStepFlow, listRecipesWithoutFlow } from "../pipeline/setStepFlowCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
@@ -49,6 +50,7 @@ import { handleSetPortions } from "../pipeline/setPortionsCli";
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
  *   pnpm pipeline set-categories <fil.json> [--dry-run]   (sett måltid, serveringsrolle og rettstype på oppskriftene i fila, #825)
  *   pnpm pipeline set-portions <fil.json> [--dry-run]   (sett standardporsjoner, kildens antall og tilbehør på oppskriftene i fila, ADR 20270101-h4x4)
+ *   pnpm pipeline set-step-flow <fil.json> [--dry-run]   (sett rekkefølge, aktiv tid og tilsyn på stegene i oppskriftene i fila, ADR 20270101-6wx4)
  *   pnpm pipeline register-deviations <fil.json> [--dry-run]   (registrer avvik fra kilden, som agentkøen så retter, #881)
  *   pnpm pipeline status
  *
@@ -66,6 +68,7 @@ const JSON_FILE_COMMANDS: Record<
 > = {
   "set-categories": handleSetCategories,
   "set-portions": handleSetPortions,
+  "set-step-flow": handleSetStepFlow,
   "register-deviations": handleRegisterDeviations,
 };
 
@@ -201,6 +204,12 @@ async function main(): Promise<number> {
     console.log([`Steg etter de gamle reglene: ${outdated.length}`, ...outdated].join("\n  "));
     const signals = await listWorkflowSignals(baseDir, createFilePipelineStores(baseDir));
     console.log(["Merker for arbeidsflyten (tips, ikke feil):", ...signals].join("\n  "));
+    const withoutFlow = await listRecipesWithoutFlow(baseDir);
+    console.log(
+      [`Uten rekkefølge i stegene (set-step-flow): ${withoutFlow.length}`, ...withoutFlow].join(
+        "\n  ",
+      ),
+    );
     return 0;
   }
 
@@ -342,7 +351,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|set-step-flow|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

@@ -404,7 +404,14 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
   - [x] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
-      ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
+      ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
+- [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
+      ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):
+  - [x] Modellen for rekkefølge, aktiv tid og tilsyn, reglene for råd, og kommando for eksisterende oppskrifter.
+  - [ ] Kunnskap: rekkefølge på ti pilotretter.
+  - [ ] Pause, justering og tydelig beskjed på hver timer.
+  - [ ] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
+  - [ ] Vurdere nytten i piloten før resten av oppskriftene.
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk

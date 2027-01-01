@@ -163,6 +163,28 @@ describe("runEquipStep", () => {
     expect(result.run?.runType).toBe("guided_step_generation");
   });
 
+  it("går videre uten rekkefølgen når den ikke henger sammen, og sier hva som var feil", async () => {
+    const answer = JSON.parse(guidedResponse()) as { steps: Record<string, unknown>[] };
+    const flow = { activeMinutes: { low: 1, high: 3 }, unattended: false, flexible: false };
+    const run = async (dependsOn: string[], over: object = {}) => {
+      const steps = answer.steps.map((step) =>
+        step.id === "s-3" ? { ...step, dependsOn, flow } : { ...step, flow, ...over },
+      );
+      const client = createStubModelClient(() => JSON.stringify({ ...answer, steps }));
+      return runEquipStep(candidate(), recipe(), client, stores({ candidates: [] }));
+    };
+
+    const good = await run(["s-2"]);
+    expect(good.data?.flowProblems).toEqual([]);
+    expect(good.data?.recipe.structuredSteps?.[3]).toMatchObject({ dependsOn: ["s-2"], flow });
+
+    for (const bad of [await run([]), await run(["s-2"], { flow: { activeMinutes: "litt" } })]) {
+      expect(bad.outcome).toBe("advanced");
+      expect(bad.data?.flowProblems).not.toEqual([]);
+      expect(bad.data?.recipe.structuredSteps?.some((step) => step.flow)).toBe(false);
+    }
+  });
+
   it("stopper (halted) ved ugyldig svar uten å avansere", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     // Ingen steg har utstyr ⇒ valideringsfeil ⇒ ingen data.

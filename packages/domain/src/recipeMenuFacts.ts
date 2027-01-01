@@ -12,18 +12,18 @@ import { stableJson } from "./stableJson";
 
 const reason = z.string().trim().min(10).max(1000);
 
-const Minutes = z
+export const MinuteRange = z
   .object({ low: z.number().int().positive(), high: z.number().int().positive() })
   .strict()
   .refine(({ low, high }) => low <= high, { message: "low må være høyst like stor som high." });
-export type MinuteRange = z.infer<typeof Minutes>;
+export type MinuteRange = z.infer<typeof MinuteRange>;
 
 export const EstimatedTime = z
   .object({
     /** Tiden hendene er opptatt, eller du må stå ved komfyren. */
-    activeMinutes: Minutes,
+    activeMinutes: MinuteRange,
     /** Fra du begynner til maten kan spises, uten forberedelsen i forveien. */
-    totalMinutes: Minutes,
+    totalMinutes: MinuteRange,
     /** Bløtlegging, heving eller kjøling som må skje før, uten tilsyn. 0 når det ikke trengs. */
     advanceMinutes: z.number().int().nonnegative(),
     /** Hvordan tiden er regnet ut, steg for steg. */

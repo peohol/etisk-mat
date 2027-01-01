@@ -15,6 +15,7 @@
 //   - recipeCategories:   måltid, serveringsrolle og rettstype per oppskrift (#825). Databasen har dem ikke;
 //                         web legger dem på oppskriftene den leser derfra.
 //   - recipePortions:     kildens ord om porsjonene og vurderingen av dem, på samme måte (ADR 20270101-h4x4).
+//   - recipeStepFlows:    rekkefølgen i stegene, med teksten den gjelder (ADR 20270101-6wx4).
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
 // `pnpm --filter @etisk-mat/web sync:reference` (eller `pnpm sync:reference` fra repo-roten), og commit
@@ -76,11 +77,28 @@ const pendingIngredientIds = new Set();
 const reviewable = [];
 const recipeCategories = {};
 const recipePortions = {};
+const recipeStepFlows = {};
+
+/** Samme form som `flowSheetOf` i packages/domain, som en test sammenligner med. */
+function stepFlowSheet(steps) {
+  const ordered = steps
+    .filter(({ kind }) => !kind.startsWith("gather_"))
+    .sort((a, b) => a.order - b.order);
+  if (ordered.length === 0 || ordered.some(({ flow }) => !flow)) return undefined;
+  const ids = ordered.map(({ id }) => id);
+  return ordered.map(({ text, dependsOn = [], flow }) => ({
+    text,
+    after: dependsOn.map((id) => ids.indexOf(id) + 1),
+    ...flow,
+  }));
+}
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
   if (recipe.categories) recipeCategories[recipe.id] = recipe.categories;
   if (recipe.portions) recipePortions[recipe.id] = recipe.portions;
+  const sheet = stepFlowSheet(recipe.structuredSteps ?? []);
+  if (sheet) recipeStepFlows[recipe.id] = sheet;
   const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
   const candidateStatus = statusByCandidateId.get(candidateId);
   if (recipe.status === "published") {
@@ -118,6 +136,7 @@ writeFileSync(
       pendingIngredientIds: [...pendingIngredientIds].sort(),
       recipeCategories,
       recipePortions,
+      recipeStepFlows,
     },
     null,
     2,
@@ -128,6 +147,7 @@ console.log(
   `Skrev ${ingredientDrafts.length} ingrediens-utkast + ${adminEvidence.length} admin-bevis + ` +
     `${reviewable.length} til vurdering + ${recipeIngredientIds.size} distinkte oppskrifts-ingrediens-id-er + ` +
     `kategorier for ${Object.keys(recipeCategories).length} oppskrifter + ` +
-    `porsjoner for ${Object.keys(recipePortions).length} ` +
+    `porsjoner for ${Object.keys(recipePortions).length} + ` +
+    `rekkefølge for ${Object.keys(recipeStepFlows).length} ` +
     `til ${path.relative(repoRoot, outFile)}`,
 );

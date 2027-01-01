@@ -148,6 +148,28 @@ Standardporsjoner, kildens antall og tilbehør settes på samme måte med `pnpm 
 `RecipePortions` i `packages/domain/src/recipePortions.ts`, og reglene står i
 [portion-reference-1.0.0](../scoring/portion-reference-1.0.0.md).
 
+## Rekkefølge og ventetid i stegene
+
+Nye oppskrifter får dette i utstyrssteget. Oppskrifter som mangler det, står nederst i `pnpm pipeline outdated-steps`, og får det
+med `pnpm pipeline set-step-flow <fil.json>` ([ADR 20270101-6wx4](../adr/20270101-6wx4-rekkefolge-oppmerksomhet-og-ventetid-i-stegene.md)).
+Hele fremgangsmåten må være med, ett element per steg, uten «finn frem»-stegene:
+
+```json
+{
+  "recipe-eksempel": [
+    { "text": "Kok linsene i 20 minutter.", "after": [], "activeMinutes": { "low": 2, "high": 4 }, "unattended": true, "flexible": false },
+    { "text": "Lag dressingen.", "after": [], "activeMinutes": { "low": 3, "high": 6 }, "unattended": false, "flexible": true },
+    { "text": "Server linsene med dressingen.", "after": [1, 2], "activeMinutes": { "low": 1, "high": 3 }, "unattended": false, "flexible": false }
+  ]
+}
+```
+
+- `text` er stegets tekst, ordrett. Er den en annen i oppskriften, skrives ingenting.
+- `after` er numrene på stegene som må være helt ferdige, også ventetiden. Hva de andre feltene betyr, står under «Rekkefølge og ventetid» i
+  `packages/prompts/src/guidedStepGeneration.ts`.
+- Prøv først med `--dry-run`. Kjør så `pnpm sync:reference`, og commit begge deler. Skårene og teksten er uendret, så
+  ingen må trykke «Gjør synlig».
+
 ## Registrere avvik fra kilden
 
 Når en oppskrift avviker fra kilden uten at kjøringen har laget en sak om det, registrerer Dev avviket, og

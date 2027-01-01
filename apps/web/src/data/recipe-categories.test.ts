@@ -1,11 +1,17 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { hasServingRole, Recipe } from "@etisk-mat/domain";
+import {
+  flowSheetOf,
+  hasServingRole,
+  hasStepFlow,
+  Recipe,
+  stepFlowProblems,
+} from "@etisk-mat/domain";
 import { findPipelineDir } from "./pipeline-admin";
-import { loadPipelineReference, withRecipeFileData } from "./pipeline-reference";
+import { loadPipelineReference, withRecipeFileData, withStepFlow } from "./pipeline-reference";
 
-/* Kategoriene (#825) og porsjonene (ADR 20270101-h4x4) i de ekte oppskriftsfilene: oppskriften, arbeidskopien og
+/* Kategoriene (#825), porsjonene (ADR 20270101-h4x4) og rekkefølgen i stegene (ADR 20270101-6wx4) i de ekte oppskriftsfilene: oppskriften, arbeidskopien og
    referansedataen må si det samme. Ellers går de tapt ved neste kjøring, eller nettstedet viser gamle. */
 
 const pipelineDir = findPipelineDir()!;
@@ -24,6 +30,18 @@ const files = readdirSync(recipesDir)
     };
   });
 
+/** Slik oppskriften ligger i databasen når rekkefølgen ble vurdert etterpå. */
+const withoutStepFlow = (recipe: Recipe): Recipe =>
+  hasStepFlow(recipe.structuredSteps ?? [])
+    ? {
+        ...recipe,
+        structuredSteps: recipe.structuredSteps!.map(({ flow: _flow, ...step }) => ({
+          ...step,
+          dependsOn: [],
+        })),
+      }
+    : recipe;
+
 describe("kategoriene og porsjonene i oppskriftsfilene", () => {
   it("har minst én serveringsrolle på alt som er publisert", () => {
     const missing = files.filter(
@@ -32,12 +50,13 @@ describe("kategoriene og porsjonene i oppskriftsfilene", () => {
     expect(missing.map(({ recipe }) => recipe.id)).toEqual([]);
   });
 
-  it("er de samme i arbeidskopien (rett med «pnpm pipeline set-categories» eller «set-portions»)", () => {
+  it("er de samme i arbeidskopien (rett med «pnpm pipeline set-categories», «set-portions» eller «set-step-flow»)", () => {
     const different = files
       .filter(({ workFile }) => existsSync(workFile))
       .filter(({ recipe, workFile }) => {
         const work = readRecipe(workFile, (raw) => raw);
-        const own = ({ categories, portions }: Recipe) => JSON.stringify([categories, portions]);
+        const own = ({ categories, portions, structuredSteps = [] }: Recipe) =>
+          JSON.stringify([categories, portions, flowSheetOf(structuredSteps)]);
         return own(work) !== own(recipe);
       });
     expect(different.map(({ recipe }) => recipe.id)).toEqual([]);
@@ -48,17 +67,56 @@ describe("kategoriene og porsjonene i oppskriftsfilene", () => {
       Object.fromEntries(
         files.flatMap(({ recipe }) => (recipe[key] ? [[recipe.id, recipe[key]] as const] : [])),
       );
-    const { recipeCategories, recipePortions } = loadPipelineReference();
+    const { recipeCategories, recipePortions, recipeStepFlows } = loadPipelineReference();
     expect(Object.fromEntries(recipeCategories)).toEqual(inFiles("categories"));
     expect(Object.fromEntries(recipePortions)).toEqual(inFiles("portions"));
+    expect(Object.fromEntries(recipeStepFlows)).toEqual(
+      Object.fromEntries(
+        files.flatMap(({ recipe: { id, structuredSteps = [] } }) => {
+          const sheet = flowSheetOf(structuredSteps);
+          return sheet ? [[id, sheet] as const] : [];
+        }),
+      ),
+    );
+  });
+
+  it("har en rekkefølge som henger sammen i alle oppskriftene der den er vurdert", () => {
+    const broken = files.flatMap(({ recipe: { id, structuredSteps = [] } }) =>
+      hasStepFlow(structuredSteps)
+        ? stepFlowProblems(structuredSteps).map((problem) => `${id}: ${problem}`)
+        : [],
+    );
+    expect(broken).toEqual([]);
   });
 
   it("legges på oppskrifter fra databasen, som ikke har dem, og andre felt står urørt", () => {
     const stored = files.map(
-      ({ recipe: { categories: _categories, portions: _portions, ...recipe } }) => recipe,
+      ({ recipe: { categories: _categories, portions: _portions, ...recipe } }) =>
+        withoutStepFlow(recipe),
     );
     expect(withRecipeFileData(stored)).toEqual(files.map(({ recipe }) => recipe));
     const unknown = { ...stored[0]!, id: "recipe-finnes-ikke" };
     expect(withRecipeFileData([unknown])).toEqual([unknown]);
+  });
+
+  it("legger rekkefølgen bare på den fremgangsmåten den er vurdert for", () => {
+    const { recipe } = files.find(({ recipe: { id } }) => id === "recipe-bananbrod")!;
+    const texts = recipe.structuredSteps!.filter(({ kind }) => !kind.startsWith("gather_"));
+    const sheet = texts.map(({ text }, index) => ({
+      text,
+      after: index === 0 ? [] : [index],
+      activeMinutes: { low: 1, high: 5 },
+      unattended: false,
+      flexible: false,
+    }));
+    const stored = withoutStepFlow(recipe);
+    expect(flowSheetOf(withStepFlow(stored, sheet).structuredSteps!)).toEqual(sheet);
+    const edited = {
+      ...stored,
+      structuredSteps: stored.structuredSteps!.map((step) =>
+        step.text === sheet[1]!.text ? { ...step, text: "Redaktørens egen tekst." } : step,
+      ),
+    };
+    expect(withStepFlow(edited, sheet)).toEqual(edited);
   });
 });
