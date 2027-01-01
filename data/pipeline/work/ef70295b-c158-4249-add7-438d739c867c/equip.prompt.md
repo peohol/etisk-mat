@@ -181,6 +181,12 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall. Hele retten gir 1236 kcal og ca. 1920 g. Med 4 porsjoner blir det 309 kcal, 480 g og 175 g fisk per person, og risen kilden foreslår, kommer i tillegg (ca. 190 kcal), altså ca. 500 kcal. Med 5 blir det 247 kcal og 140 g fisk, og med 3 blir det 640 g mat uten ris, som er mye. Min egen vurdering før kodens svar var også 4. Kontroll: Min egen vurdering, skrevet på forhånd, var også 4. Kilden oppgir ikke antall. 309 kcal og 175 g fisk, og med ris ca. 490 kcal. Ris må til i porsjonssaken.
+- Porsjonen er ikke vurdert: Kilden oppgir ikke antall. Delt på 4: 309 kcal, 479 g og 175 g fisk per person. Med en standardporsjon ris (55 g tørr, om lag 195 kcal) blir måltidet om lag 500 kcal, innenfor 400–800 kcal for middag. Innledningen i kilden sier «It goes well with rice and a green salad», så risen er fra kilden. Salaten er ikke tatt med, fordi retten har nok grønnsaker (paprika og 6 tomater). Kontroll: Rettet: risen er nå merket som kildens. 4 porsjoner med ris er likt min egen vurdering, og måltidet blir ca. 500 kcal.
+
 ## Oppskrift: Sursøt fiskeform med paprika og tomat
 Ingredienser (posisjon i klammer):
   [0] 119 ml sitronsaft

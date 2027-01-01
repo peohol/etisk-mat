@@ -1,0 +1,46 @@
+{
+  "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke antall porsjoner. Seks porsjoner er et anslag ut fra én hel kylling og 370 g ris."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr. Kraften står for omtrent 17 % av kaloriene, så skåren er et grovt anslag. Det står i forklaringen."
+      },
+      {
+        "category": "annet",
+        "detail": "Kilden lar kokken velge om kyllingen skal tas ut av pannen eller ligge i. Stegene velger å la den ligge, så den koker sammen med risen. Da blir stykkene gjennomkokt, og leddet der kyllingen varmes i 2–3 minutter, trengs ikke."
+      },
+      {
+        "category": "annet",
+        "detail": "Det er mye i stekepannen når kylling, grønnsaker og tomater er der samtidig. Kokken trenger en stor panne, og det står i steget."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Olivenoljen har ingen mengde i kilden og er ikke med i skårene."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Mangler vekt (linje 12)",
+      "Uklar/uspesifisert mengde (linje 2)",
+      "Uklar/uspesifisert mengde (linje 3)",
+      "Uklar/uspesifisert mengde (linje 4)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.18185392512171014 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

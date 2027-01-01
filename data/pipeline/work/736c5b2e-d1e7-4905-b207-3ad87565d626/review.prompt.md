@@ -75,27 +75,27 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 30.8, vekt 35 %); Uheldig næringsbelastning (bidrag 31.2, vekt 35 %); Makroprofil/forholdstall (bidrag 14.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.1, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 61.2/100 (confidence 34 %, environment-recipe@1.1.0)
+### environment = 60.1/100 (confidence 33 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 20.2, vekt 28 %); Arealbeslag (bidrag 6.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 4.6, vekt 11 %); Vannbruk (bidrag 3.4, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 8.7, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 19.2, vekt 28 %); Arealbeslag (bidrag 6.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 4.6, vekt 11 %); Vannbruk (bidrag 3.6, vekt 11 %); Biodiversitet og avskoging (bidrag 17.5, vekt 22 %); Eutrofiering og forsuring (bidrag 8.7, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 91.9/100 (confidence 18 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 17.4 % av kaloriene og trekker skåren til 91.9/100.
+### welfare = 92.0/100 (confidence 30 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 17.4 % av kaloriene og trekker skåren til 92.0/100.
   Delskårer: Plantebaserte ingredienser (bidrag 0.8, vekt 83 %); Ghee (bidrag 0.1, vekt 17 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 28,8 %, etikk 11,2 % (grense 5,0 %). | Lånt skår for ghee: 58.2/100, medianen av verpehøne, melkeku, sau og geit.
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 77.5/100 (confidence 36 %, ethics-recipe@2.0.0)
+### ethics = 77.0/100 (confidence 42 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 83.6, vekt 30 %); Miljø (rett) (bidrag 61.2, vekt 35 %); Dyrevelferd (rett) (bidrag 91.9, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 83.6, vekt 30 %); Miljø (rett) (bidrag 60.1, vekt 35 %); Dyrevelferd (rett) (bidrag 92.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-Forklaring (kort): Retten kommer godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Ghee er den eneste ingrediensen fra dyr og trekker dyrevelferden litt ned. Vi mangler egne dyrevelferdstall for ghee, så den skåren er svært usikker.
-Forklaring (teknisk): Helse omtrent 84 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 61 av 100 (sikkerhet 34 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 92 av 100 (sikkerhet 18 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ghee står for omtrent 17 % av kaloriene. Skåren for ghee er lånt: omtrent 58 av 100, medianen av verpehøne, melkeku, sau og geit. Med lavest mulig velferd for ghee ville dyrevelferden falt med omtrent 29 % og etikken med omtrent 11 %. Etikk omtrent 78 av 100 (sikkerhet 36 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Skåren for ghee er lånt fra andre dyr, fordi egne tall mangler. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (kort): Retten kommer godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Ghee er den eneste ingrediensen fra dyr og trekker dyrevelferden litt ned. Tallene for miljø, dyrevelferd og etikk er usikre.
+Forklaring (teknisk): Helse omtrent 84 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 60 av 100 (sikkerhet 33 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 92 av 100 (sikkerhet 30 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ghee står for omtrent 17 % av kaloriene. Etikk omtrent 77 av 100 (sikkerhet 42 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Røde linser (delte linser av valgfri type) ← «1 cup (240 ml) raw dal (any variety)»
+[0] Røde linser (delte linser av valgfri type) ← «1 cup (240 ml) raw dal (any variety)» [koblingen er kontrollert]
 [1] Vann ← «1 cup (240 ml) water»
 [2] Løk (middels stor) ← «¼ ea. medium onion»
 [3] Gurkemeie ← «½ tsp (2.5 ml) turmeric powder»
@@ -118,3 +118,6 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 4. venter på steg 3, 1; hendene er opptatt i omtrent 1–3 min
 5. venter på steg 4; hendene er opptatt i omtrent 1–3 min; passer seg selv etterpå
 6. venter på steg 5; hendene er opptatt i omtrent 1–2 min; passer seg selv etterpå
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Usikker ingrediens-match (linje 1): Kilden sier «1 cup raw dal (any variety)», altså tørre, delte linser av valgfri sort. Røde linser er delte linser, koker mykt uten bløtlegging slik retten krever, og er den vanlige typen i norske butikker. Vurdert: brune linser (hele, holder formen og trenger lengre koketid) og gule splitterter (en annen belgvekst). Koblingen beholdes. Kontroll: Kilden sier delte linser av valgfri sort. Røde linser er delte og kokes uten bløtlegging, som i trinnene.

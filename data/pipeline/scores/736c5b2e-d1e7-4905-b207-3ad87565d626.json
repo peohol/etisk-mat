@@ -10,7 +10,7 @@
       "confidence": 0.8509933774834415,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2027-01-01T22:35:10.198Z",
+      "computedAt": "2027-01-01T23:20:49.773Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -367,24 +367,25 @@
       "subjectId": "recipe-dal-med-lok-og-gurkemeie",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 61.21624051063208,
-      "confidence": 0.3366683258669322,
+      "value": 60.092059489497046,
+      "confidence": 0.33022509816934914,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2027-01-01T22:35:10.198Z",
+      "computedAt": "2027-01-01T23:20:49.773Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 20.18585537108425,
-            "value": 72.6690793359033,
+            "contribution": 19.210946237689964,
+            "value": 69.15940645568386,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-rode-linser",
-              "ev-pn-co2e-ing-mvt-lok"
+              "ev-pn-co2e-ing-mvt-lok",
+              "ev-agb-fb-co2e-ing-mvt-ghee"
             ],
-            "note": "Delskår 72.7/100 (rettens massevektede intensitet: 1.578525 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 69.2/100 (rettens massevektede intensitet: 1.912039 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
@@ -399,37 +400,39 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 4.589884750716651,
-            "value": 41.308962756449866,
+            "contribution": 4.606998866637193,
+            "value": 41.46298979973474,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-rode-linser",
-              "ev-agb-ecotox-ing-mvt-lok"
+              "ev-agb-ecotox-ing-mvt-lok",
+              "ev-agb-fb-ecotox-ing-mvt-ghee"
             ],
-            "note": "Delskår 41.3/100 (rettens massevektede intensitet: 117.12623 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 41.5/100 (rettens massevektede intensitet: 116.280777 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 3.4346990578991097,
-            "value": 30.912291521091987,
+            "contribution": 3.5595751901601504,
+            "value": 32.03617671144136,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-rode-linser",
-              "ev-pn-watersc-ing-mvt-lok"
+              "ev-pn-watersc-ing-mvt-lok",
+              "ev-agb-fb-watersc-ing-mvt-ghee"
             ],
-            "note": "Delskår 30.9/100 (rettens massevektede intensitet: 18945.367213 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 32.0/100 (rettens massevektede intensitet: 17997.516893 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.77777777777778,
-            "value": 80,
+            "contribution": 17.486515641855448,
+            "value": 78.68932038834951,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-rode-linser",
               "ev-deduce-bio-ing-mvt-lok",
               "ev-deduce-bio-ing-mvt-ghee"
             ],
-            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 78.7/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 78.7/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
@@ -448,12 +451,15 @@
         "evidenceIds": [
           "ev-pn-co2e-ing-mvt-rode-linser",
           "ev-pn-co2e-ing-mvt-lok",
+          "ev-agb-fb-co2e-ing-mvt-ghee",
           "ev-pn-land-ing-mvt-rode-linser",
           "ev-pn-land-ing-mvt-lok",
           "ev-agb-ecotox-ing-mvt-rode-linser",
           "ev-agb-ecotox-ing-mvt-lok",
+          "ev-agb-fb-ecotox-ing-mvt-ghee",
           "ev-pn-watersc-ing-mvt-rode-linser",
           "ev-pn-watersc-ing-mvt-lok",
+          "ev-agb-fb-watersc-ing-mvt-ghee",
           "ev-deduce-bio-ing-mvt-rode-linser",
           "ev-deduce-bio-ing-mvt-lok",
           "ev-deduce-bio-ing-mvt-ghee",
@@ -474,13 +480,13 @@
       "subjectId": "recipe-dal-med-lok-og-gurkemeie",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 91.92412062182363,
-      "confidence": 0.18,
+      "value": 91.98960658630952,
+      "confidence": 0.3,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2027-01-01T22:35:10.198Z",
+      "computedAt": "2027-01-01T23:20:49.773Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 17.4 % av kaloriene og trekker skåren til 91.9/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 17.4 % av kaloriene og trekker skåren til 92.0/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
@@ -492,23 +498,23 @@
           },
           {
             "label": "Ghee",
-            "contribution": 0.13265281455505018,
+            "contribution": 0.13299426380600463,
+            "value": 58.5,
             "weight": 0.173882,
-            "borrowed": true,
             "evidenceIds": [],
-            "note": "kaloriandel 17.4 % × √(velferd 58.2/100) = 0.1327 (lånt skår, confidence 0.18)"
+            "note": "kaloriandel 17.4 % × √(velferd 58.5/100) = 0.1330 (welfare@1.0.0, confidence 0.30)"
           }
         ],
-        "evidenceIds": [],
+        "evidenceIds": [
+          "ev-animalia-cattle-ing-mvt-ghee-wq_feeding",
+          "ev-animalia-cattle-ing-mvt-ghee-wq_environment",
+          "ev-animalia-cattle-ing-mvt-ghee-wq_health",
+          "ev-animalia-cattle-ing-mvt-ghee-wq_behaviour",
+          "ev-animalia-cattle-ing-mvt-ghee-wq_slaughter"
+        ],
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
-          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 28,8 %, etikk 11,2 % (grense 5,0 %).",
-          "Lånt skår for ghee: 58.2/100, medianen av verpehøne, melkeku, sau og geit."
-        ],
-        "notices": [
-          "Vi mangler data om dyrevelferd for ghee. Skåren er lånt fra egg og melk.",
-          "Vi vet ikke hvor stor del av ghee som er animalsk, så alt teller som animalsk. Skåren kan være for lav."
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
         ]
       },
       "isExampleData": false
@@ -518,11 +524,11 @@
       "subjectId": "recipe-dal-med-lok-og-gurkemeie",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 77.49046244636502,
-      "confidence": 0.35714454545998175,
+      "value": 77.00858645232147,
+      "confidence": 0.42418354819135157,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2027-01-01T22:35:10.198Z",
+      "computedAt": "2027-01-01T23:20:49.773Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
@@ -536,29 +542,25 @@
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 61.21624051063208,
-            "value": 61.21624051063208,
+            "contribution": 60.092059489497046,
+            "value": 60.092059489497046,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "61.2/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "60.1/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 91.92412062182363,
-            "value": 91.92412062182363,
+            "contribution": 91.98960658630952,
+            "value": 91.98960658630952,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "91.9/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "92.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
         "caveats": [
           "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
-        ],
-        "notices": [
-          "Vi mangler data om dyrevelferd for ghee. Skåren er lånt fra egg og melk.",
-          "Vi vet ikke hvor stor del av ghee som er animalsk, så alt teller som animalsk. Skåren kan være for lav."
         ]
       },
       "isExampleData": false

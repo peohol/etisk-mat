@@ -1,6 +1,6 @@
 {
   "id": "22a88a30-3f7b-4c9a-b50b-192634b70366",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Italian_Poached_Salmon",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:italian_poached_salmon",
@@ -12,9 +12,13 @@
     "run-1798838924207-18c92479-5876-472f-aa7a-2a352ef5bb67",
     "run-1798839064527-21c868c1-236e-47ac-9a90-f4bfc17d3358",
     "run-1798839156132-3ba6dadb-94af-4339-ba5e-0a1c67944296",
-    "run-1798839351747-209548ba-8d5c-44df-a986-08260bfaa662"
+    "run-1798839351747-209548ba-8d5c-44df-a986-08260bfaa662",
+    "349807bd-6662-4b8c-8f1f-1837f7f9fd90",
+    "c0619363-79ce-43fb-b411-bb7c29122c43",
+    "run-1798845707207-ed2fb9ed-8c26-4b86-b31b-432bfd73fabb",
+    "run-1798845986276-b4195cc8-4783-427b-a912-2e290f166a61",
+    "run-1798846111334-d1d64385-1f1d-47e5-9b53-8c31a584e2a5"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Rødvin, Kapers, Sitronpepper mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T21:27:58.415Z",
-  "statusChangedAt": "2027-01-01T21:36:37.465Z"
+  "statusChangedAt": "2027-01-01T23:28:31.657Z"
 }

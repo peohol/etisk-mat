@@ -1,6 +1,6 @@
 {
   "id": "e108e0da-39bc-4eb6-ac7f-da1ed8eed48f",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentils_and_Rice_(Mjeddrah)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentils_and_rice_(mjeddrah)",
@@ -17,8 +17,12 @@
     "02c57916-0711-4760-8a47-26ca2411f1e4",
     "run-1798839426257-6604dc46-8e0f-42b5-a204-bd20529cb745",
     "run-1798839486132-76b9a602-42ba-4807-b4b0-7e6b8bdc072b",
-    "run-1798839500862-b2d20c9b-f1e7-47d6-aa3c-8f9943288f75"
+    "run-1798839500862-b2d20c9b-f1e7-47d6-aa3c-8f9943288f75",
+    "effad5c4-61e0-4e9c-93cb-e1fb56a240ae",
+    "run-1798845712393-63e74690-3a91-4818-9211-f5e356e3abe5",
+    "run-1798845991203-f2a8107a-300b-450a-a488-a7f32c68dc89",
+    "run-1798846118522-9832a0c6-7769-434b-969a-116ba3a6ad13"
   ],
   "discoveredAt": "2027-01-01T21:28:00.749Z",
-  "statusChangedAt": "2027-01-01T21:38:21.112Z"
+  "statusChangedAt": "2027-01-01T23:28:38.760Z"
 }

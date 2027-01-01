@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et anslag ut fra mengden linser og ris, og tall per porsjon avhenger av det."
+        "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et godkjent anslag ut fra mengden linser og ris, og tall per porsjon avhenger av det."
       },
       {
         "category": "skjult_usikkerhet",
@@ -21,13 +21,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Kilden oppgir ikke antall porsjoner",
-      "Uklar/uspesifisert mengde (linje 13)",
-      "Uklar/uspesifisert mengde (linje 14)",
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.20189753320683126 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

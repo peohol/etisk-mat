@@ -1,6 +1,6 @@
 {
   "id": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Baked_Lemon_Thyme_Halibut",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:baked_lemon_thyme_halibut",
@@ -12,9 +12,13 @@
     "run-1798838921714-0ab7b01e-8c60-44ee-9444-ed035e24f2e5",
     "run-1798839059761-0b1bc2e7-98f9-4ec7-b748-5a66dc4ab558",
     "run-1798839149370-2e8c9101-a39b-4f13-a357-5afe19095d71",
-    "run-1798839326069-ab096dd0-cbb8-41b6-b9e6-2abcc369a538"
+    "run-1798839326069-ab096dd0-cbb8-41b6-b9e6-2abcc369a538",
+    "51cd2dc3-458a-488c-809f-6a70a09351da",
+    "f632af41-34cd-4b81-b7e1-d14346dd1411",
+    "run-1798845709617-8aab191d-156d-489e-ace8-aab11c37913c",
+    "run-1798845988694-30c3ed91-820b-431e-bcd1-541673bba5e7",
+    "run-1798846114858-45958164-4a05-4ad9-9b82-8f429b8d9bd0"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kveite, Fiskekraft mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T21:27:55.797Z",
-  "statusChangedAt": "2027-01-01T21:36:34.040Z"
+  "statusChangedAt": "2027-01-01T23:28:35.115Z"
 }

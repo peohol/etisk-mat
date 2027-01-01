@@ -80,7 +80,18 @@
         ]
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "stekeovn",
+      "kniv",
+      "skjærefjøl",
+      "langpanne",
+      "måleskjeer",
+      "målebeger",
+      "matpapir",
+      "aluminiumsfolie",
+      "grytekluter",
+      "gaffel"
+    ],
     "preparationSteps": [
       "Skjær sitronen i skiver."
     ],
@@ -92,6 +103,228 @@
       "Skjær sitronen i skiver.",
       "Legg kveiten midt i en langpanne. Hell over olivenoljen og fiskekraften, legg på timianen og sitronskivene, og dryss over pepper. Dekk med matpapir og deretter folie.",
       "Stek kveiten i ovnen på 200 °C i 15–20 minutter, til den flaker seg lett."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 59,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stekeovn",
+          "kniv",
+          "skjærefjøl",
+          "langpanne",
+          "måleskjeer",
+          "målebeger",
+          "matpapir",
+          "aluminiumsfolie",
+          "grytekluter",
+          "gaffel"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "ovn",
+        "order": 2,
+        "kind": "preheat",
+        "text": "Sett ovnen på 200 °C.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stekeovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "sitron",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær sitronen i skiver.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "kveite",
+        "order": 4,
+        "kind": "combine",
+        "text": "Legg kveiten midt i en langpanne, og hell over olivenoljen og fiskekraften. Legg på timianen og sitronskivene, og dryss over pepperen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "langpanne",
+          "måleskjeer",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "sitron"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "dekk",
+        "order": 5,
+        "kind": "combine",
+        "text": "Dekk fisken med matpapir og deretter folie.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "langpanne",
+          "matpapir",
+          "aluminiumsfolie"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kveite"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek",
+        "order": 6,
+        "kind": "bake",
+        "text": "Stek kveiten i ovnen i 15–20 minutter, til den flaker seg lett.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stekeovn",
+          "langpanne",
+          "grytekluter",
+          "gaffel"
+        ],
+        "timer": {
+          "durationSeconds": 900,
+          "label": "Kveite, 15–20 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "ovn",
+          "dekk"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      }
     ],
     "source": {
       "id": "srcmeta-ovnsbakt-kveite-med-sitron-og-timian",
@@ -121,7 +354,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:30:59.753Z",
-    "updatedAt": "2027-01-01T21:35:26.072Z"
+    "updatedAt": "2027-01-01T23:26:28.696Z"
   },
   "sourceIngredientLines": [
     "1 halibut fillet (approximately 1 pound / 450 g)",

@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kikertene mangler vekt og er ikke med i skårene, selv om de er hovedingrediensen. Skårene for helse, miljø og etikk beskriver da bare resten av suppen og må regnes på nytt når vekten er på plass."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr og har bare 14 % sikkerhet. Det står i forklaringen."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden bruker frossent eplejuicekonsentrat, som sjelden selges i norske butikker. Leseren bør få et alternativ."
+    },
+    {
+      "category": "annet",
+      "detail": "Suppen blir omtrent 1,6 liter og får ikke alltid plass i én hurtigmikser. Steget sier at den kan kjøres i flere omganger."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

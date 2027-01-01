@@ -1,0 +1,311 @@
+{
+  "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 448,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 2844,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 1362,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor gryte",
+          "målebeger",
+          "gryte",
+          "sleiv",
+          "kniv",
+          "skjærefjøl",
+          "bolle",
+          "stekegaffel",
+          "måleskjeer",
+          "skje",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "blotlegg",
+        "order": 2,
+        "kind": "wait",
+        "text": "Ha ertene i en stor gryte med omtrent 950 ml av vannet, og la dem ligge over natten.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 950,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kjott",
+        "order": 3,
+        "kind": "cook",
+        "text": "Ha svinenakken i en annen gryte, og dekk den med vann. Kok opp, og regn drøyt 40 minutter koketid per halve kilo kjøtt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "gryte"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 8
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "erter",
+        "order": 4,
+        "kind": "cook",
+        "text": "Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1894,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "målebeger",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "blotlegg"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 8
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "lok",
+        "order": 5,
+        "kind": "prep",
+        "text": "Skrell og hakk løken mens ertene og kjøttet koker. Ha den i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "terning",
+        "order": 6,
+        "kind": "prep",
+        "text": "Løft svinenakken opp av gryten, og skjær den i små terninger. Ta vare på kokevannet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "gryte",
+          "kniv",
+          "skjærefjøl",
+          "stekegaffel"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kjott",
+          "lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "bland",
+        "order": 7,
+        "kind": "cook",
+        "text": "Ha kjøttet og løken i ertesuppen. Rør inn timianen og halvparten av saltet og pepperen, og smak til med resten.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv",
+          "skje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "terning",
+          "erter",
+          "lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kok",
+        "order": 8,
+        "kind": "cook",
+        "text": "Kok alt sammen i minst 5 minutter. Er suppen for tykk, sper du med kokevann fra kjøttet. Er den for tynn, koker du den litt lenger. Server suppen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv",
+          "øse"
+        ],
+        "timer": {
+          "durationSeconds": 300,
+          "label": "Suppen, minst 5 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "bland"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
+    ],
+    "confidence": 0.85,
+    "status": "needs_review"
+  }
+}

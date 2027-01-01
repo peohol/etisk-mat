@@ -113,7 +113,15 @@
       ]
     }
   ],
-  "equipment": [],
+  "equipment": [
+    "dørslag",
+    "hurtigmikser",
+    "målebeger",
+    "måleskjeer",
+    "stor kjele",
+    "sleiv",
+    "øse"
+  ],
   "preparationSteps": [
     "Hell av væsken fra kikertene."
   ],
@@ -127,6 +135,216 @@
     "Kjør kikertene med kokosmelk, kyllingkraft, salsa, garam masala, ingefær, eplejuicekonsentrat og koriander i en hurtigmikser til suppen er glatt.",
     "Hell suppen i en stor kjele, og varm den til den småkoker.",
     "La suppen småkoke i 4–5 minutter, og rør ofte."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 896,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 392,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 119,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 1.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 59,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "dørslag",
+        "hurtigmikser",
+        "målebeger",
+        "måleskjeer",
+        "stor kjele",
+        "sleiv",
+        "øse"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "kikerter",
+      "order": 2,
+      "kind": "prep",
+      "text": "Hell kikertene i et dørslag, og la dem renne av.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "dørslag"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "kjor",
+      "order": 3,
+      "kind": "combine",
+      "text": "Ha kikertene og resten av ingrediensene i en hurtigmikser, og kjør suppen glatt. Ta det i flere omganger hvis ikke alt får plass.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "hurtigmikser",
+        "målebeger",
+        "måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "kikerter"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "varm",
+      "order": 4,
+      "kind": "cook",
+      "text": "Hell suppen i en stor kjele, og varm den til den småkoker. Rør ofte.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "kjor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "smakok",
+      "order": 5,
+      "kind": "cook",
+      "text": "La suppen småkoke i 4–5 minutter, og rør ofte. Server den varm.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "sleiv",
+        "øse"
+      ],
+      "timer": {
+        "durationSeconds": 240,
+        "label": "Suppen, 4–5 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "varm"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
   ],
   "source": {
     "id": "srcmeta-krydret-kikertsuppe-med-kokos",
@@ -157,5 +375,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:31:08.011Z",
-  "updatedAt": "2027-01-01T21:36:25.642Z"
+  "updatedAt": "2027-01-01T23:26:31.104Z"
 }

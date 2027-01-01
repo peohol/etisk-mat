@@ -1,6 +1,6 @@
 {
   "id": "1bf01080-6089-48ba-9391-aa054e8310b2",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Paprika_and_Cream",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_with_paprika_and_cream",
@@ -12,9 +12,13 @@
     "run-1798838926276-3bdba6fd-2b61-4e7a-8575-bd07470cab72",
     "run-1798839067731-cfd59905-9f3c-4ec2-846d-69e201e28cf0",
     "run-1798839173811-281d183b-3082-42d2-8a95-7c1ed76e5a49",
-    "run-1798839377054-21db7231-58be-4679-923e-4264b70862ba"
+    "run-1798839377054-21db7231-58be-4679-923e-4264b70862ba",
+    "e77de0df-72a0-41ef-b35c-fa991398888c",
+    "db03c210-9234-4e2f-83b8-0a4269aac4c5",
+    "run-1798845707206-9ed247e6-8262-4aa0-9dba-9ca31267222f",
+    "run-1798845986277-70b12728-0dcd-4ee3-8db5-233d9a3c842d",
+    "run-1798846111441-c8d9878d-055e-4ac8-83b7-b65479f37eb0"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Smelteost mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T21:27:58.429Z",
-  "statusChangedAt": "2027-01-01T21:36:39.813Z"
+  "statusChangedAt": "2027-01-01T23:28:31.703Z"
 }

@@ -64,7 +64,7 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Linsesuppe med bygg og tomat (4 porsjoner, 8 ulike ingredienser).
+Linsesuppe med bygg og tomat (3 porsjoner, 8 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Lentil, Barley, and Tomato Soup (src-wikibooks-cookbook).
@@ -75,9 +75,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 30.2, vekt 35 %); Uheldig næringsbelastning (bidrag 34.4, vekt 35 %); Makroprofil/forholdstall (bidrag 14.3, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.7, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 66.8/100 (confidence 30 %, environment-recipe@1.1.0)
+### environment = 66.9/100 (confidence 30 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 19.9, vekt 28 %); Arealbeslag (bidrag 9.2, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.2, vekt 11 %); Vannbruk (bidrag 4.7, vekt 11 %); Biodiversitet og avskoging (bidrag 17.7, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 19.9, vekt 28 %); Arealbeslag (bidrag 9.2, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.3, vekt 11 %); Vannbruk (bidrag 4.7, vekt 11 %); Biodiversitet og avskoging (bidrag 17.7, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 94.1/100 (confidence 22 %, welfare-recipe@2.1.0)
@@ -85,13 +85,13 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 87 %); Smør (bidrag 0.1, vekt 13 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
-### ethics = 81.1/100 (confidence 33 %, ethics-recipe@2.0.0)
+### ethics = 81.2/100 (confidence 33 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 85.6, vekt 30 %); Miljø (rett) (bidrag 66.8, vekt 35 %); Dyrevelferd (rett) (bidrag 94.1, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 85.6, vekt 30 %); Miljø (rett) (bidrag 66.9, vekt 35 %); Dyrevelferd (rett) (bidrag 94.1, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
 Forklaring (kort): Suppen kommer godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Smøret er den eneste ingrediensen fra dyr og trekker dyrevelferden litt ned. Tallene for miljø, dyrevelferd og etikk er svært usikre.
-Forklaring (teknisk): Helse omtrent 86 av 100 (sikkerhet 58 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 67 av 100 (sikkerhet 30 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 94 av 100 (sikkerhet 22 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der smøret står for omtrent 13 % av kaloriene. Etikk omtrent 81 av 100 (sikkerhet 33 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene.
+Forklaring (teknisk): Helse omtrent 86 av 100 (sikkerhet 58 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 67 av 100 (sikkerhet 30 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 94 av 100 (sikkerhet 22 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der smør står for omtrent 13 % av kaloriene. Etikk omtrent 81 av 100 (sikkerhet 33 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene.
 Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt og pepper er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
@@ -126,3 +126,9 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 7. venter på steg 6, 3; hendene er opptatt i omtrent 2–4 min; passer seg selv etterpå
 8. venter på steg 7; hendene er opptatt i omtrent 2–5 min
 9. venter på steg 8; hendene er opptatt i omtrent 3–5 min
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall. Hele suppen har 788 kcal og 1312 g. Delt på 3: 263 kcal og 437 g suppe, en vanlig tallerken. Med en skive brød på 40 g blir måltidet om lag 360 kcal og 477 g, som er innenfor når måltidet veier minst 450 g (nedre grense 340 kcal). 4 porsjoner ville gitt bare 197 kcal og 328 g, og 2 ville gitt 656 g suppe per person, som er mye. Min egen vurdering før appens tall var også 3, med brød. Kontroll: Min egen vurdering før appens tall var også 3, med brød til. 262 kcal og 437 g suppe er en vanlig tallerken når brød hører til. 4 gir for lite suppe.
+- Uklar/uspesifisert mengde (linje 7): Kilden sier «Salt to taste», og trinnene oppgir ingen mengde. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt to taste» og gir ingen mengde, heller ikke i trinnene.
+- Uklar/uspesifisert mengde (linje 8): Kilden sier «Pepper, to taste», og trinnene oppgir ingen mengde. Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper, to taste» og gir ingen mengde, heller ikke i trinnene.
+- Porsjonen er ikke vurdert: Kilden oppgir ikke antall. 788 kcal og 1312 g i alt gir 262 kcal og 437 g per person med 3 porsjoner. Med 40 g brød blir måltidet om lag 360 kcal og 477 g, over 340 kcal som holder når måltidet veier minst 450 g. 4 porsjoner ville gitt 197 kcal før brødet, og 2 ville gitt 656 g suppe. Suppen har belgvekster og om lag 115 g grønnsaker per person, men er lett, så brød må til. Kilden nevner ikke tilbehør. Min egen vurdering før appens tall var også 3, med brød. Kontroll: Likt min egen vurdering: 3 porsjoner, brød må til, og ingen ekstra grønnsaker. Suppe med brød gir ca. 360 kcal og 477 g, som er nok når måltidet veier over 450 g.

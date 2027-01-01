@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Ris, kokebanan og svarte bønner har ingen mengde i kilden og er ikke med i skårene. De utgjør en stor del av måltidet, så kalorier, pris og skårer gjelder bare kjøttsausen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden lar kokken helle av fettet etter at kjøttdeigen er brunet. Skårene regner med alt fettet, så den ferdige retten kan ha litt mindre."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir 6–8 porsjoner, og 7 er midten av intervallet."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden sier bare «black beans» til servering og ikke om de er tørkede eller hermetiske. Stegene varmer dem, så kokken trenger ferdigkokte bønner."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

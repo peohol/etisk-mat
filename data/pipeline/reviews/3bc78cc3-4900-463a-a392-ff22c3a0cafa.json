@@ -1,0 +1,38 @@
+{
+  "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Porsjonen er liten: 450 g kveite på fem gir 90 g fisk per person. Det er kildens tall, og kilden nevner ikke tilbehør. Retten trenger noe ved siden av for å bli en middag."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferden har bare 16 % sikkerhet, og kveite kan være både oppdrettet og vill. Tallet er et grovt anslag."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Fiskekraften mangler dyrevelferdstall, og timiankvistene mangler vekt. Begge betyr lite for skårene, og det står i forklaringen."
+      },
+      {
+        "category": "annet",
+        "detail": "En spiseskje pepper er mye til 450 g fisk. Det er kildens mengde."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Mangler vekt (linje 3)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.1643932801268106 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

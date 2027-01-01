@@ -177,7 +177,22 @@
       ]
     }
   ],
-  "equipment": [],
+  "equipment": [
+    "målebeger",
+    "stor kjele",
+    "kniv",
+    "skjærefjøl",
+    "stor stekepanne",
+    "måleskjeer",
+    "sleiv",
+    "finmasket sil",
+    "stor bolle",
+    "potetstapper",
+    "skje",
+    "tallerken",
+    "matpapir",
+    "stekespade"
+  ],
   "preparationSteps": [
     "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
     "Skjær gulroten og stangsellerien i små terninger."
@@ -203,6 +218,456 @@
     "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
     "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
     "Server burgerne i hamburgerbrød eller uten brød."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 356,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 948,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 4,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 14
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "målebeger",
+        "stor kjele",
+        "kniv",
+        "skjærefjøl",
+        "stor stekepanne",
+        "måleskjeer",
+        "sleiv",
+        "finmasket sil",
+        "stor bolle",
+        "potetstapper",
+        "skje",
+        "tallerken",
+        "matpapir",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "se-over",
+      "order": 2,
+      "kind": "prep",
+      "text": "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges, og hvor lenge de skal koke.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "målebeger"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "kok",
+      "order": 3,
+      "kind": "cook",
+      "text": "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "stor kjele",
+        "målebeger"
+      ],
+      "timer": {
+        "durationSeconds": 1800,
+        "label": "Linser, vanligvis 30–45 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "se-over"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "terning",
+      "order": 4,
+      "kind": "prep",
+      "text": "Skjær gulroten og stangsellerien i små terninger mens linsene koker.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "stek-gronnsaker",
+      "order": 5,
+      "kind": "cook",
+      "text": "Smelt smøret sammen med olivenoljen i en stor stekepanne på middels varme. Stek gulroten og stangsellerien til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "måleskjeer",
+        "sleiv"
+      ],
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Grønnsaker, omtrent 10 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "terning"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 11,
+          "high": 14
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "renn-av",
+      "order": 6,
+      "kind": "wait",
+      "text": "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "finmasket sil"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "kok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "mos",
+      "order": 7,
+      "kind": "combine",
+      "text": "Bland linsene, grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "stor bolle",
+        "måleskjeer",
+        "potetstapper",
+        "skje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "renn-av",
+        "stek-gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "deig",
+      "order": 8,
+      "kind": "combine",
+      "text": "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "stor bolle",
+        "målebeger",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "mos"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "form",
+      "order": 9,
+      "kind": "prep",
+      "text": "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og sett dem i kjøleskapet i minst 60 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "tallerken",
+        "matpapir"
+      ],
+      "timer": {
+        "durationSeconds": 3600,
+        "label": "Burgere i kjøleskapet, minst 60 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "deig"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 10
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek",
+      "order": 10,
+      "kind": "cook",
+      "text": "Stek burgerne i en stor stekepanne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "stekespade"
+      ],
+      "timer": {
+        "durationSeconds": 180,
+        "label": "Burgere, 3–7 minutter på hver side",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "form",
+        "stek-gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 16
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "server",
+      "order": 11,
+      "kind": "serve",
+      "text": "Server burgerne, gjerne i hamburgerbrød.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 14
+        }
+      ],
+      "equipment": [
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
   ],
   "source": {
     "id": "srcmeta-linseburgere-med-gulrot-og-persille",
@@ -230,5 +695,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:30:59.727Z",
-  "updatedAt": "2027-01-01T21:35:08.910Z"
+  "updatedAt": "2027-01-01T23:26:31.194Z"
 }

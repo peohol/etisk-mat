@@ -1,0 +1,132 @@
+{
+  "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+  "issues": [
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-missing_weight-line4",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "ingredientId": "ing-garam-masala",
+      "linePosition": 4,
+      "explanation": "«Garam masala» er ikke med i skårene: mengden er «1,5 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1½ teaspoons garam masala",
+        "sourceLines": [
+          "1½ teaspoons garam masala"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z",
+      "firstFoundAt": "2027-01-01T23:28:38.280Z"
+    },
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-uncertain_edible_weight-line0",
+      "kind": "uncertain_edible_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "ingredientId": "ing-hermetiske-kikerter",
+      "linePosition": 0,
+      "explanation": "Vekten av «Hermetiske kikerter» (896 g) kan være med væsken i boksen. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
+      "context": {
+        "ingredientName": "Hermetiske kikerter",
+        "statedGrams": 896,
+        "sourceLines": [
+          "2 cans (32 ounces) chickpeas, drained"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z",
+      "firstFoundAt": "2027-01-01T23:28:38.280Z"
+    },
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-missing_welfare-line2",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "ingredientId": "ing-kyllingkraft",
+      "linePosition": 2,
+      "explanation": "Ingrediensen på linje 3 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z",
+      "context": {
+        "sourceLines": [
+          "1 cup low-sodium chicken broth"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:38.280Z"
+    },
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-missing_price-line6",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "ingredientId": "ing-eplejuicekonsentrat",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z",
+      "context": {
+        "sourceLines": [
+          "2 tablespoons frozen apple juice concentrate"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:38.280Z"
+    },
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-composite_ingredient-line3",
+      "kind": "composite_ingredient",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "ingredientId": "ing-salsa",
+      "linePosition": 3,
+      "explanation": "Ingrediensen «Salsa» finnes som en egen oppskrift («Salsa»). Vurder å flette den inn som underoppskrift i stedet for å behandle den som én ingrediens, slik at skår beregnes fra de underliggende ingrediensene.",
+      "context": {
+        "ingredientName": "Salsa",
+        "matchedRecipeTitle": "Salsa",
+        "matchedRecipeId": "recipe-salsa",
+        "sourceLines": [
+          "½ cup prepared salsa"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z",
+      "firstFoundAt": "2027-01-01T23:28:38.280Z"
+    },
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 2 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 6,
+        "resolvedLines": 6,
+        "unresolvedMassLines": 2
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z"
+    },
+    {
+      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:38.280Z"
+    }
+  ]
+}

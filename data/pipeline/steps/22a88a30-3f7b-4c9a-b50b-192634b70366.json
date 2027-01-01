@@ -1,0 +1,392 @@
+{
+  "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 178,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 59,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 11,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle",
+          "målebeger",
+          "måleskjeer",
+          "skje",
+          "liten skål",
+          "fat",
+          "tallerken",
+          "stor stekepanne",
+          "sleiv",
+          "steketermometer",
+          "stekepanne med slippbelegg",
+          "stekespade",
+          "gaffel"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "saus",
+        "order": 2,
+        "kind": "combine",
+        "text": "Finhakk kapersen, og rør den sammen med rødvinen og tomatpureen i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle",
+          "målebeger",
+          "måleskjeer",
+          "skje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "hvitlok",
+        "order": 3,
+        "kind": "prep",
+        "text": "Finhakk hvitløken, og ha den i en liten skål.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "liten skål"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "krydder",
+        "order": 4,
+        "kind": "prep",
+        "text": "Bland rosmarinen, timianen, sitronpepperet, salt og pepper på et fat. Ha hvetemel på en tallerken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "fat",
+          "tallerken",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "laks",
+        "order": 5,
+        "kind": "prep",
+        "text": "Gni laksen med 1 ss av olivenoljen, og trykk krydderet inn i fisken. Vend den i hvetemelet på alle sider, og legg den tilbake på fatet. Vask hendene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "fat",
+          "tallerken",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "krydder"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 8
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek-hvitlok",
+        "order": 6,
+        "kind": "cook",
+        "text": "Varm resten av olivenoljen på middels høy varme i en stekepanne som er stor nok til all laksen. Stek hvitløken til den er gyllen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "hvitlok",
+          "saus",
+          "laks"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "hold-saus",
+        "order": 7,
+        "kind": "cook",
+        "text": "Hell rødvinsblandingen over hvitløken, og skru ned varmen. Hold sausen på 63 °C. Mål med et steketermometer.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "steketermometer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "stek-hvitlok",
+          "saus"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 7
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "brun",
+        "order": 8,
+        "kind": "cook",
+        "text": "Varm en stekepanne med slippbelegg på høy varme. Legg i halvparten av laksen med skinnsiden opp, og brun den på alle sider. Gjør det samme med resten.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stekepanne med slippbelegg",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "laks",
+          "hold-saus"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 14
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "trekk",
+        "order": 9,
+        "kind": "cook",
+        "text": "Legg all laksen i sausen, og la den trekke til den er rosa tvers igjennom og flaker seg lett. Server med en gang.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "stekespade",
+          "gaffel"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "brun",
+          "hold-saus"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
+    ],
+    "confidence": 0.85,
+    "status": "needs_review"
+  }
+}
