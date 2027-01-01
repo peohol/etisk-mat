@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 export const Id = z.string().min(1).describe("Stabil identifikator");
 
-/** Streng UUID – ekte produksjons-ID for lagrede data. */
+/** UUID – ekte produksjons-ID for lagrede data. `guid`, fordi zods `uuid` avviser id-er uten gyldig versjonssiffer. */
 export const Uuid = z.guid();
 
 /** Produksjons-ID = UUID. Bruk denne der kun ekte UUID skal godtas. */
