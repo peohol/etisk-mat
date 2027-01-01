@@ -678,5 +678,93 @@
     "canonicalName": "Safran",
     "category": "krydder_urter",
     "rationale": "Auto-hentet fra Matvaretabellen («Safran, tørket», matvarekode 06.189). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.167",
+    "ingredientId": "ing-mvt-torket-persille",
+    "slug": "torket-persille",
+    "canonicalName": "Tørket persille",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Persille, tørket», matvarekode 06.167). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.218",
+    "ingredientId": "ing-mvt-worcestersaus",
+    "slug": "worcestersaus",
+    "canonicalName": "Worcestersaus",
+    "category": "sauser_smakstilsetninger",
+    "rationale": "Auto-hentet fra Matvaretabellen («Worcestersaus», matvarekode 10.218). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "08.234",
+    "ingredientId": "ing-mvt-peanottolje",
+    "slug": "peanottolje",
+    "canonicalName": "Peanøttolje",
+    "category": "fett_olje",
+    "rationale": "Auto-hentet fra Matvaretabellen («Peanøttolje», matvarekode 08.234). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.113",
+    "ingredientId": "ing-mvt-varlok",
+    "slug": "varlok",
+    "canonicalName": "Vårløk",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Vårløk, rå», matvarekode 06.113). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.171",
+    "ingredientId": "ing-mvt-timian",
+    "slug": "timian",
+    "canonicalName": "Timian",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Timian, rå», matvarekode 06.171). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "12.119",
+    "ingredientId": "ing-mvt-rodvinseddik",
+    "slug": "rodvinseddik",
+    "canonicalName": "Rødvinseddik",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Rødvinseddik», matvarekode 12.119). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.623",
+    "ingredientId": "ing-mvt-kokebanan",
+    "slug": "kokebanan",
+    "canonicalName": "Kokebanan",
+    "category": "frukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kokebanan, melbanan, plantain, rå», matvarekode 06.623). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.168",
+    "ingredientId": "ing-mvt-rosmarin",
+    "slug": "rosmarin",
+    "canonicalName": "Rosmarin",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Rosmarin, rå», matvarekode 06.168). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.157",
+    "ingredientId": "ing-mvt-kardemomme",
+    "slug": "kardemomme",
+    "canonicalName": "Kardemomme",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kardemomme, malt», matvarekode 06.157). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "01.108",
+    "ingredientId": "ing-mvt-kaffeflote",
+    "slug": "kaffeflote",
+    "canonicalName": "Kaffefløte",
+    "category": "meieri",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kaffefløte, 10 % fett», matvarekode 01.108). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.155",
+    "ingredientId": "ing-mvt-ingefaer-malt",
+    "slug": "ingefaer-malt",
+    "canonicalName": "Ingefær, malt",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Ingefær, malt», matvarekode 06.155). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

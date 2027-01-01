@@ -1,0 +1,12 @@
+{
+  "id": "ing-rokt-laks",
+  "canonicalName": "Røkt laks",
+  "slug": "rokt-laks",
+  "category": "fisk_skalldyr",
+  "description": "Kanoniseringsforbehold: Kilden sier ikke om laksen er varmrøkt eller kaldrøkt.",
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-01T21:36:00.193Z",
+  "updatedAt": "2027-01-01T21:36:00.193Z"
+}

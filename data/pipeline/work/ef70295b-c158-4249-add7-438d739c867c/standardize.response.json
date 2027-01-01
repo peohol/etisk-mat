@@ -1,0 +1,195 @@
+{
+  "id": "recipe-sursot-fiskeform-med-paprika-og-tomat",
+  "title": "Sursøt fiskeform med paprika og tomat",
+  "slug": "sursot-fiskeform-med-paprika-og-tomat",
+  "description": "Hvit fisk bakt i lag med stekt løk, paprika og tomat, dekket med en sursøt saus av sitron, tomatpuré og gurkemeie.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-sitronsaft",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ cup lemon juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomatpure",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "med topp",
+      "sourceLines": [
+        "1 heaping tbsp tomato paste"
+      ]
+    },
+    {
+      "ingredientId": "ing-sukker",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 tbsp sugar"
+      ]
+    },
+    {
+      "ingredientId": "ing-gurkemeie",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp turmeric"
+      ]
+    },
+    {
+      "ingredientId": "ing-matolje",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2–3 tbsp vegetable oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "form": "i skiver",
+      "note": "middels store",
+      "sourceLines": [
+        "2–3 medium onions, sliced to make 1 cup"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "i skiver",
+      "sourceLines": [
+        "2 green bell peppers, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "sourceLines": [
+        "1 chile pepper, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 6,
+      "displayUnit": "stk",
+      "form": "i skiver",
+      "note": "middels store",
+      "sourceLines": [
+        "6 medium tomatoes, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "form": "i tynne skiver",
+      "countedUnit": "fedd",
+      "sourceLines": [
+        "2–3 garlic cloves, thinly sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-torsk",
+      "displayQuantity": 700,
+      "displayUnit": "g",
+      "canonicalQuantity": 700,
+      "canonicalUnit": "g",
+      "form": "filet",
+      "note": "eller en annen hvit fisk, som hyse eller lysing",
+      "sourceLines": [
+        "500–700 g white fish fillet (e.g., cod, haddock, hake, pollock)"
+      ]
+    },
+    {
+      "ingredientId": "ing-persille",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "condition": "fersk",
+      "note": "eller koriander",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "2 Tbsp finely-chopped parsley or cilantro sprig (optional)"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Rør sitronsaft, tomatpuré, sukker og gurkemeie til en glatt saus.",
+    "Skjær løken, paprikaen og tomatene i skiver, og hvitløken i tynne skiver. Finhakk chilien og persillen."
+  ],
+  "cookingSteps": [
+    "Sett ovnen på 180 °C.",
+    "Varm oljen i en stor gryte, og stek løken til den er gyllen og begynner å slippe væske. Løft den over i en ildfast form med en hullsleiv.",
+    "Stek paprikaen og chilien i den samme oljen i 2 minutter, eller til de er myke. Legg dem over løken med hullsleiven.",
+    "Legg halvparten av tomatskivene over paprikaen. Fordel hvitløken på toppen, og strø over halvparten av saltet og pepperen.",
+    "Stek torsken i den samme oljen i 1 minutt. Legg den over tomatene, og strø over resten av saltet og pepperen.",
+    "Legg resten av tomatskivene over torsken, og fordel sausen på toppen.",
+    "Dekk formen med folie, og stek i 20 minutter. Ta av folien, og stek i 10 minutter til, eller til fisken flaker seg lett.",
+    "Strø over persillen hvis du bruker den, og server med en gang."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Rør sitronsaft, tomatpuré, sukker og gurkemeie til en glatt saus.",
+    "Skjær løken, paprikaen og tomatene i skiver, og hvitløken i tynne skiver. Finhakk chilien og persillen.",
+    "Sett ovnen på 180 °C.",
+    "Varm oljen i en stor gryte, og stek løken til den er gyllen og begynner å slippe væske. Løft den over i en ildfast form med en hullsleiv.",
+    "Stek paprikaen og chilien i den samme oljen i 2 minutter, eller til de er myke. Legg dem over løken med hullsleiven.",
+    "Legg halvparten av tomatskivene over paprikaen. Fordel hvitløken på toppen, og strø over halvparten av saltet og pepperen.",
+    "Stek torsken i den samme oljen i 1 minutt. Legg den over tomatene, og strø over resten av saltet og pepperen.",
+    "Legg resten av tomatskivene over torsken, og fordel sausen på toppen.",
+    "Dekk formen med folie, og stek i 20 minutter. Ta av folien, og stek i 10 minutter til, eller til fisken flaker seg lett.",
+    "Strø over persillen hvis du bruker den, og server med en gang."
+  ]
+}

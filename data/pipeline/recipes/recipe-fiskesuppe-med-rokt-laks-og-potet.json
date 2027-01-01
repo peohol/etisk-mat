@@ -1,0 +1,188 @@
+{
+  "recipe": {
+    "id": "recipe-fiskesuppe-med-rokt-laks-og-potet",
+    "title": "Fiskesuppe med røkt laks og potet",
+    "slug": "fiskesuppe-med-rokt-laks-og-potet",
+    "description": "Melkebasert suppe på fiskekraft med røkt laks, gulrot, stangselleri og most potet som jevning.",
+    "servings": 10,
+    "servingsNotInSource": true,
+    "portions": {
+      "source": {}
+    },
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-rapsolje",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "eller druekjerneolje eller saflorolje",
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp grape seed/safflower/canola oil"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "2 onions, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-stangselleri",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "countedUnit": "stilk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "4 celery stalks, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-gulrot",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "2 carrots, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-estragon",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "condition": "tørket",
+        "sourceLines": [
+          "1 tsp dried tarragon"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-potet",
+        "displayQuantity": 3,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "kokt og most",
+        "sourceLines": [
+          "3 potatoes, boiled and smashed"
+        ]
+      },
+      {
+        "ingredientId": "ing-rokt-laks",
+        "displayQuantity": 224,
+        "displayUnit": "g",
+        "canonicalQuantity": 224,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "i små biter",
+        "sourceLines": [
+          "8 ounces smoked salmon, crumbled"
+        ]
+      },
+      {
+        "ingredientId": "ing-fiskekraft",
+        "displayQuantity": 1893,
+        "displayUnit": "ml",
+        "canonicalQuantity": 1893,
+        "canonicalUnit": "ml",
+        "note": "gjerne av laks",
+        "optional": false,
+        "sourceLines": [
+          "½ gallon salmon/fish stock"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-melk",
+        "displayQuantity": 1893,
+        "displayUnit": "ml",
+        "canonicalQuantity": 1893,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "½ gallon milk"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tbsp black pepper"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Kok potetene møre, og mos dem.",
+      "Hakk løken, stangsellerien og gulrøttene, og del den røkte laksen i små biter."
+    ],
+    "cookingSteps": [
+      "Varm rapsoljen i en stor gryte på middels varme. Stek gulrot, løk og stangselleri under omrøring til løken er blank.",
+      "Ha i estragon og fiskekraft, og skrap løs det som sitter fast i bunnen.",
+      "Rør inn de moste potetene og den røkte laksen, og la suppen koke opp til den småkoker. Rør hele tiden.",
+      "Rør inn melken og pepperen, og server."
+    ],
+    "steps": [
+      "Kok potetene møre, og mos dem.",
+      "Hakk løken, stangsellerien og gulrøttene, og del den røkte laksen i små biter.",
+      "Varm rapsoljen i en stor gryte på middels varme. Stek gulrot, løk og stangselleri under omrøring til løken er blank.",
+      "Ha i estragon og fiskekraft, og skrap løs det som sitter fast i bunnen.",
+      "Rør inn de moste potetene og den røkte laksen, og la suppen koke opp til den småkoker. Rør hele tiden.",
+      "Rør inn melken og pepperen, og server."
+    ],
+    "source": {
+      "id": "srcmeta-fiskesuppe-med-rokt-laks-og-potet",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Smoked Salmon Chowder",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Smoked_Salmon_Chowder",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T21:27:58.361Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T21:31:04.160Z",
+    "updatedAt": "2027-01-01T21:36:00.193Z"
+  },
+  "sourceIngredientLines": [
+    "2 tbsp grape seed/safflower/canola oil",
+    "2 onions, chopped",
+    "4 celery stalks, chopped",
+    "2 carrots, chopped",
+    "1 tsp dried tarragon",
+    "3 potatoes, boiled and smashed",
+    "8 ounces smoked salmon, crumbled",
+    "½ gallon salmon/fish stock",
+    "½ gallon milk",
+    "1 tbsp black pepper"
+  ],
+  "candidateId": "3018bf96-4359-468a-ba77-7b44ca0dc19c"
+}

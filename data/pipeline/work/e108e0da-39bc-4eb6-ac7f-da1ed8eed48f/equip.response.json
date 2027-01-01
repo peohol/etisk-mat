@@ -1,0 +1,340 @@
+{
+  "steps": [
+    {
+      "id": "blotlegg",
+      "kind": "wait",
+      "text": "Se over linsene, og plukk bort småstein. Legg dem i en bolle med rikelig vann, og la dem ligge i minst en time.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "bolle",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 3600,
+        "label": "Linser i vann, minst en time",
+        "optional": true
+      },
+      "order": 0
+    },
+    {
+      "id": "ris",
+      "kind": "prep",
+      "text": "Skyll risen i en finmasket sil, og la den renne av.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "finmasket sil",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 1
+    },
+    {
+      "id": "gronnsaker",
+      "kind": "prep",
+      "text": "Skjær løken i skiver, og hakk eventuelt gulrot og stangselleri. Ha alt i en annen bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 2
+    },
+    {
+      "id": "krydder",
+      "kind": "prep",
+      "text": "Finhakk hvitløken hvis du bruker den, og ha den i en liten skål. Ha i spisskummen og eventuelt chili, kanelstang og kardemomme.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten skål",
+        "måleskjeer"
+      ],
+      "dependsOn": [
+        "gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 3
+    },
+    {
+      "id": "avrenn",
+      "kind": "prep",
+      "text": "Hell linsene i et dørslag, og la dem renne av. Mål opp vannet til gryten i et målebeger.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "målebeger"
+      ],
+      "dependsOn": [
+        "blotlegg"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 4
+    },
+    {
+      "id": "stek",
+      "kind": "cook",
+      "text": "Varm olivenoljen i en stor gryte. Stek løken og eventuell gulrot og stangselleri i et minutt eller to.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "måleskjeer",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "gronnsaker",
+        "ris",
+        "krydder",
+        "avrenn"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 5
+    },
+    {
+      "id": "stek-ris",
+      "kind": "cook",
+      "text": "Rør inn risen. Stek den gjerne med en kort stund, men pass på at den ikke brenner seg.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "stek",
+        "ris"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 6
+    },
+    {
+      "id": "kok-opp",
+      "kind": "cook",
+      "text": "Tilsett linsene, hvitløken, krydderet og vannet, og kok opp.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "stek-ris",
+        "avrenn",
+        "krydder"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 7
+    },
+    {
+      "id": "smakoke",
+      "kind": "cook",
+      "text": "Legg på lokk, og la gryten småkoke i 40 minutter til 1 time, til risen og linsene er møre. Se til den av og til, og spe med litt vann hvis den blir tørr. Den skal ha litt væske igjen, men ikke være tynn som en suppe.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "lokk",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "kok-opp"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 2400,
+        "label": "Gryten, 40 minutter til 1 time",
+        "optional": true
+      },
+      "order": 8
+    },
+    {
+      "id": "server",
+      "kind": "serve",
+      "text": "Ta ut kanelstangen og kardemommen hvis du brukte dem. Smak til med salt og pepper, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "skje",
+        "2 dype tallerkener",
+        "øse"
+      ],
+      "dependsOn": [
+        "smakoke"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 9
+    }
+  ],
+  "confidence": 0.8,
+  "status": "needs_review"
+}

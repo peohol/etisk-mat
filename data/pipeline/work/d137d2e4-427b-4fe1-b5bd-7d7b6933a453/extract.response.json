@@ -1,0 +1,25 @@
+{
+  "title": "Cookbook:Spicy Chickpea Soup",
+  "language": "en",
+  "ingredientLines": [
+    "2 cans (32 ounces) chickpeas, drained",
+    "1 can (14 ounces) light coconut milk",
+    "1 cup low-sodium chicken broth",
+    "½ cup prepared salsa",
+    "1½ teaspoons garam masala",
+    "1 teaspoon ground ginger",
+    "2 tablespoons frozen apple juice concentrate",
+    "¼ cup packed cilantro leaves"
+  ],
+  "steps": [
+    "Purée all ingredients in a blender until smooth.",
+    "Heat in a large saucepan or Dutch oven, and bring to a simmer.",
+    "Simmer, stirring often, 4–5 minutes, to blend flavors."
+  ],
+  "servings": 4,
+  "servingsText": "servings=4",
+  "totalTimeMinutes": 20,
+  "totalTimeText": "time=20 minutes",
+  "category": "Soup recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Chickpea_Soup"
+}

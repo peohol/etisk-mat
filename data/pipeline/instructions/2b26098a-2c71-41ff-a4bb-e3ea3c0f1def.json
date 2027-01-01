@@ -1,0 +1,19 @@
+{
+  "candidateId": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
+  "instructions": [
+    {
+      "issueId": "issue-2b26098a-2c71-41ff-a4bb-e3ea3c0f1def-missing_weight-line7",
+      "action": "requeue",
+      "instruction": "Mynte har nå en kildebelagt vekt fra USDA (peppermynte, 2 tbsp = 3,2 g, PR 1105 er på main). 1 ss hakket mynte veier da 1,6 g. Mengden i kilden, «1 Tbsp chopped mint», er uendret. Kontroll: Vekten for mynte er på main (PR 1105, 07cefc4a), kontrollert: 2 tbsp = 3,2 g gir 1,62 g for 1 ss. Kildens mengde er uendret, så en ny kjøring er riktig løsning.",
+      "context": "Mangler vekt (linje 8)",
+      "recordedAt": "2027-01-01T20:50:04.463+00:00"
+    },
+    {
+      "issueId": "issue-2b26098a-2c71-41ff-a4bb-e3ea3c0f1def-ill_defined_quantity-line9",
+      "action": "remove",
+      "instruction": "Kildens ingrediensliste har ingen olje. Oljen er hentet fra trinnet «Place fillets on an oiled baking pan» og brukes bare til å smøre formen. Ingen regel gir en mengde: regelen om fett i ovnen gjelder uttrykkelig ikke fett til å smøre formen, og olje til en form gir heller ingen sak om manglende ingrediens (ADR 20261226-csfr). Steget sier fortsatt at formen skal smøres med matolje. Det som følger med fisken, er noen få gram. Marinaden har dessuten sesamolje og kokosmelk, som regnes med. Kontroll: Kildens ingrediensliste har ingen olje; den står bare i «Place fillets on an oiled baking pan». Ingen regel gir en mengde for fett til å smøre en form, og andre oppskrifter fører det heller ikke som ingrediens. Skårene endres ikke. Vilkår: steget må fortsatt si at formen smøres. Sjekkes etter ny kjøring.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2027-01-01T20:50:20.97+00:00"
+    }
+  ]
+}

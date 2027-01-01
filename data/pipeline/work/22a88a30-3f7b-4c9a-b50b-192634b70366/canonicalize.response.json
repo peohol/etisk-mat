@@ -1,0 +1,97 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-laks",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-laks",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-rodvin",
+      "decision": "create_new",
+      "proposedNameNb": "Rødvin",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Ikke samme vare som hvitvin eller sherry."
+    },
+    {
+      "recipeIngredientId": "ing-tomatpure",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-kapers",
+      "decision": "create_new",
+      "proposedNameNb": "Kapers",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Syltede blomsterknopper. Finnes ikke blant kandidatene."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Svart pepper er vanlig pepper."
+    },
+    {
+      "recipeIngredientId": "ing-hvetemel",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvetemel",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«Flour» uten nærmere angivelse er hvetemel."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-rosmarin",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rosmarin",
+      "mergeConfidence": 1,
+      "mergeReason": "Fersk rosmarin."
+    },
+    {
+      "recipeIngredientId": "ing-timian",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-timian",
+      "mergeConfidence": 1,
+      "mergeReason": "Fersk timian."
+    },
+    {
+      "recipeIngredientId": "ing-sitronpepper",
+      "decision": "create_new",
+      "proposedNameNb": "Sitronpepper",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Krydderblanding av pepper, sitron og ofte salt. Ikke samme vare som pepper."
+    }
+  ]
+}

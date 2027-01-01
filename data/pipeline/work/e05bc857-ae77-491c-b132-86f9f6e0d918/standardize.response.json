@@ -1,0 +1,195 @@
+{
+  "id": "recipe-linseburgere-med-gulrot-og-persille",
+  "title": "Linseburgere med gulrot og persille",
+  "slug": "linseburgere-med-gulrot-og-persille",
+  "description": "Burgere av kokte, grovmoste linser med stekt gulrot og stangselleri, bundet med egg og brødsmuler.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-linser",
+      "displayQuantity": 356,
+      "displayUnit": "ml",
+      "canonicalQuantity": 356,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "sourceLines": [
+        "1½ cups dried lentils, picked through"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 948,
+      "displayUnit": "ml",
+      "canonicalQuantity": 948,
+      "canonicalUnit": "ml",
+      "note": "eller grønnsakskraft",
+      "sourceLines": [
+        "3–4 cups water or vegetable stock"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlokssalt",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp garlic salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-smor",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp butter"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-gulrot",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "i små terninger",
+      "note": "middels til stor",
+      "sourceLines": [
+        "1 medium to large carrot, finely diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-stangselleri",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "i små terninger",
+      "countedUnit": "stilk",
+      "sourceLines": [
+        "1 stalk celery, finely diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-torket-lok",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "condition": "tørket",
+      "sourceLines": [
+        "2 tbsp minced onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-persille",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "sourceLines": [
+        "4 tbsp dried parsley"
+      ]
+    },
+    {
+      "ingredientId": "ing-worcestersaus",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1–2 tbsp Worcestershire sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "sourceLines": [
+        "2 whole eggs"
+      ]
+    },
+    {
+      "ingredientId": "ing-brodsmuler",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "start med litt, og ta mer ved behov",
+      "sourceLines": [
+        "¼–1 cup plain or Italian bread crumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-hamburgerbrod",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "a bun"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
+    "Skjær gulroten og stangsellerien i små terninger."
+  ],
+  "cookingSteps": [
+    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem etter anvisningen på pakken, vanligvis 30–45 minutter.",
+    "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
+    "Stek gulroten og stangsellerien i smøret og olivenoljen på middels varme til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
+    "Bland linsene med grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+    "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
+    "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+    "Server burgerne i hamburgerbrød eller uten brød."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "tags": [],
+  "steps": [
+    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
+    "Skjær gulroten og stangsellerien i små terninger.",
+    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem etter anvisningen på pakken, vanligvis 30–45 minutter.",
+    "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
+    "Stek gulroten og stangsellerien i smøret og olivenoljen på middels varme til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
+    "Bland linsene med grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+    "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
+    "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+    "Server burgerne i hamburgerbrød eller uten brød."
+  ]
+}

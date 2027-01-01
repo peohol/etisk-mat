@@ -1,0 +1,20 @@
+{
+  "id": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Chickpea_Soup",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:spicy_chickpea_soup",
+  "recipeId": "recipe-krydret-kikertsuppe-med-kokos",
+  "submissionId": "96703177-aa89-50d3-83a3-53b3f5c02c23",
+  "sourceTitle": "Cookbook:Spicy Chickpea Soup",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838926239-5fff10e6-b76b-4e79-8dcc-9a00c7fa731b",
+    "run-1798839068016-df16246a-73ca-46df-82cf-0ec7823eee0e",
+    "run-1798839176023-1fe39a77-7226-4a4c-9f79-a3c03fc28efc",
+    "run-1798839385639-ce78319a-fca7-418b-ac45-1f4a8b4fd9c7"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kyllingkraft, Garam masala, Eplejuicekonsentrat mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T21:28:00.641Z",
+  "statusChangedAt": "2027-01-01T21:36:40.155Z"
+}

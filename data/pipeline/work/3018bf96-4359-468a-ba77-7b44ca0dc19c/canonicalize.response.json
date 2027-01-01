@@ -1,0 +1,84 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-rapsolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rapsolje",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Canola oil er rapsolje, ett av de tre alternativene i kilden."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Vanlig løk."
+    },
+    {
+      "recipeIngredientId": "ing-stangselleri",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-stangselleri",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-estragon",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-estragon",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme krydder."
+    },
+    {
+      "recipeIngredientId": "ing-potet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-potet",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-rokt-laks",
+      "decision": "create_new",
+      "proposedNameNb": "Røkt laks",
+      "categories": [
+        "fisk_skalldyr"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Røkt laks er saltet og har et helt annet saltinnhold enn rå laks.",
+      "stateNormalization": "røkt",
+      "aliasesToAdd": [
+        "røkelaks"
+      ],
+      "reviewFlags": [
+        "Kilden sier ikke om laksen er varmrøkt eller kaldrøkt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-fiskekraft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-fiskekraft",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-melk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-melk",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Svart pepper er vanlig pepper."
+    }
+  ]
+}

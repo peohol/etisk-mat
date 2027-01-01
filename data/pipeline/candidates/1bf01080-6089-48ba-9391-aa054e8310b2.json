@@ -1,0 +1,20 @@
+{
+  "id": "1bf01080-6089-48ba-9391-aa054e8310b2",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Paprika_and_Cream",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_with_paprika_and_cream",
+  "recipeId": "recipe-ovnsbakt-kylling-med-paprika-og-flote",
+  "submissionId": "730e707b-3d7b-5dcb-9cb5-236a164c76bf",
+  "sourceTitle": "Cookbook:Chicken with Paprika and Cream",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838926276-3bdba6fd-2b61-4e7a-8575-bd07470cab72",
+    "run-1798839067731-cfd59905-9f3c-4ec2-846d-69e201e28cf0",
+    "run-1798839173811-281d183b-3082-42d2-8a95-7c1ed76e5a49",
+    "run-1798839377054-21db7231-58be-4679-923e-4264b70862ba"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Smelteost mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T21:27:58.429Z",
+  "statusChangedAt": "2027-01-01T21:36:39.813Z"
+}

@@ -181,6 +181,12 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mangler vekt (linje 8): Mynte har nå en kildebelagt vekt fra USDA (peppermynte, 2 tbsp = 3,2 g, PR 1105 er på main). 1 ss hakket mynte veier da 1,6 g. Mengden i kilden, «1 Tbsp chopped mint», er uendret. Kontroll: Vekten for mynte er på main (PR 1105, 07cefc4a), kontrollert: 2 tbsp = 3,2 g gir 1,62 g for 1 ss. Kildens mengde er uendret, så en ny kjøring er riktig løsning.
+- Uklar/uspesifisert mengde (linje 10): Kildens ingrediensliste har ingen olje. Oljen er hentet fra trinnet «Place fillets on an oiled baking pan» og brukes bare til å smøre formen. Ingen regel gir en mengde: regelen om fett i ovnen gjelder uttrykkelig ikke fett til å smøre formen, og olje til en form gir heller ingen sak om manglende ingrediens (ADR 20261226-csfr). Steget sier fortsatt at formen skal smøres med matolje. Det som følger med fisken, er noen få gram. Marinaden har dessuten sesamolje og kokosmelk, som regnes med. Kontroll: Kildens ingrediensliste har ingen olje; den står bare i «Place fillets on an oiled baking pan». Ingen regel gir en mengde for fett til å smøre en form, og andre oppskrifter fører det heller ikke som ingrediens. Skårene endres ikke. Vilkår: steget må fortsatt si at formen smøres. Sjekkes etter ny kjøring.
+
 ## Oppskrift: Ovnsbakt torsk med kokos, ingefær og mynte
 Ingredienser (posisjon i klammer):
   [0] 118.5 ml kokosmelk
@@ -192,7 +198,9 @@ Ingredienser (posisjon i klammer):
   [6] 5 filet torsk (eller en annen hvit fisk)
   [7] 1 ss fersk hakket mynte (til pynt)
   [8] 1 ss kokosflak (til pynt)
-  [9] rapsolje til å smøre formen med
+
+Tatt ut av oppskriften: Rapsolje. Fremgangsmåten under kan fortsatt
+nevne dem. Utelat dem fra alle steg, og la resten av steget stå.
 
 Fremgangsmåte (fritekst):
   1. Finhakk ingefæren, og hakk mynten.

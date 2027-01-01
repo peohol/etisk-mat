@@ -1,0 +1,181 @@
+{
+  "id": "recipe-linser-og-brun-ris-med-spisskummen",
+  "title": "Linser og brun ris med spisskummen",
+  "slug": "linser-og-brun-ris-med-spisskummen",
+  "description": "Libanesisk gryte der brune linser og brun ris kokes sammen med stekt løk og spisskummen.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-brune-linser",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "note": "bløtlagt i minst en time",
+      "sourceLines": [
+        "½ cup brown lentils, soaked an hour or more"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "form": "i skiver",
+      "sourceLines": [
+        "½ cup onion, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-gulrot",
+      "unspecifiedQuantity": true,
+      "note": "litt",
+      "form": "hakket",
+      "optional": true,
+      "sourceLines": [
+        "A little chopped carrot, celery, etc. (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-stangselleri",
+      "unspecifiedQuantity": true,
+      "note": "litt",
+      "form": "hakket",
+      "optional": true,
+      "sourceLines": [
+        "A little chopped carrot, celery, etc. (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 tablespoons olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-brun-ris",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "condition": "tørr",
+      "note": "langkornet, skylt",
+      "sourceLines": [
+        "½ cup long grain brown rice, rinsed"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 711,
+      "displayUnit": "ml",
+      "canonicalQuantity": 711,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "3 cups water"
+      ]
+    },
+    {
+      "ingredientId": "ing-spisskummen",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "note": "hel eller malt",
+      "sourceLines": [
+        "½ teaspoon whole or ground cumin"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "unspecifiedQuantity": true,
+      "form": "finhakket",
+      "optional": true,
+      "sourceLines": [
+        "Minced garlic (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "unspecifiedQuantity": true,
+      "condition": "tørket",
+      "optional": true,
+      "sourceLines": [
+        "Dried chile pepper (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-kanelstang",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "optional": true,
+      "sourceLines": [
+        "½ cinnamon stick (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-kardemomme",
+      "unspecifiedQuantity": true,
+      "note": "noen få hele kapsler",
+      "form": "hel",
+      "optional": true,
+      "sourceLines": [
+        "A few cardamom pods (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Se over linsene, og plukk bort småstein. Bløtlegg dem, og hell av vannet før koking.",
+    "Skyll risen. Skjær løken i skiver, og hakk gulroten, stangsellerien og hvitløken hvis du bruker dem."
+  ],
+  "cookingSteps": [
+    "Stek løken, gulroten og stangsellerien i olivenoljen i en gryte i et minutt eller to. Stek gjerne risen med en kort stund, men pass på at den ikke brenner seg.",
+    "Ha i linsene, vannet, spisskummenen, hvitløken, chilien, kanelstangen og kardemommen, og kok opp.",
+    "La gryten småkoke under lokk i 40 minutter til 1 time, til risen og linsene er møre. Se til den av og til, og spe med vann ved behov. Den skal ha litt væske igjen, men ikke være tynn som en suppe.",
+    "Smak til med salt og pepper."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett",
+      "risrett"
+    ]
+  },
+  "tags": [
+    "libanesisk"
+  ],
+  "steps": [
+    "Se over linsene, og plukk bort småstein. Bløtlegg dem, og hell av vannet før koking.",
+    "Skyll risen. Skjær løken i skiver, og hakk gulroten, stangsellerien og hvitløken hvis du bruker dem.",
+    "Stek løken, gulroten og stangsellerien i olivenoljen i en gryte i et minutt eller to. Stek gjerne risen med en kort stund, men pass på at den ikke brenner seg.",
+    "Ha i linsene, vannet, spisskummenen, hvitløken, chilien, kanelstangen og kardemommen, og kok opp.",
+    "La gryten småkoke under lokk i 40 minutter til 1 time, til risen og linsene er møre. Se til den av og til, og spe med vann ved behov. Den skal ha litt væske igjen, men ikke være tynn som en suppe.",
+    "Smak til med salt og pepper."
+  ]
+}

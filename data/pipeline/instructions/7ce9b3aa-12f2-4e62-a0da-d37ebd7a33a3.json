@@ -1,0 +1,33 @@
+{
+  "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+  "instructions": [
+    {
+      "issueId": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-ill_defined_quantity-line5",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Seasonings to taste (e.g. garlic powder …)», altså etter smak og uten tall. Hvitløkspulver er tørket krydder, og regelen om krydder uten mengde gjelder. Kontroll: Kilden: «Seasonings to taste (e.g. garlic powder, lemon pepper, allspice, etc.)». Ingen mengde for hvitløkspulver, heller ikke i stegene. Regel 1170f1de gjelder.",
+      "context": "Uklar/uspesifisert mengde (linje 6)",
+      "recordedAt": "2027-01-01T20:49:23.194+00:00"
+    },
+    {
+      "issueId": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-uncertain_ingredient_match-line6",
+      "action": "choose_match",
+      "instruction": "Kilden: «cooking spray» til å steke kalkunkjøttdeigen. Matoljespray er matolje på sprayflaske, vanligvis rapsolje. Solsikkeolje og olivenolje er vurdert, men kilden navngir ingen olje, og resten av oljen i oppskriften er også ført som rapsolje. Kontroll: Kilden sier «cooking spray» uten å navngi oljen. Spray er nøytral matolje, og rapsolje er den vanlige i Norge. Samme valg som for «vegetable oil» ellers i retten.",
+      "context": "Usikker ingrediens-match (linje 7)",
+      "recordedAt": "2027-01-01T20:49:24.242+00:00"
+    },
+    {
+      "issueId": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-ill_defined_quantity-line6",
+      "action": "set_quantity",
+      "instruction": "Sendt likt på nytt, fordi en annen sak på retten ble godkjent imens. Kilden sier bare «cooking spray», uten mengde. Kalkunkjøttdeigen stekes i sprayen, og regelen om stekefett gir 3 g per 100 g: 560 g × 3 % ÷ 0,99 = 17 g rapsolje. Tomatene tilsettes etterpå. Den andre oljen (28 g) går i en annen panne sammen med risen. En spray gir trolig mindre fett, så tallet er heller høyt enn lavt. Kontroll: Lest stegene: bare kalkunen stekes i sprayen. Oljen på 28 g går i woken med risen, og kalkunen blandes i først når den er ferdig stekt, så fettet regnes ikke dobbelt. 560 × 3 % ÷ 0,99 = 17 g. Kilden oppgir ingen mengde, og regel ede46865 har ikke noe unntak for spray. Tallet er trolig for høyt (ca. 38 kcal per porsjon), men helseskåren endres bare 0,4, og mengden vises som anslag.",
+      "context": "Uklar/uspesifisert mengde (linje 7)",
+      "recordedAt": "2027-01-01T20:50:53.719+00:00"
+    },
+    {
+      "issueId": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden sier 4 porsjoner: 384 kcal og 250–300 g ferdig mat per person. Det er under 400 kcal, og vekten er under 450 g, så grensen senkes ikke. Retten gir 384 × 4 = ca. 1535 kcal. Med 3: ca. 512 kcal og 335–400 g, innenfor både 400–800 kcal og 300–600 g. Rått kjøtt blir 187 g per person (grensen er 300 g), og kokt ris ca. 115 g. Ferdig vekt: 1072 g rått med tørr ris + ca. 235 g vann i den kokte risen = ca. 1305 g, minus 100–300 g. Ris, kjøtt og ca. 110 g tomat per person er i retten, så den er en hel middag alene. Mer grønt ved siden av er fint, men ikke nødvendig. Kontroll: Samme svar som egen vurdering på forhånd: 3 porsjoner, hel middag, trenger ingenting. Med 4 er det 384 kcal og ca. 275 g, under begge grensene. Med 3: 512 kcal, 333–400 g ferdig, 187 g rått kjøtt og 112 g tomat per person. Risen stekes inn i retten, så det passer ikke å fylle på med mer ris ved siden av.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-01T21:23:39.427+00:00"
+    }
+  ]
+}

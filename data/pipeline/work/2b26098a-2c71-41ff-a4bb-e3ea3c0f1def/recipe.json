@@ -121,16 +121,10 @@
       "sourceLines": [
         "1 Tbsp coconut flakes, lightly toasted"
       ]
-    },
-    {
-      "ingredientId": "ing-mvt-rapsolje",
-      "unspecifiedQuantity": true,
-      "note": "til å smøre formen med",
-      "optional": false,
-      "sourceLines": [
-        "oil"
-      ]
     }
+  ],
+  "removedIngredientIds": [
+    "ing-mvt-rapsolje"
   ],
   "equipment": [
     "kniv",
@@ -213,9 +207,6 @@
           "recipeIngredientPosition": 8,
           "displayQuantity": 1,
           "displayUnit": "ss"
-        },
-        {
-          "recipeIngredientPosition": 9
         }
       ],
       "equipment": [],
@@ -362,12 +353,8 @@
       "id": "form",
       "order": 5,
       "kind": "prep",
-      "text": "Smør en ildfast form med litt olje.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 9
-        }
-      ],
+      "text": "Smør en ildfast form.",
+      "ingredientRefs": [],
       "equipment": [
         "ildfast form"
       ],
@@ -531,5 +518,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T18:50:32.756Z",
-  "updatedAt": "2027-01-01T20:23:22.603Z"
+  "updatedAt": "2027-01-01T21:39:38.704Z"
 }

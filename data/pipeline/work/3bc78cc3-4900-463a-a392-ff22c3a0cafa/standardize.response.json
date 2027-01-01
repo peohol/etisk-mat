@@ -1,0 +1,94 @@
+{
+  "id": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
+  "title": "Ovnsbakt kveite med sitron og timian",
+  "slug": "ovnsbakt-kveite-med-sitron-og-timian",
+  "description": "Kveitefilet bakt under lokk av matpapir og folie med sitronskiver, timian, olivenolje og litt fiskekraft.",
+  "servings": 5,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kveite",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "canonicalQuantity": 450,
+      "canonicalUnit": "g",
+      "countedUnit": "filet",
+      "sourceLines": [
+        "1 halibut fillet (approximately 1 pound / 450 g)"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "ekstra virgin",
+      "sourceLines": [
+        "1 Tbsp extra-virgin olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-timian",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "condition": "fersk",
+      "countedUnit": "kvist",
+      "sourceLines": [
+        "4 sprigs of fresh thyme"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitron",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "i skiver",
+      "sourceLines": [
+        "1 lemon, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-fiskekraft",
+      "displayQuantity": 59,
+      "displayUnit": "ml",
+      "canonicalQuantity": 59,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "¼ cup fish stock"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 Tbsp black pepper"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skjær sitronen i skiver."
+  ],
+  "cookingSteps": [
+    "Legg kveiten midt i en langpanne. Hell over olivenoljen og fiskekraften, legg på timianen og sitronskivene, og dryss over pepper. Dekk med matpapir og deretter folie.",
+    "Stek kveiten i ovnen på 200 °C i 15–20 minutter, til den flaker seg lett."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Skjær sitronen i skiver.",
+    "Legg kveiten midt i en langpanne. Hell over olivenoljen og fiskekraften, legg på timianen og sitronskivene, og dryss over pepper. Dekk med matpapir og deretter folie.",
+    "Stek kveiten i ovnen på 200 °C i 15–20 minutter, til den flaker seg lett."
+  ]
+}

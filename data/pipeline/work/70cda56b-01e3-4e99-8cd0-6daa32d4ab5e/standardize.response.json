@@ -1,0 +1,168 @@
+{
+  "id": "recipe-wokket-biff-med-chili-gulrot-og-honning",
+  "title": "Wokket biff med chili, gulrot og honning",
+  "slug": "wokket-biff-med-chili-gulrot-og-honning",
+  "description": "Tynne skiver av entrecôte wokket med løk, gulrot og vårløk i en sterk og søt saus av soya, honning og riseddik.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-entrecote",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "canonicalQuantity": 225,
+      "canonicalUnit": "g",
+      "form": "i tynne skiver på tvers av fibrene",
+      "sourceLines": [
+        "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "unspecifiedQuantity": true,
+      "form": "nykvernet",
+      "sourceLines": [
+        "Freshly-ground black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-soyasaus",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 tbsp soy sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "condition": "fersk",
+      "note": "små thailandske, eller en mildere chili",
+      "sourceLines": [
+        "1–2 Thai bird chilis, finely minced"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "sourceLines": [
+        "1 tbsp minced garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "note": "stor",
+      "sourceLines": [
+        "½ large onion, finely diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-peanottolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking",
+      "sourceLines": [
+        "Peanut (groundnut) oil, for frying"
+      ]
+    },
+    {
+      "ingredientId": "ing-gulrot",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "form": "skrelt og i tynne strimler",
+      "note": "stor",
+      "sourceLines": [
+        "½ large carrot, peeled and julienned"
+      ]
+    },
+    {
+      "ingredientId": "ing-varlok",
+      "displayQuantity": 59,
+      "displayUnit": "ml",
+      "canonicalQuantity": 59,
+      "canonicalUnit": "ml",
+      "form": "i tynne strimler",
+      "sourceLines": [
+        "¼ cup scallions, julienned"
+      ]
+    },
+    {
+      "ingredientId": "ing-honning",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 tbsp honey"
+      ]
+    },
+    {
+      "ingredientId": "ing-riseddik",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp rice wine vinegar"
+      ]
+    },
+    {
+      "ingredientId": "ing-sesamfro",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "condition": "ristet",
+      "sourceLines": [
+        "1 tbsp toasted sesame seeds"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Finhakk løken, hvitløken og chilien. Skrell gulroten, og skjær gulroten og vårløken i tynne strimler.",
+    "Skjær entrecôten på skrå i tynne skiver, på tvers av fibrene. Dryss over salt og pepper."
+  ],
+  "cookingSteps": [
+    "Varm litt peanøttolje i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Ta dem ut, og hold dem varme.",
+    "Stek kjøttet i omganger, 4 skiver om gangen, til det er godt brunet og ikke lenger rosa. Ta ut hver omgang før du steker den neste.",
+    "Ha chili, gulrot, soyasaus, honning, riseddik og vårløk i woken. Stek under omrøring til grønnsakene er lett brunet i kantene.",
+    "Ha løken, hvitløken og kjøttet tilbake i woken, og vend alt sammen til det er gjennomvarmt.",
+    "Strø over sesamfrøene, og server."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "tags": [],
+  "steps": [
+    "Finhakk løken, hvitløken og chilien. Skrell gulroten, og skjær gulroten og vårløken i tynne strimler.",
+    "Skjær entrecôten på skrå i tynne skiver, på tvers av fibrene. Dryss over salt og pepper.",
+    "Varm litt peanøttolje i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Ta dem ut, og hold dem varme.",
+    "Stek kjøttet i omganger, 4 skiver om gangen, til det er godt brunet og ikke lenger rosa. Ta ut hver omgang før du steker den neste.",
+    "Ha chili, gulrot, soyasaus, honning, riseddik og vårløk i woken. Stek under omrøring til grønnsakene er lett brunet i kantene.",
+    "Ha løken, hvitløken og kjøttet tilbake i woken, og vend alt sammen til det er gjennomvarmt.",
+    "Strø over sesamfrøene, og server."
+  ]
+}

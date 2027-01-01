@@ -1,0 +1,102 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-brune-linser",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-brune-linser",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Vanlig løk."
+    },
+    {
+      "recipeIngredientId": "ing-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-stangselleri",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-stangselleri",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-brun-ris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-brun-ris",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Brun ris er naturris. Målt tørr i kilden."
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-spisskummen",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-spisskummen",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-chili",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chili",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Chilipepper."
+    },
+    {
+      "recipeIngredientId": "ing-kanelstang",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kanel",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Hel kanel. Linjen viser at det er en stang som ikke spises."
+    },
+    {
+      "recipeIngredientId": "ing-kardemomme",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kardemomme",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Hele kardemommekapsler. Linjen viser at de er hele."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

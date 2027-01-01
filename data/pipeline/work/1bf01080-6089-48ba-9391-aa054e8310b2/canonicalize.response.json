@@ -1,0 +1,48 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kyllingfilet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kyllingfilet",
+      "mergeConfidence": 1,
+      "mergeReason": "Kyllingbryst uten bein er kyllingfilet."
+    },
+    {
+      "recipeIngredientId": "ing-paprikapulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprikapulver",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-kaffeflote",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kaffeflote",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Half and half er en blanding av melk og fløte med omtrent samme fettinnhold som kaffefløte.",
+      "reviewFlags": [
+        "Half and half har 10,5–18 % fett, kaffefløte 10 %"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-sitronsaft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitronsaft",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-smelteost",
+      "decision": "create_new",
+      "proposedNameNb": "Smelteost",
+      "categories": [
+        "meieri"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Provel er en smelteost i skiver. Ikke samme vare som gulost.",
+      "reviewFlags": [
+        "Kilden godtar også muenster, som er en mild, halvfast ost"
+      ]
+    }
+  ]
+}

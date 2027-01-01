@@ -1,0 +1,45 @@
+{{Recipe summary
+| Yield = 1 gallon (128 ounces/1.3 liters)
+| Difficulty = 2
+}}
+
+{{recipe}}
+
+==Ingredients==
+*2 [[Cookbook:Tablespoon|tbsp]] grape seed/[[Cookbook:Safflower Oil|safflower]]/[[Cookbook:Rapeseed Oil|canola oil]]
+*2 [[Cookbook:onion|onions]], [[Cookbook:Chopping|chopped]]
+*4 [[Cookbook:Celery|celery]] stalks, [[Cookbook:Chopping|chopped]]
+*2 [[Cookbook:carrot|carrots]], chopped
+*1 [[Cookbook:Teaspoon|tsp]] dried [[Cookbook:Tarragon|tarragon]]
+*3 [[Cookbook:potato|potatoes]], boiled and smashed
+*8 [[Cookbook:Ounce|ounces]] [[Cookbook:Smoked Salmon|smoked salmon]], crumbled
+*½ [[Cookbook:Gallon|gallon]] salmon/fish [[Cookbook:Stock|stock]]
+*½ gallon [[Cookbook:Milk|milk]]
+*1 tbsp [[Cookbook:Black Pepper|black pepper]]
+
+==Procedure==
+#Place stock pot over medium heat, add oil.
+#Add carrots, onions, celery, stirring until onions turn clear.
+#Add tarragon and salmon stock to [[Cookbook:Deglazing|deglaze]] bottom of pan.
+#Stir in smashed potatoes, smoked salmon. Continue to stir and bring to a [[Cookbook:Simmering|simmer]].
+#Add milk and pepper.
+#Serve and enjoy.
+
+==Notes, tips, and variations==
+
+* Vegetable stock can be substituted.
+* Additional seafood can be added.
+* Frozen veggies can be added.
+* [[Cookbook:Parsley|Parsley]] or [[Cookbook:Dill|dill]] can be used as garnish.
+* [[Cookbook:Paprika|Paprika]] or [[Cookbook:Cayenne Pepper|cayenne]] will add some spice!
+
+[[Category:Recipes using potato]]
+[[Category:Recipes using salmon]]
+[[Category:Recipes for chowder]]
+[[Category:Boiled recipes]]
+[[Category:Native American recipes]]
+[[Category:Recipes using carrot]]
+[[Category:Recipes using celery]]
+[[Category:Recipes using fish broth and stock]]
+[[Category:Recipes using canola oil]]
+[[Category:Recipes using milk]]

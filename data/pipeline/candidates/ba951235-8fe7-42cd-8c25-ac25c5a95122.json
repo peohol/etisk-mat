@@ -1,0 +1,20 @@
+{
+  "id": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Cuban_Picadillo",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:cuban_picadillo",
+  "recipeId": "recipe-picadillo-med-rosiner-og-oliven",
+  "submissionId": "84a8a943-a78a-5f6b-89a5-4bbd23d4869f",
+  "sourceTitle": "Cookbook:Cuban Picadillo",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838924175-eb8412e8-93d4-4dd6-844c-074a96c20ed4",
+    "run-1798839063971-2415a3bc-ded6-4908-83c2-02113dc9fe60",
+    "run-1798839153871-42c029f6-6dce-4742-81bc-b157a4d23dc4",
+    "run-1798839342744-f04af94f-b37c-4123-8200-0e12ff0a4741"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kjøttdeig av storfe, Tomatsaus mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T21:27:58.350Z",
+  "statusChangedAt": "2027-01-01T21:36:37.220Z"
+}

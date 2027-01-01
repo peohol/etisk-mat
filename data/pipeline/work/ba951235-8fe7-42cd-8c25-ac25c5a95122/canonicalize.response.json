@@ -1,0 +1,133 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kjottdeig",
+      "decision": "create_new",
+      "proposedNameNb": "Kjøttdeig av storfe",
+      "categories": [
+        "kjøtt"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kvernet storfekjøtt. Kandidaten «Oksekjøtt» sier ikke noe om at kjøttet er kvernet.",
+      "stateNormalization": "kvernet",
+      "aliasesToAdd": [
+        "storfekjøttdeig"
+      ],
+      "reviewFlags": [
+        "Kilden oppgir ikke fettprosent"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Vanlig løk."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-tomatsaus",
+      "decision": "create_new",
+      "proposedNameNb": "Tomatsaus",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Mildt krydret, silt tomat på boks. Tynnere enn tomatpuré, og uten bitene i hermetiske tomater.",
+      "stateNormalization": "hermetisert",
+      "reviewFlags": [
+        "Amerikansk «tomato sauce» ligner mest på passerte tomater med salt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-spisskummen",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-spisskummen",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-oregano",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-oregano",
+      "mergeConfidence": 1,
+      "mergeReason": "Tørket oregano."
+    },
+    {
+      "recipeIngredientId": "ing-rosiner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rosiner",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-oliven",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-oliven",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Grønne oliven fylt med paprika. Fyllet er en liten del av vekten."
+    },
+    {
+      "recipeIngredientId": "ing-rodvinseddik",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rodvinseddik",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Svart pepper er vanlig pepper."
+    },
+    {
+      "recipeIngredientId": "ing-ris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Hvit ris, servert kokt."
+    },
+    {
+      "recipeIngredientId": "ing-kokebanan",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kokebanan",
+      "mergeConfidence": 1,
+      "mergeReason": "Plantain er kokebanan."
+    },
+    {
+      "recipeIngredientId": "ing-svarte-bonner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-svarte-bonner",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme bønne."
+    }
+  ]
+}

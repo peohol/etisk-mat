@@ -1,0 +1,20 @@
+{
+  "id": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Beef_Stir-Fry",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:beef_stir-fry",
+  "recipeId": "recipe-wokket-biff-med-chili-gulrot-og-honning",
+  "submissionId": "54a3d2e5-35ad-5792-8e6f-1624e2b086f4",
+  "sourceTitle": "Cookbook:Beef Stir-Fry",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838921727-57a06809-90e1-4358-9e71-f16b2de48f46",
+    "run-1798839059584-70299490-76d4-46e6-8e58-35c26da8fd06",
+    "run-1798839147122-51dea715-56e3-46b6-9ca3-ec5ea113931c",
+    "run-1798839317315-5f57e86c-d168-4c48-934c-4ddbee1de22a"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Entrecôte, Riseddik, Sesamfrø mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T21:27:55.667Z",
+  "statusChangedAt": "2027-01-01T21:36:33.764Z"
+}

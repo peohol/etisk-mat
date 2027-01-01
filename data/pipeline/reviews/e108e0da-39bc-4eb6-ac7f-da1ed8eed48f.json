@@ -1,0 +1,36 @@
+{
+  "candidateId": "e108e0da-39bc-4eb6-ac7f-da1ed8eed48f",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et anslag ut fra mengden linser og ris, og tall per porsjon avhenger av det."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Sju av fjorten ingredienser har ingen mengde og er ikke med i skårene. De fleste er krydder eller litt grønnsaker, og det står i forklaringen og forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Salt har ingen mengde, så helseskåren regner retten som nesten saltfri. Den ferdige retten har mer salt enn tallene viser."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 13)",
+      "Uklar/uspesifisert mengde (linje 14)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.20189753320683126 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

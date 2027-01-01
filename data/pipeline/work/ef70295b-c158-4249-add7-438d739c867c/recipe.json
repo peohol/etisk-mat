@@ -1,0 +1,840 @@
+{
+  "id": "recipe-sursot-fiskeform-med-paprika-og-tomat",
+  "title": "Sursøt fiskeform med paprika og tomat",
+  "slug": "sursot-fiskeform-med-paprika-og-tomat",
+  "description": "Hvit fisk bakt i lag med stekt løk, paprika og tomat, dekket med en sursøt saus av sitron, tomatpuré og gurkemeie.",
+  "servings": 4,
+  "servingsNotInSource": true,
+  "portions": {
+    "source": {}
+  },
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-sitronsaft",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "½ cup lemon juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomatpure",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "med topp",
+      "optional": false,
+      "sourceLines": [
+        "1 heaping tbsp tomato paste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-sukker",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "2 tbsp sugar"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gurkemeie",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "½ tsp turmeric"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rapsolje",
+      "displayQuantity": 3,
+      "displayQuantityMin": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "2–3 tbsp vegetable oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "middels store",
+      "optional": false,
+      "form": "i skiver",
+      "sourceLines": [
+        "2–3 medium onions, sliced to make 1 cup"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-paprika-gronn",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "i skiver",
+      "sourceLines": [
+        "2 green bell peppers, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "finhakket",
+      "sourceLines": [
+        "1 chile pepper, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomat",
+      "displayQuantity": 6,
+      "displayUnit": "stk",
+      "note": "middels store",
+      "optional": false,
+      "form": "i skiver",
+      "sourceLines": [
+        "6 medium tomatoes, sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 3,
+      "displayQuantityMin": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "optional": false,
+      "form": "i tynne skiver",
+      "sourceLines": [
+        "2–3 garlic cloves, thinly sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "½ tsp salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "½ tsp black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-torsk",
+      "displayQuantity": 700,
+      "displayQuantityMin": 500,
+      "displayUnit": "g",
+      "canonicalQuantity": 700,
+      "canonicalUnit": "g",
+      "note": "eller en annen hvit fisk, som hyse eller lysing",
+      "optional": false,
+      "form": "filet",
+      "sourceLines": [
+        "500–700 g white fish fillet (e.g., cod, haddock, hake, pollock)"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-persille",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "eller koriander",
+      "optional": true,
+      "form": "finhakket",
+      "condition": "fersk",
+      "isGarnish": true,
+      "sourceLines": [
+        "2 Tbsp finely-chopped parsley or cilantro sprig (optional)"
+      ]
+    }
+  ],
+  "equipment": [
+    "liten bolle",
+    "målebeger",
+    "måleskjeer",
+    "skje",
+    "kniv",
+    "skjærefjøl",
+    "2 boller",
+    "stort fat",
+    "stekeovn",
+    "stor gryte",
+    "sleiv",
+    "hullsleiv",
+    "ildfast form",
+    "stekespade",
+    "aluminiumsfolie",
+    "grytekluter",
+    "serveringsskje"
+  ],
+  "preparationSteps": [
+    "Rør sitronsaft, tomatpuré, sukker og gurkemeie til en glatt saus.",
+    "Skjær løken, paprikaen og tomatene i skiver, og hvitløken i tynne skiver. Finhakk chilien og persillen."
+  ],
+  "cookingSteps": [
+    "Sett ovnen på 180 °C.",
+    "Varm oljen i en stor gryte, og stek løken til den er gyllen og begynner å slippe væske. Løft den over i en ildfast form med en hullsleiv.",
+    "Stek paprikaen og chilien i den samme oljen i 2 minutter, eller til de er myke. Legg dem over løken med hullsleiven.",
+    "Legg halvparten av tomatskivene over paprikaen. Fordel hvitløken på toppen, og strø over halvparten av saltet og pepperen.",
+    "Stek torsken i den samme oljen i 1 minutt. Legg den over tomatene, og strø over resten av saltet og pepperen.",
+    "Legg resten av tomatskivene over torsken, og fordel sausen på toppen.",
+    "Dekk formen med folie, og stek i 20 minutter. Ta av folien, og stek i 10 minutter til, eller til fisken flaker seg lett.",
+    "Strø over persillen hvis du bruker den, og server med en gang."
+  ],
+  "steps": [
+    "Rør sitronsaft, tomatpuré, sukker og gurkemeie til en glatt saus.",
+    "Skjær løken, paprikaen og tomatene i skiver, og hvitløken i tynne skiver. Finhakk chilien og persillen.",
+    "Sett ovnen på 180 °C.",
+    "Varm oljen i en stor gryte, og stek løken til den er gyllen og begynner å slippe væske. Løft den over i en ildfast form med en hullsleiv.",
+    "Stek paprikaen og chilien i den samme oljen i 2 minutter, eller til de er myke. Legg dem over løken med hullsleiven.",
+    "Legg halvparten av tomatskivene over paprikaen. Fordel hvitløken på toppen, og strø over halvparten av saltet og pepperen.",
+    "Stek torsken i den samme oljen i 1 minutt. Legg den over tomatene, og strø over resten av saltet og pepperen.",
+    "Legg resten av tomatskivene over torsken, og fordel sausen på toppen.",
+    "Dekk formen med folie, og stek i 20 minutter. Ta av folien, og stek i 10 minutter til, eller til fisken flaker seg lett.",
+    "Strø over persillen hvis du bruker den, og server med en gang."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 119,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 3,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 6,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 700,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 13,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "liten bolle",
+        "målebeger",
+        "måleskjeer",
+        "skje",
+        "kniv",
+        "skjærefjøl",
+        "2 boller",
+        "stort fat",
+        "stekeovn",
+        "stor gryte",
+        "sleiv",
+        "hullsleiv",
+        "ildfast form",
+        "stekespade",
+        "aluminiumsfolie",
+        "grytekluter",
+        "serveringsskje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "saus",
+      "order": 2,
+      "kind": "combine",
+      "text": "Rør sitronsaften, tomatpureen, sukkeret og gurkemeien til en glatt saus i en liten bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "liten bolle",
+        "målebeger",
+        "måleskjeer",
+        "skje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "lok",
+      "order": 3,
+      "kind": "prep",
+      "text": "Skjær løken i skiver, og ha den i en bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "paprika",
+      "order": 4,
+      "kind": "prep",
+      "text": "Skjær paprikaen i skiver, og finhakk chilien. Ha begge deler i en annen bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "tomat",
+      "order": 5,
+      "kind": "prep",
+      "text": "Skjær tomatene i skiver og hvitløken i tynne skiver. Legg dem hver for seg på et stort fat.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "stort fat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "ovn",
+      "order": 6,
+      "kind": "preheat",
+      "text": "Sett ovnen på 180 °C.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stekeovn"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-lok",
+      "order": 7,
+      "kind": "cook",
+      "text": "Varm oljen i en stor gryte, og stek løken til den er gyllen og begynner å slippe væske. Løft den over i en ildfast form med en hullsleiv, så oljen blir igjen i gryten.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "måleskjeer",
+        "sleiv",
+        "hullsleiv",
+        "ildfast form"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "lok",
+        "paprika",
+        "tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 15
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek-paprika",
+      "order": 8,
+      "kind": "cook",
+      "text": "Stek paprikaen og chilien i den samme oljen i 2 minutter, eller til de er myke. Ta gryten av varmen, og legg dem over løken med hullsleiven.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "sleiv",
+        "hullsleiv",
+        "ildfast form"
+      ],
+      "timer": {
+        "durationSeconds": 120,
+        "label": "Paprika og chili, 2 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-lok",
+        "paprika"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "lag",
+      "order": 9,
+      "kind": "combine",
+      "text": "Legg halvparten av tomatskivene over paprikaen. Fordel hvitløken på toppen, og strø over halvparten av saltet og pepperen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 0.25,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 0.25,
+          "displayUnit": "ts"
+        }
+      ],
+      "equipment": [
+        "ildfast form",
+        "måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "stek-paprika",
+        "tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "fisk",
+      "order": 10,
+      "kind": "cook",
+      "text": "Varm opp oljen igjen, og stek torsken i 1 minutt. Legg den over tomatene, og strø over resten av saltet og pepperen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 0.25,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 0.25,
+          "displayUnit": "ts"
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "stekespade",
+        "ildfast form",
+        "måleskjeer"
+      ],
+      "timer": {
+        "durationSeconds": 60,
+        "label": "Torsk, 1 minutt",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "lag"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "topp",
+      "order": 11,
+      "kind": "combine",
+      "text": "Legg resten av tomatskivene over torsken, og fordel sausen på toppen. Dekk formen med folie.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "ildfast form",
+        "aluminiumsfolie",
+        "skje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "fisk",
+        "saus"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "ovn-1",
+      "order": 12,
+      "kind": "bake",
+      "text": "Stek formen i ovnen i 20 minutter.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stekeovn",
+        "ildfast form",
+        "grytekluter"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Under folie, 20 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "topp",
+        "ovn"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "persille",
+      "order": 13,
+      "kind": "prep",
+      "text": "Finhakk persillen hvis du vil ha den på toppen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": true
+      }
+    },
+    {
+      "id": "ovn-2",
+      "order": 14,
+      "kind": "bake",
+      "text": "Ta av folien, og stek i 10 minutter til, eller til torsken flaker seg lett.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stekeovn",
+        "ildfast form",
+        "grytekluter"
+      ],
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Uten folie, 10 minutter",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "ovn-1"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "server",
+      "order": 15,
+      "kind": "serve",
+      "text": "Strø over persillen hvis du bruker den, og server med en gang.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "serveringsskje"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "ovn-2",
+        "persille"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
+  ],
+  "source": {
+    "id": "srcmeta-sursot-fiskeform-med-paprika-og-tomat",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Sweet and Sour Fish Casserole",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Sweet_and_Sour_Fish_Casserole",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2027-01-01T21:31:49.484Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-01T21:31:54.450Z",
+  "updatedAt": "2027-01-01T21:38:06.112Z"
+}

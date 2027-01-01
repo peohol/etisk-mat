@@ -143,5 +143,25 @@
     "ingredientId": "ing-mvt-sesamolje",
     "risk": "low",
     "commodity": "vegetabilsk olje (temperert)"
+  },
+  {
+    "ingredientId": "ing-mvt-peanottolje",
+    "risk": "low",
+    "commodity": "vegetabilsk olje (temperert)"
+  },
+  {
+    "ingredientId": "ing-mvt-varlok",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-kokebanan",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-kaffeflote",
+    "risk": "moderate",
+    "commodity": "melk (storfe, soyafôr indirekte)"
   }
 ]
