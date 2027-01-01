@@ -82,7 +82,7 @@ export function portionDecisionProblem(after: Recipe, facts: PortionEnergy): str
   if (stated !== undefined && after.servings !== stated) {
     if (!portion)
       return `For lite av energien i retten er kjent til å velge et annet antall enn kildens (${stated}).`;
-    const nearest = suggestedServings({ ...portion, servings: stated });
+    const nearest = suggestedServings(portion, undefined, stated);
     if (!nearest || nearest.servings === stated)
       return `Behold kildens antall (${stated}). Ikke noe annet antall gir en vanligere porsjon.`;
     if (nearest.servings !== after.servings)

@@ -62,6 +62,34 @@ describe("en agents vurdering av porsjonen", () => {
     expect(check(dinner(4), { ...review, servings: 4, accepted: both }, 900)).toBeNull();
   });
 
+  it("beskytter et vanlig antall i kilden også når det er over 40", () => {
+    // 24 000 / 50 = 480 kcal. 40 porsjoner gir 600, men kildens antall er alt vanlig.
+    expect(check(dinner(50), { servings: 40 }, 24_000)).toContain("Behold kildens antall (50)");
+    expect(check(dinner(50), { servings: 50 }, 24_000)).toBeNull();
+  });
+
+  it("lar ferdigvekten gjelde det foreslåtte antallet når noe av maten følger hver person", () => {
+    // Kilden sier 2. 1800 g til fire, med 200 g og 100 kcal til hver: 1000 g og 1800 kcal deles.
+    // 3 gir 1000 / 3 + 200 = 533 g og 700 kcal, og er nærmest 2 (som gir 1000 kcal).
+    const problem = (servings: number, cookedGrams: number) => {
+      const perPerson = { ingredientId: "a", gramPerServing: 200 };
+      const recipe = { ...dinner(2), ingredients: [perPerson] } as unknown as Recipe;
+      const cooked = { low: cookedGrams, high: cookedGrams, basis: "Test." };
+      const review = { servings, reason: "Test.", certainty: "høy", cookedGrams: cooked };
+      const after = withPortionDecision(
+        recipe,
+        PortionDecision.parse({ review, completeFor: ["middag"] }),
+      );
+      const numbers = {
+        energyPerServingKcal: 1800 / servings + 100,
+        ingredientContributions: [{ nutrients: { kcal: 100 * servings } }],
+      };
+      return portionDecisionProblem(after, portionFacts(after, numbers, new Map(), 0));
+    };
+    expect(problem(4, 1800)).toContain("være 3");
+    expect(problem(3, 1600)).toBeNull();
+  });
+
   it("holder på kildens antall når ikke noe antall holder seg under de øvre grensene", () => {
     // 40 porsjoner er det meste koden prøver: 40 000 kcal gir fortsatt 1000 kcal.
     const accepted = { signals: ["mye energi"], reason: "Test." };

@@ -53,7 +53,7 @@ export const PortionReview = z
     primaryMeal: Meal.optional(),
     /** Typen rett porsjonen er veid mot. Flere når retten består av flere deler. */
     weighedAs: z.array(DishWeightId).min(1).optional(),
-    /** Anslått ferdig vekt av hele oppskriften. Brukes bare i kontrollen, aldri i næring, pris eller skår. */
+    /** Anslått ferdig vekt av hele oppskriften med `servings` porsjoner. Brukes bare i kontrollen, aldri i næring, pris eller skår. */
     cookedGrams: z
       .object({ low: z.number().positive(), high: z.number().positive(), basis: text })
       .strict()
