@@ -24,6 +24,14 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     priceRangeLowNok: recipe.priceRangeLowNok,
     priceRangeHighNok: recipe.priceRangeHighNok,
     comparablePriceNok: recipe.comparablePriceNok,
+    ...(recipe.wholeMeal
+      ? {
+          wholeMeal: {
+            scores: recipe.wholeMeal.scores,
+            comparablePriceNok: recipe.wholeMeal.comparablePriceNok,
+          },
+        }
+      : {}),
     personalPortion: recipe.personalPortion,
     categories: recipe.categories,
     scores: recipe.scores,

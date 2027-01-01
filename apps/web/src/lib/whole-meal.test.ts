@@ -11,7 +11,7 @@ import {
 } from "@etisk-mat/domain";
 import { committedRecipeView, committedSiteRecipes } from "@/lib/committed-basis";
 import type { RecipeView } from "@/lib/recipe-data";
-import { mealComponentsOfView } from "@/lib/whole-meal";
+import { asWholeMeal, mealComponentsOfView } from "@/lib/whole-meal";
 
 /**
  * Kunnskaps tabell i docs/plans/hele-maltider.md, del 4: 20 middager regnet ut 01.01.2027. Tallene er for hele måltidet per
@@ -143,6 +143,25 @@ describe("hele middager (Kunnskaps tabell 01.01.2027)", () => {
       scoreOf(meal, "welfare"),
       scoreOf(meal, "ethics"),
     ]).toEqual(row.meal);
+  });
+
+  it("følger med visningen som eget måltid, og lar rettens egne tall stå", () => {
+    const stew = dinners.get("italiensk-kyllinggryte-med-tomat-og-sopp")!;
+    const portions = { ...stew.portions!, servedWith: [side("ris")] };
+    const view = committedRecipeView({ ...stew, portions });
+    // Kunnskaps tabell: 59 og 61 uten ris, 72 og 65 med.
+    expect([scoreOf(view, "welfare"), scoreOf(view, "ethics")]).toEqual([59, 61]);
+    const meal = asWholeMeal(view);
+    expect([scoreOf(meal, "welfare"), scoreOf(meal, "ethics")]).toEqual([72, 65]);
+    expect(meal.slug).toBe(view.slug);
+    expect(view.wholeMeal?.additions.map(({ label }) => label)).toEqual(["ris"]);
+
+    const alone = committedRecipeView(dinners.get("lasagne")!);
+    expect(asWholeMeal(alone)).toBe(alone);
+    const asSide = { ...stew.categories!, servingRoles: ["tilbehor" as const] };
+    expect(committedRecipeView({ ...stew, portions, categories: asSide }).wholeMeal).toBe(
+      undefined,
+    );
   });
 
   it("tar med allergenene i tilbehøret", () => {

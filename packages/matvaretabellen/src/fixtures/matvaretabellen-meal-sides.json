@@ -3,9 +3,25 @@
     "sourceRecordId": "src-matvaretabellen",
     "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2027-01-01T11:40:26.058Z"
+    "retrievedAt": "2027-01-01T17:38:14.144Z"
   },
   "foods": {
+    "05.130": {
+      "foodName": "Pasta, naturell, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 133,
+        "unit": "kcal"
+      }
+    },
+    "05.188": {
+      "foodName": "Pitabrød, fint, kjøpt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 228,
+        "unit": "kcal"
+      }
+    },
     "05.289": {
       "foodName": "Ris, polert, langkornet, kokt",
       "calories": {
@@ -19,6 +35,22 @@
       "calories": {
         "sourceId": "MI0115",
         "quantity": 239,
+        "unit": "kcal"
+      }
+    },
+    "06.010": {
+      "foodName": "Agurk, norsk, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 9,
+        "unit": "kcal"
+      }
+    },
+    "06.027": {
+      "foodName": "Erter, fryst",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 65,
         "unit": "kcal"
       }
     },
@@ -38,11 +70,43 @@
         "unit": "kcal"
       }
     },
+    "06.058": {
+      "foodName": "Bladsalat, norsk, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 11,
+        "unit": "kcal"
+      }
+    },
+    "06.064": {
+      "foodName": "Spinat, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 17,
+        "unit": "kcal"
+      }
+    },
     "06.262": {
       "foodName": "Potet, høstpotet, kokt",
       "calories": {
         "sourceId": "MI0115",
         "quantity": 84,
+        "unit": "kcal"
+      }
+    },
+    "06.748": {
+      "foodName": "Brokkoli, uspesifisert, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 26,
+        "unit": "kcal"
+      }
+    },
+    "06.754": {
+      "foodName": "Tomat, uspesifisert, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 12,
         "unit": "kcal"
       }
     },
