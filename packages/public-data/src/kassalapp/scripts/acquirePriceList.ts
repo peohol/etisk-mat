@@ -8,7 +8,7 @@
  * `productsByEan(pinnet EAN)` – stabil produktidentitet, ferske priser fra flere butikker. Finnes ikke
  * varen lenger, utelates ingrediensen: et navnesøk kan ikke avgjøre at en annen vare er ingrediensen.
  * Hvert konverterbart treff regnes om til NOK/kg (`productPricePerKg`);
- * vi velger DETERMINISTISK den laveste gyldige NOK/kg (beste tilgjengelige pris) og skriver en
+ * vi velger DETERMINISTISK den laveste gyldige NOK/kg blant butikkene som teller med (`bestCuratedPrice`) og skriver en
  * snapshot-rad. Rate-limit-vennlig (pause mellom ingredienser; gratis-tier = 60 req/min).
  *
  * Uten API-nøkkel/egress gjør skriptet INGEN kall: det forklarer hva som mangler og avslutter rent.
@@ -18,26 +18,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import {
-  readApiToken,
-  searchProducts,
-  productsByEan,
-  currentPriceNok,
-  type KassalappProduct,
-} from "../api";
-import { productPricePerKg, withSharedPackageSize } from "../price";
+import { readApiToken, searchProducts, productsByEan, currentPriceNok } from "../api";
+import { bestCuratedPrice } from "../acquireRunner";
+import { productPricePerKg } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
-import { KASSALAPP_NONREPRESENTATIVE_MARKERS } from "../nameSearchExclusions";
+import { nonRepresentativeFlags } from "../representativeness";
 import { computePriceBand, type PriceBand } from "../priceBand";
 import type { KassalappPriceSelectionRow } from "../priceList";
-
-/**
- * Global eksklusjon fra «typisk spenn»-grunnlaget. Økologisk/premium holdes utenfor (repo-eier-valg).
- * I tillegg utelukker vi tydelig bearbeidede former/sammensatte produkter og barnemat/snacks som ofte
- * sniker seg inn på et råvare-søk og forvrenger kr/kg (f.eks. «stappe», «6mnd», kjente barnemat-merker).
- * Selve lista bor i `nameSearchExclusions.ts`.
- */
-const GLOBAL_BAND_EXCLUDE = KASSALAPP_NONREPRESENTATIVE_MARKERS;
 
 /** Bredere navnefilter for båndet: `match` uten størrelses-token (beholder form-ord som «siktet»/«knuste»). */
 function bandMatchOf(match: string): string {
@@ -59,72 +46,19 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const ingredientById = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
 
-interface Candidate {
-  row: KassalappPriceSelectionRow;
-}
-
-/** Regner ett produkt om til en kandidat-rad (NOK/kg), eller undefined hvis det ikke lar seg gjøre. */
-function toCandidate(
-  m: KassalappIngredientMapping,
-  product: KassalappProduct,
-  density: number | undefined,
-  gpp: number | undefined,
-  retrievedAt: string,
-): Candidate | undefined {
-  const price = productPricePerKg(
-    { ...product, currentPrice: currentPriceNok(product) },
-    { densityGramPerMl: density, gramPerPiece: gpp },
-  );
-  if (!price.ok) return undefined;
-  const rw = price.package;
-  return {
-    row: {
-      ingredientId: m.ingredientId,
-      ean: product.ean ?? m.ean,
-      productName: product.name,
-      store: product.store?.name ?? null,
-      nokPerKg: round2(price.nokPerKg),
-      currency: "NOK",
-      sourcePrice: currentPriceNok(product) ?? null,
-      packageWeight: rw.weight,
-      packageUnit: rw.unit,
-      weightSource: rw.source,
-      basis: price.basis,
-      url: product.url ?? null,
-      retrievedAt,
-    },
-  };
-}
-
-async function collectCandidates(
-  m: KassalappIngredientMapping,
-  retrievedAt: string,
-): Promise<Candidate[]> {
-  const ingredient = ingredientById.get(m.ingredientId);
-  const density = ingredient?.densityGramPerMl;
-  const gpp = ingredient?.gramPerPiece;
-  const candidates: Candidate[] = [];
-
-  // Pinnet EAN – stabil identitet, flere butikker.
-  for (const product of withSharedPackageSize(m.ean, await productsByEan(m.ean))) {
-    const c = toCandidate(m, product, density, gpp, retrievedAt);
-    if (c) candidates.push(c);
-  }
-  return candidates;
-}
-
 /** Samler kr/kg for sammenlignbare HVERDAGSvarer (samme form, uten økologisk/premium) til båndet. */
 async function collectBandValues(m: KassalappIngredientMapping): Promise<number[]> {
   const ingredient = ingredientById.get(m.ingredientId);
   const density = ingredient?.densityGramPerMl;
   const gpp = ingredient?.gramPerPiece;
   const needle = bandMatchOf(m.match);
-  const excludes = [...GLOBAL_BAND_EXCLUDE, ...(m.exclude ?? [])];
   const values: number[] = [];
   for (const product of await searchProducts(m.search)) {
     const name = product.name.toLowerCase();
     if (!name.includes(needle)) continue;
-    if (excludes.some((ex) => name.includes(ex))) continue;
+    // Økologisk, premium, barnemat og bearbeidede former holdes utenfor spennet (repo-eier-valg).
+    if (nonRepresentativeFlags([product]).length > 0) continue;
+    if (m.exclude?.some((ex) => name.includes(ex))) continue;
     const price = productPricePerKg(
       { ...product, currentPrice: currentPriceNok(product) },
       { densityGramPerMl: density, gramPerPiece: gpp },
@@ -154,14 +88,18 @@ async function main(): Promise<number> {
   for (const m of KASSALAPP_INGREDIENT_MAP) {
     const retrievedAt = new Date().toISOString();
     try {
-      const candidates = await collectCandidates(m, retrievedAt);
-      if (candidates.length === 0) {
+      const ingredient = ingredientById.get(m.ingredientId);
+      // Hovedtall fra den pinnede strekkoden: stabil identitet, flere butikker, samme valg som `runPriceAcquire`.
+      const best = bestCuratedPrice(
+        m,
+        await productsByEan(m.ean),
+        { densityGramPerMl: ingredient?.densityGramPerMl, gramPerPiece: ingredient?.gramPerPiece },
+        retrievedAt,
+      );
+      if (!best) {
         missing.push(m.ingredientId);
         console.log(`  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean}).`);
       } else {
-        // Hovedtall: laveste gyldige NOK/kg for det kuraterte produktet (deterministisk).
-        candidates.sort((a, b) => a.row.nokPerKg - b.row.nokPerKg);
-        const best = candidates[0]!.row;
         // Typisk spenn: trimmet bånd fra sammenlignbare hverdagsvarer (ekskl. økologisk/premium).
         // Båndet er VALGFRITT – en transient feil her (f.eks. 429) skal degradere til «uten spenn»,
         // ikke droppe det gyldige hovedtallet vi allerede har for ingrediensen.

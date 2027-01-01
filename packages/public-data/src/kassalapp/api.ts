@@ -46,6 +46,12 @@ export const KassalappProduct = z
       .nullable()
       .optional()
       .catch(null),
+    /** Merkeordninger på varen (Debio, Nyt Norge …). Mangler i oppslag på strekkode. */
+    labels: z
+      .array(z.object({ name: z.string() }).passthrough())
+      .nullable()
+      .optional()
+      .catch(null),
     current_price: PriceValue.nullable().optional(),
     current_unit_price: PriceValue.nullable().optional(),
     /** Når Kassalapp så prisen i butikken. Finnes også i søkesvar, der `current_price` er uten dato. */

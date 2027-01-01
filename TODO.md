@@ -245,6 +245,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
       ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
       hver måned.
+- [x] Prissøket varsler om barnemat, økologiske varer, grossistpriser og urter i potte, og velger dagligvarepris når
+      varen har det ([#641](https://github.com/peohol/etisk-mat/issues/641),
+      [#665](https://github.com/peohol/etisk-mat/issues/665)).
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):

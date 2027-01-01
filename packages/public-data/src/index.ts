@@ -63,7 +63,8 @@ export {
   type PriceAcquireStatus,
 } from "./kassalapp/acquireRunner";
 export { KASSALAPP_PRICE_DENYLIST } from "./kassalapp/priceDenylist";
-export { KASSALAPP_NONREPRESENTATIVE_MARKERS } from "./kassalapp/nameSearchExclusions";
+export { nonRepresentativeFlags } from "./kassalapp/representativeness";
+export * from "./kassalapp/storeType";
 export {
   KASSALAPP_INGREDIENT_MAP,
   type KassalappIngredientMapping,
