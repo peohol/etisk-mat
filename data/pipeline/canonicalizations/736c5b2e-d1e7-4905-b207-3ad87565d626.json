@@ -1,0 +1,55 @@
+{
+  "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-rode-linser",
+      "decision": "match_existing",
+      "mergeConfidence": 0.75,
+      "mergeReason": "Dal er delte linser, og kilden godtar alle typer. Røde linser er den vanligste delte linsen i norske butikker.",
+      "reviewFlags": [
+        "Kilden sier «any variety»"
+      ]
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-gurkemeie",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-ghee",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    }
+  ]
+}

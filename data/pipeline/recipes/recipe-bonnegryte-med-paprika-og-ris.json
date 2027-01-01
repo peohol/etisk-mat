@@ -1,0 +1,774 @@
+{
+  "recipe": {
+    "id": "recipe-bonnegryte-med-paprika-og-ris",
+    "title": "Bønnegryte med paprika og ris",
+    "slug": "bonnegryte-med-paprika-og-ris",
+    "description": "Tørkede bønner småkokt med løk, paprika, stangselleri og krydder, servert over kokt ris.",
+    "servings": 6,
+    "servingsRange": {
+      "min": 5,
+      "max": 6
+    },
+    "portions": {
+      "source": {
+        "text": "you can feed 5 or 6 people",
+        "range": {
+          "min": 5,
+          "max": 6
+        }
+      }
+    },
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-kidneybonner",
+        "displayQuantity": 448,
+        "displayUnit": "g",
+        "canonicalQuantity": 448,
+        "canonicalUnit": "g",
+        "note": "eller svarte bønner",
+        "section": "Bønnegryte",
+        "optional": false,
+        "condition": "tørket",
+        "sourceLines": [
+          "1 package (16 oz) dry beans (kidney or black beans preferred)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "section": "Bønnegryte",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 onion, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika-gronn",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "section": "Bønnegryte",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 green bell pepper, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-stangselleri",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "countedUnit": "stilk",
+        "section": "Bønnegryte",
+        "optional": false,
+        "form": "i tynne skiver",
+        "sourceLines": [
+          "1 celery stalk, sliced thin"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "hele hodet",
+        "section": "Bønnegryte",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "1 bulb garlic, minced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-laurbaerblad",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "section": "Bønnegryte",
+        "optional": false,
+        "sourceLines": [
+          "2 bay leaves"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-spisskummen",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "section": "Bønnegryte",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": [
+          "1 tsp ground cumin"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-chilipulver",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "section": "Bønnegryte",
+        "optional": false,
+        "sourceLines": [
+          "1 tsp chili powder"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-torket-basilikum",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "section": "Bønnegryte",
+        "optional": false,
+        "form": "malt",
+        "condition": "tørket",
+        "sourceLines": [
+          "1 tsp ground basil"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "unspecifiedQuantity": true,
+        "note": "til steking",
+        "section": "Bønnegryte",
+        "optional": false,
+        "sourceLines": [
+          "Olive oil"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "section": "Bønnegryte",
+        "optional": false,
+        "sourceLines": [
+          "Salt to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "section": "Bønnegryte",
+        "optional": false,
+        "sourceLines": [
+          "Pepper, to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-chili",
+        "displayQuantity": 2,
+        "displayQuantityMin": 1,
+        "displayUnit": "stk",
+        "note": "hel, tørket eller fersk",
+        "section": "Bønnegryte",
+        "optional": true,
+        "sourceLines": [
+          "1–2 whole dried or fresh hot peppers (optional)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "unspecifiedQuantity": true,
+        "note": "så det dekker alt i gryten",
+        "section": "Bønnegryte",
+        "optional": false,
+        "sourceLines": [
+          "enough water to cover all ingredients"
+        ]
+      },
+      {
+        "ingredientId": "ing-kokt-ris",
+        "displayQuantity": 474,
+        "displayQuantityMin": 237,
+        "displayUnit": "ml",
+        "canonicalQuantity": 474,
+        "canonicalUnit": "ml",
+        "section": "Ris",
+        "optional": false,
+        "sourceLines": [
+          "1–2 cups rice"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "unspecifiedQuantity": true,
+        "note": "dobbelt så mye som risen",
+        "section": "Ris",
+        "optional": false,
+        "sourceLines": [
+          "twice as much water"
+        ]
+      }
+    ],
+    "equipment": [
+      "stor bolle",
+      "kniv",
+      "skjærefjøl",
+      "2 boller",
+      "dørslag",
+      "stor gryte",
+      "sleiv",
+      "måleskjeer",
+      "lokk til gryten",
+      "kjele",
+      "målebeger",
+      "lokk til kjelen",
+      "serveringsskje"
+    ],
+    "preparationSteps": [
+      "Bløtlegg bønnene over natten. Du kan i stedet koke dem opp og la dem stå i 1 time."
+    ],
+    "cookingSteps": [
+      "Fres løk og hvitløk i olivenolje i en stor gryte på middels varme til løken er blank.",
+      "Ha i paprika og stangselleri, og fres videre i noen minutter.",
+      "Tilsett bønnene og så mye vann at det dekker alt.",
+      "Ha i laurbærblad, spisskummen, chilipulver, basilikum, salt, pepper og eventuelt chili, og kok opp. Skru ned varmen, legg på lokk og la gryten småkoke i 1–2 timer, til bønnene er møre. Rør av og til. Gamle bønner trenger lengst tid.",
+      "Ha risen i en kjele med dobbelt så mye vann. Kok opp, og la det fosskoke til vannet står like høyt som risen.",
+      "Skru ned til svak varme, legg på lokk og la risen småkoke i 20 minutter.",
+      "Server bønnegryten over risen."
+    ],
+    "steps": [
+      "Bløtlegg bønnene over natten. Du kan i stedet koke dem opp og la dem stå i 1 time.",
+      "Fres løk og hvitløk i olivenolje i en stor gryte på middels varme til løken er blank.",
+      "Ha i paprika og stangselleri, og fres videre i noen minutter.",
+      "Tilsett bønnene og så mye vann at det dekker alt.",
+      "Ha i laurbærblad, spisskummen, chilipulver, basilikum, salt, pepper og eventuelt chili, og kok opp. Skru ned varmen, legg på lokk og la gryten småkoke i 1–2 timer, til bønnene er møre. Rør av og til. Gamle bønner trenger lengst tid.",
+      "Ha risen i en kjele med dobbelt så mye vann. Kok opp, og la det fosskoke til vannet står like høyt som risen.",
+      "Skru ned til svak varme, legg på lokk og la risen småkoke i 20 minutter.",
+      "Server bønnegryten over risen."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 448,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 13
+          },
+          {
+            "recipeIngredientPosition": 14,
+            "displayQuantity": 474,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor bolle",
+          "kniv",
+          "skjærefjøl",
+          "2 boller",
+          "dørslag",
+          "stor gryte",
+          "sleiv",
+          "måleskjeer",
+          "lokk til gryten",
+          "kjele",
+          "målebeger",
+          "lokk til kjelen",
+          "serveringsskje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "blotlegg",
+        "order": 2,
+        "kind": "prep",
+        "text": "Ha bønnene i en stor bolle med rikelig med vann, og la dem ligge over natten. Har du ikke tid til det, kan du koke dem opp i vann i en gryte og la dem stå i 1 time.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "lok",
+        "order": 3,
+        "kind": "prep",
+        "text": "Hakk løken, og finhakk hele hvitløken. Ha begge deler i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "blotlegg"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "gronnsaker",
+        "order": 4,
+        "kind": "prep",
+        "text": "Hakk paprikaen, og skjær stangsellerien i tynne skiver. Ha begge deler i en annen bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "renn-av",
+        "order": 5,
+        "kind": "prep",
+        "text": "Hell bønnene i et dørslag, og la dem renne av.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "dørslag"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "blotlegg"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "fres-lok",
+        "order": 6,
+        "kind": "cook",
+        "text": "Varm olivenolje i en stor gryte på middels varme. Fres løken og hvitløken til løken er blank.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "lok",
+          "gronnsaker",
+          "renn-av"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "fres-gronnsaker",
+        "order": 7,
+        "kind": "cook",
+        "text": "Tilsett paprikaen og stangsellerien, og fres videre i noen minutter.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "fres-lok",
+          "gronnsaker"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kok-opp",
+        "order": 8,
+        "kind": "cook",
+        "text": "Tilsett bønnene, laurbærbladene, spisskummen, chilipulver, basilikum og eventuelt hel chili. Krydre med salt og pepper, hell i så mye vann at det dekker alt, og kok opp.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 12
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 13
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "fres-gronnsaker",
+          "renn-av"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "smakok",
+        "order": 9,
+        "kind": "cook",
+        "text": "Skru ned varmen, legg på lokk, og la gryten småkoke i 1–2 timer, til bønnene er møre. Rør av og til. Gamle bønner trenger lengst tid.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "lokk til gryten",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 3600,
+          "label": "Bønnegryte, 1–2 timer",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok-opp"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "ris-opp",
+        "order": 10,
+        "kind": "cook",
+        "text": "Smak på bønnene. Når de begynner å bli møre, har du risen i en kjele med dobbelt så mye vann. Kok opp, og la det fosskoke til vannet står like høyt som risen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 14
+          },
+          {
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok-opp"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "ris",
+        "order": 11,
+        "kind": "cook",
+        "text": "Skru ned til svak varme, legg på lokk, og la risen småkoke i 20 minutter. Er bønnene møre før risen er ferdig, tar du gryten av varmen og lar lokket ligge på.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "lokk til kjelen"
+        ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Ris, 20 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "ris-opp"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 12,
+        "kind": "serve",
+        "text": "Ta ut laurbærbladene, og server bønnene over risen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "serveringsskje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "smakok",
+          "ris"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
+    ],
+    "source": {
+      "id": "srcmeta-bonnegryte-med-paprika-og-ris",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Beans and Rice",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Beans_and_Rice",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T22:29:34.622Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [
+      "vegansk"
+    ],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T22:32:13.703Z",
+    "updatedAt": "2027-01-01T22:36:43.058Z"
+  },
+  "sourceIngredientLines": [
+    "1 package (16 oz) dry beans (kidney or black beans preferred)",
+    "1 onion, chopped",
+    "1 green bell pepper, chopped",
+    "1 celery stalk, sliced thin",
+    "1 bulb garlic, minced",
+    "2 bay leaves",
+    "1 tsp ground cumin",
+    "1 tsp chili powder",
+    "1 tsp ground basil",
+    "Olive oil",
+    "Salt to taste",
+    "Pepper, to taste",
+    "1–2 whole dried or fresh hot peppers (optional)",
+    "1–2 cups rice",
+    "enough water to cover all ingredients",
+    "twice as much water"
+  ],
+  "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a"
+}

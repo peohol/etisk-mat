@@ -1,0 +1,108 @@
+{
+  "id": "recipe-kikertomelett-med-gurkemeie",
+  "title": "Kikertomelett med gurkemeie",
+  "slug": "kikertomelett-med-gurkemeie",
+  "description": "Stekt omelett uten egg, laget av kikertmel og soyamelk med gurkemeie og paprikapulver.",
+  "servings": 1,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kikertmel",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 cup chickpea flour"
+      ]
+    },
+    {
+      "ingredientId": "ing-bakepulver",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 teaspoon baking powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-gurkemeie",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 teaspoon ground turmeric"
+      ]
+    },
+    {
+      "ingredientId": "ing-paprikapulver",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 teaspoon paprika"
+      ]
+    },
+    {
+      "ingredientId": "ing-soyamelk",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "eller vann",
+      "sourceLines": [
+        "1 cup soy milk or water"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tablespoon olive oil"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
+    "Rør inn soyamelken litt etter litt, til røren er jevn."
+  ],
+  "cookingSteps": [
+    "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
+    "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
+    "Stek den andre siden i omtrent 30 sekunder, og server."
+  ],
+  "categories": {
+    "meals": [
+      "frokost",
+      "lunsj"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "tags": [
+    "vegansk"
+  ],
+  "steps": [
+    "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
+    "Rør inn soyamelken litt etter litt, til røren er jevn.",
+    "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
+    "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
+    "Stek den andre siden i omtrent 30 sekunder, og server."
+  ]
+}

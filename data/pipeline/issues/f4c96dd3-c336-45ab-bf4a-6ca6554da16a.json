@@ -1,0 +1,147 @@
+{
+  "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+  "issues": [
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-olivenolje",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "Olive oil"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-ill_defined_quantity-line10",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 10,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "Salt to taste"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-ill_defined_quantity-line11",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 11,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "Pepper, to taste"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-ill_defined_quantity-line13",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-vann",
+      "linePosition": 13,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "enough water to cover all ingredients"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-ill_defined_quantity-line15",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-vann",
+      "linePosition": 15,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "twice as much water"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-missing_environment-line0",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-kidneybonner",
+      "linePosition": 0,
+      "explanation": "Ingrediensen på linje 1 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "1 package (16 oz) dry beans (kidney or black beans preferred)"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-missing_price-line0",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "ingredientId": "ing-mvt-kidneybonner",
+      "linePosition": 0,
+      "explanation": "Ingrediensen på linje 1 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z",
+      "context": {
+        "sourceLines": [
+          "1 package (16 oz) dry beans (kidney or black beans preferred)"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.791Z"
+    },
+    {
+      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.791Z"
+    }
+  ]
+}

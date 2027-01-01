@@ -1,0 +1,24 @@
+{
+  "id": "736c5b2e-d1e7-4905-b207-3ad87565d626",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Langar_Dal",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:langar_dal",
+  "recipeId": "recipe-dal-med-lok-og-gurkemeie",
+  "submissionId": "d9aa05b1-5da3-5737-8493-e1987e1ccb19",
+  "sourceTitle": "Cookbook:Langar Dal",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798842627986-c64bc4fe-03bd-4068-a8a0-4a1551b4ec18",
+    "run-1798842733657-31b76006-828a-416e-b145-45823bd5f41c",
+    "run-1798842767263-1b83d1da-cd75-4f2f-afa8-873b37959b56",
+    "run-1798842901693-e0ea539f-111c-4da4-9a78-4824c6c90ba3",
+    "db724dd3-b324-41ec-b7dd-469cbc5aa7b4",
+    "b3e8e1ac-15f2-4978-8d50-a9d5b2bd8d44",
+    "run-1798842933271-cc4a9b08-9795-4327-82e9-d00dd34f295b",
+    "run-1798843003049-834b57bf-ceef-4696-9cb2-1e2cb311c349",
+    "run-1798843029696-a3a58e49-873b-4159-a5c4-d371941ae5af"
+  ],
+  "discoveredAt": "2027-01-01T22:29:41.367Z",
+  "statusChangedAt": "2027-01-01T22:37:10.004Z"
+}

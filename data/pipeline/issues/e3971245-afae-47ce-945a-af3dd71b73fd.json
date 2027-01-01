@@ -1,0 +1,106 @@
+{
+  "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+  "issues": [
+    {
+      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.855Z"
+    },
+    {
+      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-ill_defined_quantity-line6",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 6,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.855Z",
+      "context": {
+        "sourceLines": [
+          "Salt to taste"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.855Z"
+    },
+    {
+      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-ill_defined_quantity-line7",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 7,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.855Z",
+      "context": {
+        "sourceLines": [
+          "Pepper, to taste"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.855Z"
+    },
+    {
+      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-missing_environment-line1",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+      "ingredientId": "ing-mvt-byggryn",
+      "linePosition": 1,
+      "explanation": "Ingrediensen på linje 2 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.855Z",
+      "context": {
+        "sourceLines": [
+          "2 heaped tablespoons (30 ml) barley"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.855Z"
+    },
+    {
+      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-missing_price-line1",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+      "ingredientId": "ing-mvt-byggryn",
+      "linePosition": 1,
+      "explanation": "Ingrediensen på linje 2 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.855Z",
+      "context": {
+        "sourceLines": [
+          "2 heaped tablespoons (30 ml) barley"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T22:37:09.855Z"
+    },
+    {
+      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T22:37:09.855Z"
+    }
+  ]
+}

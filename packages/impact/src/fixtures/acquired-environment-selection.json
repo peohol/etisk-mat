@@ -316,5 +316,23 @@
     "product": "Milk",
     "label": "kaffeflote (Milk)",
     "rationale": "Auto-mappet til P&N-kategori «Milk» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-kidneybonner",
+    "product": "Other Pulses",
+    "label": "kidneybonner (Other Pulses)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Pulses» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-byggryn",
+    "product": "Wheat & Rye (Bread)",
+    "label": "byggryn (Wheat & Rye (Bread))",
+    "rationale": "Auto-mappet til P&N-kategori «Wheat & Rye (Bread)» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-kikertmel",
+    "product": "Wheat & Rye (Bread)",
+    "label": "kikertmel (Wheat & Rye (Bread))",
+    "rationale": "Auto-mappet til P&N-kategori «Wheat & Rye (Bread)» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

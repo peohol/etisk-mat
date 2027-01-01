@@ -1,0 +1,255 @@
+{
+  "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 240,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 240,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 0.25,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "sil",
+          "målebeger",
+          "kniv",
+          "skjærefjøl",
+          "trykkoker",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "linser",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skyll linsene tre ganger, og la dem renne av i en sil.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "sil",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "lok",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær løken i terninger på omtrent 1 cm. Mål opp vannet i et målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "linser"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "fres",
+        "order": 4,
+        "kind": "cook",
+        "text": "Smelt ghee i en trykkoker uten lokk. Tilsett løken, og fres den i 3 minutter. Pass på, for varm ghee kan sprute.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "trykkoker",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 180,
+          "label": "Løk, 3 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 7
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "bland",
+        "order": 5,
+        "kind": "cook",
+        "text": "Rør gurkemeien godt inn i løken. Tilsett linsene, vannet og saltet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "trykkoker",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "fres",
+          "linser"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "trykkok",
+        "order": 6,
+        "kind": "cook",
+        "text": "Legg på lokket, lukk ventilen, og trykkok i 12 minutter.",
+        "ingredientRefs": [],
+        "equipment": [
+          "trykkoker"
+        ],
+        "timer": {
+          "durationSeconds": 720,
+          "label": "Trykkoking, 12 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "bland"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 7,
+        "kind": "serve",
+        "text": "Ta trykkokeren av varmen, og la trykket gå ned av seg selv før du åpner lokket. Server linsene.",
+        "ingredientRefs": [],
+        "equipment": [
+          "trykkoker"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "trykkok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      }
+    ],
+    "confidence": 0.88,
+    "status": "needs_review"
+  }
+}

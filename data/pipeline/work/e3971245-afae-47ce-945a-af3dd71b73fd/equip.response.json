@@ -1,0 +1,260 @@
+{
+  "steps": [
+    {
+      "id": "blotlegg",
+      "kind": "prep",
+      "text": "Ha linsene og byggrynene i en bolle med rikelig med vann, og la dem ligge over natten. Du kan hoppe over dette, men da blir koketiden lengre.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "bolle",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "order": 0
+    },
+    {
+      "id": "klargjor",
+      "kind": "prep",
+      "text": "Hell linsene og byggrynene i et dørslag, og la dem renne av. Mål opp vannet til suppen i et målebeger.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "målebeger"
+      ],
+      "dependsOn": [
+        "blotlegg"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 1
+    },
+    {
+      "id": "tomat",
+      "kind": "prep",
+      "text": "Skrell tomatene, ta ut frøene, og skjær tomatene i terninger. Ha dem i en bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "dependsOn": [
+        "klargjor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 2
+    },
+    {
+      "id": "lok",
+      "kind": "prep",
+      "text": "Skjær løken i terninger.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl"
+      ],
+      "dependsOn": [
+        "tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 3
+    },
+    {
+      "id": "stek-lok",
+      "kind": "cook",
+      "text": "Smelt smøret i en gryte, og stek løken til den er myk.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "gryte",
+        "måleskjeer",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "lok",
+        "klargjor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 4
+    },
+    {
+      "id": "kok",
+      "kind": "cook",
+      "text": "Tilsett linsene, byggrynene og vannet, og kok til linsene nesten er møre.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "stek-lok",
+        "klargjor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "order": 5
+    },
+    {
+      "id": "tilsett-tomat",
+      "kind": "cook",
+      "text": "Tilsett tomatene, og kok til linsene er helt møre.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "kok",
+        "tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "order": 6
+    },
+    {
+      "id": "kjor",
+      "kind": "combine",
+      "text": "Ta gryten av varmen, og kjør suppen glatt med en stavmikser. Du kan også bruke hurtigmikser eller foodprosessor og helle suppen tilbake i gryten.",
+      "ingredientRefs": [],
+      "equipment": [
+        "gryte",
+        "stavmikser"
+      ],
+      "dependsOn": [
+        "tilsett-tomat"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 7
+    },
+    {
+      "id": "server",
+      "kind": "serve",
+      "text": "Varm suppen opp igjen, smak til med salt og pepper, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "gryte",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "kjor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 8
+    }
+  ],
+  "confidence": 0.85,
+  "status": "needs_review"
+}

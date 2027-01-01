@@ -1,0 +1,41 @@
+__NOTOC__
+{{Recipesummary|
+| Category = Breakfast recipes
+| Servings = 1
+| Energy = 
+| Time = 5 minutes
+| Difficulty = 2
+| Note = 
+| Image = [[File:Chickpea Omelette Complete.jpg|300px]]|
+}}{{Nutrition Summary|Cals=491.5 kcal|TotalFat=20g|SatFat=2.6g|Sugars=10.3g|Fiber=11.4g|Protein=21.2g|Calcium=59.2mg|VitaminA=57.7µg|Iron=6.8mg|VitaminC=0mg|Servings=1}}
+{{recipe}}
+
+'''Chickpea omelette''' is a simple and quick breakfast dish. It is suitable for vegan and vegetarian diets, and is a great source of protein.
+
+==Ingredients==
+* 1 [[Cookbook:Cup|cup]] [[Cookbook:Chickpea Flour|chickpea flour]]
+* 1 [[Cookbook:Teaspoon|teaspoon]] [[Cookbook:Baking Powder|baking powder]]
+* [[Cookbook:Salt|Salt]]
+* 1 teaspoon ground [[Cookbook:Turmeric|turmeric]]
+* 1 teaspoon [[Cookbook:Paprika|paprika]]
+* 1 cup [[Cookbook:Soy Milk|soy milk]] or water
+* 1 [[Cookbook:Tablespoon|tablespoon]] [[Cookbook:Olive Oil|olive oil]]
+
+==Procedure==
+# In a bowl, mix the chickpea flour, baking powder, salt, turmeric, and paprika until combined.
+# [[File:Chickpea Omelette Batter.jpg|thumb|The finished batter]]Gradually add in the soy milk, and mix until the [[Cookbook:Batter|batter]] is fully combined.
+# Heat up a [[Cookbook:Skillet|skillet]] on medium heat and add the olive oil. Spread the oil across the pan and let it heat up a little.
+# [[File:Chickpea Omelette in a Pan.jpg|thumb|Frying the batter]]Pour the batter into the skillet. Cook until bubbles form in the middle. Then, carefully flip using a spatula.
+# Cook the other side for about 30 seconds.
+# Serve.
+
+==Notes, tips, and variations==
+* Experiment with adding ingredients into the batter such as [[Cookbook:Chive|chives]], [[Cookbook:Bell Pepper|bell peppers]], and [[Cookbook:Onion|onions]].
+* Nutritional yeast can be added to give a sense of umami.
+* Using water instead of soya milk causes more batter spread, giving you a larger but thinner omelette.
+
+== References ==
+
+[[Category:Recipes using baking powder]]
+[[Category:Recipes using chickpea flour]]
+[[Category:Vegan recipes]]

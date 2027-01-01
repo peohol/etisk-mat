@@ -1,0 +1,51 @@
+{
+  "id": "run-1798842901693-e0ea539f-111c-4da4-9a78-4824c6c90ba3",
+  "runType": "ingredient_extraction",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2027-01-01T22:35:01.691Z",
+  "completedAt": "2027-01-01T22:35:01.693Z",
+  "promptVersion": {
+    "promptKey": "recipe-canonicalization",
+    "version": "0.1.1"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-cc6c954a",
+  "outputHash": "fnv1a-a5657d7f",
+  "steps": [
+    {
+      "id": "run-1798842901693-11d6cb7c-fd5a-4238-8e97-0c28beb54710",
+      "stepType": "validation",
+      "status": "succeeded",
+      "startedAt": "2027-01-01T22:35:01.691Z",
+      "completedAt": "2027-01-01T22:35:01.693Z",
+      "output": {
+        "schemaName": "RecipeCanonicalizationResult",
+        "schemaVersion": "0.1.1",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-a5657d7f",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "RecipeCanonicalizationResult",
+      "schemaVersion": "0.1.1",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-a5657d7f",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

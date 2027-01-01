@@ -1,0 +1,107 @@
+{
+  "id": "recipe-dal-med-lok-og-gurkemeie",
+  "title": "Dal med løk og gurkemeie",
+  "slug": "dal-med-lok-og-gurkemeie",
+  "description": "Linser trykkokt med løk, gurkemeie og ghee til en myk gryte.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-linser",
+      "displayQuantity": 240,
+      "displayUnit": "ml",
+      "canonicalQuantity": 240,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "note": "delte linser av valgfri type",
+      "sourceLines": [
+        "1 cup (240 ml) raw dal (any variety)"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 240,
+      "displayUnit": "ml",
+      "canonicalQuantity": 240,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 cup (240 ml) water"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 0.25,
+      "displayUnit": "stk",
+      "note": "middels stor",
+      "sourceLines": [
+        "¼ ea. medium onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-gurkemeie",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "½ tsp (2.5 ml) turmeric powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-ghee",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp (15 ml) ghee"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp (2.5 ml) salt"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skyll linsene tre ganger, og sil av vannet.",
+    "Skjær løken i terninger på omtrent 1 cm."
+  ],
+  "cookingSteps": [
+    "Smelt ghee i en trykkoker uten lokk.",
+    "Fres løken i 3 minutter. Pass på, for varm ghee kan sprute.",
+    "Rør inn gurkemeien.",
+    "Ha i linser, vann og salt. Lukk lokket og ventilen, og trykkok i 12 minutter.",
+    "La trykket gå ned av seg selv før du åpner lokket."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett",
+      "tilbehor"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [
+    "indisk"
+  ],
+  "steps": [
+    "Skyll linsene tre ganger, og sil av vannet.",
+    "Skjær løken i terninger på omtrent 1 cm.",
+    "Smelt ghee i en trykkoker uten lokk.",
+    "Fres løken i 3 minutter. Pass på, for varm ghee kan sprute.",
+    "Rør inn gurkemeien.",
+    "Ha i linser, vann og salt. Lukk lokket og ventilen, og trykkok i 12 minutter.",
+    "La trykket gå ned av seg selv før du åpner lokket."
+  ]
+}
