@@ -1,6 +1,6 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702). Linjene for hvitløk og pepper er oppdatert 31.12.2026, så de er like nettstedets; ingen tall er endret.. Vekten av agurkene rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702). Linjene for hvitløk og pepper er oppdatert 31.12.2026, så de er like nettstedets; ingen tall er endret.. Vekten av agurkene rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet. Porsjonstallet endret av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -9,7 +9,7 @@
     "Spiselig andel («Spiselig del»): Matvaretabellen, 06.038 hvitløk 79 % og 06.120 dill 90 %. For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)",
     "Vekt der USDA er oppgitt: USDA FoodData Central, SR Legacy (april 2018), food_portion.csv, lest 31.12.2026 (ADR 20261231-d6v7)"
   ],
-  "servings": 4,
+  "servings": 6,
   "tolerance": {
     "relative": 0.001
   },
@@ -635,64 +635,64 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 134.5354,
+      "value": 89.69025,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 134,5354 kcal"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 89,69025 kcal"
     },
     "g_protein": {
-      "value": 4.5628,
+      "value": 3.04183333,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 4,5628 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 3,041833 g"
     },
     "g_fat": {
-      "value": 9.7716,
+      "value": 6.514425,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 9,7716 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 6,514425 g"
     },
     "g_saturated_fat": {
-      "value": 2.9311,
+      "value": 1.95405,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 2,9311 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 1,95405 g"
     },
     "g_carbohydrate": {
-      "value": 6.8906,
+      "value": 4.59374167,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 6,8906 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 4,593742 g"
     },
     "g_sugar": {
-      "value": 6.3782,
+      "value": 4.25211667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 6,3782 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 4,252117 g"
     },
     "g_fiber": {
-      "value": 0.4469,
+      "value": 0.29791667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 0,4469 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 0,297917 g"
     },
     "g_salt": {
-      "value": 1.688,
+      "value": 1.12534167,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 4 porsjoner = 1,688 g"
+      "calculation": "Sum over linjene ÷ 6 porsjoner = 1,125342 g"
     },
     "kg_co2e": {
-      "value": 0.3695435,
+      "value": 0.24636233,
       "source": "Sum av linjenes klimabidrag (se linjene)",
-      "calculation": "1,478174 kg CO2e ÷ 4 porsjoner = 0,369544 kg CO2e"
+      "calculation": "1,478174 kg CO2e ÷ 6 porsjoner = 0,246362 kg CO2e"
     },
     "nok": {
-      "value": 17.98137262,
+      "value": 11.98758191,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "71,92549 kr ÷ 4 porsjoner = 17,981373 kr"
+      "calculation": "71,925491 kr ÷ 6 porsjoner = 11,987582 kr"
     },
     "nok_low": {
-      "value": 15.32688462,
+      "value": 10.21792341,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "61,307538 kr ÷ 4 porsjoner = 15,326885 kr"
+      "calculation": "61,30754 kr ÷ 6 porsjoner = 10,217923 kr"
     },
     "nok_high": {
-      "value": 19.29398962,
+      "value": 12.86265958,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "77,175958 kr ÷ 4 porsjoner = 19,29399 kr"
+      "calculation": "77,175957 kr ÷ 6 porsjoner = 12,86266 kr"
     }
   },
   "completeness": {
@@ -702,7 +702,7 @@
   },
   "notes": [
     "Matvaretabellens skjemål avviker fra dl-målet for sitronsaft (1 ss = 11 g mot 15 g), olivenolje (10 g mot 13,5 g) og salt (1 ts = 7 g mot 6,5 g). Regelen i ADR 0126 gir dl-målet forrang.",
-    "Masse per porsjon: 196,0 g. Prisdekning (andel av massen med pris): 100 %.",
+    "Masse per porsjon: 130,7 g. Prisdekning (andel av massen med pris): 100 %.",
     "Sitronsaft og pepper er valgfrie, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).",
     "«2 små agurker»: Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker USDAs vekt av en liten agurk, 158 g. Den gjelder skrelt agurk, for USDA har ingen liten agurk med skall, så vekten er heller lav enn høy.",
     "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",

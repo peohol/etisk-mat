@@ -1,7 +1,7 @@
 # Spagetti med laks, fløtesaus og dill
 
 Utregning til [`spagetti-med-laks-flotesaus-og-dill.json`](spagetti-med-laks-flotesaus-og-dill.json), regnet av Kunnskap 28.12.2026 fra kildetallene
-(#908). Tallene gjelder 2 porsjoner; hver verdi med kilde står i JSON-fila.
+(#908). Porsjonstallet endret 01.01.2027. Tallene gjelder 4 porsjoner; hver verdi med kilde står i JSON-fila.
 
 | Linje | Gram | kcal | Protein (g) | Salt (g) | kg CO2e | Pris (kr) |
 |---|---|---|---|---|---|---|
@@ -18,13 +18,13 @@ Utregning til [`spagetti-med-laks-flotesaus-og-dill.json`](spagetti-med-laks-flo
 | pasta | 250,0 | 867,5 | 29,75 | 0,000 | 0,3925 | 11,45 |
 | sitron | 15,0 | 3,5 | 0,17 | 0,000 | 0,0059 | 1,69 |
 | dill | uten mengde | – | – | – | – | – |
-| **Per porsjon** | 495,8 | 1295,5 | 42,99 | 0,258 | 2,4870 | 77,68 |
+| **Per porsjon** | 247,9 | 647,8 | 21,50 | 0,129 | 1,2435 | 38,84 |
 
-Prisspenn per porsjon: 51,62–86,91 kr.
+Prisspenn per porsjon: 25,81–43,45 kr.
 
 ## Merknader
 
-- Masse per porsjon: 495,8 g råvarer, med tørr pasta og uten kokevann.
+- Masse per porsjon: 247,9 g råvarer, med tørr pasta og uten kokevann.
 - Salt og pepper («en klype», til å smake til med) og dill til pynt har ingen mengde (regel 6b54d4c1 og 1170f1de), så næring, klima og pris er delsummer. Dillbladene veier trolig rundt et gram.
 - Laks: kilden lar leseren velge røkt eller fersk. Fersk oppdrettslaks brukes. Røkelaks gir mye mer salt.
 - Løk: kilden sier «1 small onion». Matvaretabellen har bare én stykkvekt (160 g), så vekten av en liten løk er fra USDA (70 g).

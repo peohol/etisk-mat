@@ -1,6 +1,6 @@
 {
   "recipeSlug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
-  "preparedBy": "Kunnskap (tolv middager, #908), 29.12.2026",
+  "preparedBy": "Kunnskap (tolv middager, #908), 29.12.2026. Vekten av gulroten endret av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 01.089, 04.220, 05.212, 06.027",
     "Næring for FDC 174527 «Sauce, ready-to-serve, pepper or hot»: USDA FoodData Central, SR Legacy (april 2018), fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip, lest 29.12.2026 og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json",
@@ -354,73 +354,77 @@
         "canonicalUnit": "g",
         "optional": false,
         "form": "i staver",
-        "sourceLines": ["100 g carrots"]
+        "sourceLines": ["100 g carrots"],
+        "edibleWeight": {
+          "fraction": 0.89,
+          "foodId": "06.036"
+        }
       },
       "grams": {
-        "value": 100.0,
-        "source": "Oppskriftslinjen: 100 g (kilden: 100 g)",
-        "calculation": "100 g"
+        "value": 89,
+        "source": "Oppskriftslinjen: 100 g hel gulrot (kilden: 100 g). Spiselig andel 89 % (Matvaretabellen 06.036)",
+        "calculation": "100 g × 0,89 = 89 g"
       },
       "values": {
         "kcal": {
-          "value": 25.0,
+          "value": 22.25,
           "source": "Matvaretabellen 06.036: 25 kcal per 100 g",
-          "calculation": "100 g × 25 ÷ 100 = 25 kcal"
+          "calculation": "89 g × 25 ÷ 100 = 22,25 kcal"
         },
         "g_protein": {
           "value": 0.0,
           "source": "Matvaretabellen 06.036: 0 g per 100 g",
-          "calculation": "100 g × 0 ÷ 100 = 0 g"
+          "calculation": "89 g × 0 ÷ 100 = 0 g"
         },
         "g_fat": {
           "value": 0.0,
           "source": "Matvaretabellen 06.036: 0 g per 100 g",
-          "calculation": "100 g × 0 ÷ 100 = 0 g"
+          "calculation": "89 g × 0 ÷ 100 = 0 g"
         },
         "g_saturated_fat": {
           "value": 0.0,
           "source": "Matvaretabellen 06.036: 0 g per 100 g",
-          "calculation": "100 g × 0 ÷ 100 = 0 g"
+          "calculation": "89 g × 0 ÷ 100 = 0 g"
         },
         "g_carbohydrate": {
-          "value": 5.3,
+          "value": 4.717,
           "source": "Matvaretabellen 06.036: 5,3 g per 100 g",
-          "calculation": "100 g × 5,3 ÷ 100 = 5,3 g"
+          "calculation": "89 g × 5,3 ÷ 100 = 4,717 g"
         },
         "g_sugar": {
-          "value": 5.3,
+          "value": 4.717,
           "source": "Matvaretabellen 06.036: 5,3 g per 100 g",
-          "calculation": "100 g × 5,3 ÷ 100 = 5,3 g"
+          "calculation": "89 g × 5,3 ÷ 100 = 4,717 g"
         },
         "g_fiber": {
-          "value": 2.0,
+          "value": 1.78,
           "source": "Matvaretabellen 06.036: 2 g per 100 g",
-          "calculation": "100 g × 2 ÷ 100 = 2 g"
+          "calculation": "89 g × 2 ÷ 100 = 1,78 g"
         },
         "g_salt": {
           "value": 0.0,
           "source": "Matvaretabellen 06.036: 0 g per 100 g",
-          "calculation": "100 g × 0 ÷ 100 = 0 g"
+          "calculation": "89 g × 0 ÷ 100 = 0 g"
         },
         "kg_co2e": {
-          "value": 0.043,
+          "value": 0.03827,
           "source": "Poore & Nemecek (2018) Root Vegetables: 0,43 kg CO2e per kg",
-          "calculation": "100 g × 0,43 ÷ 1000 = 0,043 kg CO2e"
+          "calculation": "89 g × 0,43 ÷ 1000 = 0,03827 kg CO2e"
         },
         "nok": {
-          "value": 2.79775281,
+          "value": 2.49,
           "source": "DB-prisrad (ingredient_price_snapshots c5bb4296, Kassalapp 26.12.2026): «Gulrot 1kg pose First Price», SPAR, 24,9 kr (24,9 kr/kg); hel vare, spiselig andel 89 % (Matvaretabellen 06.036)",
-          "calculation": "100 g ÷ 0,89 × 24,9 kr/kg ÷ 1000 = 2,797753 kr"
+          "calculation": "89 g ÷ 0,89 × 24,9 kr/kg ÷ 1000 = 2,49 kr"
         },
         "nok_low": {
-          "value": 2.79775281,
+          "value": 2.49,
           "source": "DB-prisrad (ingredient_price_snapshots c5bb4296, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c5bb4296, Kassalapp 26.12.2026): «Gulrot 1kg pose First Price», SPAR, 24,9 kr (24,9 kr/kg); hel vare, spiselig andel 89 % (Matvaretabellen 06.036)",
-          "calculation": "100 g ÷ 0,89 × 24,9 kr/kg ÷ 1000 = 2,797753 kr"
+          "calculation": "89 g ÷ 0,89 × 24,9 kr/kg ÷ 1000 = 2,49 kr"
         },
         "nok_high": {
-          "value": 5.2247191,
+          "value": 4.65,
           "source": "DB-prisrad (ingredient_price_snapshots c5bb4296, Kassalapp 26.12.2026): øvre spenn i prisraden (46,5 kr/kg); hel vare, spiselig andel 89 % (Matvaretabellen 06.036)",
-          "calculation": "100 g ÷ 0,89 × 46,5 kr/kg ÷ 1000 = 5,224719 kr"
+          "calculation": "89 g ÷ 0,89 × 46,5 kr/kg ÷ 1000 = 4,65 kr"
         }
       }
     },
@@ -506,9 +510,9 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 603.73333333,
+      "value": 602.81666667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(557,5 + 823,2 + 335 + 5,5 + 25 + 65) ÷ 3 porsjoner = 603,733333 kcal"
+      "calculation": "(557,5 + 823,2 + 335 + 5,5 + 22,25 + 65) ÷ 3 porsjoner = 602,816667 kcal"
     },
     "g_protein": {
       "value": 25.20833333,
@@ -526,19 +530,19 @@
       "calculation": "(5,75 + 0,24 + 22,2 + 0,026 + 0 + 0,1) ÷ 3 porsjoner = 9,438667 g"
     },
     "g_carbohydrate": {
-      "value": 65.695,
+      "value": 65.50066667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 182,16 + 2,9 + 0,725 + 5,3 + 6) ÷ 3 porsjoner = 65,695 g"
+      "calculation": "(0 + 182,16 + 2,9 + 0,725 + 4,717 + 6) ÷ 3 porsjoner = 65,500667 g"
     },
     "g_sugar": {
-      "value": 4.39,
+      "value": 4.19566667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 0,24 + 2,9 + 0,63 + 5,3 + 4,1) ÷ 3 porsjoner = 4,39 g"
+      "calculation": "(0 + 0,24 + 2,9 + 0,63 + 4,717 + 4,1) ÷ 3 porsjoner = 4,195667 g"
     },
     "g_fiber": {
-      "value": 4.51666667,
+      "value": 4.44333333,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 2,4 + 0 + 0,15 + 2 + 9) ÷ 3 porsjoner = 4,516667 g"
+      "calculation": "(0 + 2,4 + 0 + 0,15 + 1,78 + 9) ÷ 3 porsjoner = 4,443333 g"
     },
     "g_salt": {
       "value": 1.21791667,
@@ -546,24 +550,24 @@
       "calculation": "(0,25 + 0 + 0,1 + 3,30375 + 0 + 0) ÷ 3 porsjoner = 1,217917 g"
     },
     "kg_co2e": {
-      "value": 1.6515,
+      "value": 1.64992333,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(3,4075 + 1,068 + 0,315 + 0,068 + 0,043 + 0,053) ÷ 3 porsjoner = 1,6515 kg CO2e"
+      "calculation": "(3,4075 + 1,068 + 0,315 + 0,068 + 0,03827 + 0,053) ÷ 3 porsjoner = 1,649923 kg CO2e"
     },
     "nok": {
-      "value": 44.10137953,
+      "value": 43.99879527,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(84,5 + 4,308 + 11,3 + 25,141243 + 2,797753 + 4,257143) ÷ 3 porsjoner = 44,10138 kr"
+      "calculation": "(84,5 + 4,308 + 11,3 + 25,141243 + 2,49 + 4,257143) ÷ 3 porsjoner = 43,998795 kr"
     },
     "nok_low": {
-      "value": 29.61596522,
+      "value": 29.51338095,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(51,875 + 4,308 + 10,967 + 14,643 + 2,797753 + 4,257143) ÷ 3 porsjoner = 29,615965 kr"
+      "calculation": "(51,875 + 4,308 + 10,967 + 14,643 + 2,49 + 4,257143) ÷ 3 porsjoner = 29,513381 kr"
     },
     "nok_high": {
-      "value": 53.8302397,
+      "value": 53.63866667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(87,5 + 10,056 + 18,45 + 30,3 + 5,224719 + 9,96) ÷ 3 porsjoner = 53,83024 kr"
+      "calculation": "(87,5 + 10,056 + 18,45 + 30,3 + 4,65 + 9,96) ÷ 3 porsjoner = 53,638667 kr"
     }
   },
   "completeness": {
@@ -572,12 +576,12 @@
     "price": true
   },
   "notes": [
-    "Masse per porsjon: 471,7 g råvarer, med tørr ris og vannet den kokes i.",
+    "Masse per porsjon: 468 g råvarer, med tørr ris og vannet den kokes i.",
     "Chilisaus: Matvaretabellen mangler sterk chilisaus, så næringen er fra USDA. Sausen gir 1,10 g av saltet per porsjon. Saltet varierer mellom merker. Vekten per dl er lånt fra eplecidereddik.",
     "Salt, kontroll mot kilden: kildens næringstabell oppgir 483 mg natrium per porsjon, som er 1,21 g salt.",
     "Chilisaus, klima: tallet er for harissa, den nærmeste sterke chilisausen i AGRIBALYSE.",
     "Ris: kilden bruker jasminris. Næring og vekt per dl er for polert, langkornet ris.",
-    "Gulrot: kilden oppgir 100 g. Næring og klima er regnet av 100 g spiselig gulrot, og prisen av det man da må kjøpe.",
+    "Gulrot: kilden oppgir 100 g. Det er vekten med skall. Næring og klima er regnet av det som spises, 89 g, og prisen av 100 g.",
     "Crème fraîche bruker klimatallet for melk per liter. Den krever mer melk, så det egentlige tallet er høyere.",
     "Vannet teller i vekten, men gir ingen næring, klima eller pris."
   ]

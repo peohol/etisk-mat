@@ -1,6 +1,6 @@
 {
   "recipeSlug": "spagetti-med-laks-flotesaus-og-dill",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av løken rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av løken rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet. Porsjonstallet endret av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 01.089, 04.220, 13.032",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -9,7 +9,7 @@
     "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 944)",
     "Vekt der USDA er oppgitt: USDA FoodData Central, SR Legacy (april 2018), food_portion.csv, lest 31.12.2026 (ADR 20261231-d6v7)"
   ],
-  "servings": 2,
+  "servings": 4,
   "tolerance": {
     "relative": 0.001
   },
@@ -849,64 +849,64 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 1295.507,
+      "value": 647.7535,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(120,42 + 21 + 557,5 + 86,25 + 882,5 + 50,25 + 0,864 + 1,28 + 867,5 + 3,45) ÷ 2 porsjoner = 1295,507 kcal"
+      "calculation": "(120,42 + 21 + 557,5 + 86,25 + 882,5 + 50,25 + 0,864 + 1,28 + 867,5 + 3,45) ÷ 4 porsjoner = 647,7535 kcal"
     },
     "g_protein": {
-      "value": 42.99133333,
+      "value": 21.49566667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,027 + 0,7 + 49,75 + 0,125 + 5 + 0,3 + 0,063 + 0,102667 + 29,75 + 0,165) ÷ 2 porsjoner = 42,991333 g"
+      "calculation": "(0,027 + 0,7 + 49,75 + 0,125 + 5 + 0,3 + 0,063 + 0,102667 + 29,75 + 0,165) ÷ 4 porsjoner = 21,495667 g"
     },
     "g_fat": {
-      "value": 77.09456667,
+      "value": 38.54728333,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(13,365 + 0 + 39,75 + 0 + 92,5 + 5,25 + 0,0198 + 0,009333 + 3,25 + 0,045) ÷ 2 porsjoner = 77,094567 g"
+      "calculation": "(13,365 + 0 + 39,75 + 0 + 92,5 + 5,25 + 0,0198 + 0,009333 + 3,25 + 0,045) ÷ 4 porsjoner = 38,547283 g"
     },
     "g_saturated_fat": {
-      "value": 34.86156667,
+      "value": 17.43078333,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,89 + 0 + 5,75 + 0 + 58,5 + 3,33 + 0,0018 + 0,001333 + 0,25 + 0) ÷ 2 porsjoner = 34,861567 g"
+      "calculation": "(1,89 + 0 + 5,75 + 0 + 58,5 + 3,33 + 0,0018 + 0,001333 + 0,25 + 0) ÷ 4 porsjoner = 17,430783 g"
     },
     "g_carbohydrate": {
-      "value": 93.31243333,
+      "value": 46.65621667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 3,08 + 0 + 0,75 + 7,25 + 0,435 + 0,0882 + 0,146667 + 174,5 + 0,375) ÷ 2 porsjoner = 93,312433 g"
+      "calculation": "(0 + 3,08 + 0 + 0,75 + 7,25 + 0,435 + 0,0882 + 0,146667 + 174,5 + 0,375) ÷ 4 porsjoner = 46,656217 g"
     },
     "g_sugar": {
-      "value": 6.66276667,
+      "value": 3.33138333,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 3,08 + 0 + 0,75 + 7,25 + 0,435 + 0,0882 + 0,097333 + 1,25 + 0,375) ÷ 2 porsjoner = 6,662767 g"
+      "calculation": "(0 + 3,08 + 0 + 0,75 + 7,25 + 0,435 + 0,0882 + 0,097333 + 1,25 + 0,375) ÷ 4 porsjoner = 3,331383 g"
     },
     "g_fiber": {
-      "value": 6.69633333,
+      "value": 3.34816667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 2,8 + 0 + 0 + 0 + 0 + 0,036 + 0,106667 + 10 + 0,45) ÷ 2 porsjoner = 6,696333 g"
+      "calculation": "(0 + 2,8 + 0 + 0 + 0 + 0 + 0,036 + 0,106667 + 10 + 0,45) ÷ 4 porsjoner = 3,348167 g"
     },
     "g_salt": {
-      "value": 0.2584,
+      "value": 0.1292,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 0 + 0,25 + 0 + 0,25 + 0,015 + 0,0018 + 0 + 0 + 0) ÷ 2 porsjoner = 0,2584 g"
+      "calculation": "(0 + 0 + 0,25 + 0 + 0,25 + 0,015 + 0,0018 + 0 + 0 + 0) ÷ 4 porsjoner = 0,1292 g"
     },
     "kg_co2e": {
-      "value": 2.48702367,
+      "value": 1.24351183,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,07317 + 0,035 + 3,4075 + 0,22375 + 0,7875 + 0,04725 + 0,000954 + 0,000573 + 0,3925 + 0,00585) ÷ 2 porsjoner = 2,487024 kg CO2e"
+      "calculation": "(0,07317 + 0,035 + 3,4075 + 0,22375 + 0,7875 + 0,04725 + 0,000954 + 0,000573 + 0,3925 + 0,00585) ÷ 4 porsjoner = 1,243512 kg CO2e"
     },
     "nok": {
-      "value": 77.68392986,
+      "value": 38.84196493,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,3485 + 2,599283 + 84,5 + 23,29375 + 25,416667 + 1,695 + 1,745 + 1,624691 + 11,45 + 1,694969) ÷ 2 porsjoner = 77,68393 kr"
+      "calculation": "(1,3485 + 2,599283 + 84,5 + 23,29375 + 25,416667 + 1,695 + 1,745 + 1,624691 + 11,45 + 1,694969) ÷ 4 porsjoner = 38,841965 kr"
     },
     "nok_low": {
-      "value": 51.62349102,
+      "value": 25.81174552,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,3485 + 2,599283 + 51,875 + 13,15375 + 20,1675 + 1,64505 + 1,745 + 1,624691 + 7,475 + 1,613208) ÷ 2 porsjoner = 51,623491 kr"
+      "calculation": "(1,3485 + 2,599283 + 51,875 + 13,15375 + 20,1675 + 1,64505 + 1,745 + 1,624691 + 7,475 + 1,613208) ÷ 4 porsjoner = 25,811746 kr"
     },
     "nok_high": {
-      "value": 86.90944238,
+      "value": 43.45472119,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(2,997 + 3,663333 + 87,5 + 23,29375 + 25,416667 + 2,7675 + 1,745 + 1,624691 + 22,45 + 2,360943) ÷ 2 porsjoner = 86,909442 kr"
+      "calculation": "(2,997 + 3,663333 + 87,5 + 23,29375 + 25,416667 + 2,7675 + 1,745 + 1,624691 + 22,45 + 2,360943) ÷ 4 porsjoner = 43,454721 kr"
     }
   },
   "completeness": {
@@ -915,7 +915,7 @@
     "price": false
   },
   "notes": [
-    "Masse per porsjon: 495,8 g råvarer, med tørr pasta og uten kokevann.",
+    "Masse per porsjon: 247,9 g råvarer, med tørr pasta og uten kokevann.",
     "Salt og pepper («en klype», til å smake til med) og dill til pynt har ingen mengde (regel 6b54d4c1 og 1170f1de), så næring, klima og pris er delsummer. Dillbladene veier trolig rundt et gram.",
     "Laks: kilden lar leseren velge røkt eller fersk. Fersk oppdrettslaks brukes. Røkelaks gir mye mer salt.",
     "Løk: kilden sier «1 small onion». Matvaretabellen har bare én stykkvekt (160 g), så vekten av en liten løk er fra USDA (70 g).",

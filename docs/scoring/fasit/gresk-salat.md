@@ -5,7 +5,7 @@ Dev i [#603](https://github.com/peohol/etisk-mat/issues/603). Regnet ut 2026-12-
 uten å lese appens resultat. Maskinlesbare verdier: [`gresk-salat-med-vannmelon-og-feta.json`](gresk-salat-med-vannmelon-og-feta.json).
 Metode og fellesregler: [README](README.md).
 
-Oppskrift: [Gresk salat med vannmelon og feta](https://www.etiskmat.no/oppskrifter/gresk-salat-med-vannmelon-og-feta) · manuell registrering (repo-eier) · **2 porsjoner** · status `published`.
+Oppskrift: [Gresk salat med vannmelon og feta](https://www.etiskmat.no/oppskrifter/gresk-salat-med-vannmelon-og-feta) · manuell registrering (repo-eier) · **4 porsjoner** · status `published`.
 
 Kilder (samme som appen bruker, lest direkte fra råfilene i repoet):
 
@@ -61,8 +61,8 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Havsalt | 3,25 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 3,055 |
 | Pepper | 1,50 | 4,16 | 0,16 | 0,05 | 0,02 | 0,58 | 0,01 | 0,38 | 0,002 |
 | **Sum** | **627,25** | **1 268,75** | **39,27** | **108,67** | **36,07** | **30,95** | **30,38** | **4,58** | **8,532** |
-| **Per porsjon (÷ 2)** | **313,62** | **634,377** | **19,633** | **54,337** | **18,036** | **15,475** | **15,190** | **2,288** | **4,266** |
-| Vist (2 gjeldende siffer) | 310 | 630 | 20 | 54 | 18 | 15 | 15 | 2,3 | 4,3 |
+| **Per porsjon (÷ 4)** | **156,81** | **317,189** | **9,816** | **27,169** | **9,018** | **7,738** | **7,595** | **1,144** | **2,133** |
+| Vist (2 gjeldende siffer) | 160 | 320 | 9,8 | 27 | 9,0 | 7,7 | 7,6 | 1,1 | 2,1 |
 
 ## 3. Klimaavtrykk
 
@@ -76,7 +76,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Havsalt | 3,25 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | Pepper | 1,50 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | **Sum** | | | | **5,4638** |
-| **Per porsjon (÷ 2)** | | | | **2,7319** (vist: 2,7 kg) |
+| **Per porsjon (÷ 4)** | | | | **1,3660** (vist: 1,4 kg) |
 | Intensitet (sum ÷ masse med klimatall 622,50 g) | | | | 8,777 kg CO2e per kg |
 
 ## 4. Pris
@@ -95,7 +95,7 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 | Havsalt | 3,25 | Havsalt Fint 1kg Confecta, Meny, 35,90 kr / 1 kg | 26.12. | 35,90 | – | 0,117 | 0,117 | 0,238 |
 | Pepper | 1,50 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,912 | 0,426 | 1,073 |
 | **Sum** | 627,25 |  |  |  |  | **118,227** | 88,992 | 134,234 |
-| **Per porsjon (÷ 2)** |  |  |  |  |  | **59,114** | 44,496 | 67,117 |
+| **Per porsjon (÷ 4)** |  |  |  |  |  | **29,557** | 22,248 | 33,559 |
 | Massedekning for pris | | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
@@ -107,6 +107,9 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 - **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Vannmelon er fornyet samme dag under butikkenes nye koder (#639): hel melon, midten av Meny, SPAR og Joker. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden.
 
 ## Sammenligning med appen
+
+Sammenligningen er fra da oppskriften ble regnet med 2 porsjoner. Fra 01.01.2027 er det 4
+([ADR 20270101-h4x4](../../adr/20270101-h4x4-standardporsjoner-ved-siden-av-kildens-antall.md)).
 
 Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f600bf`, 2026-12-13) etter at fasiten var ferdig.
 

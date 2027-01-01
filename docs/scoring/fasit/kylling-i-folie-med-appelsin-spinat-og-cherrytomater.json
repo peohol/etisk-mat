@@ -1,6 +1,6 @@
 {
   "recipeSlug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
-  "preparedBy": "Kunnskap (tolv middager, #908), 29.12.2026",
+  "preparedBy": "Kunnskap (tolv middager, #908), 29.12.2026. Risen lagt til av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 03.205, 06.064",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -654,68 +654,148 @@
         "missing": true,
         "reason": "Etter smak, uten mengde i kilden"
       }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-kokt-ris",
+        "displayQuantity": 220,
+        "displayUnit": "g",
+        "canonicalQuantity": 220,
+        "canonicalUnit": "g",
+        "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+        "optional": false,
+        "isGarnish": true,
+        "sourceLines": ["rice"]
+      },
+      "grams": {
+        "value": 220,
+        "source": "Matvaretabellen 05.212 «Ris, polert, langkornet, tørr»: 1 porsjon = 55 g",
+        "calculation": "4 porsjoner × 55 g = 220 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 754.6,
+          "source": "Matvaretabellen 05.212: 343 kcal per 100 g",
+          "calculation": "220 g × 343 ÷ 100 = 754,6 kcal"
+        },
+        "g_protein": {
+          "value": 17.16,
+          "source": "Matvaretabellen 05.212: 7,8 g per 100 g",
+          "calculation": "220 g × 7,8 ÷ 100 = 17,16 g"
+        },
+        "g_fat": {
+          "value": 1.54,
+          "source": "Matvaretabellen 05.212: 0,7 g per 100 g",
+          "calculation": "220 g × 0,7 ÷ 100 = 1,54 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.22,
+          "source": "Matvaretabellen 05.212: 0,1 g per 100 g",
+          "calculation": "220 g × 0,1 ÷ 100 = 0,22 g"
+        },
+        "g_carbohydrate": {
+          "value": 166.98,
+          "source": "Matvaretabellen 05.212: 75,9 g per 100 g",
+          "calculation": "220 g × 75,9 ÷ 100 = 166,98 g"
+        },
+        "g_sugar": {
+          "value": 0.22,
+          "source": "Matvaretabellen 05.212: 0,1 g per 100 g",
+          "calculation": "220 g × 0,1 ÷ 100 = 0,22 g"
+        },
+        "g_fiber": {
+          "value": 2.2,
+          "source": "Matvaretabellen 05.212: 1 g per 100 g",
+          "calculation": "220 g × 1 ÷ 100 = 2,2 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 05.212: 0 g per 100 g",
+          "calculation": "220 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.979,
+          "source": "Poore & Nemecek (2018) Rice: 4,45 kg CO2e per kg",
+          "calculation": "220 g × 4,45 ÷ 1000 = 0,979 kg CO2e"
+        },
+        "nok": {
+          "value": 3.949,
+          "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): «Middagsris 2kg First Price», Meny, 35,9 kr (17,95 kr/kg)",
+          "calculation": "220 g × 17,95 kr/kg ÷ 1000 = 3,949 kr"
+        },
+        "nok_low": {
+          "value": 3.949,
+          "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): «Middagsris 2kg First Price», Meny, 35,9 kr (17,95 kr/kg)",
+          "calculation": "220 g × 17,95 kr/kg ÷ 1000 = 3,949 kr"
+        },
+        "nok_high": {
+          "value": 9.218,
+          "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): øvre spenn i prisraden (41,9 kr/kg)",
+          "calculation": "220 g × 41,9 kr/kg ÷ 1000 = 9,218 kr"
+        }
+      }
     }
   ],
   "perServing": {
     "kcal": {
-      "value": 284.45925,
+      "value": 473.10925,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(3,456 + 4,64 + 8,745 + 0 + 96,696 + 120,42 + 865,8 + 38,08) ÷ 4 porsjoner = 284,45925 kcal"
+      "calculation": "(3,456 + 4,64 + 8,745 + 0 + 96,696 + 120,42 + 865,8 + 38,08 + 754,6) ÷ 4 porsjoner = 473,10925 kcal"
     },
     "g_protein": {
-      "value": 47.5238875,
+      "value": 51.8138875,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,252 + 0,08 + 0,65175 + 0 + 3,4128 + 0,027 + 179,4 + 6,272) ÷ 4 porsjoner = 47,523888 g"
+      "calculation": "(0,252 + 0,08 + 0,65175 + 0 + 3,4128 + 0,027 + 179,4 + 6,272 + 17,16) ÷ 4 porsjoner = 51,813887 g"
     },
     "g_fat": {
-      "value": 7.75549167,
+      "value": 8.14049167,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,0792 + 0,010667 + 0,0495 + 0 + 1,1376 + 13,365 + 16,38 + 0) ÷ 4 porsjoner = 7,755492 g"
+      "calculation": "(0,0792 + 0,010667 + 0,0495 + 0 + 1,1376 + 13,365 + 16,38 + 0 + 1,54) ÷ 4 porsjoner = 8,140492 g"
     },
     "g_saturated_fat": {
-      "value": 1.4513625,
+      "value": 1.5063625,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,0072 + 0 + 0,00825 + 0 + 0 + 1,89 + 3,9 + 0) ÷ 4 porsjoner = 1,451362 g"
+      "calculation": "(0,0072 + 0 + 0,00825 + 0 + 0 + 1,89 + 3,9 + 0 + 0,22) ÷ 4 porsjoner = 1,506363 g"
     },
     "g_carbohydrate": {
-      "value": 4.2273875,
+      "value": 45.9723875,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,3528 + 0,768 + 1,34475 + 0 + 14,22 + 0 + 0 + 0,224) ÷ 4 porsjoner = 4,227388 g"
+      "calculation": "(0,3528 + 0,768 + 1,34475 + 0 + 14,22 + 0 + 0 + 0,224 + 166,98) ÷ 4 porsjoner = 45,972387 g"
     },
     "g_sugar": {
-      "value": 3.9242,
+      "value": 3.9792,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,3528 + 0,768 + 0,132 + 0 + 14,22 + 0 + 0 + 0,224) ÷ 4 porsjoner = 3,9242 g"
+      "calculation": "(0,3528 + 0,768 + 0,132 + 0 + 14,22 + 0 + 0 + 0,224 + 0,22) ÷ 4 porsjoner = 3,9792 g"
     },
     "g_fiber": {
-      "value": 3.32591667,
+      "value": 3.87591667,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,144 + 0,586667 + 0,165 + 0 + 5,688 + 0 + 0 + 6,72) ÷ 4 porsjoner = 3,325917 g"
+      "calculation": "(0,144 + 0,586667 + 0,165 + 0 + 5,688 + 0 + 0 + 6,72 + 2,2) ÷ 4 porsjoner = 3,875917 g"
     },
     "g_salt": {
       "value": 1.45083125,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,0072 + 0 + 0 + 4,792125 + 0 + 0 + 0,78 + 0,224) ÷ 4 porsjoner = 1,450831 g"
+      "calculation": "(0,0072 + 0 + 0 + 4,792125 + 0 + 0 + 0,78 + 0,224 + 0) ÷ 4 porsjoner = 1,450831 g"
     },
     "kg_co2e": {
-      "value": 2.27232575,
+      "value": 2.51707575,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,003816 + 0,00208 + 0,004125 + 1,188792 + 0,07317 + 7,6986 + 0,11872) ÷ 4 porsjoner = 2,272326 kg CO2e"
+      "calculation": "(0,003816 + 0,00208 + 0,004125 + 1,188792 + 0,07317 + 7,6986 + 0,11872 + 0,979) ÷ 4 porsjoner = 2,517076 kg CO2e"
     },
     "nok": {
-      "value": 55.68479027,
+      "value": 56.67204027,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(6,98 + 0,160172 + 1,556013 + 0,082388 + 73,3752 + 1,3485 + 131,82 + 7,416889) ÷ 4 porsjoner = 55,68479 kr"
+      "calculation": "(6,98 + 0,160172 + 1,556013 + 0,082388 + 73,3752 + 1,3485 + 131,82 + 7,416889 + 3,949) ÷ 4 porsjoner = 56,67204 kr"
     },
     "nok_low": {
-      "value": 41.52647027,
+      "value": 42.51372027,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(6,98 + 0,160172 + 1,556013 + 0,082388 + 50,28192 + 1,3485 + 98,28 + 7,416889) ÷ 4 porsjoner = 41,52647 kr"
+      "calculation": "(6,98 + 0,160172 + 1,556013 + 0,082388 + 50,28192 + 1,3485 + 98,28 + 7,416889 + 3,949) ÷ 4 porsjoner = 42,51372 kr"
     },
     "nok_high": {
-      "value": 72.41005542,
+      "value": 74.71455542,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(6,98 + 0,225707 + 2,770851 + 0,161704 + 99,3978 + 2,997 + 169,3926 + 7,71456) ÷ 4 porsjoner = 72,410055 kr"
+      "calculation": "(6,98 + 0,225707 + 2,770851 + 0,161704 + 99,3978 + 2,997 + 169,3926 + 7,71456 + 9,218) ÷ 4 porsjoner = 74,714555 kr"
     }
   },
   "completeness": {
@@ -724,13 +804,13 @@
     "price": false
   },
   "notes": [
-    "Masse per porsjon: 403 g råvarer, rå, uten tilbehør.",
+    "Masse per porsjon: 458 g råvarer, rå, med tørr ris.",
     "Kylling: kilden oppgir 4 fileter uten vekt. Regnet med 195 g per hele filet, porsjonen i Matvaretabellen (regel 9591d72f). Tallet er et anslag.",
     "Pepper «etter smak» har ingen mengde (regel 6b54d4c1), så næring og pris er delsummer.",
     "Cherrytomater: Matvaretabellen har ikke vekt per dl, så den er lånt fra moreller, som er omtrent like store og runde.",
     "Hvitløk og appelsinskall: vekten per dl er lånt fra løk og revet pepperrot.",
     "Appelsinskall, pris: raden gjelder hele appelsiner. Man må kjøpe hele frukten for å få skallet, så utgiften i butikken er høyere.",
     "Spinat, pris: prisen er for fryst spinat, mens kilden bruker fersk. Fersk spinat koster vanligvis mer, så prisen er trolig litt for lav.",
-    "Risen kilden foreslår som tilbehør, er ikke med."
+    "Ris: kilden foreslår ris til, uten mengde. Regnet med Matvaretabellens porsjon, 55 g tørr ris per person. Tallet er et anslag."
   ]
 }

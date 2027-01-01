@@ -5,7 +5,7 @@ Dev i [#603](https://github.com/peohol/etisk-mat/issues/603). Regnet ut 2026-12-
 uten å lese appens resultat. Maskinlesbare verdier: [`tzatziki.json`](tzatziki.json).
 Metode og fellesregler: [README](README.md).
 
-Oppskrift: [Tzatziki](https://www.etiskmat.no/oppskrifter/tzatziki) · kilde Wikibooks «Cookbook:Tzatziki» · **4 porsjoner** · status `published`.
+Oppskrift: [Tzatziki](https://www.etiskmat.no/oppskrifter/tzatziki) · kilde Wikibooks «Cookbook:Tzatziki» · **6 porsjoner** · status `published`.
 
 Kilder (samme som appen bruker, lest direkte fra råfilene i repoet):
 
@@ -64,8 +64,8 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Salt | 6,50 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 6,389 |
 | Pepper (valgfri) | 0,75 | 2,08 | 0,08 | 0,02 | 0,01 | 0,29 | 0,00 | 0,19 | 0,001 |
 | **Sum** | **784,05** | **538,14** | **18,25** | **39,09** | **11,72** | **27,56** | **25,51** | **1,79** | **6,752** |
-| **Per porsjon (÷ 4)** | **196,01** | **134,535** | **4,563** | **9,772** | **2,931** | **6,891** | **6,378** | **0,447** | **1,688** |
-| Vist (2 gjeldende siffer) | 200 | 130 | 4,6 | 9,8 | 2,9 | 6,9 | 6,4 | 0,45 | 1,7 |
+| **Per porsjon (÷ 6)** | **130,67** | **89,690** | **3,042** | **6,514** | **1,954** | **4,594** | **4,252** | **0,298** | **1,125** |
+| Vist (2 gjeldende siffer) | 130 | 90 | 3,0 | 6,5 | 2,0 | 4,6 | 4,3 | 0,30 | 1,1 |
 
 ## 3. Klimaavtrykk
 
@@ -80,7 +80,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 | Salt | 6,50 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | Pepper (valgfri) | 0,75 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | **Sum** | | | | **1,4782** |
-| **Per porsjon (÷ 4)** | | | | **0,3695** (vist: 0,37 kg) |
+| **Per porsjon (÷ 6)** | | | | **0,2464** (vist: 0,25 kg) |
 | Intensitet (sum ÷ masse med klimatall 776,80 g) | | | | 1,903 kg CO2e per kg |
 
 ## 4. Pris
@@ -100,7 +100,7 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 | Salt | 6,50 | HUSHOLDNINGSSALT M/jod 1 kg, Bunnpris, 16,90 kr / 1 kg | 26.12. | 16,90 | – | 0,110 | 0,110 | 0,216 |
 | Pepper (valgfri) | 0,75 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,456 | 0,213 | 0,536 |
 | **Sum** | 784,05 |  |  |  |  | **71,925** | 61,308 | 77,176 |
-| **Per porsjon (÷ 4)** |  |  |  |  |  | **17,981** | 15,327 | 19,294 |
+| **Per porsjon (÷ 6)** |  |  |  |  |  | **11,988** | 10,218 | 12,863 |
 | Massedekning for pris | | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
@@ -113,6 +113,9 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 - **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 316 g × 107,38 kr/kg = 33,93 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645).
 
 ## Sammenligning med appen
+
+Sammenligningen er fra da oppskriften ble regnet med 4 porsjoner. Fra 01.01.2027 er det 6
+([ADR 20270101-h4x4](../../adr/20270101-h4x4-standardporsjoner-ved-siden-av-kildens-antall.md)).
 
 Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f600bf`, 2026-12-13) etter at fasiten var ferdig. Tabellen gjelder fasiten før agurkvekten ble rettet 31.12.2026; fasittesten sammenligner tallene som gjelder nå.
 

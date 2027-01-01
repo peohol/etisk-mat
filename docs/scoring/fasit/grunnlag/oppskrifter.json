@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-31T11:17:39.959Z",
+  "exportedAt": "2027-01-01T06:08:37.545Z",
   "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
   "recipes": [
     {
@@ -173,10 +173,10 @@
       "ingredients": [
         {
           "ingredientId": "0a114c6f-373b-5526-a646-e5ee8678784a",
-          "displayQuantity": 480,
-          "displayUnit": "g",
-          "canonicalQuantity": 480,
-          "canonicalUnit": "g",
+          "displayQuantity": 473,
+          "displayUnit": "ml",
+          "canonicalQuantity": 473,
+          "canonicalUnit": "ml",
           "note": "bløtlagt over natten",
           "optional": false,
           "condition": "tørket",
@@ -699,7 +699,7 @@
     },
     {
       "slug": "gresk-salat-med-vannmelon-og-feta",
-      "servings": 2,
+      "servings": 4,
       "editorOverride": true,
       "ingredients": [
         {
@@ -1257,7 +1257,7 @@
     },
     {
       "slug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
-      "servings": 7,
+      "servings": 5,
       "editorOverride": false,
       "ingredients": [
         {
@@ -1511,6 +1511,19 @@
           "sourceLines": [
             "pepper"
           ]
+        },
+        {
+          "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
+          "displayQuantity": 220,
+          "displayUnit": "g",
+          "canonicalQuantity": 220,
+          "canonicalUnit": "g",
+          "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+          "optional": false,
+          "isGarnish": true,
+          "sourceLines": [
+            "rice"
+          ]
         }
       ]
     },
@@ -1588,7 +1601,11 @@
           "form": "i staver",
           "sourceLines": [
             "100 g carrots"
-          ]
+          ],
+          "edibleWeight": {
+            "fraction": 0.89,
+            "foodId": "06.036"
+          }
         },
         {
           "ingredientId": "c3c7dfa8-7441-5cab-8313-7cab5fbecb09",
@@ -1917,7 +1934,7 @@
     },
     {
       "slug": "ris-med-svarte-bonner-tomat-og-chili",
-      "servings": 4,
+      "servings": 2,
       "editorOverride": false,
       "ingredients": [
         {
@@ -1977,15 +1994,15 @@
     },
     {
       "slug": "ris-med-tofu-mandler-og-cashewnotter",
-      "servings": 1,
+      "servings": 2,
       "editorOverride": false,
       "ingredients": [
         {
           "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
-          "displayQuantity": 120,
-          "displayUnit": "g",
-          "canonicalQuantity": 120,
-          "canonicalUnit": "g",
+          "displayQuantity": 118,
+          "displayUnit": "ml",
+          "canonicalQuantity": 118,
+          "canonicalUnit": "ml",
           "optional": false,
           "sourceLines": [
             "½ cup (120 g) Basmati rice"
@@ -2200,7 +2217,7 @@
     },
     {
       "slug": "spagetti-med-laks-flotesaus-og-dill",
-      "servings": 2,
+      "servings": 4,
       "editorOverride": false,
       "ingredients": [
         {
@@ -2490,7 +2507,7 @@
     },
     {
       "slug": "tzatziki",
-      "servings": 4,
+      "servings": 6,
       "editorOverride": false,
       "ingredients": [
         {
