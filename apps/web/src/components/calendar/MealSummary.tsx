@@ -118,8 +118,8 @@ export function MealSummary({
           </tbody>
         </table>
         <p>
-          Gjelder bare maten du har registrert her, ikke alt du spiser. Pris og klima er regnet slik
-          de var da du laget maten.
+          Gjelder bare maten du har registrert her, ikke alt du spiser. Pris og klima gjelder
+          porsjonen i oppskriften, slik tallene var da du laget maten.
         </p>
       </AnimatedDetails>
     </section>

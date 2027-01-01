@@ -21,6 +21,9 @@ likevel bygges og prøves på håndregnede eksempler.
 - **Pris og klima er per porsjon som ble laget,** så seks porsjoner over to dager koster det samme som de ville gjort på én.
   Er antallet ikke valgt, gjelder det oppskriften gir, som på handlelista. Tallene er hele måltidet, med tilbehøret retten ble
   laget med, slik de var den dagen (`recipe_snapshots`).
+- **Porsjonen er oppskriftens egen,** også for den som har et fast kalorimål. Menyforslagene og handlelista ganger da opp eller
+  ned, så tallene der kan være andre. Hvilket mål som gjaldt da retten ble laget, lagres ikke. Teksten under tallene sier hva
+  de gjelder. Skal de følge målet, må det lagres med matlagingen.
 - **Hull vises.** Under tallet står det hvor mange av gangene det bygger på. Har under halvparten et helt tall, står det «For
   få tall». En delsum regnes som ukjent.
 - **Notert tid** vises bare når brukeren fører notater.
