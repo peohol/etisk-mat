@@ -19,7 +19,7 @@ import { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable"
  *   fra to land ikke motsier hverandre.
  * - En variant (bakepotet, makaroni) gjelder bare linjer der oppskriften nevner den. Veier USDA den med skall, gjelder også
  *   prisen vekten med skall.
- * - Begrensning: USDAs tetthet (`cup`) og vekt per stykk (`piece`) går foran tallet i en lagret næringsrad i databasen, også
+ * - Begrensning: USDAs tetthet (`volume`) og vekt per stykk (`piece`) går foran tallet i en lagret næringsrad i databasen, også
  *   når raden gjelder varen selv. Sjekk at varen ikke har en slik rad før du legger dem til.
  *
  * Mangler en vekt: finn raden, legg FDC-id-en i `usdaWeightFoods.ts`, kjør `import-usda-weights`, og legg til en linje her.
@@ -28,10 +28,11 @@ import { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable"
 /** USDAs navn på en vare som er veid med skallet. */
 const WITH_PEEL = /\b(?:flesh and skin|with (?:peel|skin))\b/i;
 
-/** Amerikansk «cup» i ml. */
-const ML_PER_US_CUP = 236.588;
+/** Amerikanske volummål i ml. */
+const ML_PER_US_MEASURE = { cup: 236.588, tsp: 4.929 } as const;
 
 type UsdaRef = { fdcId: string; measure: string };
+type VolumeRef = UsdaRef & { per: keyof typeof ML_PER_US_MEASURE };
 
 interface VariantRef {
   name: string;
@@ -47,8 +48,8 @@ interface ReserveRef {
   piece?: UsdaRef;
   liten?: UsdaRef;
   stor?: UsdaRef;
-  /** Vekten av én cup. */
-  cup?: UsdaRef;
+  /** Vekten av ett volummål. Har raden flere, velg det oppskriftene bruker mest. */
+  volume?: VolumeRef;
   variants?: VariantRef[];
 }
 
@@ -68,19 +69,24 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   "paprika, grønn": sizes("170427", "small", 'large (2-1/4 per lb, approx 3-3/4" long, 3" dia)'),
   squash: {
     ...sizes("169291", "small", "large"),
-    cup: { fdcId: "169291", measure: "cup, chopped" },
+    volume: { fdcId: "169291", measure: "cup, chopped", per: "cup" },
   },
   banan: sizes("173944", 'small (6" to 6-7/8" long)', 'large (8" to 8-7/8" long)'),
   hodekål: sizes("169975", 'head, small (about 4-1/2" dia)', 'head, large (about 7" dia)'),
   sjampinjong: sizes("169251", "small", "large"),
   // Saften av én lime. Matvaretabellen har bare saften av én sitron (33 g).
   limesaft: { piece: { fdcId: "168156", measure: "lime yields" } },
+  // Matvaretabellen har bare lys sirup, som er tynnere.
+  melasse: { volume: { fdcId: "168820", measure: "cup", per: "cup" } },
+  teriyakisaus: { volume: { fdcId: "171167", measure: "cup", per: "cup" } },
+  // Malt. Hele korn veier noe annet.
+  allehånde: { volume: { fdcId: "171315", measure: "tsp", per: "tsp" } },
   // USDA har bare en liten agurk uten skall. Med skall veier den litt mer, så tallet er heller lavt enn høyt.
   agurk: { liten: { fdcId: "169225", measure: 'small (6-3/8" long)' } },
   // USDAs «small» (91 g) er for lik den norske vekten (95 g) til å bruke.
   tomat: {
     stor: { fdcId: "170457", measure: 'large whole (3" dia)' },
-    cup: { fdcId: "170457", measure: "cup, chopped or sliced" },
+    volume: { fdcId: "170457", measure: "cup, chopped or sliced", per: "cup" },
   },
   potet: {
     variants: [
@@ -112,9 +118,10 @@ const round4 = (value: number): number => Number(value.toFixed(4));
 const refFor = (name: string): ReserveRef | undefined =>
   RESERVE[name.toLowerCase().normalize("NFC").trim()];
 
-const cupDensity = (cup: UsdaRef) => {
-  const { grams, foodName } = usdaMeasure(cup.fdcId, cup.measure);
-  return { value: round4(grams / ML_PER_US_CUP), grams, foodName };
+const volumeDensity = ({ fdcId, measure, per }: VolumeRef) => {
+  const { grams, foodName } = usdaMeasure(fdcId, measure);
+  const ml = ML_PER_US_MEASURE[per];
+  return { value: round4(grams / ml), grams, ml, foodName };
 };
 
 function variantPieces({ fdcId, liten, middels, stor }: NonNullable<VariantRef["pieces"]>) {
@@ -184,7 +191,9 @@ export function withReserveWeights<T extends VariantWeightFacts>(name: string, g
   const facts = withReservePieceWeight(name, given);
   const bySize = sizedPieces(ref, facts);
   const density =
-    ref.cup && facts.densityGramPerMl === undefined ? cupDensity(ref.cup).value : undefined;
+    ref.volume && facts.densityGramPerMl === undefined
+      ? volumeDensity(ref.volume).value
+      : undefined;
   const variantWeights = facts.variantWeights === undefined ? VARIANTS.get(ref) : undefined;
   if (bySize === undefined && density === undefined && variantWeights === undefined) return facts;
   return {
@@ -268,16 +277,16 @@ export function reserveMassFactsFor(name: string, ingredientId: string): Reserve
     };
   };
   const facts: ReserveMassFact[] = [];
-  if (ref.cup) {
-    const { value, grams, foodName } = cupDensity(ref.cup);
+  if (ref.volume) {
+    const { value, grams, ml, foodName } = volumeDensity(ref.volume);
     facts.push(
-      fact(ref.cup, foodName, {
+      fact(ref.volume, foodName, {
         attribute: "densityGramPerMl",
         value,
         key: "density",
-        claim: `tetthet ${value} g/ml (${USDA_TITLE}, «${foodName}», 1 cup = ${grams} g)`,
+        claim: `tetthet ${value} g/ml (${USDA_TITLE}, «${foodName}», 1 ${ref.volume.per} = ${grams} g)`,
         unit: { value: "g_per_ml", attribute: "g/ml" },
-        notes: `Regnet ut: ${grams} g ÷ ${ML_PER_US_CUP} ml.`,
+        notes: `Regnet ut: ${grams} g ÷ ${ml} ml.`,
       }),
     );
   }

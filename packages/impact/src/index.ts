@@ -395,6 +395,9 @@ const BIO_ROWS: BioRow[] = [
   // Vurdert av Kunnskap og kontrollert uavhengig (#805). Banan følger av P&N-produktet i rubrikken.
   { ingredientId: "ing-mvt-avokado", ...ruleFor("avokado") },
   { ingredientId: "ing-brunt-sukker", ...ruleFor("brunt sukker", "Cane Sugar") },
+  // Melasse er siste rest av sukkerrøret, og teriyakisaus er mest soyasaus og sukker (#696).
+  { ingredientId: "ing-melasse", ...ruleFor("melasse", "Cane Sugar") },
+  { ingredientId: "ing-mvt-teriyakisaus", ...ruleFor("soyasaus") },
   // Vurdert av Kunnskap (#935).
   { ingredientId: "ing-mvt-cashewnotter", ...ruleFor("cashewnøtter") },
   {
@@ -1275,6 +1278,7 @@ const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
   ...Object.keys(AGENT_FILLED_PRODUCTS),
   // Klimatallene ligger i databasen; koden har bare avskogingsrisikoen (#805).
   "ing-brunt-sukker",
+  "ing-melasse",
   "ing-dijonsennep",
   "ing-sterk-chilisaus",
   "ing-lonnesirup",
