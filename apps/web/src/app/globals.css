@@ -3124,8 +3124,19 @@ h2.emd-sectiontitle {
 }
 .emd-cook__steptop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+/* Skjul/vis en del av steget. Trykkflaten er større enn knappen, for man treffer dårligere midt i matlagingen. */
+.emd-cook__toggle {
+  position: relative;
+  margin-left: auto;
+}
+.emd-cook__toggle::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
 .emd-cook__done {
   display: inline-flex;

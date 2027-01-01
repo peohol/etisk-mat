@@ -4,6 +4,7 @@ import {
   additionWeighing,
   INGREDIENT_CATEGORY_LABELS_NB,
   portionWeighing,
+  preparationSpan,
   withPresentedDetails,
 } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, QuantityMode, RecipeStep } from "@etisk-mat/domain";
@@ -217,6 +218,7 @@ export default async function CookPage({
           .join(" ") || undefined
       }
       gatherGroups={gatherGroups}
+      preparation={preparationSpan(steps)}
       equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}
       planned={
         plannedDish && {
