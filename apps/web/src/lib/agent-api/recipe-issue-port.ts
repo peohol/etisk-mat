@@ -13,6 +13,7 @@ import {
   pendingReviewIssues,
   planReviewResolutions,
   PortionDecision,
+  knownSourceServings,
   portionDecisionProblem,
   resolutionAppliesToIssue,
   rewritesSteps,
@@ -275,7 +276,7 @@ async function portionBasis(recipe: Recipe): Promise<RecipePortionBasis> {
     0,
   );
   return {
-    source: recipe.portions?.source ?? {},
+    source: knownSourceServings(recipe),
     categories: recipe.categories ?? null,
     kcalPerServing: view.energyPerServingKcal,
     rawGramsPerServing: grams > 0 ? Math.round(grams / recipe.servings) : null,

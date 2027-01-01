@@ -8,7 +8,7 @@ import {
   type PortionEnergy,
 } from "./portionControl";
 import type { Recipe } from "./recipe";
-import { differsFromSource, servingsForRange } from "./recipeServings";
+import { differsFromSource, statedServings } from "./recipeServings";
 
 /* Gjør appens beregnede tall for en oppskrift om til det porsjonskontrollen trenger, og prøver en vurdering mot regelen. */
 
@@ -86,13 +86,14 @@ export function portionDecisionProblem(
 ): string | null {
   const { source = {}, review } = after.portions ?? {};
   const portion = portionCaseOf(after, facts);
-  if (differsFromSource(after.servings, source)) {
-    const stated = source.range ? servingsForRange(source.range) : source.servings!;
+  const stated = statedServings(source);
+  if (stated !== undefined && after.servings !== stated) {
     if (!portion)
-      return `For lite av energien i retten er kjent til å velge et annet antall enn kilden (${stated}).`;
+      return `For lite av energien i retten er kjent til å velge et annet antall enn kildens (${stated}).`;
     if (portionSignals(portion, undefined, stated).length === 0)
       return `Kildens antall (${stated}) gir en vanlig porsjon, så det skal beholdes.`;
-    if (!mayChangeSource)
+    // Et annet antall i kildens intervall er fortsatt kildens.
+    if (!mayChangeSource && differsFromSource(after.servings, source))
       return `Kilden oppgir ${stated}. Agentene har ikke lov til å velge et annet antall ennå.`;
   }
   const signals = portion ? portionSignals(portion) : [];

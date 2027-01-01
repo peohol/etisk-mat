@@ -5,6 +5,11 @@
     "slug": "havregrot",
     "description": "Enkel havregrøt kokt av havregryn i vann og melk.",
     "servings": 1,
+    "portions": {
+      "source": {
+        "servings": 1
+      }
+    },
     "totalTimeMinutes": 15,
     "ingredients": [
       {

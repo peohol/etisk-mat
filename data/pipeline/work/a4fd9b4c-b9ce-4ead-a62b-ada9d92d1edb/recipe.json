@@ -3,6 +3,11 @@
   "title": "Ovnsbakte rotgrønnsaker",
   "slug": "ovnsbakte-rotgronnsaker",
   "servings": 4,
+  "portions": {
+    "source": {
+      "servings": 4
+    }
+  },
   "totalTimeMinutes": 50,
   "ingredients": [
     {

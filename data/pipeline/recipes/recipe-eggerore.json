@@ -5,6 +5,11 @@
     "slug": "eggerore",
     "description": "Enkel eggerøre stekt i smør.",
     "servings": 1,
+    "portions": {
+      "source": {
+        "servings": 1
+      }
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-egg",
