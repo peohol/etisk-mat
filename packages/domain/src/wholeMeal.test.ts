@@ -7,6 +7,7 @@ import {
   additionWeighing,
   allowedChoices,
   chosenAdditions,
+  isWholeMeal,
   mealAdditions,
   mealComponentsOf,
   missingComponents,
@@ -21,6 +22,32 @@ const carrot = { group: "gronnsaker", grams: 100, kcal: 25, proteinGrams: 1 } as
 it("bare ris og pasta er veid tørre", () => {
   expect(MealSideId.options.filter((side) => additionWeighing({ side }))).toEqual(["ris", "pasta"]);
   expect(additionWeighing({ side: "ris" })).toBe("veid tørr");
+});
+
+describe("om retten er et helt måltid", () => {
+  const bread = { component: "mettende" } as const;
+  const servedWith: ServedWith[] = [
+    { side: "brod", inSource: false, purpose: "servering" },
+    { side: "gronnsaker", inSource: false, purpose: "ernaering" },
+  ];
+
+  it("er det alene når den er vurdert til det, uansett hva som bare anbefales", () => {
+    expect(isWholeMeal({ completeFor: ["middag"], servedWith }, "middag", [])).toBe(true);
+    expect(isWholeMeal({ completeFor: ["lunsj"] }, "middag", [])).toBe(false);
+  });
+
+  it("er det med alt den må serveres med, men trenger ikke det som bare anbefales", () => {
+    expect(isWholeMeal({ completeFor: [], servedWith }, "middag", [bread])).toBe(true);
+    expect(isWholeMeal({ completeFor: [], servedWith }, "middag", [])).toBe(false);
+    expect(
+      isWholeMeal({ completeFor: [], servedWith }, "middag", [{ component: "gronnsaker" }]),
+    ).toBe(false);
+  });
+
+  it("er det ikke når det ikke er vurdert", () => {
+    expect(isWholeMeal(undefined, "middag", [bread])).toBe(false);
+    expect(isWholeMeal({ servedWith }, "middag", [bread])).toBe(false);
+  });
 });
 
 describe("gruppen en ingrediens hører til", () => {
