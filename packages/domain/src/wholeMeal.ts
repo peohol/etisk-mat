@@ -47,17 +47,33 @@ function reaches(
   return possible >= minimum ? undefined : false;
 }
 
-const sum = (lines: readonly MealLine[], amountOf: (line: MealLine) => number | undefined) =>
-  lines.reduce((total, line) => total + (amountOf(line) ?? 0), 0);
+const KCAL_PER_GRAM_FAT = 9;
+/** Salt, pepper og annet uten mengde betyr ikke noe for energien. Alt annet uten mengde kan bety hva som helst. */
+const mostWithoutWeight = ({ group }: MealLine): number => (group === "ingen" ? 0 : Infinity);
 
-/** Proteinet regnes av hele måltidet, ikke bare av proteinkilden. */
+/**
+ * Proteinet regnes av hele måltidet, ikke bare av proteinkilden. Mangler et tall, regnes laveste og høyeste mulige andel,
+ * og svaret er ukjent når grensen ligger mellom dem.
+ */
 function hasProtein(lines: readonly MealLine[], energyIsKnown: boolean): boolean | undefined {
   if (!lines.some(({ group }) => group === "protein"))
     return lines.some(({ group }) => group === undefined) ? undefined : false;
-  const kcal = sum(lines, (line) => line.kcal);
+  let [kcal, mostKcal, protein, mostProtein] = [0, 0, 0, 0];
+  for (const line of lines) {
+    const { grams = mostWithoutWeight(line) } = line;
+    kcal += line.kcal ?? 0;
+    mostKcal += line.kcal ?? grams * KCAL_PER_GRAM_FAT;
+    protein += line.proteinGrams ?? 0;
+    mostProtein +=
+      line.proteinGrams ??
+      (line.kcal === undefined
+        ? grams
+        : Math.min(line.grams ?? Infinity, line.kcal / KCAL_PER_GRAM_PROTEIN));
+  }
   if (!energyIsKnown || kcal === 0) return undefined;
-  const share = (sum(lines, (line) => line.proteinGrams) * KCAL_PER_GRAM_PROTEIN) / kcal;
-  return share >= MEAL_COMPONENT_MINIMUM.proteinEnergyShare;
+  const { proteinEnergyShare } = MEAL_COMPONENT_MINIMUM;
+  if ((protein * KCAL_PER_GRAM_PROTEIN) / mostKcal >= proteinEnergyShare) return true;
+  return (mostProtein * KCAL_PER_GRAM_PROTEIN) / kcal < proteinEnergyShare ? false : undefined;
 }
 
 /** Delene linjene gir til sammen. `energyIsKnown` er usann når for lite av energien er kjent til å vises. */

@@ -53,6 +53,30 @@ describe("delene av et helt måltid", () => {
   });
 });
 
+describe("protein når noe mangler", () => {
+  const proteinOf = (...lines: Parameters<typeof mealComponentsOf>[0]) =>
+    mealComponentsOf(lines, true).protein;
+  const potato = { group: "mettende", grams: 400, kcal: 300, proteinGrams: 6 } as const;
+
+  it("er ukjent når det ukjente kan være nok", () => {
+    // 6 g av 400 kcal er 6 %. Med opptil 25 g til kan det være langt over 10 %.
+    expect(proteinOf(potato, { group: "protein", grams: 100, kcal: 100 })).toBeUndefined();
+    // 12 g av 400 kcal er 12 %, men uten energien i osten vet vi ikke andelen.
+    const cheese = { group: "protein", grams: 100, proteinGrams: 6 } as const;
+    expect(proteinOf({ ...potato, kcal: 400 }, cheese)).toBeUndefined();
+  });
+
+  it("avgjøres når det ukjente er for lite til å endre svaret", () => {
+    expect(proteinOf(fish, { group: "mettende", grams: 10 })).toBe(true);
+    expect(proteinOf(potato, { group: "protein", grams: 1, kcal: 4 })).toBe(false);
+  });
+
+  it("påvirkes ikke av krydder uten mengde, men av mat uten mengde", () => {
+    expect(proteinOf(fish, { group: "ingen" })).toBe(true);
+    expect(proteinOf(fish, { group: "mettende" })).toBeUndefined();
+  });
+});
+
 describe("tilbehøret som gjør retten til et helt måltid", () => {
   const servedWith = [
     { side: "brod", grams: 40, inSource: false },
