@@ -1,0 +1,81 @@
+{
+  "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-kokt-brun-ris",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Brun ris er naturris, altså ris med skalldeler. «Ris» gjelder hvit ris. Linjen er målt ferdig kokt.",
+      "reviewFlags": [
+        "Kilden måler risen kokt (474 ml); næringstall for tørr naturris må regnes om"
+      ]
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-kalkunkjottdeig",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kvernet, mager kalkun finnes ikke blant kandidatene. Kylling er en annen art.",
+      "reviewFlags": [
+        "Kilden bruker ekstra magert kjøtt av kalkunbryst"
+      ]
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-hermetiske-tomater",
+      "decision": "match_existing",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Hermetiske tomater med litt grønn chili. Tomat er nesten hele innholdet.",
+      "reviewFlags": [
+        "Boksen inneholder også grønn chili"
+      ]
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-rapsolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Vegetable oil er nøytral matolje. Rapsolje er den vanlige i Norge.",
+      "reviewFlags": [
+        "Kilden oppgir ikke hvilken olje"
+      ]
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-teriyakisaus",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-hvitlokspulver",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Hvitløkspulver er det første krydderet kilden foreslår.",
+      "reviewFlags": [
+        "Kilden lar leseren velge krydder"
+      ]
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-rapsolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.78,
+      "mergeReason": "Matoljespray er stort sett rapsolje på sprayflaske.",
+      "reviewFlags": [
+        "Kilden oppgir ikke hvilken olje"
+      ]
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-allehande",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Malt allehånde finnes ikke blant kandidatene, og er et eget krydder.",
+      "reviewFlags": []
+    }
+  ]
+}

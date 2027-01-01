@@ -1,0 +1,20 @@
+{
+  "id": "2b26098a-2c71-41ff-a4bb-e3ea3c0f1def",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Coconut_Crusted_Baked_Cod",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:coconut_crusted_baked_cod",
+  "recipeId": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
+  "submissionId": "1b3f82d7-0198-599f-8fe9-9b3a4e256574",
+  "sourceTitle": "Cookbook:Coconut Crusted Baked Cod",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798829363337-99ea75d0-c612-475e-bb64-842b9d60c7a4",
+    "run-1798829432757-640acf82-b559-4f56-81aa-a77da01e983b",
+    "run-1798829449412-c3c974fc-6698-4b30-a786-eb4b15e09697",
+    "run-1798829530235-958c21fd-4f02-4ce5-9266-5190b5173431"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Ingefær mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T18:48:36.432Z",
+  "statusChangedAt": "2027-01-01T18:52:21.269Z"
+}

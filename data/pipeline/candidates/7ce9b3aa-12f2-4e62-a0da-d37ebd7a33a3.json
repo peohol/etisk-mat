@@ -1,0 +1,20 @@
+{
+  "id": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Brown_Rice_with_Ground_Turkey",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:brown_rice_with_ground_turkey",
+  "recipeId": "recipe-brun-ris-med-kalkunkjottdeig-og-tomat",
+  "submissionId": "66e700a3-9d85-50a2-bc71-601cb77e3418",
+  "sourceTitle": "Cookbook:Brown Rice with Ground Turkey",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798829363330-8325948e-e699-4c7f-882d-3d6956db6306",
+    "run-1798829432726-9f6f10f0-8792-4db7-9a47-02a27fba498f",
+    "run-1798829450397-0fbe652c-6f09-4353-a706-2b4e814236d0",
+    "run-1798829533218-2edcbc93-9e65-4613-9a6c-642888b91fe5"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Naturris, Kalkunkjøttdeig, Allehånde mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T18:48:36.414Z",
+  "statusChangedAt": "2027-01-01T18:52:21.310Z"
+}

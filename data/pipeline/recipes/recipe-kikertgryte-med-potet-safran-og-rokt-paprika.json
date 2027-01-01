@@ -1,0 +1,268 @@
+{
+  "recipe": {
+    "id": "recipe-kikertgryte-med-potet-safran-og-rokt-paprika",
+    "title": "Kikertgryte med potet, safran og røkt paprika",
+    "slug": "kikertgryte-med-potet-safran-og-rokt-paprika",
+    "description": "Gryte med kikerter, potet og tomat, smaksatt med safran, røkt paprikapulver og sherry, servert med ris.",
+    "servings": 4,
+    "portions": {
+      "source": {
+        "text": "servings=4",
+        "servings": 4
+      }
+    },
+    "totalTimeMinutes": 90,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tablespoon olive oil"
+        ]
+      },
+      {
+        "ingredientId": "ing-rodlok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "middels stor",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 medium red onion, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "rød",
+        "optional": false,
+        "form": "skrelt og hakket",
+        "sourceLines": [
+          "1 red bell pepper, peeled, cored and chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "2 cloves garlic, minced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-safran",
+        "unspecifiedQuantity": true,
+        "note": "en klype",
+        "optional": false,
+        "sourceLines": [
+          "Pinch saffron"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-potet",
+        "displayQuantity": 227,
+        "displayUnit": "g",
+        "canonicalQuantity": 227,
+        "canonicalUnit": "g",
+        "note": "nypoteter eller kokefaste poteter, med skall",
+        "optional": false,
+        "form": "i munnfullstore biter",
+        "sourceLines": [
+          "½ pound new or boiling potatoes, unpeeled and cut into bite-sized chunks"
+        ]
+      },
+      {
+        "ingredientId": "ing-rokt-paprikapulver",
+        "displayQuantity": 2,
+        "displayUnit": "ts",
+        "canonicalQuantity": 10,
+        "canonicalUnit": "ml",
+        "note": "søtt",
+        "optional": false,
+        "sourceLines": [
+          "2 teaspoons smoked sweet paprika (such as Pimenton de la Vera)"
+        ]
+      },
+      {
+        "ingredientId": "ing-sherry",
+        "displayQuantity": 59,
+        "displayUnit": "ml",
+        "canonicalQuantity": 59,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "¼ cup sherry"
+        ]
+      },
+      {
+        "ingredientId": "ing-hermetiske-kikerter",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "uten væsken, eller 474 ml kokte kikerter",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "2 cups cooked chickpeas (garbanzo beans), drained or 1 can (15 ounces) chickpeas, rinsed and drained"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hermetiske-tomater",
+        "displayQuantity": 406,
+        "displayUnit": "g",
+        "canonicalQuantity": 406,
+        "canonicalUnit": "g",
+        "note": "1 boks, med væsken",
+        "optional": false,
+        "form": "i terninger",
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can (14½ ounces) diced tomatoes plus their liquid"
+        ]
+      },
+      {
+        "ingredientId": "ing-gronnsakskraft",
+        "displayQuantity": 592.5,
+        "displayUnit": "ml",
+        "canonicalQuantity": 592.5,
+        "canonicalUnit": "ml",
+        "note": "eller vann",
+        "optional": false,
+        "sourceLines": [
+          "2½ cups vegetable stock or water"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Salt to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "form": "nykvernet",
+        "sourceLines": [
+          "Freshly-ground pepper to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-kokt-ris",
+        "displayQuantity": 474,
+        "displayUnit": "ml",
+        "canonicalQuantity": 474,
+        "canonicalUnit": "ml",
+        "note": "varm, til servering",
+        "optional": false,
+        "condition": "kokt",
+        "sourceLines": [
+          "2 cups hot cooked rice"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-persille",
+        "unspecifiedQuantity": true,
+        "note": "til pynt",
+        "optional": true,
+        "form": "hakket",
+        "condition": "fersk",
+        "isGarnish": true,
+        "sourceLines": [
+          "Chopped parsley, optional garnish"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Hakk rødløken, og finhakk hvitløken.",
+      "Skrell paprikaen, ta ut kjernehuset og hakk den.",
+      "Skjær potetene i munnfullstore biter med skallet på.",
+      "Hell væsken av kikertene, og skyll dem."
+    ],
+    "cookingSteps": [
+      "Varm olivenoljen på middels varme i en stor gryte.",
+      "Fres rødløk, paprika, hvitløk, safran og potet i omtrent 15 minutter, til potetene begynner å bli myke. Rør av og til.",
+      "Rør inn røkt paprikapulver og deretter sherry, og la det koke i omtrent 1 minutt.",
+      "Tilsett kikerter, hermetiske tomater, grønnsakskraft, salt og svart pepper, og kok opp.",
+      "Senk til lav varme, og la gryten koke med lokket på gløtt i 30–40 minutter, til potetene er møre og gryten har tyknet.",
+      "Ta gryten av varmen, og la den hvile i omtrent 15 minutter, så den tykner litt til.",
+      "Legg den varme risen i en topp midt i fire skåler, og øs gryten rundt.",
+      "Dryss over persille om du vil."
+    ],
+    "steps": [
+      "Hakk rødløken, og finhakk hvitløken.",
+      "Skrell paprikaen, ta ut kjernehuset og hakk den.",
+      "Skjær potetene i munnfullstore biter med skallet på.",
+      "Hell væsken av kikertene, og skyll dem.",
+      "Varm olivenoljen på middels varme i en stor gryte.",
+      "Fres rødløk, paprika, hvitløk, safran og potet i omtrent 15 minutter, til potetene begynner å bli myke. Rør av og til.",
+      "Rør inn røkt paprikapulver og deretter sherry, og la det koke i omtrent 1 minutt.",
+      "Tilsett kikerter, hermetiske tomater, grønnsakskraft, salt og svart pepper, og kok opp.",
+      "Senk til lav varme, og la gryten koke med lokket på gløtt i 30–40 minutter, til potetene er møre og gryten har tyknet.",
+      "Ta gryten av varmen, og la den hvile i omtrent 15 minutter, så den tykner litt til.",
+      "Legg den varme risen i en topp midt i fire skåler, og øs gryten rundt.",
+      "Dryss over persille om du vil."
+    ],
+    "source": {
+      "id": "srcmeta-kikertgryte-med-potet-safran-og-rokt-paprika",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Garbanzo Bean Stew",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Garbanzo_Bean_Stew",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T18:48:36.403Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T18:50:32.722Z",
+    "updatedAt": "2027-01-01T18:52:16.194Z"
+  },
+  "sourceIngredientLines": [
+    "1 tablespoon olive oil",
+    "1 medium red onion, chopped",
+    "1 red bell pepper, peeled, cored and chopped",
+    "2 cloves garlic, minced",
+    "Pinch saffron",
+    "½ pound new or boiling potatoes, unpeeled and cut into bite-sized chunks",
+    "2 teaspoons smoked sweet paprika (such as Pimenton de la Vera)",
+    "¼ cup sherry",
+    "2 cups cooked chickpeas (garbanzo beans), drained or 1 can (15 ounces) chickpeas, rinsed and drained",
+    "1 can (14½ ounces) diced tomatoes plus their liquid",
+    "2½ cups vegetable stock or water",
+    "Salt to taste",
+    "Freshly-ground pepper to taste",
+    "2 cups hot cooked rice",
+    "Chopped parsley, optional garnish"
+  ],
+  "candidateId": "c07e806b-95fb-4540-bc5d-76f060992547"
+}

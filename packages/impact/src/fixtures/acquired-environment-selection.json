@@ -280,5 +280,23 @@
     "product": "Citrus Fruit",
     "label": "sitron (Citrus Fruit)",
     "rationale": "Auto-mappet til P&N-kategori «Citrus Fruit» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-kidneybonner-rode",
+    "product": "Other Pulses",
+    "label": "kidneybonner (Other Pulses)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Pulses» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-hvite-bonner",
+    "product": "Other Pulses",
+    "label": "hvite bonner (Other Pulses)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Pulses» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-hermetisk-mais",
+    "product": "Other Vegetables",
+    "label": "mais (Other Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

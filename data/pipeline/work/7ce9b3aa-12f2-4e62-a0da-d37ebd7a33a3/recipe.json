@@ -1,0 +1,152 @@
+{
+  "id": "recipe-brun-ris-med-kalkunkjottdeig-og-tomat",
+  "title": "Brun ris med kalkunkjøttdeig og tomat",
+  "slug": "brun-ris-med-kalkunkjottdeig-og-tomat",
+  "description": "Kalkunkjøttdeig stekt med tomat og grønn chili, blandet med brun ris, allehånde og teriyakisaus.",
+  "servings": 4,
+  "portions": {
+    "source": {
+      "text": "servings=4",
+      "servings": 4
+    }
+  },
+  "totalTimeMinutes": 30,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kokt-brun-ris",
+      "displayQuantity": 474,
+      "displayUnit": "ml",
+      "canonicalQuantity": 474,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "kokt",
+      "sourceLines": [
+        "2 cups cooked brown rice"
+      ]
+    },
+    {
+      "ingredientId": "ing-kalkunkjottdeig",
+      "displayQuantity": 560,
+      "displayUnit": "g",
+      "canonicalQuantity": 560,
+      "canonicalUnit": "g",
+      "note": "ekstra mager, av kalkunbryst",
+      "optional": false,
+      "form": "kvernet",
+      "sourceLines": [
+        "20 ounces of extra lean ground turkey breast"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hermetiske-tomater",
+      "displayQuantity": 336,
+      "displayUnit": "g",
+      "canonicalQuantity": 336,
+      "canonicalUnit": "g",
+      "note": "1 boks, med grønn chili",
+      "optional": false,
+      "form": "i terninger",
+      "condition": "hermetisert",
+      "sourceLines": [
+        "1 can (12 ounces) diced tomatoes with green chiles"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rapsolje",
+      "displayQuantity": 28,
+      "displayUnit": "g",
+      "canonicalQuantity": 28,
+      "canonicalUnit": "g",
+      "optional": false,
+      "sourceLines": [
+        "1 ounce vegetable oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-teriyakisaus",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tablespoon teriyaki sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlokspulver",
+      "unspecifiedQuantity": true,
+      "note": "etter smak, gjerne med sitronpepper eller annet krydder",
+      "optional": false,
+      "sourceLines": [
+        "Seasonings to taste (e.g. garlic powder, lemon pepper, allspice, etc.)"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rapsolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking av kjøttdeigen",
+      "optional": false,
+      "sourceLines": [
+        "cooking spray"
+      ]
+    },
+    {
+      "ingredientId": "ing-allehande",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "note": "eller annet krydder",
+      "optional": false,
+      "sourceLines": [
+        "1 teaspoon allspice and/or other seasonings"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [],
+  "cookingSteps": [
+    "Spray en stekepanne med matoljespray, og dryss i hvitløkspulver og eventuelt annet krydder. Ha i kalkunkjøttdeigen, og smuldre den mens den steker.",
+    "Rør tomatene inn i kjøttdeigen, og la det steke til kalkunen er gjennomstekt.",
+    "Ha matolje og allehånde i en wok eller en dyp stekepanne, og varm den langsomt opp. Ha i den kokte brune risen. Pass på, for den varme oljen kan sprute.",
+    "Når risen er jevnt varm, rører du inn teriyakisausen.",
+    "Bland kalkunblandingen godt inn i risen, og server."
+  ],
+  "steps": [
+    "Spray en stekepanne med matoljespray, og dryss i hvitløkspulver og eventuelt annet krydder. Ha i kalkunkjøttdeigen, og smuldre den mens den steker.",
+    "Rør tomatene inn i kjøttdeigen, og la det steke til kalkunen er gjennomstekt.",
+    "Ha matolje og allehånde i en wok eller en dyp stekepanne, og varm den langsomt opp. Ha i den kokte brune risen. Pass på, for den varme oljen kan sprute.",
+    "Når risen er jevnt varm, rører du inn teriyakisausen.",
+    "Bland kalkunblandingen godt inn i risen, og server."
+  ],
+  "source": {
+    "id": "srcmeta-brun-ris-med-kalkunkjottdeig-og-tomat",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Brown Rice with Ground Turkey",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Brown_Rice_with_Ground_Turkey",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2027-01-01T18:48:36.414Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "risrett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-01T18:50:32.721Z",
+  "updatedAt": "2027-01-01T18:52:13.218Z"
+}
