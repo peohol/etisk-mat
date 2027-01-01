@@ -12,6 +12,7 @@ import {
   normalizeTitleKey,
   unknownEquipmentNames,
   withDecidedPackageWeights,
+  withCookingWaterFromSteps,
   withLiquidFromSteps,
   type EvidenceItem,
   type SourceRecord,
@@ -473,7 +474,7 @@ export async function handleStart(
 
 /**
  * Oppskriften slik bevis- og skåringssteget skal regne på den. Her leses også kildens fremgangsmåte, for den kan si
- * at vekten på en boks er med væsken (#1078). Endrer det oppskriften, lagres den, så senere steg og nettstedet ser
+ * at vekten på en boks er med væsken (#1078), eller at kokevannet helles av (#1121). Endrer det oppskriften, lagres den, så senere steg og nettstedet ser
  * det samme. Begge stegene gjør det, så en oppskrift som alt er forbi kanoniseringen, også får det.
  */
 async function readRecipeForCalculation(
@@ -499,7 +500,12 @@ async function readRecipeForCalculation(
     const ingredient = await ingredients.getById(ingredientId);
     if (ingredient) names.set(ingredientId, ingredient.canonicalName);
   }
-  const marked = withLiquidFromSteps(recipe, sourceSteps, (id) => names.get(id));
+  const nameOf = (id: string) => names.get(id);
+  const marked = withCookingWaterFromSteps(
+    withLiquidFromSteps(recipe, sourceSteps, nameOf),
+    sourceSteps,
+    nameOf,
+  );
   if (isDeepStrictEqual(marked, recipe)) return recipe;
   await saveRecipeAndWorkCopy(baseDir, candidateId, marked);
   return marked;

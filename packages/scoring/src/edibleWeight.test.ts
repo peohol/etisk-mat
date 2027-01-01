@@ -258,3 +258,78 @@ describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
     expect(nested.price.price?.nokPerServing).toBeCloseTo(6.405, 6);
   });
 });
+
+/*
+ * Uavhengig fasit for kokevann (#1121), regnet for hånd etter linseburgerne:
+ *   250 g tørre linser og 948 ml vann med tetthet 1. Helles vannet av, er retten 250 g: 250 × 0,20 = 50 g protein.
+ *   Blir det igjen, er den 250 + 948 = 1198 g med de samme 50 g proteinene.
+ */
+describe("kokevann som helles av (#1121)", () => {
+  const lentils = chicken({ edibleFraction: undefined, category: "belgfrukt" });
+  const water = {
+    ...lentils,
+    id: "ing-vann",
+    canonicalName: "Vann",
+    slug: "vann",
+    densityGramPerMl: 1,
+  };
+  const ingredientsById = new Map([
+    ["ing-kylling", lentils],
+    ["ing-vann", water],
+  ]);
+  const recipe = (cookingWater?: object, id?: string) =>
+    recipeOf(
+      [
+        grams(250),
+        {
+          ingredientId: "ing-vann",
+          displayQuantity: 948,
+          displayUnit: "ml",
+          canonicalQuantity: 948,
+          canonicalUnit: "ml",
+          ...(cookingWater ? { cookingWater } : {}),
+        },
+      ],
+      id,
+    );
+  const nutrients = (of: Recipe, recipesById = new Map<string, Recipe>()) =>
+    estimateRecipeNutrientsPerServing({
+      recipe: of,
+      recipesById,
+      ingredientsById,
+      evidenceByIngredientId: new Map([
+        ["ing-kylling", [evidence("health", 20, "g_protein", "per_100g")]],
+      ]),
+    });
+  const protein = (result: ReturnType<typeof nutrients>) =>
+    result.nutrientsPerServing.g_protein?.gramsPerServing;
+
+  it("teller ikke i vekten, og er ikke et datahull", () => {
+    const result = nutrients(recipe({ use: "poured_off" }));
+    expect(result.totalResolvedMassGrams).toBeCloseTo(250, 6);
+    expect(result.unresolvedMassLines).toEqual([]);
+    expect(protein(result)).toBeCloseTo(50, 6);
+  });
+
+  it("telles som før når det blir igjen", () => {
+    expect(nutrients(recipe()).totalResolvedMassGrams).toBeCloseTo(1198, 6);
+    const decided = recipe({ use: "stays", decided: true });
+    expect(nutrients(decided).totalResolvedMassGrams).toBeCloseTo(1198, 6);
+  });
+
+  it("er vekten ukjent når det er uklart", () => {
+    const line = recipe({ use: "unclear" }).ingredients[1]!;
+    expect(resolveIngredientMassGrams(line, water)).toMatchObject({
+      ok: false,
+      reason: "missing_edible_fraction",
+    });
+  });
+
+  it("følger ikke med når retten er en underoppskrift", () => {
+    const sub = recipe({ use: "poured_off" }, "recipe-sub");
+    const parent = recipeOf([grams(125, { subRecipeId: "recipe-sub" })]);
+    const result = nutrients(parent, new Map([["recipe-sub", sub]]));
+    expect(result.totalResolvedMassGrams).toBeCloseTo(125, 6);
+    expect(protein(result)).toBeCloseTo(25, 6);
+  });
+});

@@ -1,10 +1,13 @@
 import {
   COATING_ROLE_LABELS_NB,
   CoatingAssignment,
+  COOKING_WATER_LABELS_NB,
+  DecidedCookingWater,
   PortionDecision,
   type ReviewIssue,
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
+import { upperFirst } from "@/lib/text";
 import { portionCount, servingsLabel } from "@/lib/format-servings";
 
 /**
@@ -102,7 +105,9 @@ export function describeDecisionInput(
     }
     case "set_edible_weight": {
       const fraction = payloadNumber(payload, "fraction");
-      if (fraction === 1) lines.push("Hele vekten spises");
+      const water = DecidedCookingWater.safeParse(payload?.cookingWater);
+      if (water.success) lines.push(upperFirst(COOKING_WATER_LABELS_NB[water.data]));
+      else if (fraction === 1) lines.push("Hele vekten spises");
       else if (fraction !== undefined)
         lines.push(
           `${Math.round(fraction * 100)} % av vekten spises (${payloadString(payload, "productEan") ? "butikkvaren, uten væske" : "Matvaretabellen"})`,

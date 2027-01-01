@@ -147,7 +147,7 @@ function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefine
  * Hvor mye av den oppgitte vekten som spises:
  * - `edible`: vekten er spiselig vekt, slik oppskriftsmengder ellers er. Ingenting å regne om.
  * - `gross`: vekten er med bein, skall eller væske. `fraction` mangler når ingen kilde har andelen, og da er
- *   vekten ukjent. Den settes aldri til 100 %.
+ *   vekten ukjent. Den settes aldri til 100 %. Andelen er 0 for kokevann som helles av (#1121).
  *
  * Avgjørelsen på linjen går foran. Uten den gjelder ingrediensens andel når oppskriften selv sier at
  * vekten er med bein eller skall, eller at en vare veid med skall er skrelt. Er ingrediensens andel 100 %, gjelder den
@@ -157,6 +157,11 @@ export function lineEdibleWeight(
   line: RecipeIngredient,
   facts: WeightFacts | undefined,
 ): { basis: "edible" } | { basis: "gross"; fraction?: number } {
+  if (line.cookingWater !== undefined) {
+    const { use } = line.cookingWater;
+    if (use === "stays") return { basis: "edible" };
+    return { basis: "gross", ...(use === "poured_off" ? { fraction: 0 } : {}) };
+  }
   if (line.edibleWeight !== undefined) {
     const { fraction } = line.edibleWeight;
     return fraction === 1 ? { basis: "edible" } : { basis: "gross", fraction };
@@ -194,6 +199,7 @@ export function lineEdibleFraction(
   facts: WeightFacts | undefined,
   soldFractionByFoodId: ReadonlyMap<string, number>,
 ): number | undefined {
+  if (line.cookingWater !== undefined) return facts?.edibleFraction;
   const weight = lineEdibleWeight(line, facts);
   // Kiloprisen for hermetikk er alt uten væske, så vekten skal ikke rettes en gang til (#910).
   const isDrained = line.edibleWeight?.productEan !== undefined;
@@ -246,14 +252,15 @@ const WITHOUT_BONE = new RegExp(
 );
 
 /**
- * Må det avgjøres om vekten på linjen er med bein, skall eller væske? Ja for en boks der væsken helles av, for
- * kjøtt, fisk og skalldyr oppgitt i vekt når ordlyden tyder på bein eller skall («chicken parts»), og for alle
- * varer når oppskriften selv sier det. Koden foreslår bare spørsmålet; svaret krever kildens tekst og uavhengig kontroll.
+ * Må det avgjøres om vekten på linjen er med bein, skall eller væske? Ja for en boks der væsken helles av, for vann
+ * når det er uklart om det helles av (#1121), for kjøtt, fisk og skalldyr oppgitt i vekt når ordlyden tyder på bein
+ * eller skall («chicken parts»), og for alle varer når oppskriften selv sier det. Koden foreslår bare spørsmålet; svaret krever kildens tekst og uavhengig kontroll.
  */
 export function needsEdibleWeightDecision(
   line: RecipeIngredient,
   ingredient: WeightFacts & Pick<Ingredient, "canonicalName" | "category">,
 ): boolean {
+  if (line.cookingWater !== undefined) return line.cookingWater.use === "unclear";
   if (line.edibleWeight !== undefined || line.subRecipeId !== undefined) return false;
   if (line.canonicalUnit !== "g" || hasPackageWeightNote(line)) return false;
   if (lineWeightIncludesLiquid(line)) return true;

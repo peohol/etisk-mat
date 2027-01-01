@@ -815,6 +815,62 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     }
   });
 
+  it("lagrer om kokevannet helles av, og binder svaret til linjen (#1121)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const file = JSON.parse(readFileSync(recipeFile, "utf8")) as { recipe: unknown };
+      const recipe = Recipe.parse(file.recipe);
+      const changed = Recipe.parse({
+        ...recipe,
+        ingredients: recipe.ingredients.map((line) =>
+          line.ingredientId === "ing-mvt-vann"
+            ? { ...line, cookingWater: { use: "unclear" } }
+            : line,
+        ),
+      });
+      writeFileSync(recipeFile, JSON.stringify({ ...file, recipe: changed }));
+      const [uncertain] = detectUncertainEdibleWeightReviewIssues(
+        CANDIDATE,
+        changed,
+        new Map([["ing-mvt-vann", { canonicalName: "Vann", category: "annet" }]]),
+        "2026-12-28T08:00:00.000Z",
+      );
+      const issuesFile = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(issuesFile, "utf8")) as { issues: unknown[] };
+      writeFileSync(
+        issuesFile,
+        JSON.stringify({ ...artifact, issues: [uncertain, ...artifact.issues] }),
+      );
+      const port = createWebRecipeIssuePort();
+      const proposal = {
+        issueId: uncertain!.id,
+        action: "set_edible_weight" as const,
+        structuredPayload: { cookingWater: "poured_off" },
+      };
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(JSON.stringify(preview.preview)).toContain("kokevannet helles av");
+      expect(
+        await port.record({
+          ...proposal,
+          fingerprint: preview.fingerprint,
+          notes: "Kilden sier «drain».",
+          reviewedBy: "Kontroll",
+        }),
+      ).toMatchObject({ ok: true });
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        cookingWater: "poured_off",
+        line: { ingredientId: "ing-mvt-vann" },
+      });
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
   it("binder rollene i en panering til ingrediensene på linjene (#869)", async () => {
     const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
     cpSync(FIXTURE_ROOT, copy, { recursive: true });

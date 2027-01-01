@@ -6,6 +6,8 @@ import {
   canRescoreCandidate,
   currentRecipeReviewDecisions,
   bindPayloadToLine,
+  cookingWaterPayload,
+  DecidedCookingWater,
   edibleWeightPayload,
   LineEdibleWeight,
   holdsPublication,
@@ -260,6 +262,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       ...(line.gramPerServing ? { gramPerServing: line.gramPerServing } : {}),
       ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
       ...(line.weightWithLiquid ? { weightWithLiquid: true as const } : {}),
+      ...(line.cookingWater ? { cookingWater: line.cookingWater.use } : {}),
     })),
     equipment: recipe.equipment,
     preparationSteps: recipe.preparationSteps,
@@ -361,7 +364,12 @@ function normalize(
   const line =
     issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
   if (proposal.action === "set_edible_weight") {
-    const { foodId, productEan, fraction } = proposal.structuredPayload ?? {};
+    const { foodId, productEan, fraction, cookingWater } = proposal.structuredPayload ?? {};
+    const water = DecidedCookingWater.safeParse(cookingWater);
+    if (water.success)
+      return line?.cookingWater
+        ? { ...proposal, structuredPayload: cookingWaterPayload(water.data, line) }
+        : null;
     const weight = LineEdibleWeight.safeParse(
       typeof productEan === "string"
         ? { fraction, productEan }

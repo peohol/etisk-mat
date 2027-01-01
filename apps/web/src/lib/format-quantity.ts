@@ -87,12 +87,14 @@ export function amountText({
 
 /**
  * Vekten tallene er regnet av, når den er en annen enn mengden på linjen: «ca. 260 g uten væske» (#910),
- * «ca. 1 000 g uten bein» (#868) eller «ca. 110 g tørr» (#932). Null når mengden gjelder som den står.
+ * «ca. 1 000 g uten bein» (#868) eller «ca. 110 g tørr» (#932). Kokevann som helles av (#1121), er ikke regnet med.
+ * Null når mengden gjelder som den står.
  */
 export function countedWeightText(
-  { edible, dryGrams }: Pick<RecipeIngredientView, "edible" | "dryGrams">,
+  { edible, dryGrams, pouredOff }: Pick<RecipeIngredientView, "edible" | "dryGrams" | "pouredOff">,
   scale: number,
 ): string | null {
+  if (pouredOff) return "helles av og er ikke regnet med";
   if (edible) return `ca. ${fmtQty(edible.grams * scale)} g ${edible.without}`;
   return dryGrams === undefined ? null : `ca. ${fmtQty(dryGrams * scale)} g tørr`;
 }

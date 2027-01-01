@@ -3086,6 +3086,61 @@ describe("vekt oppgitt med bein (#868)", () => {
   });
 });
 
+describe("vann som kan være kokevann (#1121)", () => {
+  const BOILED = issue("issue-vann", "uncertain_edible_weight");
+  const WATER = {
+    ingredientId: "ing-mvt-vann",
+    name: "Vann",
+    displayQuantity: 948,
+    displayUnit: "ml",
+    note: null,
+    optional: false,
+    unspecifiedQuantity: false,
+    sourceLines: ["4 cups water"],
+    cookingWater: "unclear" as const,
+  };
+  const start = (line: object = WATER) => {
+    const context = setup(line as typeof WATER, [], [BOILED]);
+    const propose = async (fields: object) => {
+      await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(BOILED.issueId);
+      context.claim(task.id);
+      return dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_edible_weight", ...fields },
+          rationale: "Kilden sier at linsene skal renne av seg etter kokingen.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { propose, check };
+  };
+
+  it.each([
+    [{ pouredOff: true }, "poured_off"],
+    [{ allEdible: true }, "stays"],
+  ])("%o gir %s, og kontrolløren ser svaret", async (fields, cookingWater) => {
+    const { propose, check } = start();
+    expect(await propose(fields)).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { cookingWater } },
+      edibleWeight: { cookingWater },
+    });
+  });
+
+  it("krever ett svar, og gjelder bare vann", async () => {
+    const { propose, check } = start();
+    for (const fields of [{}, { pouredOff: true, allEdible: true }, { lookupKey: "mvt:03.332" }])
+      expect(await propose(fields)).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(check()).toBeUndefined();
+    const other = start({ ...WATER, cookingWater: undefined, canonicalGrams: 900 });
+    expect(await other.propose({ pouredOff: true })).toMatchObject({ code: "invalid_input" });
+  });
+});
+
 describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
   const CAN = issue("issue-boks", "uncertain_edible_weight");
   const BEANS = {

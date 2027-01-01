@@ -289,9 +289,10 @@ export function detectMissingWeightReviewIssues(
 }
 
 /**
- * Vekter som kan være med bein, skall (#868) eller væske (#910). Næring og klima gjelder det som spises, så en slik vekt
- * må avgjøres før publisering: enten hvor mye av den som spises, eller at alt spises. En linje som alt er
- * avgjort (`edibleWeight`), meldes ikke igjen. Eksempeldata publiseres aldri. Ren funksjon.
+ * Vekter som kan være med bein, skall (#868) eller væske (#910), og vann som kan være kokevann som helles av (#1121).
+ * Næring og klima gjelder det som spises, så en slik vekt må avgjøres før publisering: enten hvor mye av den som
+ * spises, eller at alt spises. En linje som alt er avgjort, meldes ikke igjen. Eksempeldata publiseres aldri. Ren
+ * funksjon.
  */
 export function detectUncertainEdibleWeightReviewIssues(
   candidateId: string,
@@ -311,12 +312,15 @@ export function detectUncertainEdibleWeightReviewIssues(
         linePosition,
         kind: "uncertain_edible_weight",
         explanation:
-          `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med ${lineWeightIncludesLiquid(line) ? "væsken i boksen" : "bein eller skall"}. ` +
-          "Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
+          line.cookingWater === undefined
+            ? `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med ${lineWeightIncludesLiquid(line) ? "væsken i boksen" : "bein eller skall"}. ` +
+              "Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er."
+            : "Det er uklart om vannet helles av etter kokingen eller blir igjen i retten. Helles det av, skal det " +
+              "ikke regnes med i vekt og skår, så det må avgjøres.",
         detectedAt,
         context: {
           ingredientName: ingredient.canonicalName,
-          statedGrams: line.canonicalQuantity,
+          ...(line.canonicalUnit === "g" ? { statedGrams: line.canonicalQuantity } : {}),
           ...(sourceLines ? { sourceLines } : {}),
         },
       }),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countedWeightText,
   amountText,
   estimateText,
   roundDisplayQuantity,
@@ -184,5 +185,13 @@ describe("purchaseText", () => {
   it("viser hele stykker med omtrentlig vekt når den er kjent", () => {
     expect(purchaseText({ units: [{ count: 3 }], ratio: 1.5 }, 300)).toBe("3 stk (ca. 450 g)");
     expect(purchaseText({ units: [{ count: 3 }], ratio: 1.5 })).toBe("3 stk");
+  });
+});
+
+describe("countedWeightText", () => {
+  it("sier hva tallene er regnet av når det er noe annet enn mengden på linjen", () => {
+    expect(countedWeightText({ dryGrams: 110 }, 2)).toBe("ca. 220 g tørr");
+    expect(countedWeightText({ pouredOff: true }, 2)).toBe("helles av og er ikke regnet med");
+    expect(countedWeightText({}, 2)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import {
   COATING_ROLE_LABELS_NB,
+  COOKING_WATER_LABELS_NB,
   planReviewResolutions,
   quantityText,
   SCORE_DIMENSION_LABELS_NB,
@@ -120,6 +121,7 @@ export function formatIngredientLine(
       `${Math.round(line.edibleWeight.fraction * 100)} % av vekten ${line.edibleWeight.productEan ? "er uten væske" : "spises"}`,
     );
   }
+  if (line.cookingWater) extras.push(COOKING_WATER_LABELS_NB[line.cookingWater.use]);
   if (line.coating) extras.push(COATING_ROLE_LABELS_NB[line.coating.role]);
   if (line.measuredAs) {
     extras.push(line.measuredAs === "cooked" ? "målt ferdig kokt" : "målt før koking");

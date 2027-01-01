@@ -80,6 +80,7 @@ export interface RecipeIngredientRow {
  */
 const LINE_DETAIL_FIELDS = [
   "condition",
+  "cookingWater",
   "isGarnish",
   "measuredAs",
   "sourceLines",

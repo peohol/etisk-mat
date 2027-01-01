@@ -9,6 +9,7 @@ import {
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
 import { LineCoating } from "./coating";
+import { LineCookingWater } from "./cookingWater";
 import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
@@ -155,6 +156,12 @@ export const RecipeIngredient = z
      * det er besvart.
      */
     weightWithLiquid: z.literal(true).optional(),
+    /**
+     * Om vannet på linjen er kokevann som helles av, og derfor ikke regnes med (#1121). Settes av koden
+     * (`withCookingWaterFromSteps`) eller av beslutningen `set_edible_weight`, aldri av en modell. Utelatt: vannet blir
+     * igjen i retten.
+     */
+    cookingWater: LineCookingWater.optional(),
     /**
      * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein, skall (#868) eller væske (#910). Uten
      * feltet gjelder regelen i `lineEdibleWeight`. Settes av beslutningen `set_edible_weight`, aldri av
@@ -411,7 +418,8 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
- *  - `weightWithLiquid` settes bare av `withLiquidFromSteps` (#1078);
+ *  - `weightWithLiquid` settes bare av `withLiquidFromSteps` (#1078), og `cookingWater` av
+ *    `withCookingWaterFromSteps` og `planReviewResolutions` (#1121);
  *  - `edibleWeight`, `coating` og `measuredAs` settes av `planReviewResolutions` etter uavhengig kontroll
  *    (#868, #869, #932);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
@@ -443,6 +451,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
         gramPerServing: _portion,
         confirmedIngredientId: _confirmed,
         weightWithLiquid: _withLiquid,
+        cookingWater: _cookingWater,
         edibleWeight: _edibleWeight,
         coating: _coating,
         measuredAs: _measuredAs,
