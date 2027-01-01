@@ -21,7 +21,6 @@ import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { ingredientByIdFor, pipelineRecipeView, type RecipeView } from "@/lib/recipe-data";
 import { closedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { toNutritionSnapshotEntries } from "@/lib/supabase/ingredient-nutrition-snapshots";
-import { withStandardMeal } from "@/lib/whole-meal";
 import { welfareExpansionFrom } from "@/lib/supabase/ingredient-welfare-source";
 
 /**
@@ -65,18 +64,16 @@ const recipesById = new Map<string, Recipe>(corpus.map((recipe) => [recipe.id, r
 
 /** Appens beregning med databasegrunnlaget. */
 export function committedRecipeView(recipe: Recipe): RecipeView {
-  return withStandardMeal(recipe, (dish) =>
-    pipelineRecipeView(
-      dish,
-      borrowExpansion,
-      recipesById,
-      welfare.welfareEvidenceByIngredientId,
-      undefined,
-      prices,
-      adminEvidence,
-      undefined,
-      closedGaps,
-    ),
+  return pipelineRecipeView(
+    recipe,
+    borrowExpansion,
+    recipesById,
+    welfare.welfareEvidenceByIngredientId,
+    undefined,
+    prices,
+    adminEvidence,
+    undefined,
+    closedGaps,
   );
 }
 

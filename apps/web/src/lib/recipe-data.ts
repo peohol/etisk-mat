@@ -100,7 +100,6 @@ import {
 import { fixedAmountsOf, quantityRuleFor } from "@/data/quantity-rules";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
-import { withStandardMeal, type WholeMealView } from "@/lib/whole-meal";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
@@ -770,8 +769,6 @@ export interface RecipeView extends ServingsInfo {
    * detaljsiden re-beregne per-porsjon-kortene fra de AVRUNDEDE ingrediensmengdene brukeren måler opp.
    */
   ingredientContributions: IngredientContribution[];
-  /** Måltidet med standardtilbehøret. Mangler når retten ikke har noe. Brukes når hele måltider sammenlignes. */
-  wholeMeal?: WholeMealView;
 }
 
 /** Etikettene for kostmerket. Regelen bak merket er `recipeDietOf` i domenepakken. */
@@ -1667,18 +1664,16 @@ function recipeViewerWith(
   recipesById: ReadonlyMap<string, Recipe>,
 ): RecipeViewer {
   return (recipe, extraEvidence) =>
-    withStandardMeal(recipe, (dish) =>
-      pipelineRecipeView(
-        dish,
-        live.borrows,
-        recipesById,
-        live.welfare.welfareEvidenceByIngredientId,
-        extraEvidence,
-        live.prices,
-        live.adminEvidence,
-        live.displayOverrides,
-        live.closedGaps,
-      ),
+    pipelineRecipeView(
+      recipe,
+      live.borrows,
+      recipesById,
+      live.welfare.welfareEvidenceByIngredientId,
+      extraEvidence,
+      live.prices,
+      live.adminEvidence,
+      live.displayOverrides,
+      live.closedGaps,
     );
 }
 

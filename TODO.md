@@ -430,9 +430,11 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   for rester er vedtatt. Kildene legges i registeret i etappe 4 ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
+- Menymotoren må ta med tilbehøret i skårene når den sammenligner hele måltider. Ellers taper en rett med «Passer med ris»
+  mot en rett der risen er en linje (innspill fra Kunnskap 01.01.2027).
 - Hele måltider (leveranse 5): Peder har godkjent [reglene](docs/plans/hele-maltider.md), foreløpig som veiledende. Retten kan ha ett
-  standardtilbehør for hver del av måltidet og flere godkjente alternativer. «Mest for pengene»
-  sammenligner hele måltider. Gjenstår: tilbehør på rettene (Kunnskap), og tilbehøret i kalenderen, handlelista og menyforslagene.
+  standardtilbehør for hver del av måltidet og flere godkjente alternativer. Gjenstår: tilbehør på rettene (Kunnskap), tilbehøret i
+  sammenligningen, kalenderen, handlelista og menyforslagene.
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
