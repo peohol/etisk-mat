@@ -85,6 +85,26 @@ describe("shownQuantities", () => {
     expect(lineNameFor(line, inVolume)).toBe("hakket squash");
   });
 
+  it("viser løken i volum når antallet er for langt unna, og limesaften i skje", () => {
+    const amountsFor = (title: string, servings: number) => {
+      const view = viewOf(title);
+      return amounts(view, servings / view.servings);
+    };
+    // ½ cup (118 ml) til seks er 0,41 løk, og 98 ml til fem er 0,34.
+    expect(amountsFor("Pico de gallo", 6)["Løk"]).toBe("125 ml");
+    expect(amountsFor("Pico de gallo", 5)["Løk"]).toBe("100 ml");
+    // 1½ cup (355 ml) er 1,2 løk.
+    expect(amountsFor("Italiensk kyllinggryte", 4)["Løk"]).toBe("1");
+    const lime = [1, 2, 3, 4, 6].map((servings) => amountsFor("Guacamole", servings)["Limesaft"]);
+    expect(lime).toEqual(["½ ts", "1 ts", "1½ ts", "¼ stk", "1 ss"]);
+    // Notatet «saft av ½ lime» følger antallet, og er borte når saften måles i skje.
+    const guacamole = viewOf("Guacamole");
+    const index = guacamole.ingredients.findIndex(({ name }) => name === "Limesaft");
+    const noteFor = (servings: number) =>
+      shownQuantities(guacamole, servings / guacamole.servings).noteOf(index);
+    expect([4, 6, 8].map(noteFor)).toEqual(["saft av ¼ lime", undefined, "saft av ½ lime"]);
+  });
+
   it("lar næringen følge det leseren måler opp", () => {
     const line = (grams: number, kcal: number) => ({
       view: { displayQuantity: grams, displayUnit: "g", isMetricInSource: true },

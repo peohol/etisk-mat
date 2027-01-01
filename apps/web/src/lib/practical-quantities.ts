@@ -156,6 +156,19 @@ function exactQuantity(line: CycleLine, scale: number): PracticalQuantity | null
   };
 }
 
+/** Saften av en frukt som vises i skje eller milliliter fordi den ikke går opp i halve eller kvarte frukter. */
+const isJuiceInSpoons = (
+  { displayUnit, isLiquid }: PracticalLine,
+  chosen: PracticalQuantity | null | undefined,
+): boolean => isLiquid === true && displayUnit === "stk" && chosen != null && chosen.unit !== "stk";
+
+/** Notatet uten ledd med tall. «Saft av ¼ lime» ville sagt noe annet enn «1 ss limesaft». */
+const withoutAmounts = (note: string | undefined): string | undefined =>
+  note
+    ?.split(", ")
+    .filter((part) => !/\p{N}/u.test(part))
+    .join(", ") || undefined;
+
 /** Mengdene for hele oppskriften. `scale` er ønsket mengde mat delt på oppskriftens egen. */
 export function shownQuantities(
   recipe: QuantityRecipe,
@@ -199,9 +212,11 @@ export function shownQuantities(
         mode === "practical" && line?.displayUnit === "stk" && quantities[index]?.unit === "g"
           ? line.rule.weightBelow?.form
           : undefined;
+      const isSpooned = line !== undefined && isJuiceInSpoons(line, quantities[index]);
+      const ownNote = isSpooned ? withoutAmounts(note) : note;
       const parts = [
         note?.includes(form ?? "") ? undefined : form,
-        note === undefined ? undefined : lineText(index, note),
+        ownNote === undefined ? undefined : lineText(index, ownNote),
       ];
       return parts.filter(Boolean).join(", ") || undefined;
     },

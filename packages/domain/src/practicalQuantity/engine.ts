@@ -107,7 +107,7 @@ const byCost = (a: QuantityCandidate, b: QuantityCandidate): number => {
 
 /** Praktiske mengder innenfor toleransen, den beste først. Alltid minst én når linjen har mengde. */
 function ranked(line: PracticalLine, scale: number): QuantityCandidate[] {
-  const all = quantityCandidates(line, scale).filter((option) => keepsRange(line, scale, option));
+  const all = quantityCandidates(line, scale).filter((option) => keepsVolume(line, scale, option));
   const { rule } = line;
   const allowed = all
     .filter((option) => isWithin(rule, option))
@@ -143,11 +143,12 @@ function lowerBound(
   const exactMin = (chosen.quantity / chosen.factor) * share;
   const sameMeasure = quantityCandidates(line, scale * share)
     .filter(
-      ({ unit, countedUnit, pack, quantity }) =>
-        unit === chosen.unit &&
-        countedUnit === chosen.countedUnit &&
-        pack === chosen.pack &&
-        quantity < chosen.quantity,
+      (option) =>
+        option.unit === chosen.unit &&
+        option.countedUnit === chosen.countedUnit &&
+        option.pack === chosen.pack &&
+        option.quantity < chosen.quantity &&
+        isCloseToVolume(line, option),
     )
     .map((option) => ({
       ...option,
@@ -161,13 +162,29 @@ function lowerBound(
   return (best ?? nearest)?.quantity;
 }
 
-/** Et intervall i volum vises bare i antall når begge endene kan det. Ellers ville «60–120 ml løk» blitt «½ løk». */
-const keepsRange = (line: PracticalLine, scale: number, option: QuantityCandidate): boolean =>
-  line.displayQuantityMin === undefined ||
-  line.displayUnit === "stk" ||
-  option.unit !== "stk" ||
-  option.pack !== undefined ||
-  lowerBound(line, scale, option) !== undefined;
+/** Så langt kan antallet være fra volumet i kilden. Skjønn, og likt for alle varer (Kunnskap, #1099). */
+const COUNT_FOR_VOLUME_LIMIT = 0.2;
+
+/** Antall hele varer for en linje kilden måler i volum. En klype og en hel pakning er ikke det. */
+const isCountForVolume = (line: PracticalLine, option: QuantityCandidate): boolean =>
+  line.displayUnit !== "stk" &&
+  option.unit === "stk" &&
+  option.countedUnit === undefined &&
+  option.pack === undefined;
+
+const isCloseToVolume = (line: PracticalLine, option: QuantityCandidate): boolean =>
+  !isCountForVolume(line, option) ||
+  Math.abs(option.factor - 1) <= COUNT_FOR_VOLUME_LIMIT + EPSILON;
+
+/**
+ * Volumet vises bare i antall når antallet er nær nok, også i begge endene av et intervall. Ellers ville «100 ml løk»
+ * blitt «¼ løk», og «60–120 ml løk» blitt «½ løk».
+ */
+const keepsVolume = (line: PracticalLine, scale: number, option: QuantityCandidate): boolean =>
+  isCloseToVolume(line, option) &&
+  (line.displayQuantityMin === undefined ||
+    !isCountForVolume(line, option) ||
+    lowerBound(line, scale, option) !== undefined);
 
 /** Kildens mengde ganget med skalaen. */
 function plainQuantity(

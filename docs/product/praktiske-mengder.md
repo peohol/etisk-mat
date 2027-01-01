@@ -49,10 +49,13 @@ ikke. Det som er `whole`, deles bare i en rett med `precision`, også når én h
 ikke, og under 5 ml måles i skje.
 
 **Grønnsaker og frukt i volum** («7 dl hakket squash») vises i antall («1½ squash, hakket») når varen har `counts` med
-`stk`, vekten per stykk og per volum er kjent, og antallet er innenfor toleransen. Ellers blir de i volum. Det gjelder
-ikke linjer i gram, 60 ml eller mindre, saft, bakst, hermetiske, frosne og kokte varer, ting på 5 g eller mindre, eller
+`stk`, vekten per stykk og per volum er kjent, og antallet er innenfor toleransen og høyst 20 % unna volumet. Ellers blir de i
+volum. Det gjelder ikke linjer i gram, 60 ml eller mindre, saft, bakst, hermetiske, frosne og kokte varer, ting på 5 g eller mindre, eller
 noe der en del er tatt bort («uten frø»). Ved oppskriftens eget porsjonstall er mengden, næringen og prisen som før, og
 leseren kan bytte til oppskriftens volum.
+
+**Saften av en frukt** («saft av ½ lime») vises i hele, halve og kvarte frukter når det går opp, ellers i skje eller
+milliliter, aldri i gram. Et notat som teller frukten, vises bare sammen med antallet.
 
 Et intervall («200–250 g») beholdes, med samme mål i begge ender og aldri i hele pakninger. Høyeste verdi brukes i beregningene, som ellers.
 
