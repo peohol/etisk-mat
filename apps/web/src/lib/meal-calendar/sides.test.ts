@@ -54,6 +54,14 @@ describe("tilbehøret til en planlagt rett", () => {
     );
   });
 
+  it("regner kcal-målet av hele måltidet, og av retten alene når brukeren ikke vil ha tilbehør", () => {
+    const own = committedRecipeView(soup).personalPortion!;
+    const { personalPortion } = sidesFor().portionOf(planned())!;
+    expect(personalPortion!.mealKcal).toBe(sidesFor().mealOf(planned())!.view.energyPerServingKcal);
+    expect(personalPortion!.maxFactor).toBe(own.maxFactor);
+    expect(sidesFor().portionOf(planned([]))).toBeUndefined();
+  });
+
   it("finnes ikke til rester, eller til noe som ikke er en hovedrett", () => {
     const leftoversOf = { dishId: "d", date: "2027-01-01", cooked: null, eaten: null };
     expect(sidesFor().choicesOf({ ...planned(), leftoversOf })).toEqual([]);

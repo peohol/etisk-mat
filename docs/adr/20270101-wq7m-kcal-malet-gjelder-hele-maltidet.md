@@ -40,4 +40,7 @@ målet i samme forhold. Taket er en stoppregel, ikke et råd om å spise 900 g.
 - Prisen per porsjon følger samme regel, så tilbehør blir ikke lenger kunstig dyrt når brukeren har satt et mål. Parameterne i
   «Mest for pengene» er de samme.
 - Handlelista endres for dem som har valgt «Bruk som standard». Det som alt er kjøpt, trekkes fra som ved andre endringer.
+- Tillegg 01.01.2027, da måltider fikk valgbart tilbehør ([ADR 20270101-ws1v](20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)):
+  for en planlagt rett deles målet på energien i retten med tilbehøret som er valgt, likt i menyforslaget, handlelista og matlagingen.
+  Har brukeren tatt bort tilbehøret, gjelder rettens eget grunnlag. Oppskriftssiden er uendret.
 - Kalenderen lagrer fortsatt bare antall porsjoner. Endrer brukeren målet, gjelder det også planlagte retter som ikke er laget.

@@ -186,11 +186,13 @@ export default async function CookPage({
     recipe.servings,
   );
   const targetKcal = cookedTargetKcal(chosen, defaultTargetKcal(userPrefs?.recipeFilters));
-  const scale = recipeScale(view, servings, targetKcal);
+  const plannedSides = plannedDish && (await loadSidesToShow([plannedDish], userPrefs));
+  const sides = plannedSides && plannedSides.sidesOf(plannedDish);
+  // Et kcal-mål gjelder måltidet som er planlagt, som i forslaget og på handlelista.
+  const portion = plannedSides && plannedSides.portionOf(plannedDish);
+  const scale = recipeScale({ ...view, ...portion }, servings, targetKcal);
   const quantityMode = chosen.quantityMode ?? userPrefs?.recipeFilters.quantityMode;
   const shown = shownQuantities(view, scale, quantityMode);
-  const sides =
-    plannedDish && (await loadSidesToShow([plannedDish], userPrefs))?.sidesOf(plannedDish);
   const gatherGroups = buildGatherGroups(
     view,
     shown,
