@@ -116,8 +116,10 @@ export function useCookingTimers(storageKey: string) {
   // Lastes siden på nytt mens en timer går, er lyden sperret til kokken trykker på noe.
   useEffect(() => {
     if (!hasTimers) return;
-    window.addEventListener("pointerdown", unlockAlarm);
-    return () => window.removeEventListener("pointerdown", unlockAlarm);
+    // Nettleseren regner først et trykk som en handling når fingeren løftes. `click` dekker tastaturet.
+    const gestures = ["pointerup", "click"];
+    gestures.forEach((gesture) => window.addEventListener(gesture, unlockAlarm));
+    return () => gestures.forEach((gesture) => window.removeEventListener(gesture, unlockAlarm));
   }, [hasTimers]);
 
   // Synlig også når kokken er i en annen fane.
@@ -125,9 +127,11 @@ export function useCookingTimers(storageKey: string) {
   useEffect(() => {
     if (finishedLabel === undefined) return;
     const title = document.title;
-    document.title = `Ferdig: ${finishedLabel}`;
+    const notice = `Ferdig: ${finishedLabel}`;
+    document.title = notice;
     return () => {
-      document.title = title;
+      // Har kokken gått til en annen side, har den satt sin egen tittel.
+      if (document.title === notice) document.title = title;
     };
   }, [finishedLabel]);
 
