@@ -3,8 +3,9 @@
  *
  * Skriver HELE det publiserte korpuset (alle publiserte oppskrifter fra pipeline-køen + pipeline-
  * ingrediens-utkast + kilde-records/snapshots), med Matvaretabellen-korpuset som FK-grunnlag
- * (idempotent). Ingen API-kall, ingenting publiseres på nytt – radene speiler det web-bundlet allerede
- * viser. Standard er DRY-RUN. Faktisk skriving krever eksplisitt opt-in via miljøvariabler – se
+ * (idempotent). En oppskrift med åpne datahull hoppes over, målt med samme regel og data som «Gjør synlig»
+ * (ADR 0190); derfor ligger skriptet i nettappen. Uten nøkler til databasen måles hullene bare mot filene i
+ * repoet, og flere oppskrifter ser da ut til å mangle data enn det som er tilfellet. Standard er DRY-RUN. Faktisk skriving krever eksplisitt opt-in via miljøvariabler – se
  * docs/runbooks/seed-published-corpus-dev.md og `.env.example`.
  *
  * Dry-run (default; skriver ingenting):
@@ -23,12 +24,31 @@ import { appendFileSync } from "node:fs";
 import {
   formatPublishedCorpusDevSeedStepSummary,
   runPublishedCorpusDevSeed,
-} from "../import/publishedCorpusDevSeed";
+} from "@etisk-mat/repository/published-corpus-dev-seed";
+import { describeRecipeDataGaps } from "../src/app/admin/_components/labels";
+import { loadRecipeDataGapsByRecipe } from "../src/data/recipe-readiness";
+import { createSupabaseAdminClient } from "../src/lib/supabase/admin";
 
 const dryRun = process.argv.includes("--dry-run");
 
 async function main(): Promise<void> {
-  const result = await runPublishedCorpusDevSeed({ env: process.env, dryRun });
+  if (createSupabaseAdminClient() === null) {
+    console.log(
+      "Merk: uten tilgang til databasen måles datahullene bare mot filene i repoet. Lista over oppskrifter " +
+        "som hoppes over, blir da for lang.",
+    );
+  }
+  const result = await runPublishedCorpusDevSeed({
+    env: process.env,
+    dryRun,
+    loadDataGaps: async (recipeIds) =>
+      new Map(
+        [...(await loadRecipeDataGapsByRecipe(recipeIds))].map(([id, gaps]) => [
+          id,
+          describeRecipeDataGaps(gaps),
+        ]),
+      ),
+  });
 
   // GitHub Actions: legg til en strukturert Step Summary (ingen secrets, ikke hele datasettet).
   const summaryPath = process.env.GITHUB_STEP_SUMMARY;

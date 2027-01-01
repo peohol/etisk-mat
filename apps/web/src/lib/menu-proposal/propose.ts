@@ -12,7 +12,9 @@ import { profileRequirements, recipePrice, toMenuRecipe } from "@/lib/menu-recip
 import { priceEstimateLabel } from "@/lib/format-price";
 import { timeLabel } from "@/lib/format-time";
 import { recipeScale } from "@/lib/personal-portion";
+import type { PlannedSides } from "@/lib/meal-calendar/sides";
 import type { RecipeView } from "@/lib/recipe-data";
+import { asWholeMeal, wholeMealView } from "@/lib/whole-meal";
 import { MENU_WEIGHTS, dinnerValue } from "./weights";
 import { easedWishes, wishRequirements, type EasedWishes, type MenuWishes } from "./wishes";
 
@@ -22,6 +24,8 @@ export interface ProposedDinner {
   recipeId: string;
   slug: string;
   title: string;
+  /** Tilbehøret retten er regnet med. Det samme som kalenderen velger når den legges inn. */
+  sides: string[];
   timeLabel: string | null;
   /** Per person. Null når prisen er ukjent. */
   priceLabel: string | null;
@@ -48,6 +52,8 @@ export interface ProposalInput {
   dates: readonly IsoDate[];
   wishes: MenuWishes;
   recipes: readonly RecipeView[];
+  /** Tilbehøret, uten det brukeren unngår. */
+  sides: Pick<PlannedSides, "mealOf" | "isWhole">;
   preferences: IngredientPreferences;
   targetKcal: number | null;
   /** Rettene brukeren ikke vil ha forslag om, eller har takket nei til nå. */
@@ -59,10 +65,9 @@ export interface ProposalInput {
   ingredientName: (ingredientId: string) => string | undefined;
 }
 
-/** En hel middag. Strammes inn når reglene for hele måltider er vedtatt (docs/plans/hele-maltider.md). */
-const isDinner = ({ categories }: RecipeView): boolean =>
-  categories?.meals.includes(DEFAULT_MEAL) === true &&
-  categories.servingRoles.includes("hovedrett");
+/** Retten slik den legges i kalenderen: til middag, med tilbehøret som passer for brukeren. */
+const asPlanned = ({ id }: RecipeView) =>
+  ({ recipeId: id, meal: DEFAULT_MEAL, sides: null, leftoversOf: null }) as const;
 
 const exclusionsOf = ({ allergens, allIngredients }: RecipeView) => ({
   allergens,
@@ -77,6 +82,7 @@ export function proposeMenu({
   dates,
   wishes,
   recipes,
+  sides,
   preferences,
   targetKcal,
   without,
@@ -89,10 +95,22 @@ export function proposeMenu({
   if (first === undefined || last === undefined)
     return { status: "forslag", dinners: [], priceLabel: null };
 
-  const views = new Map(recipes.map((view) => [view.id, view]));
+  /** En hel middag (docs/plans/hele-maltider.md). En rett som mangler noe den må serveres med, foreslås ikke. */
+  const isDinner = (view: RecipeView): boolean =>
+    view.categories?.meals.includes(DEFAULT_MEAL) === true &&
+    view.categories.servingRoles.includes("hovedrett") &&
+    sides.isWhole(asPlanned(view));
+  const meals = recipes.map((view): RecipeView => {
+    const meal = sides.mealOf(asPlanned(view));
+    const { wholeMeal: _standard, ...dish } = view;
+    return meal
+      ? asWholeMeal({ ...dish, wholeMeal: wholeMealView(view, meal.view, meal.additions) })
+      : dish;
+  });
+  const views = new Map(meals.map((view) => [view.id, view]));
   const scaleOf = (view: RecipeView) => recipeScale(view, view.servings, targetKcal);
   const kept = new Map(keep.map(({ date, recipeId }) => [date, recipeId]));
-  const planRecipes = recipes.map((view): PlanRecipe => ({
+  const planRecipes = meals.map((view): PlanRecipe => ({
     recipe: toMenuRecipe(view, scaleOf(view)),
     value: dinnerValue(view, wishes.priority, scaleOf(view)),
     facts: view.menuFacts,
@@ -168,6 +186,7 @@ export function proposeMenu({
       recipeId: view.id,
       slug: view.slug,
       title: view.title,
+      sides: view.wholeMeal?.additions.map(({ label }) => label) ?? [],
       timeLabel: timeLabel(view),
       priceLabel: priceText([{ view, scale: scaleOf(view) }]),
     })),

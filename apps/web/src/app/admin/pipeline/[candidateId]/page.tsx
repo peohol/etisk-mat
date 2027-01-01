@@ -31,7 +31,7 @@ import {
   sortBlockersFirst,
 } from "@/data/review-decision-summary";
 import { loadReviewIssuesForCandidate, openRecipeProblems } from "@/data/review-issue";
-import { groupRecipeDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
+import type { RecipeDataGap } from "@/data/ingredient-gaps-core";
 import { loadRecipeDataGaps } from "@/data/recipe-readiness";
 import { candidateRecipeAsItWillBe } from "@/data/recipe-edit-baseline";
 import { ScrollToSection } from "../_components/ScrollToSection";
@@ -42,7 +42,7 @@ import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { BackLink, Pill } from "../../_components/admin-ui";
-import { candidateStatusLabel, READINESS_GAP_LABEL } from "../../_components/labels";
+import { candidateStatusLabel, describeRecipeDataGaps } from "../../_components/labels";
 import { decideRecipe, makeRecipeLive, undoRecipeDecision } from "../actions";
 import { servingsLabel } from "@/lib/format-servings";
 import { loadCatalogVisibility } from "@/data/live-catalog-status";
@@ -169,14 +169,12 @@ const SERVINGS_GAP_TEXT =
 
 /** Kort oversikt over åpne datahull, gruppert per område («Klima: Vann, Laurbærblad»). */
 function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
-  const groups = groupRecipeDataGaps(gaps);
-  if (groups.length === 0) return null;
+  const lines = describeRecipeDataGaps(gaps);
+  if (lines.length === 0) return null;
   return (
     <ul className="mt-2 list-disc space-y-0.5 pl-6 text-sm text-gray-700">
-      {groups.map((group) => (
-        <li key={group.dimension}>
-          {READINESS_GAP_LABEL[group.dimension]}: {group.names.join(", ")}
-        </li>
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
       ))}
     </ul>
   );

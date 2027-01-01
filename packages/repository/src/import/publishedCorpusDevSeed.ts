@@ -8,6 +8,8 @@
 // godkjenningskrav også her.
 //
 // Logikken er ren og testbar uten live Supabase: repo-byggeren OG innlesingen fra disk er injiserbare.
+// Datahullene måles av nettappen og sendes inn (`loadDataGaps`), så seeden følger samme regel som «Gjør synlig».
+// Kommandoen bor derfor i apps/web/scripts/seedPublishedCorpus.ts.
 // Se runbook: docs/runbooks/seed-published-corpus-dev.md.
 
 import {
@@ -25,13 +27,16 @@ import {
 } from "./exampleRecipesDevSeed";
 import { createFixtureIdToUuidMapper } from "./idMapping";
 import {
+  holdBackDataGaps,
   loadLiveCatalogAllowlist,
   loadPipelineCorpus,
   preparePublishedCorpusSeed,
   seedPublishedCorpus,
+  type LoadRecipeDataGaps,
   type PublishedCorpusSeedRepositories,
   type RawPipelineCorpus,
   type SeedPublishedCorpusResult,
+  type SkippedCatalogRecipe,
 } from "./publishedCorpusSeed";
 import { prepareMatvaretabellenTestImport } from "./seedMatvaretabellenTestImport";
 
@@ -59,6 +64,8 @@ export interface RunPublishedCorpusDevSeedOptions {
    * publiserte oppskrifter som faktisk projiseres til den offentlige katalogen.
    */
   loadAllowlist?: () => ReadonlySet<string>;
+  /** Påkrevd, så ingen kan kjøre seeden uten å sjekke datahullene (ADR 0190). */
+  loadDataGaps: LoadRecipeDataGaps;
 }
 
 export interface PublishedCorpusDevSeedRunResult {
@@ -68,8 +75,13 @@ export interface PublishedCorpusDevSeedRunResult {
   matvaretabellenPlan: SeedPlanCounts;
   reasons: string[];
   warnings: string[];
+  /** Oppskriftene på allowlisten som ikke skrives, med grunnen. Er de alt synlige, står de urørt. */
+  skipped: SkippedCatalogRecipe[];
   seed?: SeedPublishedCorpusResult;
 }
+
+const SKIPPED_NOTE =
+  "Skrives ikke. Er oppskriften synlig fra før, blir versjonen som vises, stående:";
 
 const consoleLogger: DevSeedLogger = {
   log: (line) => console.log(line),
@@ -87,8 +99,8 @@ export async function runPublishedCorpusDevSeed(
   const loadRaw = options.loadRaw ?? (() => loadPipelineCorpus());
   const loadAllowlist = options.loadAllowlist ?? (() => loadLiveCatalogAllowlist());
 
-  const raw = loadRaw();
   const allowlist = loadAllowlist();
+  const { raw, skipped } = await holdBackDataGaps(loadRaw(), allowlist, options.loadDataGaps);
   const prepared = preparePublishedCorpusSeed(raw, { mapId, allowlist });
   const plan: PublishedCorpusPlanCounts = {
     sourceRecords: prepared.sourceRecords.length,
@@ -135,6 +147,10 @@ export async function runPublishedCorpusDevSeed(
       `${plan.recipes} oppskrifter projiseres til den offentlige katalogen ` +
       "(publiserte oppskrifter i køen uten godkjenning hoppes over).",
   );
+  if (skipped.length > 0) {
+    logger.log(`Hoppet over ${skipped.length} oppskrift(er) på allowlisten. ${SKIPPED_NOTE}`);
+    for (const { title, reason } of skipped) logger.log(`  - ${title}: ${reason}`);
+  }
   logger.log(
     "Invarianter: oppskrifter er published + isExampleData=false + har kilde-snapshot; " +
       "hver linje peker på en seedet ingrediens (Matvaretabellen-korpus eller pipeline-utkast).",
@@ -150,6 +166,7 @@ export async function runPublishedCorpusDevSeed(
       matvaretabellenPlan,
       reasons: decision.reasons,
       warnings: decision.warnings,
+      skipped,
     };
   }
 
@@ -165,6 +182,7 @@ export async function runPublishedCorpusDevSeed(
       matvaretabellenPlan,
       reasons: decision.reasons,
       warnings: decision.warnings,
+      skipped,
     };
   }
 
@@ -205,6 +223,7 @@ export async function runPublishedCorpusDevSeed(
     matvaretabellenPlan,
     reasons: decision.reasons,
     warnings: decision.warnings,
+    skipped,
     seed,
   };
 }
@@ -245,6 +264,11 @@ export function formatPublishedCorpusDevSeedStepSummary(
     `| EvidenceItem | ${result.matvaretabellenPlan.evidence} |`,
     `| AttributeProvenance | ${result.matvaretabellenPlan.attributeProvenance} |`,
   ];
+
+  if (result.skipped.length > 0) {
+    lines.push("", `### Hoppet over (${result.skipped.length})`, SKIPPED_NOTE, "");
+    for (const { title, reason } of result.skipped) lines.push(`- **${title}:** ${reason}`);
+  }
 
   const mvtPhases = result.seed?.matvaretabellen?.persist.phases ?? [];
   const corpusPhases = result.seed?.phases ?? [];

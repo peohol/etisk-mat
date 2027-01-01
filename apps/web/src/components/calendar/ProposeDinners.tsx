@@ -333,7 +333,7 @@ function ProposedDinners({
   }, [disabled]);
   return (
     <ul ref={list} tabIndex={-1} className="emd-proposal">
-      {proposal.dinners.map(({ date, recipeId, slug, title, timeLabel, priceLabel }) => {
+      {proposal.dinners.map(({ date, recipeId, slug, title, sides, timeLabel, priceLabel }) => {
         const day = relativeDay(date, today);
         return (
           <li key={date} aria-busy={busy === date}>
@@ -343,6 +343,7 @@ function ProposedDinners({
               <a href={`/oppskrifter/${slug}`} target="_blank" rel="noreferrer">
                 {title}
               </a>
+              {sides.length > 0 ? <span>med {wordList(sides)}</span> : null}
               <span className="em-faint">
                 {[timeLabel, priceLabel].filter(Boolean).join(" · ")}
               </span>

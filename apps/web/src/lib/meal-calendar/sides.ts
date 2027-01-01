@@ -3,6 +3,7 @@ import {
   allowedChoices,
   chosenAdditions,
   isMainDish,
+  isWholeMeal,
   sideChoices,
   withAdditions,
   type MealAddition,
@@ -12,6 +13,7 @@ import {
 } from "@etisk-mat/domain";
 import { hasAnyExclusion, isRecipeExcluded, type ExclusionPrefs } from "@/lib/exclusions";
 import type { MealSource, RecipeView } from "@/lib/recipe-data";
+import { mealPortion } from "@/lib/whole-meal";
 
 /* Tilbehøret til rettene i kalenderen: det brukeren har valgt, ellers standarden som passer for dem. */
 
@@ -30,6 +32,10 @@ export interface PlannedSides {
   sidesOf: (dish: DishWithSides) => MealPart | undefined;
   /** Hele måltidet slik det er valgt. */
   mealOf: (dish: DishWithSides) => MealPart | undefined;
+  /** Det kcal-målet deles på for retten med tilbehøret. Uten tilbehør gjelder rettens eget, som på oppskriftssiden. */
+  portionOf: (dish: DishWithSides) => Pick<RecipeView, "personalPortion"> | undefined;
+  /** Er retten et helt måltid med det tilbehøret (`isWholeMeal`)? */
+  isWhole: (dish: DishWithSides) => boolean;
 }
 
 export function plannedSides(
@@ -68,6 +74,13 @@ export function plannedSides(
     return recipe && additions.length > 0 ? { recipe, additions } : undefined;
   };
 
+  const mealOf = (dish: DishWithSides): MealPart | undefined => {
+    const chosen = chosenFor(dish);
+    if (!chosen) return undefined;
+    const { recipe, additions } = chosen;
+    return { additions, view: viewOf(withAdditions(recipe, additions)) };
+  };
+
   return {
     choicesOf: (dish) => {
       const recipe = dish.leftoversOf ? undefined : recipeById.get(dish.recipeId);
@@ -79,11 +92,19 @@ export function plannedSides(
       const { recipe, additions } = chosen;
       return { additions, view: viewOfSides(recipe, additions) };
     },
-    mealOf: (dish) => {
-      const chosen = chosenFor(dish);
-      if (!chosen) return undefined;
-      const { recipe, additions } = chosen;
-      return { additions, view: viewOf(withAdditions(recipe, additions)) };
+    mealOf,
+    portionOf: (dish) => {
+      const recipe = recipeById.get(dish.recipeId);
+      const meal = mealOf(dish);
+      return recipe && meal
+        ? { personalPortion: mealPortion(viewOf(recipe), meal.view.energyPerServingKcal) }
+        : undefined;
     },
+    isWhole: (dish) =>
+      isWholeMeal(
+        recipeById.get(dish.recipeId)?.portions,
+        dish.meal,
+        chosenFor(dish)?.additions ?? [],
+      ),
   };
 }

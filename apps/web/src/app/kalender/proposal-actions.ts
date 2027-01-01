@@ -13,7 +13,7 @@ import { z } from "zod";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { mealCalendar } from "@/lib/meal-calendar/server";
+import { loadPlannedSides, mealCalendar } from "@/lib/meal-calendar/server";
 import type { MealCalendarStore } from "@/lib/meal-calendar/store";
 import { proposeMenu, type MenuProposal } from "@/lib/menu-proposal/propose";
 import { AcceptedDinners, ProposalRequest } from "@/lib/menu-proposal/request";
@@ -112,6 +112,7 @@ export async function proposeDinners(input: ProposalRequest): Promise<ProposalRe
         dates,
         wishes,
         recipes,
+        sides: await loadPlannedSides(preferences),
         preferences: preferences.ingredients,
         targetKcal: defaultTargetKcal(preferences.recipeFilters),
         without: new Set([...settings.blockedRecipeIds, ...declined]),

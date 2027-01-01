@@ -21,7 +21,7 @@
     "test:supabase-import": "vitest run --no-file-parallelism .pg.test.",
     "seed:matvaretabellen:test": "pnpm --filter @etisk-mat/repository run seed:matvaretabellen",
     "seed:example-recipes": "pnpm --filter @etisk-mat/repository run seed:example-recipes",
-    "seed:published-corpus": "pnpm --filter @etisk-mat/repository run seed:published-corpus",
+    "seed:published-corpus": "vite-node -c apps/web/scripts/server.config.ts apps/web/scripts/seedPublishedCorpus.ts --",
     "inspect:dev-corpus": "pnpm --filter @etisk-mat/repository run inspect:dev-corpus",
     "fasit:prisgrunnlag": "pnpm --filter @etisk-mat/repository run fasit:prisgrunnlag",
     "fasit:klimagrunnlag": "pnpm --filter @etisk-mat/repository run fasit:klimagrunnlag",

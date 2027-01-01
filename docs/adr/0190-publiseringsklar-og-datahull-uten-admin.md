@@ -85,6 +85,11 @@ brukte dette.
 11. **Forbeholdene sier hva som mangler (tillegg 2026-12-26, issue #582).** Skårene navngir
     ingrediensene som ikke er med, og skiller manglende vekt fra manglende næringstall. Oppskriftssiden
     viser under vurderingene hvilke ingredienser de er uten. Bare tekstene er endret, ikke formlene.
+12. **Den manuelle seeden følger samme regel (tillegg 2027-01-01, #742).** `seed:published-corpus` måler
+    datahullene med funksjonen «Gjør synlig» bruker, og skriver ikke en oppskrift med åpne hull, eller en rett
+    som bruker den. Kan hullene ikke måles, regnes oppskriften som ikke klar. Loggen sier hva som er hoppet
+    over, og hvorfor. En oppskrift som alt er synlig, står med versjonen den har. Målingen bor i nettappen, så
+    skriptet er flyttet til `apps/web/scripts/`, og `runPublishedCorpusDevSeed` krever at den sendes inn.
 
 ## Konsekvenser
 

@@ -10,7 +10,11 @@ import {
   type ClarificationScope,
   type IngredientGapDimension,
 } from "@etisk-mat/domain";
-import type { RecipeReadinessDimension } from "@/data/ingredient-gaps-core";
+import {
+  groupRecipeDataGaps,
+  type RecipeDataGap,
+  type RecipeReadinessDimension,
+} from "@/data/ingredient-gaps-core";
 
 export type PillTone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -62,11 +66,18 @@ export const GAP_DIMENSION_LABEL: Record<IngredientGapDimension, string> = {
 };
 
 /** Hva som mangler før en oppskrift er publiseringsklar (ADR 0190): områdene pluss vekt og porsjoner. */
-export const READINESS_GAP_LABEL: Record<RecipeReadinessDimension, string> = {
+const READINESS_GAP_LABEL: Record<RecipeReadinessDimension, string> = {
   ...GAP_DIMENSION_LABEL,
   weight: "Vekt (mengden kan ikke regnes om til gram)",
   servings: "Antall porsjoner",
 };
+
+/** Åpne datahull i en oppskrift, én linje per område («Pris: Miso, Basilikum»). */
+export function describeRecipeDataGaps(gaps: readonly RecipeDataGap[]): string[] {
+  return groupRecipeDataGaps(gaps).map(
+    ({ dimension, names }) => `${READINESS_GAP_LABEL[dimension]}: ${names.join(", ")}`,
+  );
+}
 
 /** Hva slags arbeid en avgjørelse gjelder for (agentoppgavetyper i hverdagsspråk). */
 const TASK_KIND_LABEL: Record<AgentTaskKind, string> = {

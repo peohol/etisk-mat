@@ -161,6 +161,65 @@ export function loadCatalogReadiness(
   };
 }
 
+// --- Datahull (ADR 0190) ---
+
+/**
+ * Måler hva oppskriftene mangler før de kan vises, som tekst per fixture-id. Nettappen eier målingen, den samme
+ * «Gjør synlig» bruker. En oppskrift uten oppføring er ikke målt, og regnes ikke som klar.
+ */
+export type LoadRecipeDataGaps = (
+  recipeIds: readonly string[],
+) => Promise<ReadonlyMap<string, readonly string[]>>;
+
+/** En oppskrift på allowlisten som seeden ikke skriver. */
+export interface SkippedCatalogRecipe {
+  recipeId: string;
+  title: string;
+  reason: string;
+}
+
+/**
+ * Holder tilbake oppskriftene på allowlisten som har åpne datahull (ADR 0190), og dermed også rettene som bruker
+ * dem. Gir køen seeden kan skrive, og alt på allowlisten som ikke blir skrevet, med grunnen.
+ */
+export async function holdBackDataGaps(
+  raw: RawPipelineCorpus,
+  allowlist: ReadonlySet<string>,
+  loadDataGaps: LoadRecipeDataGaps,
+): Promise<{ raw: RawPipelineCorpus; skipped: SkippedCatalogRecipe[] }> {
+  const gate = catalogGate(raw, allowlist);
+  const readyIds = [...allowlist].filter((id) => catalogReadiness(id, gate).status === "ready");
+  const gaps = await loadDataGaps(readyIds);
+  const gapReasons = new Map(
+    readyIds.flatMap((id): [string, string][] => {
+      const missing = gaps.get(id);
+      if (missing === undefined) return [[id, "datagrunnlaget kunne ikke måles"]];
+      return missing.length > 0 ? [[id, `mangler data: ${missing.join("; ")}`]] : [];
+    }),
+  );
+  const held = new Set([...(raw.heldRecipeIds ?? []), ...gapReasons.keys()]);
+
+  const titleOf = (id: string) => gate.recipesById.get(id)?.title ?? id;
+  const reasonFor = (id: string): string | undefined => {
+    const readiness = catalogReadiness(id, { ...gate, heldRecipeIds: held });
+    switch (readiness.status) {
+      case "ready":
+        return undefined;
+      case "waiting_for_sub_recipe":
+        return `venter på ${readiness.waitingFor.map(titleOf).join(", ")}`;
+      case "not_found":
+        return "finnes ikke i køen";
+      default:
+        return gapReasons.get(id) ?? "ikke ferdig, eller holdt tilbake i siste kjøring";
+    }
+  };
+  const skipped = [...allowlist].flatMap((recipeId) => {
+    const reason = reasonFor(recipeId);
+    return reason === undefined ? [] : [{ recipeId, title: titleOf(recipeId), reason }];
+  });
+  return { raw: { ...raw, heldRecipeIds: held }, skipped };
+}
+
 // --- Forberedelse (ren; ingen I/O) ---
 
 /** Ferdig forberedte, (eventuelt) remappede objekter klare for skriving. */
