@@ -2064,7 +2064,10 @@ async function checkAddedIngredient(
   };
   const quantityTexts = [quote, ...(sourceLine !== undefined ? [sourceLine] : [])];
   if (quantityFoundInText(quantityTexts, fields)) {
-    const counted = fields.displayUnit === "stk" ? countedUnitCheck(quantityTexts, fields) : null;
+    const counted =
+      fields.displayUnit === "stk"
+        ? countedUnitCheck(quantityTexts, fields, row.canonicalName)
+        : null;
     if (counted?.ok === false) {
       return fail("counted_unit_mismatch", countedUnitMessage(counted.expected));
     }

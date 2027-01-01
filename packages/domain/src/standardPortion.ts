@@ -44,6 +44,12 @@ export interface StandardServingPortion {
   borrowed?: true;
 }
 
+/** Delene én person kan få én av ved siden av retten. En bukett brokkoli eller et salatblad er ikke en porsjon. */
+export const SERVING_PARTS: readonly string[] = ["fedd", "skive", "båt"];
+
+export const isServingPart = (countedUnit: string | undefined): boolean =>
+  countedUnit !== undefined && SERVING_PARTS.includes(countedUnit);
+
 /** Mengden i hele gram når hver porsjon får `gramPerServing`. */
 export function gramsForServings(gramPerServing: number, servings: number): number {
   return Math.round(gramPerServing * servings);
@@ -119,7 +125,7 @@ export function standardServingPortion(
 ): StandardServingPortion | null {
   if (!facts || !Number.isFinite(servings) || servings <= 0) return null;
   const counted = Object.entries(facts.gramPerCountedUnit ?? {}).filter(
-    ([, grams]) => Number.isFinite(grams) && grams > 0,
+    ([unit, grams]) => isServingPart(unit) && Number.isFinite(grams) && grams > 0,
   );
   let unit: [string, number] | undefined;
   if (counted.length === 1) unit = counted[0];

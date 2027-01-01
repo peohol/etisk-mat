@@ -46,6 +46,10 @@ describe("standardporsjon for tilbehør til servering", () => {
     expect(
       standardServingPortion({ servingPortion, gramPerCountedUnit: { skive: 40 } }, 6)?.unitLabel,
     ).toBe("skive");
+    // En filet, stilk eller bukett er ikke en porsjon ved siden av retten (#1064).
+    expect(
+      standardServingPortion({ servingPortion, gramPerCountedUnit: { filet: 125 } }, 6)?.unitLabel,
+    ).toBe("porsjon");
     const ambiguous = { servingPortion, gramPerCountedUnit: { skive: 40, båt: 30 } };
     expect(standardServingPortion(ambiguous, 6)).toBeNull();
   });
