@@ -232,7 +232,7 @@ describe("search_recipes", () => {
     const pasta = await spinachPasta();
     expect(pasta.scores.welfare).toContain("foreløpig");
     expect(pasta.pricePerServing).toBe("ukjent");
-    expect(pasta.totalMinutes).toBe("ukjent");
+    expect(pasta.totalTime).toBe("ukjent");
   });
 });
 

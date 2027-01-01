@@ -150,3 +150,8 @@ fanges (ingen villedende «prøv igjen»).
 `updatedAt` i køen med versjonen på nettstedet og viser alle nyere med én knapp (`showNewVersions`). Skrivingen er den
 samme som før, én oppskrift om gangen (`openLiveProjector`), og stopper etter 40 sekunder, så resten tas med neste klikk.
 Se [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-etter-praktisk-nytt.md) pkt. 15.
+
+## Oppdatering (2027-01-01): alle klare oppskrifter med ett klikk
+
+`/admin/gaps` har også en knapp som gjør alle de klare oppskriftene synlige. Den leser lista på nytt når det trykkes, og
+bruker samme vakt, datakrav og tidsgrense som knappen for nye versjoner. Redaktøren trykker fortsatt selv.

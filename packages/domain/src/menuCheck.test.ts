@@ -187,6 +187,36 @@ describe("tid", () => {
     expect(one(menu("torsk"), total).status).toBe("uavklart");
   });
 
+  it("prøver grensen mot det lengste anslaget, og lar det gå foran kildens tid", () => {
+    const estimated = new Map([
+      [
+        "laks",
+        recipe("laks", {
+          totalTimeMinutes: 20,
+          time: {
+            activeMinutes: { low: 14, high: 21 },
+            totalMinutes: { low: 30, high: 37 },
+            advanceMinutes: 0,
+            basis: "Ovnen 20 minutter, resten klargjøring.",
+          },
+        }),
+      ],
+    ]);
+    const status = (kind: string, maxMinutes: number) =>
+      checkMenu(
+        [{ recipeId: "laks" }],
+        [MenuRequirement.parse({ kind, maxMinutes, level: "krav" })],
+        estimated,
+        String,
+      ).status;
+    expect(status("total_time", 37)).toBe("oppfylt");
+    expect(status("total_time", 35)).toBe("uavklart");
+    expect(status("total_time", 25)).toBe("brutt");
+    expect(status("active_time", 25)).toBe("oppfylt");
+    expect(status("active_time", 20)).toBe("uavklart");
+    expect(status("active_time", 10)).toBe("brutt");
+  });
+
   it("gjelder bare de oppgitte ukedagene", () => {
     expect(weekdayOf("2027-01-04")).toBe("mandag");
     expect(weekdayOf("2027-01-10")).toBe("sondag");

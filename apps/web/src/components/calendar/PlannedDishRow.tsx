@@ -109,11 +109,11 @@ export function PlannedDishRow({
             </button>
           </span>
         ) : null}
-        {portions || locked || (!doneOn && !leftoversOf && recipe?.totalTimeMinutes) ? (
+        {portions || locked || (!doneOn && !leftoversOf && recipe?.timeLabel) ? (
           <span className="emd-dish__meta">
-            {!doneOn && !leftoversOf && recipe?.totalTimeMinutes ? (
+            {!doneOn && !leftoversOf && recipe?.timeLabel ? (
               <span className="emd-dish__time">
-                <Icon name="clock" size={14} /> {recipe.totalTimeMinutes} min
+                <Icon name="clock" size={14} /> {recipe.timeLabel}
               </span>
             ) : null}
             {portions ? <span>{portions}</span> : null}

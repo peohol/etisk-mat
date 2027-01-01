@@ -1,5 +1,6 @@
 import { INGREDIENT_CATEGORY_LABELS_NB, recipeCategoryGroups } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
+import { timeLabel } from "@/lib/format-time";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor } from "@/data/ingredients";
@@ -18,7 +19,7 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     title: recipe.title,
     description: recipe.description,
     servings: recipe.servings,
-    totalTimeMinutes: recipe.totalTimeMinutes,
+    timeLabel: timeLabel(recipe),
     pricePerServingNok: recipe.pricePerServingNok,
     priceRangeLowNok: recipe.priceRangeLowNok,
     priceRangeHighNok: recipe.priceRangeHighNok,

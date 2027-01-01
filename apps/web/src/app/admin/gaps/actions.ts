@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { loadNewVersions } from "@/data/new-recipe-versions";
+import { loadRecipesNotLive } from "@/data/ready-for-catalog";
 import { openLiveProjector } from "@/lib/live-projection";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 
@@ -10,16 +11,25 @@ import { assertAdminAction } from "@/lib/supabase/admin-auth";
 const TIME_BUDGET_MS = 40_000;
 
 /**
- * Viser den nye versjonen av alle oppskrifter som alt er synlige (ADR 0172). Rekker den ikke alle, står resten igjen i
- * lista, og redaktøren trykker en gang til. En oppskrift som feiler, stopper ikke de andre.
+ * Det redaktøren kan vise samlet (ADR 0172): nye versjoner av oppskrifter som alt er synlige, eller oppskrifter som er
+ * klare og ikke synlige ennå. Lista leses på nytt når det trykkes, så bare det som er klart da, blir vist.
  */
-export async function showNewVersions(): Promise<void> {
+const SHOWABLE = {
+  versjoner: loadNewVersions,
+  nye: async () => (await loadRecipesNotLive()).ready,
+};
+
+/**
+ * Viser alle oppskriftene i den ene lista. Rekker den ikke alle, står resten igjen, og redaktøren trykker en gang til.
+ * En oppskrift som feiler, stopper ikke de andre.
+ */
+async function showAll(kind: keyof typeof SHOWABLE): Promise<never> {
   await assertAdminAction();
   const project = openLiveProjector();
   const outcome = { vist: 0, feilet: 0, avbrutt: 0 };
   if (typeof project !== "string") {
     const deadline = Date.now() + TIME_BUDGET_MS;
-    for (const { recipeId } of await loadNewVersions()) {
+    for (const { recipeId } of await SHOWABLE[kind]()) {
       if (Date.now() > deadline) break;
       const status = await project({ id: recipeId });
       outcome[status === "live_ok" ? "vist" : status === "live_error" ? "avbrutt" : "feilet"] += 1;
@@ -29,6 +39,14 @@ export async function showNewVersions(): Promise<void> {
   redirect(
     typeof project === "string"
       ? "/admin/gaps?stoppet=1"
-      : `/admin/gaps?vist=${outcome.vist}&feilet=${outcome.feilet}&avbrutt=${outcome.avbrutt}`,
+      : `/admin/gaps?liste=${kind}&vist=${outcome.vist}&feilet=${outcome.feilet}&avbrutt=${outcome.avbrutt}`,
   );
+}
+
+export async function showNewVersions(): Promise<void> {
+  await showAll("versjoner");
+}
+
+export async function showReadyRecipes(): Promise<void> {
+  await showAll("nye");
 }

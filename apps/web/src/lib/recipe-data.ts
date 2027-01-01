@@ -5,6 +5,7 @@ import type {
   Ingredient,
   IngredientCategory,
   Recipe,
+  RecipeMenuFacts,
   RecipeIngredient,
   Score,
   SourceType,
@@ -118,6 +119,7 @@ import {
 import { aliasesFor } from "@/data/ingredients";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
+import { loadMenuFactsFor } from "@/lib/supabase/menu-facts";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
   substitutionsByRecipeId,
@@ -670,6 +672,8 @@ export interface RecipeView extends ServingsInfo {
   /** ISO-tidsstempel for sist endring (publisering = siste oppdatering). Vises som «Sist oppdatert». */
   updatedAt: string;
   totalTimeMinutes?: number;
+  /** Kontrollerte anslag på tid, vanskelighet og rester. Mangler til de er godkjent for denne versjonen. */
+  menuFacts?: RecipeMenuFacts;
   pricePerServingNok?: number;
   /** Typisk kr/porsjon-spenn (lav), aggregert fra ingrediensenes bånd. Kun når et bånd finnes. */
   priceRangeLowNok?: number;
@@ -1734,24 +1738,31 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
   // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
   const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
   const viewer = recipeViewerWith(live, recipesById);
+  const effective = (recipe: Recipe) => applyRecipeOverrideIfAny(recipe, overrides);
+  const menuFacts = await loadMenuFactsFor(
+    [...data.recipes, ...data.reviewable.map(({ recipe }) => recipe)].map(effective),
+  );
+  // Legges på til slutt, så de mellomlagrede visningene ikke må regnes på nytt når en vurdering godkjennes.
+  const withMenuFacts = (views: RecipeView[]): RecipeView[] =>
+    menuFacts.size === 0
+      ? views
+      : views.map((view) => {
+          const facts = menuFacts.get(view.id);
+          return facts ? { ...view, menuFacts: facts } : view;
+        });
   // Admin-overlegg (ADR 0132) endrer ingredienslista per oppskrift → rebygg de berørte visningene med
   // overleggene anvendt FØR `pipelineRecipeView` (som regner skår på nytt fra lista – admin overstyrer
   // aldri skår). Sjelden (admin-redigert), så ingen caching her; den cachede borrow-stien beholdes når
   // det ikke finnes overlegg.
   if (overrides.size > 0) {
-    const embedded = data.recipes.map((recipe) =>
-      viewer(applyRecipeOverrideIfAny(recipe, overrides)),
-    );
+    const embedded = data.recipes.map((recipe) => viewer(effective(recipe)));
     const reviewable = new Map(
-      data.reviewable.map(
-        (entry) =>
-          [entry.candidateId, viewer(applyRecipeOverrideIfAny(entry.recipe, overrides))] as const,
-      ),
+      data.reviewable.map((entry) => [entry.candidateId, viewer(effective(entry.recipe))] as const),
     );
-    return mergeApprovedReviewableViews(embedded, reviewable, approved);
+    return withMenuFacts(mergeApprovedReviewableViews(embedded, reviewable, approved));
   }
   const { embedded, reviewable } = activeBorrowViews(data, live, viewer);
-  return mergeApprovedReviewableViews(embedded, reviewable, approved);
+  return withMenuFacts(mergeApprovedReviewableViews(embedded, reviewable, approved));
 }
 
 export async function publishedRecipeViewBySlug(slug: string): Promise<RecipeView | undefined> {

@@ -32,7 +32,8 @@ export interface RecipeListItem {
   title: string;
   description?: string;
   servings: number;
-  totalTimeMinutes?: number;
+  /** «25 min» eller «20–35 min (anslått)». Null når tiden er ukjent. */
+  timeLabel: string | null;
   pricePerServingNok?: number;
   /** Typisk kr/porsjon-spenn (lav/høy) – vises som spenn på kortene når båndet finnes. */
   priceRangeLowNok?: number;

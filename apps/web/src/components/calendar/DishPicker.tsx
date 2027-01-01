@@ -12,7 +12,7 @@ export interface DishChoice {
   title: string;
   searchText: string;
   imageUrl?: string;
-  totalTimeMinutes?: number;
+  timeLabel: string | null;
   /** Laget for å være middag. De andre vises under. */
   isDinner: boolean;
   /** «Ikke foreslå igjen». Retten vises bare når brukeren søker. */
@@ -77,9 +77,7 @@ export function DishPicker({
                       {dish.title}
                       {dish.blocked ? <small>Du har valgt «Ikke foreslå igjen»</small> : null}
                     </span>
-                    {dish.totalTimeMinutes ? (
-                      <span className="em-faint">{dish.totalTimeMinutes} min</span>
-                    ) : null}
+                    {dish.timeLabel ? <span className="em-faint">{dish.timeLabel}</span> : null}
                   </button>
                 </li>
               ))}

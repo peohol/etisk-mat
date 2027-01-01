@@ -54,6 +54,7 @@ import {
   formatEnvironmentValue,
   packSizeText,
 } from "@/lib/format-quantity";
+import { planningFacts, timeLabel } from "@/lib/format-time";
 import { portionWord, servingsContext, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { shownQuantities } from "@/lib/practical-quantities";
@@ -543,13 +544,15 @@ export function RecipeDetail({
       subjectTitle: recipe.title,
     });
 
+  const time = timeLabel(recipe);
+  const planning = planningFacts(recipe);
   // Etikettene på bildet, eller under tittelen når retten ikke har bilde.
   const labels = (
     <>
-      {recipe.totalTimeMinutes != null ? (
+      {time !== null ? (
         <span className="emd-label">
           <Icon name="clock" size={15} />
-          {recipe.totalTimeMinutes} min
+          {time}
         </span>
       ) : null}
       <span className="emd-label">
@@ -913,6 +916,23 @@ export function RecipeDetail({
               <StepList steps={plainSteps(recipe.steps)} />
             </Section>
           )}
+
+          {planning.length > 0 ? (
+            <Section title="Tid og planlegging">
+              <dl className="emd-planning">
+                {planning.map(({ label, text }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="em-faint" style={{ fontSize: 12.5, marginTop: 10 }}>
+                Anslagene er laget av en KI-agent og kontrollert av en annen. Ingen har målt dem på
+                kjøkkenet.
+              </p>
+            </Section>
+          ) : null}
 
           <Section
             title="Vurderinger"

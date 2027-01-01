@@ -9,8 +9,8 @@ const UNIQUE_VIOLATION = "23505";
 
 const iso = (value: unknown) => (value == null ? null : new Date(String(value)).toISOString());
 
-export const fromMenuFactsRow = (row: Record<string, unknown>): StoredMenuFacts =>
-  StoredMenuFacts.parse({
+const parseRow = (row: Record<string, unknown>) =>
+  StoredMenuFacts.safeParse({
     id: row.id,
     recipeId: row.recipe_id,
     facts: row.facts,
@@ -24,7 +24,15 @@ export const fromMenuFactsRow = (row: Record<string, unknown>): StoredMenuFacts 
     reviewNote: row.review_note ?? null,
   });
 
-export function createSupabaseRecipeMenuFactsPort(client: SupabaseClient): RecipeMenuFactsPort {
+export function fromMenuFactsRow(row: Record<string, unknown>): StoredMenuFacts {
+  const parsed = parseRow(row);
+  if (!parsed.success) throw parsed.error;
+  return parsed.data;
+}
+
+export function createSupabaseRecipeMenuFactsPort(
+  client: SupabaseClient,
+): RecipeMenuFactsPort & { listApproved(): Promise<StoredMenuFacts[]> } {
   const list: RecipeMenuFactsPort["list"] = async (recipeId) => {
     const query = client.from(TABLE).select("*").neq("status", "replaced");
     const { data, error } = await (recipeId === undefined
@@ -35,6 +43,15 @@ export function createSupabaseRecipeMenuFactsPort(client: SupabaseClient): Recip
   };
   return {
     list,
+    /** Det nettstedet viser. En rad som ikke lenger er gyldig, hoppes over, så den ikke skjuler de andre. */
+    async listApproved() {
+      const { data, error } = await client.from(TABLE).select("*").eq("status", "approved");
+      if (error) throw new Error(`Lesing av opplysninger om retter feilet: ${error.message}`);
+      return ((data ?? []) as Array<Record<string, unknown>>).flatMap((row) => {
+        const parsed = parseRow(row);
+        return parsed.success ? [parsed.data] : [];
+      });
+    },
     async propose(input) {
       const { data, error } = await client
         .from(TABLE)

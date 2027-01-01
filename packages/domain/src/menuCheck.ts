@@ -10,6 +10,12 @@ import {
   type RecipeCategories,
   type RecipeCategoryId,
 } from "./recipeCategory";
+import {
+  recipeMinutes,
+  withinMinutes,
+  type EstimatedTime,
+  type MinuteRange,
+} from "./recipeMenuFacts";
 
 /**
  * Kontroll av et menyforslag mot det brukeren har bedt om (#835, planen for måltidsplanlegging, etappe 1).
@@ -140,6 +146,8 @@ export interface MenuRecipe {
   dietCondition: string | null;
   categories?: RecipeCategories | undefined;
   totalTimeMinutes?: number | undefined;
+  /** Det kontrollerte anslaget på tid. Går foran kildens tid. */
+  time?: EstimatedTime | null | undefined;
   scores: Partial<Record<MenuScoreDimension, { value: number; preliminary: boolean }>>;
   servings: number;
   /** Pris per porsjon i kroner. `complete: false` betyr at noe mangler pris, så tallet er et minstebeløp. */
@@ -239,13 +247,31 @@ function hasDiet(recipe: MenuRecipe, wanted: RecipeDiet): Verdict {
   return broken(`Er ikke merket ${wanted}.`);
 }
 
+/** «25–35 minutter (anslått)» */
+const minutesText = ({ low, high }: MinuteRange, estimated: boolean): string =>
+  `${low === high ? high : `${low}–${high}`} minutter${estimated ? " (anslått)" : ""}`;
+
+function withinTotalTime(recipe: MenuRecipe, maxMinutes: number): Verdict {
+  const minutes = recipeMinutes(recipe);
+  if (!minutes) return unclear("Samlet tid er ikke kjent.");
+  const text = `Tar ${minutesText(minutes.total, minutes.estimated)}.`;
+  const within = withinMinutes(minutes.total, maxMinutes);
+  return within === "ja" ? met() : within === "nei" ? broken(text) : unclear(text);
+}
+
 function withinActiveTime(recipe: MenuRecipe, maxMinutes: number): Verdict {
-  const total = recipe.totalTimeMinutes;
-  if (total === undefined) return unclear("Oppskriften oppgir verken aktiv eller samlet tid.");
+  const minutes = recipeMinutes(recipe);
+  if (!minutes) return unclear("Verken aktiv eller samlet tid er kjent.");
+  const { active, total, estimated } = minutes;
   // Aktiv tid kan ikke være lengre enn samlet tid. Den andre veien vet vi ingenting.
-  return total <= maxMinutes
-    ? met()
-    : unclear(`Samlet tid er ${total} minutter. Vi vet ikke hvor mye av den som er aktiv.`);
+  if (withinMinutes(active ?? total, maxMinutes) === "ja") return met();
+  if (!active) {
+    return unclear(
+      `Samlet tid er ${total.high} minutter. Vi vet ikke hvor mye av den som er aktiv.`,
+    );
+  }
+  const text = `Aktiv tid er ${minutesText(active, estimated)}.`;
+  return withinMinutes(active, maxMinutes) === "nei" ? broken(text) : unclear(text);
 }
 
 function hasScore(recipe: MenuRecipe, dimension: MenuScoreDimension, min: number): Verdict {
@@ -473,17 +499,14 @@ function check(
     case "total_time":
       return every(
         slots,
-        ({ totalTimeMinutes: total }) => {
-          if (total === undefined) return unclear("Oppskriften oppgir ikke samlet tid.");
-          return total <= requirement.maxMinutes ? met() : broken(`Tar ${total} minutter.`);
-        },
+        (recipe) => withinTotalTime(recipe, requirement.maxMinutes),
         "Samlet tid er innenfor for alle rettene.",
       );
     case "active_time":
       return every(
         slots,
         (recipe) => withinActiveTime(recipe, requirement.maxMinutes),
-        "Hele tiden er innenfor for alle rettene, så den aktive tiden er det også.",
+        "Den aktive tiden er innenfor for alle rettene.",
       );
     case "min_score":
       return every(

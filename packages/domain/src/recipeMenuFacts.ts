@@ -112,6 +112,46 @@ export const RecipeMenuFacts = z
   .strict();
 export type RecipeMenuFacts = z.infer<typeof RecipeMenuFacts>;
 
+/** Tiden en rett tar: det kontrollerte anslaget når det finnes, ellers kildens samlede tid. */
+export interface RecipeMinutes {
+  total: MinuteRange;
+  /** Bare kjent fra et anslag. Kildene oppgir ikke aktiv tid. */
+  active?: MinuteRange;
+  /** Uten tilsyn, før man begynner. Kildens tid sier ikke noe om den. */
+  advance: number;
+  estimated: boolean;
+}
+
+export function recipeMinutes({
+  totalTimeMinutes,
+  time,
+}: {
+  totalTimeMinutes?: number | undefined;
+  time?: EstimatedTime | null | undefined;
+}): RecipeMinutes | null {
+  if (time) {
+    return {
+      total: time.totalMinutes,
+      active: time.activeMinutes,
+      advance: time.advanceMinutes,
+      estimated: true,
+    };
+  }
+  return totalTimeMinutes === undefined
+    ? null
+    : {
+        total: { low: totalTimeMinutes, high: totalTimeMinutes },
+        advance: 0,
+        estimated: false,
+      };
+}
+
+/** «Høyst 30 minutter» prøves mot den lengste tiden. Ligger grensen inne i spennet, kan vi ikke vite det. */
+export const withinMinutes = (
+  { low, high }: MinuteRange,
+  max: number,
+): "ja" | "nei" | "usikkert" => (high <= max ? "ja" : low > max ? "nei" : "usikkert");
+
 /**
  * Det ved oppskriften vurderingen bygger på: porsjonene, råvarene med mengde og tilstand, og nedtellingene. Endres noe
  * av det, gjelder vurderingen ikke lenger. Ny ordlyd i stegene endrer den ikke, se `menuFactsStepTexts`.

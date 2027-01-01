@@ -18,6 +18,7 @@ export function recipeSnapshot(view: RecipeView): RecipeSnapshot {
     title: view.title,
     servings: view.servings,
     totalTimeMinutes: view.totalTimeMinutes,
+    menuFacts: view.menuFacts,
     categories: view.categories,
     ingredients: view.ingredientContributions,
     allergens: view.allergens,

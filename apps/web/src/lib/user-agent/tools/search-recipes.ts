@@ -9,6 +9,8 @@ import {
   currentSortKey,
   matchRecipesByPantry,
   recipeCategoryIds,
+  recipeMinutes,
+  withinMinutes,
   type RecipeSortKey,
 } from "@etisk-mat/domain";
 import { partitionByExclusions } from "@/lib/exclusions";
@@ -111,11 +113,19 @@ function matching(entries: readonly Entry[], criteria: Criteria): Entry[] {
   const { maxTotalMinutes, useIngredientIds } = criteria;
   return wanted.filter(
     ({ view }) =>
-      (maxTotalMinutes === undefined ||
-        (view.totalTimeMinutes !== undefined && view.totalTimeMinutes <= maxTotalMinutes)) &&
+      (maxTotalMinutes === undefined || fitsTime(view, maxTotalMinutes) === "ja") &&
       (useIngredientIds === undefined ||
         view.allIngredients.some(({ id }) => useIngredientIds.includes(id))),
   );
+}
+
+/** Ukjent tid, og et anslag der grensen ligger inne i spennet, er begge usikre. */
+function fitsTime(view: Entry["view"], maxMinutes: number) {
+  const minutes = recipeMinutes({
+    totalTimeMinutes: view.totalTimeMinutes,
+    time: view.menuFacts?.time,
+  });
+  return minutes === null ? "usikkert" : withinMinutes(minutes.total, maxMinutes);
 }
 
 /**
@@ -124,7 +134,9 @@ function matching(entries: readonly Entry[], criteria: Criteria): Entry[] {
  */
 function undecided(entries: readonly Entry[], criteria: Criteria) {
   const lacks: Partial<Record<keyof Criteria, (view: Entry["view"]) => boolean>> = {
-    maxTotalMinutes: (view) => view.totalTimeMinutes === undefined,
+    maxTotalMinutes: (view) =>
+      criteria.maxTotalMinutes !== undefined &&
+      fitsTime(view, criteria.maxTotalMinutes) === "usikkert",
     diet: (view) => view.diet === null && (view.dietCondition !== null || !view.ingredientsKnown),
   };
   return Object.fromEntries(

@@ -2389,6 +2389,25 @@ a.em-srctag:hover {
   }
 }
 
+/* ── Tid og planlegging på oppskriftssiden ─────────────────────────────────── */
+.emd-planning {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+}
+.emd-planning > div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 12px;
+}
+.emd-planning dt {
+  font-weight: 600;
+}
+.emd-planning dd {
+  margin: 0;
+}
+
 /* ── Forside ───────────────────────────────────────────────────────────────── */
 .emd-hero {
   padding: 12px 0 36px;

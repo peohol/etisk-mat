@@ -117,6 +117,7 @@ function toMenuRecipe(view: RecipeView, factor: number): MenuRecipe {
     dietCondition: view.dietCondition,
     categories: view.categories,
     totalTimeMinutes: view.totalTimeMinutes,
+    time: view.menuFacts?.time,
     scores,
     servings: view.servings,
     price: recipePrice(view, factor),

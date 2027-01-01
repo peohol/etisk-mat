@@ -6,16 +6,14 @@ import {
   gapDimensionKey,
   pendingReviewCandidateIds,
 } from "@etisk-mat/domain";
-import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { loadIngredientGapState } from "@/data/ingredient-gaps";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
-import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
-import { liveVersions, selectPublishedNotLive } from "@/data/live-catalog-status";
+import { loadPipelineAdminData } from "@/data/pipeline-admin";
+import { liveVersions } from "@/data/live-catalog-status";
 import { loadNewVersions } from "@/data/new-recipe-versions";
-import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
-import { hasServingsGap } from "@/data/ingredient-gaps-core";
+import { loadRecipesNotLive } from "@/data/ready-for-catalog";
 import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
 import {
@@ -23,7 +21,7 @@ import {
   isRemovableAgentFillDimension,
 } from "@/app/ingredienser/[slug]/agent-fill-removal";
 import { FormBusyIndicator } from "../_components/FormBusyIndicator";
-import { showNewVersions } from "./actions";
+import { showNewVersions, showReadyRecipes } from "./actions";
 import { AgentFillOverviewList } from "./AgentFillOverview";
 import { AGENT_FILL_OVERVIEW_DIMENSIONS, buildAgentFillOverview } from "@/data/agent-fill-overview";
 import { loadRecentAgentFillTasks } from "@/lib/supabase/agent-fill-tasks";
@@ -36,17 +34,19 @@ export const metadata: Metadata = {
 // Beregner hull + leser beslutninger per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
-// `showNewVersions` skriver flere oppskrifter til databasen i samme forespørsel (ADR 0172).
+// Samleknappene skriver flere oppskrifter til databasen i samme forespørsel (ADR 0172).
 export const maxDuration = 60;
 
-/** Kvitteringen etter «Vis alle på nettstedet». */
-function NewVersionsOutcome({
+/** Kvitteringen etter at alle i en liste er vist på nettstedet. */
+function ShownOutcome({
+  liste,
   vist,
   feilet,
   avbrutt,
   stoppet,
   remaining,
 }: {
+  liste?: string;
   vist?: string;
   feilet?: string;
   avbrutt?: string;
@@ -62,11 +62,9 @@ function NewVersionsOutcome({
   const text = stoppet
     ? "Ingenting ble endret, fordi nettstedet ikke kan skrive til databasen akkurat nå."
     : [
-        shown === 1
-          ? "Én oppskrift er oppdatert på nettstedet."
-          : `${shown} oppskrifter er oppdatert på nettstedet.`,
+        `${shown === 1 ? "Én oppskrift" : `${shown} oppskrifter`} er ${liste === "nye" ? "blitt synlig" : "oppdatert"}${liste === "nye" && shown !== 1 ? "e" : ""} på nettstedet.`,
         ...(failed > 0
-          ? [`${failed} kunne ikke oppdateres. Systemet må se på dem; å prøve igjen hjelper ikke.`]
+          ? [`${failed} kunne ikke vises. Systemet må se på dem; å prøve igjen hjelper ikke.`]
           : []),
         ...(interrupted > 0
           ? [
@@ -89,6 +87,19 @@ function NewVersionsOutcome({
   );
 }
 
+/** Knappen som viser alle oppskriftene i en liste. */
+function ShowAllForm({ action, label }: { action: () => Promise<void>; label: string }) {
+  return (
+    <form action={action} className="mt-4">
+      <FormBusyIndicator slowActionMs={65000} />
+      <button type="submit" className="em-btn em-btn--primary">
+        {label}
+      </button>
+      <p className="mt-2 text-xs text-gray-500">Det kan ta opptil et minutt.</p>
+    </form>
+  );
+}
+
 /**
  * «Oppskrifter og data» (ADR 0152, ADR 0190): det som faktisk venter på redaktøren, og innsyn i det
  * systemet gjør selv. Datahull i ingrediensene (klima, pris, næring, dyrevelferd) fylles av systemet
@@ -98,7 +109,13 @@ function NewVersionsOutcome({
 export default async function AdminGapsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vist?: string; feilet?: string; avbrutt?: string; stoppet?: string }>;
+  searchParams: Promise<{
+    liste?: string;
+    vist?: string;
+    feilet?: string;
+    avbrutt?: string;
+    stoppet?: string;
+  }>;
 }) {
   const outcome = await searchParams;
   const [gapState, recipeDecisions, publishedIngredients, liveIngredients, live, agentFillTasks] =
@@ -130,30 +147,13 @@ export default async function AdminGapsPage({
     }));
 
   // ── 2) Publiserte oppskrifter som ikke er synlige ennå (ADR 0172), delt på publiseringsklar ─────
-  const publishedNotLive = selectPublishedNotLive(
-    pipeline.candidates,
-    loadCatalogReadiness(findPipelineDir()),
-    new Set(live.keys()),
-  );
-  const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
-    publishedNotLive.map((recipe) => recipe.candidateId),
-    gapState,
-  );
+  const {
+    ready: readyForCatalog,
+    waitingForSubRecipe,
+    waitingForServings,
+    waitingForData,
+  } = await loadRecipesNotLive(gapState, live);
   const newVersions = await loadNewVersions(gapState, live);
-  const waitingForSubRecipe = publishedNotLive.filter((recipe) => recipe.waitingFor.length > 0);
-  const readyForCatalog = publishedNotLive.filter(
-    (recipe) =>
-      recipe.waitingFor.length === 0 &&
-      (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
-  );
-  // Porsjoner som ikke står i kilden må avklares; resten av hullene fyller systemet selv (#674).
-  const waiting = publishedNotLive.filter(
-    (recipe) => recipe.waitingFor.length === 0 && !readyForCatalog.includes(recipe),
-  );
-  const waitingForServings = waiting.filter((recipe) =>
-    hasServingsGap(dataGapsByCandidate.get(recipe.candidateId) ?? []),
-  );
-  const waitingForData = waiting.filter((recipe) => !waitingForServings.includes(recipe));
 
   // ── 3) Innsyn: det systemet fyller selv ──────────────────────────────────────────────────────
   const ingredientById = new Map<string, Ingredient>();
@@ -188,7 +188,10 @@ export default async function AdminGapsPage({
         lede="Oppskrifter som er klare til å vises, og det systemet arbeider med. Problemer i oppskriftene og manglende data om ingrediensene løser systemet selv."
       />
 
-      <NewVersionsOutcome {...outcome} remaining={newVersions.length} />
+      <ShownOutcome
+        {...outcome}
+        remaining={outcome.liste === "nye" ? readyForCatalog.length : newVersions.length}
+      />
 
       {nothingToDo ? (
         <div className="mt-8">
@@ -215,15 +218,14 @@ export default async function AdminGapsPage({
                 </li>
               ))}
             </ul>
-            <form action={showNewVersions} className="mt-4">
-              <FormBusyIndicator slowActionMs={65000} />
-              <button type="submit" className="em-btn em-btn--primary">
-                {newVersions.length === 1
+            <ShowAllForm
+              action={showNewVersions}
+              label={
+                newVersions.length === 1
                   ? "Vis den nye versjonen på nettstedet"
-                  : `Vis alle ${newVersions.length} på nettstedet`}
-              </button>
-              <p className="mt-2 text-xs text-gray-500">Det kan ta opptil et minutt.</p>
-            </form>
+                  : `Vis alle ${newVersions.length} på nettstedet`
+              }
+            />
           </div>
         </Section>
       ) : null}
@@ -232,7 +234,7 @@ export default async function AdminGapsPage({
         <Section
           title="Klar til å vises i katalogen"
           count={readyForCatalog.length}
-          description="Disse oppskriftene har alt på plass. Legg gjerne inn et bilde, og gjør dem synlige med ett klikk."
+          description="Disse oppskriftene har alt på plass. Gjør én synlig, eller alle med ett klikk. Bilde kan legges inn før eller etter."
         >
           <ul className="space-y-2">
             {readyForCatalog.map((recipe) => (
@@ -252,6 +254,12 @@ export default async function AdminGapsPage({
               </li>
             ))}
           </ul>
+          {readyForCatalog.length > 1 ? (
+            <ShowAllForm
+              action={showReadyRecipes}
+              label={`Gjør alle ${readyForCatalog.length} synlige på nettstedet`}
+            />
+          ) : null}
         </Section>
       ) : null}
 
