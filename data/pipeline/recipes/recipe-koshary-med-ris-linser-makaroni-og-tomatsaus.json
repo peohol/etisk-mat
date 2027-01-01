@@ -549,9 +549,7 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "s-4"
-        ],
+        "dependsOn": [],
         "flow": {
           "activeMinutes": {
             "low": 5,

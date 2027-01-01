@@ -3170,9 +3170,7 @@
       },
       {
         "text": "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
-        "after": [
-          5
-        ],
+        "after": [],
         "activeMinutes": {
           "low": 5,
           "high": 9
