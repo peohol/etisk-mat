@@ -11,6 +11,10 @@ import type { RecipeView } from "@/lib/recipe-data";
 /* Fra nettstedets oppskrifter og brukerens matprofil til det `checkMenu` og menymotoren regner med. Felles for appen og
    brukerens KI-agent, så samme rett vurderes likt begge steder. */
 
+/**
+ * Prisen per porsjon. Den er fullstendig når alt med oppgitt mengde har pris, som i «Mest for pengene»: salt etter smak har
+ * ingen pris å savne.
+ */
 export function recipePrice(
   view: RecipeView,
   factor = 1,
@@ -20,7 +24,7 @@ export function recipePrice(
   return {
     low: (priceRangeLowNok ?? central) * factor,
     high: (priceRangeHighNok ?? central) * factor,
-    complete: view.priceComplete === true,
+    complete: view.comparablePriceNok !== undefined,
   };
 }
 
@@ -78,6 +82,7 @@ export function toMenuRecipe(view: RecipeView, factor: number): MenuRecipe {
     ingredientsKnown: view.ingredientsKnown,
     dietCondition: view.dietCondition,
     categories: view.categories,
+    mainIngredientIds: view.menuFacts?.mainIngredientIds,
     totalTimeMinutes: view.totalTimeMinutes,
     time: view.menuFacts?.time,
     scores,

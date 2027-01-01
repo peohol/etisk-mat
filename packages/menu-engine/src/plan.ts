@@ -134,7 +134,8 @@ function asSingleMeal(requirement: MenuRequirement): MenuRequirement | undefined
       const { min: _min, ...one } = everyDay;
       return one;
     }
-    case "category": {
+    case "category":
+    case "main_ingredient": {
       const { min: _min, max: _max, ...one } = everyDay;
       return one;
     }
@@ -341,10 +342,14 @@ function milder(requirement: MenuRequirement, days: number): (MenuRequirement | 
         value: requirement.value - steps * 10,
       }));
     case "max_price":
-      return [1.1, 1.25, 1.5, 2].map((factor) => ({
-        ...requirement,
-        nok: Math.ceil(requirement.nok * factor),
-      }));
+      // Mangler for mange retter full pris, hjelper det ikke å øke beløpet, bare å fjerne det.
+      return [
+        ...[1.1, 1.25, 1.5, 2].map((factor) => ({
+          ...requirement,
+          nok: Math.ceil(requirement.nok * factor),
+        })),
+        undefined,
+      ];
     case "diet":
       return [
         ...(requirement.diet === "vegansk"
@@ -356,6 +361,7 @@ function milder(requirement: MenuRequirement, days: number): (MenuRequirement | 
         undefined,
       ];
     case "category":
+    case "main_ingredient":
       if (requirement.min !== undefined && requirement.max === undefined)
         return [
           ...range(1, requirement.min - 1, 1)

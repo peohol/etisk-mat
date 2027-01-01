@@ -163,6 +163,102 @@ describe("fast kosthold og ukjent tid", () => {
   });
 });
 
+describe("fiskemiddager", () => {
+  const FISH = new Set([
+    "fiskegryte-med-potet-paprika-og-tomat",
+    "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+    "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+    "spagetti-med-laks-flotesaus-og-dill",
+    "spro-ovnsbakt-laks-med-panko",
+  ]);
+  /** Hovedråvaren er vurdert i databasen, ikke i filene, så her er den satt for hånd. */
+  const assessed = recipes.map((view) => ({
+    ...view,
+    menuFacts: {
+      mainIngredientIds: [
+        FISH.has(view.slug)
+          ? view.allIngredients.find(({ category }) => category === "fisk_skalldyr")!.id
+          : view.allIngredients[0]!.id,
+      ],
+    } as unknown as NonNullable<(typeof recipes)[number]["menuFacts"]>,
+  }));
+
+  it("foreslår minst så mange som brukeren ber om, også sammen med vegetarmiddager", () => {
+    const wishes = { ...NO_WISHES, fish: 3, vegetarian: 4 };
+    const week = dinnersOf(propose({ wishes, recipes: assessed }));
+    expect(week.filter(({ slug }) => FISH.has(slug))).toHaveLength(3);
+  });
+
+  it("tilbyr færre når vi ikke har nok", () => {
+    const wishes = { ...NO_WISHES, fish: 7 };
+    expect(propose({ wishes, recipes: assessed })).toMatchObject({
+      status: "ingen",
+      eased: [
+        { label: "Nøy deg med 5 fiskemiddager", wishes: { ...wishes, fish: 5 } },
+        { label: "La samme rett komme flere ganger" },
+      ],
+    });
+  });
+
+  // Øverst i prisanslaget: fiskerettene 43,5, 53,6, 70,5, 79,9 og 117,2 kr, og de billigste ellers 11,2, 16,1, 18,4, 19,6 og
+  // 21,5 kr. Tre av fiskerettene og fire av de andre koster 232,9 kr, altså 33,3 kr i snitt. Alle fem og to andre: 56 kr.
+  it.each([
+    { fish: 3, maxPrice: 40, eased: null },
+    { fish: 3, maxPrice: 30, eased: ["Nøy deg med 2 fiskemiddager", "Øk prisen til 40 kr"] },
+    { fish: 5, maxPrice: 30, eased: ["Nøy deg med 2 fiskemiddager", "Øk prisen til 60 kr"] },
+  ])("avgjør om $fish fiskemiddager går til høyst $maxPrice kr", ({ eased, ...asked }) => {
+    const proposal = propose({ wishes: { ...NO_WISHES, ...asked }, recipes: assessed });
+    if (eased === null) return expect(proposal.status).toBe("forslag");
+    if (proposal.status !== "ingen") throw new Error(proposal.status);
+    expect(proposal.eased.slice(0, 2).map(({ label }) => label)).toEqual(eased);
+  });
+
+  it("gjelder ikke når alle middagene skal være vegetariske", () => {
+    const wishes = { ...NO_WISHES, diet: "vegetarisk" as const, fish: 2 };
+    expect(propose({ wishes, recipes: assessed }).status).toBe("forslag");
+  });
+});
+
+describe("hva middagene kan koste", () => {
+  // Øverst i prisanslaget: linsesuppen ca. 11,2 kr og karrigryten ca. 16,1 kr. Til sammen 27,3 kr, i snitt 13,65 kr.
+  const cheap = ["rod-linsesuppe", "karrigryte-med-potet-og-kikerter"].map((slug) => {
+    const view = byId.get(idOf(slug))!;
+    return slug === "rod-linsesuppe"
+      ? { ...view, priceRangeHighNok: 11.2 }
+      : { ...view, priceRangeHighNok: 16.1 };
+  });
+  const ask = (maxPrice: number, rest: Partial<ProposalInput> = {}) =>
+    propose({
+      dates: datesFrom(MONDAY, 2),
+      wishes: { ...NO_WISHES, maxPrice },
+      recipes: cheap,
+      ...rest,
+    });
+
+  it("holder snittet under beløpet, også når salt etter smak mangler pris", () => {
+    expect(cheap[0]!.priceComplete).toBe(false);
+    expect(dinnersOf(ask(14))).toHaveLength(2);
+  });
+
+  it("lover ikke et beløp prisanslaget kan gå over, og tilbyr et som holder", () => {
+    const proposal = ask(13);
+    if (proposal.status !== "ingen") throw new Error("Skulle ikke gått");
+    expect(proposal.eased[0]).toEqual({
+      label: "Øk prisen til 20 kr",
+      wishes: { ...NO_WISHES, maxPrice: 20 },
+    });
+    expect(ask(20).status).toBe("forslag");
+  });
+
+  it("foreslår ikke en rett der en vare med oppgitt mengde mangler pris", () => {
+    const unpriced = cheap.map((view) => ({ ...view, comparablePriceNok: undefined }));
+    expect(ask(1000, { recipes: unpriced })).toMatchObject({
+      status: "ingen",
+      eased: [{ label: "Fjern prisgrensen" }],
+    });
+  });
+});
+
 describe("hvor god en middag er", () => {
   it("er «Mest for pengene» avrundet til nærmeste 5, også når salt mangler pris", () => {
     const view = byId.get(idOf("rod-linsesuppe"))!;

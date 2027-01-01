@@ -110,6 +110,11 @@ export const MenuRequirementKinds = z.discriminatedUnion("kind", [
     min: Count.optional(),
     max: Count.optional(),
   }),
+  requirement("main_ingredient", {
+    ingredientCategory: IngredientCategory.describe("Varegruppen retten er bygget rundt."),
+    min: Count.optional(),
+    max: Count.optional(),
+  }),
   requirement("total_time", { maxMinutes: Minutes }),
   requirement("active_time", { maxMinutes: Minutes }),
   requirement("min_score", {
@@ -127,7 +132,9 @@ export const MenuRequirementKinds = z.discriminatedUnion("kind", [
   }),
 ]);
 export const MenuRequirement = MenuRequirementKinds.refine(
-  (item) => item.kind !== "category" || (item.min ?? 0) <= (item.max ?? Infinity),
+  (item) =>
+    (item.kind !== "category" && item.kind !== "main_ingredient") ||
+    (item.min ?? 0) <= (item.max ?? Infinity),
   { message: "min kan ikke være større enn max.", path: ["min"] },
 );
 export type MenuRequirement = z.infer<typeof MenuRequirement>;
@@ -146,6 +153,8 @@ export interface MenuRecipe {
   /** Forbeholdet når kostmerket avhenger av hvilken vare som kjøpes. */
   dietCondition: string | null;
   categories?: RecipeCategories | undefined;
+  /** Det retten er bygget rundt. Utelatt når det ikke er vurdert. */
+  mainIngredientIds?: readonly string[] | undefined;
   totalTimeMinutes?: number | undefined;
   /** Det kontrollerte anslaget på tid. Går foran kildens tid. */
   time?: EstimatedTime | null | undefined;
@@ -302,6 +311,19 @@ const inCategory = (recipe: MenuRecipe, category: RecipeCategoryId): Verdict => 
   const ids: readonly string[] = Object.values(recipe.categories).flat();
   return ids.includes(category) ? met() : broken("Hører ikke til kategorien.");
 };
+
+/** Er retten bygget rundt en vare i gruppen? Litt ansjos i en saus gjør den ikke til en fiskerett. */
+function builtAround(recipe: MenuRecipe, category: IngredientCategory): Verdict {
+  const members = recipe.ingredients.filter((ingredient) => ingredient.category === category);
+  if (members.length === 0 && recipe.ingredientsKnown) {
+    return broken(`Har ingen varer i gruppen «${INGREDIENT_CATEGORY_LABELS_NB[category]}».`);
+  }
+  const main = recipe.mainIngredientIds;
+  if (main === undefined) return unclear("Hovedråvaren er ikke vurdert.");
+  return members.some(({ id }) => main.includes(id))
+    ? met()
+    : broken(`Hovedråvaren er ikke i gruppen «${INGREDIENT_CATEGORY_LABELS_NB[category]}».`);
+}
 
 interface Outcome extends Omit<RequirementResult, "requirement"> {
   /** Kravet er brutt uansett hvilke måltider som kommer i tillegg. */
@@ -501,6 +523,13 @@ function check(
             "Alle rettene hører til kategorien.",
           )
         : counted(slots, (recipe) => inCategory(recipe, requirement.category), requirement);
+    case "main_ingredient": {
+      const { ingredientCategory, min, max } = requirement;
+      const passes = (recipe: MenuRecipe) => builtAround(recipe, ingredientCategory);
+      return min === undefined && max === undefined
+        ? every(slots, passes, "Hovedråvaren er i varegruppen i alle rettene.")
+        : counted(slots, passes, requirement);
+    }
     case "total_time":
       return every(
         slots,

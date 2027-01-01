@@ -4,6 +4,7 @@ import { useState } from "react";
 import { type IsoDate } from "@etisk-mat/domain";
 import { Icon, Sheet } from "@etisk-mat/ui";
 import { addProposal, proposeDinners, undoProposal } from "@/app/kalender/proposal-actions";
+import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { Stepper } from "@/components/Stepper";
 import { DIET_OPTIONS } from "@/lib/recipe-list";
@@ -26,6 +27,7 @@ const PRIORITY_LABELS: Readonly<Record<Priority, string>> = {
   pris: "Lav pris",
 };
 const TIME_LIMITS = [null, 30, 45, 60] as const;
+const PRICE_LIMITS = [null, 30, 40, 50] as const;
 
 const dinnerCount = (count: number) => `${count} ${count === 1 ? "middag" : "middager"}`;
 
@@ -85,6 +87,11 @@ function ProposalSheet({
   // En dag som har fått middag i mellomtiden, er ikke lenger med.
   const chosen = emptyDays.filter((date) => dates.includes(date));
   const vegetarian = Math.min(wishes.vegetarian, chosen.length);
+  const fish = Math.min(wishes.fish, chosen.length - vegetarian);
+  const { priority: _priority, ...more } = wishes;
+  const hasMore = (Object.keys(more) as (keyof typeof more)[]).some(
+    (key) => more[key] !== NO_WISHES[key],
+  );
 
   function propose(asked: MenuWishes) {
     setWishes(asked);
@@ -184,7 +191,7 @@ function ProposalSheet({
             type="button"
             className="em-btn em-btn--primary"
             disabled={pending || chosen.length === 0}
-            onClick={() => propose({ ...wishes, vegetarian })}
+            onClick={() => propose({ ...wishes, vegetarian, fish })}
           >
             {pending ? "Finner middager …" : `Foreslå ${dinnerCount(chosen.length)}`}
           </button>
@@ -214,33 +221,46 @@ function ProposalSheet({
           }))}
           onPick={(priority) => change({ priority })}
         />
-        <Choices
-          legend="Hvor lang tid kan det ta?"
-          options={[...new Set([...TIME_LIMITS, wishes.maxMinutes])].map((limit) => ({
-            id: limit,
-            label: limit === null ? "Det er ikke så nøye" : `Høyst ${limit} min`,
-            on: wishes.maxMinutes === limit,
-          }))}
-          onPick={(maxMinutes) => change({ maxMinutes })}
-        />
-        <Choices
-          legend="Hva slags mat?"
-          options={DIET_OPTIONS.map(([id, label]) => ({ id, label, on: wishes.diet === id }))}
-          onPick={(diet) => change({ diet })}
-        />
-        {wishes.diet === null ? (
-          <div className="emd-portions__row">
-            <span className="emd-choice__name">Vegetarmiddager, minst</span>
-            <Stepper
-              text={String(vegetarian)}
-              value={vegetarian}
-              min={0}
-              max={chosen.length}
-              labels={{ fewer: "Færre vegetarmiddager", more: "Flere vegetarmiddager" }}
-              onChange={(count) => change({ vegetarian: count })}
+        <AnimatedDetails
+          defaultOpen={hasMore}
+          summary="Flere valg"
+          summaryClassName="emd-wishes__more"
+        >
+          <div className="emd-wishes">
+            <Choices
+              legend="Hvor lang tid kan det ta?"
+              options={limitOptions(TIME_LIMITS, wishes.maxMinutes, "min")}
+              onPick={(maxMinutes) => change({ maxMinutes })}
             />
+            <Choices
+              legend="Hva kan en middag koste?"
+              hint="Per person, i snitt. Det gjelder maten som går med, ikke hele pakker."
+              options={limitOptions(PRICE_LIMITS, wishes.maxPrice, "kr")}
+              onPick={(maxPrice) => change({ maxPrice })}
+            />
+            <Choices
+              legend="Hva slags mat?"
+              options={DIET_OPTIONS.map(([id, label]) => ({ id, label, on: wishes.diet === id }))}
+              onPick={(diet) => change({ diet })}
+            />
+            {wishes.diet === null ? (
+              <>
+                <AtLeast
+                  name="vegetarmiddager"
+                  count={vegetarian}
+                  max={chosen.length - fish}
+                  onChange={(count) => change({ vegetarian: count })}
+                />
+                <AtLeast
+                  name="fiskemiddager"
+                  count={fish}
+                  max={chosen.length - vegetarian}
+                  onChange={(count) => change({ fish: count })}
+                />
+              </>
+            ) : null}
           </div>
-        ) : null}
+        </AnimatedDetails>
         <p className="em-faint">
           Retter som har eller kan ha noe du unngår, blir ikke foreslått. Det samme gjelder retter
           du har valgt «Ikke foreslå igjen» for.
@@ -250,12 +270,48 @@ function ProposalSheet({
   );
 }
 
+/** Grensene man kan velge, og den som gjelder når den er en annen. */
+const limitOptions = (limits: readonly (number | null)[], current: number | null, unit: string) =>
+  [...new Set([...limits, current])].map((limit) => ({
+    id: limit,
+    label: limit === null ? "Det er ikke så nøye" : `Høyst ${limit} ${unit}`,
+    on: current === limit,
+  }));
+
+function AtLeast({
+  name,
+  count,
+  max,
+  onChange,
+}: {
+  name: string;
+  count: number;
+  max: number;
+  onChange: (count: number) => void;
+}) {
+  return (
+    <div className="emd-portions__row">
+      <span className="emd-choice__name">{upperFirst(name)}, minst</span>
+      <Stepper
+        text={String(count)}
+        value={count}
+        min={0}
+        max={max}
+        labels={{ fewer: `Færre ${name}`, more: `Flere ${name}` }}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
 function Choices<Id extends string | number | null>({
   legend,
+  hint,
   options,
   onPick,
 }: {
   legend: string;
+  hint?: string;
   options: readonly { id: Id; label: string; on: boolean }[];
   onPick: (id: Id) => void;
 }) {
@@ -275,6 +331,7 @@ function Choices<Id extends string | number | null>({
           </button>
         ))}
       </div>
+      {hint ? <p className="em-faint emd-wishes__hint">{hint}</p> : null}
     </fieldset>
   );
 }
