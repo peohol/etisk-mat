@@ -157,6 +157,23 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(weigh("Allehånde", 5)).toBeCloseTo(1.93, 2);
     // 2 tbsp = 3,2 g. 15 ml ÷ (2 × 14,787 ml) × 3,2 g = 1,62 g
     expect(weigh("Mynte", 15)).toBeCloseTo(1.62, 2);
+    // Den store piloten (#696). 30 ml ÷ 236,588 ml × 275 g = 34,9 g.
+    expect(weigh("Worcestersaus", 30)).toBeCloseTo(34.9, 1);
+    // 237 ml ÷ 236,588 ml × 233 g = 233,4 g, og × 240 g = 240,4 g.
+    expect(weigh("Fiskekraft", 237)).toBeCloseTo(233.4, 1);
+    expect(weigh("Kyllingkraft", 237)).toBeCloseTo(240.4, 1);
+    // 6 fl oz = 177,441 ml. 30 ml ÷ 177,441 ml × 211 g = 35,7 g.
+    expect(weigh("Eplejuicekonsentrat", 30)).toBeCloseTo(35.7, 1);
+    // 30 ml ÷ 14,787 ml × 5 g = 10,1 g.
+    expect(weigh("Tørket løk", 30)).toBeCloseTo(10.1, 1);
+  });
+
+  it("veier en skive smelteost som USDAs skive på 3/4 oz", () => {
+    const cheese = withReserveWeights("Smelteost", {
+      ...corpus("ing-mvt-gulrot"),
+      gramPerPiece: undefined,
+    });
+    expect(cheese.gramPerPiece).toBe(21);
   });
 
   it("regner hakket squash fra 124 g per cup, ikke fra agurk", () => {

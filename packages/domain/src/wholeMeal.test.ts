@@ -56,6 +56,8 @@ describe("gruppen en ingrediens hører til", () => {
     expect(foodGroupOf({ id: "ing-mvt-potet", category: "grønnsak" })).toBe("mettende");
     expect(foodGroupOf({ id: "ing-mvt-tofu", category: "annet" })).toBe("protein");
     expect(foodGroupOf({ id: "ing-panko", category: "korn" })).toBe("ingen");
+    expect(foodGroupOf({ id: "ing-mvt-kokebanan", category: "frukt" })).toBe("mettende");
+    expect(foodGroupOf({ id: "ing-kapers", category: "grønnsak" })).toBe("ingen");
   });
 
   it("er ukjent for en ny ingrediens i en kategori som rommer litt av alt", () => {

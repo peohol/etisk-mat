@@ -29,7 +29,7 @@ import { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable"
 const WITH_PEEL = /\b(?:flesh and skin|with (?:peel|skin))\b/i;
 
 /** Amerikanske volummål i ml. */
-const ML_PER_US_MEASURE = { cup: 236.588, tbsp: 14.787, tsp: 4.929 } as const;
+const ML_PER_US_MEASURE = { cup: 236.588, tbsp: 14.787, tsp: 4.929, sixFlOz: 177.441 } as const;
 
 type UsdaRef = { fdcId: string; measure: string };
 type VolumeRef = UsdaRef & { per: keyof typeof ML_PER_US_MEASURE };
@@ -79,6 +79,15 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   // Matvaretabellen har bare lys sirup, som er tynnere.
   melasse: { volume: { fdcId: "168820", measure: "cup", per: "cup" } },
   teriyakisaus: { volume: { fdcId: "171167", measure: "cup", per: "cup" } },
+  worcestersaus: { volume: { fdcId: "171610", measure: "cup", per: "cup" } },
+  fiskekraft: { volume: { fdcId: "172885", measure: "cup", per: "cup" } },
+  kyllingkraft: { volume: { fdcId: "172884", measure: "cup", per: "cup" } },
+  // Veid i boksen det selges i: 6 amerikanske fluid ounces.
+  eplejuicekonsentrat: { volume: { fdcId: "173934", measure: "can (6 fl oz)", per: "sixFlOz" } },
+  // Løkflak.
+  "tørket løk": { volume: { fdcId: "170002", measure: "tbsp", per: "tbsp" } },
+  // Ett stykk er en skive. USDA har også en på 28 g, men toastost i norske butikker er tynnere.
+  smelteost: { piece: { fdcId: "171290", measure: "slice (3/4 oz)" } },
   // Malt. Hele korn veier noe annet.
   allehånde: { volume: { fdcId: "171315", measure: "tsp", per: "tsp" } },
   // Peppermynte (11 g per dl). Raden for grønnmynte (173475) er vraket: 39 g per dl avviker sterkt fra andre hakkede urter.

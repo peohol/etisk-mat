@@ -22,8 +22,11 @@ export const KOSTRAD_FOOD_GROUP_REFINEMENTS: Readonly<Record<string, FoodGroupRe
   "ing-mvt-bulgurgryn": { wholegrain: true },
   "ing-kokt-brun-ris": { wholegrain: true },
   "ing-mvt-loff": { wholegrain: false },
+  "ing-hamburgerbrod": { wholegrain: false },
   // Kjøtt: fjørfe er hvitt kjøtt og teller ikke i grensen for rødt og bearbeidet kjøtt.
   "ing-kalkunkjottdeig": { meatType: "white" },
+  "ing-entrecote": { meatType: "red" },
+  "ing-kjottdeig": { meatType: "red" },
 };
 
 /** Slår opp forfiningen for én ingrediens (tom forfining hvis ingen er kuratert). */

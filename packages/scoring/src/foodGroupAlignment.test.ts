@@ -186,8 +186,10 @@ describe("kostråd-forfininger (kostrad-food-group-refinements@1.0.0)", () => {
     expect(foodGroupRefinementFor("ing-mvt-loff").wholegrain).toBe(false);
   });
 
-  it("kalkun er hvitt kjøtt", () => {
+  it("kalkun er hvitt kjøtt, og storfe er rødt", () => {
     expect(foodGroupRefinementFor("ing-kalkunkjottdeig").meatType).toBe("white");
+    expect(foodGroupRefinementFor("ing-entrecote").meatType).toBe("red");
+    expect(foodGroupRefinementFor("ing-kjottdeig").meatType).toBe("red");
   });
 
   it("gir tom forfining for ukjent ingrediens (klassifiseres fra kategori alene)", () => {
