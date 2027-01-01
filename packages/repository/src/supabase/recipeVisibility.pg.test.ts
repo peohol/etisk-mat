@@ -9,7 +9,7 @@ import { SupabaseRecipeAdminStateRepository } from "./recipeAdminStateRepository
 const connectionString = process.env.DATABASE_URL;
 const MIGRATION = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../../../supabase/migrations/20270101190000_recipe_visibility_audit.sql",
+  "../../../../supabase/migrations/20270101210000_recipe_visibility_audit.sql",
 );
 
 describe.skipIf(!connectionString)("synligheten til en oppskrift", () => {
