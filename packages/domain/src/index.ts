@@ -124,3 +124,5 @@ export * from "./standardPortion";
 export * from "./fryingOilUptake";
 export * from "./cookingFat";
 export * from "./tapWater";
+export * from "./foodGroup";
+export * from "./wholeMeal";

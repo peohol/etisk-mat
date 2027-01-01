@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DishWeightId, Meal, MealSideId } from "./portionReference";
+import { DishWeightId, Meal, MEAL_SIDES, type MealSide, MealSideId } from "./portionReference";
 import { ServingsRange } from "./servingsRange";
 
 /**
@@ -92,9 +92,23 @@ export const RecipePortions = z
     completeFor: z.array(Meal).optional(),
     /**
      * Alt retten vanligvis spises med, og som ikke står i ingredienslisten. Ta med det mettende (ris, poteter, brød):
-     * energien trekkes fra måltidets når porsjonen kontrolleres.
+     * energien trekkes fra måltidets når porsjonen kontrolleres. Det som er én bestemt vare, er rettens standardtilbehør
+     * når hele måltider regnes ut (`mealAdditions`). Derfor høyst ett for hver del av måltidet.
      */
-    servedWith: z.array(ServedWith).min(1).optional(),
+    servedWith: z
+      .array(ServedWith)
+      .min(1)
+      .refine(
+        (served) => {
+          const filled = served.flatMap(({ side }) => {
+            const { component, madeOf }: MealSide = MEAL_SIDES[side];
+            return madeOf && component ? [component] : [];
+          });
+          return new Set(filled).size === filled.length;
+        },
+        { message: "Høyst ett bestemt tilbehør for hver del av måltidet." },
+      )
+      .optional(),
   })
   .strict();
 export type RecipePortions = z.infer<typeof RecipePortions>;
