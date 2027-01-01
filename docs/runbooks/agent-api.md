@@ -202,8 +202,8 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
    Varer uten pris vises ikke. `lookupCode` er koden varen velges med: strekkoden, ellers Kassalapps id og
    butikken (`5103@JOKER_NO`). `shortCode` er butikkens korte kode, bare til opplysning.
-   `priceDate` er når Kassalapp sist så prisen. Butikker med pris mer enn 90 dager eldre enn den nyeste
-   teller ikke med i butikken i midten. Har varen fersk pris i dagligvare, teller heller ikke grossister, restsalg og
+   `priceDate` er når Kassalapp sist så prisen. Butikker med pris over 90 dager teller ikke med i
+   butikken i midten når en annen butikk har fersk pris. Er alle eldre, teller de inntil 90 dager eldre enn den nyeste. Har varen fersk pris i dagligvare, teller heller ikke grossister, restsalg og
    spesialbutikker (`storeType`). `notCountedReason` sier hvorfor en butikk ikke teller med. Flagget «ingen fersk pris i
    dagligvare» betyr at prisen er fra en annen type butikk: let etter en tilsvarende vare uten flagget
    ([ADR 20270101-vjbr](../adr/20270101-vjbr-dagligvarepris-foran-grossist-og-restsalg-i-prissoket.md)). Flagget «gammel pris» betyr at ingen butikk har

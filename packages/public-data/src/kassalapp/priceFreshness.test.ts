@@ -9,8 +9,8 @@ const BUTTER = [
   { store: "SPAR", date: "2026-12-25T08:00:59.000000Z" },
   { store: "KIWI", date: "2023-04-14T07:00:53.000000Z" },
 ];
-const split = (offers: Array<{ store: string; date: string | null }>) => {
-  const { fresh, outdated } = splitByFreshness(offers, (offer) => offer.date);
+const split = (offers: Array<{ store: string; date: string | null }>, now?: string) => {
+  const { fresh, outdated } = splitByFreshness(offers, (offer) => offer.date, now);
   return [fresh.map((o) => o.store), outdated.map((o) => o.store)];
 };
 
@@ -38,6 +38,25 @@ describe("ferske og gamle butikkpriser (#640)", () => {
     expect(split([...old, { store: "uten dato", date: null }])).toEqual([
       ["Coop", "KIWI"],
       ["uten dato"],
+    ]);
+  });
+
+  it("en pris over 90 døgn slår aldri en som er fersk i dag (ADR 20261226-8ene pkt. 1)", () => {
+    // «Koriander 40g pakke» 1.1.2027: Menys pris fyller 90 døgn 4.1., og SPARs er 26 døgn nyere.
+    const coriander = [
+      { store: "Meny", date: "2026-10-06T08:00:00Z" },
+      { store: "SPAR", date: "2026-11-01T08:00:00Z" },
+    ];
+    expect(split(coriander, "2027-01-04T08:00:00Z")).toEqual([["Meny", "SPAR"], []]);
+    expect(split(coriander, "2027-01-05T08:00:00Z")).toEqual([["SPAR"], ["Meny"]]);
+    // Ingen er ferske lenger: da gjelder avstanden til den nyeste igjen.
+    expect(split(coriander, "2027-02-15T08:00:00Z")).toEqual([["Meny", "SPAR"], []]);
+  });
+
+  it("grensen er aldri lenger enn 90 døgn fra den nyeste, selv om prisen er nyere enn `now`", () => {
+    expect(split(BUTTER, "2023-05-01T00:00:00Z")).toEqual([
+      ["Joker", "SPAR"],
+      ["Coop", "KIWI"],
     ]);
   });
 

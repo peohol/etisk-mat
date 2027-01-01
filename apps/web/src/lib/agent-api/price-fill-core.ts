@@ -223,9 +223,12 @@ const notGroceryFlag = (storeType: StoreType): string =>
   `ingen fersk pris i dagligvare (prisen er fra ${storeType})`;
 
 /** Hvorfor en butikk med pris ikke teller med i butikken i midten. */
-const OUTDATED_STORE_REASON = `prisen er over ${FRESH_PRICE_WINDOW_DAYS} dager eldre enn den nyeste`;
+const outdatedReason = (priceDate: string | null): string =>
+  priceDate
+    ? `prisen er over ${FRESH_PRICE_WINDOW_DAYS} dager gammel, og en annen butikk har en nyere`
+    : "prisen har ukjent dato, og en annen butikk har en nyere";
 const notGroceryReason = (storeType: StoreType): string =>
-  `${storeType}, og varen har fersk pris i dagligvare`;
+  `${storeType}, og dagligvare går foran når varen har en like aktuell pris der`;
 
 /** Merker varer med en kilopris langt fra de andre treffene; oftest feil pakningsstørrelse i kilden. */
 const UNUSUAL_PRICE_FLAG = "uvanlig kilopris";
@@ -288,11 +291,15 @@ export function toPriceCandidate(
     notGrocery,
   } = typicalAmongCounted(
     priced.filter((offer): offer is typeof offer & { nokPerKg: number } => offer.nokPerKg !== null),
-    { priceDate: (offer) => offer.priceDate, storeType: (offer) => offer.storeType },
+    {
+      priceDate: (offer) => offer.priceDate,
+      storeType: (offer) => offer.storeType,
+      now: retrievedAt,
+    },
   );
   const typical = middle ?? priced[0]!;
   const notCounted = new Map([
-    ...outdated.map((offer) => [offer.product, OUTDATED_STORE_REASON] as const),
+    ...outdated.map((offer) => [offer.product, outdatedReason(offer.priceDate)] as const),
     ...notGrocery.map((offer) => [offer.product, notGroceryReason(offer.storeType)] as const),
   ]);
   const { product, price } = typical;
@@ -783,6 +790,7 @@ export async function observePrice(
     const { typical, counted, outdated, notGrocery } = typicalAmongCounted(rows, {
       priceDate: (row) => row.sourcePriceDate,
       storeType,
+      now: input.retrievedAt,
       price: perEdibleKg,
     });
     if (!typical) return invalidLookup(`Fant ingen pris for ${label} i Kassalapp.`);
@@ -817,7 +825,7 @@ export async function observePrice(
     if (notGrocery.length > 0) {
       const stores = notGrocery.map((row) => `${storeName(row)} (${storeType(row)})`);
       notes.push(
-        `Butikker utenfor dagligvare teller ikke med for ${label}, for varen har fersk pris i dagligvare: ${stores.join(", ")}.`,
+        `Butikker utenfor dagligvare teller ikke med for ${label}, for dagligvare går foran når varen har en like aktuell pris der: ${stores.join(", ")}.`,
       );
     }
     if (storeType(typical) !== "dagligvare") {

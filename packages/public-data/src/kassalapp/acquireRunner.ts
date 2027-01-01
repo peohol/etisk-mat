@@ -158,6 +158,7 @@ export function bestCuratedPrice(
   const { counted } = selectCountedOffers(candidates, {
     priceDate: ({ row }) => row.sourcePriceDate,
     storeType: ({ storeType }) => storeType,
+    now: retrievedAt,
   });
   return counted.map(({ row }) => row).sort((a, b) => a.nokPerKg - b.nokPerKg)[0];
 }
