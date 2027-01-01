@@ -264,9 +264,9 @@ export default async function AdminGapsPage({
 
       {waitingForServings.length > 0 ? (
         <p className="mt-6 text-sm text-gray-600">
-          Kilden oppgir ikke ett bestemt antall porsjoner for disse oppskriftene:{" "}
-          {waitingForServings.map((recipe) => recipe.title).join(", ")}. En agent anslår antallet,
-          og en annen kontrollerer det. Oppskriftene dukker opp her når det er gjort.
+          Porsjonene er ikke vurdert ennå for disse oppskriftene:{" "}
+          {waitingForServings.map((recipe) => recipe.title).join(", ")}. En agent vurderer dem, og
+          en annen kontrollerer. Oppskriftene dukker opp her når det er gjort.
         </p>
       ) : null}
 

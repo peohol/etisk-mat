@@ -65,7 +65,7 @@ export interface ResolutionPreview {
   equipmentAdded: string[];
   /** True når fremgangsmåten (stegene) skrives om. */
   stepsChanged: boolean;
-  /** Bare for `set_servings`: antallet før og etter, og hva en porsjon da blir. */
+  /** Bare for `set_servings` og `set_portions`: antallet før og etter, og hva en porsjon da blir. */
   servingsChange?: ServingsChange;
   /** Skår-endringer per dimensjon, eller `null` når en nøyaktig skår-preview ikke er mulig for handlingen. */
   scoreChanges: ScoreChange[] | null;
@@ -85,6 +85,7 @@ const RECIPE_RESCORE_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "correct_from_source",
   "add_ingredient",
   "set_servings",
+  "set_portions",
   "remove",
   "choose_match",
   "link_subrecipe",
@@ -338,7 +339,7 @@ export function buildResolutionPreview(input: {
     equipmentRemoved,
     equipmentAdded,
     stepsChanged,
-    ...(applied && resolution.action === "set_servings"
+    ...(applied && (resolution.action === "set_servings" || resolution.action === "set_portions")
       ? { servingsChange: servingsChange(recipe, plan.recipe, viewer) }
       : {}),
     scoreChanges,

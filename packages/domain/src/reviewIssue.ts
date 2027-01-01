@@ -45,6 +45,7 @@ export const ReviewIssueKind = z.enum([
   "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
   "missing_weight", // linjen har mengde, men den kan ikke regnes om til gram («1 pakke spinat»)
   "missing_servings", // kilden oppgir ikke antall porsjoner, så tallet er et anslag
+  "unreviewed_portions", // standardporsjonen er ikke vurdert, eller har et nytt avvik (ADR 20270101-h4x4)
   "missing_ingredient", // kilden eller et steg bruker en ingrediens som ikke står på listen (#769)
   "uncertain_edible_weight", // vekten kan være med bein, skall eller væske, som ikke spises (#868, #910)
   "uncertain_coating", // maten vendes i mel eller strø, og bare noe av det fester seg (#869)
@@ -261,6 +262,7 @@ export function reviewIssuesForCandidate(
 /** Problemer som kan avgjøres også når oppskriften er publisert (`acceptsReviewDecision`). */
 const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssueKind>([
   "missing_servings",
+  "unreviewed_portions",
   "ill_defined_quantity",
   "missing_weight",
   "missing_ingredient",
@@ -305,6 +307,7 @@ export const ReviewResolutionAction = z.enum([
   "correct_from_source", // rett notat, mengde og/eller steg etter kildens ord (source_deviation, #881)
   "add_ingredient", // legg til en linje kilden har, men som mangler (missing_ingredient, #769)
   "set_servings", // sett et anslått antall porsjoner når kilden ikke oppgir det (missing_servings, #674)
+  "set_portions", // vurder standardporsjonen og hva retten spises med (unreviewed_portions)
   "remove", // fjern den aktuelle linjen/ingrediensen
   "requeue", // send korrigert kandidat tilbake gjennom pipelinen
   "dismiss", // kvitter ut – ingen endring nødvendig (f.eks. «ikke relevant»)
@@ -357,6 +360,7 @@ function refineResolutionPayload(
     "correct_from_source",
     "add_ingredient",
     "set_servings",
+    "set_portions",
     "edit_steps",
     "link_subrecipe",
   ];
@@ -387,6 +391,7 @@ function refineResolutionPayload(
  *  - ubrukt ingrediens: fjern linja, avvis, kjør på nytt;
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
  *  - porsjoner som ikke står i kilden: sett et anslag, kjør på nytt;
+ *  - porsjoner som ikke er vurdert: vurder dem;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
  *  - vekt som kan være med bein, skall eller væske: avgjør hvor mye av den som spises;
  *  - panering: avgjør hvilke linjer som er maten, melet og strøet;
@@ -457,6 +462,9 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "missing_servings":
       // En blokker: den kan ikke avvises. Et anslag settes med uavhengig kontroll og vises merket.
       return ["set_servings", "requeue"];
+    case "unreviewed_portions":
+      // En blokker: er kildens antall greit, sier vurderingen det, så neste kjøring ikke spør igjen.
+      return ["set_portions"];
     default:
       return ["dismiss", "requeue"];
   }
@@ -687,7 +695,7 @@ export function decidedBeforeReopening(
  * Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje eller vraket?
  * Id-en til et problem på en ingredienslinje er et linjenummer, som en annen ingrediens kan ha overtatt (#943).
  * Et manglende fett har samme id i hver kjøring. Finnes det på nytt etter at en beslutning er tatt i bruk,
- * mangler det noe annet, så en eldre beslutning gjelder ikke (#769).
+ * mangler det noe annet, så en eldre beslutning gjelder ikke (#769). Det samme gjelder et nytt avvik i porsjonen.
  */
 export function resolutionAppliesToIssue(
   resolution: Pick<ReviewResolution, "action" | "structuredPayload" | "updatedAt">,
@@ -695,7 +703,7 @@ export function resolutionAppliesToIssue(
 ): boolean {
   if (decidedBeforeReopening(resolution, issue)) return false;
   if (
-    issue.kind === "missing_ingredient" &&
+    (issue.kind === "missing_ingredient" || issue.kind === "unreviewed_portions") &&
     Date.parse(resolution.updatedAt) < Date.parse(issue.detectedAt)
   ) {
     return false;

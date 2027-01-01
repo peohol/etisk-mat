@@ -440,7 +440,12 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser
    «ca. 4 porsjoner (anslått)». Oppgir kilden et intervall («6–8»), regner koden ut antallet, og
    `recipe.servingsRange` viser intervallet: da skal det ikke anslås. Linjer med `gramPerServing`
-   (én standardporsjon per person) regnes om av koden til det nye antallet. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
+   (én standardporsjon per person) regnes om av koden til det nye antallet. `set_portions` brukes for
+   `unreviewed_portions` (ADR 20270101-h4x4): standardporsjonen er ikke vurdert, eller har et nytt avvik. Problemet
+   kommer i køen når de andre problemene i oppskriften er avgjort, og `recipe.portionBasis` viser kildens ord og energien
+   med beslutningene regnet inn. Kildens antall beholdes når porsjonen er innenfor
+   [referansene](../scoring/portion-reference-1.0.0.md), ellers velges det nærmeste som er det. Koden avviser et antall som
+   ikke følger regelen, og avvik som ikke er godtatt ved navn. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.
 4. Forslaget blir en `quality_check` med `payload.reviewWith = "review_recipe_issue"` og forhåndsvisningen

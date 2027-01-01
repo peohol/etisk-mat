@@ -8,12 +8,18 @@ import {
   bindPayloadToLine,
   edibleWeightPayload,
   LineEdibleWeight,
+  holdsPublication,
   matchChoicePayload,
   pendingReviewIssues,
+  planReviewResolutions,
+  PortionDecision,
+  knownSourceServings,
+  portionDecisionProblem,
   resolutionAppliesToIssue,
   rewritesSteps,
   SourceCorrection,
   sourceCorrectionPayload,
+  withPortionDecision,
   type Recipe,
   type RecipeReviewDecision,
   type ReviewIssue,
@@ -27,10 +33,13 @@ import type {
   RecipeIssuePort,
   RecipeIssueRecipe,
   RecipeIssueView,
+  RecipePortionBasis,
 } from "@etisk-mat/agent-api";
 import {
   applySnapshotPieceWeights,
   ediblePartFor,
+  portionFactsOf,
+  recipePortionProblems,
   type SnapshotPieceWeights,
 } from "@etisk-mat/matvaretabellen";
 import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
@@ -63,7 +72,7 @@ import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
-import { loadRecipeViewer } from "@/lib/recipe-data";
+import { loadIngredientsById, loadRecipeViewer } from "@/lib/recipe-data";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadDrainedShare, loadPackageWeight } from "./gap-fill-price";
 import { lookupGramPerBreadSlice, lookupMassFacts } from "./mass-facts";
@@ -108,10 +117,26 @@ export async function pendingIssues(resolutions?: ReviewResolution[]): Promise<R
   ).filter(acceptsDecision);
 }
 
+/**
+ * Porsjonen vurderes etter de andre problemene i oppskriften. Mengdene avgjør hva en porsjon gir, og de lagrede beslutningene
+ * regnes med (`withDecisions`), så alt går i én ny kjøring.
+ */
+const readyForAgents = (pending: readonly ReviewIssue[]): ReviewIssue[] =>
+  pending.filter(
+    (issue) =>
+      issue.kind !== "unreviewed_portions" ||
+      !pending.some(
+        (other) =>
+          other.candidateId === issue.candidateId &&
+          other.id !== issue.id &&
+          holdsPublication(other),
+      ),
+  );
+
 /** Åpne problemer: uten beslutning, og uten en pågående kjøring for oppskriften. */
 async function openIssues(): Promise<ReviewIssue[]> {
   const [issues, running] = await Promise.all([pendingIssues(), rerunsInProgress()]);
-  return issues.filter((issue) => !running.has(issue.candidateId ?? ""));
+  return readyForAgents(issues).filter((issue) => !running.has(issue.candidateId ?? ""));
 }
 
 /** Beslutningene som er lagret for kandidatens problemer, men ennå ikke tatt i bruk av en ny kjøring. */
@@ -129,7 +154,8 @@ function candidateResolutions(
  * posisjonene til alle linjene etter den. Et avvik fra kilden kan rettes både på linjen og i stegene (#881).
  */
 function issueScopes(issue: ReviewIssue | undefined): string[] {
-  if (issue?.kind === "missing_servings") return ["servings"];
+  if (issue?.kind === "missing_servings" || issue?.kind === "unreviewed_portions")
+    return ["servings"];
   const line =
     issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
       ? `line:${issue.linePosition}`
@@ -166,7 +192,11 @@ function baselineFingerprint(
   );
   const scopes = issueScopes(issue);
   const stored = candidateResolutions(candidateId, resolutions)
-    .filter((resolution) => conflicts(resolution, issuesById.get(resolution.issueId), scopes))
+    .filter(
+      (resolution) =>
+        issue.kind === "unreviewed_portions" ||
+        conflicts(resolution, issuesById.get(resolution.issueId), scopes),
+    )
     .map((resolution) => resolution.id)
     .sort();
   return createHash("sha256")
@@ -238,13 +268,67 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
   };
 }
 
+async function portionBasis(recipe: Recipe): Promise<RecipePortionBasis> {
+  const [viewer, ingredientsById] = await Promise.all([loadRecipeViewer(), loadIngredientsById()]);
+  const view = viewer(recipe);
+  const grams = view.ingredientContributions.reduce(
+    (sum, { eatenGrams = 0 }) => sum + eatenGrams,
+    0,
+  );
+  return {
+    source: knownSourceServings(recipe),
+    categories: recipe.categories ?? null,
+    kcalPerServing: view.energyPerServingKcal,
+    rawGramsPerServing: grams > 0 ? Math.round(grams / recipe.servings) : null,
+    problems: recipePortionProblems(recipe, view, ingredientsById),
+    current: recipe.portions?.review ? recipe.portions : null,
+  };
+}
+
+/** Hvorfor en vurdering av porsjonen ikke følger regelen, eller `null`. Regnes ut med tallene nettstedet viser. */
+async function portionDecisionIssue(
+  { action, structuredPayload }: ProposedRecipeResolution,
+  recipe: Recipe,
+): Promise<string | null> {
+  if (action !== "set_portions") return null;
+  const decision = PortionDecision.safeParse(structuredPayload);
+  if (!decision.success) return "Vurderingen av porsjonene er ikke gyldig.";
+  const [viewer, ingredientsById] = await Promise.all([loadRecipeViewer(), loadIngredientsById()]);
+  const after = withPortionDecision(recipe, decision.data);
+  return portionDecisionProblem(after, portionFactsOf(after, viewer(after), ingredientsById));
+}
+
+/** Oppskriften slik den blir når de lagrede beslutningene er tatt i bruk. */
+function withDecisions(
+  recipe: Recipe,
+  candidateId: string,
+  resolutions: readonly ReviewResolution[],
+): Recipe {
+  const issues = loadReviewIssuesForCandidate(candidateId).filter(
+    ({ status }) => status === "open",
+  );
+  const byId = new Map(issues.map((issue) => [issue.id, issue]));
+  const decided = resolutions.filter((resolution) => {
+    const issue = byId.get(resolution.issueId);
+    return issue !== undefined && resolutionAppliesToIssue(resolution, issue);
+  });
+  // `updatedAt` holdes fast, så fingeravtrykket av oppskriften er det samme til noe er endret.
+  return planReviewResolutions(recipe, issues, decided, recipe.updatedAt).recipe;
+}
+
 async function findOpen(issueId: string) {
   const resolutions = await loadResolutions();
-  const issue = (await pendingIssues(resolutions)).find((candidate) => candidate.id === issueId);
+  const issue = readyForAgents(await pendingIssues(resolutions)).find(
+    (candidate) => candidate.id === issueId,
+  );
   if (!issue?.candidateId) return null;
   if ((await rerunsInProgress()).has(issue.candidateId)) return RUNNING;
-  const recipe = loadCandidateRecipe(issue.candidateId);
-  if (!recipe) return null;
+  const fileRecipe = loadCandidateRecipe(issue.candidateId);
+  if (!fileRecipe) return null;
+  const recipe =
+    issue.kind === "unreviewed_portions"
+      ? withDecisions(fileRecipe, issue.candidateId, resolutions)
+      : fileRecipe;
   return {
     issue,
     candidateId: issue.candidateId,
@@ -572,6 +656,9 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           ...(found.issue.kind === "missing_servings"
             ? { servingsBasis: recipeServingsBasis(found.recipe, await loadRecipeViewer()) }
             : {}),
+          ...(found.issue.kind === "unreviewed_portions"
+            ? { portionBasis: await portionBasis(found.recipe) }
+            : {}),
         },
       };
     },
@@ -609,6 +696,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }
       const link = await subRecipeLink(normalized, found);
       if (link && "problem" in link) return { ok: false, code: "invalid", message: link.problem };
+      const portionProblem = await portionDecisionIssue(normalized, found.recipe);
+      if (portionProblem !== null) return { ok: false, code: "invalid", message: portionProblem };
       const viewer = await loadRecipeViewer();
       try {
         const preview = buildResolutionPreview({
@@ -662,6 +751,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         };
       const link = await subRecipeLink(normalized, found);
       if (link && "problem" in link) return { ok: false, code: "invalid", message: link.problem };
+      const portionProblem = await portionDecisionIssue(normalized, found.recipe);
+      if (portionProblem !== null) return { ok: false, code: "invalid", message: portionProblem };
       let resolution;
       try {
         resolution = build(normalized, { reviewedBy: proposal.reviewedBy, notes: proposal.notes });

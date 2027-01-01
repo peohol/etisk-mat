@@ -121,6 +121,7 @@ export {
   type DrainedShareLookup,
   type PackageWeightLookup,
   type PackageWeightRequest,
+  type RecipePortionBasis,
   type RecipeServingsBasis,
 } from "./recipeIssues";
 export type {

@@ -38,7 +38,7 @@
 ### Må endres
 
 - **Kalenderutkastet i [#852](https://github.com/peohol/etisk-mat/issues/852).** Behold prinsippene: låste måltider, avvisning av gammel versjon, handledager, avkrysning per handletur og tilgangstestene med to brukere. Selve lagringen må bygges om. Utkastet lagrer en hel uke som ett dokument og skiller ikke planlagt fra laget og spist. Ingenting er slått sammen, så det finnes ingen data å flytte.
-- **Oppskriften mangler** aktiv tid, tid som må ligge på forhånd, metode og usikkerhet for tid, vanskelighet, hovedråvare, matkultur, egnethet som rest og «helt måltid alene». Wikibooks oppgir vanskelighet for 22 av oppskriftene vi har hentet, men vi leser den ikke inn.
+- **Oppskriften mangler** aktiv tid, tid som må ligge på forhånd, metode og usikkerhet for tid, vanskelighet, hovedråvare, matkultur, egnethet som rest. Hvilke måltider retten er et helt måltid til, står nå i `portions.completeFor` (ADR 20270101-h4x4). Wikibooks oppgir vanskelighet for 22 av oppskriftene vi har hentet, men vi leser den ikke inn.
 - **Agentverktøyene** kan ikke skrive slike opplysninger på en publisert oppskrift, og Peder må gjøre hver rett synlig enkeltvis.
 - **Matprofilen i MCP** (`get_my_food_profile`) viser hele listen over fravalg. Den trengs ikke for vanlig planlegging, siden appen filtrerer selv.
 - **Vedtaket om at Etisk mat ikke setter sammen menyen** (ADR 20261227-hk4j) bygget på at det krevde en egen språkmodell. Det gjør det ikke. ADR-en erstattes på det punktet når motoren bygges.
@@ -83,7 +83,7 @@ flowchart LR
 - **Tilgang:** radsikkerhet per bruker på alle tabeller unntatt `recipe_snapshots`. Eieren kommer alltid fra innloggingen. Koblingene mellom tabellene inkluderer bruker-id, så ingen kan peke på en annens tilberedning.
 - **Én husstand er én konto i første omgang.** Ernæring per person krever en egen avklaring senere (del 10).
 
-**Måltid av flere retter.** Et helt måltid er enten en rett merket «helt måltid alene» eller en kontrollert kombinasjon. En kombinasjon har deler med rolle og porsjoner, og samlet tid når delene lages sammen. En del kan være en enkel vare uten oppskrift, som brød eller kokte poteter, med gram per person. Underoppskrifter brukes ikke til dette, fordi de er ingredienser i en annen rett.
+**Måltid av flere retter.** Et helt måltid er enten en hovedrett der `portions.completeFor` har måltidet med, eller en kontrollert kombinasjon. `portions.servedWith` sier hva retten ellers spises med. En kombinasjon har deler med rolle og porsjoner, og samlet tid når delene lages sammen. En del kan være en enkel vare uten oppskrift, som brød eller kokte poteter, med gram per person. Underoppskrifter brukes ikke til dette, fordi de er ingredienser i en annen rett.
 
 ## 4. Standardvalg og innstillinger
 
@@ -250,7 +250,7 @@ Enkel handleliste er flyttet foran motoren, fordi mye av beregningen alt finnes 
 | Kunnskap leverer | Trengs til | Kan begynne |
 | --- | --- | --- |
 | Testmenyer med håndregnet fasit | 6 | Pågår i kunnskapsplanen |
-| Kriterier for «helt måltid alene» og kombinasjoner | 5 | Nå |
+| Kriterier for kombinasjoner. Helt måltid alene er avgjort (`completeFor`, ADR 20270101-h4x4) | 5 | Nå |
 | Tid, vanskelighet, hovedråvare, matkultur og resteegnethet per rett | 6 | Nå, i egen fil til leveranse 4 er ute |
 | 4 middager som prøve, så 12, så 40–50 | 7 | Når Peder bestiller |
 | Liste over beslektede varer | 8 | Nå |

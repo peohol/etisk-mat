@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   detectMissingFryingFatReviewIssues,
   detectMissingServingsReviewIssues,
+  detectUnreviewedPortionsReviewIssues,
   detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
@@ -581,6 +582,85 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       });
     } finally {
       databaseBorrows.length = 0;
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("lar porsjonen vurderes når de andre problemene er avgjort, med beslutningene regnet inn", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    const edit = (rel: string, change: (value: Record<string, unknown>) => unknown) => {
+      const file = path.join(copy, "data", "pipeline", rel);
+      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, "utf8")))));
+    };
+    const now = "2026-12-08T08:00:00.000Z";
+    try {
+      edit("recipes/recipe-gazpacho.json", (value) => {
+        const { structuredSteps: _steps, ...recipe } = value.recipe as Record<string, unknown>;
+        return {
+          ...value,
+          recipe: {
+            ...recipe,
+            servings: 4,
+            servingsNotInSource: true,
+            categories: { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: [] },
+            portions: { source: {} },
+            ingredients: [
+              {
+                ingredientId: "ing-mvt-hvetemel",
+                displayQuantity: 800,
+                displayUnit: "g",
+                canonicalQuantity: 800,
+                canonicalUnit: "g",
+              },
+            ],
+          },
+        };
+      });
+      const [missing] = detectMissingServingsReviewIssues(
+        CANDIDATE,
+        { servings: 4, servingsNotInSource: true },
+        now,
+      );
+      const [portions] = detectUnreviewedPortionsReviewIssues(
+        CANDIDATE,
+        [{ code: "not_reviewed", blocking: true, message: "Antallet er ikke vurdert." }],
+        now,
+      );
+      edit(`issues/${CANDIDATE}.json`, (value) => ({ ...value, issues: [missing, portions] }));
+      const port = createWebRecipeIssuePort();
+      const open = async () =>
+        (await port.listOpenIssues())
+          .filter(({ candidateId }) => candidateId === CANDIDATE)
+          .map(({ kind }) => kind);
+      expect(await open()).toEqual(["missing_servings"]);
+      expect(await port.getIssue(portions!.id)).toBeNull();
+
+      // Anslaget er satt til 6. Fasit: hvetemel har 343 kcal per 100 g, så 800 g gir 2744 / 6 = 457 kcal og 133 g.
+      storeResolution("00000000-0000-4000-8000-0000000000f2", missing!.id, "set_servings");
+      expect(await open()).toEqual(["unreviewed_portions"]);
+      expect(await port.getIssue(portions!.id)).toMatchObject({
+        recipe: { servings: 6, portionBasis: { kcalPerServing: 457, rawGramsPerServing: 133 } },
+      });
+
+      const propose = (servings: number) =>
+        port.preview({
+          issueId: portions!.id,
+          action: "set_portions",
+          structuredPayload: {
+            review: { servings, reason: "En vanlig middag.", certainty: "høy" },
+            completeFor: ["middag"],
+          },
+        });
+      // 2744 / 2 = 1372 kcal er over rammen for middag (800).
+      expect(await propose(2)).toMatchObject({ ok: false, code: "invalid" });
+      expect(await propose(5)).toMatchObject({
+        ok: true,
+        preview: { servingsChange: { before: 6, after: 5, kcalPerServing: 549 } },
+      });
+    } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
     }

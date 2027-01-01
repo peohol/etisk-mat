@@ -149,21 +149,24 @@ export function withoutHandledWelfareGaps(
   );
 }
 
-/** Hullet når antallet porsjoner er et anslag som ikke er kontrollert ennå (#674). Ren funksjon. */
+/** Hullet når porsjonen ikke er vurdert, eller antallet er et anslag ingen har kontrollert (#674). Ren funksjon. */
 export function servingsDataGap(
-  recipe: Pick<Recipe, "servings"> & ServingsOrigin,
+  recipe: Pick<Recipe, "servings" | "portions"> & ServingsOrigin,
 ): RecipeDataGap[] {
-  return hasUndecidedServings(recipe)
+  const isUndecided = hasUndecidedServings(recipe);
+  return isUndecided || recipe.portions?.review?.servings !== recipe.servings
     ? [
         {
-          name: `ikke ett bestemt antall i kilden (anslag: ${recipe.servings})`,
+          name: isUndecided
+            ? `ikke ett bestemt antall i kilden (anslag: ${recipe.servings})`
+            : `porsjonen er ikke vurdert (${recipe.servings})`,
           dimension: "servings",
         },
       ]
     : [];
 }
 
-/** Venter oppskriften på at anslaget over porsjoner blir kontrollert? Det fylles ikke fra en datakilde. */
+/** Venter oppskriften på at porsjonene blir vurdert og kontrollert? Det fylles ikke fra en datakilde. */
 export function hasServingsGap(gaps: readonly RecipeDataGap[]): boolean {
   return gaps.some((gap) => gap.dimension === "servings");
 }

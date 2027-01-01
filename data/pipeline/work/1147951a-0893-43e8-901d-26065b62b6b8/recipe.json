@@ -4,6 +4,11 @@
   "slug": "krydret-tomatsuppe",
   "description": "Kremet, krydret tomatsuppe av hermetiske tomater og fløte.",
   "servings": 4,
+  "portions": {
+    "source": {
+      "servings": 4
+    }
+  },
   "totalTimeMinutes": 60,
   "ingredients": [
     {

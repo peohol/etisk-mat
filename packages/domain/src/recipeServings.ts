@@ -8,7 +8,8 @@ import {
 import type { Recipe } from "./recipe";
 import { hasServingRole } from "./recipeCategory";
 import { isQuotedFromSource } from "./sourceText";
-import type { RecipePortions, SourceServings } from "./recipePortions";
+import { PORTION_REFERENCE_VERSION } from "./portionReference";
+import type { PortionDecision, RecipePortions, SourceServings } from "./recipePortions";
 import { ServingsRange } from "./servingsRange";
 import { gramsForServings } from "./standardPortion";
 
@@ -201,6 +202,20 @@ export function withServings(recipe: Recipe, servings: number): Recipe {
   };
 }
 
+/**
+ * Det kilden sier om porsjonene. En oppskrift fra før `portions` fantes, har ikke kildens ord. Er antallet der ikke merket som
+ * et anslag, er det kildens, så en vurdering aldri kan ta det for et anslag.
+ */
+export function knownSourceServings(
+  recipe: Pick<Recipe, "servings" | "portions"> & ServingsOrigin,
+): SourceServings {
+  const source = recipe.portions?.source ?? {};
+  if (statedServings(source) !== undefined || recipe.servingsNotInSource) return source;
+  return recipe.servingsRange
+    ? { ...source, range: recipe.servingsRange }
+    : { ...source, servings: recipe.servings };
+}
+
 /** Setter et godkjent anslag på antall porsjoner. Merket om at kilden ikke oppgir det, blir stående. */
 export const withApprovedServingsEstimate = (recipe: Recipe, servings: number): Recipe => ({
   ...withServings(recipe, servings),
@@ -216,7 +231,7 @@ export function withPortions(
   recipe: Recipe,
   portions: Omit<RecipePortions, "source"> & Partial<Pick<RecipePortions, "source">>,
 ): Recipe {
-  const source = portions.source ?? recipe.portions?.source ?? {};
+  const source = portions.source ?? knownSourceServings(recipe);
   const next = { ...recipe, portions: { ...portions, source } };
   if (portions.review === undefined) return next;
   const { servings } = portions.review;
@@ -227,6 +242,29 @@ export function withPortions(
   // Kildens intervall vises bare når standardporsjonene ligger i det.
   const isInRange = servings >= range.min && servings <= range.max;
   return isInRange ? { ...reviewed, servingsRange: range } : reviewed;
+}
+
+/** Oppskriften med en agents vurdering, gjort mot referansene som gjelder nå. */
+export const withPortionDecision = (
+  recipe: Recipe,
+  { review, ...portions }: PortionDecision,
+): Recipe =>
+  withPortions(recipe, {
+    ...portions,
+    review: { ...review, reference: PORTION_REFERENCE_VERSION },
+  });
+
+/** Antallet vi regner med ut fra kilden alene: kildens tall, eller midten av intervallet. */
+export const statedServings = ({ servings, range }: SourceServings): number | undefined =>
+  range ? servingsForRange(range) : servings;
+
+/** Oppgir kilden et antall som `servings` er et annet enn? Et antall i kildens intervall er kildens. */
+export function differsFromSource(
+  servings: number,
+  { servings: stated, range }: SourceServings,
+): boolean {
+  if (range) return servings < range.min || servings > range.max;
+  return stated !== undefined && servings !== stated;
 }
 
 /**

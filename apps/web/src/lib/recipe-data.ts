@@ -72,7 +72,11 @@ import type {
   RecipeNutrientsPerServing,
   RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
-import { matvaretabellenImport, soldEdibleFractionByFoodId } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenImport,
+  personalPortionOf,
+  soldEdibleFractionByFoodId,
+} from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
   KASSALAPP_LICENSE,
@@ -95,7 +99,6 @@ import {
 import { fixedAmountsOf, quantityRuleFor } from "@/data/quantity-rules";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
-import { personalPortionOf } from "@/lib/portion-check";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
@@ -1676,6 +1679,12 @@ function recipeViewerWith(
  */
 export async function loadRecipeViewer(): Promise<RecipeViewer> {
   return recipeViewerWith(await loadLiveRecipeData(), pipelineRecipesById());
+}
+
+/** Ingrediensene slik `loadRecipeViewer` regner med dem. */
+export async function loadIngredientsById(): Promise<ReadonlyMap<string, Ingredient>> {
+  const { borrows, displayOverrides } = await loadLiveRecipeData();
+  return ingredientByIdFor(borrows, displayOverrides);
 }
 
 function activeBorrowViews(

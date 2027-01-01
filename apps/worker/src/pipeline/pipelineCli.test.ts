@@ -2,10 +2,18 @@ import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Recipe, recipeInstructionTexts, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
+import {
+  PORTION_REFERENCE_VERSION,
+  Recipe,
+  recipeInstructionTexts,
+  type RecipePortions,
+  ReviewResolution,
+  SourceRecord,
+} from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
 import { handleOrderedReruns } from "./orderedRerunsCli";
+import { handleSetPortions } from "./setPortionsCli";
 import {
   listCandidates,
   listImportedRecipes,
@@ -129,6 +137,20 @@ const VALID_RECIPE = {
   updatedAt: TS,
 };
 
+/** 200 g linser på fire gir omtrent 165 kcal hver, så det lave tallet må være godtatt. */
+const PORTIONS: RecipePortions = {
+  source: { text: "Serves 4", servings: 4 },
+  review: {
+    servings: 4,
+    reason: "En liten gryte til brød.",
+    certainty: "høy",
+    accepted: { signals: ["lite energi"], reason: "Kildens antall." },
+    reference: PORTION_REFERENCE_VERSION,
+  },
+  completeFor: [],
+  servedWith: [{ side: "brod", inSource: false }],
+};
+
 const UNIQUE_DECISION = {
   decision: "unique",
   reasoning: "Ingen eksisterende rett med samme profil.",
@@ -197,6 +219,7 @@ async function driveToEquipped(
   await handleSubmit(candidateId, "dedup", baseDir, testIo);
   await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
   await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+  await handleSetPortions(baseDir, { [VALID_RECIPE.id]: PORTIONS });
   await handleSubmit(candidateId, "evidence", baseDir, testIo);
   await handleSubmit(candidateId, "score", baseDir, testIo);
   await putResponse(candidateId, "explain", {

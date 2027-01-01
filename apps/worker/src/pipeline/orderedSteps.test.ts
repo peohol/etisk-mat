@@ -128,10 +128,14 @@ describe("bestilling av bare nye steg", () => {
     expect(written.every(({ sensoryCue }) => sensoryCue === undefined)).toBe(true);
 
     expect(await submit("review", { status: "pass" })).toMatchObject({ ok: true });
-    // Næring og vekt fra databasen er ikke med i testen. Alt annet er i orden, så ingenting ved stegene stopper retten.
+    // Næring og vekt fra databasen er ikke med i testen, og testdataene er fra før porsjonene ble vurdert. Ingenting ved
+    // stegene stopper retten.
     const { issues } = await readJson("issues", `${id}.json`);
     const open = (issues as ReviewIssue[]).filter((issue) => issue.status === "open");
-    expect(open.map(({ kind }) => kind).filter((kind) => !kind.startsWith("missing_"))).toEqual([]);
+    const aboutSteps = open.filter(
+      ({ kind }) => !kind.startsWith("missing_") && kind !== "unreviewed_portions",
+    );
+    expect(aboutSteps).toEqual([]);
     expect(open.map(({ kind }) => kind)).not.toContain("missing_equipment");
     expect(await readFile(file("scores", `${id}.json`), "utf8")).toBe(scores);
     expect(await readFile(file("explanations", `${id}.json`), "utf8")).toBe(explanation);

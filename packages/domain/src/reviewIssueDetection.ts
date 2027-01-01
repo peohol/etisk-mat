@@ -18,6 +18,7 @@ import { lineWeightIncludesLiquid, needsEdibleWeightDecision } from "./edibleWei
 import type { Ingredient } from "./ingredient";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
+import type { PortionProblem } from "./portionControl";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
 import type { SkepticFinding } from "./skepticReview";
 import type { RecipeStep, StepKind } from "./recipeStep";
@@ -64,6 +65,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_kcal_scaling: "Manglende kcal-skalering",
   missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
+  unreviewed_portions: "Porsjonen er ikke vurdert",
   missing_ingredient: "Ingrediens mangler på listen",
   source_deviation: "Avviker fra kilden",
   uncertain_edible_weight: "Uklart om vekten er med bein, skall eller væske",
@@ -198,6 +200,31 @@ export function detectMissingServingsReviewIssues(
         `Kilden oppgir ikke ett bestemt antall porsjoner. Tallet ${recipe.servings} er et anslag, og ` +
         "næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
       context: { estimatedServings: recipe.servings },
+      detectedAt,
+    }),
+  ];
+}
+
+/**
+ * `unreviewed_portions` (`blocker`): standardporsjonen er ikke vurdert, eller den har fått et avvik ingen har godtatt
+ * (ADR 20270101-h4x4). `problems` kommer fra `portionProblems`. Ren funksjon.
+ */
+export function detectUnreviewedPortionsReviewIssues(
+  candidateId: string,
+  problems: readonly PortionProblem[],
+  detectedAt: string,
+): ReviewIssue[] {
+  const open = problems.filter(({ blocking }) => blocking);
+  if (open.length === 0) return [];
+  return [
+    ReviewIssue.parse({
+      id: deriveReviewIssueId({ kind: "unreviewed_portions", candidateId }),
+      kind: "unreviewed_portions",
+      severity: "blocker",
+      subjectType: "recipe_candidate",
+      candidateId,
+      explanation: open.map(({ message }) => message).join(" "),
+      context: { problems: open.map(({ code }) => code) },
       detectedAt,
     }),
   ];

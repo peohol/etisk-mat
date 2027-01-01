@@ -42,6 +42,10 @@ const QUANTITY = issue("issue-q-line8", "ill_defined_quantity");
 const EQUIPMENT = issue("issue-kniv", "unused_equipment", "warning");
 const DATA_GAP = issue("issue-miljo", "missing_environment", "warning");
 
+const PORTIONS: RecipeIssueView = {
+  ...issue("issue-portions", "unreviewed_portions"),
+  severity: "blocker",
+};
 const SERVINGS: RecipeIssueView = {
   ...issue("issue-servings", "missing_servings"),
   subject: { linePosition: null, ingredientName: null, stepOrder: null, equipmentName: null },
@@ -1002,6 +1006,42 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     ).toMatchObject({ ok: true });
     expect(recorded).toMatchObject([
       { issueId: SERVINGS.issueId, action: "set_servings", structuredPayload: { servings: 4 } },
+    ]);
+  });
+
+  it("vurderingen av porsjonen lagres først etter kontroll, og versjonen av referansene settes ikke av agenten", async () => {
+    const { ports, claim, resolveOne, tasks, recorded } = setup({}, [], [PORTIONS]);
+    expect(agentActionsForIssue(PORTIONS)).toEqual(["set_portions"]);
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne(PORTIONS.issueId);
+    claim(task.id);
+    const decision = {
+      review: { servings: 4, reason: "En vanlig middag.", certainty: "høy" },
+      completeFor: ["middag"],
+    };
+    const propose = (review: object) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_portions", ...decision, review },
+          rationale: "2400 kcal på fire er 600 kcal, midt i rammen for middag.",
+        },
+      });
+    expect(
+      await propose({ ...decision.review, reference: "portion-reference@9.0.0" }),
+    ).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await propose(decision.review)).toMatchObject({ ok: true });
+    expect(recorded).toEqual([]);
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    claim(review.id);
+    await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: { taskId: review.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+    });
+    expect(recorded).toMatchObject([
+      { issueId: PORTIONS.issueId, action: "set_portions", structuredPayload: decision },
     ]);
   });
 

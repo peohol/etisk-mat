@@ -71,6 +71,7 @@ export * from "./portionReference";
 export * from "./recipePortions";
 export * from "./portionLines";
 export * from "./portionControl";
+export * from "./portionFacts";
 export * from "./recipeTotalTime";
 export * from "./sourceText";
 export * from "./timeAndTemperature";

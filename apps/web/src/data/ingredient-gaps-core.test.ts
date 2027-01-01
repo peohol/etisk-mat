@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gapDimensionKey } from "@etisk-mat/domain";
+import { gapDimensionKey, PORTION_REFERENCE_VERSION, type RecipePortions } from "@etisk-mat/domain";
 import {
   groupRecipeDataGaps,
   hasServingsGap,
@@ -102,15 +102,38 @@ describe("groupRecipeDataGaps", () => {
 });
 
 describe("servingsDataGap (#674)", () => {
-  it("melder et anslått antall porsjoner som hull, og ingenting når kilden oppgir det", () => {
+  const reviewed = (servings: number): RecipePortions => ({
+    source: {},
+    review: {
+      servings,
+      reason: "Vanlig porsjon.",
+      certainty: "høy",
+      reference: PORTION_REFERENCE_VERSION,
+    },
+  });
+
+  it("melder en porsjon som ikke er vurdert, eller er vurdert for et annet antall", () => {
+    const names = ["porsjonen er ikke vurdert (4)"];
+    for (const recipe of [{ servings: 4 }, { servings: 4, portions: reviewed(6) }])
+      expect(groupRecipeDataGaps(servingsDataGap(recipe))).toEqual([
+        { dimension: "servings", names },
+      ]);
+  });
+
+  it("melder et anslått antall porsjoner som hull, og ingenting når porsjonen er vurdert", () => {
     const gaps = servingsDataGap({ servings: 4, servingsNotInSource: true });
     expect(groupRecipeDataGaps(gaps)).toEqual([
       { dimension: "servings", names: ["ikke ett bestemt antall i kilden (anslag: 4)"] },
     ]);
     expect(hasServingsGap(gaps)).toBe(true);
-    expect(servingsDataGap({ servings: 4 })).toEqual([]);
+    expect(servingsDataGap({ servings: 4, portions: reviewed(4) })).toEqual([]);
     expect(
-      servingsDataGap({ servings: 4, servingsNotInSource: true, servingsEstimateApproved: true }),
+      servingsDataGap({
+        servings: 4,
+        servingsNotInSource: true,
+        servingsEstimateApproved: true,
+        portions: reviewed(4),
+      }),
     ).toEqual([]);
     expect(
       hasServingsGap(

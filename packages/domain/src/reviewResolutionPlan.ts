@@ -16,7 +16,12 @@ import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
-import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
+import { PortionDecision } from "./recipePortions";
+import {
+  hasUndecidedServings,
+  withApprovedServingsEstimate,
+  withPortionDecision,
+} from "./recipeServings";
 import { checkSourceCorrection, SourceCorrection, withSourceText } from "./sourceCorrection";
 import { standardPortionNote } from "./cookingFat";
 import { gramsForServings } from "./standardPortion";
@@ -111,6 +116,7 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "accept_unspecified",
   "add_ingredient",
   "set_servings",
+  "set_portions",
   "choose_match",
   "enter_data",
   "borrow_data",
@@ -436,6 +442,7 @@ export function planReviewResolutions(
   let requeue = false;
   let recipeChanged = false;
   let approvedServings: number | undefined;
+  let portionDecision: PortionDecision | undefined;
 
   const skip = (issueId: string, action: ReviewResolutionAction, reason: string) => {
     outcomes.push({ issueId, action, applied: false, reason });
@@ -794,6 +801,21 @@ export function planReviewResolutions(
         outcomes.push({ issueId, action, applied: true });
         break;
       }
+      case "set_portions": {
+        // Om antallet følger regelen, er kontrollert da forslaget ble laget (`portionDecisionProblem`), og kontrolleres igjen
+        // når oppskriften kjøres på nytt. Et nytt antall endrer tallene per porsjon.
+        const decision = PortionDecision.safeParse(resolution.structuredPayload);
+        if (issue.kind !== "unreviewed_portions" || !decision.success) {
+          skip(issueId, action, "set_portions krever en gyldig vurdering av porsjonene.");
+          break;
+        }
+        portionDecision = decision.data;
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       case "choose_match": {
         // Usikker ingrediens-match (uncertain_ingredient_match): admin velger riktig kanonisk
         // ingrediens. Vi re-nøkler linjens `ingredientId` til den valgte; mengde/note/valgfri-felt
@@ -1084,6 +1106,7 @@ export function planReviewResolutions(
   if (approvedServings !== undefined) {
     planned = withApprovedServingsEstimate(planned, approvedServings);
   }
+  if (portionDecision !== undefined) planned = withPortionDecision(planned, portionDecision);
   // Fjerning forskyver ingredienslinjenes POSISJONER, som `structuredSteps[].ingredientRefs` peker på
   // (ADR 0104). Da blir de strukturerte stegene stale; vi dropper dem heller enn å re-mappe (visning/
   // matlaging faller tilbake til deterministisk utledede steg, og pipelinen re-genererer dem

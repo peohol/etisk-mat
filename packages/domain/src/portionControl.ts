@@ -171,7 +171,7 @@ export function suggestedServings(
  * middag gir uendret porsjon. Ellers ville mål 600 gitt tre stykker bananbrød.
  */
 const USUAL_TARGET_MEAL: Meal = "middag";
-/** Et lavt mål gjør slike porsjoner høyst halvparten så store. */
+/** Et lavt mål gjør aldri slike porsjoner mindre enn halvparten. */
 const SMALLEST_PART = 0.5;
 /** Så mange ganger den høyeste vanlige vekten kan en porsjon veie når målet er høyt. En stoppregel, ikke et råd. */
 const MAX_WEIGHT_SHARE = 1.5;

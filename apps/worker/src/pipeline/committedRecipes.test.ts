@@ -143,6 +143,13 @@ describe("oppskriftene i køen (#674)", () => {
     expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
   });
 
+  it("har det kilden sier om porsjonene, også i arbeidskopien neste kjøring starter fra", () => {
+    const missing = committed.filter(({ recipe, workCopy }) =>
+      [recipe, workCopy].some((copy) => copy !== undefined && copy.portions === undefined),
+    );
+    expect(missing.map(({ recipe }) => recipe.id)).toEqual([]);
+  });
+
   it("har kildens intervall av porsjoner når antallet ligger i det", () => {
     const ranged = committed.filter(({ recipe }) => recipe.servingsRange);
     expect(ranged.map(({ recipe }) => recipe.id)).toEqual(

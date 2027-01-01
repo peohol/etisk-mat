@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { SourceRecord } from "@etisk-mat/domain";
 import { handleOrchestrate, type ModelResponder } from "./orchestrateCli";
-import { listCandidates, loadCandidate } from "./fileStores";
+import { listCandidates, loadCandidate, loadReviewIssues } from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
 
@@ -140,15 +140,18 @@ beforeEach(async () => {
 });
 
 describe("pipeline run (orkestrator, ADR 0086)", () => {
-  it("driver et innboks-element hele veien til published med en KI-svargiver", async () => {
+  it("driver et innboks-element hele veien til porsjonen skal vurderes med en KI-svargiver", async () => {
     await putInbox("linsegryte.json", INBOX_ITEM);
     const result = await handleOrchestrate(baseDir, { io: io(), respond, acquireGaps: false });
     expect(result.ok).toBe(true);
 
     const candidates = await listCandidates(baseDir);
     expect(candidates).toHaveLength(1);
-    expect((await loadCandidate(baseDir, candidates[0]!.id)).status).toBe("published");
-    expect(result.message).toContain("published: 1");
+    const { id } = candidates[0]!;
+    expect((await loadCandidate(baseDir, id)).status).toBe("needs_review");
+    expect((await loadReviewIssues(baseDir, id)).map(({ kind }) => kind)).toEqual([
+      "unreviewed_portions",
+    ]);
   });
 
   it("uten svargiver: kjører til første KI-steg og rapporterer handoff", async () => {

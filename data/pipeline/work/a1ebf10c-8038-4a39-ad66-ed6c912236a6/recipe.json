@@ -4,6 +4,9 @@
   "slug": "speilegg",
   "description": "Enkelt speilegg stekt i panne.",
   "servings": 1,
+  "portions": {
+    "source": {}
+  },
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
   "ingredients": [

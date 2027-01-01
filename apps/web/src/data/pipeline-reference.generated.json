@@ -1431,6 +1431,16 @@
         "reference": "portion-reference@1.0.0"
       }
     },
+    "recipe-coleslaw": {
+      "source": {
+        "servings": 6
+      }
+    },
+    "recipe-eggerore": {
+      "source": {
+        "servings": 1
+      }
+    },
     "recipe-falafel": {
       "source": {},
       "review": {
@@ -1647,6 +1657,11 @@
         }
       ]
     },
+    "recipe-havregrot": {
+      "source": {
+        "servings": 1
+      }
+    },
     "recipe-italiensk-kyllinggryte-med-tomat-og-sopp": {
       "source": {
         "text": "Servings = 4",
@@ -1747,6 +1762,11 @@
           "inSource": false
         }
       ]
+    },
+    "recipe-krydret-tomatsuppe": {
+      "source": {
+        "servings": 4
+      }
     },
     "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater": {
       "source": {
@@ -1873,6 +1893,16 @@
           "inSource": false
         }
       ]
+    },
+    "recipe-ovnsbakte-poteter": {
+      "source": {
+        "servings": 4
+      }
+    },
+    "recipe-ovnsbakte-rotgronnsaker": {
+      "source": {
+        "servings": 4
+      }
     },
     "recipe-pasta-med-spinat-og-pekannotter": {
       "source": {},
@@ -2012,6 +2042,11 @@
         }
       ]
     },
+    "recipe-rod-linsegryte": {
+      "source": {
+        "servings": 4
+      }
+    },
     "recipe-rod-linsesuppe": {
       "source": {
         "text": "Servings = 4",
@@ -2102,6 +2137,9 @@
         }
       ]
     },
+    "recipe-speilegg": {
+      "source": {}
+    },
     "recipe-spro-ovnsbakt-laks-med-panko": {
       "source": {
         "text": "4 ea. (24 ounces) skinless wild salmon fillets",
@@ -2135,6 +2173,11 @@
           "inSource": false
         }
       ]
+    },
+    "recipe-stekt-ris": {
+      "source": {
+        "servings": 4
+      }
     },
     "recipe-tabbouleh": {
       "source": {

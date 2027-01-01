@@ -4,6 +4,11 @@
     "title": "Ovnsbakte poteter med hvitløk",
     "slug": "ovnsbakte-poteter-med-hvitlok",
     "servings": 4,
+    "portions": {
+      "source": {
+        "servings": 4
+      }
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-potet",

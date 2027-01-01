@@ -39,7 +39,7 @@ export interface RecipeListItem {
   priceRangeHighNok?: number;
   /** Kr per porsjon uten avrunding, til «Mest for pengene» (`RecipeView.comparablePriceNok`). */
   comparablePriceNok?: number;
-  /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
+  /** Hva et kcal-mål gjelder for retten, til prisen i søket. `null` når for lite av energien er kjent. */
   personalPortion: PersonalPortion | null;
   /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */
   categories?: RecipeCategories;

@@ -5,6 +5,11 @@
     "slug": "stekt-ris",
     "description": "Fleksibel stekt ris med grønnsaker, egg og valgfritt kjøtt eller sjømat – god måte å bruke opp rester på.",
     "servings": 4,
+    "portions": {
+      "source": {
+        "servings": 4
+      }
+    },
     "totalTimeMinutes": 20,
     "ingredients": [
       {

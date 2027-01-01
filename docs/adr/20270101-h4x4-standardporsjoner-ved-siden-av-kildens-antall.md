@@ -36,9 +36,13 @@ nærmeste hele antallet som er det. 28 av 38 retter beholder antallet.
 
 ## Konsekvenser
 
-- Kontrollen melder bare fra. Den stopper publisering først i steg 5, og da må også de ni oppskriftene som ikke er på
-  nettstedet, vurderes før de kan vises.
-- `servingsNotInSource`, `servingsEstimateApproved` og `servingsRange` brukes fortsatt, og fjernes i steg 5.
+- En oppskrift publiseres og kan gjøres synlig bare når porsjonen er vurdert. Mangler vurderingen, eller kommer det et nytt
+  avvik, lager kjøringen saken `unreviewed_portions`. En agent svarer med `set_portions`, og en annen kontrollerer. Saken
+  åpnes når de andre problemene i oppskriften er avgjort, så alt tas i bruk i én ny kjøring.
+- Koden avviser et annet antall enn kildens når kildens er innenfor. At agentene kan velge et annet antall når det er utenfor,
+  er en egen fullmakt (`AGENTS_MAY_CHANGE_SOURCE_SERVINGS`) som krever repo-eiers ja.
+- De ni oppskriftene i filene som ikke er på nettstedet, må vurderes før de kan vises.
+- `servingsNotInSource`, `servingsEstimateApproved` og `servingsRange` brukes fortsatt. Oppryddingen er #1034.
 - `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert. Et nytt antall er en ny versjon av
   oppskriften, som redaktøren må vise på nettstedet (ADR 0172).
 - Leses kilden på nytt og sier det samme om porsjonene, gjelder vurderingen fortsatt. Sier den noe annet, gjelder kildens

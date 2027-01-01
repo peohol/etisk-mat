@@ -42,6 +42,7 @@ import {
   detectMissingPriceReviewIssues,
   detectMissingServingsReviewIssues,
   detectMissingWeightReviewIssues,
+  detectUnreviewedPortionsReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRemovedIngredientInStepsReviewIssues,
@@ -123,12 +124,17 @@ import {
   hasEnvironmentCoverage,
   isNegligibleMassLine,
   isScorableWelfareEvidence,
+  portionNumbersOf,
   recipeScoresV2,
   type RecipeScoresV2Result,
   unresolvedWeightLines,
 } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
-import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
+import {
+  INGREDIENT_DATA_BORROWS,
+  recipePortionProblems,
+  resolveIngredientMassFacts,
+} from "@etisk-mat/matvaretabellen";
 import { INGREDIENT_WELFARE_SOURCES, welfareEvidenceForSource } from "@etisk-mat/impact";
 import {
   assessIngredientReadiness,
@@ -2532,6 +2538,22 @@ export async function runReviewStep(
       detectedAt,
     ),
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
+    ...(recipeIsExample
+      ? []
+      : detectUnreviewedPortionsReviewIssues(
+          candidate.id,
+          recipePortionProblems(
+            recipe,
+            portionNumbersOf(
+              recipe,
+              nutrients,
+              scoringBasis.ingredientsById,
+              scoringBasis.evidenceByIngredientId,
+            ),
+            scoringBasis.ingredientsById,
+          ),
+          detectedAt,
+        )),
   ]);
   // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0193) – ellers ville den holdt
   // oppskriften igjen ved hver kjøring. Avvik Dev har registrert, finner ikke kjøringen selv (#881).

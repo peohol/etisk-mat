@@ -4,6 +4,11 @@
     "title": "Rød linsegryte med gulrot",
     "slug": "rod-linsegryte-med-gulrot",
     "servings": 4,
+    "portions": {
+      "source": {
+        "servings": 4
+      }
+    },
     "ingredients": [
       {
         "ingredientId": "ing-mvt-rode-linser",
