@@ -72,10 +72,9 @@ describe("shownQuantities", () => {
   it("viser squashen i kikertgryten i antall, med samme næring ved eget porsjonstall", () => {
     const view = viewOf("Kikertgryte med squash");
     const index = view.ingredients.findIndex(({ name }) => name === "Squash");
-    // Tettheten ligger i databasen: 474–711 ml × 0,55 g/ml er 0,91–1,37 squash à 285 g.
-    const line = { ...view.ingredients[index]!, densityGramPerMl: 0.55 };
-    const ingredients = view.ingredients.map((other, i) => (i === index ? line : other));
-    const shown = shownQuantities({ ...view, ingredients }, 1);
+    const line = view.ingredients[index]!;
+    // USDA: 124 g per cup. 474–711 ml er 248–373 g, altså 0,87–1,31 squash à 285 g.
+    const shown = shownQuantities(view, 1);
     const shownLine = shown.lines[index]!;
     expect(measuredAmountText(line, shownLine)).toBe("1–1½ stk");
     expect(lineNameFor(line, shownLine.options[0])).toBe("squash, hakket");
