@@ -8,6 +8,7 @@ import {
   mergeAllergens,
 } from "./allergen";
 import type { Allergen } from "./allergen";
+import type { IngredientCategory } from "./ingredient";
 
 describe("Allergen-registeret", () => {
   it("har de 14 merkepliktige allergenene", () => {
@@ -119,6 +120,67 @@ describe("detectAllergens – unngår kjente falske treff", () => {
       "gluten",
     );
     expect(detectAllergens({ canonicalName: "Maismel", category: "korn" })).not.toContain("gluten");
+  });
+});
+
+describe("gluten i ris og malt krydder (#1120)", () => {
+  const hasGluten = (canonicalName: string, category: IngredientCategory, aliases?: string[]) =>
+    detectAllergens({ canonicalName, category, ...(aliases && { aliases }) }).includes("gluten");
+
+  it.each([
+    "Naturris",
+    "Naturris, kokt",
+    "Ris, upolert, naturris, langkornet, tørr",
+    "Villris",
+    "Jasminris",
+    "Basmatiris",
+    "Sushiris",
+    "Grøtris",
+  ])("%s er uten", (name) => {
+    expect(hasGluten(name, "korn")).toBe(false);
+  });
+
+  it.each([
+    "Ingefær, malt",
+    "Kanel, malt",
+    "Spisskummen, malt",
+    "Gurkemeie, malt",
+    "Malt svart pepper",
+    "Nymalt pepper",
+  ])("%s er uten, for malt betyr kvernet", (name) => {
+    expect(hasGluten(name, "krydder_urter")).toBe(false);
+  });
+
+  it.each([
+    "Malt",
+    "Byggmalt",
+    "Maltekstrakt",
+    "Malt ekstrakt",
+    "Malteddik",
+    "Malt, tørket",
+    "Krydderblanding med malt",
+    "Malt, salt, pepper",
+    "Pepper med maltekstrakt",
+    "Kanel og malt",
+  ])("%s har gluten også blant krydderne", (name) => {
+    expect(hasGluten(name, "krydder_urter")).toBe(true);
+  });
+
+  it.each([
+    "Byggris",
+    "Havreris",
+    "Speltris",
+    "Puffris",
+    "Kornblanding med naturris",
+    "Pasta og villris",
+    "Naturris med bulgur",
+  ])("%s har fortsatt gluten", (name) => {
+    expect(hasGluten(name, "korn")).toBe(true);
+  });
+
+  it("et synonym kan fortsatt gi gluten", () => {
+    expect(hasGluten("Naturris", "korn", ["byggris"])).toBe(true);
+    expect(hasGluten("Ingefær, malt", "krydder_urter", ["malt ingefær"])).toBe(false);
   });
 });
 
