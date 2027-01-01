@@ -56,9 +56,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 7, bygget, men slått av: «Foreslå middager» i kalenderen
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
       - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
-      - [ ] Slå på «Foreslå middager» når Peder har avgjort vekter, variasjon og regler for hele måltider
+      - [ ] Slå på «Foreslå middager» når Peder har avgjort vekter og variasjon, og tilbehøret er med i rangeringen
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
-      - [ ] Menyforslag: beskjed om lite protein (venter på reglene for hele måltider)
+      - [ ] Menyforslag: beskjed om lite protein (reglene er klare: docs/plans/hele-maltider.md, del 1)
       - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
             (ønske fra Kunnskap)
       - [ ] Kunnskap fyller ut og kontrollerer alle middagene, så resten
@@ -432,9 +432,9 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Menymotoren må ta med tilbehøret i skårene når den sammenligner hele måltider. Ellers taper en rett med «Passer med ris»
   mot en rett der risen er en linje (innspill fra Kunnskap 01.01.2027).
-- Hele måltider (leveranse 5): Peder har godkjent [reglene](docs/plans/hele-maltider.md), foreløpig som veiledende. Retten kan ha ett
-  standardtilbehør for hver del av måltidet og flere godkjente alternativer. Gjenstår: tilbehør på rettene (Kunnskap), tilbehøret i
-  sammenligningen, kalenderen, handlelista og menyforslagene.
+- Hele måltider (leveranse 5): [reglene](docs/plans/hele-maltider.md) er vedtatt ([ADR 20270101-ws1v](docs/adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)), og mengdegrensene er foreløpig veiledende. Retten kan ha ett
+  standardtilbehør for hver del av måltidet og flere godkjente alternativer, og tilbehøret til de tolv rettene er valgt. Gjenstår: legge tilbehøret inn på rettene (Kunnskap), og tilbehøret i
+  sammenligningen, «Mest for pengene», kalenderen, handlelista og menyforslagene (Dev). Grensene prøves på de ti neste middagene (Kunnskap). Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
