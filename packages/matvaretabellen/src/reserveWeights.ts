@@ -81,8 +81,8 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   teriyakisaus: { volume: { fdcId: "171167", measure: "cup", per: "cup" } },
   // Malt. Hele korn veier noe annet.
   allehånde: { volume: { fdcId: "171315", measure: "tsp", per: "tsp" } },
-  // Hakket grønnmynte, den vanlige i matlaging. Peppermynte har en egen rad og veier mindre.
-  mynte: { volume: { fdcId: "173475", measure: "tbsp", per: "tbsp" } },
+  // Peppermynte (11 g per dl). Raden for grønnmynte (173475) er vraket: 39 g per dl avviker sterkt fra andre hakkede urter.
+  mynte: { volume: { fdcId: "173474", measure: "tbsp", per: "tbsp" } },
   // USDA har bare en liten agurk uten skall. Med skall veier den litt mer, så tallet er heller lavt enn høyt.
   agurk: { liten: { fdcId: "169225", measure: 'small (6-3/8" long)' } },
   // USDAs «small» (91 g) er for lik den norske vekten (95 g) til å bruke.
