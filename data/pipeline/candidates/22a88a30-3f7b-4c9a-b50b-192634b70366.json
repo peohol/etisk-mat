@@ -1,0 +1,20 @@
+{
+  "id": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Italian_Poached_Salmon",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:italian_poached_salmon",
+  "recipeId": "recipe-laks-trukket-i-rodvin-og-tomat",
+  "submissionId": "8eb39f5b-bcba-5a4d-b107-3b3b2a39ebf6",
+  "sourceTitle": "Cookbook:Italian Poached Salmon",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838924207-18c92479-5876-472f-aa7a-2a352ef5bb67",
+    "run-1798839064527-21c868c1-236e-47ac-9a90-f4bfc17d3358",
+    "run-1798839156132-3ba6dadb-94af-4339-ba5e-0a1c67944296",
+    "run-1798839351747-209548ba-8d5c-44df-a986-08260bfaa662"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Rødvin, Kapers, Sitronpepper mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T21:27:58.415Z",
+  "statusChangedAt": "2027-01-01T21:36:37.465Z"
+}

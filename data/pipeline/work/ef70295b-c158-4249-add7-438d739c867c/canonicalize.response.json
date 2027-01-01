@@ -1,0 +1,102 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-sitronsaft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitronsaft",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-tomatpure",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-sukker",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sukker",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gurkemeie",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gurkemeie",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-matolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rapsolje",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Nøytral vegetabilsk olje uten angitt type. Rapsolje er den vanlige i Norge."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Vanlig løk."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-chili",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chili",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Chilipepper."
+    },
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Svart pepper er vanlig pepper."
+    },
+    {
+      "recipeIngredientId": "ing-torsk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-torsk",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Torsk er det første eksemplet kilden gir på hvit fisk."
+    },
+    {
+      "recipeIngredientId": "ing-persille",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-persille",
+      "mergeConfidence": 1,
+      "mergeReason": "Fersk persille."
+    }
+  ]
+}

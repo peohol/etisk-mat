@@ -1,0 +1,75 @@
+{
+  "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-hermetiske-kikerter",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-kokosmelk",
+      "decision": "match_existing",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kokosmelk på boks.",
+      "reviewFlags": [
+        "Kilden bruker lett kokosmelk, som har mindre fett"
+      ]
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-kyllingkraft",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kraft av kylling. Ikke samme vare som grønnsakskraft.",
+      "reviewFlags": [
+        "Kilden bruker kraft med lite salt"
+      ]
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-salsa",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Ferdig salsa.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-garam-masala",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Egen krydderblanding. Ikke samme vare som karri.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-ingefaer-malt",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Malt ingefær.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-eplejuicekonsentrat",
+      "decision": "create_new",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Inndampet eplejuice med langt mer sukker enn vanlig juice. Finnes ikke blant kandidatene.",
+      "reviewFlags": [
+        "Selges sjelden i norske butikker"
+      ]
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-koriander",
+      "decision": "match_existing",
+      "mergeConfidence": 1,
+      "mergeReason": "Cilantro er korianderblader.",
+      "reviewFlags": []
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "recipe": {
+    "id": "recipe-wokket-biff-med-chili-gulrot-og-honning",
+    "title": "Wokket biff med chili, gulrot og honning",
+    "slug": "wokket-biff-med-chili-gulrot-og-honning",
+    "description": "Tynne skiver av entrecôte wokket med løk, gulrot og vårløk i en sterk og søt saus av soya, honning og riseddik.",
+    "servings": 2,
+    "portions": {
+      "source": {
+        "text": "Yield = 2 servings",
+        "servings": 2
+      }
+    },
+    "ingredients": [
+      {
+        "ingredientId": "ing-entrecote",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i tynne skiver på tvers av fibrene",
+        "sourceLines": [
+          "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Salt, to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "optional": false,
+        "form": "nykvernet",
+        "sourceLines": [
+          "Freshly-ground black pepper"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-soyasaus",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp soy sauce"
+        ]
+      },
+      {
+        "ingredientId": "ing-chili",
+        "displayQuantity": 2,
+        "displayQuantityMin": 1,
+        "displayUnit": "stk",
+        "note": "små thailandske, eller en mildere chili",
+        "optional": false,
+        "form": "finhakket",
+        "condition": "fersk",
+        "sourceLines": [
+          "1–2 Thai bird chilis, finely minced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "1 tbsp minced garlic"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "note": "stor",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "½ large onion, finely diced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-peanottolje",
+        "unspecifiedQuantity": true,
+        "note": "til steking",
+        "optional": false,
+        "sourceLines": [
+          "Peanut (groundnut) oil, for frying"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-gulrot",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "note": "stor",
+        "optional": false,
+        "form": "skrelt og i tynne strimler",
+        "sourceLines": [
+          "½ large carrot, peeled and julienned"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-varlok",
+        "displayQuantity": 59,
+        "displayUnit": "ml",
+        "canonicalQuantity": 59,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "i tynne strimler",
+        "sourceLines": [
+          "¼ cup scallions, julienned"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-honning",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp honey"
+        ]
+      },
+      {
+        "ingredientId": "ing-riseddik",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tbsp rice wine vinegar"
+        ]
+      },
+      {
+        "ingredientId": "ing-sesamfro",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "condition": "ristet",
+        "sourceLines": [
+          "1 tbsp toasted sesame seeds"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Finhakk løken, hvitløken og chilien. Skrell gulroten, og skjær gulroten og vårløken i tynne strimler.",
+      "Skjær entrecôten på skrå i tynne skiver, på tvers av fibrene. Dryss over salt og pepper."
+    ],
+    "cookingSteps": [
+      "Varm litt peanøttolje i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Ta dem ut, og hold dem varme.",
+      "Stek kjøttet i omganger, 4 skiver om gangen, til det er godt brunet og ikke lenger rosa. Ta ut hver omgang før du steker den neste.",
+      "Ha chili, gulrot, soyasaus, honning, riseddik og vårløk i woken. Stek under omrøring til grønnsakene er lett brunet i kantene.",
+      "Ha løken, hvitløken og kjøttet tilbake i woken, og vend alt sammen til det er gjennomvarmt.",
+      "Strø over sesamfrøene, og server."
+    ],
+    "steps": [
+      "Finhakk løken, hvitløken og chilien. Skrell gulroten, og skjær gulroten og vårløken i tynne strimler.",
+      "Skjær entrecôten på skrå i tynne skiver, på tvers av fibrene. Dryss over salt og pepper.",
+      "Varm litt peanøttolje i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Ta dem ut, og hold dem varme.",
+      "Stek kjøttet i omganger, 4 skiver om gangen, til det er godt brunet og ikke lenger rosa. Ta ut hver omgang før du steker den neste.",
+      "Ha chili, gulrot, soyasaus, honning, riseddik og vårløk i woken. Stek under omrøring til grønnsakene er lett brunet i kantene.",
+      "Ha løken, hvitløken og kjøttet tilbake i woken, og vend alt sammen til det er gjennomvarmt.",
+      "Strø over sesamfrøene, og server."
+    ],
+    "source": {
+      "id": "srcmeta-wokket-biff-med-chili-gulrot-og-honning",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Beef Stir-Fry",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Beef_Stir-Fry",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-01T21:27:55.667Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": []
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-01T21:30:59.575Z",
+    "updatedAt": "2027-01-01T21:35:17.318Z"
+  },
+  "sourceIngredientLines": [
+    "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias",
+    "Salt, to taste",
+    "Freshly-ground black pepper",
+    "2 tbsp soy sauce",
+    "1–2 Thai bird chilis, finely minced",
+    "1 tbsp minced garlic",
+    "½ large onion, finely diced",
+    "Peanut (groundnut) oil, for frying",
+    "½ large carrot, peeled and julienned",
+    "¼ cup scallions, julienned",
+    "2 tbsp honey",
+    "1 tbsp rice wine vinegar",
+    "1 tbsp toasted sesame seeds"
+  ],
+  "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e"
+}

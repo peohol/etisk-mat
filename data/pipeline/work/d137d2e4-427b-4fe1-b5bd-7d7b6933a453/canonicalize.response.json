@@ -1,0 +1,83 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-hermetiske-kikerter",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-hermetiske-kikerter",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-kokosmelk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokosmelk",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kokosmelk på boks.",
+      "reviewFlags": [
+        "Kilden bruker lett kokosmelk, som har mindre fett"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-kyllingkraft",
+      "decision": "create_new",
+      "proposedNameNb": "Kyllingkraft",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kraft av kylling. Ikke samme vare som grønnsakskraft.",
+      "aliasesToAdd": [
+        "hønsekraft"
+      ],
+      "reviewFlags": [
+        "Kilden bruker kraft med lite salt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-salsa",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-salsa",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Ferdig salsa."
+    },
+    {
+      "recipeIngredientId": "ing-garam-masala",
+      "decision": "create_new",
+      "proposedNameNb": "Garam masala",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Egen krydderblanding. Ikke samme vare som karri.",
+      "stateNormalization": "malt"
+    },
+    {
+      "recipeIngredientId": "ing-malt-ingefaer",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-ingefaer-malt",
+      "mergeConfidence": 1,
+      "mergeReason": "Malt ingefær."
+    },
+    {
+      "recipeIngredientId": "ing-eplejuicekonsentrat",
+      "decision": "create_new",
+      "proposedNameNb": "Eplejuicekonsentrat",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Inndampet eplejuice med langt mer sukker enn vanlig juice. Finnes ikke blant kandidatene.",
+      "stateNormalization": "frossen",
+      "reviewFlags": [
+        "Selges sjelden i norske butikker"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "mergeConfidence": 1,
+      "mergeReason": "Cilantro er korianderblader."
+    }
+  ]
+}

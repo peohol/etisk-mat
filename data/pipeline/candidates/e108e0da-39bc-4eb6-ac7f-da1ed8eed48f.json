@@ -1,0 +1,24 @@
+{
+  "id": "e108e0da-39bc-4eb6-ac7f-da1ed8eed48f",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentils_and_Rice_(Mjeddrah)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentils_and_rice_(mjeddrah)",
+  "recipeId": "recipe-linser-og-brun-ris-med-spisskummen",
+  "submissionId": "9fff6d8b-1c61-5d6d-9b67-1faa13f3cad3",
+  "sourceTitle": "Cookbook:Lentils and Rice (Mjeddrah)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838924419-7fe2e9b8-7897-45fb-b1b0-d469a94b7c30",
+    "run-1798839088173-5cb4ef5d-661f-4a5e-b414-7767328f5b6c",
+    "run-1798839184591-c5d1eb7a-291a-4e4c-bc2e-3b74760952f2",
+    "run-1798839368675-100b6881-dda0-4c5f-bbc1-a0ea2aea1fce",
+    "75df9385-0530-440f-96b4-5f667f0a425a",
+    "02c57916-0711-4760-8a47-26ca2411f1e4",
+    "run-1798839426257-6604dc46-8e0f-42b5-a204-bd20529cb745",
+    "run-1798839486132-76b9a602-42ba-4807-b4b0-7e6b8bdc072b",
+    "run-1798839500862-b2d20c9b-f1e7-47d6-aa3c-8f9943288f75"
+  ],
+  "discoveredAt": "2027-01-01T21:28:00.749Z",
+  "statusChangedAt": "2027-01-01T21:38:21.112Z"
+}

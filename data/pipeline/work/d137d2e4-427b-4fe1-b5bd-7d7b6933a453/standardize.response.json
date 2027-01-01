@@ -1,0 +1,127 @@
+{
+  "id": "recipe-krydret-kikertsuppe-med-kokos",
+  "title": "Krydret kikertsuppe med kokos",
+  "slug": "krydret-kikertsuppe-med-kokos",
+  "description": "Glatt suppe av hermetiske kikerter, lett kokosmelk og salsa, krydret med garam masala og ingefær.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-hermetiske-kikerter",
+      "displayQuantity": 896,
+      "displayUnit": "g",
+      "canonicalQuantity": 896,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "note": "uten væsken",
+      "sourceLines": [
+        "2 cans (32 ounces) chickpeas, drained"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokosmelk",
+      "displayQuantity": 392,
+      "displayUnit": "g",
+      "canonicalQuantity": 392,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "note": "lett",
+      "sourceLines": [
+        "1 can (14 ounces) light coconut milk"
+      ]
+    },
+    {
+      "ingredientId": "ing-kyllingkraft",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "med lite salt",
+      "sourceLines": [
+        "1 cup low-sodium chicken broth"
+      ]
+    },
+    {
+      "ingredientId": "ing-salsa",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "note": "ferdigkjøpt",
+      "sourceLines": [
+        "½ cup prepared salsa"
+      ]
+    },
+    {
+      "ingredientId": "ing-garam-masala",
+      "displayQuantity": 1.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 7.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1½ teaspoons garam masala"
+      ]
+    },
+    {
+      "ingredientId": "ing-malt-ingefaer",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 teaspoon ground ginger"
+      ]
+    },
+    {
+      "ingredientId": "ing-eplejuicekonsentrat",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "condition": "frossen",
+      "sourceLines": [
+        "2 tablespoons frozen apple juice concentrate"
+      ]
+    },
+    {
+      "ingredientId": "ing-koriander",
+      "displayQuantity": 59,
+      "displayUnit": "ml",
+      "canonicalQuantity": 59,
+      "canonicalUnit": "ml",
+      "condition": "fersk",
+      "form": "blader",
+      "note": "godt pakket",
+      "sourceLines": [
+        "¼ cup packed cilantro leaves"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Hell av væsken fra kikertene."
+  ],
+  "cookingSteps": [
+    "Kjør kikertene med kokosmelk, kyllingkraft, salsa, garam masala, ingefær, eplejuicekonsentrat og koriander i en hurtigmikser til suppen er glatt.",
+    "Hell suppen i en stor kjele, og varm den til den småkoker.",
+    "La suppen småkoke i 4–5 minutter, og rør ofte."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "suppe"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Hell av væsken fra kikertene.",
+    "Kjør kikertene med kokosmelk, kyllingkraft, salsa, garam masala, ingefær, eplejuicekonsentrat og koriander i en hurtigmikser til suppen er glatt.",
+    "Hell suppen i en stor kjele, og varm den til den småkoker.",
+    "La suppen småkoke i 4–5 minutter, og rør ofte."
+  ]
+}

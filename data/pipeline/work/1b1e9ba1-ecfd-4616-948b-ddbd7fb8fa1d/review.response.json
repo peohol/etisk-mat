@@ -3,16 +3,12 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "enhetskonvertering",
-      "detail": "Vekten på bønneboksene (840, 420 og 420 g) er trolig vekten med væsken, selv om linjene sier «uten væsken». Kilden ber om at bønnene skylles. Spiselig andel må avgjøres før vekten kan brukes."
+      "category": "skjult_usikkerhet",
+      "detail": "Mengden brød er anslått til én skive på 40 g per person, fordi kilden ikke oppgir den. Det står i forbeholdene og i notatet på linjen."
     },
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Bønnene og maisen er hovedingrediensene, men er ikke med i skårene fordi vekten mangler. Tallene for helse og miljø gjelder derfor bare resten av retten. Det står tydelig i forklaringen og forbeholdene."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Brødet til servering har ingen mengde og er ikke med i næringsberegningen. Det står i forbeholdene."
+      "category": "konflikt_mellom_kilder",
+      "detail": "Kilden bruker amerikanske bokser med bønner. Andelen uten væske er hentet fra norske varer. De norske varene er samstemte (60–61 %), så det betyr trolig lite."
     }
   ],
   "requiredActions": [],

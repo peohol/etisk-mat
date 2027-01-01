@@ -1,0 +1,111 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-entrecote",
+      "decision": "create_new",
+      "proposedNameNb": "Entrecôte",
+      "categories": [
+        "kjøtt"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Ribeye er entrecôte av storfe. Stykningsdelen er fetere enn storfekjøtt flest.",
+      "stateNormalization": "rå",
+      "aliasesToAdd": [
+        "ribeye"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Svart pepper er vanlig pepper."
+    },
+    {
+      "recipeIngredientId": "ing-soyasaus",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-soyasaus",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-chili",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chili",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Chilipepper."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 1,
+      "mergeReason": "Vanlig løk."
+    },
+    {
+      "recipeIngredientId": "ing-peanottolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-peanottolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-varlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-varlok",
+      "mergeConfidence": 1,
+      "mergeReason": "Scallions er vårløk."
+    },
+    {
+      "recipeIngredientId": "ing-honning",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-honning",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-riseddik",
+      "decision": "create_new",
+      "proposedNameNb": "Riseddik",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Eddik av ris. Mildere enn vineddik, og finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "risvineddik"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-sesamfro",
+      "decision": "create_new",
+      "proposedNameNb": "Sesamfrø",
+      "categories": [
+        "nøtter_frø"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Finnes ikke blant kandidatene. Sesamolje er en annen vare."
+    }
+  ]
+}

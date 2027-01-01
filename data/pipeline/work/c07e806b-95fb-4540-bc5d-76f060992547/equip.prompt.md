@@ -181,6 +181,16 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklart om vekten er med bein, skall eller væske (linje 6): Kilden: «½ pound new or boiling potatoes, unpeeled and cut into bite-sized chunks». Potetene skal ikke skrelles, så skallet spises. Steget sier også at potetene skjæres i biter med skallet på. Hele vekten er derfor spiselig. Kontroll: Lest kilden: «½ pound new or boiling potatoes, unpeeled and cut into bite-sized chunks». Skallet spises, så hele vekten (227 g) teller.
+- Uklart om vekten er med bein, skall eller væske (linje 9): Kilden: «… or 1 can (15 ounces) chickpeas, rinsed and drained». 15 oz er hele innholdet i boksen, og væsken helles av. Valgt vare: First Price kikerter 380 g, der produsenten oppgir 60 % kikerter (228 g). Go Eco og Vilje har også 60 %, og Kolonihagen og Rema ca. 61 %, så spennet er lite. Det gir ca. 250 g kikerter. Kildens andre valg, 2 cups kokte kikerter, er noe mer (ca. 330 g), men oppskriften bygger på boksen. Kontroll: Kilden: «1 can (15 ounces) chickpeas, rinsed and drained». 15 oz er hele boksen. Sjekket i Kassalapp: First Price 228 av 380 g, Vilje og Go Eco likt, Oda 410 g = 250 g (61 %). 420 × 0,60 = 252 g, som stemmer med egen vurdering (ca. 255 g avrent per amerikansk boks).
+- Uklar/uspesifisert mengde (linje 5): Kilden sier «Pinch saffron», uten tall. Safran er tørket krydder, og regelen om krydder uten mengde gjelder. En klype er en brøkdel av et gram og betyr ikke noe for næring eller klima. Forbehold: safran er dyrt, så prisen på retten blir noen kroner for lav. Kontroll: Kilden sier bare «Pinch saffron», uten tall. Tørket krydder kan stå uten mengde etter regel 1170f1de. Forbeholdet om at prisen blir noen kroner for lav, er riktig.
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Salt to taste», uten tall. Regelen om salt etter smak gjelder. Kontroll: Kilden sier «Salt to taste», uten tall noe sted i stegene. Salt etter smak kan stå uten mengde.
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «Freshly-ground pepper to taste», uten tall. Regelen om pepper etter smak gjelder. Kontroll: Kilden sier «Freshly-ground pepper to taste», uten tall. Regel 1170f1de gjelder.
+- Porsjonen er ikke vurdert: Kilden sier 4 porsjoner og legger risen i fire skåler: 298 kcal per person, også under den senkede grensen på 340 kcal (400 × 85 % når en hel middag veier minst 450 g). Retten gir 298 × 4 = ca. 1190 kcal. Med 3: ca. 397 kcal og 565–665 g ferdig mat, altså over 450 g, så grensen er 340 kcal og porsjonen er innenfor. Ferdig vekt: 1980 g rått med tørr ris + ca. 235 g vann i den kokte risen = ca. 2215 g, minus 200–500 g damp. Vekttypen «gryte» er ikke brukt, for risen er med i retten. Det mettende (ris, potet), proteinet (kikerter) og grønnsakene (tomat, paprika, løk, over 75 g) er i retten, så den trenger ikke noe ved siden av. Kontroll: Egen vurdering på forhånd var 4 porsjoner og hel middag, med forbehold: er energien under 340 kcal, holder det ikke. Den er 298. Prøvde også å fylle risen opp til en vanlig porsjon (160 g kokt): +82 kcal gir 380, fortsatt under 400. Med 3 blir det 398 kcal og 567–667 g ferdig, over 450 g, så grensen er 340. 3 er nærmeste antall innenfor. Ris, potet, kikerter og grønnsaker er i retten, så den trenger ikke noe ved siden av.
+
 ## Oppskrift: Kikertgryte med potet, safran og røkt paprika
 Ingredienser (posisjon i klammer):
   [0] 1 ss olivenolje
@@ -191,7 +201,7 @@ Ingredienser (posisjon i klammer):
   [5] 227 g potet (nypoteter eller kokefaste poteter, med skall)
   [6] 2 ts røkt paprikapulver (søtt)
   [7] 59 ml sherry
-  [8] 420 g hermetiske kikerter (uten væsken, eller 474 ml kokte kikerter)
+  [8] 420 g hermetiske kikerter (hell av væsken, eller 474 ml kokte kikerter)
   [9] 406 g hermetiske tomater i terninger (1 boks, med væsken)
   [10] 592.5 ml grønnsakskraft (eller vann)
   [11] salt etter smak

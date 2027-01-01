@@ -3,12 +3,8 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "enhetskonvertering",
-      "detail": "Vekten på kikertboksen (420 g) er vekten med væsken, selv om linjen sier «uten væsken». Kilden ber om at kikertene skylles og renner av. Spiselig andel må avgjøres før vekten kan brukes."
-    },
-    {
       "category": "skjult_usikkerhet",
-      "detail": "Kikertene er hovedingrediensen, men er ikke med i skårene fordi vekten mangler. Tallene for helse og miljø gjelder derfor bare resten av retten. Det står tydelig i forklaringen og forbeholdene."
+      "detail": "Helseskåren har bare 50 % sikkerhet, blant annet fordi fire linjer ikke har mengde. Det står i forklaringen og forbeholdene."
     },
     {
       "category": "skjult_usikkerhet",

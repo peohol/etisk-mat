@@ -1,0 +1,192 @@
+{
+  "id": "recipe-laks-trukket-i-rodvin-og-tomat",
+  "title": "Laks trukket i rødvin og tomat",
+  "slug": "laks-trukket-i-rodvin-og-tomat",
+  "description": "Laksefileter brunet i panne og trukket ferdig i rødvin med tomatpuré, kapers og hvitløk.",
+  "servings": 4,
+  "servingsNotInSource": true,
+  "portions": {
+    "source": {}
+  },
+  "ingredients": [
+    {
+      "ingredientId": "ing-laks",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "canonicalQuantity": 672,
+      "canonicalUnit": "g",
+      "countedUnit": "filet",
+      "note": "uten pinnebein, med skinn",
+      "optional": false,
+      "sourceLines": [
+        "4 ea. (24 ounces) salmon filets, pin bones removed"
+      ]
+    },
+    {
+      "ingredientId": "ing-rodvin",
+      "displayQuantity": 178,
+      "displayUnit": "ml",
+      "canonicalQuantity": 178,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "¾ cup red wine"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomatpure",
+      "displayQuantity": 59,
+      "displayUnit": "ml",
+      "canonicalQuantity": 59,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "¼ cup tomato paste"
+      ]
+    },
+    {
+      "ingredientId": "ing-kapers",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "finhakket",
+      "sourceLines": [
+        "1 tbsp capers, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "til å krydre laksen med",
+      "optional": false,
+      "sourceLines": [
+        "Salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "til å krydre laksen med",
+      "optional": false,
+      "form": "nykvernet",
+      "sourceLines": [
+        "Freshly-ground black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvetemel",
+      "unspecifiedQuantity": true,
+      "note": "til å vende laksen i",
+      "optional": false,
+      "sourceLines": [
+        "Flour"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "2 tbsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "finhakket",
+      "sourceLines": [
+        "1 tbsp minced garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rosmarin",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "fersk",
+      "sourceLines": [
+        "1 tsp fresh rosemary"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-timian",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "fersk",
+      "sourceLines": [
+        "2 tsp fresh thyme"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitronpepper",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tbsp lemon pepper"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Finhakk hvitløken og kapersen. Rør kapersen sammen med rødvinen og tomatpureen.",
+    "Gni laksen med 1 ss av olivenoljen. Trykk salt, pepper, rosmarin, timian og sitronpepper inn i laksen, og vend den i hvetemel på alle sider."
+  ],
+  "cookingSteps": [
+    "Varm resten av olivenoljen på middels høy varme i en stekepanne som er stor nok til all laksen. Stek hvitløken til den er gyllen.",
+    "Hell rødvinsblandingen over hvitløken. Skru ned varmen til sausen holder 63 °C, og hold den der.",
+    "Varm en stekepanne med slippbelegg på høy varme. Legg i 2 laksefileter med skinnsiden opp, og brun dem på alle sider. Gjør det samme med resten av laksen.",
+    "Flytt laksen over i sausen, og la den trekke til den er rosa tvers igjennom og flaker seg lett. Server med en gang."
+  ],
+  "steps": [
+    "Finhakk hvitløken og kapersen. Rør kapersen sammen med rødvinen og tomatpureen.",
+    "Gni laksen med 1 ss av olivenoljen. Trykk salt, pepper, rosmarin, timian og sitronpepper inn i laksen, og vend den i hvetemel på alle sider.",
+    "Varm resten av olivenoljen på middels høy varme i en stekepanne som er stor nok til all laksen. Stek hvitløken til den er gyllen.",
+    "Hell rødvinsblandingen over hvitløken. Skru ned varmen til sausen holder 63 °C, og hold den der.",
+    "Varm en stekepanne med slippbelegg på høy varme. Legg i 2 laksefileter med skinnsiden opp, og brun dem på alle sider. Gjør det samme med resten av laksen.",
+    "Flytt laksen over i sausen, og la den trekke til den er rosa tvers igjennom og flaker seg lett. Server med en gang."
+  ],
+  "source": {
+    "id": "srcmeta-laks-trukket-i-rodvin-og-tomat",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Italian Poached Salmon",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Italian_Poached_Salmon",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2027-01-01T21:27:58.415Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-01T21:31:04.518Z",
+  "updatedAt": "2027-01-01T21:35:51.750Z"
+}

@@ -1,0 +1,211 @@
+{
+  "id": "recipe-picadillo-med-rosiner-og-oliven",
+  "title": "Picadillo med rosiner og oliven",
+  "slug": "picadillo-med-rosiner-og-oliven",
+  "description": "Kjøttdeig småkokt i tomatsaus med paprika, spisskummen og oregano, med rosiner og grønne oliven.",
+  "servings": 7,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kjottdeig",
+      "displayQuantity": 908,
+      "displayUnit": "g",
+      "canonicalQuantity": 908,
+      "canonicalUnit": "g",
+      "form": "kvernet",
+      "sourceLines": [
+        "2 pounds ground beef"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 59,
+      "displayUnit": "ml",
+      "canonicalQuantity": 59,
+      "canonicalUnit": "ml",
+      "note": "fordelt på to omganger",
+      "sourceLines": [
+        "¼ cup olive oil, divided"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "form": "i terninger",
+      "note": "mild og søt",
+      "sourceLines": [
+        "1 cup diced Oso Sweet onions"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "i terninger",
+      "sourceLines": [
+        "1 green pepper, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "sourceLines": [
+        "1 tablespoon chopped garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomatsaus",
+      "displayQuantity": 420,
+      "displayUnit": "g",
+      "canonicalQuantity": 420,
+      "canonicalUnit": "g",
+      "condition": "hermetisert",
+      "sourceLines": [
+        "1 can (15 ounces) tomato sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-spisskummen",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "2 teaspoons ground cumin"
+      ]
+    },
+    {
+      "ingredientId": "ing-oregano",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "sourceLines": [
+        "2 teaspoons dried oregano"
+      ]
+    },
+    {
+      "ingredientId": "ing-rosiner",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ cup raisins"
+      ]
+    },
+    {
+      "ingredientId": "ing-oliven",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "note": "grønne, fylt med paprika",
+      "sourceLines": [
+        "½ cup chopped pimento-stuffed green olives"
+      ]
+    },
+    {
+      "ingredientId": "ing-rodvinseddik",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 tablespoons red wine vinegar"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt and fresh ground black pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "form": "nykvernet",
+      "sourceLines": [
+        "Salt and fresh ground black pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-ris",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "condition": "kokt",
+      "isGarnish": true,
+      "sourceLines": [
+        "steamed rice"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokebanan",
+      "unspecifiedQuantity": true,
+      "note": "til servering, moden",
+      "form": "i skiver",
+      "condition": "stekt",
+      "isGarnish": true,
+      "sourceLines": [
+        "sautéed sliced ripe plantains"
+      ]
+    },
+    {
+      "ingredientId": "ing-svarte-bonner",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "isGarnish": true,
+      "sourceLines": [
+        "black beans"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skjær løken og paprikaen i terninger, og hakk hvitløken og olivenene."
+  ],
+  "cookingSteps": [
+    "Brun kjøttdeigen i 2 ss av olivenoljen i en stor stekepanne på høy varme. Hell av fettet, og sett kjøttdeigen til side.",
+    "Stek løken, paprikaen og hvitløken lett brune i resten av olivenoljen i den samme pannen.",
+    "Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.",
+    "Skru ned varmen, og la sausen småkoke i 20 minutter til den har tyknet. Rør av og til.",
+    "Rør inn kjøttdeigen, rosinene og olivenene, og smak til med salt og pepper. Kok opp igjen, og la gryten småkoke i 10 minutter.",
+    "Stek kokebananen i skiver, og varm de svarte bønnene.",
+    "Server gryten over kokt ris, med kokebananen og de svarte bønnene ved siden av."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [
+    "kubansk"
+  ],
+  "steps": [
+    "Skjær løken og paprikaen i terninger, og hakk hvitløken og olivenene.",
+    "Brun kjøttdeigen i 2 ss av olivenoljen i en stor stekepanne på høy varme. Hell av fettet, og sett kjøttdeigen til side.",
+    "Stek løken, paprikaen og hvitløken lett brune i resten av olivenoljen i den samme pannen.",
+    "Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.",
+    "Skru ned varmen, og la sausen småkoke i 20 minutter til den har tyknet. Rør av og til.",
+    "Rør inn kjøttdeigen, rosinene og olivenene, og smak til med salt og pepper. Kok opp igjen, og la gryten småkoke i 10 minutter.",
+    "Stek kokebananen i skiver, og varm de svarte bønnene.",
+    "Server gryten over kokt ris, med kokebananen og de svarte bønnene ved siden av."
+  ]
+}

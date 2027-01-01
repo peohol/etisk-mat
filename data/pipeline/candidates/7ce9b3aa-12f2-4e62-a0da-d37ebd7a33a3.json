@@ -1,6 +1,6 @@
 {
   "id": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Brown_Rice_with_Ground_Turkey",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:brown_rice_with_ground_turkey",
@@ -17,8 +17,12 @@
     "36be1419-3bd7-4672-820b-3966dcfcafe1",
     "run-1798834833915-63141588-4f9b-4229-ba5c-59885df1d9ff",
     "run-1798835002648-6f75370a-23dc-45d8-ac4c-469ae1d63ea4",
-    "run-1798835037791-faff39c2-c402-484f-8315-d4ac178eefae"
+    "run-1798835037791-faff39c2-c402-484f-8315-d4ac178eefae",
+    "a1b1267f-514e-4b22-a18a-014737b86963",
+    "run-1798839554232-f6459716-467c-405f-a712-86e3b2bb3c58",
+    "run-1798839578884-39abbfe2-9a55-4116-90dc-a18389cd07de",
+    "run-1798839587317-a1070fbc-c4e7-403f-a8a4-8c3711e5c944"
   ],
   "discoveredAt": "2027-01-01T18:48:36.414Z",
-  "statusChangedAt": "2027-01-01T20:23:58.015Z"
+  "statusChangedAt": "2027-01-01T21:39:47.648Z"
 }

@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et anslag ut fra 500–700 g fisk, og tall per porsjon avhenger av det."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Kilden ber om en spiseskje tomatpuré med topp, men den er regnet som en strøken spiseskje (15 ml). Linjen sier «med topp». Det betyr lite for skårene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Kilden oppgir både 2–3 middels store løk og at de skal gi 1 cup i skiver. Linjen bruker volumet (237 ml), som er mindre enn tre løk. Det betyr lite for skårene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Skårene er regnet med torsk, men kilden lar leseren velge mellom flere hvite fiskeslag. Dyrevelferden har bare 20 % sikkerhet, og en annen fisk kan gi et annet tall."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

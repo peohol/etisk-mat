@@ -1,0 +1,39 @@
+{{Recipe summary
+| Category = Fish recipes
+| Difficulty = 2
+}}
+
+{{recipe}} 
+
+== Ingredients ==
+* 4 [[Cookbook:Each|ea]]. (24 [[Cookbook:Ounce|ounces]]) [[Cookbook:Salmon|salmon]] filets, pin bones removed
+* ¾ [[Cookbook:Cup|cup]] [[Cookbook:Red Wine|red wine]]
+* ¼ cup [[Cookbook:Tomato Paste|tomato paste]]
+* 1 [[Cookbook:Tablespoon|tbsp]] [[Cookbook:Caper|capers]], finely [[Cookbook:Chopping|chopped]]
+* [[Cookbook:Salt|Salt]]
+* Freshly-ground [[Cookbook:Black Pepper|black pepper]]
+* [[Cookbook:Flour|Flour]]
+* 2 tbsp [[Cookbook:Olive Oil|olive oil]]
+* 1 tbsp [[Cookbook:Mince|minced]] [[Cookbook:Garlic|garlic]]
+* 1 [[Cookbook:Teaspoon|tsp]] fresh [[Cookbook:Rosemary|rosemary]]
+* 2 tsp fresh [[Cookbook:Thyme|thyme]]
+* 1 tbsp [[Cookbook:Lemon Pepper|lemon pepper]]
+
+== Procedure ==
+#Combine wine, tomato paste, and capers. Set aside.
+#In a [[Cookbook:Frying Pan|skillet]] large enough to hold all the salmon, heat 1 tbsp oil over medium high heat. Add garlic and cook until golden.
+#Add wine mixture to garlic. Reduce temperature to 145°F, then keep at 145°F.
+#Rub salmon with remaining oil. Press seasonings into meat, then [[Cookbook:Dredging|dredge]] all sides in flour. Set aside.
+#Heat a [[Cookbook:Non-stick|nonstick]] skillet over high heat. Add 2 filets, skin side up, and cook until browned on all sides. Repeat with remaining salmon.
+#Move to 145°F wine mixture, then cook until fish is pink throughout and flakes easily when tested with a fork. Serve immediately.
+
+[[Category:Recipes using salmon]]
+[[Category:Recipes using wine]]
+[[Category:Recipes using tomato]]
+[[Category:Italian recipes]]
+[[Category:Boiled recipes]]
+[[Category:Main course recipes]]
+[[Category:Recipes using caper]]
+[[Category:Recipes using wheat flour]]
+[[Category:Recipes using garlic]]
+[[Category:Recipes using lemon pepper]]

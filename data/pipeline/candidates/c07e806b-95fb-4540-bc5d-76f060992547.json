@@ -1,6 +1,6 @@
 {
   "id": "c07e806b-95fb-4540-bc5d-76f060992547",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Garbanzo_Bean_Stew",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:garbanzo_bean_stew",
@@ -17,8 +17,12 @@
     "edf60716-1f2c-43ec-9ec9-525e7dbec6dd",
     "run-1798834833848-0079f9e1-5f87-4f4b-ade2-9ed9e298760f",
     "run-1798835002609-7e21f951-ee29-4a6b-be7e-a645c0bc10db",
-    "run-1798835037820-0df5e80f-4225-464c-af8c-1f624e2829e4"
+    "run-1798835037820-0df5e80f-4225-464c-af8c-1f624e2829e4",
+    "10c12539-d735-4b7a-bdaa-801579398e18",
+    "run-1798839553949-c5bf88e9-02f1-476f-9e2b-5d1f9e92c88e",
+    "run-1798839578537-1d8e344e-ab2c-4839-a21b-8a0ea91533b8",
+    "run-1798839587878-a2a49438-fb5d-40a7-b976-9eea35745f66"
   ],
   "discoveredAt": "2027-01-01T18:48:36.403Z",
-  "statusChangedAt": "2027-01-01T20:23:58.016Z"
+  "statusChangedAt": "2027-01-01T21:39:48.178Z"
 }

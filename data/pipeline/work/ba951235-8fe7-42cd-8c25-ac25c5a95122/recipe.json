@@ -1,0 +1,259 @@
+{
+  "id": "recipe-picadillo-med-rosiner-og-oliven",
+  "title": "Picadillo med rosiner og oliven",
+  "slug": "picadillo-med-rosiner-og-oliven",
+  "description": "Kjøttdeig småkokt i tomatsaus med paprika, spisskummen og oregano, med rosiner og grønne oliven.",
+  "servings": 7,
+  "servingsRange": {
+    "min": 6,
+    "max": 8
+  },
+  "portions": {
+    "source": {
+      "text": "servings=6–8",
+      "range": {
+        "min": 6,
+        "max": 8
+      }
+    }
+  },
+  "totalTimeMinutes": 60,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kjottdeig",
+      "displayQuantity": 908,
+      "displayUnit": "g",
+      "canonicalQuantity": 908,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "kvernet",
+      "sourceLines": [
+        "2 pounds ground beef"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 59,
+      "displayUnit": "ml",
+      "canonicalQuantity": 59,
+      "canonicalUnit": "ml",
+      "note": "fordelt på to omganger",
+      "optional": false,
+      "sourceLines": [
+        "¼ cup olive oil, divided"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "mild og søt",
+      "optional": false,
+      "form": "i terninger",
+      "sourceLines": [
+        "1 cup diced Oso Sweet onions"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-paprika-gronn",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "i terninger",
+      "sourceLines": [
+        "1 green pepper, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "1 tablespoon chopped garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomatsaus",
+      "displayQuantity": 420,
+      "displayUnit": "g",
+      "canonicalQuantity": 420,
+      "canonicalUnit": "g",
+      "optional": false,
+      "condition": "hermetisert",
+      "sourceLines": [
+        "1 can (15 ounces) tomato sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-spisskummen",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "malt",
+      "sourceLines": [
+        "2 teaspoons ground cumin"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-oregano",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "tørket",
+      "sourceLines": [
+        "2 teaspoons dried oregano"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rosiner",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "½ cup raisins"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-oliven",
+      "displayQuantity": 119,
+      "displayUnit": "ml",
+      "canonicalQuantity": 119,
+      "canonicalUnit": "ml",
+      "note": "grønne, fylt med paprika",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "½ cup chopped pimento-stuffed green olives"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rodvinseddik",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "2 tablespoons red wine vinegar"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Salt and fresh ground black pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "form": "nykvernet",
+      "sourceLines": [
+        "Salt and fresh ground black pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokt-ris",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "optional": false,
+      "condition": "kokt",
+      "isGarnish": true,
+      "sourceLines": [
+        "steamed rice"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-kokebanan",
+      "unspecifiedQuantity": true,
+      "note": "til servering, moden",
+      "optional": false,
+      "form": "i skiver",
+      "condition": "stekt",
+      "isGarnish": true,
+      "sourceLines": [
+        "sautéed sliced ripe plantains"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-svarte-bonner",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "optional": false,
+      "isGarnish": true,
+      "sourceLines": [
+        "black beans"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Skjær løken og paprikaen i terninger, og hakk hvitløken og olivenene."
+  ],
+  "cookingSteps": [
+    "Brun kjøttdeigen i 2 ss av olivenoljen i en stor stekepanne på høy varme. Hell av fettet, og sett kjøttdeigen til side.",
+    "Stek løken, paprikaen og hvitløken lett brune i resten av olivenoljen i den samme pannen.",
+    "Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.",
+    "Skru ned varmen, og la sausen småkoke i 20 minutter til den har tyknet. Rør av og til.",
+    "Rør inn kjøttdeigen, rosinene og olivenene, og smak til med salt og pepper. Kok opp igjen, og la gryten småkoke i 10 minutter.",
+    "Stek kokebananen i skiver, og varm de svarte bønnene.",
+    "Server gryten over kokt ris, med kokebananen og de svarte bønnene ved siden av."
+  ],
+  "steps": [
+    "Skjær løken og paprikaen i terninger, og hakk hvitløken og olivenene.",
+    "Brun kjøttdeigen i 2 ss av olivenoljen i en stor stekepanne på høy varme. Hell av fettet, og sett kjøttdeigen til side.",
+    "Stek løken, paprikaen og hvitløken lett brune i resten av olivenoljen i den samme pannen.",
+    "Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.",
+    "Skru ned varmen, og la sausen småkoke i 20 minutter til den har tyknet. Rør av og til.",
+    "Rør inn kjøttdeigen, rosinene og olivenene, og smak til med salt og pepper. Kok opp igjen, og la gryten småkoke i 10 minutter.",
+    "Stek kokebananen i skiver, og varm de svarte bønnene.",
+    "Server gryten over kokt ris, med kokebananen og de svarte bønnene ved siden av."
+  ],
+  "source": {
+    "id": "srcmeta-picadillo-med-rosiner-og-oliven",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Cuban Picadillo",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Cuban_Picadillo",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2027-01-01T21:27:58.350Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [
+    "kubansk"
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-01T21:31:03.966Z",
+  "updatedAt": "2027-01-01T21:35:42.747Z"
+}

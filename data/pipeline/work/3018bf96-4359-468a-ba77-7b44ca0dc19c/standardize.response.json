@@ -1,0 +1,141 @@
+{
+  "id": "recipe-fiskesuppe-med-rokt-laks-og-potet",
+  "title": "Fiskesuppe med røkt laks og potet",
+  "slug": "fiskesuppe-med-rokt-laks-og-potet",
+  "description": "Melkebasert suppe på fiskekraft med røkt laks, gulrot, stangselleri og most potet som jevning.",
+  "servings": 10,
+  "ingredients": [
+    {
+      "ingredientId": "ing-rapsolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "eller druekjerneolje eller saflorolje",
+      "sourceLines": [
+        "2 tbsp grape seed/safflower/canola oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "sourceLines": [
+        "2 onions, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-stangselleri",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "countedUnit": "stilk",
+      "sourceLines": [
+        "4 celery stalks, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-gulrot",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "sourceLines": [
+        "2 carrots, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-estragon",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "sourceLines": [
+        "1 tsp dried tarragon"
+      ]
+    },
+    {
+      "ingredientId": "ing-potet",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "form": "kokt og most",
+      "sourceLines": [
+        "3 potatoes, boiled and smashed"
+      ]
+    },
+    {
+      "ingredientId": "ing-rokt-laks",
+      "displayQuantity": 224,
+      "displayUnit": "g",
+      "canonicalQuantity": 224,
+      "canonicalUnit": "g",
+      "form": "i små biter",
+      "sourceLines": [
+        "8 ounces smoked salmon, crumbled"
+      ]
+    },
+    {
+      "ingredientId": "ing-fiskekraft",
+      "displayQuantity": 1893,
+      "displayUnit": "ml",
+      "canonicalQuantity": 1893,
+      "canonicalUnit": "ml",
+      "note": "gjerne av laks",
+      "sourceLines": [
+        "½ gallon salmon/fish stock"
+      ]
+    },
+    {
+      "ingredientId": "ing-melk",
+      "displayQuantity": 1893,
+      "displayUnit": "ml",
+      "canonicalQuantity": 1893,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ gallon milk"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp black pepper"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Kok potetene møre, og mos dem.",
+    "Hakk løken, stangsellerien og gulrøttene, og del den røkte laksen i små biter."
+  ],
+  "cookingSteps": [
+    "Varm rapsoljen i en stor gryte på middels varme. Stek gulrot, løk og stangselleri under omrøring til løken er blank.",
+    "Ha i estragon og fiskekraft, og skrap løs det som sitter fast i bunnen.",
+    "Rør inn de moste potetene og den røkte laksen, og la suppen koke opp til den småkoker. Rør hele tiden.",
+    "Rør inn melken og pepperen, og server."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "suppe"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Kok potetene møre, og mos dem.",
+    "Hakk løken, stangsellerien og gulrøttene, og del den røkte laksen i små biter.",
+    "Varm rapsoljen i en stor gryte på middels varme. Stek gulrot, løk og stangselleri under omrøring til løken er blank.",
+    "Ha i estragon og fiskekraft, og skrap løs det som sitter fast i bunnen.",
+    "Rør inn de moste potetene og den røkte laksen, og la suppen koke opp til den småkoker. Rør hele tiden.",
+    "Rør inn melken og pepperen, og server."
+  ]
+}

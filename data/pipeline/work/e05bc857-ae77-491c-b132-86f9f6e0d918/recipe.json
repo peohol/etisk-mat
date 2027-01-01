@@ -1,0 +1,234 @@
+{
+  "id": "recipe-linseburgere-med-gulrot-og-persille",
+  "title": "Linseburgere med gulrot og persille",
+  "slug": "linseburgere-med-gulrot-og-persille",
+  "description": "Burgere av kokte, grovmoste linser med stekt gulrot og stangselleri, bundet med egg og brødsmuler.",
+  "servings": 4,
+  "servingsNotInSource": true,
+  "portions": {
+    "source": {}
+  },
+  "ingredients": [
+    {
+      "ingredientId": "ing-brune-linser",
+      "displayQuantity": 356,
+      "displayUnit": "ml",
+      "canonicalQuantity": 356,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "tørket",
+      "sourceLines": [
+        "1½ cups dried lentils, picked through"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-vann",
+      "displayQuantity": 948,
+      "displayQuantityMin": 711,
+      "displayUnit": "ml",
+      "canonicalQuantity": 948,
+      "canonicalUnit": "ml",
+      "note": "eller grønnsakskraft",
+      "optional": false,
+      "sourceLines": [
+        "3–4 cups water or vegetable stock"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlokssalt",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tbsp garlic salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-smor",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tbsp butter"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "middels til stor",
+      "optional": false,
+      "form": "i små terninger",
+      "sourceLines": [
+        "1 medium to large carrot, finely diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-stangselleri",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "stilk",
+      "optional": false,
+      "form": "i små terninger",
+      "sourceLines": [
+        "1 stalk celery, finely diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-torket-lok",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "finhakket",
+      "condition": "tørket",
+      "sourceLines": [
+        "2 tbsp minced onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-torket-persille",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "tørket",
+      "sourceLines": [
+        "4 tbsp dried parsley"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-worcestersaus",
+      "displayQuantity": 2,
+      "displayQuantityMin": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1–2 tbsp Worcestershire sauce"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-egg",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "optional": false,
+      "sourceLines": [
+        "2 whole eggs"
+      ]
+    },
+    {
+      "ingredientId": "ing-brodsmuler",
+      "displayQuantity": 237,
+      "displayQuantityMin": 59.3,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "start med litt, og ta mer ved behov",
+      "optional": false,
+      "sourceLines": [
+        "¼–1 cup plain or Italian bread crumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-hamburgerbrod",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "a bun"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
+    "Skjær gulroten og stangsellerien i små terninger."
+  ],
+  "cookingSteps": [
+    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem etter anvisningen på pakken, vanligvis 30–45 minutter.",
+    "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
+    "Stek gulroten og stangsellerien i smøret og olivenoljen på middels varme til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
+    "Bland linsene med grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+    "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
+    "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+    "Server burgerne i hamburgerbrød eller uten brød."
+  ],
+  "steps": [
+    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
+    "Skjær gulroten og stangsellerien i små terninger.",
+    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem etter anvisningen på pakken, vanligvis 30–45 minutter.",
+    "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
+    "Stek gulroten og stangsellerien i smøret og olivenoljen på middels varme til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
+    "Bland linsene med grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+    "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
+    "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+    "Server burgerne i hamburgerbrød eller uten brød."
+  ],
+  "source": {
+    "id": "srcmeta-linseburgere-med-gulrot-og-persille",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Lentil Burgers",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Lentil_Burgers",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2027-01-01T21:27:55.798Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-01T21:30:59.727Z",
+  "updatedAt": "2027-01-01T21:35:08.910Z"
+}

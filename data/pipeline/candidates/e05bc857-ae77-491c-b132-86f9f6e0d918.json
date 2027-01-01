@@ -1,0 +1,20 @@
+{
+  "id": "e05bc857-ae77-491c-b132-86f9f6e0d918",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil_Burgers",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentil_burgers",
+  "recipeId": "recipe-linseburgere-med-gulrot-og-persille",
+  "submissionId": "369f3a15-7ba4-5c04-9669-42a580a6d9e9",
+  "sourceTitle": "Cookbook:Lentil Burgers",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798838921779-b340e14f-f9b5-4794-a504-3ad234504ea2",
+    "run-1798839059742-b8e64dee-5a12-4c9d-9f7b-0c3687ef5b3f",
+    "run-1798839144919-9d3aef0d-6ce0-4364-8823-fa4f0a3e2e8d",
+    "run-1798839308907-3219d704-ff51-473c-aec2-991f13629605"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Hvitløkssalt, Tørket løk mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-01T21:27:55.798Z",
+  "statusChangedAt": "2027-01-01T21:36:34.003Z"
+}

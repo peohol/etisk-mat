@@ -1,0 +1,128 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-linser",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-brune-linser",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Hele, tørkede linser uten angitt type. Koketiden på 30–45 minutter passer brune eller grønne linser, ikke røde.",
+      "reviewFlags": [
+        "Kilden sier bare «lentils»"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlokssalt",
+      "decision": "create_new",
+      "proposedNameNb": "Hvitløkssalt",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Blanding av salt og hvitløk. Har langt mer salt enn hvitløkspulver, og er en egen vare."
+    },
+    {
+      "recipeIngredientId": "ing-smor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-stangselleri",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-stangselleri",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-torket-lok",
+      "decision": "create_new",
+      "proposedNameNb": "Tørket løk",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Tørket, hakket løk. Har mye mindre vann enn fersk løk, så den kan ikke kobles dit.",
+      "stateNormalization": "tørket",
+      "reviewFlags": [
+        "Kildens liste sier «minced onion», fremgangsmåten sier «dried onion»"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-persille",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-torket-persille",
+      "mergeConfidence": 1,
+      "mergeReason": "Tørket persille."
+    },
+    {
+      "recipeIngredientId": "ing-worcestersaus",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-worcestersaus",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-brodsmuler",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-brodsmuler",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Brødsmuler, vanlige eller med krydder."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hamburgerbrod",
+      "decision": "create_new",
+      "proposedNameNb": "Hamburgerbrød",
+      "categories": [
+        "korn"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Eget brødslag. Ikke samme vare som loff eller pitabrød.",
+      "aliasesToAdd": [
+        "burgerbrød"
+      ]
+    }
+  ]
+}

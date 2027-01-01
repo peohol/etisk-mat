@@ -1,0 +1,78 @@
+{
+  "id": "recipe-ovnsbakt-kylling-med-paprika-og-flote",
+  "title": "Ovnsbakt kylling med paprika og fløte",
+  "slug": "ovnsbakt-kylling-med-paprika-og-flote",
+  "description": "Kyllingfilet bakt i ildfast form med fløte, sitronsaft, paprikapulver og ost.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kyllingfilet",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "sourceLines": [
+        "2 boneless chicken breasts"
+      ]
+    },
+    {
+      "ingredientId": "ing-paprikapulver",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tablespoon paprika"
+      ]
+    },
+    {
+      "ingredientId": "ing-kaffeflote",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "4 tablespoons half and half"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitronsaft",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tablespoon lemon juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-smelteost",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "note": "eller en mild, halvfast ost av typen muenster",
+      "countedUnit": "skive",
+      "sourceLines": [
+        "3 slices of Provel (a brand of processed cheese product) or Muenster"
+      ]
+    }
+  ],
+  "preparationSteps": [],
+  "cookingSteps": [
+    "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
+    "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
+    "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
+  ]
+}

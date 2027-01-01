@@ -1,0 +1,53 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kveite",
+      "decision": "create_new",
+      "proposedNameNb": "Kveite",
+      "categories": [
+        "fisk_skalldyr"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Egen fiskeart som ikke finnes blant kandidatene.",
+      "stateNormalization": "rå"
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-timian",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-timian",
+      "mergeConfidence": 1,
+      "mergeReason": "Fersk timian."
+    },
+    {
+      "recipeIngredientId": "ing-sitron",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitron",
+      "mergeConfidence": 1,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-fiskekraft",
+      "decision": "create_new",
+      "proposedNameNb": "Fiskekraft",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kraft av fisk. Ikke samme vare som grønnsakskraft."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Svart pepper er vanlig pepper."
+    }
+  ]
+}

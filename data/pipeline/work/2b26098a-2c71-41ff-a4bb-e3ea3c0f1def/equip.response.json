@@ -113,12 +113,8 @@
       "id": "form",
       "order": 3,
       "kind": "prep",
-      "text": "Smør en ildfast form med litt olje.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 9
-        }
-      ],
+      "text": "Smør en ildfast form.",
+      "ingredientRefs": [],
       "equipment": [
         "ildfast form"
       ],

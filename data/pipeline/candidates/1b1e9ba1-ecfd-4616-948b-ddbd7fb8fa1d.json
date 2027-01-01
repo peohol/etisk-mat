@@ -1,6 +1,6 @@
 {
   "id": "1b1e9ba1-ecfd-4616-948b-ddbd7fb8fa1d",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chili_(Vegan)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chili_(vegan)",
@@ -17,8 +17,12 @@
     "d609a3c0-4f3d-45b0-be48-c876d65c06a3",
     "run-1798834833865-b2ac73f9-2088-4953-9a81-5bf3c849e836",
     "run-1798835002545-a3e9373a-60a2-437b-8193-3e2480147d35",
-    "run-1798835037877-570e119c-d2e2-4636-871c-d7a9590c858e"
+    "run-1798835037877-570e119c-d2e2-4636-871c-d7a9590c858e",
+    "c193309e-702b-4be0-9818-cb112ea0149b",
+    "run-1798839554339-a3f24fa3-dec4-47b1-9dcc-d3990c6579c9",
+    "run-1798839578907-edc586d2-885b-4a5f-8a69-9b3768d868e6",
+    "run-1798839587331-a945d461-422a-42a2-b8c3-d2ae4b080d89"
   ],
   "discoveredAt": "2027-01-01T18:48:36.387Z",
-  "statusChangedAt": "2027-01-01T20:23:58.052Z"
+  "statusChangedAt": "2027-01-01T21:39:47.627Z"
 }

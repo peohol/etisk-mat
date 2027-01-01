@@ -1,0 +1,24 @@
+{
+  "id": "ef70295b-c158-4249-add7-438d739c867c",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Sweet_and_Sour_Fish_Casserole",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:sweet_and_sour_fish_casserole",
+  "recipeId": "recipe-sursot-fiskeform-med-paprika-og-tomat",
+  "submissionId": "5e140c92-4547-54ac-b32f-7657c4c3cec4",
+  "sourceTitle": "Cookbook:Sweet and Sour Fish Casserole",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798839111646-b588af4e-8484-49f7-94a2-95d260800f35",
+    "run-1798839114454-7f0b2ce0-e6cc-4f3c-b4e4-828efdd18760",
+    "run-1798839151599-43fdbe90-0f86-43c8-81d6-503b5dfec472",
+    "run-1798839334316-0a7a0abd-13de-4141-8db8-b20657465b11",
+    "ccaf9157-2184-4e11-97a6-cb4e2cf4edd7",
+    "087f4ca3-ecc4-4e24-9d02-4047a67a0a53",
+    "run-1798839426301-783f5826-b448-48f6-87a2-2d16c23bf580",
+    "run-1798839486107-7eaa8f53-3241-4875-aa90-375699978bc9",
+    "run-1798839500727-a88320b2-a2cd-491d-947d-87322d1236b4"
+  ],
+  "discoveredAt": "2027-01-01T21:31:49.484Z",
+  "statusChangedAt": "2027-01-01T21:38:21.082Z"
+}
