@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MealComponent } from "./foodGroup";
 import { recipeCategoryIds } from "./recipeCategory";
 
 /**
@@ -126,17 +127,63 @@ export function dishWeightRange(parts: readonly DishWeightId[]): PortionRange | 
   };
 }
 
-/**
- * Det en hovedrett vanligvis spises med, når det ikke står i ingredienslisten. `foodId` er matvaren i Matvaretabellen som
- * energien regnes ut fra (`mealSideKcal`), `grams` én vanlig porsjon. Et nytt tilbehør er én linje her og en ny henting.
- */
+export interface MealSide {
+  label: string;
+  /** Én vanlig porsjon, slik den spises. */
+  grams: number;
+  /** Matvaren i Matvaretabellen som energien regnes ut fra når porsjonen kontrolleres (`servedWithKcal`). */
+  foodId: string;
+  /** Delen av måltidet tilbehøret fyller. Utelatt når det ikke fyller noen. */
+  component?: MealComponent;
+  /** Ingrediensen og grammene én porsjon lages av. Utelatt når tilbehøret ikke er én bestemt vare og derfor ikke kan regnes med. */
+  madeOf?: { ingredientId: string; grams: number };
+}
+
+/** Det en hovedrett vanligvis spises med, når det ikke står i ingredienslisten. Et nytt tilbehør er én rad her og en ny henting. */
 export const MEAL_SIDES = {
-  ris: { label: "ris", grams: 160, foodId: "05.289" },
-  poteter: { label: "poteter", grams: 170, foodId: "06.262" },
-  brod: { label: "brød", grams: 80, foodId: "05.342" },
-  gronnsaker: { label: "salat eller andre grønnsaker", grams: 100, foodId: "06.036" },
-  frukt: { label: "frukt", grams: 125, foodId: "06.757" },
+  ris: {
+    label: "ris",
+    grams: 160,
+    foodId: "05.289",
+    component: "mettende",
+    madeOf: { ingredientId: "ing-kokt-ris", grams: 55 },
+  },
+  poteter: {
+    label: "poteter",
+    grams: 170,
+    foodId: "06.262",
+    component: "mettende",
+    madeOf: { ingredientId: "ing-mvt-potet", grams: 170 },
+  },
+  brod: {
+    label: "brød",
+    grams: 80,
+    foodId: "05.342",
+    component: "mettende",
+    madeOf: { ingredientId: "ing-mvt-loff", grams: 80 },
+  },
+  gulrot: {
+    label: "revet gulrot",
+    grams: 100,
+    foodId: "06.036",
+    component: "gronnsaker",
+    madeOf: { ingredientId: "ing-mvt-gulrot", grams: 100 },
+  },
+  kal: {
+    label: "revet kål",
+    grams: 100,
+    foodId: "06.037",
+    component: "gronnsaker",
+    madeOf: { ingredientId: "ing-mvt-hodekal", grams: 100 },
+  },
+  gronnsaker: {
+    label: "salat eller andre grønnsaker",
+    grams: 100,
+    foodId: "06.036",
+    component: "gronnsaker",
+  },
+  frukt: { label: "frukt", grams: 125, foodId: "06.757", component: "gronnsaker" },
   sott_palegg: { label: "sirup, syltetøy eller bær", grams: 30, foodId: "09.015" },
-} as const satisfies Record<string, { label: string; grams: number; foodId: string }>;
+} as const satisfies Record<string, MealSide>;
 export type MealSideId = keyof typeof MEAL_SIDES;
 export const MealSideId = z.enum(Object.keys(MEAL_SIDES) as [MealSideId, ...MealSideId[]]);

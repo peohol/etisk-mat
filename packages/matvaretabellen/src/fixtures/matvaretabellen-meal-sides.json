@@ -3,7 +3,7 @@
     "sourceRecordId": "src-matvaretabellen",
     "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2026-12-31T23:22:14.798Z"
+    "retrievedAt": "2027-01-01T11:40:26.058Z"
   },
   "foods": {
     "05.289": {
@@ -27,6 +27,14 @@
       "calories": {
         "sourceId": "MI0115",
         "quantity": 25,
+        "unit": "kcal"
+      }
+    },
+    "06.037": {
+      "foodName": "Hodekål, norsk, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 27,
         "unit": "kcal"
       }
     },
