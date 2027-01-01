@@ -25,7 +25,10 @@ Valgt i utviklingen:
 - **Ønskene er krav.** Går de ikke opp, sier appen det og viser lettelser den har prøvd. Den endrer aldri et ønske selv.
 - **«Høyst 30 minutter» prøves mot den lengste tiden i anslaget.** Retter som bare kanskje holder, foreslås ikke, men nevnes når det ikke går.
 - **En rett som har eller kan ha noe brukeren unngår, foreslås ikke og nevnes ikke.** Kan ikke matprofilen leses, kommer det ikke noe forslag.
-- **Ingenting lagres før brukeren legger forslaget inn.** Da prøves dagene på nytt, og alt legges inn eller ingenting. Det kan angres samlet.
+- **Et fast kosthold følger med.** Har brukeren lagret «Vegetar» eller «Vegansk» som filter, er det valgt fra start, synlig blant ønskene.
+  Appen foreslår aldri å gi slipp på det.
+- **Ingenting lagres før brukeren legger forslaget inn.** Da prøves dagene på nytt, og alt legges inn eller ingenting. Det kan
+  angres samlet. Har en annen enhet lagt inn noe i samme øyeblikk, oppdages det rett etterpå, og forslaget tas ut igjen.
 - **Det som alt står i kalenderen, endres ikke.** De siste fire ukene teller med, så man ikke får det samme igjen med en gang.
 - **Middag er hovedretter som er merket som middag,** til [reglene for hele måltider](../plans/hele-maltider.md) er avgjort.
 

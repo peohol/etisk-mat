@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { MenuRequirement } from "@etisk-mat/domain";
+import { RecipeDiet, type MenuRequirement } from "@etisk-mat/domain";
 import type { Relaxation } from "@etisk-mat/menu-engine";
 
 /* Det brukeren kan be om når appen foreslår middager. Det man unngår, hentes fra matprofilen og velges ikke her. */
@@ -16,7 +16,9 @@ export const MenuWishes = z
     priority: Priority.default("balansert"),
     /** Høyeste samlede tid i minutter, prøvd mot den lengste tiden i anslaget. Null er ingen grense. */
     maxMinutes: z.number().int().positive().max(1440).nullable().default(null),
-    /** Minst så mange av de foreslåtte middagene skal være vegetariske. */
+    /** Kostholdet alle de foreslåtte middagene skal passe til. Starter som det faste filteret brukeren har lagret. */
+    diet: RecipeDiet.nullable().default(null),
+    /** Minst så mange av de foreslåtte middagene skal være vegetariske. Brukes når `diet` ikke er valgt. */
     vegetarian: z.number().int().min(0).max(MAX_PROPOSED_DAYS).default(0),
     /** Samme rett kan komme flere ganger. */
     repeats: z.boolean().default(false),
@@ -27,12 +29,12 @@ export const NO_WISHES: MenuWishes = MenuWishes.parse({});
 
 interface WishRequirement {
   requirement: MenuRequirement;
-  /** Ønskene når kravet lettes til dette, eller faller bort. */
-  eased: (becomes: MenuRequirement | undefined) => MenuWishes;
+  /** Ønskene når kravet lettes til dette, eller faller bort. Utelatt når vi aldri foreslår å gi slipp på det. */
+  eased?: (becomes: MenuRequirement | undefined) => MenuWishes;
 }
 
 export function wishRequirements(wishes: MenuWishes): WishRequirement[] {
-  const { maxMinutes, vegetarian, repeats } = wishes;
+  const { maxMinutes, diet, vegetarian, repeats } = wishes;
   return [
     ...(maxMinutes === null
       ? []
@@ -45,7 +47,8 @@ export function wishRequirements(wishes: MenuWishes): WishRequirement[] {
             }),
           },
         ]),
-    ...(vegetarian === 0
+    ...(diet === null ? [] : [{ requirement: { kind: "diet", level: "krav", diet } as const }]),
+    ...(vegetarian === 0 || diet !== null
       ? []
       : [
           {
@@ -98,7 +101,7 @@ export function easedWishes(
   const own = wishRequirements(wishes);
   return relaxations.flatMap(({ requirement, becomes }) => {
     const wish = own[requirement - offset];
-    if (!wish) return [];
+    if (!wish?.eased) return [];
     const eased = wish.eased(becomes);
     return [{ label: easedLabel(wishes, eased), wishes: eased }];
   });

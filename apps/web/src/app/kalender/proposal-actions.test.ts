@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, defaultUserPreferences, type PlannedDish } from "@etisk-mat/domain";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
@@ -84,6 +85,11 @@ describe("å be om et forslag", () => {
     expect((await proposed()).map(({ recipeId }) => recipeId)).not.toContain(first!.recipeId);
   });
 
+  it("sier fra når en beholdt rett er borte, i stedet for å gi en dag mindre", async () => {
+    const keep = [{ date: TODAY, recipeId: "skjult-rett" }];
+    expect(await proposeDinners({ ...ask, keep })).toEqual({ error: expect.any(String) });
+  });
+
   it("avviser dager som er passert, og for mange dager", async () => {
     const wrong = { error: expect.any(String) };
     expect(await proposeDinners({ ...ask, dates: [addDays(TODAY, -1)] })).toEqual(wrong);
@@ -110,10 +116,29 @@ describe("å legge forslaget i kalenderen", () => {
     expect(await undoProposal(added)).toEqual({ error: expect.any(String) });
   });
 
-  it("avviser et foreldet forslag", async () => {
+  it("tar forslaget ut igjen når en annen enhet la inn noe akkurat da", async () => {
+    const dinners = await proposed();
+    const added = dinners.map((dinner, index) => ({
+      ...dinner,
+      id: `00000000-0000-4000-8000-00000000000${index}`,
+    }));
+    calendar.addAll.mockResolvedValue({ outcome: "done", added });
+    calendar.between
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        ...added.map((mine) => ({ ...dish(mine.date, mine.recipeId), id: mine.id })),
+        dish(TOMORROW, "recipe-falafel"),
+      ]);
+    expect(await addProposal(dinners)).toEqual({ error: expect.any(String) });
+    expect(calendar.remove.mock.calls).toEqual(added.map((mine) => [mine]));
+  });
+
+  it("avviser et foreldet forslag, og oppdaterer siden så de ledige dagene stemmer", async () => {
     const dinners = await proposed();
     calendar.between.mockResolvedValue([dish(TOMORROW, "recipe-falafel")]);
     expect(await addProposal(dinners)).toEqual({ error: expect.any(String) });
+    expect(revalidatePath).toHaveBeenCalledWith("/kalender");
+    expect(await proposeDinners(ask)).toEqual({ error: expect.any(String) });
     calendar.between.mockResolvedValue([]);
     expect(await addProposal([{ date: TODAY, recipeId: "skjult-rett" }])).toEqual({
       error: expect.any(String),

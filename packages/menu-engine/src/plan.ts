@@ -327,9 +327,14 @@ function milder(requirement: MenuRequirement, days: number): (MenuRequirement | 
       return [];
     case "total_time":
     case "active_time":
-      return MINUTE_STEPS.filter((minutes) => minutes > requirement.maxMinutes).map(
-        (maxMinutes) => ({ ...requirement, maxMinutes }),
-      );
+      // Er tiden ukjent for mange retter, hjelper det ikke å øke grensen, bare å fjerne den.
+      return [
+        ...MINUTE_STEPS.filter((minutes) => minutes > requirement.maxMinutes).map((maxMinutes) => ({
+          ...requirement,
+          maxMinutes,
+        })),
+        undefined,
+      ];
     case "min_score":
       return range(1, Math.floor(requirement.value / 10), 1).map((steps) => ({
         ...requirement,

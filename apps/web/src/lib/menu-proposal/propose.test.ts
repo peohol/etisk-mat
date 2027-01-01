@@ -137,6 +137,32 @@ describe("det brukeren unngår og ønsker", () => {
   });
 });
 
+describe("fast kosthold og ukjent tid", () => {
+  it("holder kostholdet i alle middagene, og foreslår aldri å gi slipp på det", () => {
+    for (const diet of ["vegetarisk", "vegansk"] as const) {
+      const wishes = { ...NO_WISHES, diet };
+      const fits = diet === "vegansk" ? ["vegansk"] : ["vegansk", "vegetarisk"];
+      for (const { recipeId } of dinnersOf(propose({ wishes, dates: datesFrom(MONDAY, 3) })))
+        expect(fits).toContain(byId.get(recipeId)!.diet);
+      const meat = recipes.filter((view) => !fits.includes(view.diet ?? ""));
+      expect(propose({ wishes, recipes: meat })).toMatchObject({ status: "ingen", eased: [] });
+    }
+  });
+
+  it("tilbyr å fjerne tidsgrensen når tiden er ukjent for de fleste rettene", () => {
+    const wishes = { ...NO_WISHES, maxMinutes: 30 };
+    const untimed = recipes.map((view) => ({
+      ...view,
+      totalTimeMinutes: undefined,
+      menuFacts: undefined,
+    }));
+    expect(propose({ wishes, recipes: untimed })).toMatchObject({
+      status: "ingen",
+      eased: [{ label: "Fjern tidsgrensen", wishes: NO_WISHES }],
+    });
+  });
+});
+
 describe("hvor god en middag er", () => {
   it("er «Mest for pengene» avrundet til nærmeste 5, også når salt mangler pris", () => {
     const view = byId.get(idOf("rod-linsesuppe"))!;

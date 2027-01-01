@@ -1,7 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { addDays, canPlanOn, DEFAULT_MEAL, SeenDish, type IsoDate } from "@etisk-mat/domain";
+import {
+  addDays,
+  canPlanOn,
+  DEFAULT_MEAL,
+  SeenDish,
+  type IsoDate,
+  type PlannedDish,
+} from "@etisk-mat/domain";
 import { z } from "zod";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
@@ -31,7 +38,7 @@ const UNAVAILABLE = "Forslagene er ikke tilgjengelige akkurat nå. Prøv igjen s
 const INVALID = "Noe stemte ikke. Last siden på nytt og prøv igjen.";
 const FAILED = "Det gikk ikke. Prøv igjen.";
 const CHANGED =
-  "Kalenderen eller oppskriftene er endret i mellomtiden. Lukk vinduet, se over dagene og be om et nytt forslag.";
+  "Kalenderen eller oppskriftene er endret i mellomtiden. Trykk «Endre ønsker», se over dagene og be om et nytt forslag.";
 
 /** Så langt tilbake det teller at man nylig har hatt en rett. */
 const HISTORY_DAYS = 28;
@@ -56,6 +63,28 @@ const canPlanAll = (dates: readonly IsoDate[]): boolean => {
   return dates.every((date) => canPlanOn(date, today));
 };
 
+/** Også når det ikke gikk: da er det siden som er utdatert. */
+function refresh(): void {
+  revalidatePath("/");
+  revalidatePath("/kalender");
+}
+
+/** Har en av dagene en middag som ikke er `ours`? Rester regnes ikke med. */
+const isTaken = (
+  planned: readonly PlannedDish[],
+  dates: readonly IsoDate[],
+  ours: readonly SeenDish[] = [],
+): boolean =>
+  planned.some(
+    ({ id, date, leftoversOf }) =>
+      leftoversOf === null && dates.includes(date) && !ours.some((dish) => dish.id === id),
+  );
+
+function changed(): CalendarResult {
+  refresh();
+  return { error: CHANGED };
+}
+
 export async function proposeDinners(input: ProposalRequest): Promise<ProposalResult> {
   const request = ProposalRequest.safeParse(input);
   if (!request.success || !canPlanAll(request.data.dates)) return { error: INVALID };
@@ -71,6 +100,9 @@ export async function proposeDinners(input: ProposalRequest): Promise<ProposalRe
     ]);
     // Uten matprofilen vet vi ikke hva brukeren unngår, og da foreslår vi ingenting.
     if (!preferences) return { error: UNAVAILABLE };
+    const visible = new Set(recipes.map(({ id }) => id));
+    if (isTaken(planned, dates) || keep.some(({ recipeId }) => !visible.has(recipeId)))
+      return changed();
     const names = new Map(
       ingredients.map(({ id, canonicalName }): [string, string] => [id, canonicalName]),
     );
@@ -105,17 +137,19 @@ export async function addProposal(input: AcceptedDinners): Promise<AcceptResult>
       loadVisibleRecipeViews(),
     ]);
     const visible = new Set(recipes.map(({ id }) => id));
-    const taken = new Set(
-      planned.flatMap(({ date, leftoversOf }) => (leftoversOf === null ? [date] : [])),
-    );
-    if (dinners.data.some(({ date, recipeId }) => taken.has(date) || !visible.has(recipeId)))
-      return { error: CHANGED };
+    if (isTaken(planned, dates) || dinners.data.some(({ recipeId }) => !visible.has(recipeId)))
+      return changed();
     const { outcome, added } = await calendar.addAll(
       dinners.data.map((dinner) => ({ ...dinner, meal: DEFAULT_MEAL })),
     );
-    revalidatePath("/");
-    revalidatePath("/kalender");
-    return outcome === "done" ? { added } : { error: CHANGED };
+    if (outcome !== "done") return changed();
+    // En annen enhet kan ha lagt inn noe akkurat da. Da tas forslaget ut igjen, så brukeren aldri får to middager uvitende.
+    if (isTaken(await calendar.between(dates[0]!, dates.at(-1)!), dates, added)) {
+      await Promise.all(added.map((dish) => calendar.remove(dish)));
+      return changed();
+    }
+    refresh();
+    return { added };
   });
 }
 
@@ -125,8 +159,7 @@ export async function undoProposal(input: SeenDish[]): Promise<CalendarResult> {
   if (!added.success) return { error: INVALID };
   return withCalendar(async (calendar) => {
     const outcomes = await Promise.all(added.data.map((dish) => calendar.remove(dish)));
-    revalidatePath("/");
-    revalidatePath("/kalender");
+    refresh();
     return outcomes.every((outcome) => outcome === "done")
       ? {}
       : { error: "Noen av middagene er endret siden, og ble stående." };

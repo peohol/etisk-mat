@@ -104,6 +104,7 @@ async function Days({
             (date) => canPlanOn(date, today) && !planned.some((dish) => dish.date === date),
           )}
           today={today}
+          savedDiet={preferences?.recipeFilters.diet ?? null}
         />
       ) : null}
       <CalendarWeek first={first} days={DAYS_SHOWN} today={today} dishes={dishes} />

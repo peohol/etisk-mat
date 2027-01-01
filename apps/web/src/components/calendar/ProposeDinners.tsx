@@ -6,6 +6,7 @@ import { Icon, Sheet } from "@etisk-mat/ui";
 import { addProposal, proposeDinners, undoProposal } from "@/app/kalender/proposal-actions";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { Stepper } from "@/components/Stepper";
+import { DIET_OPTIONS } from "@/lib/recipe-list";
 import { relativeDay } from "@/lib/meal-calendar/dates";
 import type { MenuProposal } from "@/lib/menu-proposal/propose";
 import { upperFirst, wordList } from "@/lib/text";
@@ -31,20 +32,29 @@ const dinnerCount = (count: number) => `${count} ${count === 1 ? "middag" : "mid
 export function ProposeDinners({
   emptyDays,
   today,
+  savedDiet,
 }: {
   /** Dagene i uka som vises, som ikke har noen middag ennå. */
   emptyDays: readonly IsoDate[];
   today: IsoDate;
+  /** Kostholdet brukeren har som fast filter. */
+  savedDiet: MenuWishes["diet"];
 }) {
   const [open, setOpen] = useState(false);
-  if (emptyDays.length === 0) return null;
+  // Blir den siste dagen opptatt mens arket er åpent, skal brukeren fortsatt få se beskjeden.
+  if (emptyDays.length === 0 && !open) return null;
   return (
     <div className="emd-propose">
       <button type="button" className="em-btn em-btn--primary" onClick={() => setOpen(true)}>
         <Icon name="utensils" size={16} /> Foreslå middager
       </button>
       {open ? (
-        <ProposalSheet emptyDays={emptyDays} today={today} onClose={() => setOpen(false)} />
+        <ProposalSheet
+          emptyDays={emptyDays}
+          today={today}
+          savedDiet={savedDiet}
+          onClose={() => setOpen(false)}
+        />
       ) : null}
     </div>
   );
@@ -53,16 +63,18 @@ export function ProposeDinners({
 function ProposalSheet({
   emptyDays,
   today,
+  savedDiet,
   onClose,
 }: {
   emptyDays: readonly IsoDate[];
   today: IsoDate;
+  savedDiet: MenuWishes["diet"];
   onClose: () => void;
 }) {
   const announce = useAnnounce();
   const { pending, error, run, clearError } = useCalendarAction();
   const [dates, setDates] = useState<readonly IsoDate[]>(emptyDays);
-  const [wishes, setWishes] = useState<MenuWishes>(NO_WISHES);
+  const [wishes, setWishes] = useState<MenuWishes>({ ...NO_WISHES, diet: savedDiet });
   const [proposal, setProposal] = useState<MenuProposal | null>(null);
   const [declined, setDeclined] = useState<readonly string[]>([]);
   /** Dagen som byttes, og det som gjorde at den ikke lot seg bytte. */
@@ -70,7 +82,8 @@ function ProposalSheet({
   const [stuck, setStuck] = useState<IsoDate | null>(null);
 
   const change = (next: Partial<MenuWishes>) => setWishes({ ...wishes, ...next });
-  const chosen = [...dates].sort();
+  // En dag som har fått middag i mellomtiden, er ikke lenger med.
+  const chosen = emptyDays.filter((date) => dates.includes(date));
   const vegetarian = Math.min(wishes.vegetarian, chosen.length);
 
   function propose(asked: MenuWishes) {
@@ -178,7 +191,8 @@ function ProposalSheet({
         </div>
       }
     >
-      <div className="emd-wishes" aria-busy={pending}>
+      {/* Låst mens vi leter, så svaret alltid gjelder det som står her. */}
+      <fieldset className="emd-wishes" disabled={pending} aria-busy={pending}>
         {proposal ? <NoProposal proposal={proposal} pending={pending} onTry={propose} /> : null}
         <Choices
           legend="Dager uten middag"
@@ -209,22 +223,29 @@ function ProposalSheet({
           }))}
           onPick={(maxMinutes) => change({ maxMinutes })}
         />
-        <div className="emd-portions__row">
-          <span className="emd-choice__name">Vegetarmiddager, minst</span>
-          <Stepper
-            text={String(vegetarian)}
-            value={vegetarian}
-            min={0}
-            max={chosen.length}
-            labels={{ fewer: "Færre vegetarmiddager", more: "Flere vegetarmiddager" }}
-            onChange={(count) => change({ vegetarian: count })}
-          />
-        </div>
+        <Choices
+          legend="Hva slags mat?"
+          options={DIET_OPTIONS.map(([id, label]) => ({ id, label, on: wishes.diet === id }))}
+          onPick={(diet) => change({ diet })}
+        />
+        {wishes.diet === null ? (
+          <div className="emd-portions__row">
+            <span className="emd-choice__name">Vegetarmiddager, minst</span>
+            <Stepper
+              text={String(vegetarian)}
+              value={vegetarian}
+              min={0}
+              max={chosen.length}
+              labels={{ fewer: "Færre vegetarmiddager", more: "Flere vegetarmiddager" }}
+              onChange={(count) => change({ vegetarian: count })}
+            />
+          </div>
+        ) : null}
         <p className="em-faint">
           Retter som har eller kan ha noe du unngår, blir ikke foreslått. Det samme gjelder retter
           du har valgt «Ikke foreslå igjen» for.
         </p>
-      </div>
+      </fieldset>
     </Sheet>
   );
 }
