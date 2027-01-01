@@ -41,6 +41,8 @@ fra 2015. Kilden oppgir ingen minstemengder per måltid, så grensene under er v
 | **Protein** | Fisk, kjøtt, egg, ost og annet meieri, bønner, linser, kikerter [K]. Vi regner tofu og annen soya med [S] | Minst én slik kilde, og minst 10 % av energien fra protein |
 | **Grønnsaker** | Grønnsaker, frukt og bær. Poteter og belgvekster teller i gruppene over, ikke her [K] | Minst 75 g, tre fjerdedeler av [Helsedirektoratets porsjon](https://www.helsedirektoratet.no/retningslinjer/mat-og-maltider-i-barnehagen/anbefalinger-for-mat-og-maltider-i-barnehagen/barnehagen-bor-servere-gronnsaker-og-frukt-eller-baer-hver-dag) på 100 g |
 
+**Grønne erter,** friske eller frosne, regner vi som grønnsak [S]. Proteinet i dem teller med i de 10 prosentene. Tørkede erter er belgvekster.
+
 10 % er nedre ende av appens [dagsreferanse](../scoring/reference-intake-1.1.0.md) (10–20 %). Den gjelder kostholdet, ikke ett måltid, så
 bruken her er skjønn.
 
@@ -54,9 +56,9 @@ bruken her er skjønn.
 **Slik brukes det**
 
 1. **`completeFor` avgjør fortsatt om retten serveres alene [V].** Det handler om hvordan retten spises, ikke om den er næringsrik.
-2. **Hel uten stivelse [V].** En rett uten ris, poteter, brød eller lignende kan være en hel middag når den, gjerne med de anbefalte grønnsakene, har minst 400 kcal,
-   veier minst 300 g ferdig (begge fra [porsjonsreferansene](../scoring/portion-reference-1.0.0.md)), har minst 10 % av energien fra protein og minst 75 g grønnsaker [S].
-   Da settes middag i `completeFor`, og appen skal ikke si at noe mettende mangler.
+2. **Hel uten stivelse [V].** En rett uten ris, poteter, brød eller lignende kan være en hel middag. Retten selv må ha minst 400 kcal og veie minst 300 g ferdig
+   (nedre grenser i [porsjonsreferansene](../scoring/portion-reference-1.0.0.md)). Protein (10 % av energien) og grønnsaker (75 g) kan komme fra det anbefalte tilbehøret [S].
+   Trengs grønnsakene for å nå energien eller vekten, hører de til det som må til. Er retten hel, settes middag i `completeFor`, og appen skal ikke si at noe mettende mangler.
 3. **Ellers må noe mettende til.** Har retten litt fra før, men under 400 kcal, fylles det opp til én vanlig porsjon.
 4. **Lite grønnsaker:** appen legger til grønnsaker som standard. Retten er fortsatt en middag uten.
 5. **Lite protein:** velg først et tilbehør som løser begge deler, som erter. Ellers kan bønner, linser, kikerter eller tofu foreslås når det passer i retten.
@@ -64,7 +66,7 @@ bruken her er skjønn.
 6. **Grensene er veiledende.** Agenten kan fravike dem med en begrunnelse, og kontrolløren vurderer den.
 7. **Ukjent er ikke «mangler».** Kan delene ikke regnes ut, står det «ikke vurdert».
 
-Sprø laks med panko viser punkt 2: Med brokkoli har den 535 kcal, men bare rundt 265 g mat. Da må poteter til.
+Sprø laks med panko viser punkt 2: Den har 509 kcal, men bare rundt 165 g mat. Da må poteter til.
 
 Reglene gjelder middag først. De kan brukes på lunsj. Osteomeletten er vedtatt som hel lunsj uten noe mettende. Frokost og kveldsmat følger bare `completeFor`.
 
@@ -95,7 +97,8 @@ og arbeid. For grønnsaker betyr det i praksis:
 **Alltid**
 
 - Bare det som mangler, og høyst ett tilbehør per del.
-- Én vanlig porsjon per person: 55 g tørr ris (160 g kokt), 75 g tørr pasta (195 g kokt), 170 g poteter, 80 g brød, ett pitabrød på 75 g eller 100 g grønnsaker.
+- Én vanlig porsjon per person: 55 g tørr ris (160 g kokt), 170 g poteter, 80 g brød eller 100 g grønnsaker [V], 75 g tørr pasta (195 g kokt, Matvaretabellens porsjon,
+  etter [ADR 0184](../adr/0184-linjer-uten-mengde-etter-regel.md) punkt 8) [V], eller ett pitabrød på 75 g (vekten fra Matvaretabellen, antallet er skjønn) [S].
   **Halv porsjon grønnsaker** når retten alt har minst 50 g [S].
 - Tilbehøret må tåle de samme kravene som retten. Allergener i én del gjelder hele måltidet.
 - Med tilbehøret skal middagen være innenfor 400–800 kcal [V]. Retter som alt er vurdert som hele og har et godtatt avvik, får ikke noe lagt til for energiens skyld.
@@ -228,7 +231,7 @@ Grensene regnes ikke som ferdige før de er prøvd på retter de ikke ble laget 
    løses med en begrunnelse på retten.
 4. **Etter ti retter** skrives resultatet her, og grensene foreslås som ferdige eller endret.
 
-**Første prøve, 01.01.2027.** To middagsretter ligger i filene uten å være på nettstedet, og var ikke med da grensene ble laget:
+**Et forsøk, 01.01.2027.** Dette teller ikke blant de ti, for vurderingen ble ikke gjort før kodens svar var lest. To middagsretter ligger i filene uten å være på nettstedet, og var ikke med da grensene ble laget:
 
 | Rett | Koden sier | Vår vurdering |
 |---|---|---|
@@ -245,7 +248,7 @@ Grensene regnes ikke som ferdige før de er prøvd på retter de ikke ble laget 
 | Nye tilbehør som kan regnes med (under) | Dev legger dem inn | Gjenstår |
 | Legge tilbehøret i del 4 inn på rettene | Kunnskap | Når datafeltet er klart |
 | Mulighet for å opprette en ingrediens som bare brukes som tilbehør, så grovt brød og rødkål kan få tall | Dev | Gjenstår. Nye ingredienser kommer i dag bare fra oppskrifter |
-| Prøve grensene på nye oppskrifter | Kunnskap | I gang, 2 av ca. 12 |
+| Prøve grensene på nye oppskrifter | Kunnskap | Ikke startet, 0 av 10 |
 | Mengde eller andel i skårene, [#1050](https://github.com/peohol/etisk-mat/issues/1050) | Kunnskap | Senere |
 
 **Nye tilbehør som trengs.** Ris, poteter, brød, revet gulrot og revet kål finnes fra før. Grønnsaker veies rå, og matvaren er den ingrediensen selv bruker.

@@ -56,7 +56,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 7, bygget, men slått av: «Foreslå middager» i kalenderen
             ([ADR 20270101-grm3](docs/adr/20270101-grm3-foresla-middager-bruker-regelen-fra-mest-for-pengene.md))
       - [x] Brukeren kan laste ned dataene sine og slette måltidshistorikken på kontosiden
-      - [ ] Slå på «Foreslå middager» når Peder har avgjort vekter og variasjon
+      - [ ] Slå på «Foreslå middager» når Peder har avgjort vekter og variasjon, og tilbehøret er med i rangeringen
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
       - [ ] Menyforslag: beskjed om lite protein (reglene er klare: docs/plans/hele-maltider.md, del 1)
       - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
