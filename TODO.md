@@ -442,7 +442,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [ ] Kunnskap: rekkefølge på ti pilotretter.
   - [x] Pause, justering og tydelig beskjed på hver timer.
   - [x] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
-  - [ ] Vurdere nytten i piloten før resten av oppskriftene.
+  - [x] Vurdere nytten i piloten før resten av oppskriftene.
+  - [ ] Kunnskap: rekkefølge på åtte retter til med ventetid å bruke (se ADR-en).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk
