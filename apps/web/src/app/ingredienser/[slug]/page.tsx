@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB, massValueOf } from "@etisk-mat/domain";
-import type { EvidenceValueUnit, Ingredient, Score } from "@etisk-mat/domain";
+import type {
+  EvidenceValueUnit,
+  Ingredient,
+  IngredientGapDimension,
+  Score,
+} from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
   formatReferencePercent,
@@ -30,6 +35,7 @@ import {
 import { fmtDate, fmtSsbMonth } from "@/lib/format-date";
 import { formatNok, priceEstimateLabel, unadjustedPriceText } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
+import { notApplicableText } from "@/lib/not-applicable-text";
 import { servingsLabel } from "@/lib/format-servings";
 import {
   isKnownIngredient,
@@ -41,6 +47,7 @@ import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
+import { loadClosedGapReasons } from "@/lib/supabase/gap-not-applicable";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactNotes, type MassFactNote } from "@/data/ingredient-mass-provenance";
@@ -239,9 +246,23 @@ async function usedInRecipes(ingredientId: string) {
   return recipesUsingIngredient(ingredientId, await publishedRecipeViews());
 }
 
-function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }) {
+/** Et område som er avklart og godkjent som «ikke aktuelt» (ADR 0178). Aldri vist som 0 eller som mangel. */
+function NotApplicable({ text }: { text: string }) {
+  return <EmptyInline icon="info" title="Ikke aktuelt" text={text} />;
+}
+
+function NutritionEvidence({
+  evidence,
+  notApplicable,
+}: {
+  evidence: NutritionEvidenceDetail[];
+  /** Grunnen når området er «ikke aktuelt». Brukes bare når tallene mangler. */
+  notApplicable: string | undefined;
+}) {
   if (evidence.length === 0) {
-    return (
+    return notApplicable ? (
+      <NotApplicable text={notApplicable} />
+    ) : (
       <EmptyInline
         icon="missing"
         title="Ingen næringsdata ennå"
@@ -341,6 +362,7 @@ function DimensionScoreSection({
   sources,
   footerText,
   missingText,
+  notApplicable,
   footer,
 }: {
   title: string;
@@ -350,9 +372,19 @@ function DimensionScoreSection({
   footerText: string;
   /** Vises når skår mangler (ærlig «Ikke vurdert»-tilstand, ADR 0093/0094). */
   missingText: string;
+  /** Grunnen når området er «ikke aktuelt». Brukes bare når skåren mangler. */
+  notApplicable: string | undefined;
   /** Valgfri embedd (f.eks. admin «fyll hull»-modul) nederst i kortet. */
   footer?: ReactNode;
 }) {
+  if (!score && notApplicable) {
+    return (
+      <Section title={title}>
+        <NotApplicable text={notApplicable} />
+        {footer}
+      </Section>
+    );
+  }
   return (
     <Section title={title}>
       <ScoreRow dimension={dimension} score={score ?? undefined} />
@@ -548,6 +580,13 @@ export default async function IngredientDetailPage({
       ? priceExpansion.storedByIngredientId.get(ingredient.id)?.sourcePriceDate
       : null;
   const hasPriceBand = price != null && price.nokPerKgLow != null && price.nokPerKgHigh != null;
+  // Områdene som er godkjent som «ikke aktuelt» (ADR 0178). Teksten brukes bare der tallet mangler.
+  const closedReasons = await loadClosedGapReasons(ingredient.id);
+  const notApplicable = (dimension: IngredientGapDimension): string | undefined => {
+    const reason = closedReasons[dimension];
+    return reason && notApplicableText(dimension, reason);
+  };
+  const priceNotApplicable = notApplicable("price");
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
 
@@ -577,12 +616,19 @@ export default async function IngredientDetailPage({
   // Etikettene på bildet, eller under navnet når ingrediensen ikke har bilde.
   const labels = (
     <>
-      <Chip
-        kind={evidence.length > 0 ? "good" : "missing"}
-        icon={evidence.length > 0 ? "check" : "missing"}
-      >
-        {evidence.length > 0 ? "God dekning" : "Mangler næringsdata"}
-      </Chip>
+      {evidence.length > 0 ? (
+        <Chip kind="good" icon="check">
+          God dekning
+        </Chip>
+      ) : notApplicable("nutrition") ? (
+        <Chip kind="neutral" icon="info">
+          Næring ikke aktuelt
+        </Chip>
+      ) : (
+        <Chip kind="missing" icon="missing">
+          Mangler næringsdata
+        </Chip>
+      )}
       {ingredient.densityGramPerMl ? (
         <Chip kind="neutral" icon="info">
           {densityText(ingredient.densityGramPerMl)}
@@ -680,7 +726,7 @@ export default async function IngredientDetailPage({
                 (absolutt mengde og % av anbefalt daglig inntak)
               </p>
             ) : null}
-            <NutritionEvidence evidence={evidence} />
+            <NutritionEvidence evidence={evidence} notApplicable={notApplicable("nutrition")} />
             {evidence.length > 0 ? (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
                 {nutritionSources.map((source) => (
@@ -718,6 +764,7 @@ export default async function IngredientDetailPage({
             sources={environmentSources}
             footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
             missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
+            notApplicable={notApplicable("environment")}
             footer={
               environmentFilledByAgent ? (
                 <AgentFillRemovalModule
@@ -740,6 +787,7 @@ export default async function IngredientDetailPage({
               sources={welfareSources}
               footerText="Vurdert etter Welfare Quality-prinsippene"
               missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
+              notApplicable={notApplicable("welfare")}
               footer={
                 adminExtras?.welfare ? (
                   <WelfareSourceAdminModule
@@ -825,6 +873,8 @@ export default async function IngredientDetailPage({
                   {estimatedPrice ? <SourceTag source={SSB_PRICE_INDEX_SOURCE} /> : null}
                 </div>
               </>
+            ) : priceNotApplicable ? (
+              <NotApplicable text={priceNotApplicable} />
             ) : (
               <p className="em-faint" style={{ fontSize: 12.5 }}>
                 {expiredPriceDate

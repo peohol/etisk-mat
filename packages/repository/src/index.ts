@@ -248,6 +248,7 @@ export type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./supabase/r
 // Godkjente «ikke aktuelt»-merkinger av datahull (ADR 0178), bare lesing.
 export {
   listApprovedNotApplicableGaps,
+  type ApprovedNotApplicableGap,
   type IngredientGapRef,
 } from "./supabase/ingredientGapNotApplicable";
 // Supabase-backet IngredientAdminState-repository (ADR 0167): slett-overlegg for katalog-ingredienser.
