@@ -4,7 +4,12 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { loadRecipeDataGaps } from "@/data/recipe-readiness";
-import { RecipeReviewDecisionType, hasServingRole, openBlockerIssues } from "@etisk-mat/domain";
+import {
+  RecipeReviewDecisionType,
+  hasServingRole,
+  openBlockerIssues,
+  type RecipeVisibilityRequest,
+} from "@etisk-mat/domain";
 import {
   buildRecipeReviewDecision,
   isCandidateAwaitingReview,
@@ -12,6 +17,7 @@ import {
 } from "@/data/recipe-review";
 import { checkRecipeDecision } from "@/data/recipe-decision-override";
 import { openLiveProjector } from "@/lib/live-projection";
+import { changeRecipeVisibility } from "@/lib/recipe-visibility-change";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
@@ -106,6 +112,47 @@ export async function makeRecipeLive(formData: FormData): Promise<void> {
   const project = openLiveProjector();
   finish(candidateId, typeof project === "string" ? project : await project(recipe), {
     anchor: "synlighet",
+  });
+}
+
+/** Er oppskriften slettet permanent, sier siden det selv. */
+const VISIBILITY_REFUSAL_STATUS = {
+  deleted: "live_changed",
+  stale: "live_stale",
+  no_database: "live_nostore",
+} as const;
+
+/**
+ * Skjul en oppskrift som vises på nettstedet, eller vis den igjen (#612). Å vise den igjen henter tilbake versjonen som
+ * alt var godkjent og synlig. En nyere versjon må fortsatt gjennom «Gjør synlig» og kravene der (ADR 0190).
+ */
+async function changeVisibility(
+  formData: FormData,
+  request: RecipeVisibilityRequest,
+): Promise<never> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  const recipe = loadCandidateRecipe(candidateId);
+  if (!recipe) finish(candidateId, "live_error", { anchor: "synlighet" });
+  // Siden viser selv om oppskriften nå er synlig, skjult eller slettet, så den trenger bare å vite om noe gikk galt.
+  let status = "live_error";
+  try {
+    const change = await changeRecipeVisibility(recipe.slug, request);
+    status = change.ok ? "live_changed" : VISIBILITY_REFUSAL_STATUS[change.code];
+  } catch (error) {
+    console.error(`[synlighet] kunne ikke endre «${recipe.slug}»:`, error);
+  }
+  finish(candidateId, status, { anchor: "synlighet" });
+}
+
+export async function hideRecipe(formData: FormData): Promise<void> {
+  await changeVisibility(formData, { action: "hide" });
+}
+
+export async function showRecipeAgain(formData: FormData): Promise<void> {
+  await changeVisibility(formData, {
+    action: "restore",
+    hiddenAt: String(formData.get("hiddenAt") ?? ""),
   });
 }
 

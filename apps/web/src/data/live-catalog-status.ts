@@ -1,7 +1,12 @@
-import type { CatalogReadiness } from "@etisk-mat/domain";
+import {
+  isRecipeSlugVisible,
+  type CatalogReadiness,
+  type RecipeVisibilityIndex,
+} from "@etisk-mat/domain";
 import { loadCatalogReadiness, type CatalogReadinessLookup } from "@etisk-mat/repository";
 import { findPipelineDir, type PipelineCandidateView } from "./pipeline-admin";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { loadRecipeVisibility } from "@/lib/recipe-visibility";
 
 /**
  * «Synlighet i katalogen» for admin (ADR 0172). En oppskrift kan være `published` i pipeline-køen
@@ -10,7 +15,16 @@ import { publishedRecipes } from "@/lib/recipe-data";
  * gjøre oppskriften synlig med ett klikk.
  *
  * «Live» = FAKTISK i Supabase (finnes blant `publishedRecipes()`), ikke bare `published` i fila.
+ * En oppskrift redaktøren har skjult eller slettet (ADR 0085), ligger fortsatt der, men vises ikke. Den tilbys derfor
+ * verken som klar eller som ny versjon før den vises igjen (#612).
  */
+
+/** Det som ligger i katalogen nå, og hva av det redaktøren har skjult eller slettet. */
+export interface LiveCatalog {
+  /** Når hver oppskrift sist ble endret. */
+  versions: ReadonlyMap<string, string>;
+  visibility: RecipeVisibilityIndex;
+}
 
 export interface CatalogVisibility {
   /** Er oppskriften klar for katalogen, eller hva venter den på (ADR 0157, #775)? */
@@ -19,8 +33,10 @@ export interface CatalogVisibility {
   waitingFor: string[];
   /** Underoppskriftene som blir synlige sammen med den. */
   includes: string[];
-  /** Er oppskriften faktisk synlig i den live katalogen (Supabase) nå? */
+  /** Ligger oppskriften i den live katalogen (Supabase) nå? Se også `withdrawn`. */
   isLive: boolean;
+  /** Har redaktøren skjult (når) eller slettet den? Da ser ingen den, uansett hva som ellers gjelder. */
+  withdrawn?: { state: "hidden"; hiddenAt: string } | { state: "deleted" };
   /** Er den synlig i en eldre versjon enn den som er ferdig nå? */
   hasNewVersion: boolean;
 }
@@ -29,24 +45,39 @@ export interface CatalogVisibility {
 const isNewer = (ready: string | undefined, live: string | undefined): boolean =>
   ready !== undefined && live !== undefined && Date.parse(ready) > Date.parse(live);
 
-/** Når oppskriftene som vises på nettstedet nå, sist ble endret. Leser bare oppskriftene; skårene regnes ikke ut. */
-export const liveVersions = async (): Promise<ReadonlyMap<string, string>> =>
-  new Map((await publishedRecipes()).map(({ id, updatedAt }) => [id, updatedAt]));
+/** Leser bare oppskriftene og hva som er skjult; skårene regnes ikke ut. */
+export async function loadLiveCatalog(): Promise<LiveCatalog> {
+  const [recipes, visibility] = await Promise.all([publishedRecipes(), loadRecipeVisibility()]);
+  return { versions: new Map(recipes.map(({ id, updatedAt }) => [id, updatedAt])), visibility };
+}
+
+const isWithdrawn = (slug: string | undefined, { visibility }: LiveCatalog): boolean =>
+  slug !== undefined && !isRecipeSlugVisible(slug, visibility);
 
 /** Slår opp synligheten for ÉN oppskrift (fixture-id). Degraderer trygt uten Supabase/allowlist. */
 export async function loadCatalogVisibility(recipeFixtureId: string): Promise<CatalogVisibility> {
-  const { readinessOf, titleOf, updatedAtOf } = loadCatalogReadiness(findPipelineDir());
+  const { readinessOf, titleOf, slugOf, updatedAtOf } = loadCatalogReadiness(findPipelineDir());
   const readiness = readinessOf(recipeFixtureId);
-  const live = await liveVersions();
+  const live = await loadLiveCatalog();
+  const slug = slugOf(recipeFixtureId) ?? "";
+  const hiddenAt = live.visibility.hidden.get(slug);
   return {
     status: readiness.status,
     waitingFor: subRecipesBlocking(readiness).map(titleOf),
     includes:
       readiness.status === "ready"
-        ? readiness.recipeIds.filter((id) => id !== recipeFixtureId && !live.has(id)).map(titleOf)
+        ? readiness.recipeIds
+            .filter((id) => id !== recipeFixtureId && !live.versions.has(id))
+            .filter((id) => !isWithdrawn(slugOf(id), live))
+            .map(titleOf)
         : [],
-    isLive: live.has(recipeFixtureId),
-    hasNewVersion: isNewer(updatedAtOf(recipeFixtureId), live.get(recipeFixtureId)),
+    isLive: live.versions.has(recipeFixtureId),
+    hasNewVersion: isNewer(updatedAtOf(recipeFixtureId), live.versions.get(recipeFixtureId)),
+    ...(live.visibility.deleted.has(slug)
+      ? { withdrawn: { state: "deleted" as const } }
+      : hiddenAt !== undefined
+        ? { withdrawn: { state: "hidden" as const, hiddenAt } }
+        : {}),
   };
 }
 
@@ -65,15 +96,16 @@ export interface PublishedNotLiveRecipe {
 
 /**
  * Rene filtreringen (testbar uten Supabase): pipeline-kandidater som selv er klare for katalogen, men
- * IKKE live i DB ennå. Dette er oppskriftene «gjør synlig»-knappen finnes for, når `waitingFor` er tom.
+ * IKKE live i DB ennå, og som redaktøren ikke har skjult eller slettet. Dette er oppskriftene «gjør synlig»-knappen finnes for, når `waitingFor` er tom.
  */
 export function selectPublishedNotLive(
   candidates: readonly PipelineCandidateView[],
-  { readinessOf, titleOf }: CatalogReadinessLookup,
-  liveRecipeIds: ReadonlySet<string>,
+  { readinessOf, titleOf, slugOf }: CatalogReadinessLookup,
+  live: LiveCatalog,
 ): PublishedNotLiveRecipe[] {
   return candidates.flatMap(({ id, status, recipeId }) => {
-    if (status !== "published" || recipeId === undefined || liveRecipeIds.has(recipeId)) return [];
+    if (status !== "published" || recipeId === undefined || live.versions.has(recipeId)) return [];
+    if (isWithdrawn(slugOf(recipeId), live)) return [];
     const readiness = readinessOf(recipeId);
     if (readiness.status !== "ready" && readiness.status !== "waiting_for_sub_recipe") return [];
     return [
@@ -100,17 +132,18 @@ export interface NewVersionOfLiveRecipe {
  */
 export function selectNewVersions(
   candidates: readonly PipelineCandidateView[],
-  { readinessOf, titleOf, updatedAtOf }: CatalogReadinessLookup,
-  live: ReadonlyMap<string, string>,
+  { readinessOf, titleOf, slugOf, updatedAtOf }: CatalogReadinessLookup,
+  live: LiveCatalog,
 ): NewVersionOfLiveRecipe[] {
   const isUpdateOnly = (recipeId: string) => {
     const readiness = readinessOf(recipeId);
-    return readiness.status === "ready" && readiness.recipeIds.every((id) => live.has(id));
+    return readiness.status === "ready" && readiness.recipeIds.every((id) => live.versions.has(id));
   };
   const newVersions = candidates.flatMap(({ id, status, recipeId }) =>
     status === "published" &&
     recipeId !== undefined &&
-    isNewer(updatedAtOf(recipeId), live.get(recipeId)) &&
+    isNewer(updatedAtOf(recipeId), live.versions.get(recipeId)) &&
+    !isWithdrawn(slugOf(recipeId), live) &&
     isUpdateOnly(recipeId)
       ? [{ candidateId: id, recipeId, title: titleOf(recipeId) }]
       : [],

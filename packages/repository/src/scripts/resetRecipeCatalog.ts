@@ -31,7 +31,7 @@ const { Pool } = pg;
  *    `recipe_ingredients.ingredient_id` peker på `ingredients` UTEN cascade – sletting av oppskrifter
  *    kan aldri fjerne en ingrediens.
  *  - skårer/bilder/favoritter er polymorfe (subject_type/entity_type/kind) og filtreres til 'recipe'.
- *  - overleggene/pipeline-tilstanden (admin-state, overrides + audit, review-beslutninger,
+ *  - overleggene/pipeline-tilstanden (admin-state + historikk, overrides + audit, review-beslutninger,
  *    innsendinger, review-resolusjoner + audit) er oppskrifts-/kandidat-skopet og tømmes helt.
  *  - handlelistene beholdes per bruker, men de planlagte rettene peker på slettede oppskrifter og
  *    nullstilles til tom liste (avkryssede ingredienser beholdes – ingrediensene finnes fortsatt).
@@ -49,6 +49,7 @@ export const RESET_RECIPE_CATALOG_STATEMENTS: readonly string[] = [
   "delete from user_ratings",
   "delete from recipes",
   "delete from recipe_admin_state",
+  "delete from recipe_visibility_audit",
   "delete from recipe_overrides",
   "delete from recipe_override_audit",
   "delete from recipe_review_decisions",
@@ -102,7 +103,9 @@ async function main(): Promise<void> {
   out("");
   out(`- **Modus:** \`${decision.mode}\``);
   if (decision.targetHost !== undefined) {
-    out(`- **Mål (Supabase host):** \`${decision.targetHost}\` — KONTROLLÉR at dette er riktig prosjekt.`);
+    out(
+      `- **Mål (Supabase host):** \`${decision.targetHost}\` — KONTROLLÉR at dette er riktig prosjekt.`,
+    );
   }
   out("- **Setninger som kjøres (én transaksjon):**");
   for (const statement of RESET_RECIPE_CATALOG_STATEMENTS) out(`  - \`${statement}\``);
@@ -164,7 +167,9 @@ async function main(): Promise<void> {
     const ingredientCount = await pool.query<{ count: number }>(
       "select count(*)::int as count from ingredients",
     );
-    out(`✓ Oppskrifts-katalogen er tømt. Ingredienser beholdt: ${ingredientCount.rows[0]?.count ?? 0}.`);
+    out(
+      `✓ Oppskrifts-katalogen er tømt. Ingredienser beholdt: ${ingredientCount.rows[0]?.count ?? 0}.`,
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     out(`**FEIL:** ${message}`);

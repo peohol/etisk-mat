@@ -73,3 +73,22 @@ kan ryddes ved en senere innholds-synk.
   kraft etter en manuell `sync:recipes` + commit + deploy, ikke umiddelbart.
 - **Hard sletting av oppskriftens kildefiler fra flaten.** Forkastet i runtime: filskriving virker
   ikke i serverless. Permanent sletting modelleres som en irreversibel overlegg-markør.
+
+## Tillegg 1.1.2027: ta en synlig oppskrift bort igjen, med historikk (#612)
+
+«Skjul oppskriften» fantes på oppskriftssiden, men admin tok ikke hensyn til den, og hvem som skjulte hva, forsvant når
+oppskriften ble vist igjen. Nå gjelder dette:
+
+- Databasefunksjonen `set_recipe_visibility` er den eneste veien appen har til å skjule, vise igjen eller slette. Den endrer
+  tilstanden og skriver en linje i `recipe_visibility_audit` i samme transaksjon. Historikken kan bare få nye linjer.
+- En permanent sletting kan ikke angres, heller ikke ved å skjule oppskriften på nytt. Før ble den da til «skjult» og
+  kunne vises igjen. Samme valg en gang til endrer ingenting.
+- «Vis oppskriften igjen» gjelder skjulingen redaktøren så. Er oppskriften vist og skjult på nytt imens, blir den stående
+  skjult, og siden sier fra.
+- Oppskriftssiden i admin sier om oppskriften er synlig, skjult eller slettet, og har «Skjul oppskriften» og «Vis
+  oppskriften igjen». Ingen av dem rører oppskriften.
+- En skjult oppskrift kommer tilbake i den versjonen som alt var godkjent og synlig, så det kreves ingen ny kontroll. En
+  nyere versjon må fortsatt gjennom «Gjør synlig» og kravene der (ADR 0190/0193).
+- Agentene kan ikke skjule eller vise oppskrifter. Det ville vært en ny fullmakt. Det de leser på vegne av en bruker, er
+  filtrert på samme måte som nettstedet.
+- Databasefeil gir ikke lenger «alt synlig»: da sier siden fra i stedet (#721).

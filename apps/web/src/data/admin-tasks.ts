@@ -1,6 +1,6 @@
 import "server-only";
 import { loadIngredientGapState } from "@/data/ingredient-gaps";
-import { liveVersions } from "@/data/live-catalog-status";
+import { loadLiveCatalog } from "@/data/live-catalog-status";
 import { loadNewVersions } from "@/data/new-recipe-versions";
 import { loadRecipesNotLive } from "@/data/ready-for-catalog";
 import { countOpenClarifications } from "@/lib/supabase/clarifications";
@@ -31,7 +31,7 @@ export interface AdminTaskCounts {
 export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   const [gapState, live, questions, images] = await Promise.all([
     loadIngredientGapState(),
-    liveVersions(),
+    loadLiveCatalog(),
     countOpenClarifications(),
     countPendingImageCandidates(),
   ]);

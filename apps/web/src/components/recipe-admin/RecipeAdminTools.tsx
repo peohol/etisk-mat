@@ -86,9 +86,10 @@ export function RecipeAdminBar({
                     const result = await setRecipeVisibilityAction({
                       slug: data.slug,
                       action: "restore",
+                      hiddenAt: data.hiddenAt ?? "",
                     });
-                    if (!result.ok) setError(result.error);
-                    else router.refresh();
+                    setError(result.ok ? null : result.error);
+                    router.refresh();
                   })
                 }
               >
@@ -153,6 +154,7 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
       const result = await fn();
       if (!result.ok) {
         setError(result.error ?? "Noe gikk galt.");
+        router.refresh();
         return;
       }
       setMessage(doneMessage);
@@ -181,7 +183,12 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
             disabled={pending}
             onClick={() =>
               run(
-                () => setRecipeVisibilityAction({ slug: data.slug, action: "restore" }),
+                () =>
+                  setRecipeVisibilityAction({
+                    slug: data.slug,
+                    action: "restore",
+                    hiddenAt: data.hiddenAt ?? "",
+                  }),
                 "Oppskriften vises nå for besøkende igjen.",
               )
             }

@@ -1,4 +1,8 @@
-import { RecipeAdminState } from "@etisk-mat/domain";
+import {
+  RecipeAdminState,
+  RecipeVisibilityAuditEntry,
+  type RecipeVisibilityAction,
+} from "@etisk-mat/domain";
 
 /** Rad i `recipe_admin_state`-tabellen (snake_case). */
 export interface RecipeAdminStateRow {
@@ -10,25 +14,35 @@ export interface RecipeAdminStateRow {
   updated_at: string;
 }
 
-/** Lagringsuavhengig port for `recipe_admin_state`. */
-export interface RecipeAdminStateRowStore {
-  /** Upsert på `recipe_slug`: en ny tilstand ERSTATTER den forrige for samme oppskrift. */
-  upsertBySlug(row: RecipeAdminStateRow): Promise<void>;
-  selectBySlug(recipeSlug: string): Promise<RecipeAdminStateRow | null>;
-  selectAll(): Promise<RecipeAdminStateRow[]>;
-  deleteBySlug(recipeSlug: string): Promise<boolean>;
+/** Rad i `recipe_visibility_audit`-tabellen (snake_case). */
+export interface RecipeVisibilityAuditRow {
+  id: string;
+  recipe_slug: string;
+  event: string;
+  reviewed_by: string | null;
+  note: string | null;
+  recorded_at: string;
 }
 
-/** Mapper en validert RecipeAdminState til en databaserad. */
-export function toRecipeAdminStateRow(state: RecipeAdminState): RecipeAdminStateRow {
-  return {
-    recipe_slug: state.recipeSlug,
-    state: state.state,
-    reviewed_by: state.reviewedBy ?? null,
-    note: state.note ?? null,
-    created_at: state.createdAt,
-    updated_at: state.updatedAt,
-  };
+/** Argumentene til databasefunksjonen `set_recipe_visibility`. */
+export interface SetRecipeVisibilityArgs {
+  p_slug: string;
+  p_action: RecipeVisibilityAction;
+  p_actor: string | null;
+  p_note: string | null;
+  /** Skjulingen redaktøren så. Brukes bare når oppskriften skal vises igjen. */
+  p_hidden_at: string | null;
+}
+
+/**
+ * Lagringsuavhengig port for synligheten til oppskriftene. Det finnes bare én vei til å endre den, og den skriver
+ * historikken i samme transaksjon (#612).
+ */
+export interface RecipeAdminStateRowStore {
+  change(args: SetRecipeVisibilityArgs): Promise<unknown>;
+  selectAll(): Promise<RecipeAdminStateRow[]>;
+  /** Endringene for én oppskrift, nyeste først. */
+  selectHistory(recipeSlug: string): Promise<RecipeVisibilityAuditRow[]>;
 }
 
 /** Mapper en databaserad tilbake til en validert RecipeAdminState. */
@@ -40,5 +54,19 @@ export function fromRecipeAdminStateRow(row: RecipeAdminStateRow): RecipeAdminSt
     ...(row.note !== null ? { note: row.note } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  });
+}
+
+/** Mapper en databaserad til en validert linje i historikken. */
+export function fromRecipeVisibilityAuditRow(
+  row: RecipeVisibilityAuditRow,
+): RecipeVisibilityAuditEntry {
+  return RecipeVisibilityAuditEntry.parse({
+    id: row.id,
+    recipeSlug: row.recipe_slug,
+    event: row.event,
+    ...(row.reviewed_by !== null ? { reviewedBy: row.reviewed_by } : {}),
+    ...(row.note !== null ? { note: row.note } : {}),
+    recordedAt: row.recorded_at,
   });
 }

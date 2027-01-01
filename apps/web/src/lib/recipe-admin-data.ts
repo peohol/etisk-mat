@@ -148,6 +148,7 @@ export async function buildRecipeAdminData(
         : adminState?.state === "hidden"
           ? "hidden"
           : "visible",
+    ...(adminState?.state === "hidden" ? { hiddenAt: adminState.updatedAt } : {}),
     ...(adminState?.state === "hidden" && adminState.note ? { hiddenNote: adminState.note } : {}),
     canUndo,
   };
