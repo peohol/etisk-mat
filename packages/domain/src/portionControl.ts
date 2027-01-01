@@ -146,13 +146,14 @@ const isTooMuch = (signal: PortionSignal) => signal.startsWith("mye");
 /**
  * Det koden foreslår før faglig vurdering. Kildens antall står når det ikke gir noe signal, ellers velges det nærmeste som
  * ikke gjør det. Finnes det ikke, gjelder de øvre grensene, med færrest mulig avvik under de nedre: en vannrik rett får
- * være energifattig, og en energitett får være liten.
+ * være energifattig, og en energitett får være liten. `from` er kildens antall når `portion` er regnet for et annet.
  */
 export function suggestedServings(
   portion: PortionCase,
   reference: PortionReference = PORTION_REFERENCE,
+  from: number = portion.servings,
 ): SuggestedServings | undefined {
-  const all = COUNTS.map((count) => ({
+  const all = [...new Set([...COUNTS, from])].map((count) => ({
     servings: count,
     accepted: portionSignals(portion, reference, count),
   }));
@@ -160,7 +161,7 @@ export function suggestedServings(
   const fewest = Math.min(...possible.map(({ accepted }) => accepted.length));
   const candidates = possible.filter(({ accepted }) => accepted.length === fewest);
   const servings = nearestServings(
-    (count) => ratioDistance(count, portion.servings),
+    (count) => ratioDistance(count, from),
     candidates.map((candidate) => candidate.servings),
   );
   return candidates.find((candidate) => candidate.servings === servings);

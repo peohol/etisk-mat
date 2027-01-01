@@ -99,6 +99,18 @@ describe("porsjonskontrollen", () => {
     expect(suggestedServings(dish(), references)).toEqual({ servings: 3, accepted: [] });
   });
 
+  it("måler avstanden fra kildens antall, men veier maten for antallet tallene gjelder", () => {
+    // 1600 g og 800 kcal deles, og hver får 150 g ris med 190 kcal. Tallene er for fire: 1600 + 4 × 150 = 2200 g.
+    // Kilden sier 2. 3 gir 1600 / 3 + 150 = 683 g, over de vedtatte 600. 4 gir 550 g og 390 kcal, nok for en vannrik rett.
+    const stew = dish({
+      servings: 4,
+      energy: { sharedKcal: 800, perPersonKcal: 190 },
+      cookedGrams: { low: 2200, high: 2200 },
+      cookedPerPersonGrams: 150,
+    });
+    expect(suggestedServings(stew, undefined, 2)).toEqual({ servings: 4, accepted: [] });
+  });
+
   it("lar en vannrik rett være energifattig, og en energitett være liten", () => {
     // 100 kcal og 2 kg: 400 kcal ville krevd fire oppskrifter. Kildens fire tallerkener på 500 g står.
     const soup = dish({

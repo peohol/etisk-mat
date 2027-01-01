@@ -39,8 +39,10 @@ nærmeste hele antallet som er det. 28 av 38 retter beholder antallet.
 - En oppskrift publiseres og kan gjøres synlig bare når porsjonen er vurdert. Mangler vurderingen, eller kommer det et nytt
   avvik, lager kjøringen saken `unreviewed_portions`. En agent svarer med `set_portions`, og en annen kontrollerer. Saken
   åpnes når de andre problemene i oppskriften er avgjort, så alt tas i bruk i én ny kjøring.
-- Koden avviser et annet antall enn kildens når kildens er innenfor. At agentene kan velge et annet antall når det er utenfor,
-  er en egen fullmakt (`AGENTS_MAY_CHANGE_SOURCE_SERVINGS`) som krever repo-eiers ja.
+- Koden avviser et annet antall enn kildens når kildens er innenfor. Er det utenfor, godtar
+  den bare det nærmeste antallet som er innenfor. Repo-eier ga agentene lov til dette i alle nye oppskrifter 01.01.2027
+  («Ja, fra nå av»). Finnes det ikke noe slikt antall, går de øvre
+  grensene foran (punkt 3 i referansene), og kontrolløren vurderer begrunnelsen for avviket.
 - De ni oppskriftene i filene som ikke er på nettstedet, må vurderes før de kan vises.
 - `servingsNotInSource`, `servingsEstimateApproved` og `servingsRange` brukes fortsatt. Oppryddingen er #1034.
 - `pnpm pipeline set-portions` legger vurderinger inn på oppskrifter som alt er importert. Et nytt antall er en ny versjon av

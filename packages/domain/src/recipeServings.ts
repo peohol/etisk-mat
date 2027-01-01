@@ -258,15 +258,6 @@ export const withPortionDecision = (
 export const statedServings = ({ servings, range }: SourceServings): number | undefined =>
   range ? servingsForRange(range) : servings;
 
-/** Oppgir kilden et antall som `servings` er et annet enn? Et antall i kildens intervall er kildens. */
-export function differsFromSource(
-  servings: number,
-  { servings: stated, range }: SourceServings,
-): boolean {
-  if (range) return servings < range.min || servings > range.max;
-  return stated !== undefined && servings !== stated;
-}
-
 /**
  * Kan oppskriften stå i katalogen? Den må være publisert og ha en serveringsrolle (#825), og antallet porsjoner
  * må komme fra kilden eller være et godkjent anslag (#674).
