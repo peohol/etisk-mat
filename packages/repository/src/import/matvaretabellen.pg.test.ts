@@ -42,7 +42,8 @@ const EXPECTED_INGREDIENT_EVIDENCE = matvaretabellenImport.ingredients.reduce(
   0,
 );
 const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
-const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
+// Én kilde per matvare, og én for vitamin A i RE, som er hentet for seg (#846).
+const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + 1;
 
 describe.skipIf(!DATABASE_URL)(
   "Matvaretabellen-testimport mot ephemeral Postgres (Supabase-repositoryer)",

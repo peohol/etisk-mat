@@ -2,6 +2,7 @@ import { z } from "zod";
 import { IsoDateTime } from "@etisk-mat/domain";
 import type { ApiFood } from "./api";
 import type { RawMeasuredValue } from "./rawSchema";
+import { computeSnapshotHash } from "./snapshotHash";
 import {
   MATVARETABELLEN_FOODS_ENDPOINT,
   MATVARETABELLEN_PUBLISHER,
@@ -58,8 +59,11 @@ export function buildVitaminATable(
 
 const table = VitaminATable.parse(tableJson);
 
-/** Når tabellen ble hentet (dato), til merknaden på beviset. */
-export const vitaminATableDate = table._meta.retrievedAt.slice(0, 10);
+/** Hentingen tallene kommer fra. Bevisene peker på den, fordi radens fingeravtrykk ikke omfatter dem. */
+export const vitaminASnapshot = {
+  retrievedAt: table._meta.retrievedAt,
+  snapshotHash: computeSnapshotHash(table.foods),
+};
 
 /** Vitamin A i RE for en matvare, eller `undefined` når Matvaretabellen ikke oppgir det. Aldri 0 for ukjent. */
 export function vitaminAReOf(foodId: string): RawMeasuredValue | undefined {

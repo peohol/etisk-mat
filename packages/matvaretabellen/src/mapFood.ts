@@ -660,8 +660,9 @@ export function mapRowWithSelection(
   const attributeProvenance: AttributeProvenance[] = [];
   const evidenceIds: string[] = [];
 
-  for (const { valueUnit, label, quantity, notes } of table.nutrients(raw)) {
+  for (const { valueUnit, label, quantity, notes, source: ownSource } of table.nutrients(raw)) {
     const evidenceId = `ev-${table.idPrefix}-${key}-${unitKey(valueUnit)}`;
+    const retrievedAt = ownSource?.retrievedAt ?? row.retrievedAt;
     evidence.push(
       EvidenceItem.parse({
         id: evidenceId,
@@ -674,9 +675,9 @@ export function mapRowWithSelection(
         value: quantity,
         valueUnit,
         valueBasis: "per_100g",
-        source,
+        source: ownSource ?? source,
         confidence: table.confidence,
-        retrievedAt: row.retrievedAt,
+        retrievedAt,
         notes,
       }),
     );
@@ -692,7 +693,7 @@ export function mapRowWithSelection(
         valueUnit: attributeUnitText(valueUnit),
         evidenceIds: [evidenceId],
         confidence: table.confidence,
-        createdAt: row.retrievedAt,
+        createdAt: retrievedAt,
         notes: `Importert næringsverdi fra ${table.title} (matvare ${raw.foodId}).`,
       }),
     );

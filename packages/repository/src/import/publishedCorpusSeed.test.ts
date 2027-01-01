@@ -24,7 +24,8 @@ import {
 } from "./publishedCorpusSeed";
 
 const EXPECTED_MVT_INGREDIENTS = matvaretabellenImport.ingredients.length;
-const EXPECTED_MVT_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
+// Én kilde per matvare, og én for vitamin A i RE, som er hentet for seg (#846).
+const EXPECTED_MVT_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + 1;
 
 function makeRepos(): PublishedCorpusSeedRepositories {
   return {

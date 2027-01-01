@@ -26,7 +26,8 @@ const EXPECTED_RECIPE_SNAPSHOTS = 3;
 // Matvaretabellen-importen (kjøres først som FK-grunnlag) – kuratert + auto-hentet korpus
 // (ADR 0058/0073), avledet fra importen så innhentingsagenten ikke bryter testen.
 const EXPECTED_MVT_INGREDIENTS = matvaretabellenImport.ingredients.length;
-const EXPECTED_MVT_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
+// Én kilde per matvare, og én for vitamin A i RE, som er hentet for seg (#846).
+const EXPECTED_MVT_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + 1;
 
 function makeRepos(): ExampleRecipesSeedRepositories {
   return {

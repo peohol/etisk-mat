@@ -1,4 +1,4 @@
-import type { EvidenceValueUnit } from "@etisk-mat/domain";
+import { SourceMetadata, type EvidenceValueUnit } from "@etisk-mat/domain";
 import {
   NUTRIENT_MAPPING,
   OPTIONAL_NUTRIENT_MAPPING,
@@ -12,7 +12,7 @@ import {
   MATVARETABELLEN_SOURCE_RECORD_ID,
   MATVARETABELLEN_TITLE,
 } from "./sourceInfo";
-import { VITAMIN_A_RE_ID, vitaminAReOf, vitaminATableDate } from "./vitaminARe";
+import { VITAMIN_A_RE_ID, vitaminAReOf, vitaminASnapshot } from "./vitaminARe";
 
 /** Ett næringstall lest ut av rådataen, i våre enheter per 100 g. */
 export interface NutrientValue {
@@ -21,6 +21,8 @@ export interface NutrientValue {
   quantity: number;
   /** Hvor tallet står i kilden, og hvordan det er regnet om. */
   notes: string;
+  /** Satt når tallet ikke står i raden, men er hentet for seg. Beviset peker da på den hentingen. */
+  source?: SourceMetadata;
 }
 
 /**
@@ -53,6 +55,28 @@ function measuredValue(raw: RawFood, { source }: NutrientMappingEntry) {
     : raw.constituents.find((item) => item.nutrientId === source.nutrientId);
 }
 
+/** Det som er likt for alt som hentes fra Matvaretabellens API. */
+const MATVARETABELLEN_SOURCE = {
+  sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,
+  sourceType: "database",
+  title: MATVARETABELLEN_TITLE,
+  url: MATVARETABELLEN_FOODS_ENDPOINT,
+  publisher: MATVARETABELLEN_PUBLISHER,
+  retrievalMethod: "api",
+  reliabilityTier: "high",
+  sourceVersion: "nb/foods.json (uversjonert API; se snapshotHash)",
+  license: MATVARETABELLEN_LICENSE,
+} as const;
+
+const VITAMIN_A_SOURCE = SourceMetadata.parse({
+  ...MATVARETABELLEN_SOURCE,
+  ...vitaminASnapshot,
+  id: "srcm-mvt-vitamin-a-re",
+  notes:
+    "Vitamin A i RE for matvarene i Matvaretabellen, hentet for seg til rader som manglet tallet (#846). " +
+    "Matvaretabellen oppgis som kilde.",
+});
+
 export const MATVARETABELLEN_TABLE: NutritionTable = {
   sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,
   title: MATVARETABELLEN_TITLE,
@@ -64,7 +88,8 @@ export const MATVARETABELLEN_TABLE: NutritionTable = {
       const inRow = measuredValue(raw, entry);
       const isVitaminARe =
         entry.source.kind === "constituent" && entry.source.nutrientId === VITAMIN_A_RE_ID;
-      const measured = inRow ?? (isVitaminARe ? vitaminAReOf(raw.foodId) : undefined);
+      const supplement = inRow === undefined && isVitaminARe ? vitaminAReOf(raw.foodId) : undefined;
+      const measured = inRow ?? supplement;
       if (measured === undefined) {
         // Tilsatt sukker og mikronæring (ADR 0100) varierer mellom matvarer. Et tall som mangler, er aldri 0.
         if (!required) return [];
@@ -82,9 +107,8 @@ export const MATVARETABELLEN_TABLE: NutritionTable = {
           valueUnit: entry.valueUnit,
           label: entry.label,
           quantity: measured.quantity,
-          notes:
-            `Matvaretabellen-kildekode for verdien: ${measured.sourceId}.` +
-            (inRow === undefined ? ` Hentet ${vitaminATableDate}, etter resten av raden.` : ""),
+          notes: `Matvaretabellen-kildekode for verdien: ${measured.sourceId}.`,
+          ...(supplement ? { source: VITAMIN_A_SOURCE } : {}),
         },
       ];
     };
@@ -94,18 +118,10 @@ export const MATVARETABELLEN_TABLE: NutritionTable = {
     ];
   },
   sourceMetadata: ({ raw, retrievedAt, snapshotHash }, ingredientId, key) => ({
+    ...MATVARETABELLEN_SOURCE,
     id: `srcm-mvt-${key}`,
-    sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,
-    sourceType: "database",
-    title: MATVARETABELLEN_TITLE,
-    url: MATVARETABELLEN_FOODS_ENDPOINT,
-    publisher: MATVARETABELLEN_PUBLISHER,
     retrievedAt,
-    retrievalMethod: "api",
-    reliabilityTier: "high",
-    sourceVersion: "nb/foods.json (uversjonert API; se snapshotHash)",
     snapshotHash,
-    license: MATVARETABELLEN_LICENSE,
     notes:
       `Matvarekode ${raw.foodId} («${raw.foodName}») → ${ingredientId}. ` +
       "Kontrollert test-snapshot fra godkjent kilde (kun nutrition); ikke fullimport. " +
