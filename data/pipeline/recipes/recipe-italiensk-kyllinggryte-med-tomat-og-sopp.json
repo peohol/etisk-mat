@@ -28,7 +28,26 @@
       "servedWith": [
         {
           "side": "ris",
-          "inSource": false
+          "inSource": false,
+          "purpose": "servering"
+        },
+        {
+          "side": "pasta",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "poteter",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "brod",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
         }
       ]
     },

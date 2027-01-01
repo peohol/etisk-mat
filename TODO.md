@@ -433,8 +433,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Menymotoren må ta med tilbehøret i skårene når den sammenligner hele måltider. Ellers taper en rett med «Passer med ris»
   mot en rett der risen er en linje (innspill fra Kunnskap 01.01.2027).
 - Hele måltider (leveranse 5): [reglene](docs/plans/hele-maltider.md) er vedtatt ([ADR 20270101-ws1v](docs/adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)), og mengdegrensene er foreløpig veiledende. Retten kan ha ett
-  standardtilbehør for hver del av måltidet og flere godkjente alternativer, og tilbehøret til de tolv rettene er valgt. Tilbehøret vises i kalenderen, handlelista og matlagingen, og kan
-  byttes eller fjernes der. Gjenstår: legge tilbehøret inn på rettene (Kunnskap), og tilbehøret i «Mest for pengene» og menyforslagene (Dev). Grensene prøves på de ti neste middagene (Kunnskap). Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
+  standardtilbehør for hver del av måltidet og flere godkjente alternativer, og de tolv rettene som trenger det, har fått tilbehør. Det vises i kalenderen, handlelista og matlagingen, og kan
+  byttes eller fjernes der. Gjenstår: tilbehøret i «Mest for pengene» og menyforslagene (Dev). Grensene prøves på de ti neste middagene (Kunnskap). Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
