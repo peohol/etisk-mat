@@ -67,15 +67,11 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
       ["ing-mvt-bakepulver", 90, "src-deduce-deforestation"],
       ["ing-mvt-natron", 90, "src-deduce-deforestation"],
       // Den store piloten (#696).
-      ["ing-sesamfro", 55, "src-deduce-deforestation"],
       ["ing-riseddik", 80, "src-deduce-deforestation"],
       ["ing-mvt-rodvinseddik", 80, "src-deduce-deforestation"],
       ["ing-mvt-worcestersaus", 80, "src-deduce-deforestation"],
       ["ing-torket-lok", 80, "src-deduce-deforestation"],
       ["ing-hvitlokssalt", 80, "src-deduce-deforestation"],
-      ["ing-mvt-ingefaer-malt", 80, "src-deduce-deforestation"],
-      ["ing-sitronpepper", 55, "src-deduce-deforestation"],
-      ["ing-garam-masala", 55, "src-deduce-deforestation"],
     ];
     for (const [id, risk, source] of expected) {
       const item = pipelineEnvironmentEvidenceByIngredientId

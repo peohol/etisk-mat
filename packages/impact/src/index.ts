@@ -458,60 +458,36 @@ const BIO_ROWS: BioRow[] = [
   },
   // Nye ingredienser fra den store piloten (#696). Andelene er DeDuCE, snitt 2019–2023.
   {
-    ingredientId: "ing-sesamfro",
-    risk: "moderate",
-    commodity: "sesamfrø (tropisk)",
-    rationale: "0,2 % av avskogingen i DeDuCE. Per tonn omtrent som avokado",
-  },
-  {
     ingredientId: "ing-riseddik",
     risk: "low",
     commodity: "ris",
-    rationale: "Ris har lav risiko per tonn i DeDuCE, og eddiken er mest vann",
+    rationale: "Ris har lav risiko fra før, og eddiken er mest vann",
   },
   {
     ingredientId: "ing-mvt-rodvinseddik",
     risk: "low",
     commodity: "druer",
-    rationale: "Bare 0,04 % av avskogingen i DeDuCE er knyttet til druer",
+    rationale:
+      "Druer har lav risiko fra før. Bare 0,04 % av avskogingen i DeDuCE er knyttet til dem",
   },
   {
     ingredientId: "ing-mvt-worcestersaus",
     risk: "low",
     commodity: "eddik av bygg",
     rationale:
-      "Mest eddik. 0,2 % av avskogingen i DeDuCE er knyttet til bygg, og per tonn er det lite",
+      "Mest eddik. Bygg har lav risiko fra før, og 0,2 % av avskogingen i DeDuCE er knyttet til det",
   },
   {
     ingredientId: "ing-torket-lok",
     risk: "low",
     commodity: "løk",
-    rationale: "Under 0,2 % av avskogingen i DeDuCE er knyttet til løk, og per tonn er det lite",
+    rationale: "Løk har lav risiko fra før. Under 0,2 % av avskogingen i DeDuCE er knyttet til den",
   },
   {
     ingredientId: "ing-hvitlokssalt",
     risk: "low",
     commodity: "salt og hvitløk",
     rationale: "Mest salt. Bare 0,03 % av avskogingen i DeDuCE er knyttet til hvitløk",
-  },
-  {
-    ingredientId: "ing-mvt-ingefaer-malt",
-    risk: "low",
-    commodity: "ingefær",
-    rationale: "Bare 0,02 % av avskogingen i DeDuCE er knyttet til ingefær",
-  },
-  {
-    ingredientId: "ing-sitronpepper",
-    risk: "moderate",
-    commodity: "pepper (tropisk)",
-    rationale: "Pepper har 0,05 % av avskogingen i DeDuCE, men per tonn mer enn avokado",
-  },
-  {
-    ingredientId: "ing-garam-masala",
-    risk: "moderate",
-    commodity: "blandede krydder (tropisk)",
-    rationale:
-      "Spisskummen og koriander har lav risiko i DeDuCE, men kanel og kardemomme høyere per tonn",
   },
 ];
 
@@ -1336,12 +1312,9 @@ const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
   // Klimatallene ligger i databasen; koden har bare avskogingsrisikoen (#805).
   "ing-brunt-sukker",
   "ing-melasse",
-  "ing-sesamfro",
   "ing-riseddik",
   "ing-torket-lok",
   "ing-hvitlokssalt",
-  "ing-sitronpepper",
-  "ing-garam-masala",
   "ing-dijonsennep",
   "ing-sterk-chilisaus",
   "ing-lonnesirup",
