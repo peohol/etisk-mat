@@ -30,8 +30,9 @@ const EXPECTED_EXAMPLE_INGREDIENTS = 0;
 const EXPECTED_RECIPE_SNAPSHOTS = 3; // 3 oppskriftskilder
 const EXPECTED_TOTAL_INGREDIENTS =
   matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
+// Én kilde per matvare, og én for vitamin A i RE, som er hentet for seg (#846).
 const EXPECTED_TOTAL_SNAPSHOTS =
-  matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
+  matvaretabellenTestSnapshot.rows.length + 1 + EXPECTED_RECIPE_SNAPSHOTS;
 
 describe.skipIf(!DATABASE_URL)(
   "Eksempeloppskrift-seed mot ephemeral Postgres (Supabase-repositoryer)",

@@ -19,6 +19,7 @@ import { ingredientHealthScore } from "@etisk-mat/scoring";
 import { impactScoresFromEvidence, type IngredientImpactScores } from "@/data/ingredient-impact";
 import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
+import { unitOrder, withoutRedundantUnits } from "@/data/nutrition-units";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 
@@ -133,41 +134,6 @@ export type LiveIngredientDetailResult =
   | { status: "not_found" }
   | { status: "ok"; detail: LiveIngredientDetail };
 
-/** Visningsrekkefølge på detaljsiden: energi → makroer → mikronæring (ADR 0100). */
-const EVIDENCE_UNIT_ORDER = [
-  "kcal",
-  "kJ",
-  "g_protein",
-  "g_fat",
-  "g_saturated_fat",
-  "g_carbohydrate",
-  "g_total_sugar",
-  "g_added_sugar",
-  "g_fiber",
-  "g_salt",
-  "mg_iron",
-  "mg_zinc",
-  "mg_calcium",
-  "mg_magnesium",
-  "mg_potassium",
-  "µg_folate",
-  "µg_b12",
-  "µg_vitamin_d",
-  "mg_vitamin_c",
-  "mg_vitamin_e",
-  "µg_vitamin_a_rae",
-  "µg_iodine",
-  "µg_selenium",
-  // Legacy: vises bare når g_total_sugar mangler.
-  "g_sugar",
-];
-
-/** Dropp redundant legacy `g_sugar` når `g_total_sugar` finnes (samme verdi, ADR 0100). */
-function dropRedundantLegacySugar<T extends { valueUnit: string }>(rows: T[]): T[] {
-  const hasTotal = rows.some((r) => r.valueUnit === "g_total_sugar");
-  return hasTotal ? rows.filter((r) => r.valueUnit !== "g_sugar") : rows;
-}
-
 /**
  * Utleder PURT alle dimensjons-visninger/-skår for en live ingrediens fra dens validerte bevis (alle
  * dimensjoner – `health`/`environment`/`welfare`/`price`). Trukket ut fra `getLiveIngredientDetail` så
@@ -194,7 +160,7 @@ export function deriveLiveIngredientDimensions(
   const priceItems = items.filter((item) => item.dimension === "price");
 
   // Næringstabellen: per-100g `health`-bevis i visningsrekkefølge (samme som korpus-stien).
-  const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
+  const evidence: NutritionEvidenceDetail[] = withoutRedundantUnits(
     healthItems
       .filter(
         (item) =>
@@ -209,7 +175,7 @@ export function deriveLiveIngredientDimensions(
         confidence: item.confidence,
         notes: item.notes ?? null,
       })),
-  ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+  ).sort((a, b) => unitOrder(a.valueUnit) - unitOrder(b.valueUnit));
 
   // Helseskår: kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
   let healthScore: Score | null = null;
@@ -292,12 +258,6 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
     console.error("Feil ved henting av ingrediensdetalj fra Supabase:", error);
     return { status: "error" };
   }
-}
-
-/** Sorteringsindeks for en næringsenhet; ukjente enheter havner sist. */
-function orderIndex(unit: string): number {
-  const index = EVIDENCE_UNIT_ORDER.indexOf(unit);
-  return index === -1 ? EVIDENCE_UNIT_ORDER.length : index;
 }
 
 /**

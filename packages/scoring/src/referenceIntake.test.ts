@@ -107,6 +107,20 @@ describe("referansekategorier", () => {
     ).toBe(90);
   });
 
+  it("vitamin A måles i RE, som referansen er oppgitt i (#846)", () => {
+    // Regnet for hånd: 200 g kokt brokkoli med 22 µg RE per 100 g er 44 µg, og 44 / 750 = 5,87 %.
+    const result = percentOfReferenceIntake("µg_vitamin_a_re", 44, DEFAULT_REFERENCE_CATEGORY);
+    expect(result!.percent).toBeCloseTo(5.867, 3);
+    // RAE har ingen referanse, så vi viser heller ingen prosent enn en som er for lav.
+    expect(percentOfReferenceIntake("µg_vitamin_a_rae", 22, DEFAULT_REFERENCE_CATEGORY)).toBeNull();
+  });
+
+  it("salt måles mot høyst 5,75 g per dag (2,3 g natrium × 2,5)", () => {
+    const result = percentOfReferenceIntake("g_salt", 2.3, DEFAULT_REFERENCE_CATEGORY);
+    expect(result!.reference.amount).toBeCloseTo(2.3 * 2.5, 9);
+    expect(result!.percent).toBeCloseTo(40, 9);
+  });
+
   it("standardkategorien dekker både makro- og mikronæringsstoffene som vises", () => {
     const v = DEFAULT_REFERENCE_CATEGORY.values;
     // Et representativt utvalg av enhetene nærings­radene er bygget med.

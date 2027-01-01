@@ -98,7 +98,8 @@ function throwingBuilder(): PublishedCorpusSeedRepositories {
 }
 
 const EXPECTED_TOTAL_INGREDIENTS = matvaretabellenImport.ingredients.length + 1;
-const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + 1;
+// Én kilde per matvare, og én for vitamin A i RE, som er hentet for seg (#846).
+const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + 1 + 1;
 
 describe("runPublishedCorpusDevSeed", () => {
   it("dry-run som standard: skriver ingenting, bygger ingen repos", async () => {

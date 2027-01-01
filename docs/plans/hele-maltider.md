@@ -36,7 +36,7 @@ fra 2015. Kilden oppgir ingen minstemengder per måltid, så grensene under er v
 | **Protein** | Fisk, kjøtt, egg, ost og annet meieri, bønner, linser, kikerter [K]. Vi regner tofu og annen soya med [S] | Minst én slik kilde, og minst 10 % av energien fra protein |
 | **Grønnsaker** | Grønnsaker, frukt og bær. Poteter og belgvekster teller i gruppene over, ikke her [K] | Minst 75 g, tre fjerdedeler av [Helsedirektoratets porsjon](https://www.helsedirektoratet.no/retningslinjer/mat-og-maltider-i-barnehagen/anbefalinger-for-mat-og-maltider-i-barnehagen/barnehagen-bor-servere-gronnsaker-og-frukt-eller-baer-hver-dag) på 100 g |
 
-10 % er nedre ende av appens [dagsreferanse](../scoring/reference-intake-1.0.0.md) (10–20 %). Den gjelder kostholdet, ikke ett måltid, så
+10 % er nedre ende av appens [dagsreferanse](../scoring/reference-intake-1.1.0.md) (10–20 %). Den gjelder kostholdet, ikke ett måltid, så
 bruken her er skjønn.
 
 **Slik brukes det**

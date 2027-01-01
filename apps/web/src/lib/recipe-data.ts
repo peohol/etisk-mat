@@ -43,7 +43,7 @@ import {
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
-  MICRONUTRIENT_UNITS,
+  REPORTED_MICRONUTRIENT_UNITS,
   NUTRIENT_UNITS,
   energyBaseForScaling,
   estimateRecipeEnvironmentPerServing,
@@ -230,7 +230,7 @@ const MICRONUTRIENT_ROW_ORDER: { unit: MicronutrientUnit; label: string }[] = [
   { unit: "µg_vitamin_d", label: "Vitamin D" },
   { unit: "mg_vitamin_c", label: "Vitamin C" },
   { unit: "mg_vitamin_e", label: "Vitamin E" },
-  { unit: "µg_vitamin_a_rae", label: "Vitamin A (RAE)" },
+  { unit: "µg_vitamin_a_re", label: "Vitamin A" },
   { unit: "µg_iodine", label: "Jod" },
   { unit: "µg_selenium", label: "Selen" },
 ];
@@ -456,7 +456,7 @@ function contributionForLine(
   contribution.grams = bought;
   const eaten = resolveIngredientMassGrams(line, ingredient).grams;
   contribution.eatenGrams = eaten;
-  for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
+  for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...REPORTED_MICRONUTRIENT_UNITS]) {
     const value = findNutrientValue(evidence, line.ingredientId, unit);
     if (value === undefined || eaten === undefined) continue;
     const contrib = (eaten / 100) * value;

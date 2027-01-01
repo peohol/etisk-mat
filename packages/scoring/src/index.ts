@@ -153,6 +153,7 @@ export {
   findNutrientValue,
   NUTRIENT_UNITS,
   ENERGY_UNITS,
+  REPORTED_MICRONUTRIENT_UNITS,
 } from "./recipeNutrients";
 export type {
   RecipeNutrientsInput,

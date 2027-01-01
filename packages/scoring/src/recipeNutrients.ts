@@ -67,9 +67,13 @@ export type EnergyUnit = (typeof ENERGY_UNITS)[number];
  * Mikronæringsstoff (per 100 g) – `mg_*`/`µg_*`-enhetene fra `health@1.2.0` (ADR 0100). De RAPPORTERES
  * når bevis finnes, men kreves IKKE for `complete` og gir ingen «mangler bevis»-caveat når de er
  * fraværende (mikronæring er typisk sparsomt dekket per ingrediens). Enhetslista deler kilde med
- * `MICRONUTRIENT_UNITS` i `healthV2`, så de aldri divergerer.
+ * `MICRONUTRIENT_UNITS` i `healthV2`, så de aldri divergerer. Ett unntak: helseskåren måler vitamin A i
+ * RAE, mens mengden vises i RE, som anbefalt inntak er oppgitt i (#846).
  */
 export type MicronutrientUnit = EvidenceValueUnit;
+export const REPORTED_MICRONUTRIENT_UNITS: readonly MicronutrientUnit[] = MICRONUTRIENT_UNITS.map(
+  (unit) => (unit === "µg_vitamin_a_rae" ? "µg_vitamin_a_re" : unit),
+);
 
 /** Fysisk visningsenhet (mg/µg) utledet av enhetsprefikset. */
 function micronutrientPhysicalUnit(unit: EvidenceValueUnit): "mg" | "µg" {
@@ -331,7 +335,7 @@ export function estimateRecipeNutrientsPerServing(
   // og sparsomt dekket per ingrediens. Manglende stoff antas aldri å være 0; det utelates bare.
   const micronutrientsPerServing: Partial<Record<MicronutrientUnit, MicronutrientPerServing>> = {};
   let anyMicronutrientPartial = false;
-  for (const unit of MICRONUTRIENT_UNITS) {
+  for (const unit of REPORTED_MICRONUTRIENT_UNITS) {
     const sum = sumUnit(unit);
     if (sum === undefined) continue;
     if (!sum.complete) anyMicronutrientPartial = true;

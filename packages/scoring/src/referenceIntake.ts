@@ -19,7 +19,7 @@ import type { EvidenceValueUnit } from "@etisk-mat/domain";
  * referanser oppgitt som energiprosent-intervall (fett/karbo/protein) eller øvre grense (mettet fett,
  * tilsatt sukker, salt) er regnet om til gram ved kategoriens referanse-energinivå. «% av anbefalt
  * inntak» for slike stoffer skal leses som «andel av referansenivået/-grensen», ikke et mål man skal
- * fylle. Se docs/scoring/reference-intake-1.0.0.md.
+ * fylle. Se docs/scoring/reference-intake-1.1.0.md.
  */
 
 /**
@@ -114,7 +114,7 @@ export function formatReferencePercent(percent: number): string {
  * «Generell (18–70 år)» – voksen referanseperson. Energi 2250 kcal (Helsedirektoratets vanlige
  * referansenivå for en voksen; NNR/Helsedir oppgir ikke ett tall for kategorien). Makrogram er
  * avledet ved dette nivået: fett 32,5 E%, mettet fett <10 E% (grense), karbohydrat 52,5 E%, tilsatt
- * sukker <10 E% (grense), protein 15 E%. Salt = Helsedirektoratets kostråd (maks 5 g/dag). Fiber =
+ * sukker <10 E% (grense), protein 15 E%. Salt = Helsedirektoratets råd (høyst 5,75 g/dag). Fiber =
  * norsk kostråd (~3 g/MJ). Mikronæring = NNR 2023 RI/AI for voksne; der kvinner/menn skiller seg
  * brukes ett kjønnssnitt (begge tall i `note`). Verdiene er manuelt transkribert (moderat sikkerhet).
  */
@@ -142,7 +142,11 @@ const GENERAL_18_70: ReferenceIntakeCategory = {
     g_sugar: { amount: 90, kind: "max", note: "EU-referanseinntak for sukker (totalt), 90 g/dag" },
     g_added_sugar: { amount: 56, kind: "max", note: "tilsatt sukker, NNR <10 E%" },
     g_fiber: { amount: 30, kind: "RI", note: "norsk kostråd, ~3 g/MJ (kjønnssnitt ~25–35 g/dag)" },
-    g_salt: { amount: 5, kind: "max", note: "Helsedirektoratets kostråd, maks 5 g/dag" },
+    g_salt: {
+      amount: 5.75,
+      kind: "max",
+      note: "Helsedirektoratet, høyst 5,75 g/dag (2,3 g natrium)",
+    },
     // Mikronæringsstoffer – RI/AI for voksne (NNR 2023). Kjønnsavhengige verdier som ett kjønnssnitt.
     mg_iron: {
       amount: 12,
@@ -158,7 +162,8 @@ const GENERAL_18_70: ReferenceIntakeCategory = {
     µg_vitamin_d: { amount: 10, kind: "RI", note: "20 µg for voksne over 75 år" },
     mg_vitamin_c: { amount: 100, kind: "RI", note: "kjønnssnitt (kvinner 95 / menn 110 mg)" },
     mg_vitamin_e: { amount: 10.5, kind: "AI", note: "kjønnssnitt (kvinner 10 / menn 11 mg α-TE)" },
-    µg_vitamin_a_rae: {
+    // Referansen er i RE, så innholdet må også være i RE. RAE gir omtrent halvparten for grønnsaker (#846).
+    µg_vitamin_a_re: {
       amount: 750,
       kind: "RI",
       note: "kjønnssnitt (kvinner 700 / menn 800 µg RE)",

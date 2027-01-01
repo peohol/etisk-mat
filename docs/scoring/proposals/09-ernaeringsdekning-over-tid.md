@@ -153,6 +153,7 @@ etikk, er faglige anbefalinger.
 ## Funn i dagens løsning
 
 Ingen av dem hindrer etappe 1. De bør avklares før etappe 6.
+Punkt 1 og 4 er rettet i visningen 01.01.2027 ([#846](https://github.com/peohol/etisk-mat/issues/846)), ikke i helseskåren.
 
 1. **Vitamin A måles med ulike enheter.** Appen henter innholdet i RAE, men referansen er oppgitt i RE. Matvaretabellen viser prosent bare for RE.
    For grønnsaker er RE omtrent dobbelt så høyt (kokt brokkoli 22 mot 11), så appen viser for lav prosent. Helsedirektoratet regner 6 µg betakaroten

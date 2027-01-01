@@ -86,7 +86,7 @@ const SCORE_EXPLAINERS: ScoreExplainer[] = [
     ],
     technical: [
       "Modellen er en såkalt næringsprofil og bygger på fire deler: hvor næringsrik maten er (fiber, protein, vitaminer og mineraler), hvor mye den belaster (salt, mettet fett, tilsatt sukker), den generelle balansen mellom karbohydrater, fett og protein, og til slutt hvilken kostråd-matgruppe råvaren hører til. De tre første delene veier mest; matgruppen teller rundt en tidel.",
-      "Hver grense er forankret i en etablert standard. «Mye fiber» regnes for eksempel fra omtrent 6 gram per 100 gram – samme grense som brukes i EU. Salt og mettet fett begynner å trekke ned der offentlige merkeordninger setter «rødt» nivå, og energitett mat (mange kalorier per gram) får et lite trekk etter anbefalinger fra kreftforskningen. Saltgrensen per porsjon bygger på Helsedirektoratets råd om høyst rundt fem gram salt om dagen.",
+      "Hver grense er forankret i en etablert standard. «Mye fiber» regnes for eksempel fra omtrent 6 gram per 100 gram – samme grense som brukes i EU. Salt og mettet fett begynner å trekke ned der offentlige merkeordninger setter «rødt» nivå, og energitett mat (mange kalorier per gram) får et lite trekk etter anbefalinger fra kreftforskningen. Trekket for salt per porsjon er satt ut fra fem gram salt om dagen, litt strengere enn Helsedirektoratets råd om høyst 5,75 gram.",
       "Når vi mangler tall for et næringsstoff, senker vi sikkerheten i vurderingen i stedet for å gjette. Modellen er bevisst enkel og kan finjusteres videre – den erstatter ikke en faglig kostholdsvurdering.",
     ],
   },

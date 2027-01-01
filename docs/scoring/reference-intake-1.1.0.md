@@ -1,4 +1,12 @@
-# Referanseverdier for «% av anbefalt daglig inntak» (v1.0.0)
+# Referanseverdier for «% av anbefalt daglig inntak» (v1.1.0)
+
+**Endret 01.01.2027 fra 1.0.0 ([#846](https://github.com/peohol/etisk-mat/issues/846)):**
+
+- **Vitamin A** regnes og vises i RE, samme enhet som referansen. Før var innholdet i RAE, som ga omtrent halv prosent
+  for grønnsaker. Kokt brokkoli har 22 µg RE og 11 µg RAE per 100 g: 200 g gir 44 µg RE, 5,9 % av 750, ikke 2,9 %.
+  Helseskåren bruker fortsatt RAE og er ikke endret.
+- **Salt** er høyst 5,75 g per dag, ikke 5 g. Matvaretabellens `rda.json` oppgir høyst 2,3 g natrium, og 2,3 × 2,5 = 5,75.
+  Trekket for salt i helseskåren er satt ut fra 5 g og er ikke endret.
 
 Referansedata som lar nærings­visningen vise hvor stor andel av det anbefalte daglige inntaket en
 mengde utgjør, ved siden av den absolutte verdien. Se ADR 0102 for vedtaket og
@@ -37,7 +45,7 @@ seg, brukes ett kjønnssnitt.
 | Sukker (totalt) | g | 90 | grense | EU-referanseinntak, Forordning (EF) 1169/2011 |
 | Tilsatt sukker | g | 56 | grense | NNR <10 E% |
 | Kostfiber | g | 30 | RI | ~3 g/MJ |
-| Salt | g | 5 | grense | Helsedir kostråd, maks 5 g/dag |
+| Salt | g | 5,75 | grense | Helsedirektoratet, høyst 5,75 g/dag (2,3 g natrium) |
 | Jern | mg | 12 | RI | kjønnssnitt (9 / 15) |
 | Sink | mg | 11 | RI | kjønnssnitt (10 / 13) |
 | Kalsium | mg | 950 | RI | |
@@ -48,7 +56,7 @@ seg, brukes ett kjønnssnitt.
 | Vitamin D | µg | 10 | RI | 20 µg for >75 år |
 | Vitamin C | mg | 100 | RI | kjønnssnitt (95 / 110) |
 | Vitamin E | mg | 10,5 | AI | kjønnssnitt (10 / 11 mg α-TE) |
-| Vitamin A | µg RAE | 750 | RI | kjønnssnitt (700 / 800 µg RE) |
+| Vitamin A | µg RE | 750 | RI | kjønnssnitt (700 / 800 µg RE) |
 | Jod | µg | 150 | AI | |
 | Selen | µg | 80 | AI | kjønnssnitt (75 / 90) |
 

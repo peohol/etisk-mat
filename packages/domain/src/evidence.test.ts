@@ -80,6 +80,7 @@ describe("EvidenceItem", () => {
       "mg_vitamin_c",
       "mg_vitamin_e",
       "µg_vitamin_a_rae",
+      "µg_vitamin_a_re",
       "µg_iodine",
       "µg_selenium",
     ];
@@ -130,9 +131,7 @@ describe("EvidenceItem", () => {
   });
 
   it("avviser et spenn uten hovedverdi (value)", () => {
-    expect(() =>
-      EvidenceItem.parse({ ...base, valueLow: 10, valueHigh: 20 }),
-    ).toThrow();
+    expect(() => EvidenceItem.parse({ ...base, valueLow: 10, valueHigh: 20 })).toThrow();
   });
 
   it("avviser valueLow > valueHigh", () => {

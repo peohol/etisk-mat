@@ -26,7 +26,8 @@ import {
 const EXPECTED_INGREDIENTS = matvaretabellenImport.ingredients.length;
 const EXPECTED_EVIDENCE = matvaretabellenImport.evidence.length;
 const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
-const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
+// Én kilde per matvare, og én for vitamin A i RE, som er hentet for seg (#846).
+const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + 1;
 
 function makeRepos(): MatvaretabellenSeedRepositories {
   return {

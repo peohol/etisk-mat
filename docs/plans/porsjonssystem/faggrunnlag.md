@@ -53,7 +53,7 @@ hvor mange kcal en middagsoppskrift «skal» ha per porsjon.
 | Kvinner / menn (Norkost 4: 8,0 / 10,6 MJ) [E] | ca. 1910 / 2530 |
 | Behov 25–50 år, lite aktive kvinner / menn (8,0 / 9,9 MJ) [N] | ca. 1910 / 2370 |
 | Behov 25–50 år, noe aktive kvinner / menn (9,0 / 11,3 MJ) [N] | ca. 2150 / 2700 |
-| Appens dagsreferanse ([reference-intake 1.0.0](../../scoring/reference-intake-1.0.0.md)) [M] | 2250 |
+| Appens dagsreferanse ([reference-intake 1.1.0](../../scoring/reference-intake-1.1.0.md)) [M] | 2250 |
 
 ### Hvordan dagen fordeles
 

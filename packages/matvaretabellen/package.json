@@ -15,6 +15,7 @@
     "acquire-edible-part": "tsx src/scripts/acquireEdiblePart.ts",
     "acquire-animal-share": "tsx src/scripts/acquireAnimalShare.ts",
     "acquire-calories": "tsx src/scripts/acquireCalories.ts",
+    "acquire-vitamin-a": "tsx src/scripts/acquireVitaminA.ts",
     "import-usda": "tsx src/scripts/importUsda.ts",
     "import-usda-weights": "tsx src/scripts/importUsdaWeights.ts"
   },

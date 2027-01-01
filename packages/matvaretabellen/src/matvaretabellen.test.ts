@@ -25,6 +25,7 @@ import {
   matvaretabellenImport,
   matvaretabellenTestSnapshot,
 } from "./index";
+import { vitaminASnapshot } from "./vitaminARe";
 
 const TS = "2026-06-08T00:00:00.000Z";
 
@@ -357,7 +358,11 @@ const isMassEvidence = (id: string): boolean =>
   /-density$|-grampiece(?:-liten|-stor)?$|-countedunit-/.test(id);
 
 describe("Mapping til EvidenceItem", () => {
-  const rowHashes = new Set(matvaretabellenTestSnapshot.rows.map((r) => r.snapshotHash));
+  // Vitamin A i RE er hentet for seg (#846) og har sitt eget fingeravtrykk.
+  const snapshotHashes = new Set([
+    ...matvaretabellenTestSnapshot.rows.map((r) => r.snapshotHash),
+    vitaminASnapshot.snapshotHash,
+  ]);
   const nutritionEvidence = matvaretabellenImport.evidence.filter((e) => !isMassEvidence(e.id));
   const massEvidence = matvaretabellenImport.evidence.filter((e) => isMassEvidence(e.id));
 
@@ -380,7 +385,7 @@ describe("Mapping til EvidenceItem", () => {
       expect(ev.source.reliabilityTier).toBe("high");
       expect(ev.source.license).toBe(MATVARETABELLEN_LICENSE);
       expect(ev.source.snapshotHash).toBeDefined();
-      expect(rowHashes.has(ev.source.snapshotHash ?? "")).toBe(true);
+      expect(snapshotHashes.has(ev.source.snapshotHash ?? "")).toBe(true);
       expect(ev.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
       // Høy, men ikke absolutt confidence.
       expect(ev.confidence).toBeGreaterThanOrEqual(0.8);
