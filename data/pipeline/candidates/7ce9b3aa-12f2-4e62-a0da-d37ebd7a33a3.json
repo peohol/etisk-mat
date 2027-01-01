@@ -1,6 +1,6 @@
 {
   "id": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Brown_Rice_with_Ground_Turkey",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:brown_rice_with_ground_turkey",
@@ -12,9 +12,13 @@
     "run-1798829363330-8325948e-e699-4c7f-882d-3d6956db6306",
     "run-1798829432726-9f6f10f0-8792-4db7-9a47-02a27fba498f",
     "run-1798829450397-0fbe652c-6f09-4353-a706-2b4e814236d0",
-    "run-1798829533218-2edcbc93-9e65-4613-9a6c-642888b91fe5"
+    "run-1798829533218-2edcbc93-9e65-4613-9a6c-642888b91fe5",
+    "cf8ec57a-d2a7-42a7-859e-b3e7f335650e",
+    "36be1419-3bd7-4672-820b-3966dcfcafe1",
+    "run-1798834833915-63141588-4f9b-4229-ba5c-59885df1d9ff",
+    "run-1798835002648-6f75370a-23dc-45d8-ac4c-469ae1d63ea4",
+    "run-1798835037791-faff39c2-c402-484f-8315-d4ac178eefae"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Naturris, Kalkunkjøttdeig, Allehånde mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T18:48:36.414Z",
-  "statusChangedAt": "2027-01-01T18:52:21.310Z"
+  "statusChangedAt": "2027-01-01T20:23:58.015Z"
 }

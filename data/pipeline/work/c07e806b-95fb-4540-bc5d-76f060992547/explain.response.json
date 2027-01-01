@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Gryten er helt plantebasert og får full skår for dyrevelferd. Den kommer godt ut på etikk og ganske godt ut på helse og miljø. Tallene er usikre, fordi kikertene ikke er regnet med ennå. Vi mangler vekten av dem uten væsken.",
+  "technicalText": "Helse omtrent 73 av 100 (sikkerhet 45 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 77 av 100 (sikkerhet 66 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 67 %, welfare-recipe@2.1.0) er en faktisk vurdert 100, fordi retten er helt plantebasert. Etikk omtrent 83 av 100 (sikkerhet 59 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Hermetiske kikerter er ikke med i skårene fordi vekten mangler. Safran, salt, pepper og persille har ingen mengde i oppskriften og er heller ikke med.",
+  "caveats": [
+    "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+    "Kikertene er ikke med i skårene, fordi vekten mangler.",
+    "Safran, salt, pepper og persille er ikke med i skårene, fordi oppskriften ikke oppgir mengde.",
+    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren."
+  ]
+}

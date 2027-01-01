@@ -1,0 +1,82 @@
+{
+  "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+  "issues": [
+    {
+      "id": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-ill_defined_quantity-line5",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+      "ingredientId": "ing-mvt-hvitlokspulver",
+      "linePosition": 5,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.792Z",
+      "context": {
+        "sourceLines": [
+          "Seasonings to taste (e.g. garlic powder, lemon pepper, allspice, etc.)"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T20:23:57.792Z"
+    },
+    {
+      "id": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-ill_defined_quantity-line6",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+      "ingredientId": "ing-mvt-rapsolje",
+      "linePosition": 6,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.792Z",
+      "context": {
+        "sourceLines": [
+          "cooking spray"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T20:23:57.792Z"
+    },
+    {
+      "id": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-uncertain_ingredient_match-line6",
+      "kind": "uncertain_ingredient_match",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+      "ingredientId": "ing-mvt-rapsolje",
+      "linePosition": 6,
+      "explanation": "Linjen ble matchet til «Rapsolje» med lav sikkerhet (78 %). Matoljespray er stort sett rapsolje på sprayflaske. Velg ingrediensen linjen skal ha. Er koblingen riktig, velg den samme for å bekrefte den.",
+      "context": {
+        "matchedIngredientId": "ing-mvt-rapsolje",
+        "matchedIngredientName": "Rapsolje",
+        "mergeConfidence": 0.78,
+        "mergeReason": "Matoljespray er stort sett rapsolje på sprayflaske.",
+        "sourceLines": [
+          "cooking spray"
+        ],
+        "reviewFlags": [
+          "Kilden oppgir ikke hvilken olje"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.792Z",
+      "firstFoundAt": "2027-01-01T20:23:57.792Z"
+    },
+    {
+      "id": "issue-7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T20:23:57.792Z"
+    }
+  ]
+}

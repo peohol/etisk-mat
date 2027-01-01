@@ -1,6 +1,6 @@
 {
   "id": "c07e806b-95fb-4540-bc5d-76f060992547",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Garbanzo_Bean_Stew",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:garbanzo_bean_stew",
@@ -12,9 +12,13 @@
     "run-1798829363336-ec50e8d3-a31d-4d41-90c6-e5b468c2917c",
     "run-1798829432723-5e866402-2a00-4ba0-a76b-62d34d4cfc6c",
     "run-1798829455718-8550387f-1d46-4c52-a072-cc3a716fd58a",
-    "run-1798829536194-73e2dd2c-aba0-4f13-ae64-b3a868c0d8e0"
+    "run-1798829536194-73e2dd2c-aba0-4f13-ae64-b3a868c0d8e0",
+    "5e4359db-7bcd-4937-ba67-9c13c9c48f18",
+    "edf60716-1f2c-43ec-9ec9-525e7dbec6dd",
+    "run-1798834833848-0079f9e1-5f87-4f4b-ade2-9ed9e298760f",
+    "run-1798835002609-7e21f951-ee29-4a6b-be7e-a645c0bc10db",
+    "run-1798835037820-0df5e80f-4225-464c-af8c-1f624e2829e4"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Røkt paprikapulver, Sherry mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T18:48:36.403Z",
-  "statusChangedAt": "2027-01-01T18:52:21.413Z"
+  "statusChangedAt": "2027-01-01T20:23:58.016Z"
 }

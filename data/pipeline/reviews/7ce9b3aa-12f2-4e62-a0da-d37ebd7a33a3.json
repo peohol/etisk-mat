@@ -1,0 +1,36 @@
+{
+  "candidateId": "7ce9b3aa-12f2-4e62-a0da-d37ebd7a33a3",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (72) har bare 22 % sikkerhet og må leses som et grovt anslag. Det står i forklaringen og forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden bruker ekstra mager kjøttdeig av kalkunbryst, mens ingrediensen er kalkunkjøttdeig generelt. Fettinnholdet kan derfor være regnet litt for høyt. Det står ikke i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden bruker hermetiske tomater med grønn chili, men tallene gjelder hermetiske tomater. Chilien er en liten del, så det betyr lite. Det står i notatet på linjen."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Uklar/uspesifisert mengde (linje 6)",
+      "Uklar/uspesifisert mengde (linje 7)",
+      "Usikker ingrediens-match (linje 7)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.22499999999999998 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

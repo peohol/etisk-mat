@@ -1,0 +1,41 @@
+{
+  "candidateId": "1b1e9ba1-ecfd-4616-948b-ddbd7fb8fa1d",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "enhetskonvertering",
+        "detail": "Vekten på bønneboksene (840, 420 og 420 g) er trolig vekten med væsken, selv om linjene sier «uten væsken». Kilden ber om at bønnene skylles. Spiselig andel må avgjøres før vekten kan brukes."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Bønnene og maisen er hovedingrediensene, men er ikke med i skårene fordi vekten mangler. Tallene for helse og miljø gjelder derfor bare resten av retten. Det står tydelig i forklaringen og forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Brødet til servering har ingen mengde og er ikke med i næringsberegningen. Det står i forbeholdene."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Mangler vekt (linje 4)",
+      "Uklart om vekten er med bein, skall eller væske (linje 1)",
+      "Uklart om vekten er med bein, skall eller væske (linje 2)",
+      "Uklart om vekten er med bein, skall eller væske (linje 3)",
+      "Uklar/uspesifisert mengde (linje 14)",
+      "Uklar/uspesifisert mengde (linje 18)",
+      "Uklar/uspesifisert mengde (linje 19)",
+      "Usikker ingrediens-match (linje 17)",
+      "Usikker ingrediens-match (linje 19)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

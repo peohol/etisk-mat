@@ -1,0 +1,20 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (76) har bare 16 % sikkerhet og miljø (64) bare 27 %. Begge må leses som grove anslag. Det står i forklaringen og forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden bruker soyasaus med mindre salt, men ingrediensen er vanlig soyasaus. Saltinnholdet kan derfor bli litt for høyt. Det står ikke i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Hele marinaden er regnet med, selv om noe av den kan bli igjen i bollen. Fett og salt kan derfor være regnet litt for høyt. Det står ikke i forklaringen."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

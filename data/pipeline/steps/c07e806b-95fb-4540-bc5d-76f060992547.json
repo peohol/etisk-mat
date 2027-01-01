@@ -1,0 +1,536 @@
+{
+  "candidateId": "c07e806b-95fb-4540-bc5d-76f060992547",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 227,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 59,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 420,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 406,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 592.5,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          },
+          {
+            "recipeIngredientPosition": 13,
+            "displayQuantity": 474,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor bolle",
+          "potetskreller",
+          "dørslag",
+          "boksåpner",
+          "glass",
+          "målebeger",
+          "stor gryte",
+          "måleskjeer",
+          "sleiv",
+          "lokk",
+          "kjele",
+          "4 skåler",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "lok",
+        "order": 2,
+        "kind": "prep",
+        "text": "Hakk rødløken, og finhakk hvitløken. Ha begge deler i en stor bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "paprika",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skrell paprikaen, ta ut kjernehuset, og hakk den. Ha den i bollen med løken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "potetskreller",
+          "kniv",
+          "skjærefjøl",
+          "stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "potet",
+        "order": 4,
+        "kind": "prep",
+        "text": "Skjær potetene i munnfullstore biter med skallet på, og ha dem i den samme bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kikerter",
+        "order": 5,
+        "kind": "prep",
+        "text": "Hell kikertene i et dørslag, skyll dem, og la dem renne av. Åpne boksen med tomater.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          }
+        ],
+        "equipment": [
+          "dørslag",
+          "boksåpner"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "mal-opp",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp sherryen i et glass og kraften i et målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "glass",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "fres",
+        "order": 7,
+        "kind": "cook",
+        "text": "Varm olivenoljen på middels varme i en stor gryte. Tilsett løk, hvitløk, paprika, potet og safran, og fres i omtrent 15 minutter, til potetene begynner å bli myke. Rør av og til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 900,
+          "label": "Grønnsaker, omtrent 15 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "lok",
+          "paprika",
+          "potet"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 16,
+            "high": 20
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "sherry",
+        "order": 8,
+        "kind": "cook",
+        "text": "Rør inn det røkte paprikapulveret og deretter sherryen. La det koke i omtrent 1 minutt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 60,
+          "label": "Sherry, omtrent 1 minutt",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "fres",
+          "mal-opp"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kok-opp",
+        "order": 9,
+        "kind": "cook",
+        "text": "Tilsett kikertene, tomatene med væsken og kraften. Krydre med salt og pepper, og kok opp.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "sherry",
+          "kikerter",
+          "mal-opp"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "smakoke",
+        "order": 10,
+        "kind": "cook",
+        "text": "Skru ned til lav varme, og la gryten koke med lokket på gløtt i 30–40 minutter, til potetene er møre og gryten har tyknet.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor gryte",
+          "lokk"
+        ],
+        "timer": {
+          "durationSeconds": 1800,
+          "label": "Gryten, 30–40 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok-opp"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "ris",
+        "order": 11,
+        "kind": "cook",
+        "text": "Kok risen etter anvisningen på pakken, eller varm ris som alt er kokt. Gryten trenger 45–55 minutter til sammen, medregnet hvilen. Er risen klar først, lar du den stå varm under lokk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 13
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "lokk",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "hvile",
+        "order": 12,
+        "kind": "rest",
+        "text": "Ta gryten av varmen, og la den hvile i omtrent 15 minutter, så den tykner litt til.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor gryte"
+        ],
+        "timer": {
+          "durationSeconds": 900,
+          "label": "Hvile, omtrent 15 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "smakoke"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "persille",
+        "order": 13,
+        "kind": "prep",
+        "text": "Hakk persillen hvis du vil ha den til pynt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "server",
+        "order": 14,
+        "kind": "serve",
+        "text": "Legg den varme risen i en topp midt i hver skål, og øs gryten rundt. Dryss over persillen om du vil.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 13
+          },
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "4 skåler",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "hvile",
+          "ris",
+          "persille"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
+    ],
+    "confidence": 0.85,
+    "status": "needs_review"
+  }
+}
