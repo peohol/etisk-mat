@@ -3,15 +3,15 @@
 27. desember 2026 · Del A av [#836](https://github.com/peohol/etisk-mat/issues/836) · Status: kilder og regel for
 rester er vedtatt av Peder 27. desember 2026, resten er forslag
 
-Grunnlag for etappe 4 i [planen for måltidsplanlegging](../plans/maltidsplanlegging-og-bruker-mcp.md). Ingen tall
-herfra er lagt i databasen. **Alle dager er anslag for planlegging, aldri en garanti for at maten er trygg.**
+Grunnlag for etappe 4 i [planen for måltidsplanlegging](../plans/maltidsplanlegging-og-bruker-mcp.md). Dagene for
+enkeltvarer er ført i `data/quantities/` (se under). **Alle dager er anslag for planlegging, aldri en garanti for at maten er trygg.**
 
 ## Kort svar
 
 - **Rester:** Mattilsynet gir et tall, 2–4 dager i kjøleskap. Det brukes for hele kategorien. Planlegg
   innen dag 2. Dag 3–4 krever «sjekk maten først». Etter dag 4 foreslås maten ikke.
 - **Tint mat:** Mattilsynet sier at den brukes samme dag og varmebehandles.
-- **Åpnet yoghurt:** Ingen kilde vi har lest, oppgir dager. EFSA finner at åpning normalt ikke gjør yoghurt utrygg
+- **Åpnet yoghurt:** Ingen kilde vi har lest, oppgir dager regnet fra åpning. EFSA finner at åpning normalt ikke gjør yoghurt utrygg
   før datoen. Vi foreslår derfor at den kan planlegges til og med «best før», med «se, lukt og
   smak først».
 - **Fersk spinat:** Vi har ikke noe kontrollert tall. Appen må avstå.
@@ -80,6 +80,35 @@ en rest, gjelder 2–4 dager bare når brukeren bekrefter at den ble kjølt rask
 tolkning av M1 og M3. Har resten stått i romtemperatur, eller er det ukjent, foreslås den ikke. Da skal appen heller
 ikke si «se, lukt og smak», fordi det ikke avslører giften. Av samme grunn betyr «sjekk maten først» på dag 3–4 her at
 brukeren også bekrefter kjølingen.
+
+## Dager for varene som oftest blir til overs
+
+Ført 1. januar 2027 ([#1068](https://github.com/peohol/etisk-mat/issues/1068)). Tallene, kilden og confidence står i feltet
+`keeps` i [`data/quantities/ingredients.json`](../../data/quantities/ingredients.json), og bare der. Kildene er vurdert i
+[egen protokoll](../source-policy/reviews/holdbarhet-etter-apning.md). Alle tall er fra kjøleskap.
+
+| Gruppe | Slik er tallet valgt |
+|---|---|
+| Kikerter, svarte bønner, mais og sopp på boks | NDSU gir både 2 og 3–4 dager. Det laveste styrer. Clemson sier 3. Ført som trygghet, for varene er lite sure, og kilden skiller ikke |
+| Hermetiske tomater | Ingen kilde nevner dem alene. Bruker NDSUs tall for tomatsaus. Syren gjør at det gjelder kvalitet |
+| Tomatpuré | Matvett: glasset oppgir som regel fra tre–fire dager til en uke |
+| Matfløte | PNW oppgir én uke for åpnet, langtidsholdbar fløte |
+| Kremfløte | PNW oppgir én uke uten å si fra når. Samme tall som for åpnet fløte i raden over. Clemson sier 10 dager |
+| Crème fraîche, kjernemelk, yoghurt | Kildene sier ikke om tiden er fra åpning. At vi teller fra åpning, er vår tolkning: EFSA finner at åpning normalt ikke gjør slike sure varer utrygge før datoen. Crème fraîche følger «sour cream» |
+| Sjampinjong, salat, pak choi, koriander, persille, dill | Regnet fra kjøp. Kildene spriker mest for urtene (2–3 dager mot én uke) |
+
+Confidence 0,5 betyr her at tallet kan brukes, men at starten eller varen ikke er nevnt direkte. For de syrnede varene kan
+datoen på pakken komme først. Appen kjenner den ikke, så teksten til brukeren må si «sjekk datoen».
+
+**Fant ikke forsvarlig tall:** feltet står tomt, og resten planlegges ikke.
+
+| Vare | Hva som er prøvd |
+|---|---|
+| Kokosmelk | Ikke nevnt i noen av veilederne. Produsentenes råd er bare sett gjengitt |
+| Fersk mozzarella | PNW gir tid for modnet mozzarella, som er en annen vare. Andre tall er bare sett gjengitt |
+| Basilikum | PNW gir bare ett tall for alle urter. Basilikum tåler kulde dårligere, så det kan ikke lånes |
+| Bønnespirer | Ikke nevnt i noen av veilederne |
+| Aubergine, squash og avokado, delt | Kildene gir bare dager for hele. Matvett sier at brunfargen er ufarlig |
 
 ## Regler for beregningen
 
@@ -189,5 +218,5 @@ Vilkår og avgrensning for begge kildene står i
 datamodellen i etappe 4.
 
 Fortsatt forslag: unntaket for yoghurt i regel 4, grensen på 0,5 for confidence, vilkårene for kokt ris og pasta, tolkningene i regel 5 og 7, og
-feltene. Matvett og FoodKeeper er ikke godkjent som datakilder. Fersk spinat står som «ukjent» til vi finner en bedre
+feltene. Matvett er siden godkjent for dager etter åpning, FoodKeeper er ikke lest. Fersk spinat står som «ukjent» til vi finner en bedre
 kilde.

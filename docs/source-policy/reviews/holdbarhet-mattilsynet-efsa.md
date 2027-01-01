@@ -1,8 +1,8 @@
 # Kildevurdering og beslutning: Mattilsynet og EFSA – holdbarhet
 
 > **Beslutningsprotokoll.** Repo-eier har godkjent Mattilsynet for holdbarhet, og EFSA **bare for mat etter
-> åpning**. De er ikke lagt i kilderegisteret ennå, fordi registeret mangler en dimensjon for holdbarhet. Den lages i etappe 4 av
-> [måltidsplanleggingen](../../plans/maltidsplanlegging-og-bruker-mcp.md). Til da kan ingen data bruke dem.
+> åpning**. De ligger i kilderegisteret som `src-mattilsynet-holdbarhet` og `src-efsa-apnet-mat`, bare for `shelf_life`
+> (01.01.2027).
 
 ## Beslutning (protokoll)
 
@@ -44,13 +44,7 @@
 
 - Gjelder ikke næring, miljø, dyrevelferd, pris eller oppskrifter. Den eldre godkjenningen av Mattilsynet for
   [dyrevelferd](mattilsynet.md) er uendret.
-- Matvett og USDA FoodKeeper er ikke godkjent.
+- Matvett og andre kilder til dager etter åpning er vurdert i [egen protokoll](holdbarhet-etter-apning.md). USDA
+  FoodKeeper er ikke lest.
 - Bare manuell henting.
 - **Neste vurdering:** når etappe 4 starter, eller når en av sidene endres.
-
-## Til Dev i etappe 4
-
-1. Lag en egen dimensjon for holdbarhet i `SourceDimension`, slik `density` ble lagt til.
-2. Før opp **to nye kilder** bare for denne dimensjonen, og noter at EFSA bare gjelder mat etter
-   åpning. Ikke utvid `src-mattilsynet-opendata`: den har andre vilkår
-   og et annet formål.
