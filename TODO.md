@@ -431,6 +431,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Stilk, bukett, blad og filet leses fra Matvaretabellen (ADR 0123, tillegg).
   - [x] Store stykker, små hoder og saften av en lime fra USDA (ADR 20261231-d6v7).
   - [x] Grønnsaker i volum vises i antall (ADR 20261231-jedn).
+  - [x] Kunnskap: squash har sin egen vekt per volum fra USDA i stedet for agurkens.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
   - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt

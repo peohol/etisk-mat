@@ -66,7 +66,10 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   gulrot: sizes("170393", 'small (5-1/2" long)', 'large (7-1/4" to 8-/1/2" long)'),
   paprika: sizes("170108", "small", 'large (2-1/4 per pound, approx 3-3/4" long, 3" dia.)'),
   "paprika, grønn": sizes("170427", "small", 'large (2-1/4 per lb, approx 3-3/4" long, 3" dia)'),
-  squash: sizes("169291", "small", "large"),
+  squash: {
+    ...sizes("169291", "small", "large"),
+    cup: { fdcId: "169291", measure: "cup, chopped" },
+  },
   banan: sizes("173944", 'small (6" to 6-7/8" long)', 'large (8" to 8-7/8" long)'),
   hodekål: sizes("169975", 'head, small (about 4-1/2" dia)', 'head, large (about 7" dia)'),
   sjampinjong: sizes("169251", "small", "large"),
