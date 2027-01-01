@@ -29,6 +29,11 @@ const blocking = (recipe: Recipe) =>
     .filter((problem) => problem.blocking)
     .map(({ code }) => code);
 
+/** Avvik i utredningen som standardtilbehøret har løst siden (docs/plans/hele-maltider.md, del 4). */
+const SOLVED_BY_SIDES: Readonly<Record<string, readonly string[]>> = {
+  "recipe-frittata-med-asparges": ["lite energi"],
+};
+
 describe("porsjonskontrollen mot utredningen", () => {
   it("bruker de vedtatte referansene", () => {
     const { basis: _basis, ...references } = study.references;
@@ -49,7 +54,10 @@ describe("porsjonskontrollen mot utredningen", () => {
     );
     const { accepted: _accepted, ...review } = recipe.portions!.review!;
     const open = { ...recipe, portions: { ...recipe.portions!, review } };
-    expect(blocking(open)).toEqual(portionSignals(portionCase, study.references, servings));
+    const signals = portionSignals(portionCase, study.references, servings);
+    const solved = SOLVED_BY_SIDES[id] ?? [];
+    expect(signals).toEqual(expect.arrayContaining([...solved]));
+    expect(blocking(open)).toEqual(signals.filter((signal) => !solved.includes(signal)));
     expect(blocking(recipe)).toEqual([]);
   });
 });

@@ -23,6 +23,28 @@
       },
       "completeFor": [
         "middag"
+      ],
+      "servedWith": [
+        {
+          "side": "agurk",
+          "grams": 50,
+          "inSource": false,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "brokkoli",
+          "grams": 50,
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        },
+        {
+          "side": "kal",
+          "grams": 50,
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        }
       ]
     },
     "ingredients": [

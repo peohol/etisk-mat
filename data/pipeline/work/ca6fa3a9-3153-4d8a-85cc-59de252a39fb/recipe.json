@@ -27,7 +27,20 @@
     "servedWith": [
       {
         "side": "brod",
-        "inSource": false
+        "inSource": false,
+        "purpose": "servering"
+      },
+      {
+        "side": "pitabrod",
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
+      },
+      {
+        "side": "ris",
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
       }
     ]
   },

@@ -32,8 +32,27 @@
     ],
     "servedWith": [
       {
-        "side": "gronnsaker",
-        "inSource": false
+        "side": "brokkoli",
+        "inSource": false,
+        "purpose": "ernaering"
+      },
+      {
+        "side": "spinat",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "gulrot",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "agurk",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
       }
     ]
   },

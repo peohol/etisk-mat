@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   MEAL_SIDES,
+  PORTION_REFERENCE,
   mealAdditions,
+  mealComponents,
   missingComponents,
+  sideComponent,
   withAdditions,
   type MealComponent,
   type MealSide,
@@ -15,73 +18,41 @@ import { mealComponentsOfView } from "@/lib/whole-meal";
 
 /**
  * Kunnskaps tabell i docs/plans/hele-maltider.md, del 4: 20 middager regnet ut 01.01.2027. Tallene er for hele måltidet per
- * person: kcal, kroner, dyrevelferd og etikk.
+ * person, med standardtilbehøret: kcal, kroner, dyrevelferd og etikk.
  */
-const side = (id: ServedWith["side"], grams?: number): ServedWith => ({
-  side: id,
-  inSource: false,
-  ...(grams === undefined ? {} : { grams }),
-});
+const side = (id: ServedWith["side"]): ServedWith => ({ side: id, inSource: false });
 interface Row {
   missing: MealComponent[];
-  add: ServedWith[];
   meal: [kcal: number, nok: number, welfare: number, ethics: number];
-  stillMissing?: MealComponent[];
 }
 const NEEDS_MORE: Record<string, Row> = {
-  "italiensk-kyllinggryte-med-tomat-og-sopp": {
-    missing: ["mettende"],
-    add: [side("ris")],
-    meal: [557, 63, 72, 65],
-  },
-  "ovnsbakt-lysing-med-urter-og-pinjekjerner": {
-    missing: ["mettende"],
-    add: [side("poteter")],
-    meal: [437, 85, 85, 78],
-  },
-  "rod-linsesuppe": { missing: ["mettende"], add: [side("brod")], meal: [442, 13, 100, 82] },
+  "italiensk-kyllinggryte-med-tomat-og-sopp": { missing: ["mettende"], meal: [557, 63, 72, 65] },
+  "ovnsbakt-lysing-med-urter-og-pinjekjerner": { missing: ["mettende"], meal: [437, 85, 85, 78] },
+  "rod-linsesuppe": { missing: ["mettende"], meal: [442, 13, 100, 82] },
   "frikadeller-av-kalv-og-svin": {
     missing: ["mettende", "gronnsaker"],
-    add: [side("poteter"), side("kal")],
     meal: [541, 49, 72, 64],
   },
   "spro-ovnsbakt-laks-med-panko": {
     missing: ["mettende", "gronnsaker"],
-    add: [side("poteter"), side("gulrot")],
-    meal: [670, 72, 62, 64],
+    meal: [671, 78, 62, 64],
   },
   // Har så vidt nok brød, men for lite energi til å være en middag alene.
-  "frittata-med-asparges": {
-    missing: ["gronnsaker"],
-    add: [side("brod", 40), side("gulrot")],
-    meal: [452, 41, 83, 73],
-  },
+  "frittata-med-asparges": { missing: ["gronnsaker"], meal: [439, 44, 83, 72] },
   "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker": {
     missing: ["gronnsaker"],
-    add: [side("gulrot")],
-    meal: [628, 47, 72, 66],
+    meal: [607, 49, 71, 64],
   },
-  "spagetti-med-laks-flotesaus-og-dill": {
-    missing: ["gronnsaker"],
-    add: [side("gulrot")],
-    meal: [673, 42, 71, 65],
-  },
+  "spagetti-med-laks-flotesaus-og-dill": { missing: ["gronnsaker"], meal: [665, 42, 70, 66] },
   "koshary-med-ris-linser-makaroni-og-tomatsaus": {
     missing: ["gronnsaker"],
-    add: [side("gulrot")],
-    meal: [464, 13, 100, 84],
+    meal: [444, 16, 100, 83],
   },
-  "ris-med-tofu-mandler-og-cashewnotter": {
-    missing: ["gronnsaker"],
-    add: [side("gulrot")],
-    meal: [589, 29, 100, 75],
-  },
-  falafel: { missing: ["gronnsaker"], add: [side("gulrot")], meal: [567, 19, 100, 84] },
+  "ris-med-tofu-mandler-og-cashewnotter": { missing: ["gronnsaker"], meal: [590, 35, 100, 76] },
+  falafel: { missing: ["gronnsaker"], meal: [554, 23, 100, 84] },
   "karrigryte-med-potet-og-kikerter": {
     missing: ["protein", "gronnsaker"],
-    add: [side("gulrot")],
-    meal: [462, 15, 100, 80],
-    stillMissing: ["protein"],
+    meal: [502, 17, 100, 83],
   },
 };
 const COMPLETE = [
@@ -103,6 +74,19 @@ const dinners = new Map(
     )
     .map((recipe) => [recipe.slug, recipe]),
 );
+/** Hvert måltid brukeren kan få: ett tilbehør for hver del, standard eller alternativ. */
+const combinations = (servedWith: readonly ServedWith[]): ServedWith[][] =>
+  mealComponents.reduce<ServedWith[][]>(
+    (meals, component) => {
+      const options = servedWith
+        .filter(({ side: id }) => sideComponent(id) === component)
+        .map(({ alternative: _alternative, ...chosen }) => chosen);
+      return options.length === 0
+        ? meals
+        : meals.flatMap((meal) => options.map((chosen) => [...meal, chosen]));
+    },
+    [[]],
+  );
 const scoreOf = (view: RecipeView, dimension: string) =>
   Math.round(view.scores.find((score) => score.dimension === dimension)!.value!);
 
@@ -133,16 +117,29 @@ describe("hele middager (Kunnskaps tabell 01.01.2027)", () => {
     expect(missingComponents(mealComponentsOfView(committedRecipeView(recipe)))).toEqual(
       row.missing,
     );
-    const additions = mealAdditions({ ...recipe.portions, servedWith: row.add }, "middag")!;
-    expect(additions).toHaveLength(row.add.length);
-    const meal = committedRecipeView(withAdditions(recipe, additions));
-    expect(missingComponents(mealComponentsOfView(meal))).toEqual(row.stillMissing ?? []);
+    const meal = committedRecipeView(
+      withAdditions(recipe, mealAdditions(recipe.portions, "middag")!),
+    );
+    expect(missingComponents(mealComponentsOfView(meal))).toEqual([]);
     expect([
       Math.round(meal.energyPerServingKcal!),
       Math.round(meal.pricePerServingNok!),
       scoreOf(meal, "welfare"),
       scoreOf(meal, "ethics"),
     ]).toEqual(row.meal);
+  });
+
+  it.each(Object.keys(NEEDS_MORE))("%s er en hel middag med hvert av alternativene", (slug) => {
+    const recipe = dinners.get(slug)!;
+    for (const servedWith of combinations(recipe.portions!.servedWith!)) {
+      const additions = mealAdditions({ ...recipe.portions, servedWith }, "middag")!;
+      const meal = committedRecipeView(withAdditions(recipe, additions));
+      const name = servedWith.map(({ side: id }) => id).join(" og ");
+      expect(missingComponents(mealComponentsOfView(meal)), name).toEqual([]);
+      const { low, high } = PORTION_REFERENCE.meals.middag;
+      expect(meal.energyPerServingKcal, name).toBeGreaterThanOrEqual(low);
+      expect(meal.energyPerServingKcal, name).toBeLessThanOrEqual(high);
+    }
   });
 
   it("tar med allergenene i tilbehøret", () => {

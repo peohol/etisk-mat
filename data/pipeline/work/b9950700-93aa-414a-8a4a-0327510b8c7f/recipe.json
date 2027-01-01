@@ -28,7 +28,20 @@
     "servedWith": [
       {
         "side": "poteter",
-        "inSource": false
+        "inSource": false,
+        "purpose": "servering"
+      },
+      {
+        "side": "ris",
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
+      },
+      {
+        "side": "brod",
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
       }
     ]
   },

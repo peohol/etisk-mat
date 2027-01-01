@@ -26,11 +26,37 @@
     "servedWith": [
       {
         "side": "poteter",
-        "inSource": true
+        "inSource": true,
+        "purpose": "servering"
       },
       {
-        "side": "gronnsaker",
-        "inSource": true
+        "side": "brod",
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
+      },
+      {
+        "side": "kal",
+        "inSource": false,
+        "purpose": "ernaering"
+      },
+      {
+        "side": "agurk",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "erter",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "gulrot",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
       }
     ]
   },

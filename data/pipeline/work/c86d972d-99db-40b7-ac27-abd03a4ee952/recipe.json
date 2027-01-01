@@ -11,7 +11,7 @@
     },
     "review": {
       "servings": 4,
-      "reason": "To egg og én brødskive, ca. 325 kcal og 180 g. Passer også til lunsj.",
+      "reason": "To egg og én brødskive, ca. 325 kcal og 180 g. Med en brødskive til og tomat ca. 440 kcal. Passer også til lunsj.",
       "certainty": "høy",
       "weighedAs": [
         "omelett",
@@ -22,12 +22,6 @@
         "high": 750,
         "basis": "Ca. 785 g råvarer med brødet. 5–12 % fordamper."
       },
-      "accepted": {
-        "signals": [
-          "lite energi"
-        ],
-        "reason": "Energien er litt lav for middag også med frukten kilden foreslår. Kilden kaller den selv en lett middag, og to egg per person er vanlig."
-      },
       "reference": "portion-reference@1.0.0"
     },
     "completeFor": [
@@ -35,8 +29,34 @@
     ],
     "servedWith": [
       {
-        "side": "frukt",
-        "inSource": true
+        "side": "brod",
+        "grams": 40,
+        "inSource": true,
+        "purpose": "servering"
+      },
+      {
+        "side": "poteter",
+        "grams": 85,
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
+      },
+      {
+        "side": "tomat",
+        "inSource": false,
+        "purpose": "ernaering"
+      },
+      {
+        "side": "salat",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "agurk",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
       }
     ]
   },
