@@ -43,15 +43,15 @@
     "adr:ny": "pnpm --silent --filter @etisk-mat/adr run ny"
   },
   "devDependencies": {
-    "@eslint/js": "^9.17.0",
-    "@next/eslint-plugin-next": "^15.1.2",
-    "@types/node": "^22.10.2",
+    "@eslint/js": "^9.39.5",
+    "@next/eslint-plugin-next": "^15.5.31",
+    "@types/node": "^22.20.8",
     "eslint": "^9.17.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.2.0",
     "globals": "^15.14.0",
-    "prettier": "^3.9.1",
+    "prettier": "^3.10.3",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.18.1",
+    "typescript-eslint": "^8.79.0",
     "vite-node": "^6.0.0",
     "vitest": "^5.1.2"
   },
