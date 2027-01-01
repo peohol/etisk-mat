@@ -79,17 +79,17 @@
         },
         "nok": {
           "value": 84.5,
-          "source": "DB-prisrad (ingredient_price_snapshots afabb42a, Kassalapp 28.12.2026): «Laksefilet Frys Porsjoner u/skinn 4x125g Lerøy», Joker, 169 kr (338 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 7b657a1d, Kassalapp 01.01.2027): «Laksefilet Frys Porsjoner u/skinn 4x125g Lerøy», Joker, 169 kr (338 kr/kg)",
           "calculation": "250 g × 338 kr/kg ÷ 1000 = 84,5 kr"
         },
         "nok_low": {
           "value": 51.875,
-          "source": "DB-prisrad (ingredient_price_snapshots afabb42a, Kassalapp 28.12.2026): nedre spenn i prisraden (207,5 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 7b657a1d, Kassalapp 01.01.2027): nedre spenn i prisraden (207,5 kr/kg)",
           "calculation": "250 g × 207,5 kr/kg ÷ 1000 = 51,875 kr"
         },
         "nok_high": {
           "value": 87.5,
-          "source": "DB-prisrad (ingredient_price_snapshots afabb42a, Kassalapp 28.12.2026): øvre spenn i prisraden (350 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 7b657a1d, Kassalapp 01.01.2027): øvre spenn i prisraden (350 kr/kg)",
           "calculation": "250 g × 350 kr/kg ÷ 1000 = 87,5 kr"
         }
       }

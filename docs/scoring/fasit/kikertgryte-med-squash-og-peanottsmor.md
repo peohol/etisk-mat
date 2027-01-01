@@ -24,7 +24,7 @@ Utregning til [`kikertgryte-med-squash-og-peanottsmor.json`](kikertgryte-med-squ
 | ris (tørr) | 330,0 | 1131,9 | 25,74 | 0,000 | 1,4685 | 5,92 |
 | **Per porsjon** | 434,3 | 392,7 | 14,54 | 1,234 | 0,7025 | 26,64 |
 
-Prisspenn per porsjon: 24,59–33,72 kr.
+Prisspenn per porsjon: 24,59–33,83 kr.
 
 ## Merknader
 
