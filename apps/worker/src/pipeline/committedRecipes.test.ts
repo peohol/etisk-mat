@@ -22,6 +22,7 @@ import {
   RecipeCandidate,
   ReviewIssue,
   sourceServings,
+  stepQuantityProblems,
   textsWithNumbersNotInSource,
   temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
@@ -373,20 +374,14 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
 
 /*
  * Mengden står flere steder: i oppskriften, i arbeidskopien neste kjøring bygger på, og i trinnene leseren
- * følger. Rettes den ett sted, skal den rettes alle steder (#695). Ingen trinn deler en linje i dag; deles
- * en mengde med vilje mellom to trinn, må testen få et unntak for den linjen.
+ * følger. Rettes den ett sted, skal den rettes alle steder (#695). Et steg kan bruke en del av mengden når delene til
+ * sammen blir hele (#1108).
  */
 describe("mengdene er like overalt (#695)", () => {
   it("trinnene har samme mengde som ingredienslinjen", () => {
     const wrong = committed.flatMap(({ recipe, generatedSteps }) =>
-      [...generatedSteps, ...(recipe.structuredSteps ?? [])].flatMap((step) =>
-        step.ingredientRefs.flatMap((ref) => {
-          const line = recipe.ingredients[ref.recipeIngredientPosition];
-          const same =
-            ref.displayQuantity === undefined ||
-            (ref.displayQuantity === line?.displayQuantity && ref.displayUnit === line.displayUnit);
-          return same ? [] : [`${recipe.id} ${step.id}: ${ref.displayQuantity} ${ref.displayUnit}`];
-        }),
+      [generatedSteps, recipe.structuredSteps ?? []].flatMap((steps) =>
+        stepQuantityProblems(recipe.ingredients, steps).map((problem) => `${recipe.id} ${problem}`),
       ),
     );
     expect(wrong).toEqual([]);

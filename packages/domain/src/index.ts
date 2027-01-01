@@ -103,6 +103,7 @@ export * from "./userAccount";
 export * from "./shoppingList";
 export * from "./shoppingTrips";
 export * from "./recipeStep";
+export * from "./stepQuantities";
 export * from "./recipeStepContainers";
 export * from "./recipeStepEditing";
 export * from "./stepDraft";
