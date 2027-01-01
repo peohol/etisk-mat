@@ -88,8 +88,8 @@ export interface MenuProblem {
   dishes: readonly Dish[];
   slots: readonly Slot[];
   quotas: readonly Quota[];
-  /** Ingen rett to ganger i perioden. */
-  noRepeats: boolean;
+  /** Plasser som skal ha hver sin rett, for eksempel alle, eller bare mandagene. */
+  noRepeats: readonly (readonly number[])[];
   budgets?: readonly Budget[];
   items?: ReadonlyMap<string, PackagedItem>;
   past?: readonly PastMeal[];

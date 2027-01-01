@@ -30,12 +30,12 @@ export const problemOf = (
     candidates: dishes.map((_, index) => index),
   })),
   quotas: [],
-  noRepeats: true,
+  noRepeats: [Array.from({ length: days }, (_, day) => day)],
   weights: TEST_WEIGHTS,
   ...rest,
 });
 
-function numbers(seed: number) {
+export function numbers(seed: number) {
   let state = seed;
   const next = () => {
     state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
@@ -112,7 +112,6 @@ export function bestByTryingAll(problem: MenuProblem): { cost: number; allowed: 
       return;
     }
     for (const candidate of problem.slots[slot]!.candidates) {
-      if (problem.noRepeats && menu.includes(candidate)) continue;
       menu.push(candidate);
       visit(slot + 1);
       menu.pop();

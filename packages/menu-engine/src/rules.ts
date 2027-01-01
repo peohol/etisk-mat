@@ -29,8 +29,12 @@ export function overBudget(
   return sum <= max + PRICE_SLACK ? 0 : sum / max - 1;
 }
 
+/** Har plassene som skal ha hver sin rett, det? */
+export const allDifferent = ({ noRepeats }: MenuProblem, menu: Menu): boolean =>
+  noRepeats.every((slots) => new Set(slots.map((slot) => menu[slot])).size === slots.length);
+
 export const meetsPeriodRules = (problem: MenuProblem, menu: Menu): boolean =>
-  (!problem.noRepeats || new Set(menu).size === menu.length) &&
+  allDifferent(problem, menu) &&
   problem.quotas.every((quota) => !isHard(quota) || missedBy(quota, menu) === 0) &&
   (problem.budgets ?? []).every(
     (budget) => !isHard(budget) || overBudget(budget, problem, menu) === 0,

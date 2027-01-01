@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   MenuRequirement,
+  checkMenu,
   type IsoDate,
   type MenuRecipe,
   type MinuteRange,
   type RecipeDiet,
 } from "@etisk-mat/domain";
 import { meritsOf, planMenu, type PlanRecipe, type PlanRequest } from "./plan";
-import { TEST_WEIGHTS } from "./testProblems";
+import { TEST_WEIGHTS, numbers } from "./testProblems";
 
 /** Kunnskaps testmenyer, med fiktive retter (docs/scoring/fasit/menymotor). */
 const { tests } = JSON.parse(
@@ -227,6 +228,161 @@ describe("det som er bestemt fra før", () => {
   });
 });
 
+describe("det som er bestemt, og som alt bryter et krav", () => {
+  const recipes = ["a", "b"].map((id) => recipe({ id }, { diet: id === "a" ? "vegansk" : null }));
+  const days = (...meals: (string | undefined)[]) =>
+    meals.map((meal, index) => ({
+      date: dayNumber(index),
+      servings: 1,
+      ...(meal
+        ? {
+            fixed: recipes.some((r) => r.recipe.id === meal) ? { recipeId: meal } : { title: meal },
+          }
+        : {}),
+    }));
+
+  it.each(["a", "Pizza"])("%s to ganger hindrer ikke resten, men gjentas ikke igjen", (meal) => {
+    const input = request(3, recipes, [krav({ kind: "no_repeats" })], {
+      days: days(meal, meal, undefined),
+    });
+    const { entries, check } = planned(input);
+    expect(check.status).toBe("brutt");
+    if (meal === "a") expect(entries[2]!.recipeId).toBe("b");
+  });
+
+  it("teller med i «høyst», som da ikke gir rom for flere", () => {
+    const vegetable = { meals: ["middag"], servingRoles: [], dishTypes: ["suppe"] } as never;
+    const other = { meals: ["middag"], servingRoles: [], dishTypes: [] } as never;
+    const some = [
+      recipe({ id: "a" }, { categories: vegetable }),
+      recipe({ id: "b" }, { categories: vegetable }),
+      recipe({ id: "c" }, { categories: other }),
+    ];
+    const input = request(3, some, [krav({ kind: "category", category: "suppe", max: 1 })], {
+      days: days("a", "a", undefined).map((day) => day),
+    });
+    expect(planned(input).entries[2]!.recipeId).toBe("c");
+  });
+
+  it("bruker av beløpet", () => {
+    const priced = [10, 30].map((nok) =>
+      recipe({ id: `r${nok}` }, { price: { low: nok, high: nok, complete: true } }),
+    );
+    const input = (nok: number) =>
+      planMenu(
+        request(2, priced, [krav({ kind: "max_price", nok })], {
+          days: [
+            { date: dayNumber(0), servings: 1, fixed: { recipeId: "r30" } },
+            { date: dayNumber(1), servings: 1 },
+          ],
+        }),
+      );
+    expect(input(40)).toMatchObject({ status: "forslag", entries: [{}, { recipeId: "r10" }] });
+    expect(input(39).status).toBe("umulig");
+  });
+});
+
+/** Oversettelsen fra krav til søk, prøvd mot alle mulige menyer vurdert av `checkMenu` alene. */
+describe("alle krav på små, tilfeldige oppgaver", () => {
+  const allMenus = (ids: readonly string[], days: number): string[][] =>
+    days === 0 ? [[]] : allMenus(ids, days - 1).flatMap((menu) => ids.map((id) => [...menu, id]));
+
+  function randomRequest(seed: number): PlanRequest {
+    const { below } = numbers(seed * 7919 + 17);
+    const pick = <T>(...options: T[]): T => options[below(options.length)]!;
+    const maybe = <T extends object>(value: T) => pick<T | object>(value, {});
+    const recipes = Array.from({ length: 2 + below(4) }, (_, index) => {
+      const low = 10 + 5 * below(4);
+      const minutes = 10 + 5 * below(6);
+      return recipe(
+        {
+          id: `rett-${index}`,
+          diet: pick<RecipeDiet | null>("vegansk", "vegetarisk", null),
+          totalMinutes: pick<MinuteRange | null>(null, { low: minutes, high: minutes + 10 }),
+          ingredientIds: pick<string[]>(["torsk"], ["spinat"], ["torsk", "spinat"], []),
+        },
+        {
+          ingredientsKnown: below(4) > 0,
+          categories: pick<unknown>(
+            undefined,
+            { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: ["suppe"] },
+            { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: [] },
+          ) as MenuRecipe["categories"],
+          allergens: {
+            certain: pick<string[]>(["melk"], [], []),
+            varying: [],
+            unknown: pick<string[]>(["saus"], [], []),
+          } as unknown as MenuRecipe["allergens"],
+          scores: pick<MenuRecipe["scores"]>(
+            {},
+            { health: { value: 40 + 10 * below(6), preliminary: below(3) === 0 } },
+          ),
+          price: pick<MenuRecipe["price"]>(
+            null,
+            { low, high: low + 10, complete: true },
+            { low, high: low + 10, complete: true },
+            { low, high: low, complete: false },
+          ),
+        },
+      );
+    });
+    const requirements = Array.from({ length: 1 + below(3) }, () =>
+      krav({
+        ...pick<object>(
+          { kind: "avoid_allergens", allergens: ["melk"] },
+          { kind: "avoid_ingredients", ingredientIds: ["torsk"] },
+          { kind: "diet", diet: pick("vegansk", "vegetarisk"), ...maybe({ min: 1 + below(2) }) },
+          {
+            kind: "category",
+            category: "suppe",
+            ...maybe({ max: 1 + below(2) }),
+            ...maybe({ min: 1 }),
+          },
+          { kind: "total_time", maxMinutes: 20 + 10 * below(3) },
+          { kind: "min_score", dimension: "health", value: 60 },
+          { kind: "max_price", nok: 15 + 10 * below(6) },
+          { kind: "use_ingredients", ingredientIds: ["spinat"], ...maybe({ by: dayNumber(1) }) },
+          { kind: "no_repeats" },
+        ),
+        // Den første dagen er en mandag, så kravet gjelder alltid minst ett måltid.
+        ...maybe({ weekdays: pick(["mandag"], ["mandag", "onsdag"]) }),
+      }),
+    );
+    return request(1 + below(3), recipes, requirements);
+  }
+
+  it("sier forslag, usikkert og umulig når det er riktig", () => {
+    const seen = { forslag: 0, usikkert: 0, umulig: 0 };
+    for (let seed = 1; seed <= 1500; seed++) {
+      const input = randomRequest(seed);
+      const byId = new Map(input.recipes.map(({ recipe: item }) => [item.id, item]));
+      const statuses = new Set(
+        allMenus([...byId.keys()], input.days.length).map(
+          (menu) =>
+            checkMenu(
+              menu.map((recipeId, index) => ({ ...input.days[index]!, recipeId })),
+              input.requirements,
+              byId,
+              (id) => id,
+            ).status,
+        ),
+      );
+      const right = statuses.has("oppfylt")
+        ? "forslag"
+        : statuses.has("uavklart")
+          ? "usikkert"
+          : "umulig";
+      const result = planMenu(input);
+      expect([seed, result.status]).toEqual([seed, right]);
+      if (result.status === "forslag") expect(result.check.status).toBe("oppfylt");
+      if (result.status === "usikkert") expect(result.unclear.length).toBeGreaterThan(0);
+      seen[right]++;
+    }
+    // Prøven sier bare noe når alle tre svarene er med.
+    for (const count of Object.values(seen)) expect(count).toBeGreaterThan(100);
+  });
+});
+
 describe("andre krav og ønsker", () => {
   const fish = recipe({ id: "fisk", ingredientIds: ["torsk"] });
   const stew = recipe({ id: "gryte", ingredientIds: ["linser"] });
@@ -264,6 +420,24 @@ describe("andre krav og ønsker", () => {
       planMenu(request(1, [cheap, unknown], [krav({ kind: "max_price", nok })]));
     expect(within(25)).toMatchObject({ status: "forslag", entries: [{ recipeId: "billig" }] });
     expect(within(10)).toMatchObject({ status: "usikkert", mayQualify: ["ukjent"] });
+  });
+
+  it("sier at det er prisen som er usikker, når beløpet ligger inne i anslaget", () => {
+    const some = ["a", "b"].map((id) =>
+      recipe({ id }, { price: { low: 10, high: 20, complete: true } }),
+    );
+    const result = planMenu(request(3, some, [krav({ kind: "max_price", nok: 50 })]));
+    expect(result).toMatchObject({ status: "usikkert", mayQualify: [], unclear: [0] });
+  });
+
+  it("gjelder «ingen gjentakelse på mandager» bare mandager", () => {
+    const input = request(2, [fish], [krav({ kind: "no_repeats", weekdays: ["mandag"] })]);
+    expect(idsOf(input)).toEqual(["fisk", "fisk"]);
+  });
+
+  it("foreslår ikke å slippe en vare man unngår", () => {
+    const noFish = krav({ kind: "avoid_ingredients", ingredientIds: ["torsk"] });
+    expect(planMenu(request(1, [fish], [noFish]))).toMatchObject({ relaxations: [] });
   });
 
   it("foreslår aldri å gi slipp på en allergi", () => {

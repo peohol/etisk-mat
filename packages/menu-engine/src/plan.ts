@@ -1,4 +1,5 @@
 import {
+  MENU_SCORE_DIMENSIONS,
   checkMenu,
   weekdayOf,
   type IsoDate,
@@ -9,7 +10,7 @@ import {
   type MenuStatus,
   type RecipeMenuFacts,
 } from "@etisk-mat/domain";
-import { NOK_SCALE, NOK_STEP, SCORE_STEP, UNKNOWN_MERIT } from "./assumptions";
+import { NOK_SCALE, NOK_STEP, SCORE_STEP, knownScore, priceMerit } from "./assumptions";
 import { costTerms, type CostTerms } from "./cost";
 import { findAllowedMenu } from "./feasible";
 import {
@@ -70,8 +71,16 @@ export interface Relaxation {
 
 export type PlanResult =
   | { status: "forslag"; entries: MenuEntry[]; check: MenuCheck; terms: CostTerms }
-  /** Det går ikke med rettene vi er sikre på, men kanskje med noen der en opplysning mangler eller er usikker. */
-  | { status: "usikkert"; qualified: number; mayQualify: string[]; relaxations: Relaxation[] }
+  /** Det finnes ingen meny vi er sikre på, men minst én der ingen krav er sikkert brutt. */
+  | {
+      status: "usikkert";
+      qualified: number;
+      /** Rettene som faller ut bare fordi en opplysning mangler eller er usikker. */
+      mayQualify: string[];
+      /** Kravene som er uavklart i en slik meny, som plass i `requirements`. Det kan for eksempel være prisanslaget. */
+      unclear: number[];
+      relaxations: Relaxation[];
+    }
   | { status: "umulig"; qualified: number; relaxations: Relaxation[] }
   | { status: "ikke_avgjort" };
 
@@ -79,15 +88,13 @@ const inSteps = (value: number, step: number) => Math.round(value / step) * step
 
 export function meritsOf({ scores, price }: Pick<MenuRecipe, "scores" | "price">): Dish["merits"] {
   const merits: Dish["merits"] = {};
-  for (const dimension of ["health", "environment", "welfare", "ethics"] as const) {
-    const score = scores[dimension];
-    if (score && !score.preliminary) merits[dimension] = inSteps(score.value, SCORE_STEP) / 100;
+  for (const dimension of MENU_SCORE_DIMENSIONS) {
+    const score = scores[dimension] && knownScore(scores[dimension]);
+    if (score !== undefined) merits[dimension] = inSteps(score, SCORE_STEP) / 100;
   }
   if (price) {
-    const known =
-      1 - Math.min(inSteps((price.low + price.high) / 2, NOK_STEP), NOK_SCALE) / NOK_SCALE;
-    // Mangler prisen på en vare, koster retten minst det vi vet. Den kan være dyr, men aldri billigere enn ukjent.
-    merits.price = price.complete ? known : Math.min(known, UNKNOWN_MERIT);
+    const nok = Math.min(inSteps((price.low + price.high) / 2, NOK_STEP), NOK_SCALE);
+    merits.price = priceMerit(1 - nok / NOK_SCALE, price.complete);
   }
   return merits;
 }
@@ -140,10 +147,14 @@ function asSingleMeal(requirement: MenuRequirement): MenuRequirement | undefined
   }
 }
 
+/**
+ * Et krav gjelder dagene som ikke er bestemt. Det som alt er bestemt, regnes med i antall, beløp og gjentakelse. Bryter det et
+ * krav alene, skal resten bare ikke gjøre bruddet verre.
+ */
 function modelOf(
   { days, requirements, weights, items, past, ingredientName }: PlanRequest,
   recipes: readonly PlanRecipe[],
-  /** Skal retter vi er usikre på, regnes som om de oppfyller kravene? */
+  /** Skal det som er usikkert, regnes som om det går bra? Da er det bare et sikkert brudd som stenger. */
   trustUnclear: boolean,
 ): Model {
   const dishes = recipes.map(dishOf);
@@ -164,73 +175,99 @@ function modelOf(
     days.flatMap(({ date }, slot) =>
       weekdays === undefined || weekdays.includes(weekdayOf(date)) ? [slot] : [],
     );
-  const verdicts = (requirement: MenuRequirement): MenuStatus[] =>
-    recipes.map(
-      ({ recipe }) =>
-        checkMenu([{ recipeId: recipe.id }], [requirement], byId, ingredientName).results[0]!
-          .status,
+  /** Rettene som får ja, og de som kanskje ville fått det. Et måltid uten oppskrift er alltid kanskje. */
+  const judge = (check: (recipe: MenuRecipe) => MenuStatus) => {
+    const all = dishes.map((_, dish) =>
+      dish < recipes.length ? check(recipes[dish]!.recipe) : "uavklart",
     );
-  const withStatus = (all: readonly MenuStatus[], ...wanted: MenuStatus[]) =>
-    new Set(all.flatMap((status, dish) => (wanted.includes(status) ? [dish] : [])));
-  const passing = (all: readonly MenuStatus[]) =>
-    trustUnclear ? withStatus(all, "oppfylt", "uavklart") : withStatus(all, "oppfylt");
+    const having = (...wanted: MenuStatus[]) =>
+      new Set(all.flatMap((status, dish) => (wanted.includes(status) ? [dish] : [])));
+    return { sure: having("oppfylt"), possible: having("oppfylt", "uavklart") };
+  };
 
   const open = days.map(() => recipes.map(({ onlyFixed }) => !onlyFixed));
+  const close = (slot: number, allows: (dish: number) => boolean) =>
+    recipes.forEach((_, dish) => (open[slot]![dish] &&= allows(dish)));
   const quotas: Quota[] = [];
   const budgets: Budget[] = [];
-  let noRepeats = false;
+  const noRepeats: number[][] = [];
 
   for (const requirement of requirements) {
     const slots = affectedBy(requirement);
+    if (slots.length === 0) continue;
     const hard = requirement.level === "krav";
-    const cost = hard ? {} : { cost: weights.wish };
+    const free = slots.filter((slot) => fixed[slot] === undefined);
+    const decided = slots.flatMap((slot) => fixed[slot] ?? []);
+
+    const addQuota = (
+      members: ReadonlySet<number>,
+      at: readonly number[],
+      { min, max }: Pick<Quota, "min" | "max">,
+    ) => {
+      if (!hard) {
+        quotas.push({
+          dishes: members,
+          slots: at,
+          ...(min === undefined ? {} : { min }),
+          ...(max === undefined ? {} : { max }),
+          cost: weights.wish,
+        });
+        return;
+      }
+      const already = at.filter((slot) => members.has(fixed[slot] ?? -1)).length;
+      quotas.push({
+        dishes: members,
+        slots: at.filter((slot) => fixed[slot] === undefined),
+        ...(min === undefined ? {} : { min: Math.max(min - already, 0) }),
+        ...(max === undefined ? {} : { max: Math.max(max - already, 0) }),
+      });
+    };
+
     const single = asSingleMeal(requirement);
     if (single) {
-      const all = verdicts(single);
+      const { sure, possible } = judge(
+        ({ id }) =>
+          checkMenu([{ recipeId: id }], [single], byId, ingredientName).results[0]!.status,
+      );
+      const passing = trustUnclear ? possible : sure;
       const { min, max } = { min: undefined, max: undefined, ...requirement };
-      if (min !== undefined) quotas.push({ dishes: passing(all), slots, min, ...cost });
+      if (min !== undefined) addQuota(passing, slots, { min });
       // En rett som kanskje hører til, teller med når det ikke skal bli for mange.
-      if (max !== undefined)
-        quotas.push({ dishes: withStatus(all, "oppfylt", "uavklart"), slots, max, ...cost });
+      if (max !== undefined) addQuota(trustUnclear ? sure : possible, slots, { max });
       if (min === undefined && max === undefined) {
-        const allowed = passing(all);
-        if (hard)
-          for (const slot of slots)
-            recipes.forEach((_, dish) => (open[slot]![dish] &&= allowed.has(dish)));
-        else quotas.push({ dishes: allowed, slots, min: slots.length, ...cost });
+        if (hard) for (const slot of free) close(slot, (dish) => passing.has(dish));
+        else addQuota(passing, slots, { min: slots.length });
       }
     } else if (requirement.kind === "use_ingredients") {
       const { by, ingredientIds } = requirement;
       const inTime = slots.filter((slot) => by === undefined || days[slot]!.date <= by);
-      for (const id of ingredientIds)
-        quotas.push({
-          dishes: new Set(
-            recipes.flatMap(({ recipe }, dish) =>
-              recipe.ingredients.some((ingredient) => ingredient.id === id) ? [dish] : [],
-            ),
-          ),
-          slots: inTime,
-          min: 1,
-          ...cost,
-        });
+      for (const id of ingredientIds) {
+        const { sure, possible } = judge(({ ingredients }) =>
+          ingredients.some((ingredient) => ingredient.id === id) ? "oppfylt" : "brutt",
+        );
+        addQuota(trustUnclear ? possible : sure, inTime, { min: 1 });
+      }
     } else if (requirement.kind === "max_price") {
-      const covered = slots.filter(
-        (slot) => fixed[slot] === undefined || fixed[slot]! < recipes.length,
-      );
-      budgets.push({
-        max: requirement.nok,
-        perServing: recipes.map(({ recipe }) => recipe.price?.high ?? 0),
-        slots: covered,
-        ...cost,
+      const perServing = dishes.map((_, dish) => {
+        const price = recipes[dish]?.recipe.price;
+        return (trustUnclear ? price?.low : price?.high) ?? 0;
       });
+      const spent = slots.reduce(
+        (sum, slot) => sum + (perServing[fixed[slot] ?? -1] ?? 0) * days[slot]!.servings,
+        0,
+      );
+      budgets.push(
+        hard
+          ? { max: requirement.nok - spent, perServing, slots: free }
+          : { max: requirement.nok, perServing, slots, cost: weights.wish },
+      );
       // En rett uten full pris kan sprenge beløpet uten at vi ser det.
       if (hard && !trustUnclear)
-        for (const slot of slots)
-          recipes.forEach(
-            ({ recipe }, dish) => (open[slot]![dish] &&= recipe.price?.complete === true),
-          );
+        for (const slot of free)
+          close(slot, (dish) => recipes[dish]!.recipe.price?.complete === true);
     } else if (requirement.kind === "no_repeats" && hard) {
-      noRepeats = true;
+      noRepeats.push(free);
+      for (const slot of free) close(slot, (dish) => !decided.includes(dish));
     }
   }
 
@@ -278,8 +315,10 @@ const range = (from: number, to: number, step: number): number[] =>
 /** Mildere utgaver av et krav, den minste endringen først. `undefined` betyr at kravet må bort. */
 function milder(requirement: MenuRequirement, days: number): (MenuRequirement | undefined)[] {
   switch (requirement.kind) {
-    // Allergi er ikke et ønske, så det foreslår vi aldri å gi slipp på.
+    // En vare kan være unngått på grunn av allergi, så det foreslår vi aldri å gi slipp på.
     case "avoid_allergens":
+    case "avoid_ingredients":
+    case "avoid_ingredient_categories":
     case "other":
       return [];
     case "total_time":
@@ -341,30 +380,35 @@ function relaxationsFor(request: PlanRequest, recipes: readonly PlanRecipe[]): R
 
 export function planMenu(request: PlanRequest): PlanResult {
   const recipes = inFixedOrder(request.recipes);
+  const byId = new Map(recipes.map(({ recipe }) => [recipe.id, recipe]));
+  const check = (entries: readonly MenuEntry[]) =>
+    checkMenu(entries, request.requirements, byId, request.ingredientName);
+
   const { problem, qualified } = modelOf(request, recipes, false);
   const found = findAllowedMenu(problem);
   if (found.status === "ikke_avgjort") return found;
   if (found.status === "mulig") {
     const menu = findBestMenu(problem, found.menu);
     const entries = entriesOf(request, recipes, menu);
-    const byId = new Map(recipes.map(({ recipe }) => [recipe.id, recipe]));
-    return {
-      status: "forslag",
-      entries,
-      check: checkMenu(entries, request.requirements, byId, request.ingredientName),
-      terms: costTerms(problem, menu),
-    };
+    return { status: "forslag", entries, check: check(entries), terms: costTerms(problem, menu) };
   }
-  const relaxations = relaxationsFor(request, recipes);
+
   const lenient = modelOf(request, recipes, true);
-  return findAllowedMenu(lenient.problem).status === "mulig"
-    ? {
-        status: "usikkert",
-        qualified: qualified.size,
-        mayQualify: [...lenient.qualified]
-          .filter((dish) => !qualified.has(dish))
-          .map((dish) => recipes[dish]!.recipe.id),
-        relaxations,
-      }
-    : { status: "umulig", qualified: qualified.size, relaxations };
+  const perhaps = findAllowedMenu(lenient.problem);
+  if (perhaps.status === "ikke_avgjort") return perhaps;
+  const relaxations = relaxationsFor(request, recipes);
+  if (perhaps.status === "umulig")
+    return { status: "umulig", qualified: qualified.size, relaxations };
+  const { results } = check(entriesOf(request, recipes, perhaps.menu));
+  return {
+    status: "usikkert",
+    qualified: qualified.size,
+    mayQualify: [...lenient.qualified]
+      .filter((dish) => !qualified.has(dish))
+      .map((dish) => recipes[dish]!.recipe.id),
+    unclear: results.flatMap(({ requirement, status }, index) =>
+      requirement.level === "krav" && status === "uavklart" ? [index] : [],
+    ),
+    relaxations,
+  };
 }
