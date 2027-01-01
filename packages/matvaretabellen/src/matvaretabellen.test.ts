@@ -146,7 +146,7 @@ describe("Mapping til Ingredient", () => {
       gramPerPiece: 55,
       gramPerPieceBySize: { liten: 30, stor: 100 },
     });
-    expect(byId.get("ing-mvt-gulrot")?.gramPerPieceBySize).toBeUndefined();
+    expect(byId.get("ing-mvt-nepe")?.gramPerPieceBySize).toBeUndefined();
     // Vekten av en liten løk er fra USDA (ADR 20261231-d6v7).
     expect(byId.get("ing-mvt-lok")?.gramPerPieceBySize).toEqual({ liten: 70 });
     expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBe(45);

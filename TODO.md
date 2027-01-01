@@ -410,7 +410,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Alle 38 oppskriftene gjennomgått, og nye steg skrevet til de 17 som trengte det (#959).
   - [x] Oppskriftene med tungvint arbeidsflyt kjørt med nye steg og vist på nettstedet.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
-      ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
+      ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
+  - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt
+        ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
+  - [ ] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk

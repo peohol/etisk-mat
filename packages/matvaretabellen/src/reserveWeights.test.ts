@@ -39,6 +39,24 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(pieces("ing-mvt-agurk", 2, "små", "2 small cucumbers, diced")).toBe(316);
   });
 
+  it.each([
+    ["ing-mvt-gulrot", 50, 80],
+    ["ing-mvt-paprika", 74, 145],
+    ["ing-mvt-paprika-gronn", 74, 145],
+    ["ing-mvt-squash", 118, 285],
+    ["ing-mvt-banan", 101, 120],
+    ["ing-mvt-hodekal", 714, 1150],
+    ["ing-mvt-sjampinjong", 10, 18],
+  ])("veier små stykker lettere enn vanlige: %s", (id, small, usual) => {
+    expect(pieces(id, 2, "små", "2 small ones")).toBe(2 * small);
+    expect(pieces(id, 2, "", "2 whole ones")).toBe(2 * usual);
+  });
+
+  it("gir liten rødløk samme vekt som liten løk", () => {
+    const facts = withReserveWeights("Rødløk", { gramPerPiece: 160 });
+    expect(gramPerPieceFor({ note: "liten" }, facts)).toBe(70);
+  });
+
   it("lar vanlige og store stykker ha Matvaretabellens vekt", () => {
     expect(pieces("ing-mvt-lok", 1, "", "1 onion")).toBe(160);
     expect(pieces("ing-mvt-lok", 1, "stor", "1 large onion")).toBe(160);
@@ -87,7 +105,7 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     const light = { gramPerPiece: 60 };
     expect(withReserveWeights("Løk", light)).toBe(light);
     const unknown = { gramPerPiece: 60 };
-    expect(withReserveWeights("Rødløk", unknown)).toBe(unknown);
+    expect(withReserveWeights("Purreløk", unknown)).toBe(unknown);
   });
 
   it("gir samme svar når den kalles flere ganger", () => {
@@ -122,7 +140,7 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
       ["1 bakepotet", "213 g (anslått)"],
       ["1 stor bakepotet", "369 g (anslått)"],
     ]);
-    expect(reserveWeightNotes("Gulrot", corpus("ing-mvt-gulrot"))).toEqual([]);
+    expect(reserveWeightNotes("Nepe", corpus("ing-mvt-nepe"))).toEqual([]);
   });
 });
 

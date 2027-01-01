@@ -3,8 +3,8 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2026-12-31T22:54:32.397Z",
-    "contentHash": "sha256:366146d5ac4d4c079d0c3d5453fa3db17bc9118395426d518ac253ecc75db62c"
+    "retrievedAt": "2027-01-01T18:29:45.800Z",
+    "contentHash": "sha256:fa530ad9240997f0731e819a0b2cdd9bb58d030e6261af052d4fb6c38a48344f"
   },
   "foods": [
     {
@@ -45,6 +45,129 @@
           "amount": 1,
           "measure": "stick (4\" long)",
           "grams": 9
+        }
+      ]
+    },
+    {
+      "fdcId": "169251",
+      "description": "Mushrooms, white, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup, pieces or slices",
+          "grams": 70
+        },
+        {
+          "amount": 1,
+          "measure": "cup, whole",
+          "grams": 96
+        },
+        {
+          "amount": 1,
+          "measure": "large",
+          "grams": 23
+        },
+        {
+          "amount": 1,
+          "measure": "medium",
+          "grams": 18
+        },
+        {
+          "amount": 1,
+          "measure": "slice",
+          "grams": 6
+        },
+        {
+          "amount": 1,
+          "measure": "small",
+          "grams": 10
+        },
+        {
+          "amount": 0.5,
+          "measure": "cup pieces",
+          "grams": 35
+        }
+      ]
+    },
+    {
+      "fdcId": "169291",
+      "description": "Squash, summer, zucchini, includes skin, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup, chopped",
+          "grams": 124
+        },
+        {
+          "amount": 1,
+          "measure": "cup, sliced",
+          "grams": 113
+        },
+        {
+          "amount": 1,
+          "measure": "large",
+          "grams": 323
+        },
+        {
+          "amount": 1,
+          "measure": "medium",
+          "grams": 196
+        },
+        {
+          "amount": 1,
+          "measure": "slice",
+          "grams": 9.9
+        },
+        {
+          "amount": 1,
+          "measure": "small",
+          "grams": 118
+        }
+      ]
+    },
+    {
+      "fdcId": "169975",
+      "description": "Cabbage, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup, chopped",
+          "grams": 89
+        },
+        {
+          "amount": 1,
+          "measure": "cup, shredded",
+          "grams": 70
+        },
+        {
+          "amount": 1,
+          "measure": "head, large (about 7\" dia)",
+          "grams": 1248
+        },
+        {
+          "amount": 1,
+          "measure": "leaf, large",
+          "grams": 33
+        },
+        {
+          "amount": 1,
+          "measure": "head, medium (about 5-3/4\" dia)",
+          "grams": 908
+        },
+        {
+          "amount": 1,
+          "measure": "leaf, medium",
+          "grams": 23
+        },
+        {
+          "amount": 1,
+          "measure": "head, small (about 4-1/2\" dia)",
+          "grams": 714
+        },
+        {
+          "amount": 1,
+          "measure": "leaf",
+          "grams": 15
         }
       ]
     },
@@ -131,6 +254,144 @@
       ]
     },
     {
+      "fdcId": "170108",
+      "description": "Peppers, sweet, red, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup, chopped",
+          "grams": 149
+        },
+        {
+          "amount": 1,
+          "measure": "cup, sliced",
+          "grams": 92
+        },
+        {
+          "amount": 1,
+          "measure": "tablespoon",
+          "grams": 9.3
+        },
+        {
+          "amount": 1,
+          "measure": "large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+          "grams": 164
+        },
+        {
+          "amount": 1,
+          "measure": "medium (approx 2-3/4\" long, 2-1/2 dia.)",
+          "grams": 119
+        },
+        {
+          "amount": 1,
+          "measure": "small",
+          "grams": 74
+        },
+        {
+          "amount": 1,
+          "measure": "ring (3\" dia., 1/4\" thick)",
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "fdcId": "170393",
+      "description": "Carrots, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup chopped",
+          "grams": 128
+        },
+        {
+          "amount": 1,
+          "measure": "cup grated",
+          "grams": 110
+        },
+        {
+          "amount": 1,
+          "measure": "cup strips or slices",
+          "grams": 122
+        },
+        {
+          "amount": 1,
+          "measure": "large (7-1/4\" to 8-/1/2\" long)",
+          "grams": 72
+        },
+        {
+          "amount": 1,
+          "measure": "medium",
+          "grams": 61
+        },
+        {
+          "amount": 1,
+          "measure": "small (5-1/2\" long)",
+          "grams": 50
+        },
+        {
+          "amount": 1,
+          "measure": "slice",
+          "grams": 3
+        },
+        {
+          "amount": 1,
+          "measure": "strip large (3\" long)",
+          "grams": 7
+        },
+        {
+          "amount": 1,
+          "measure": "strip medium",
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "fdcId": "170427",
+      "description": "Peppers, sweet, green, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup, chopped",
+          "grams": 149
+        },
+        {
+          "amount": 1,
+          "measure": "cup, sliced",
+          "grams": 92
+        },
+        {
+          "amount": 1,
+          "measure": "tbsp",
+          "grams": 9.3
+        },
+        {
+          "amount": 1,
+          "measure": "large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+          "grams": 164
+        },
+        {
+          "amount": 1,
+          "measure": "medium (approx 2-3/4\" long, 2-1/2\" dia)",
+          "grams": 119
+        },
+        {
+          "amount": 1,
+          "measure": "ring (3\" dia, 1/4\" thick)",
+          "grams": 10
+        },
+        {
+          "amount": 1,
+          "measure": "small",
+          "grams": 74
+        },
+        {
+          "amount": 10,
+          "measure": "strips",
+          "grams": 27
+        }
+      ]
+    },
+    {
       "fdcId": "170457",
       "description": "Tomatoes, red, ripe, raw, year round average",
       "measures": [
@@ -198,6 +459,52 @@
           "amount": 1,
           "measure": "NLEA serving",
           "grams": 148
+        }
+      ]
+    },
+    {
+      "fdcId": "173944",
+      "description": "Bananas, raw",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup, mashed",
+          "grams": 225
+        },
+        {
+          "amount": 1,
+          "measure": "cup, sliced",
+          "grams": 150
+        },
+        {
+          "amount": 1,
+          "measure": "extra small (less than 6\" long)",
+          "grams": 81
+        },
+        {
+          "amount": 1,
+          "measure": "small (6\" to 6-7/8\" long)",
+          "grams": 101
+        },
+        {
+          "amount": 1,
+          "measure": "medium (7\" to 7-7/8\" long)",
+          "grams": 118
+        },
+        {
+          "amount": 1,
+          "measure": "large (8\" to 8-7/8\" long)",
+          "grams": 136
+        },
+        {
+          "amount": 1,
+          "measure": "extra large (9\" or longer)",
+          "grams": 152
+        },
+        {
+          "amount": 1,
+          "measure": "NLEA serving",
+          "grams": 126
         }
       ]
     }
