@@ -44,9 +44,9 @@
     "@etisk-mat/example-data": "workspace:*",
     "@etisk-mat/matvaretabellen": "workspace:*",
     "@types/node": "^22.10.2",
-    "@types/pg": "^8.11.10",
-    "pg": "^8.13.0",
-    "tsx": "^4.19.2",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.18",
     "typescript": "^5.7.2"
   }
 }
