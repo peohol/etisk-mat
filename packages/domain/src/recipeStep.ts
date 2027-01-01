@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id } from "./common";
+import { MinuteRange } from "./recipeMenuFacts";
 import { DisplayUnit } from "./units";
 
 /**
@@ -120,6 +121,22 @@ export const RecipeStepContainer = z.object({
 export type RecipeStepContainer = z.infer<typeof RecipeStepContainer>;
 
 /**
+ * Det appen trenger for å bruke ventetiden godt (ADR 20270101-6wx4). Et anslag fra agenten, aldri en opplysning fra
+ * kilden. Selve ventetiden står ikke her: den er nedtellingen på steget, eller den kokken setter selv.
+ */
+export const StepFlow = z
+  .object({
+    /** Omtrent så lenge er hendene opptatt, for en som ikke har det travelt. */
+    activeMinutes: MinuteRange,
+    /** Maten passer seg selv etterpå, så man kan gjøre noe annet på kjøkkenet. */
+    unattended: z.boolean(),
+    /** Kan gjøres tidligere enn der det står, uten at maten blir dårligere. Aldri koking eller steking. */
+    flexible: z.boolean(),
+  })
+  .strict();
+export type StepFlow = z.infer<typeof StepFlow>;
+
+/**
  * Ett strukturert steg. `order` gir sekvensen; `dependsOn` lar oss modellere at noe kan gjøres mens
  * en timer går (en liten avhengighetsgraf), uten å bryte med en enkel lineær visning.
  */
@@ -146,8 +163,13 @@ export const RecipeStep = z.object({
    * TIDLIGERE steg (lavere `order`); konsistensen sjekkes deterministisk (`checkStepContainerConsistency`).
    */
   usesContainerIds: z.array(Id).default([]),
-  /** Andre stegs `id`-er dette steget forutsetter (valgfri avhengighetsgraf). */
+  /**
+   * Stegene som må være helt ferdige, også ventetiden, før dette kan begynne. En tom liste betyr bare «ingen» når
+   * stegene har `flow`; ellers er det ukjent (`stepFlowProblems`).
+   */
   dependsOn: z.array(Id).default([]),
+  /** Ugyldig `flow` regnes som om den mangler, så den aldri stopper en oppskrift. */
+  flow: StepFlow.optional().catch(undefined),
   /** Sensorisk signal i stedet for/i tillegg til tid, f.eks. «til løken er blank». */
   sensoryCue: z.string().min(1).optional(),
 });

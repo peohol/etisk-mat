@@ -1,10 +1,12 @@
 import type { z } from "zod";
 import {
+  applyFlowSheet,
   EvidenceItem,
   Ingredient,
   Recipe,
   RecipeCategories,
   RecipePortions,
+  StepFlowSheet,
 } from "@etisk-mat/domain";
 import reference from "./pipeline-reference.generated.json";
 
@@ -34,6 +36,8 @@ export interface PipelineReference {
   recipeCategories: ReadonlyMap<string, RecipeCategories>;
   /** Kildens ord om porsjonene og vurderingen av dem, per oppskrift-id (ADR 20270101-h4x4). */
   recipePortions: ReadonlyMap<string, RecipePortions>;
+  /** Rekkefølgen i stegene, per oppskrift-id (ADR 20270101-6wx4). Følger med teksten den gjelder. */
+  recipeStepFlows: ReadonlyMap<string, StepFlowSheet>;
 }
 
 /** Gyldige verdier per oppskrift-id. En ugyldig verdi regnes som om den mangler. */
@@ -68,6 +72,7 @@ export function loadPipelineReference(): PipelineReference {
     pendingIngredientIds?: unknown[];
     recipeCategories?: Record<string, unknown>;
     recipePortions?: Record<string, unknown>;
+    recipeStepFlows?: Record<string, unknown>;
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
     const parsed = Ingredient.safeParse(raw);
@@ -101,19 +106,29 @@ export function loadPipelineReference(): PipelineReference {
     pendingIngredientIds: stringsIn(source.pendingIngredientIds),
     recipeCategories: byRecipeId(RecipeCategories, source.recipeCategories),
     recipePortions: byRecipeId(RecipePortions, source.recipePortions),
+    recipeStepFlows: byRecipeId(StepFlowSheet, source.recipeStepFlows),
   };
   return cachedReference;
+}
+
+/** Stegene med rekkefølgen fra fila, når teksten er den samme. En eldre eller redigert fremgangsmåte står urørt. */
+export function withStepFlow(recipe: Recipe, sheet: StepFlowSheet | undefined): Recipe {
+  if (!sheet || !recipe.structuredSteps) return recipe;
+  const applied = applyFlowSheet(recipe.structuredSteps, sheet);
+  return "steps" in applied ? { ...recipe, structuredSteps: applied.steps } : recipe;
 }
 
 /**
  * Legger kategoriene (#825) og vurderingen av porsjonene på oppskrifter fra databasen. Fasiten er oppskriftsfila, og
  * databasen lagrer dem ikke, så en rettelse gjelder fra neste utrulling, uten migrasjon eller «Gjør synlig». Vurderingen
- * sier hvilket antall porsjoner den gjelder, så den blandes ikke med en eldre versjon i databasen.
+ * sier hvilket antall porsjoner den gjelder, så den blandes ikke med en eldre versjon i databasen. Rekkefølgen i stegene
+ * legges på samme måte, men bare når teksten er den samme.
  */
 export function withRecipeFileData(recipes: readonly Recipe[]): Recipe[] {
-  const { recipeCategories, recipePortions } = loadPipelineReference();
-  return recipes.map((recipe) => {
-    const id = recipe.externalId ?? recipe.id;
+  const { recipeCategories, recipePortions, recipeStepFlows } = loadPipelineReference();
+  return recipes.map((stored) => {
+    const id = stored.externalId ?? stored.id;
+    const recipe = withStepFlow(stored, recipeStepFlows.get(id));
     const categories = recipeCategories.get(id);
     const portions = recipePortions.get(id);
     if (!categories && !portions) return recipe;

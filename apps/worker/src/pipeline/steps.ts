@@ -9,6 +9,9 @@ import {
   practicalMeasure,
   quantityText,
   recipeInstructionTexts,
+  describeStepFlow,
+  stepFlowProblems,
+  withUsableFlow,
   workflowSignals,
   Ingredient,
   ProvenanceRun,
@@ -1948,7 +1951,9 @@ export async function runEquipStep(
   recipe: Recipe,
   client: ModelClient,
   stores: PipelineStores,
-): Promise<StepResult<{ recipe: Recipe; result: RecipeStepGenerationResult }>> {
+): Promise<
+  StepResult<{ recipe: Recipe; result: RecipeStepGenerationResult; flowProblems: string[] }>
+> {
   const context = await recipeGuidedStepContext(recipe, stores, candidate.id);
   const generation = await generateGuidedSteps(context, client);
   if (!generation.data) {
@@ -1960,15 +1965,16 @@ export async function runEquipStep(
     return { candidate: halted, run: generation.run, outcome: "halted" };
   }
   const timestamp = nowOf(stores)().toISOString();
-  const result = {
-    ...generation.data,
-    steps: completeGeneratedSteps(
-      context.isTextFixed
-        ? generation.data.steps.map(({ sensoryCue: _cue, ...step }) => step)
-        : generation.data.steps,
-      await stepLines(recipe.ingredients, stores),
-    ),
-  };
+  const written = context.isTextFixed
+    ? generation.data.steps.map(({ sensoryCue: _cue, ...step }) => step)
+    : generation.data.steps;
+  // Rekkefølgen er til hjelp i matlagingen, men aldri et krav: henger den ikke sammen, kjøres oppskriften uten den. Den
+  // kontrolleres slik agenten skrev den, for `completeGeneratedSteps` tar bort henvisninger til steg som ikke finnes.
+  const steps = completeGeneratedSteps(
+    withUsableFlow(written),
+    await stepLines(recipe.ingredients, stores),
+  );
+  const result = { ...generation.data, steps };
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
@@ -1992,7 +1998,7 @@ export async function runEquipStep(
     candidate: advanced,
     run: generation.run,
     outcome: "advanced",
-    data: { recipe: updatedRecipe, result },
+    data: { recipe: updatedRecipe, result, flowProblems: stepFlowProblems(written) },
   };
 }
 
@@ -2023,10 +2029,12 @@ export function recipeSkepticEvidenceSummary(
     instructions: readonly string[];
     equipment: readonly string[];
     signals: readonly string[];
+    flow: readonly string[];
   } = {
     instructions: [],
     equipment: [],
     signals: [],
+    flow: [],
   },
 ): string {
   const lines = [
@@ -2054,6 +2062,13 @@ export function recipeSkepticEvidenceSummary(
       "Fremgangsmåten slik leseren ser den:",
       ...method.instructions.map((text, index) => `${index + 1}. ${text}`),
       `Utstyrsoversikten: ${method.equipment.join(", ") || "tom"}.`,
+    );
+  }
+  if (method.flow.length > 0) {
+    lines.push(
+      "",
+      "Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):",
+      ...method.flow.map((text, index) => `${index + 1}. ${text}`),
     );
   }
   if (method.signals.length > 0) {
@@ -2094,6 +2109,7 @@ export async function recipeSkepticContext(
         instructions: recipeInstructionTexts(recipe),
         equipment: recipe.equipment,
         signals: await recipeWorkflowSignals(recipe, stores),
+        flow: describeStepFlow(recipe.structuredSteps ?? []),
       },
     ),
   };

@@ -18,6 +18,10 @@
 > oppstarten så alt blir ferdig samtidig. Det krever at hvert steg vet hvilken prosess det hører til, og hvor lang
 > tid som er igjen av hovedretten. Til da sier teksten når tilbehøret settes på, og hva man gjør når det trenger lengre tid.
 
+> **Oppdatert 01.01.2027 ([ADR 20270101-6wx4](../adr/20270101-6wx4-rekkefolge-oppmerksomhet-og-ventetid-i-stegene.md)):**
+> stegene kan si hva de må vente på, hva som passer seg selv, og hva som kan gjøres tidligere. Forslag om oppvask og annet fyll under
+> (forbedring 3) er valgt bort: det er helt greit å ta en pause.
+
 ## Mål
 
 Brukeren skal kunne se en oppskrift i sin helhet **eller** starte en interaktiv, fortløpende

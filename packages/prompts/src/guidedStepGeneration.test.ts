@@ -36,7 +36,7 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("lar retten avgjøre hvor mye som klargjøres på forhånd", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.14.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.15.0");
     // Ingen absolutte krav om beholdere eller faser.
     expect(prompt).not.toMatch(/\bR\d+:/u);
     expect(prompt).not.toContain("FORBEREDELSER");
@@ -100,6 +100,14 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("Selvsagt utstyr skrives ikke i `text`");
     expect(prompt).toContain("Kjøkkenvekt hører til bare når noe skal veies");
     expect(prompt).toContain("Vanligvis hører tegnet hjemme i");
+  });
+
+  it("spør om rekkefølge og tilsyn også når teksten er ferdig skrevet", () => {
+    for (const isTextFixed of [false, true]) {
+      const text = guidedStepGenerationPrompt({ ...ctx, isTextFixed });
+      for (const field of ["dependsOn", "flow.activeMinutes", "flow.unattended", "flow.flexible"])
+        expect(text).toContain(`\`${field}\``);
+    }
   });
 
   it("spør til slutt om en hjemmekokk ville gjort det slik", () => {

@@ -427,6 +427,13 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
         ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
   - [ ] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
   - [x] Forberedelsene kan skjules og vises i matlagingsmodusen, og valget huskes på enheten.
+- [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
+      ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):
+  - [x] Modellen for rekkefølge, aktiv tid og tilsyn, reglene for råd, og kommando for eksisterende oppskrifter.
+  - [ ] Kunnskap: rekkefølge på ti pilotretter.
+  - [ ] Pause, justering og tydelig beskjed på hver timer.
+  - [ ] Vise om neste steg kan gjøres nå eller må vente, og foreslå noe i ventetiden.
+  - [ ] Vurdere nytten i piloten før resten av oppskriftene.
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk

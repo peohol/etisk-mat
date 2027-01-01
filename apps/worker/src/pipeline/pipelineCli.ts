@@ -803,6 +803,9 @@ export async function handleSubmit(
         (unknownEquipment.length > 0
           ? `\n  Utstyr uten kategori (vises under «Annet»): ${unknownEquipment.join(", ")}. Meld typen til Dev hvis den bør ha en kategori.`
           : "") +
+        (result.data.flowProblems.length > 0
+          ? `\n  Rekkefølgen i stegene er ikke tatt med, og oppskriften går videre uten: ${result.data.flowProblems.join(" ")} Rett den med «pnpm pipeline set-step-flow» etterpå.`
+          : "") +
         `\n  Steg: data/pipeline/steps/${candidateId}.json. Kandidaten er «equipped». Neste: skeptiker + publiseringsgate.` +
         `\n  ${nextInstruction(baseDir, candidateId, "review")}`,
     };

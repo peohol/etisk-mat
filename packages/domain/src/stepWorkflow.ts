@@ -24,6 +24,9 @@ const PREPARATION =
 /** Teksten sier hvor maten legges, eller at den holdes for seg. */
 const KEPT_SOMEWHERE =
   /(?<!\p{L})(?:i|på)\s+(?:en|ei|et|hver sin|hvert sitt|den|det)\s+(?:\p{L}+\s+){0,3}?\p{L}*(?:boll|skål|fat|form|gryt|kjele|pann|tallerk|beger|dørslag|blender|boks|brett|fjøl|saktekoker|foodprosessor)|(?<!\p{L})(?:for seg|atskilt|adskilt)(?!\p{L})/iu;
+/** Viser til noe et tidligere steg etterlot. */
+const LEFT_BY_EARLIER =
+  /(?<!\p{L})(?:(?:den|det|de)\s+samme\s+\p{L}+|resten\s+av\s+\p{L}*(?:blanding|saus|røre|deig|lake|olje|smør)\p{L}*)/iu;
 const MEANWHILE = /(?<!\p{L})(?:imens|samtidig)(?!\p{L})/iu;
 
 /** Former noen må lage hjemme, og ordet et steg bruker om det. */
@@ -38,9 +41,9 @@ const sentences = (text: string): string[] =>
 const list = (names: readonly string[]): string =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} og ${names.at(-1)}`;
 
-/** Passer maten seg selv etter steget, så det er god tid til noe annet? */
+/** Passer maten seg selv etter steget, så det er god tid til noe annet? Er tilsynet vurdert, gjelder den vurderingen. */
 function isCalm(step: RecipeStep | undefined): boolean {
-  if (step === undefined) return false;
+  if (step === undefined || step.flow?.unattended === false) return false;
   const longest = Math.max(0, ...statedDurations(step.text).map(({ low }) => low));
   return (
     WAITING.has(step.kind) ||
@@ -90,6 +93,10 @@ export function workflowSignals(
     const all = sentences(step.text);
     const extra = all.length > 1 && all.find((sentence) => MEANWHILE.test(sentence));
     if (extra) found.push(`Steg ${index + 1} starter noe nytt inne i et annet steg: «${extra}»`);
+    const earlier = LEFT_BY_EARLIER.exec(step.text);
+    if (earlier && step.flow && step.dependsOn.length === 0) {
+      found.push(`Steg ${index + 1} bruker «${earlier[0]}», men venter ikke på noe steg.`);
+    }
     return found;
   });
 

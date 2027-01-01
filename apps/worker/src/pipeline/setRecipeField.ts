@@ -13,6 +13,8 @@ export interface RecipeFieldSetter<Value> {
   /** Hva som settes, i flertall («kategorier»). */
   what: string;
   schema: z.ZodType<Value, z.ZodTypeDef, unknown>;
+  /** Det som gjør at verdien ikke passer oppskriften. Da skrives ingenting. */
+  problems?: (recipe: Recipe, value: Value) => string[];
   apply: (recipe: Recipe, value: Value) => Recipe;
   describe: (next: Recipe, before: Recipe) => string;
   /** Status for alle oppskriftene etterpå. */
@@ -31,7 +33,7 @@ const failed = (problems: string[]): SetRecipeFieldResult => ({
 export async function setRecipeField<Value>(
   baseDir: string,
   input: unknown,
-  { what, schema, apply, describe, summary }: RecipeFieldSetter<Value>,
+  { what, schema, problems = () => [], apply, describe, summary }: RecipeFieldSetter<Value>,
   { dryRun = false }: { dryRun?: boolean } = {},
 ): Promise<SetRecipeFieldResult> {
   const parsed = z.record(schema).safeParse(input);
@@ -47,6 +49,11 @@ export async function setRecipeField<Value>(
   if (unknown.length > 0) {
     return failed(unknown.map((id) => `${id}: finnes ikke i data/pipeline/recipes/`));
   }
+
+  const misfits = Object.entries(parsed.data).flatMap(([id, value]) =>
+    problems(imported.get(id)!.recipe, value as Value).map((problem) => `${id}: ${problem}`),
+  );
+  if (misfits.length > 0) return failed(misfits);
 
   const lines: string[] = [];
   for (const [id, value] of Object.entries(parsed.data)) {

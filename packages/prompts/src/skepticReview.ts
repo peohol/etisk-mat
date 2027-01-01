@@ -29,6 +29,9 @@ const PRACTICAL_REVIEW = [
   "- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring",
   "  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten",
   "  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.",
+  "- Evidenspakken kan ha rekkefølgen appen bruker i ventetiden. Meld med category 'annet' (ikke kritisk) når den kan gi et",
+  "  dårlig råd: et steg som mangler noe det må vente på, noe som krever tilsyn, men er oppgitt å passe seg selv, eller noe",
+  "  som ikke tåler å gjøres tidligere. Anslåtte minutter som er litt feil, er ikke et funn.",
   "- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.",
   "",
 ];
