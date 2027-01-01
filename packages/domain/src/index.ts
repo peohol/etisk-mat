@@ -69,6 +69,7 @@ export * from "./recipeServings";
 export * from "./servingsRange";
 export * from "./portionReference";
 export * from "./recipePortions";
+export * from "./recipeMenuFacts";
 export * from "./portionLines";
 export * from "./portionControl";
 export * from "./portionFacts";

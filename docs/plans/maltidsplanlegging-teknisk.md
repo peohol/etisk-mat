@@ -2,7 +2,7 @@
 
 27. desember 2026 · Eier: Dev · Bestilt av Peder 27.12.2026 ([#835](https://github.com/peohol/etisk-mat/issues/835))
 
-**Status:** Leveranse 1, «Dagens middag», ble bestilt 28.12.2026 og er bygget. [ADR 20261228-fsa4](../adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md) sier hva som lagres, og hvor det avviker fra del 3. Leveranse 2, «Hverdagen endrer seg», ble bestilt samme dag og er bygget i tre deler: flytt, bytt og lås ([ADR 20261228-estf](../adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)), porsjoner og rester ([ADR 20261228-bhmh](../adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md)), og valgfri statistikk og «Ikke foreslå igjen» ([ADR 20261228-v524](../adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). Leveranse 3, handlelista, ble bestilt 31.12.2026. Den er bygget ([ADR 20261231-6yxe](../adr/20261231-6yxe-handlelista-regnes-ut-fra-kalenderen-og-kryssene-folger-rett.md), som også sier hvor den avviker fra planen). Resten er bare planlagt. Hver leveranse krever en uttrykkelig bestilling fra Peder.
+**Status:** Leveranse 1, «Dagens middag», ble bestilt 28.12.2026 og er bygget. [ADR 20261228-fsa4](../adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md) sier hva som lagres, og hvor det avviker fra del 3. Leveranse 2, «Hverdagen endrer seg», ble bestilt samme dag og er bygget i tre deler: flytt, bytt og lås ([ADR 20261228-estf](../adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)), porsjoner og rester ([ADR 20261228-bhmh](../adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md)), og valgfri statistikk og «Ikke foreslå igjen» ([ADR 20261228-v524](../adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). Leveranse 3, handlelista, ble bestilt 31.12.2026. Den er bygget ([ADR 20261231-6yxe](../adr/20261231-6yxe-handlelista-regnes-ut-fra-kalenderen-og-kryssene-folger-rett.md), som også sier hvor den avviker fra planen). Resten ble bestilt fortløpende 01.01.2027. Leveranse 4 er i gang: feltene og verktøyene er bygget ([ADR 20270101-jzmf](../adr/20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md)).
 
 | Dokument | Eier | Svarer på |
 | --- | --- | --- |
@@ -38,7 +38,7 @@
 ### Må endres
 
 - **Kalenderutkastet i [#852](https://github.com/peohol/etisk-mat/issues/852).** Behold prinsippene: låste måltider, avvisning av gammel versjon, handledager, avkrysning per handletur og tilgangstestene med to brukere. Selve lagringen må bygges om. Utkastet lagrer en hel uke som ett dokument og skiller ikke planlagt fra laget og spist. Ingenting er slått sammen, så det finnes ingen data å flytte.
-- **Oppskriften mangler** aktiv tid, tid som må ligge på forhånd, metode og usikkerhet for tid, vanskelighet, hovedråvare, matkultur, egnethet som rest. Hvilke måltider retten er et helt måltid til, står nå i `portions.completeFor` (ADR 20270101-h4x4). Wikibooks oppgir vanskelighet for 22 av oppskriftene vi har hentet, men vi leser den ikke inn.
+- **Tid, vanskelighet, hovedråvare, kjøkken og rest** ligger i `recipe_menu_facts` og settes gjennom agent-API-et ([ADR](../adr/20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md)). Hvilke måltider retten er et helt måltid til, står i `portions.completeFor` (ADR 20270101-h4x4).
 - **Agentverktøyene** kan ikke skrive slike opplysninger på en publisert oppskrift, og Peder må gjøre hver rett synlig enkeltvis.
 - **Matprofilen i MCP** (`get_my_food_profile`) viser hele listen over fravalg. Den trengs ikke for vanlig planlegging, siden appen filtrerer selv.
 - **Vedtaket om at Etisk mat ikke setter sammen menyen** (ADR 20261227-hk4j) bygget på at det krevde en egen språkmodell. Det gjør det ikke. ADR-en erstattes på det punktet når motoren bygges.
@@ -303,7 +303,7 @@ Tilgang mellom brukere, allergener, migrasjoner og agenttilgang regnes som høy 
 | --- | --- | --- |
 | Hva som bestilles først | Start | Leveranse 1 fra Dev, og prøvepartiet på fire middager fra Kunnskap |
 | Er stjernene private? | 2 | Ja. Én vurdering, privat som standard, med frivillig bidrag til snittet på nettstedet. Ingen har vurdert noe ennå, så ingenting må flyttes |
-| Kan tid og vanskelighet anslås når kilden ikke sier det? | 4 | Ja, merket som anslag, som intervall, foreslått av én agent og kontrollert av en annen. I dag tillates bare kildens tid ([ADR](../adr/20261226-hp95-tider-temperaturer-og-mengder-i-importerte-oppskrifter-ma-st.md)) |
+| Kan tid og vanskelighet anslås når kilden ikke sier det? | 4 | **Avgjort 01.01.2027: ja, merket som anslag**, som intervall, foreslått av én agent og kontrollert av en annen ([ADR](../adr/20270101-jzmf-anslatt-tid-og-vanskelighet-pa-rettene-kontrollert-i-agentko.md)) |
 | Reglene for hele måltider, også brød og poteter uten egen oppskrift | 5 | Kunnskaps forslag. Peder godkjenner reglene, ikke hver kombinasjon |
 | Standardvekter og hvor mye variasjon skal bety | 7 | Avgjøres med ferdige eksempelmenyer foran seg |
 | Skal brukerens agent kunne endre planen? | 8 | Ja, med eget samtykke og angre |

@@ -495,6 +495,22 @@ Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kj
 4. Koordinatoren: én `request_recipe_reruns` etter runden. Utføreren kjører `apply-recipe-reviews`,
    som forkaster oppskriften og arkiverer den.
 
+## Opplysninger om retter til menyene
+
+Tid, vanskelighet, hovedråvare, kjøkken og rester (`RecipeMenuFacts`, ADR 20270101-jzmf). Alt er anslag, og nettstedet viser bare
+det en kontrollør har godkjent.
+
+1. `list_recipe_menu_facts` viser tilstanden for alle publiserte oppskrifter: `missing`, `outdated` (oppskriften er endret siden),
+   `awaiting_review` eller `approved`. Står `stepsChanged: true`, er stegene skrevet om siden; les dem og vurder om anslaget
+   fortsatt holder. Ta middagene som er hovedretter, først.
+2. Les oppskriften med `get_recipe`, og hent `recipeVersion` med `list_recipe_menu_facts '{"recipe":"<slug>"}'`.
+3. `propose_recipe_menu_facts` med `recipe`, `recipeVersion` og `facts`. Et felt du ikke kan anslå forsvarlig, er `null`. Kontrollen
+   bestilles av koden. Svaret viser avvik fra kilden i `warnings`.
+4. En kontrollør tar ut `quality_check`-oppgaven (`payload.reviewWith = review_recipe_menu_facts`), gjør sitt eget anslag og kaller
+   `review_recipe_menu_facts` med `approve` eller `reject`. Etter to runder uten enighet foreslås feltet som `null`.
+
+En rettelse er et nytt forslag. Det som er godkjent, gjelder til rettelsen er godkjent. Ingen kjøring, PR eller utrulling trengs.
+
 ## Oppskriftsflyten: alle leddene i ett kall
 
 `advance_recipe_flow` (koordinator) legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til
