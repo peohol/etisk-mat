@@ -145,7 +145,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       i den store piloten. Timesvakten har Peders ja (26.12) bare for den.
   - [x] Funn i den store piloten: duplikatkontrollen ser alle oppskriftene, «1 (heaping) tbsp» leses som en
         spiseskje, og en feil i uthentingen kan rettes uten å starte på nytt (#1109). Testene tåler nye oppskrifter,
-        og stegene kan dele en mengde når delene blir hele (#1108).
+        og stegene kan dele en mengde når delene blir hele (#1108). Mel får kategori og miljøtall etter råvaren,
+        og ghee regnes som smør og ikke planteolje (#1112).
 - [x] Kikertgryten har fått tiden «5–10 minutter» tilbake ([#862](https://github.com/peohol/etisk-mat/issues/862)).
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),

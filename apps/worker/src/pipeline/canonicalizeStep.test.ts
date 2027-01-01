@@ -5,7 +5,7 @@ import { createStubModelClient } from "@etisk-mat/agents";
 import { ExtractedRecipe, Recipe, RecipeCandidate } from "@etisk-mat/domain";
 import { describe, expect, it } from "vitest";
 import { createFilePipelineStores } from "./fileStores";
-import { runCanonicalizeStep } from "./steps";
+import { recipeCanonicalizationReferences, runCanonicalizeStep } from "./steps";
 
 const TS = "2026-12-28T06:00:00.000Z";
 const URL = "https://www.example.com/oppskrift/pasta/";
@@ -86,5 +86,49 @@ describe("runCanonicalizeStep", () => {
     expect(outcome).toBe("advanced");
     expect(data?.recipe.ingredients.map(({ ingredientId }) => ingredientId)).toEqual(expected);
     expect(data?.lineMatches.map(({ ingredientId }) => ingredientId)).toEqual(expected);
+  });
+});
+
+describe("recipeCanonicalizationReferences", () => {
+  const ingredientLines = ["250 g beans", "enough water to cover all ingredients", "1 cup rice"];
+  const references = (ingredients: { ingredientId: string; sourceLines?: string[] }[]) =>
+    recipeCanonicalizationReferences(
+      { ingredients: ingredients as unknown as Recipe["ingredients"] },
+      { ingredientLines },
+    );
+
+  // Bønnegryten hadde risen før vannet, og risen fikk kildelinjen til vannet (#1112).
+  it("bruker linjens egne kildelinjer, uansett rekkefølge", () => {
+    expect(
+      references([
+        { ingredientId: "ing-bonner", sourceLines: ["250 g beans"] },
+        { ingredientId: "ing-ris", sourceLines: ["1 cup rice"] },
+        { ingredientId: "ing-vann", sourceLines: ["enough water to cover all ingredients"] },
+      ]),
+    ).toEqual([
+      { recipeIngredientId: "ing-bonner", sourceLines: ["250 g beans"] },
+      { recipeIngredientId: "ing-ris", sourceLines: ["1 cup rice"] },
+      { recipeIngredientId: "ing-vann", sourceLines: ["enough water to cover all ingredients"] },
+    ]);
+  });
+
+  it("gjetter ikke på plassen når bare noen av linjene har kildelinjer", () => {
+    expect(
+      references([
+        { ingredientId: "ing-ris", sourceLines: ["1 cup rice"] },
+        { ingredientId: "ing-vann" },
+        { ingredientId: "ing-bonner" },
+      ]).map(({ sourceLines }) => sourceLines),
+    ).toEqual([["1 cup rice"], [], []]);
+  });
+
+  it("kobler eldre oppskrifter uten kildelinjer på plassen", () => {
+    expect(
+      references([
+        { ingredientId: "ing-bonner" },
+        { ingredientId: "ing-vann" },
+        { ingredientId: "ing-ris" },
+      ]).map(({ sourceLines }) => sourceLines),
+    ).toEqual(ingredientLines.map((line) => [line]));
   });
 });

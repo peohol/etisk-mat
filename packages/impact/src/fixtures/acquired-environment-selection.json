@@ -271,9 +271,9 @@
   },
   {
     "ingredientId": "ing-mvt-pepperrot",
-    "product": "Other Vegetables",
-    "label": "pepperrot (Other Vegetables)",
-    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+    "product": "Root Vegetables",
+    "label": "Pepperrot (Root Vegetables)",
+    "rationale": "Pepperrot er en rotvekst. Samme kategori som agentene valgte i køen (#1112)."
   },
   {
     "ingredientId": "ing-mvt-sitron",
@@ -301,15 +301,15 @@
   },
   {
     "ingredientId": "ing-mvt-varlok",
-    "product": "Other Vegetables",
-    "label": "varlok (Other Vegetables)",
-    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+    "product": "Onions & Leeks",
+    "label": "Vårløk (Onions & Leeks)",
+    "rationale": "Vårløk er en løk. Samme kategori som agentene valgte i køen (#1112)."
   },
   {
     "ingredientId": "ing-mvt-kokebanan",
-    "product": "Other Fruit",
-    "label": "kokebanan (Other Fruit)",
-    "rationale": "Auto-mappet til P&N-kategori «Other Fruit» (globalt snitt). Grov kategori – bør reviewes."
+    "product": "Bananas",
+    "label": "Kokebanan (Bananas)",
+    "rationale": "Kokebanan er en banan. Samme kategori som agentene valgte i køen (#1112)."
   },
   {
     "ingredientId": "ing-mvt-kaffeflote",
@@ -331,8 +331,8 @@
   },
   {
     "ingredientId": "ing-mvt-kikertmel",
-    "product": "Wheat & Rye (Bread)",
-    "label": "kikertmel (Wheat & Rye (Bread))",
-    "rationale": "Auto-mappet til P&N-kategori «Wheat & Rye (Bread)» (globalt snitt). Grov kategori – bør reviewes."
+    "product": "Other Pulses",
+    "label": "kikertmel (Other Pulses)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Pulses» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

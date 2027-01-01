@@ -179,24 +179,26 @@ export function buildPooreNemecekEvidence(selection: PooreNemecekSelection): Evi
 // REKKEFØLGEN er spesifikk→generell og betydningsbærende (første treff vinner): «kålrot» må stå før/
 // rutes til Root Vegetables, ikke fanges av «kål» i Brassicas; «sjokolade»/«kakao» før «melk» osv.
 const KEYWORD_PRODUCT: ReadonlyArray<readonly [string, string]> = [
-  ["havre|havregryn", "Oatmeal"],
+  // Mel følger råvaren: uten disse ordene tar kategorien «korn» alt mel som hvete (#1112).
+  ["havre|havregryn|havremel", "Oatmeal"],
+  ["maismel", "Maize (Meal)"],
   ["hvete|hvetemel|mel|pasta|lasagne|spaghetti|brød|rug", "Wheat & Rye (Bread)"],
-  ["ris", "Rice"],
+  ["ris|rismel|risnudle", "Rice"],
   ["potet", "Potatoes"],
-  ["linse|bønne|kikert|belg|belgfrukt|belgvekst", "Other Pulses"],
-  ["ert", "Peas"],
+  ["linse|linsemel|bønne|bønnemel|kikert|kikertmel|belg|belgfrukt|belgvekst", "Other Pulses"],
+  ["ert|ertemel", "Peas"],
   ["tofu|soya|soyabønne|edamame|miso|tempeh|plantebasert", "Tofu"],
   ["rapsolje|raps", "Rapeseed Oil"],
   ["olivenolje|oliven", "Olive Oil"],
   ["solsikkeolje|solsikke", "Sunflower Oil"],
   ["palmeolje|palme", "Palm Oil"],
-  ["tomat", "Tomatoes"],
-  ["løk|hvitløk|purre|sjalott", "Onions & Leeks"],
-  ["gulrot|rotgrønnsak|sellerirot|kålrot|pastinakk|rødbet", "Root Vegetables"],
-  ["brokkoli|blomkål|kål|grønnkål|rosenkål", "Brassicas"],
+  ["tomat|tomatpuré", "Tomatoes"],
+  ["løk|hvitløk|vårløk|rødløk|sjalottløk|purreløk|purre|sjalott", "Onions & Leeks"],
+  ["gulrot|rotgrønnsak|sellerirot|kålrot|nepe|pepperrot|pastinakk|rødbet", "Root Vegetables"],
+  ["brokkoli|blomkål|kål|hodekål|hvitkål|rødkål|kinakål|grønnkål|rosenkål", "Brassicas"],
   ["squash|aubergine|paprika|agurk|salat|spinat", "Other Vegetables"],
   ["appelsin|sitron|lime|sitrus|grapefrukt", "Citrus Fruit"],
-  ["banan", "Bananas"],
+  ["banan|kokebanan", "Bananas"],
   ["eple", "Apples"],
   ["bær|drue|jordbær|blåbær|bringebær", "Berries & Grapes"],
   ["kaffe", "Coffee"],
@@ -259,8 +261,9 @@ const ENVIRONMENT_NOT_APPLICABLE_STEMS = `salt|havsalt|sjøsalt|vann|vaniljeekst
 const HERB_STEMS = "urt|basilikum|persille|oregano|timian|dill";
 const DOCUMENTED_HOLE_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|${HERB_STEMS}`;
 // Smør og margarin har ingen kategori i P&N, men egne rader i AGRIBALYSE (#750). De foreslås derfor ikke
-// herfra, men er vanlige hull som skal fylles.
-const NO_POORE_NEMECEK_MATCH_STEMS = `${DOCUMENTED_HOLE_STEMS}|smør|margarin`;
+// herfra, men er vanlige hull som skal fylles. Det samme gjelder ghee, som er klaret smør, og mel der
+// P&N-produktet til råvaren er en annen vare (potetmel er stivelse) eller mangler (#1112).
+const NO_POORE_NEMECEK_MATCH_STEMS = `${DOCUMENTED_HOLE_STEMS}|smør|ghee|margarin|potetmel|soyamel|mandelmel|kokosmel`;
 
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori

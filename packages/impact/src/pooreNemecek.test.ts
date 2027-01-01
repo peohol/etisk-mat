@@ -181,6 +181,41 @@ describe("suggestPooreNemecekProduct", () => {
     expect(suggestPooreNemecekProduct("aubergine", "grønnsak")).toBe("Other Vegetables");
   });
 
+  it("mel og nudler følger råvaren, ikke kornkategorien (#1112)", () => {
+    for (const [name, product] of [
+      ["kikertmel", "Other Pulses"],
+      ["Linsemel", "Other Pulses"],
+      ["ertemel", "Peas"],
+      ["havremel", "Oatmeal"],
+      ["maismel", "Maize (Meal)"],
+      ["rismel", "Rice"],
+      ["risnudler", "Rice"],
+      ["rugmel", "Wheat & Rye (Bread)"],
+      ["hvetemel", "Wheat & Rye (Bread)"],
+    ] as const) {
+      expect(suggestPooreNemecekProduct(name, "korn"), name).toBe(product);
+    }
+    // Stivelse, soya, nøtter og kokos har ikke et produkt som svarer til melet.
+    for (const name of ["potetmel", "soyamel", "mandelmel", "kokosmel"]) {
+      expect(suggestPooreNemecekProduct(name, "korn"), name).toBeUndefined();
+    }
+  });
+
+  it("ghee er klaret smør og får ikke melkens tall (#1112)", () => {
+    expect(suggestPooreNemecekProduct("ghee", "meieri")).toBeUndefined();
+    expect(suggestPooreNemecekProduct("ghee", "fett_olje")).toBeUndefined();
+  });
+
+  // Produktene agentene valgte da det automatiske forslaget var for grovt (#1112).
+  it("vårløk, pepperrot, nepe, hodekål og kokebanan følger planten de er", () => {
+    expect(suggestPooreNemecekProduct("nepe", "grønnsak")).toBe("Root Vegetables");
+    expect(suggestPooreNemecekProduct("hodekal", "grønnsak")).toBe("Brassicas");
+    expect(suggestPooreNemecekProduct("tomatpure", "grønnsak")).toBe("Tomatoes");
+    expect(suggestPooreNemecekProduct("varlok", "grønnsak")).toBe("Onions & Leeks");
+    expect(suggestPooreNemecekProduct("Pepperrot", "grønnsak")).toBe("Root Vegetables");
+    expect(suggestPooreNemecekProduct("kokebanan", "frukt")).toBe("Bananas");
+  });
+
   it("«-most»-juice (eplemost/druemost) klassifiseres ALDRI som ost (ADR 0159)", () => {
     // Kritisk vakt mot den generelle «-ost»-regelen: fruktjuice ender også på «ost». «m»-unntaket i
     // CHEESE_OST_SUFFIX sørger for at «-most» aldri blir «Cheese» – det ville gitt juice ostens
