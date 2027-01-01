@@ -34,7 +34,7 @@ import { FORMULA_VERSIONS } from "./versions";
  * fortsatt et eget, versjonert modellsteg (ADR 0077) og gjøres bevisst IKKE her.
  */
 
-export const HEALTH_CALIBRATION_PROVENANCE_VERSION = "health-calibration-provenance@1.0.0";
+export const HEALTH_CALIBRATION_PROVENANCE_VERSION = "health-calibration-provenance@1.0.1";
 
 /** Formelversjonen denne provenansen gjelder (holdes i takt med den aktive helse-formelen). */
 export const HEALTH_CALIBRATION_FORMULA_VERSION = FORMULA_VERSIONS.healthV2;
@@ -148,8 +148,11 @@ export const HEALTH_CALIBRATION_ANCHORS: readonly CalibrationAnchor[] = [
     component: "Salt per porsjon-trekk per g (oppskrift)",
     threshold: 30,
     unit: "trekkpoeng per g",
-    basis: "Helsedirektoratets kostråd: ≤ 5 g salt/dag → ~1,7 g/måltid (~51 trekk)",
-    sourceLabel: "Helsedirektoratet – kostråd (salt ≤ 5 g/dag)",
+    // Trekket ble satt ut fra 5 g per dag. Rådet er høyst 5,75 g (#846). Om trekket skal endres, er et metodevalg.
+    basis:
+      "Satt ut fra 5 g salt/dag → ~1,7 g/måltid (~51 trekk). Helsedirektoratets råd er høyst 5,75 g/dag, " +
+      "så trekket er litt strengere enn rådet",
+    sourceLabel: "Helsedirektoratet – kostråd (salt høyst 5,75 g/dag)",
     sourceRecordId: "src-helsedir-kostrad",
   },
 ];

@@ -118,6 +118,7 @@ const UNIT_LABELS_NB: Record<string, string> = {
   µg_vitamin_d: "Vitamin D",
   mg_vitamin_c: "Vitamin C",
   mg_vitamin_e: "Vitamin E",
+  µg_vitamin_a_re: "Vitamin A",
   µg_vitamin_a_rae: "Vitamin A (RAE)",
   µg_iodine: "Jod",
   µg_selenium: "Selen",

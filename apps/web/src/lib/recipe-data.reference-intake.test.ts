@@ -51,6 +51,11 @@ describe("oppskrift: næringsinnhold per 100 g + % av anbefalt inntak", () => {
     expect(formatReferencePercent(pct!.percent)).toMatch(/^\d+(,\d+)? %$/);
   });
 
+  it("vitamin A vises én gang, i samme enhet som anbefalt inntak (#846)", () => {
+    const rows = (lasagneView.nutritionRows ?? []).filter((r) => r.label.startsWith("Vitamin A"));
+    expect(rows.map((r) => [r.label, r.sourceUnit])).toEqual([["Vitamin A", "µg_vitamin_a_re"]]);
+  });
+
   it("mangler referanseverdi → ingen prosent (men absoluttverdien vises fortsatt)", () => {
     // En enhet uten referanse i kategorien gir null (vi finner ingen slik i radene, så vi sjekker
     // direkte at oppslaget er robust).

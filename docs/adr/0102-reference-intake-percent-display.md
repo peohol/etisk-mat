@@ -103,3 +103,12 @@ formaterer som «25 %» (heltall; «<1 %» for en liten, men positiv andel; aldr
   (`src-helsedir-referanseverdier`, `nutrition`-dimensjon) som vises i «Næringsinnhold»-gruppen på
   /kilder sammen med Matvaretabellen, og som et eget kildemerke nederst i næringstabellen (ved siden av
   Matvaretabellen) når prosentene vises. NLOD krever denne attribusjonen.
+
+## Tillegg 2027-01-01: vitamin A i RE og ny saltgrense ([#846](https://github.com/peohol/etisk-mat/issues/846))
+
+- Vitamin A vises i RE, enheten referansen er oppgitt i. Før ble innhold i RAE delt på en referanse i RE. RE kan ikke
+  regnes ut fra RAE, så tallet hentes fra Matvaretabellen. Næringsradene i databasen endres aldri, så rader hentet før i
+  dag får RE fra en egen tabell i repoet, laget av `acquire-vitamin-a`. Nye rader har begge tallene.
+- Mangler RE (varer fra USDA), vises ingen prosent, og vitamin A for retten er en delsum.
+- Saltgrensen er 5,75 g per dag, ikke 5 g.
+- Helseskåren er ikke endret. Den bruker fortsatt RAE og et salttrekk satt ut fra 5 g. Å endre den er et metodevalg.

@@ -37,6 +37,7 @@ const HEALTH_VALUE_UNITS: ReadonlySet<EvidenceValueUnit> = new Set([
   "mg_vitamin_c",
   "mg_vitamin_e",
   "µg_vitamin_a_rae",
+  "µg_vitamin_a_re",
   "µg_iodine",
   "µg_selenium",
 ]);

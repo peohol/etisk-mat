@@ -1,4 +1,5 @@
 import type { EvidenceValueUnit } from "@etisk-mat/domain";
+import { VITAMIN_A_RE_ID, VITAMIN_A_RE_UNIT } from "./vitaminARe";
 
 /**
  * Eksplisitt mappingtabell mellom Matvaretabellen-felt/nutrient-id og våre kontrollerte
@@ -108,7 +109,7 @@ export const NUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
  * Manglende verdi antas ALDRI å være 0; den utelates, og `health@1.2.0` håndterer fraværet med lavere
  * confidence. nutrientId-ene og enhetene er verifisert mot Matvaretabellens `foods`-API:
  *   - Tilsatt sukker: `Sukker` (g) – IKKE `Mono+Di` (totalt sukker).
- *   - Vitamin A oppgis som RAE (µg RAE), vitamin E som mg α-tokoferol-ekvivalenter (mg-ATE).
+ *   - Vitamin A hentes både som RAE (helseskåren) og RE (enheten i anbefalt inntak, #846), vitamin E som mg α-tokoferol-ekvivalenter (mg-ATE).
  */
 export const OPTIONAL_NUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
   {
@@ -182,6 +183,12 @@ export const OPTIONAL_NUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
     matvaretabellenUnit: "RAE",
     valueUnit: "µg_vitamin_a_rae",
     label: "Vitamin A (RAE)",
+  },
+  {
+    source: { kind: "constituent", nutrientId: VITAMIN_A_RE_ID },
+    matvaretabellenUnit: VITAMIN_A_RE_UNIT,
+    valueUnit: "µg_vitamin_a_re",
+    label: "Vitamin A (RE)",
   },
   {
     source: { kind: "constituent", nutrientId: "I" },

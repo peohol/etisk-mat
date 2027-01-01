@@ -12,6 +12,7 @@ import {
   MATVARETABELLEN_SOURCE_RECORD_ID,
   MATVARETABELLEN_TITLE,
 } from "./sourceInfo";
+import { VITAMIN_A_RE_ID, vitaminAReOf, vitaminATableDate } from "./vitaminARe";
 
 /** Ett næringstall lest ut av rådataen, i våre enheter per 100 g. */
 export interface NutrientValue {
@@ -60,7 +61,10 @@ export const MATVARETABELLEN_TABLE: NutritionTable = {
   confidence: NUTRITION_CONFIDENCE,
   nutrients(raw) {
     const read = (entry: NutrientMappingEntry, required: boolean): NutrientValue[] => {
-      const measured = measuredValue(raw, entry);
+      const inRow = measuredValue(raw, entry);
+      const isVitaminARe =
+        entry.source.kind === "constituent" && entry.source.nutrientId === VITAMIN_A_RE_ID;
+      const measured = inRow ?? (isVitaminARe ? vitaminAReOf(raw.foodId) : undefined);
       if (measured === undefined) {
         // Tilsatt sukker og mikronæring (ADR 0100) varierer mellom matvarer. Et tall som mangler, er aldri 0.
         if (!required) return [];
@@ -78,7 +82,9 @@ export const MATVARETABELLEN_TABLE: NutritionTable = {
           valueUnit: entry.valueUnit,
           label: entry.label,
           quantity: measured.quantity,
-          notes: `Matvaretabellen-kildekode for verdien: ${measured.sourceId}.`,
+          notes:
+            `Matvaretabellen-kildekode for verdien: ${measured.sourceId}.` +
+            (inRow === undefined ? ` Hentet ${vitaminATableDate}, etter resten av raden.` : ""),
         },
       ];
     };

@@ -142,7 +142,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["manual"],
     updateCadence: "periodic",
     notes:
-      "Helsedirektoratets «Referanseverdier for energi og næringsstoffer» (bygger på Nordic Nutrition Recommendations 2023). Brukes som referanse for «% av anbefalt daglig inntak» ved siden av de absolutte næringstallene (ADR 0102) – IKKE som rå ingrediens-næringsdata (det er Matvaretabellens rolle). Verdiene er manuelt transkribert (referanseintervallene ligger ikke i Matvaretabellens API) med moderat sikkerhet; se packages/scoring/src/referenceIntake.ts og docs/scoring/reference-intake-1.0.0.md. NLOD krever kildeangivelse der prosentene vises.",
+      "Helsedirektoratets «Referanseverdier for energi og næringsstoffer» (bygger på Nordic Nutrition Recommendations 2023). Brukes som referanse for «% av anbefalt daglig inntak» ved siden av de absolutte næringstallene (ADR 0102) – IKKE som rå ingrediens-næringsdata (det er Matvaretabellens rolle). Verdiene er manuelt transkribert (referanseintervallene ligger ikke i Matvaretabellens API) med moderat sikkerhet; se packages/scoring/src/referenceIntake.ts og docs/scoring/reference-intake-1.1.0.md. NLOD krever kildeangivelse der prosentene vises.",
     createdAt: "2026-06-25T00:00:00.000Z",
     updatedAt: "2026-06-25T00:00:00.000Z",
   },

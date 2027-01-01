@@ -53,7 +53,9 @@ export const EvidenceValueUnit = z.enum([
   "µg_vitamin_d",
   "mg_vitamin_c",
   "mg_vitamin_e",
+  // Vitamin A står i to enheter: RAE i helseskåren, og RE som i anbefalt inntak og det som vises (#846).
   "µg_vitamin_a_rae",
+  "µg_vitamin_a_re",
   "µg_iodine",
   "µg_selenium",
   "kg_co2e",

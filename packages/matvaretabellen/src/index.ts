@@ -11,6 +11,7 @@
 export * from "./rawSchema";
 export * from "./nutrientMapping";
 export * from "./sourceInfo";
+export { vitaminAReOf } from "./vitaminARe";
 export * from "./nutritionTable";
 export * from "./mapFood";
 export * from "./snapshotHash";

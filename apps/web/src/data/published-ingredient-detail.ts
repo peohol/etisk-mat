@@ -15,6 +15,7 @@ import {
   type IngredientDataBorrowInfo,
 } from "@/data/ingredient-data-borrow";
 import { SEED_WELFARE_EXPANSION } from "@/data/ingredient-welfare-source";
+import { unitOrder, withoutRedundantUnits } from "@/data/nutrition-units";
 import { loadPipelineReference } from "@/data/published-recipes";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
@@ -106,49 +107,6 @@ export function distinctNutritionSourceTags(items: readonly EvidenceItem[]): Sou
   return tags;
 }
 
-/** Visningsrekkefølge: energi → makroer → mikronæring. Speiler live-detaljsiden (ADR 0100). */
-const EVIDENCE_UNIT_ORDER = [
-  "kcal",
-  "kJ",
-  "g_protein",
-  "g_fat",
-  "g_saturated_fat",
-  "g_carbohydrate",
-  "g_total_sugar",
-  "g_added_sugar",
-  "g_fiber",
-  "g_salt",
-  "mg_iron",
-  "mg_zinc",
-  "mg_calcium",
-  "mg_magnesium",
-  "mg_potassium",
-  "µg_folate",
-  "µg_b12",
-  "µg_vitamin_d",
-  "mg_vitamin_c",
-  "mg_vitamin_e",
-  "µg_vitamin_a_rae",
-  "µg_iodine",
-  "µg_selenium",
-  // Legacy: vises bare når g_total_sugar mangler (ellers filtrert bort i visningen).
-  "g_sugar",
-];
-
-/**
- * Fjerner det redundante legacy-sukkeret fra visningen: `g_total_sugar` og `g_sugar` bærer samme
- * verdi (ADR 0100), så når totalt sukker finnes, dropper vi legacy-raden for å unngå duplikat.
- */
-function dropRedundantLegacySugar<T extends { valueUnit: string }>(rows: T[]): T[] {
-  const hasTotal = rows.some((r) => r.valueUnit === "g_total_sugar");
-  return hasTotal ? rows.filter((r) => r.valueUnit !== "g_sugar") : rows;
-}
-
-function orderIndex(unit: string): number {
-  const index = EVIDENCE_UNIT_ORDER.indexOf(unit);
-  return index === -1 ? EVIDENCE_UNIT_ORDER.length : index;
-}
-
 export interface PublishedIngredientNutrition {
   /** Per-100g næringsverdier med kilde-påstand og confidence, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
@@ -212,7 +170,7 @@ export function publishedIngredientNutrition(
     ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
   ]);
   const filtered = all.filter(isNutrientEvidence);
-  const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
+  const evidence: NutritionEvidenceDetail[] = withoutRedundantUnits(
     filtered.map((item) => ({
       valueUnit: item.valueUnit as string,
       value: item.value as number,
@@ -220,7 +178,7 @@ export function publishedIngredientNutrition(
       confidence: item.confidence,
       notes: item.notes ?? null,
     })),
-  ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+  ).sort((a, b) => unitOrder(a.valueUnit) - unitOrder(b.valueUnit));
   const nutritionSources = distinctNutritionSourceTags(filtered);
 
   let healthScore: Score | null = null;

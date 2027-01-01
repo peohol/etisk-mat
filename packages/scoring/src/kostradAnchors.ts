@@ -1,5 +1,5 @@
 /**
- * Kostråd-anker-datasett (`kostrad-anchors@1.0.0`) – Helsedirektoratets nasjonale kostråd som
+ * Kostråd-anker-datasett (`kostrad-anchors@1.0.1`) – Helsedirektoratets nasjonale kostråd som
  * versjonert, kildebelagt referansedata for matgruppe-komponenten i helseskåren (ADR 0108).
  *
  * Dette er DETERMINISTISK referansedata transkribert fra kilden (ikke produsert av en LLM, jf.
@@ -13,13 +13,13 @@
  * med kildelenke og `retrievedAt` (samme mønster som referanseverdiene i `referenceIntake.ts`).
  */
 
-export const KOSTRAD_ANCHORS_VERSION = "kostrad-anchors@1.0.0";
+export const KOSTRAD_ANCHORS_VERSION = "kostrad-anchors@1.0.1";
 
 export const KOSTRAD_SOURCE_RECORD_ID = "src-helsedir-kostrad";
 export const KOSTRAD_PUBLISHER = "Helsedirektoratet";
 export const KOSTRAD_LICENSE =
   "NLOD – fri bruk med kildeangivelse (oppgi Helsedirektoratet, ikke endre det faglige innholdet).";
-/** Da tallene ble transkribert fra kilden (ISO-dato). */
+/** Da tallene ble transkribert fra kilden (ISO-dato). Salt ble rettet fra 5 til 5,75 g etter ny lesing 27.12.2026. */
 export const KOSTRAD_RETRIEVED_AT = "2026-06-26";
 
 /** Kildelenker tallene er transkribert fra (gjengis ved attribusjon). */
@@ -106,7 +106,7 @@ export const KOSTRAD_ANCHORS: readonly KostradAnchor[] = [
   {
     key: "salt",
     label: "Salt",
-    target: "Høyst 5 g per dag",
+    target: "Høyst 5,75 g per dag",
     direction: "limited",
     note: "Håndteres i sammensetnings­modellen (health@1.2.1), ikke i matgruppe-komponenten.",
   },

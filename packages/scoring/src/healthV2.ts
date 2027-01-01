@@ -147,7 +147,10 @@ const ENERGY_DENSITY_PENALTY_PER_KCAL = 0.15;
 /** Salt per 100 g: trekk per gram og tak. FSA-trafikklys rødt ≥ 1,5 g/100 g → ~45 trekk. */
 export const SALT_PENALTY_PER_G = 30;
 const SALT_PENALTY_CAP = 80;
-/** Salt per porsjon (oppskrift): måltidsnært mål. Helsedir ≤ 5 g/dag → ~1,7 g/måltid → ~51 trekk. */
+/**
+ * Salt per porsjon (oppskrift): måltidsnært mål, satt ut fra 5 g/dag → ~1,7 g/måltid → ~51 trekk. Helsedirektoratets
+ * råd er høyst 5,75 g/dag (#846). En endring av trekket er et metodevalg.
+ */
 export const SALT_SERVING_PENALTY_PER_G = 30;
 const SALT_SERVING_PENALTY_CAP = 80;
 /** Mettet fett per 100 g: trekk per gram og tak. FSA-trafikklys rødt ≥ 5 g/100 g → 50 trekk (midt). */
