@@ -1,0 +1,185 @@
+{
+  "beskrivelse": "Regnet for hånd fra publiserte oppskrifter, pakningene og det laveste dagtallet i data/quantities/ingredients.json. Dag 0 er første middag. Mengdene er nøyaktig skalert, uten praktisk avrunding.",
+  "prover": [
+    {
+      "id": "matflote-innenfor",
+      "vare": "ing-mvt-matflote",
+      "enhet": "ml",
+      "pakning": 300,
+      "dager": 7,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
+        },
+        {
+          "dag": 7,
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
+        }
+      ],
+      "kjop": 300,
+      "rest": 100,
+      "restVedSlutt": {
+        "mengde": 100,
+        "brukesTilDag": 7
+      }
+    },
+    {
+      "id": "matflote-for-sent",
+      "vare": "ing-mvt-matflote",
+      "enhet": "ml",
+      "pakning": 300,
+      "dager": 7,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
+        },
+        {
+          "dag": 8,
+          "rett": "Gulrotsuppe",
+          "porsjoner": 3,
+          "mengde": 100
+        }
+      ],
+      "kjop": 600,
+      "rest": 400,
+      "restVedSlutt": {
+        "mengde": 200,
+        "brukesTilDag": 15
+      }
+    },
+    {
+      "id": "tomatpure-innenfor",
+      "vare": "ing-mvt-tomatpure",
+      "enhet": "g",
+      "pakning": 140,
+      "dager": 3,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Lasagne",
+          "porsjoner": 5,
+          "mengde": 30
+        },
+        {
+          "dag": 3,
+          "rett": "Koshary med ris, linser, makaroni og tomatsaus",
+          "porsjoner": 5,
+          "mengde": 168
+        }
+      ],
+      "kjop": 280,
+      "rest": 82,
+      "restVedSlutt": {
+        "mengde": 82,
+        "brukesTilDag": 6
+      }
+    },
+    {
+      "id": "tomatpure-for-sent",
+      "vare": "ing-mvt-tomatpure",
+      "enhet": "g",
+      "pakning": 140,
+      "dager": 3,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Lasagne",
+          "porsjoner": 5,
+          "mengde": 30
+        },
+        {
+          "dag": 4,
+          "rett": "Koshary med ris, linser, makaroni og tomatsaus",
+          "porsjoner": 5,
+          "mengde": 168
+        }
+      ],
+      "kjop": 420,
+      "rest": 222,
+      "restVedSlutt": {
+        "mengde": 112,
+        "brukesTilDag": 7
+      }
+    },
+    {
+      "id": "kikerter-innenfor",
+      "vare": "ing-hermetiske-kikerter",
+      "enhet": "g avrent",
+      "pakning": 228,
+      "dager": 2,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Auberginepanne med kikerter og brokkoli",
+          "porsjoner": 2,
+          "mengde": 120
+        },
+        {
+          "dag": 2,
+          "rett": "Karrigryte med potet og kikerter",
+          "porsjoner": 2,
+          "mengde": 91.2
+        }
+      ],
+      "kjop": 228,
+      "rest": 16.8,
+      "restVedSlutt": {
+        "mengde": 16.8,
+        "brukesTilDag": 2
+      }
+    },
+    {
+      "id": "kikerter-for-sent",
+      "vare": "ing-hermetiske-kikerter",
+      "enhet": "g avrent",
+      "pakning": 228,
+      "dager": 2,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Auberginepanne med kikerter og brokkoli",
+          "porsjoner": 2,
+          "mengde": 120
+        },
+        {
+          "dag": 3,
+          "rett": "Karrigryte med potet og kikerter",
+          "porsjoner": 2,
+          "mengde": 91.2
+        }
+      ],
+      "kjop": 456,
+      "rest": 244.8,
+      "restVedSlutt": {
+        "mengde": 136.8,
+        "brukesTilDag": 5
+      }
+    },
+    {
+      "id": "kokosmelk-ukjent",
+      "vare": "ing-kokosmelk",
+      "enhet": "ml",
+      "pakning": 400,
+      "dager": null,
+      "bruk": [
+        {
+          "dag": 0,
+          "rett": "Karrigryte med potet og kikerter",
+          "porsjoner": 2,
+          "mengde": 160
+        }
+      ],
+      "kjop": 400,
+      "rest": 240,
+      "restVedSlutt": null
+    }
+  ]
+}

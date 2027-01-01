@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Recipe, ServedWith } from "@etisk-mat/domain";
+import type { Recipe, RecipeDiet, ServedWith } from "@etisk-mat/domain";
 import { committedRecipeView, committedSiteRecipes } from "@/lib/committed-basis";
 import type { ExclusionPrefs } from "@/lib/exclusions";
 import { plannedSides } from "./sides";
@@ -15,10 +15,15 @@ const soup: Recipe = { ...SOUP, portions: { ...SOUP.portions!, completeFor: [], 
 
 const planned = (sides: string[] | null = null) =>
   ({ recipeId: soup.id, meal: "middag", sides, leftoversOf: null }) as const;
-const sidesFor = (avoided: Partial<ExclusionPrefs> = {}, recipe = soup) =>
+const sidesFor = (
+  avoided: Partial<ExclusionPrefs> = {},
+  recipe = soup,
+  diet: RecipeDiet | null = null,
+) =>
   plannedSides(
     { recipeById: new Map([[recipe.id, recipe]]), viewOf: committedRecipeView },
     { excludedAllergens: [], excludedIngredientIds: [], ...avoided },
+    diet,
   );
 const namesOf = (part: ReturnType<ReturnType<typeof sidesFor>["sidesOf"]>) =>
   part?.additions.map(({ side }) => side);
@@ -37,6 +42,19 @@ describe("tilbehøret til en planlagt rett", () => {
     expect(glutenFree.choicesOf(planned())[0]!.options.map(({ side }) => side)).toEqual(["ris"]);
     const noCarrot = sidesFor({ excludedIngredientIds: ["ing-mvt-gulrot"] });
     expect(namesOf(noCarrot.sidesOf(planned()))).toEqual(["brod", "kal"]);
+  });
+
+  it("velger det som passer til kostholdet først, men lar brukeren velge noe annet", () => {
+    // Loff kan inneholde melk, så den er ikke sikkert vegansk. Risen er det.
+    const vegan = sidesFor({}, soup, "vegansk");
+    expect(namesOf(vegan.sidesOf(planned()))).toEqual(["ris", "gulrot"]);
+    expect(vegan.mealOf(planned())!.view.diet).toBe("vegansk");
+    expect(namesOf(vegan.sidesOf(planned(["brod", "gulrot"])))).toEqual(["brod", "gulrot"]);
+    // Finnes det ikke noe som passer, står standarden. Da er ikke måltidet vegansk.
+    const onlyBread = { ...soup, portions: { ...soup.portions!, servedWith: [servedWith[0]!] } };
+    const [meal] = [sidesFor({}, onlyBread, "vegansk").mealOf(planned())!];
+    expect(meal.additions.map(({ side }) => side)).toEqual(["brod"]);
+    expect(meal.view.diet).not.toBe("vegansk");
   });
 
   it("har mengder til like mange porsjoner som oppskriften, for seg og i hele måltidet", () => {

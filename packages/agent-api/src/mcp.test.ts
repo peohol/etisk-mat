@@ -73,6 +73,15 @@ describe("MCP-inngangen", () => {
     expect(names).not.toContain("claim_task");
   });
 
+  it("verktøyskjemaene bruker anyOf, som alle KI-tjenestene godtar, ikke oneOf", async () => {
+    const { ports } = fakePorts();
+    const listed = JSON.stringify(
+      await handleMcpRequest(ports, KEY, { jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    );
+    expect(listed).toContain('"anyOf"');
+    expect(listed).not.toContain('"oneOf"');
+  });
+
   it("tools/call går gjennom samme dispatch; avvisning blir isError, ikke protokollfeil", async () => {
     const { ports, claims } = fakePorts();
     const okCall = await handleMcpRequest(ports, KEY, {

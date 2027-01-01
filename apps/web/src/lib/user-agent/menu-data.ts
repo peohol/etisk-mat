@@ -7,6 +7,7 @@ import {
 } from "@etisk-mat/domain";
 import { DEFAULT_RECIPE_FILTERS } from "@/lib/preferences/types";
 import { defaultTargetKcal, recipeScale } from "@/lib/personal-portion";
+import type { PlannedSides } from "@/lib/meal-calendar/sides";
 import type { RecipeView } from "@/lib/recipe-data";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { toRecipeListItem } from "@/lib/search-data";
@@ -29,16 +30,20 @@ export interface MenuData {
   preferences: IngredientPreferences;
   recipeFilters: RecipeFilterPreferences;
   pantry: ReadonlySet<string>;
+  /** Tilbehøret til rettene, uten det brukeren unngår. */
+  loadSides(): Promise<PlannedSides>;
 }
 
 export function createMenuData({
   recipes,
   ingredients,
   saved,
+  sidesFor,
 }: {
   recipes: readonly RecipeView[];
   ingredients: readonly KnownIngredient[];
   saved: Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds"> | null;
+  sidesFor(profile: Pick<UserPreferences, "ingredients" | "recipeFilters">): Promise<PlannedSides>;
 }): MenuData {
   const ingredientById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient]));
   for (const { allIngredients } of recipes) {
@@ -48,14 +53,17 @@ export function createMenuData({
       }
     }
   }
+  const preferences = saved?.ingredients ?? EMPTY_INGREDIENT_PREFERENCES;
+  const recipeFilters = saved?.recipeFilters ?? DEFAULT_RECIPE_FILTERS;
   return {
     recipes: recipes.map((view) => ({ view, item: toRecipeListItem(view) })),
     recipeById: new Map(recipes.map((view) => [view.id, view])),
     ingredientById,
     hasSavedPreferences: saved !== null,
-    preferences: saved?.ingredients ?? EMPTY_INGREDIENT_PREFERENCES,
-    recipeFilters: saved?.recipeFilters ?? DEFAULT_RECIPE_FILTERS,
+    preferences,
+    recipeFilters,
     pantry: new Set(saved?.pantryIngredientIds),
+    loadSides: () => sidesFor({ ingredients: preferences, recipeFilters }),
   };
 }
 

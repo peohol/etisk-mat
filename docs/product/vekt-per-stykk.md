@@ -83,8 +83,8 @@ skallet trukket fra for potet). Det er et grovt mål på hvor feil vektene kan v
 - **Uten egen vekt for størrelsen:** liten aubergine og liten jalapeño. Ingen av kildene har den, så vanlig vekt brukes.
 - **Deler av en vare:** stilk, bukett, blad og filet leses fra Matvaretabellen. En neve har ingen vekt, og linjen stoppes.
 - **Grønnsaker i volum** vises i antall når et helt, halvt eller kvart antall er nær nok
-  ([praktiske mengder](praktiske-mengder.md)). Vekten per volum avgjør antallet. For squash er den lånt fra agurk
-  (0,55 g/ml).
+  ([praktiske mengder](praktiske-mengder.md)). Vekten per volum avgjør antallet. For squash er den fra USDA
+  (124 g per cup hakket, 0,52 g/ml).
 
 ## Ny ingrediens
 

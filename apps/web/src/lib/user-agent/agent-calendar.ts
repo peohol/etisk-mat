@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import type { CalendarChange, IsoDate } from "@etisk-mat/domain";
 import type { ChangedRows } from "@/lib/meal-calendar/agent-changes";
-import type { PlannedSides } from "@/lib/meal-calendar/sides";
 import type { MealCalendarStore } from "@/lib/meal-calendar/store";
 import type { MenuProposal } from "@/lib/menu-proposal/propose";
 import type { ProposalRequest } from "@/lib/menu-proposal/request";
@@ -19,7 +18,6 @@ export interface AgentCalendar extends Pick<MealCalendarStore, "between" | "sett
   today: IsoDate;
   /** Merket på kalenderen slik den er nå. En endring må vise det. */
   version: string;
-  sidesFor(profile: Pick<Profile, "ingredients">): Promise<PlannedSides>;
   propose(
     request: z.output<typeof ProposalRequest>,
     profile: Profile,

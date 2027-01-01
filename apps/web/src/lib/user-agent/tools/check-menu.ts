@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  DEFAULT_MEAL,
   INGREDIENT_CATEGORY_LABELS_NB,
   IngredientCategory,
   IsoDate,
@@ -10,10 +11,12 @@ import {
   menuPrice,
   recipeCategoryGroups,
 } from "@etisk-mat/domain";
+import type { PlannedSides } from "@/lib/meal-calendar/sides";
 import { profileRequirements, toMenuRecipe } from "@/lib/menu-recipe";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aggregateShoppingList, shoppingAmount } from "@/lib/shopping-list/aggregate";
-import { ingredientMeta, recipeContributions } from "@/lib/shopping-list/contributions";
+import { ingredientMeta, mealContributions } from "@/lib/shopping-list/contributions";
+import { withMeal } from "@/lib/whole-meal";
 import { ingredientName, type MenuData, scaleFor } from "../menu-data";
 import { energyText, priceText, recipeUrl } from "../present";
 import { menuTool } from "../tool";
@@ -23,10 +26,10 @@ import { menuTool } from "../tool";
  * den ikke. Innholdet valideres med unionen etterpå.
  */
 function flatRequirement() {
-  const shape: Record<string, z.ZodTypeAny> = {};
+  const shape: Record<string, z.ZodType> = {};
   const kinds: string[] = [];
   for (const option of MenuRequirementKinds.options) {
-    const { kind, level, label, weekdays, ...own } = option.shape as Record<string, z.ZodTypeAny>;
+    const { kind, level, label, weekdays, ...own } = option.shape as Record<string, z.ZodType>;
     const fields = Object.entries(own).map(
       ([name, schema]) => `${name}${schema.isOptional() ? "?" : ""}`,
     );
@@ -46,7 +49,7 @@ function flatRequirement() {
     .strict();
 }
 
-const inputWith = <T extends z.ZodTypeAny>(requirement: T) =>
+const inputWith = <T extends z.ZodType>(requirement: T) =>
   z
     .object({
       menu: z.array(MenuEntry).min(1).max(42),
@@ -84,25 +87,55 @@ function otherMeals({ meal }: MenuEntry, { categories }: RecipeView) {
   return labels ? { note: `Retten er kategorisert som ${labels.join(", ")}.` } : {};
 }
 
+/** Et måltid i menyen, med standardtilbehøret retten får når den legges i kalenderen. */
+interface Meal {
+  entry: MenuEntry;
+  /** Retten med tilbehøret. */
+  view: RecipeView;
+  /** Navnene på tilbehøret. */
+  sides: string[];
+  /** Retten og tilbehøret, med mengder til like mange porsjoner. */
+  parts: RecipeView[];
+}
+
+function mealOf(data: MenuData, sides: PlannedSides, entry: MenuEntry): Meal | undefined {
+  const dish = data.recipeById.get(entry.recipeId ?? "");
+  if (!dish) return undefined;
+  const planned = {
+    recipeId: dish.id,
+    meal: entry.meal ?? DEFAULT_MEAL,
+    sides: null,
+    leftoversOf: null,
+  };
+  const extra = sides.sidesOf(planned);
+  return {
+    entry,
+    view: withMeal(dish, sides.mealOf(planned)),
+    sides: extra?.additions.map(({ label }) => label) ?? [],
+    parts: extra ? [dish, extra.view] : [dish],
+  };
+}
+
 /** Varene menyen trenger, summert per handling med samme regel som handlelista på nettstedet. */
-function shoppingNeeds(data: MenuData, menu: readonly MenuEntry[], dates: readonly IsoDate[]) {
-  const byDay = new Map<string, { view: RecipeView; scale: number }[]>();
-  for (const entry of menu) {
-    const view = entry.recipeId === undefined ? undefined : data.recipeById.get(entry.recipeId);
-    if (view === undefined) continue;
-    const day = shoppingDay(entry, dates);
-    const scale = scaleFor(data, view, entry.servings);
-    byDay.set(day, [...(byDay.get(day) ?? []), { view, scale }]);
+function shoppingNeeds(data: MenuData, meals: readonly Meal[], dates: readonly IsoDate[]) {
+  const byDay = new Map<string, Meal[]>();
+  for (const meal of meals) {
+    const day = shoppingDay(meal.entry, dates);
+    byDay.set(day, [...(byDay.get(day) ?? []), meal]);
   }
   return Object.fromEntries(
     [...byDay]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([day, dishes]) => {
         const list = aggregateShoppingList({
-          contributions: dishes.flatMap(({ view, scale }) =>
-            recipeContributions(view, scale, data.recipeFilters.quantityMode),
+          contributions: dishes.flatMap(({ entry, view, parts }) =>
+            mealContributions(
+              parts,
+              scaleFor(data, view, entry.servings),
+              data.recipeFilters.quantityMode,
+            ),
           ),
-          metaById: ingredientMeta(dishes.map(({ view }) => view)),
+          metaById: ingredientMeta(dishes.flatMap(({ parts }) => parts)),
           checkedIngredientIds: data.pantry,
           categoryOrder: IngredientCategory.options,
           categoryLabels: INGREDIENT_CATEGORY_LABELS_NB,
@@ -125,31 +158,30 @@ export const checkMenuTool = menuTool({
   name: "check_menu",
   title: "Kontroller menyen",
   description:
-    "Kontrollerer et menyforslag mot brukerens krav og ønsker, og regner ut pris og varer. Det brukeren unngår i profilen, kontrolleres alltid. Lagrer ingenting. Svaret er oppfylt, brutt eller uavklart per krav. Pris og mengder er omtrentlige. Handlelisten har hele pakker og stykker når de er kjent, mens prisen gjelder det rettene bruker. «Minst» betyr at en rett ikke oppgir mengden.",
+    "Kontrollerer et menyforslag mot brukerens krav og ønsker, og regner ut pris og varer. Alt gjelder retten med tilbehøret i `servedWith`, som følger med når den legges i kalenderen. Det brukeren unngår i profilen, kontrolleres alltid. Lagrer ingenting. Svaret er oppfylt, brutt eller uavklart per krav. Pris og mengder er omtrentlige. Handlelisten har hele pakker og stykker når de er kjent, mens prisen gjelder det rettene bruker. «Minst» betyr at en rett ikke oppgir mengden.",
   input: inputWith(MenuRequirement),
   advertised: inputWith(flatRequirement()),
-  run(data, { menu, requirements, shoppingDates, ignoreProfile }) {
-    const recipesById = new Map(
-      menu.flatMap(({ recipeId }) => {
-        const view = recipeId === undefined ? undefined : data.recipeById.get(recipeId);
-        return view ? [[view.id, toMenuRecipe(view, scaleFor(data, view))] as const] : [];
-      }),
+  async run(data, { menu, requirements, shoppingDates, ignoreProfile }) {
+    const sides = await data.loadSides();
+    const meals = menu.map((entry) => mealOf(data, sides, entry));
+    const recipes = new Map(
+      meals.flatMap((meal) =>
+        meal ? [[meal.entry, toMenuRecipe(meal.view, scaleFor(data, meal.view))] as const] : [],
+      ),
     );
+    const recipeOf = (entry: MenuEntry) => recipes.get(entry);
     const fromProfile = ignoreProfile ? [] : profileRequirements(data.preferences);
     const saved = new Set(data.preferences.excludedIngredientIds);
-    const check = checkMenu(menu, [...fromProfile, ...requirements], recipesById, (id) =>
+    const check = checkMenu(menu, [...fromProfile, ...requirements], recipeOf, (id) =>
       data.ingredientById.has(id) || saved.has(id) ? ingredientName(data, id) : undefined,
     );
-    const dish = ({ recipeId, title }: MenuEntry) =>
-      (recipeId === undefined ? title : recipesById.get(recipeId)?.title) ?? "";
+    const dish = (entry: MenuEntry) => recipeOf(entry)?.title ?? entry.title ?? "";
     const mealName = (entry: MenuEntry) =>
       [
         ...(entry.date ? [`${WEEKDAY.format(new Date(entry.date))} ${entry.date}`] : []),
         dish(entry),
       ].join(": ");
-    const price = menuPrice(
-      menu.map((entry) => ({ entry, recipe: recipesById.get(entry.recipeId ?? "") ?? null })),
-    );
+    const price = menuPrice(menu.map((entry) => ({ entry, recipe: recipeOf(entry) ?? null })));
     return {
       status: check.status,
       ...(ignoreProfile
@@ -171,13 +203,14 @@ export const checkMenuTool = menuTool({
           : {}),
       })),
       ...(check.conflicts.length > 0 ? { conflicts: check.conflicts } : {}),
-      meals: menu.map((entry) => {
-        const view = entry.recipeId === undefined ? undefined : data.recipeById.get(entry.recipeId);
+      meals: menu.map((entry, index) => {
+        const { view, sides } = meals[index] ?? {};
         return {
           meal: mealName(entry),
           ...(view
             ? {
                 url: recipeUrl(view),
+                ...(sides?.length ? { servedWith: sides } : {}),
                 servings: entry.servings ?? view.servings,
                 energyPerServing: energyText(view, scaleFor(data, view)),
                 ...otherMeals(entry, view),
@@ -186,7 +219,11 @@ export const checkMenuTool = menuTool({
         };
       }),
       foodCost: priceText(price.high > 0 ? price : null),
-      shopping: shoppingNeeds(data, menu, [...shoppingDates].sort()),
+      shopping: shoppingNeeds(
+        data,
+        meals.flatMap((meal) => meal ?? []),
+        [...shoppingDates].sort(),
+      ),
     };
   },
 });

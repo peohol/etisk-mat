@@ -6,7 +6,8 @@
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
     "Klima for soyasaus og fersk koriander: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
     "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt. Soyasaus 1,15 g/ml, kraft 1 g/ml. Ingen priser er eldre enn 90 dager",
-    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 902 og 904)"
+    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 902 og 904)",
+    "Volumvekt for squash: USDA FoodData Central, SR Legacy (april 2018), food_portion.csv, FDC-id 169291"
   ],
   "servings": 6,
   "tolerance": {
@@ -267,70 +268,70 @@
         "sourceLines": ["2–3 cups chopped zucchini"]
       },
       "grams": {
-        "value": 391.05,
-        "source": "Matvaretabellen 06.010 «Agurk, norsk, rå»: 1 dl = 55 g (lånt vekt)",
-        "calculation": "711 ml × 55 g ÷ 100 ml = 391,05 g"
+        "value": 372.6478,
+        "source": "USDA FoodData Central 169291 «Squash, summer, zucchini, includes skin, raw»: 1 cup hakket = 124 g, 1 cup = 236,588 ml",
+        "calculation": "711 ml ÷ 236,588 ml × 124 g = 372,65 g"
       },
       "values": {
         "kcal": {
-          "value": 66.4785,
+          "value": 63.35012765,
           "source": "Matvaretabellen 06.085: 17 kcal per 100 g",
-          "calculation": "391,05 g × 17 ÷ 100 = 66,4785 kcal"
+          "calculation": "372,65 g × 17 ÷ 100 = 63,350128 kcal"
         },
         "g_protein": {
-          "value": 5.08365,
+          "value": 4.84442153,
           "source": "Matvaretabellen 06.085: 1,3 g per 100 g",
-          "calculation": "391,05 g × 1,3 ÷ 100 = 5,08365 g"
+          "calculation": "372,65 g × 1,3 ÷ 100 = 4,844422 g"
         },
         "g_fat": {
-          "value": 0.39105,
+          "value": 0.37264781,
           "source": "Matvaretabellen 06.085: 0,1 g per 100 g",
-          "calculation": "391,05 g × 0,1 ÷ 100 = 0,39105 g"
+          "calculation": "372,65 g × 0,1 ÷ 100 = 0,372648 g"
         },
         "g_saturated_fat": {
           "value": 0.0,
           "source": "Matvaretabellen 06.085: 0 g per 100 g",
-          "calculation": "391,05 g × 0 ÷ 100 = 0 g"
+          "calculation": "372,65 g × 0 ÷ 100 = 0 g"
         },
         "g_carbohydrate": {
-          "value": 8.6031,
+          "value": 8.19825181,
           "source": "Matvaretabellen 06.085: 2,2 g per 100 g",
-          "calculation": "391,05 g × 2,2 ÷ 100 = 8,6031 g"
+          "calculation": "372,65 g × 2,2 ÷ 100 = 8,198252 g"
         },
         "g_sugar": {
-          "value": 8.6031,
+          "value": 8.19825181,
           "source": "Matvaretabellen 06.085: 2,2 g per 100 g",
-          "calculation": "391,05 g × 2,2 ÷ 100 = 8,6031 g"
+          "calculation": "372,65 g × 2,2 ÷ 100 = 8,198252 g"
         },
         "g_fiber": {
-          "value": 3.9105,
+          "value": 3.7264781,
           "source": "Matvaretabellen 06.085: 1 g per 100 g",
-          "calculation": "391,05 g × 1 ÷ 100 = 3,9105 g"
+          "calculation": "372,65 g × 1 ÷ 100 = 3,726478 g"
         },
         "g_salt": {
           "value": 0.0,
           "source": "Matvaretabellen 06.085: 0 g per 100 g",
-          "calculation": "391,05 g × 0 ÷ 100 = 0 g"
+          "calculation": "372,65 g × 0 ÷ 100 = 0 g"
         },
         "kg_co2e": {
-          "value": 0.2072565,
+          "value": 0.19750334,
           "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
-          "calculation": "391,05 g × 0,53 ÷ 1000 = 0,207256 kg CO2e"
+          "calculation": "372,65 g × 0,53 ÷ 1000 = 0,197503 kg CO2e"
         },
         "nok": {
-          "value": 32.1489176,
+          "value": 30.63604073,
           "source": "DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): «Squash Grønn stykk», SPAR, 25,9 kr (72,3464 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 06.085)",
-          "calculation": "391,05 g ÷ 0,88 × 72,3464 kr/kg ÷ 1000 = 32,148918 kr"
+          "calculation": "372,65 g ÷ 0,88 × 72,3464 kr/kg ÷ 1000 = 30,636041 kr"
         },
         "nok_low": {
-          "value": 32.1489176,
+          "value": 30.63604073,
           "source": "DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): «Squash Grønn stykk», SPAR, 25,9 kr (72,3464 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 06.085)",
-          "calculation": "391,05 g ÷ 0,88 × 72,3464 kr/kg ÷ 1000 = 32,148918 kr"
+          "calculation": "372,65 g ÷ 0,88 × 72,3464 kr/kg ÷ 1000 = 30,636041 kr"
         },
         "nok_high": {
-          "value": 40.8380625,
+          "value": 38.91628831,
           "source": "DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): øvre spenn i prisraden (91,9 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 06.085)",
-          "calculation": "391,05 g ÷ 0,88 × 91,9 kr/kg ÷ 1000 = 40,838062 kr"
+          "calculation": "372,65 g ÷ 0,88 × 91,9 kr/kg ÷ 1000 = 38,916288 kr"
         }
       }
     },
@@ -1338,19 +1339,19 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 392.71391667,
+      "value": 392.19252128,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(403,5 + 144 + 7,11 + 66,4785 + 91,2 + 30,45 + 2,45 + 19,08 + 422,28 + 6,92 + 8,73 + 12,84 + 0 + 4,155 + 4,83 + 0,36 + 1131,9) ÷ 6 porsjoner = 392,713917 kcal"
+      "calculation": "(403,5 + 144 + 7,11 + 63,350128 + 91,2 + 30,45 + 2,45 + 19,08 + 422,28 + 6,92 + 8,73 + 12,84 + 0 + 4,155 + 4,83 + 0,36 + 1131,9) ÷ 6 porsjoner = 392,192521 kcal"
     },
     "g_protein": {
-      "value": 14.537775,
+      "value": 14.49790359,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(28,2 + 4,8 + 0,711 + 5,08365 + 3,04 + 1,16 + 0,133 + 1,422 + 15,504 + 0,248 + 0,291 + 0,534 + 0 + 0,156 + 0,1725 + 0,0315 + 25,74) ÷ 6 porsjoner = 14,537775 g"
+      "calculation": "(28,2 + 4,8 + 0,711 + 4,844422 + 3,04 + 1,16 + 0,133 + 1,422 + 15,504 + 0,248 + 0,291 + 0,534 + 0 + 0,156 + 0,1725 + 0,0315 + 25,74) ÷ 6 porsjoner = 14,497904 g"
     },
     "g_fat": {
-      "value": 8.00234167,
+      "value": 7.99927464,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(8,1 + 0 + 0,237 + 0,39105 + 0 + 0,435 + 0,028 + 0,108 + 35,224 + 0,356 + 0,099 + 0,669 + 0 + 0,0495 + 0 + 0,0075 + 2,31) ÷ 6 porsjoner = 8,002342 g"
+      "calculation": "(8,1 + 0 + 0,237 + 0,372648 + 0 + 0,435 + 0,028 + 0,108 + 35,224 + 0,356 + 0,099 + 0,669 + 0 + 0,0495 + 0 + 0,0075 + 2,31) ÷ 6 porsjoner = 7,999275 g"
     },
     "g_saturated_fat": {
       "value": 1.68116667,
@@ -1358,19 +1359,19 @@
       "calculation": "(0,75 + 0 + 0 + 0 + 0 + 0,145 + 0 + 0,018 + 8,704 + 0,02 + 0,054 + 0,045 + 0 + 0,021 + 0 + 0 + 0,33) ÷ 6 porsjoner = 1,681167 g"
     },
     "g_carbohydrate": {
-      "value": 59.330475,
+      "value": 59.2630003,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(38,85 + 21,12 + 0,474 + 8,6031 + 15,96 + 4,06 + 0,371 + 2,934 + 8,908 + 0,262 + 1,332 + 1,011 + 0 + 0,5805 + 1,02925 + 0,018 + 250,47) ÷ 6 porsjoner = 59,330475 g"
+      "calculation": "(38,85 + 21,12 + 0,474 + 8,198252 + 15,96 + 4,06 + 0,371 + 2,934 + 8,908 + 0,262 + 1,332 + 1,011 + 0 + 0,5805 + 1,02925 + 0,018 + 250,47) ÷ 6 porsjoner = 59,263 g"
     },
     "g_sugar": {
-      "value": 10.23293333,
+      "value": 10.16545863,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(4,65 + 21,12 + 0,474 + 8,6031 + 15,96 + 3,915 + 0,371 + 0,288 + 4,556 + 0 + 0,096 + 0,069 + 0 + 0,009 + 0,943 + 0,0135 + 0,33) ÷ 6 porsjoner = 10,232933 g"
+      "calculation": "(4,65 + 21,12 + 0,474 + 8,198252 + 15,96 + 3,915 + 0,371 + 0,288 + 4,556 + 0 + 0,096 + 0,069 + 0 + 0,009 + 0,943 + 0,0135 + 0,33) ÷ 6 porsjoner = 10,165459 g"
     },
     "g_fiber": {
-      "value": 12.43175,
+      "value": 12.40107968,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(31,5 + 19,2 + 0 + 3,9105 + 7,6 + 2,9 + 0,14 + 0,36 + 3,4 + 0,84 + 0,69 + 0,33 + 0 + 0,375 + 0 + 0,045 + 3,3) ÷ 6 porsjoner = 12,43175 g"
+      "calculation": "(31,5 + 19,2 + 0 + 3,726478 + 7,6 + 2,9 + 0,14 + 0,36 + 3,4 + 0,84 + 0,69 + 0,33 + 0 + 0,375 + 0 + 0,045 + 3,3) ÷ 6 porsjoner = 12,40108 g"
     },
     "g_salt": {
       "value": 1.23425,
@@ -1378,24 +1379,24 @@
       "calculation": "(0 + 0 + 2,607 + 0 + 0 + 0 + 0 + 0 + 0,612 + 0,002 + 0,003 + 0,012 + 3,19475 + 0,0015 + 0,97175 + 0,0015 + 0) ÷ 6 porsjoner = 1,23425 g"
     },
     "kg_co2e": {
-      "value": 0.70245546,
+      "value": 0.70082993,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,2685 + 0,24 + 0,12561 + 0,207256 + 1,5884 + 0,07685 + 0,00371 + 0,009 + 0,21964 + 0,005721 + 0,001545 + 1,4685) ÷ 6 porsjoner = 0,702455 kg CO2e"
+      "calculation": "(0,2685 + 0,24 + 0,12561 + 0,197503 + 1,5884 + 0,07685 + 0,00371 + 0,009 + 0,21964 + 0,005721 + 0,001545 + 1,4685) ÷ 6 porsjoner = 0,70083 kg CO2e"
     },
     "nok": {
-      "value": 26.64471434,
+      "value": 26.39256819,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,17 + 17,823656 + 1,297575 + 32,148918 + 45,524 + 20,3 + 2,8 + 3,394937 + 9,112 + 2,2 + 2,223077 + 3,445455 + 0,054925 + 0,911538 + 0,999 + 1,539706 + 5,9235) ÷ 6 porsjoner = 26,644714 kr"
+      "calculation": "(10,17 + 17,823656 + 1,297575 + 30,636041 + 45,524 + 20,3 + 2,8 + 3,394937 + 9,112 + 2,2 + 2,223077 + 3,445455 + 0,054925 + 0,911538 + 0,999 + 1,539706 + 5,9235) ÷ 6 porsjoner = 26,392568 kr"
     },
     "nok_low": {
-      "value": 24.59228751,
+      "value": 24.34014136,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,035 + 17,823656 + 1,297575 + 32,148918 + 42,028 + 19,496529 + 2,8 + 3,394937 + 6,392 + 2,2 + 0,9576 + 3,445455 + 0,054925 + 0,426435 + 0,58949 + 1,539706 + 5,9235) ÷ 6 porsjoner = 24,592288 kr"
+      "calculation": "(7,035 + 17,823656 + 1,297575 + 30,636041 + 42,028 + 19,496529 + 2,8 + 3,394937 + 6,392 + 2,2 + 0,9576 + 3,445455 + 0,054925 + 0,426435 + 0,58949 + 1,539706 + 5,9235) ÷ 6 porsjoner = 24,340141 kr"
     },
     "nok_high": {
-      "value": 33.83122337,
+      "value": 33.51092767,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,17 + 25,12 + 1,297575 + 40,838062 + 56,392 + 20,3 + 4,391781 + 6,045494 + 11,78032 + 2,392 + 2,223077 + 3,83334 + 0,107802 + 1,07283 + 0,999 + 2,197059 + 13,827) ÷ 6 porsjoner = 33,831223 kr"
+      "calculation": "(10,17 + 25,12 + 1,297575 + 38,916288 + 56,392 + 20,3 + 4,391781 + 6,045494 + 11,78032 + 2,392 + 2,223077 + 3,83334 + 0,107802 + 1,07283 + 0,999 + 2,197059 + 13,827) ÷ 6 porsjoner = 33,510928 kr"
     }
   },
   "completeness": {
@@ -1404,10 +1405,10 @@
     "price": true
   },
   "notes": [
-    "Masse per porsjon: 434,3 g råvarer, med tørr ris og tørre kikerter. Kokevannet er ikke med.",
+    "Masse per porsjon: 431,3 g råvarer, med tørr ris og tørre kikerter. Kokevannet er ikke med.",
     "Ris: kilden oppgir ingen mengde. Regnet med én standardporsjon tørr ris per person, 55 g (regel 797a9a19, #900). Tallet er et anslag og gir 188,65 kcal per porsjon.",
     "Kraft: kilden råder til halvt kraft og halvt kokevann når kikertene er tørre, så bare 237 ml er kraft (#881). Næringen er lånt fra tilberedt kjøttbuljong. Klimatallet gjelder grønnsaker generelt og er trolig for høyt for kraft, som mest er vann.",
-    "Squash: Matvaretabellen har ingen volumvekt for squash, så den er lånt fra agurk (0,55 g/ml). Næringen er for squash.",
+    "Squash: Matvaretabellen har ingen volumvekt for squash, så den er hentet fra USDA (124 g per cup hakket, 0,524 g/ml). Før 1.1.2027 var den lånt fra agurk (0,55 g/ml). Næringen er fra Matvaretabellen.",
     "Mengdeintervaller regnes med høyeste verdi (regel cf5bb804): 3 løk, 711 ml squash, 8 tomater og 6 fedd.",
     "Peanøttsmør og tørket krydder har ikke dl-mål i Matvaretabellen og heller ikke FAO-tetthet, så skjemålet er brukt.",
     "Valgfri soyasaus og koriander har mengde og telles (ADR 0171).",

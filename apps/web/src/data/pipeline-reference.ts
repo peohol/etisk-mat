@@ -42,7 +42,7 @@ export interface PipelineReference {
 }
 
 /** Gyldige verdier per oppskrift-id. En ugyldig verdi regnes som om den mangler. */
-const byRecipeId = <T extends z.ZodTypeAny>(
+const byRecipeId = <T extends z.ZodType>(
   schema: T,
   raw: Record<string, unknown> = {},
 ): ReadonlyMap<string, z.infer<T>> =>

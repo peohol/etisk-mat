@@ -2,13 +2,16 @@ import {
   additionLines,
   allowedChoices,
   chosenAdditions,
+  dietSatisfies,
   isMainDish,
   isWholeMeal,
+  preferredChoices,
   sideChoices,
   withAdditions,
   type MealAddition,
   type PlannedDish,
   type Recipe,
+  type RecipeDiet,
   type SideChoice,
 } from "@etisk-mat/domain";
 import { hasAnyExclusion, isRecipeExcluded, type ExclusionPrefs } from "@/lib/exclusions";
@@ -41,6 +44,8 @@ export interface PlannedSides {
 export function plannedSides(
   { recipeById, viewOf }: MealSource,
   avoided: ExclusionPrefs,
+  /** Kostholdet brukeren følger fast. Tilbehør som passer til det, velges foran standarden. */
+  diet: RecipeDiet | null = null,
 ): PlannedSides {
   const views = new Map<string, RecipeView>();
   /** Tilbehøret alene, som en oppskrift. Samme regler for allergener, mengder og priser gjelder som for andre retter. */
@@ -62,11 +67,17 @@ export function plannedSides(
     );
   };
 
-  const choicesFor = (recipe: Recipe, { meal }: DishWithSides): SideChoice[] =>
-    allowedChoices(
+  const choicesFor = (recipe: Recipe, { meal }: DishWithSides): SideChoice[] => {
+    const allowed = allowedChoices(
       (isMainDish(recipe) && sideChoices(recipe.portions, meal)) || [],
       isAllowed(recipe),
     );
+    return diet
+      ? preferredChoices(allowed, (addition) =>
+          dietSatisfies(viewOfSides(recipe, [addition]).diet, diet),
+        )
+      : allowed;
+  };
   /** Retten og det som er valgt til den. Rester er alt laget med sitt tilbehør. */
   const chosenFor = (dish: DishWithSides) => {
     const recipe = dish.leftoversOf ? undefined : recipeById.get(dish.recipeId);

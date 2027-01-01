@@ -157,6 +157,15 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(weigh("Allehånde", 5)).toBeCloseTo(1.93, 2);
   });
 
+  it("regner hakket squash fra 124 g per cup, ikke fra agurk", () => {
+    // 711 ml ÷ 236,588 ml × 124 g = 372,7 g
+    const squash = { displayQuantity: 711, displayUnit: "ml", canonicalQuantity: 711 };
+    expect(grams(corpus("ing-mvt-squash"), { ...squash, canonicalUnit: "ml" })).toBeCloseTo(
+      372.7,
+      0,
+    );
+  });
+
   it("regner makaroni fra FAO og annen pasta som før", () => {
     const pasta = withReserveWeights("Pasta", {
       ...corpus("ing-mvt-potet"),

@@ -194,6 +194,18 @@ export const allowedChoices = (
     return first ? [{ ...choice, options: [first, ...others] }] : [];
   });
 
+/** Valgene med det som passer best for brukeren først, så det blir standarden. Ellers i samme rekkefølge. */
+export const preferredChoices = (
+  choices: readonly SideChoice[],
+  fits: (addition: MealAddition) => boolean,
+): SideChoice[] =>
+  choices.map((choice): SideChoice => {
+    const best = choice.options.find(fits);
+    return best
+      ? { ...choice, options: [best, ...choice.options.filter((option) => option !== best)] }
+      : choice;
+  });
+
 /**
  * Tilbehøret til en planlagt rett. Null er standarden. Ellers akkurat det som er valgt, og et valg som ikke finnes lenger,
  * går tilbake til standarden.

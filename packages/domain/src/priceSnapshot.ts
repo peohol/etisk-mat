@@ -96,7 +96,7 @@ export type NewIngredientPriceSnapshot = z.infer<typeof NewIngredientPriceSnapsh
 
 /** En lagret, uforanderlig prisversjon. */
 export const IngredientPriceSnapshot = NewIngredientPriceSnapshot.extend({
-  id: z.string().uuid(),
+  id: z.guid(),
   createdAt: z.string().min(1),
   /** Satt når raden er trukket tilbake (f.eks. underkjent i kontroll). Da teller den ikke lenger. */
   retractedAt: z.string().nullable(),

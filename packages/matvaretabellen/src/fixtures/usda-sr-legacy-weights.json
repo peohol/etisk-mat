@@ -3,7 +3,7 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2027-01-01T19:42:59.419Z",
+    "retrievedAt": "2027-01-01T19:54:36.839Z",
     "contentHash": "sha256:29fef1df48b380a9c3d0c3e37976db28f93ece7b30dbae539b42fd539e90448f"
   },
   "foods": [

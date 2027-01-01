@@ -3,8 +3,13 @@ import { handleMcpMessage } from "@etisk-mat/mcp";
 import { RecipeStep, type UserPreferences } from "@etisk-mat/domain";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { publishedIngredients } from "@/data/published-ingredients";
-import { partitionByExclusions } from "@/lib/exclusions";
-import { committedSiteViews } from "@/lib/committed-basis";
+import { exclusionsOf, partitionByExclusions } from "@/lib/exclusions";
+import {
+  committedRecipeView,
+  committedSiteRecipes,
+  committedSiteViews,
+} from "@/lib/committed-basis";
+import { plannedSides } from "@/lib/meal-calendar/sides";
 import { pipelineRecipeView } from "@/lib/recipe-data";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
 import { DEFAULT_FILTERS, SORT_OPTIONS, filterRecipes, sortRecipes } from "@/lib/recipe-list";
@@ -21,6 +26,7 @@ const SPINACH_PASTA = "recipe-pasta-med-spinat-og-pekannotter";
 const LENTIL_STEW = "recipe-rod-linsegryte";
 const LENTIL_SOUP = "recipe-rod-linsesuppe";
 const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
+const OMELETTE = "recipe-osteomelett";
 const TABBOULEH = "recipe-tabbouleh";
 const RICE_AND_BEANS = "recipe-ris-med-svarte-bonner-tomat-og-chili";
 const PORRIDGE = "recipe-havregrot";
@@ -35,6 +41,10 @@ const saved = (
   pantryIngredientIds,
 });
 
+const source = {
+  recipeById: new Map(committedSiteRecipes().map((recipe) => [recipe.id, recipe])),
+  viewOf: committedRecipeView,
+};
 const serverFor = (preferences: Saved | null, recipes = recipeViews) =>
   createMenuServer(
     async () =>
@@ -47,6 +57,7 @@ const serverFor = (preferences: Saved | null, recipes = recipeViews) =>
           aliases: [],
         })),
         saved: preferences,
+        sidesFor: async ({ ingredients }) => plannedSides(source, exclusionsOf(ingredients)),
       }),
     async () => "not_allowed",
   );
@@ -434,6 +445,25 @@ describe("check_menu: planens eksempel", () => {
       server,
     );
     expect(conflict.conflicts).toEqual(["Koriander skal både brukes og unngås."]);
+  });
+
+  it("regner med tilbehøret middagen får i kalenderen, og bytter det som brukeren unngår", async () => {
+    // Osteomeletten er uten gluten, men serveres med 40 g brød per person til middag.
+    const args = {
+      menu: [{ date: day(0), recipeId: OMELETTE, servings: 4, meal: "middag" }],
+      requirements: [{ kind: "avoid_allergens", level: "krav", allergens: ["gluten"] }],
+      shoppingDates: [day(0)],
+    };
+    const result = await call("check_menu", args, serverFor(null));
+    expect(result.meals[0].servedWith).toEqual(["brød"]);
+    expect(statusOf(result, "avoid_allergens")).toBe("brutt");
+    expect(result.shopping[day(0)].buy.join("\n")).toMatch(/^Loff: .*160 g/mu);
+
+    const glutenFree = serverFor(saved({ excludedAllergens: ["gluten"] }));
+    const safe = await call("check_menu", args, glutenFree);
+    expect(safe.meals[0].servedWith).toBeUndefined();
+    expect(statusOf(safe, "avoid_allergens")).toBe("oppfylt");
+    expect(safe.shopping[day(0)].buy.join()).not.toContain("Loff");
   });
 
   it("deler varene på handledagene, summerer dem og skiller ut det brukeren har", async () => {

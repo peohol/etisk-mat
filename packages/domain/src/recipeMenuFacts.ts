@@ -234,7 +234,7 @@ export type MenuFactsStatus = z.infer<typeof MenuFactsStatus>;
 /** Én vurdering av én oppskrift. Gamle vurderinger beholdes, så det kan spores hva som gjaldt når. */
 export const StoredMenuFacts = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     recipeId: Id,
     facts: RecipeMenuFacts,
     /** `menuFactsBasis` da vurderingen ble gjort. */

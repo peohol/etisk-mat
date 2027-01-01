@@ -57,6 +57,8 @@ export const COST = {
   weightForCount: 2.4,
   /** Volum eller vekt for en grønnsak kilden måler i volum, når et antall er innenfor toleransen. */
   volumeForCount: 2.4,
+  /** Skje for saften av en frukt. En kvart lime som går opp, er enklere enn 2 ts, men 1 ss er bedre enn 20 % for lite. */
+  spoonForFruit: 2,
   /** Vekt for en pakning som ikke går opp. 300 g er enklere enn ¾ boks, men en halv boks er greit. */
   weightForPack: 1.7,
   /** En mindre telt del: fedd i stedet for en åttedel av et hvitløkhode. */
@@ -439,11 +441,47 @@ function countForVolume(
     : { count, gramPerPiece };
 }
 
+/** Mindre enn dette skjærer man ikke av en frukt for å presse den. */
+const SMALLEST_PRESSED_PART = 0.25;
+
+/**
+ * Saften av en frukt («saften av ½ lime») i hele og delte frukter, eller i skje når de ikke går opp. `undefined` når
+ * linjen ikke er saft målt i hele frukter, eller når vi ikke vet hvor mye saft det er i én. Saft veies aldri.
+ */
+function juiceCandidates(
+  line: CandidateLine,
+  scale: number,
+  ml: number | undefined,
+): QuantityCandidate[] | undefined {
+  const { displayQuantity, displayQuantityMin, displayUnit, countedUnit, isLiquid, rule } = line;
+  if (displayUnit !== "stk" || countedUnit !== undefined || !isLiquid || rule.precise)
+    return undefined;
+  if (displayQuantity === undefined || ml === undefined) return undefined;
+  const count: Measure = { unit: "stk", exact: displayQuantity * scale, cost: 0, reason: "count" };
+  const mlEach = ml / count.exact;
+  const inVolume: CandidateLine = {
+    ...line,
+    displayUnit: "ml",
+    displayQuantity: displayQuantity * mlEach,
+    ...(displayQuantityMin === undefined
+      ? {}
+      : { displayQuantityMin: displayQuantityMin * mlEach }),
+  };
+  return [
+    ...counts(count, rule, undefined).filter(({ quantity }) => quantity >= SMALLEST_PRESSED_PART),
+    ...quantityCandidates(inVolume, scale)
+      .filter(({ unit }) => unit !== "g")
+      .map((option) => ({ ...option, cost: option.cost + COST.spoonForFruit })),
+  ];
+}
+
 /** Alle praktiske mengder for linjen, uten hensyn til toleransen. Tom når linjen ikke har mengde. */
 export function quantityCandidates(line: CandidateLine, scale: number): QuantityCandidate[] {
   const { displayQuantity, displayUnit, countedUnit, rule } = line;
   if (displayQuantity === undefined || displayUnit === undefined) return [];
   const { grams, ml } = measuredAmount(line, scale);
+  const juice = juiceCandidates(line, scale, ml);
+  if (juice) return juice;
   const measured = line.practicalMeasure?.unit ?? displayUnit;
   const switchCost = (unit: DisplayUnit) => (unit === measured ? 0 : COST.otherMeasure);
   const preference = (measure: NonNullable<LineQuantityRule["measure"]>) =>

@@ -8,7 +8,7 @@ Utregning til [`kikertgryte-med-squash-og-peanottsmor.json`](kikertgryte-med-squ
 | kikerter | 150,0 | 403,5 | 28,20 | 0,000 | 0,2685 | 10,17 |
 | lok | 480,0 | 144,0 | 4,80 | 0,000 | 0,2400 | 17,82 |
 | gronnsakskraft | 237,0 | 7,1 | 0,71 | 2,607 | 0,1256 | 1,30 |
-| squash | 391,1 | 66,5 | 5,08 | 0,000 | 0,2073 | 32,15 |
+| squash | 372,6 | 63,4 | 4,84 | 0,000 | 0,1975 | 30,64 |
 | tomat | 760,0 | 91,2 | 3,04 | 0,000 | 1,5884 | 45,52 |
 | paprika-gronn | 145,0 | 30,4 | 1,16 | 0,000 | 0,0769 | 20,30 |
 | chili | 7,0 | 2,5 | 0,13 | 0,000 | 0,0037 | 2,80 |
@@ -22,16 +22,16 @@ Utregning til [`kikertgryte-med-squash-og-peanottsmor.json`](kikertgryte-med-squ
 | soyasaus | 5,8 | 4,8 | 0,17 | 0,972 | 0,0057 | 1,00 |
 | koriander | 1,5 | 0,4 | 0,03 | 0,002 | 0,0015 | 1,54 |
 | ris (tørr) | 330,0 | 1131,9 | 25,74 | 0,000 | 1,4685 | 5,92 |
-| **Per porsjon** | 434,3 | 392,7 | 14,54 | 1,234 | 0,7025 | 26,64 |
+| **Per porsjon** | 431,3 | 392,2 | 14,50 | 1,234 | 0,7008 | 26,39 |
 
-Prisspenn per porsjon: 24,59–33,83 kr.
+Prisspenn per porsjon: 24,34–33,51 kr.
 
 ## Merknader
 
-- Masse per porsjon: 434,3 g råvarer, med tørr ris og tørre kikerter. Kokevannet er ikke med.
+- Masse per porsjon: 431,3 g råvarer, med tørr ris og tørre kikerter. Kokevannet er ikke med.
 - Ris: kilden oppgir ingen mengde. Regnet med én standardporsjon tørr ris per person, 55 g (regel 797a9a19, #900). Tallet er et anslag og gir 188,65 kcal per porsjon.
 - Kraft: kilden råder til halvt kraft og halvt kokevann når kikertene er tørre, så bare 237 ml er kraft (#881). Næringen er lånt fra tilberedt kjøttbuljong. Klimatallet gjelder grønnsaker generelt og er trolig for høyt for kraft, som mest er vann.
-- Squash: Matvaretabellen har ingen volumvekt for squash, så den er lånt fra agurk (0,55 g/ml). Næringen er for squash.
+- Squash: Matvaretabellen har ingen volumvekt for squash, så den er hentet fra USDA (124 g per cup hakket, 0,524 g/ml). Før 1.1.2027 var den lånt fra agurk (0,55 g/ml). Næringen er fra Matvaretabellen.
 - Mengdeintervaller regnes med høyeste verdi (regel cf5bb804): 3 løk, 711 ml squash, 8 tomater og 6 fedd.
 - Peanøttsmør og tørket krydder har ikke dl-mål i Matvaretabellen og heller ikke FAO-tetthet, så skjemålet er brukt.
 - Valgfri soyasaus og koriander har mengde og telles (ADR 0171).

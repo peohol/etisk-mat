@@ -30,6 +30,8 @@ export interface PackagedNeed {
   nok?: number;
   /** Utelatt når varen kjøpes enkeltvis. */
   pack?: IngredientPack;
+  /** Væsken i pakken helles av. */
+  isDrained?: true;
   shortfall: number;
 }
 
@@ -51,6 +53,7 @@ export function packagedNeeds(
       amount: (known?.amount ?? 0) + units.count,
       ...((known?.nok ?? nok) === undefined ? {} : { nok: known?.nok ?? nok }),
       ...(units.pack ? { pack: units.pack } : {}),
+      ...(need.isDrained ? { isDrained: true as const } : {}),
       shortfall: need.shortfall,
     });
   }

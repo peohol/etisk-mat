@@ -60,14 +60,14 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       - [x] Leveranse 8: brukerens KI-agent kan se, foreslå, endre og angre i kalenderen når brukeren har gitt lov
             ([ADR 20270101-djdk](docs/adr/20270101-djdk-brukerens-ki-agent-kan-endre-kalenderen-nar-brukeren-har-git.md))
       - [x] Leveranse 10, del 1: «Foreslå middager» regner med åpnede pakker ([ADR 20270101-vmzd](docs/adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)). Virker når varene får holdbarhet
-      - [ ] Leveranse 10: holdbarhet og pakninger for varene som oftest blir til overs (Kunnskap, [#1068](https://github.com/peohol/etisk-mat/issues/1068))
+      - [x] Leveranse 10: holdbarhet og pakninger for varene som oftest blir til overs (Kunnskap, [#1068](https://github.com/peohol/etisk-mat/issues/1068))
+      - [ ] Kunnskap: dager etter åpning for kokosmelk, fersk mozzarella, kremfløte og crème fraîche, som fortsatt mangler kilde vi har lest
       - [x] Leveranse 10, del 2: handlelista bruker rester på tvers av handleturene, viser hva som blir til overs, og kjøper en pakke til når den første ikke holder
       - [ ] Neste endring i `apply_calendar_changes`: bygg `after` bare av radene funksjonen selv endret (kontrollen av #1066)
       - [ ] Brukerens KI-agent: registrere som laget, porsjoner og valgt tilbehør, hvis noen savner det
-      - [ ] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
+      - [x] Tilbehøret med i kontrollen av menyen for brukerens KI-agent (`check_menu`: pris, varer og allergener)
       - [x] Menyforslag: ønske om fiskemiddager og prisgrense per middag
-      - [ ] Menyforslag: la kostholdet også gjelde alternativt tilbehør (linsesuppen er vegansk med pitabrød eller ris, men ikke
-            med loff, så den foreslås ikke til veganere)
+      - [x] Tilbehøret følger det faste kostholdet: en veganer får pitabrød eller ris til linsesuppen, ikke loff
       - [ ] Menyforslag: beskjed om lite protein (reglene er klare: docs/plans/hele-maltider.md, del 1)
       - [ ] Vurder å la «egnet som rest» gjelde retten uten det som kokes nytt. Nå står gryter med ris som ukjent
             (ønske fra Kunnskap)
@@ -259,10 +259,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       (ADR 0179).
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
-- [ ] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
+- [x] Sikkerhetsherding ([#611](https://github.com/peohol/etisk-mat/issues/611), middels):
   - [x] Pakkene er oppdatert, GitHub-kjøringene er festet til commit-SHA, og Dependabot holder begge ved like.
   - [x] Bare appens egne skript kan kjøre på sidene (CSP med nonce).
-  - [ ] Bekrefte at engangskoden utløper etter ti minutter. Resten av innstillingene i Supabase er i orden.
+  - [x] Engangskoden utløper, og resten av innstillingene i Supabase er i orden.
+  - [x] Zod 4, uten det kjente hullet i versjon 3 ([#1089](https://github.com/peohol/etisk-mat/issues/1089)).
 - [x] Innlogging med engangskode på e-post i stedet for passord (Peder 26.12.2026, ADR 0047).
 - [x] Innlogging med passkey og med QR-kode som skannes med mobilen (Peder 27.12.2026, ADR 20261227-te5c).
 - [x] Engangskoden logger inn av seg selv når alle sifrene er skrevet eller limt inn (Peder 31.12.2026).
@@ -430,11 +431,13 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Stilk, bukett, blad og filet leses fra Matvaretabellen (ADR 0123, tillegg).
   - [x] Store stykker, små hoder og saften av en lime fra USDA (ADR 20261231-d6v7).
   - [x] Grønnsaker i volum vises i antall (ADR 20261231-jedn).
+  - [x] Kunnskap: squash har sin egen vekt per volum fra USDA i stedet for agurkens.
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), middels).
   - [x] Kunnskap: stykkvektene er kartlagt og sammenlignet med USDA, og små stykker av åtte varer har fått egen vekt
         ([vekt per stykk](docs/product/vekt-per-stykk.md), #1060).
   - [x] Dev: store stykker, stilk, bukett, blad og filet, og antall i stedet for volum for grønnsaker (#1064).
+  - [x] Dev: volum når antallet er mer enn 20 % unna, og limesaft i skje i stedet for gram (#1099).
   - [x] Forberedelsene kan skjules og vises i matlagingsmodusen, og valget huskes på enheten.
 - [ ] Rekkefølge, timere og bruk av ventetid i matlagingsmodus
       ([#1059](https://github.com/peohol/etisk-mat/issues/1059), høy, ADR 20270101-6wx4):

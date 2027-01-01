@@ -89,17 +89,19 @@ export async function authenticate(
  * verdier som JSON-tekst. Feltene som feiler fordi de er tekst, tolkes derfor én gang som JSON, og alt
  * valideres på nytt mot det samme skjemaet.
  */
-function parseInput(schema: z.ZodTypeAny, raw: unknown) {
+function parseInput(schema: z.ZodType, raw: unknown) {
   const first = schema.safeParse(raw);
   if (first.success || typeof raw !== "object" || raw === null || Array.isArray(raw)) return first;
   const retry: Record<string, unknown> = { ...raw };
   let decoded = false;
   for (const issue of first.error.issues) {
     const field = issue.path[0];
-    if (issue.code !== "invalid_type" || issue.received !== "string") continue;
-    if (issue.path.length !== 1 || typeof field !== "string") continue;
+    if (issue.code !== "invalid_type" || issue.path.length !== 1 || typeof field !== "string")
+      continue;
+    const value = retry[field];
+    if (typeof value !== "string") continue;
     try {
-      retry[field] = JSON.parse(String(retry[field]));
+      retry[field] = JSON.parse(value);
       decoded = true;
     } catch {
       return first;

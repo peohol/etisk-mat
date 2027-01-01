@@ -7,7 +7,8 @@ import { SourceRecord } from "@etisk-mat/domain";
 //   Miljødirektoratet (klima/miljø-kostråd) (`environment`); Veterinærinstituttets Fiskehelserapport +
 //   Animalia + Mattilsynet (åpne data/dyrevelferd) (`animal_welfare`); NNR 2023 + Helsedirektoratet
 //   (kostråd/referanseverdier) + GBD/IHME (`scoring_methodology`); SSB + Kassalapp (`price`); FAO/INFOODS
-//   Density Database (`density`, tetthet/vekt-volum-omregning). Se APPROVED_REAL_SOURCE_IDS.
+//   Density Database (`density`, tetthet/vekt-volum-omregning); Mattilsynet, EFSA, Matvett, NDSU, PNW og Clemson
+//   (`shelf_life`, hver for seg avgrenset). Se APPROVED_REAL_SOURCE_IDS.
 // - IKKE-KOMMERSIELLE lisenser, men godkjent `full` fordi repo-eier behandler prosjektet som
 //   ikke-kommersielt (beslutning 2026-06-15): Kassalapp (`price`, gratis-tilgang tiltenkt hobby/
 //   ikke-kommersiell bruk) og GBD/IHME (`scoring_methodology`, IHME non-commercial agreement). Begge
@@ -361,6 +362,123 @@ const rawSourceRecords = [
     updatedAt: "2026-12-10T00:00:00.000Z",
   },
   {
+    id: "src-mattilsynet-holdbarhet",
+    title: "Mattilsynet – oppbevaring og holdbarhet",
+    sourceType: "official_guideline",
+    publisher: "Mattilsynet",
+    url: "https://www.mattilsynet.no/mat-og-drikke/forbrukere/rad-for-oppbevaring-av-mat",
+    license:
+      "Opphavsrett hos Mattilsynet. Kan brukes når kilden oppgis, og ikke der teksten kan misforstås eller villede. Godkjent av repo-eier 2026-12-27.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["shelf_life"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Råd til forbrukere om oppbevaring, rester, frysing, tining og datomerking. Vis forbeholdene sammen med tallet. Egen kilde, fordi vilkårene er andre enn for src-mattilsynet-opendata. Se docs/source-policy/reviews/holdbarhet-mattilsynet-efsa.md.",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  },
+  {
+    id: "src-efsa-apnet-mat",
+    title: "EFSA – datomerking og mat etter åpning",
+    sourceType: "scientific_publication",
+    publisher: "European Food Safety Authority (EFSA)",
+    url: "https://doi.org/10.2903/j.efsa.2021.6510",
+    sourceVersion: "Guidance on date marking and related food information, part 2 (2021)",
+    license:
+      "CC BY-ND. Funn skrives med egne ord og med kilde, aldri oversatt eller omarbeidet tekst eller tabell. Godkjent av repo-eier 2026-12-27.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["shelf_life"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Godkjent bare for mat etter åpning. Brukt til å vurdere hvilke varer åpning gjør mindre trygge. Gir ikke dager per vare. Se docs/source-policy/reviews/holdbarhet-mattilsynet-efsa.md.",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  },
+  {
+    id: "src-matvett-brukopp",
+    title: "Matvett – Brukopp-leksikon",
+    sourceType: "other",
+    publisher: "Matvett AS",
+    url: "https://www.matvett.no/brukopp-leksikon",
+    license:
+      "Ingen bruksvilkår funnet på nettstedet. Bare enkeltopplysninger med egne ord og kilde, aldri tekst eller bilder. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["shelf_life"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Norske råd om å bruke opp mat. Brukt til tomatpuré. De fleste oppslagene gir ikke dager etter åpning. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  },
+  {
+    id: "src-ndsu-food-storage-guide",
+    title: "NDSU Extension – Food Storage Guide (FN579)",
+    sourceType: "official_guideline",
+    publisher: "North Dakota State University Extension",
+    url: "https://www.ndsu.edu/agriculture/sites/default/files/2025-09/fn579.pdf",
+    sourceVersion: "FN579, gjennomgått januar 2023",
+    license:
+      "Creative Commons: navngivelse, ikke-kommersiell, del på samme vilkår. Bare enkelttall med egne ord og kilde. Må vurderes på nytt før en eventuell kommersialisering. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["shelf_life"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Veiledende lagringstider fra et amerikansk universitet, basert på råd fra USDA og andre. Brukt til hermetikk og yoghurt. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  },
+  {
+    id: "src-pnw-storing-food",
+    title: "Pacific Northwest Extension – Storing Food for Safety and Quality (PNW 612)",
+    sourceType: "official_guideline",
+    publisher: "University of Idaho, Oregon State University og Washington State University",
+    url: "https://extension.oregonstate.edu/sites/extd8/files/2023-08/pnw612.pdf",
+    sourceVersion: "PNW 612, revidert mars 2023",
+    license:
+      "Teksten kan gjengis med tittel og kreditering, men ikke for å anbefale et kommersielt produkt. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["shelf_life"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Veiledende lagringstider for best kvalitet fra tre amerikanske universiteter. Brukt til matfløte, kjernemelk, salat, pak choi og dill. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  },
+  {
+    id: "src-clemson-hgic",
+    title: "Clemson Extension – Selecting & Storing Fruits & Vegetables",
+    sourceType: "official_guideline",
+    publisher: "Clemson University Cooperative Extension Service",
+    url: "https://hgic.clemson.edu/factsheet/selecting-storing-fruits-vegetables/",
+    license:
+      "Merket «Copyright © Clemson University», ingen vilkår for gjenbruk funnet. Bare enkelttall med egne ord og kilde. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["shelf_life"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Veiledende lagringstider for frukt og grønt. Brukt til koriander, persille og sjampinjong. Se docs/source-policy/reviews/holdbarhet-etter-apning.md.",
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  },
+  {
     id: "src-mattilsynet-opendata",
     title: "Mattilsynet – åpne data og dyrevelferd",
     sourceType: "database",
@@ -640,6 +758,12 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-angor-2023-falafel",
   "src-usda-canned-ripe-olives",
   "src-mattilsynet-opendata",
+  "src-mattilsynet-holdbarhet",
+  "src-efsa-apnet-mat",
+  "src-matvett-brukopp",
+  "src-ndsu-food-storage-guide",
+  "src-pnw-storing-food",
+  "src-clemson-hgic",
   "src-meld-st-8-dyrevelferd",
   "src-havforskningsinstituttet-dyrevelferd",
   "src-gbd-ihme",
@@ -1001,6 +1125,102 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-12-10T00:00:00.000Z",
     nextReviewDueAt: "2027-12-01",
     reviewDoc: "docs/source-policy/reviews/usda-canned-ripe-olives.md",
+  },
+  {
+    sourceRecordId: "src-mattilsynet-holdbarhet",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["shelf_life"],
+    licenseNotes:
+      "Opphavsrett hos Mattilsynet. Kan brukes når kilden oppgis, og ikke der teksten kan misforstås eller villede. Godkjent av repo-eier 2026-12-27.",
+    qualityNotes: "Norsk myndighet, faglig gjennomgått.",
+    caveats: [
+      "Gir ikke dager etter åpning for enkeltvarer.",
+      "2–4 dager for rester forutsetter rask kjøling, tett emballasje og kaldt nok kjøleskap.",
+    ],
+    confidence: 0.8,
+    reviewedBy: "Repo-eier (2026-12-27)",
+    lastReviewedAt: "2026-12-27T00:00:00.000Z",
+    nextReviewDueAt: "2028-01-01",
+    reviewDoc: "docs/source-policy/reviews/holdbarhet-mattilsynet-efsa.md",
+  },
+  {
+    sourceRecordId: "src-efsa-apnet-mat",
+    geographicRelevance: "EU/EØS",
+    relevantDimensions: ["shelf_life"],
+    licenseNotes:
+      "CC BY-ND. Funn skrives med egne ord og med kilde, aldri oversatt eller omarbeidet tekst eller tabell. Godkjent av repo-eier 2026-12-27.",
+    qualityNotes: "Europeisk fagmyndighet. Skrevet for produsenter.",
+    caveats: ["Gjelder bare mat etter åpning.", "Bruken på en vare hjemme er vår tolkning."],
+    confidence: 0.8,
+    reviewedBy: "Repo-eier (2026-12-27)",
+    lastReviewedAt: "2026-12-27T00:00:00.000Z",
+    nextReviewDueAt: "2028-01-01",
+    reviewDoc: "docs/source-policy/reviews/holdbarhet-mattilsynet-efsa.md",
+  },
+  {
+    sourceRecordId: "src-matvett-brukopp",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["shelf_life"],
+    licenseNotes:
+      "Ingen bruksvilkår funnet på nettstedet. Bare enkeltopplysninger med egne ord og kilde, aldri tekst eller bilder. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    qualityNotes:
+      "Matbransjens selskap mot matsvinn. Bygger på norske varer, men oppgir ikke grunnlaget for tallene.",
+    caveats: ["Ofte mindre streng enn Mattilsynet. Mattilsynet går foran."],
+    confidence: 0.6,
+    reviewedBy: "Kunnskap, etter fullmakt fra repo-eier (2027-01-01)",
+    lastReviewedAt: "2027-01-01T00:00:00.000Z",
+    nextReviewDueAt: "2028-01-01",
+    reviewDoc: "docs/source-policy/reviews/holdbarhet-etter-apning.md",
+  },
+  {
+    sourceRecordId: "src-ndsu-food-storage-guide",
+    geographicRelevance: "USA, brukt som anslag for norske varer",
+    relevantDimensions: ["shelf_life"],
+    licenseNotes:
+      "Creative Commons: navngivelse, ikke-kommersiell, del på samme vilkår. Bare enkelttall med egne ord og kilde. Må vurderes på nytt før en eventuell kommersialisering. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    qualityNotes: "Universitetets rådgivningstjeneste. Viser til USDA, men ikke per tall.",
+    caveats: [
+      "Skiller ikke mellom trygghet og kvalitet per vare.",
+      "Oppgir to ulike tall for åpnede grønnsaker på boks (2 og 3–4 dager) og for tomatsaus (3–5 og 5–7 dager).",
+      "Raden for persille er forskjøvet i tabellen og brukes ikke.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Kunnskap, etter fullmakt fra repo-eier (2027-01-01)",
+    lastReviewedAt: "2027-01-01T00:00:00.000Z",
+    nextReviewDueAt: "2028-01-01",
+    reviewDoc: "docs/source-policy/reviews/holdbarhet-etter-apning.md",
+  },
+  {
+    sourceRecordId: "src-pnw-storing-food",
+    geographicRelevance: "USA, brukt som anslag for norske varer",
+    relevantDimensions: ["shelf_life"],
+    licenseNotes:
+      "Teksten kan gjengis med tittel og kreditering, men ikke for å anbefale et kommersielt produkt. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    qualityNotes:
+      "Felles veileder fra tre universiteter. Frukt og grønt bygger på FoodSafety.gov (FoodKeeper).",
+    caveats: [
+      "Tidene gjelder kvalitet og er veiledende.",
+      "Sier bare for noen varer at tiden gjelder etter åpning.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Kunnskap, etter fullmakt fra repo-eier (2027-01-01)",
+    lastReviewedAt: "2027-01-01T00:00:00.000Z",
+    nextReviewDueAt: "2028-01-01",
+    reviewDoc: "docs/source-policy/reviews/holdbarhet-etter-apning.md",
+  },
+  {
+    sourceRecordId: "src-clemson-hgic",
+    geographicRelevance: "USA, brukt som anslag for norske varer",
+    relevantDimensions: ["shelf_life"],
+    licenseNotes:
+      "Merket «Copyright © Clemson University», ingen vilkår for gjenbruk funnet. Bare enkelttall med egne ord og kilde. Repo-eier ga 2027-01-01 Dev og Kunnskap myndighet til å velge kildene til holdbarhet og pakninger (#1068).",
+    qualityNotes: "Universitetets rådgivningstjeneste.",
+    caveats: ["PNW 612 oppgir én uke for de samme urtene. Vi bruker det laveste."],
+    confidence: 0.5,
+    reviewedBy: "Kunnskap, etter fullmakt fra repo-eier (2027-01-01)",
+    lastReviewedAt: "2027-01-01T00:00:00.000Z",
+    nextReviewDueAt: "2028-01-01",
+    reviewDoc: "docs/source-policy/reviews/holdbarhet-etter-apning.md",
   },
   {
     sourceRecordId: "src-mattilsynet-opendata",

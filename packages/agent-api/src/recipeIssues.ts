@@ -2466,8 +2466,8 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
 
   const resolveInput = z
     .object({
-      taskId: z.string().uuid(),
-      claimToken: z.string().uuid(),
+      taskId: z.guid(),
+      claimToken: z.guid(),
       resolution: ResolutionFields,
       rationale: z.string().trim().min(10).max(2000),
       attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
@@ -2596,8 +2596,8 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
 
   const reviewInput = z
     .object({
-      taskId: z.string().uuid(),
-      claimToken: z.string().uuid(),
+      taskId: z.guid(),
+      claimToken: z.guid(),
       verdict: z.enum(["approve", "reject"]),
       reason: z.string().trim().min(10).max(2000),
       block: z.boolean().default(false),

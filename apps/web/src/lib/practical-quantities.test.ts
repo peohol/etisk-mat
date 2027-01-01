@@ -72,10 +72,9 @@ describe("shownQuantities", () => {
   it("viser squashen i kikertgryten i antall, med samme næring ved eget porsjonstall", () => {
     const view = viewOf("Kikertgryte med squash");
     const index = view.ingredients.findIndex(({ name }) => name === "Squash");
-    // Tettheten ligger i databasen: 474–711 ml × 0,55 g/ml er 0,91–1,37 squash à 285 g.
-    const line = { ...view.ingredients[index]!, densityGramPerMl: 0.55 };
-    const ingredients = view.ingredients.map((other, i) => (i === index ? line : other));
-    const shown = shownQuantities({ ...view, ingredients }, 1);
+    const line = view.ingredients[index]!;
+    // USDA: 124 g per cup. 474–711 ml er 248–373 g, altså 0,87–1,31 squash à 285 g.
+    const shown = shownQuantities(view, 1);
     const shownLine = shown.lines[index]!;
     expect(measuredAmountText(line, shownLine)).toBe("1–1½ stk");
     expect(lineNameFor(line, shownLine.options[0])).toBe("squash, hakket");
@@ -84,6 +83,26 @@ describe("shownQuantities", () => {
     const inVolume = shownLine.options.find(({ unit }) => unit === "ml")!;
     expect(inVolume).toMatchObject({ quantity: 711, quantityMin: 474 });
     expect(lineNameFor(line, inVolume)).toBe("hakket squash");
+  });
+
+  it("viser løken i volum når antallet er for langt unna, og limesaften i skje", () => {
+    const amountsFor = (title: string, servings: number) => {
+      const view = viewOf(title);
+      return amounts(view, servings / view.servings);
+    };
+    // ½ cup (118 ml) til seks er 0,41 løk, og 98 ml til fem er 0,34.
+    expect(amountsFor("Pico de gallo", 6)["Løk"]).toBe("125 ml");
+    expect(amountsFor("Pico de gallo", 5)["Løk"]).toBe("100 ml");
+    // 1½ cup (355 ml) er 1,2 løk.
+    expect(amountsFor("Italiensk kyllinggryte", 4)["Løk"]).toBe("1");
+    const lime = [1, 2, 3, 4, 6].map((servings) => amountsFor("Guacamole", servings)["Limesaft"]);
+    expect(lime).toEqual(["½ ts", "1 ts", "1½ ts", "¼ stk", "1 ss"]);
+    // Notatet «saft av ½ lime» følger antallet, og er borte når saften måles i skje.
+    const guacamole = viewOf("Guacamole");
+    const index = guacamole.ingredients.findIndex(({ name }) => name === "Limesaft");
+    const noteFor = (servings: number) =>
+      shownQuantities(guacamole, servings / guacamole.servings).noteOf(index);
+    expect([4, 6, 8].map(noteFor)).toEqual(["saft av ¼ lime", undefined, "saft av ½ lime"]);
   });
 
   it("lar næringen følge det leseren måler opp", () => {

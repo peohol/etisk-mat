@@ -81,8 +81,9 @@ export type ProfileChoices = Pick<
 /** Tilbehøret til det brukeren har planlagt. */
 export const loadPlannedSides = async ({
   ingredients,
-}: Pick<ProfileChoices, "ingredients">): Promise<PlannedSides> =>
-  plannedSides(await loadMealSource(), exclusionsOf(ingredients));
+  recipeFilters,
+}: Pick<ProfileChoices, "ingredients" | "recipeFilters">): Promise<PlannedSides> =>
+  plannedSides(await loadMealSource(), exclusionsOf(ingredients), recipeFilters.diet);
 
 /** Tilbehøret til `dishes`. Null når ingen av dem skal lages, eller når det ikke kan vises. */
 export async function loadSidesToShow(
