@@ -7,6 +7,7 @@ import {
   type ShoppingItem,
   type ShoppingListView,
 } from "@/lib/shopping-list/aggregate";
+import { formatDay } from "@/lib/meal-calendar/dates";
 import { Notes } from "@/components/Notes";
 
 /* Radene på en handleliste. Felles for lista fra kalenderen og rettene uten dag. */
@@ -30,6 +31,15 @@ function itemAmount(item: ShoppingItem, checked: boolean): string {
   return item.purchase || item.gramsIncomplete
     ? `${amount}, ${boughtAmount(item)} er handlet`
     : `mangler ${shoppingWeightText(item.grams - item.boughtGrams)} g av ${amount}`;
+}
+
+/** Hva en åpnet pakke gjør med innkjøpet, som en egen linje. */
+function openPackNote({ openPack }: ShoppingItem): string | null {
+  if (openPack?.restFrom)
+    return `Rest fra ${formatDay(openPack.restFrom)}${openPack.checkDate ? ". Sjekk datoen" : ""}`;
+  return openPack && openPack.extra > 0
+    ? `${openPack.extra === 1 ? "Én" : openPack.extra} ekstra, for resten holder ikke til neste rett`
+    : null;
 }
 
 export function CheckRow({
@@ -78,6 +88,7 @@ export function ShoppingGroups({
           >
             {item.name}
             <small className="em-faint">{itemAmount(item, isChecked(item))}</small>
+            {openPackNote(item) ? <small className="em-faint">{openPackNote(item)}</small> : null}
           </CheckRow>
         ))}
       </ul>

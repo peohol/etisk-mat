@@ -50,6 +50,8 @@ export const ShoppingNeed = z.object({
   dishId: Uuid,
   ingredientId: Id.max(200),
   grams: z.number().nonnegative().max(1_000_000).nullable(),
+  /** Om et kryss betyr at brukeren har varen igjen hjemme, og ikke har kjøpt den. Utelatt når det ikke er avgjort av lista. */
+  atHome: z.boolean().optional(),
 });
 export type ShoppingNeed = z.infer<typeof ShoppingNeed>;
 

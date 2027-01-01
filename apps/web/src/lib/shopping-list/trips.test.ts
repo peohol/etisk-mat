@@ -66,6 +66,7 @@ const RECIPES = new Map(
       ["bønner", 250, 12.5],
       ["rødløk", 50, 2],
     ]),
+    recipe("bønner-etter-smak", 2, [["bønner", undefined]]),
   ].map((view) => [view.id, view]),
 );
 
@@ -90,12 +91,16 @@ function build(
     pantry = [],
     targetKcal = null,
     sidesOf,
+    keepsDaysOf = () => undefined,
+    checkDateOf = () => false,
   }: Partial<{
     weekdays: number[];
     purchases: ShoppingPurchase[];
     pantry: string[];
     targetKcal: number | null;
     sidesOf: Parameters<typeof calendarTrips>[0]["sidesOf"];
+    keepsDaysOf: (id: string) => number | undefined;
+    checkDateOf: (id: string) => boolean;
   }> = {},
 ) {
   return calendarTrips({
@@ -106,6 +111,8 @@ function build(
     ...(sidesOf ? { sidesOf } : {}),
     purchases,
     pantry: new Set(pantry),
+    keepsDaysOf,
+    checkDateOf,
     quantityMode: "exact",
     targetKcal,
   });
@@ -275,6 +282,144 @@ describe("handlelista fra kalenderen", () => {
     expect(rows(trip)).toEqual(["Løk 200 g", "Salt -"]);
     expect(itemsOf(trip!.atHome).map(({ name }) => name)).toEqual(["Linser"]);
     expect(trip!.list.totalCentralNok).toBeCloseTo(5);
+  });
+
+  describe("med åpnede pakker", () => {
+    // Bønnene holder fire dager etter åpning. En halv oppskrift trenger 125 g av en boks på 400 g.
+    const keepsDaysOf = (id: string) => (id === "bønner" ? 4 : undefined);
+    const half = { servings: 1, eating: null, leftovers: [] };
+    const salad = (id: string, date: string, change: Partial<PlannedDish> = {}) =>
+      dish(id, date, { recipeId: "bønnesalat", portions: half, ...change });
+    const beansIn = (list: Parameters<typeof itemsOf>[0]) =>
+      itemsOf(list).find(({ ingredientId }) => ingredientId === "bønner");
+
+    it("bruker resten fra forrige handletur i stedet for å kjøpe en ny, og ber brukeren sjekke den", () => {
+      const dishes = [salad("a", FRIDAY), salad("b", SUNDAY)];
+      const [first, second] = build(dishes, { weekdays: [SATURDAY], keepsDaysOf });
+      expect(shoppingAmount(beansIn(first!.list)!)).toBe("1 boks à 400 g (du trenger 125 g)");
+      expect(first!.surplus).toEqual([]);
+
+      expect(beansIn(second!.list)).toBeUndefined();
+      const rest = beansIn(second!.atHome)!;
+      expect(shoppingAmount(rest)).toBe("125 g");
+      expect(rest.openPack?.restFrom).toBe(FRIDAY);
+      // 400 - 125 - 125 g, åpnet fredag 1. januar.
+      expect(second!.surplus).toEqual([
+        {
+          ingredientId: "bønner",
+          name: "Bønner",
+          amount: { quantity: 150, unit: "g" },
+          until: "2027-01-05",
+        },
+      ]);
+    });
+
+    it("kjøper en boks til når den første ikke holder til neste rett", () => {
+      const dishes = [salad("a", TODAY), salad("b", "2027-01-05")];
+      const [trip] = build(dishes, { keepsDaysOf });
+      const beans = beansIn(trip!.list)!;
+      expect(shoppingAmount(beans)).toBe("2 bokser à 400 g (du trenger 250 g)");
+      expect(beans.openPack).toMatchObject({ extra: 1, restFrom: null });
+      // To bokser à 20 kr, og ikke handlet selv om den første er krysset av.
+      expect(beans.priceCentralNok).toBeCloseTo(40);
+      // 275 g igjen i hver av dem: den første går ut mandag, den andre lørdag.
+      expect(trip!.surplus.map(({ amount, until }) => [amount.quantity, until])).toEqual([
+        [275, "2027-01-04"],
+        [275, "2027-01-09"],
+      ]);
+      const [one] = build([salad("a", TODAY)], { keepsDaysOf });
+      const [partly] = build(dishes, { keepsDaysOf, purchases: buy(one, "bønner") });
+      expect(beansIn(partly!.list)!.checked).toBe(false);
+
+      const [known] = build(dishes);
+      expect(shoppingAmount(beansIn(known!.list)!)).toBe("1 boks à 400 g (du trenger 250 g)");
+      expect(known!.surplus).toEqual([]);
+    });
+
+    it("regner med det som ble åpnet til en rett som er laget, men ikke til en som ble hoppet over", () => {
+      const WEDNESDAY = "2026-12-30";
+      const cooked = { id: "laget", on: WEDNESDAY, used: 0, feedback: null };
+      const restFrom = (before: Partial<PlannedDish>) => {
+        const [trip] = build([salad("a", WEDNESDAY, before), salad("b", FRIDAY)], { keepsDaysOf });
+        return beansIn(trip!.atHome)?.openPack?.restFrom;
+      };
+      expect(restFrom({ cooked })).toBe(WEDNESDAY);
+      expect(restFrom({})).toBeUndefined();
+    });
+
+    it("lar det som er krysset av, bli stående der brukeren krysset det av", () => {
+      const cooked = { id: "laget", on: TODAY, used: 0, feedback: null };
+      const [before] = build([salad("a", TODAY), salad("b", FRIDAY)], { keepsDaysOf });
+      const rest = [salad("a", TODAY, { cooked }), salad("b", FRIDAY)];
+
+      // Kjøpt til begge rettene. Den første er laget, og resten dekker den andre.
+      const [bought] = build(rest, { keepsDaysOf, purchases: buy(before, "bønner") });
+      expect(beansIn(bought!.list)).toMatchObject({ checked: true });
+      expect(beansIn(bought!.atHome)).toBeUndefined();
+
+      // Sjekket hjemme. Da er det ikke kjøpt noe, og prisen skal ikke med.
+      const [toCheck] = build(rest, { keepsDaysOf });
+      expect(beansIn(toCheck!.atHome)!.openPack).not.toHaveProperty("checkDate");
+      const [unsure] = build(rest, { keepsDaysOf, checkDateOf: () => true });
+      expect(beansIn(unsure!.atHome)!.openPack?.checkDate).toBe(true);
+      const checks = buy(toCheck, "bønner");
+      expect(checks).toMatchObject([{ dishId: "b", atHome: true }]);
+      const [found] = build(rest, { keepsDaysOf, purchases: checks });
+      expect(beansIn(found!.atHome)).toMatchObject({ checked: true });
+      expect(beansIn(found!.list)).toBeUndefined();
+      expect(found!.list.totalCentralNok).toBeCloseTo(toCheck!.list.totalCentralNok);
+
+      // En rett til trenger mer enn resten. Da er det et kjøp, også for retten som var sjekket.
+      const more = { portions: { servings: 8, eating: 8, leftovers: [] } };
+      const [both] = build([...rest, salad("c", SUNDAY, more)], { keepsDaysOf, purchases: checks });
+      expect(buy(both, "bønner")).toMatchObject([
+        { dishId: "b", atHome: false },
+        { dishId: "c", atHome: false },
+      ]);
+    });
+
+    it("teller hver boks når tre retter må ha sin egen", () => {
+      const short = build(
+        [TODAY, SUNDAY, "2027-01-06"].map((date, index) => salad(`s${index}`, date)),
+        { keepsDaysOf: (id) => (id === "bønner" ? 2 : undefined) },
+      )[0]!;
+      expect(shoppingAmount(beansIn(short.list)!)).toBe("3 bokser à 400 g (du trenger 375 g)");
+      expect(beansIn(short.list)!.openPack?.extra).toBe(2);
+    });
+
+    it("runder av som lista når det mangler litt, og kjøper en til bare når resten går ut", () => {
+      // 100 + 320 g av bokser à 400 g: 20 g mangler, som er under 5 %.
+      const grams = (amount: number) => ({
+        portions: { servings: amount / 125, eating: null, leftovers: [] },
+      });
+      const week = [salad("a", TODAY, grams(100)), salad("b", SUNDAY, grams(320))];
+      const withDays = (days: number) => build(week, { keepsDaysOf: () => days })[0]!;
+
+      expect(beansIn(withDays(9).list)).toMatchObject({ purchase: { units: [{ count: 1 }] } });
+      expect(beansIn(withDays(9).list)!.openPack).toBeUndefined();
+      const beansLeft = ({ surplus }: ReturnType<typeof withDays>) =>
+        surplus
+          .filter(({ ingredientId }) => ingredientId === "bønner")
+          .map(({ amount }) => Math.round(amount.quantity));
+      expect(beansLeft(withDays(9))).toEqual([]);
+
+      expect(beansIn(withDays(2).list)).toMatchObject({
+        purchase: { units: [{ count: 2 }] },
+        openPack: { extra: 1, restFrom: null },
+      });
+      expect(beansLeft(withDays(2))).toEqual([300, 80]);
+    });
+
+    it("sier ingenting om resten når en av rettene ikke oppgir mengden", () => {
+      const cooked = { id: "laget", on: TODAY, used: 0, feedback: null };
+      const [trip] = build(
+        [salad("a", TODAY, { cooked }), salad("b", FRIDAY), dish("bønner-etter-smak", SUNDAY)],
+        { keepsDaysOf },
+      );
+      expect(beansIn(trip!.atHome)).toBeUndefined();
+      expect(beansIn(trip!.list)).toBeDefined();
+      expect(trip!.surplus).toEqual([]);
+    });
   });
 
   it("sier fra om en rett uten oppskrift i stedet for å tie", () => {

@@ -244,7 +244,7 @@ Hver leveranse kan brukes alene, slås av og kontrolleres for seg.
 | 7 | Menyforslag i appen | «Foreslå middager», bytt én dag, alternativer, forklaring | 6, nok middager, vedtatte vekter |
 | 8 | Agenten kan planlegge (bygget) | Verktøyene i del 7. Lesing av plan kan komme rett etter 2 | 2, 7, ja til skrivetilgang |
 | 9 | Dra-og-slipp (bygget) | Dra måltider mellom dager | 2 |
-| 10 | Pakninger, beholdning og holdbarhet (del 1 bygget, [ADR](../adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)) | Mindre svinn, rester over ukegrensen | 3, 7, kilder godkjent |
+| 10 | Pakninger, beholdning og holdbarhet (bygget, venter på tall i [#1068](https://github.com/peohol/etisk-mat/issues/1068), [ADR](../adr/20270101-vmzd-apnede-pakker-teller-som-penger-i-menyforslag.md)) | Mindre svinn, rester over ukegrensen | 3, 7, kilder godkjent |
 | 11 | Innsikt | Siste 30 dager, deretter ernæring | 2 og en måned med historikk. Ernæring krever [#846](https://github.com/peohol/etisk-mat/issues/846) |
 | 12 | Personlige anslag | Steg 1 i del 8 | 11 |
 

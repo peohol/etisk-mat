@@ -8,7 +8,7 @@ import { practicalLinesOf } from "@/lib/practical-quantities";
 import { quantityReport } from "@/lib/quantity-report";
 import { recipeViews } from "@/lib/recipe-data.fixtures";
 import { loadPipelineReference } from "./published-recipes";
-import { ingredientRules, plannableDays, recipeRules } from "./quantity-rules";
+import { ingredientRules, plannableDays, shouldCheckDate, recipeRules } from "./quantity-rules";
 
 /* Verdiene i data/quantities/ (#998). Formatet valideres når filene lastes. Her kontrolleres de mot oppskriftene,
    ingrediensene og prisradene, og motoren prøves på alle publiserte oppskrifter. */
@@ -53,6 +53,12 @@ describe("data/quantities/ingredients.json", () => {
     } as const;
     expect(plannableDays(keeps)).toBe(3);
     expect(plannableDays({ ...keeps, confidence: 0.4 })).toBeUndefined();
+    // Bruker vi et usikkert tall, skal brukeren sjekke datoen. Brukes det ikke, er det ikke noe å sjekke.
+    expect([0.4, 0.5, 0.6].map((confidence) => shouldCheckDate({ ...keeps, confidence }))).toEqual([
+      false,
+      true,
+      false,
+    ]);
     expect(plannableDays({ ...keeps, from: "bought" })).toBeUndefined();
     expect(plannableDays(undefined)).toBeUndefined();
   });

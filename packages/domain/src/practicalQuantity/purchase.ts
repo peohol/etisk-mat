@@ -60,8 +60,8 @@ const plus = (a: number | null | undefined, b: number | null | undefined): numbe
   a == null || b == null ? null : a + b;
 
 /**
- * Behovet i enheten varen åpnes og brukes i: hele stykker når den kan kjøpes enkeltvis, ellers den første pakningen som er
- * oppgitt. `null` når det er ukjent.
+ * Behovet i enheten varen åpnes og brukes i: hele stykker når den kan kjøpes enkeltvis, ellers pakningen. `null` når det er
+ * ukjent, eller når pakningene er så ulike at vi ikke vet hvor mye som er igjen i den som er åpnet.
  */
 export function unitsNeeded({
   packs,
@@ -71,7 +71,10 @@ export function unitsNeeded({
   if (pieces !== null) return { count: pieces };
   const [pack] = packs;
   const [count] = shares;
-  return pack && count != null ? { count, pack } : null;
+  const isSameSize = shares.every(
+    (share) => share != null && count != null && Math.abs(share - count) <= count * SHORTFALL,
+  );
+  return pack && count != null && isSameSize ? { count, pack } : null;
 }
 
 /** Samlet behov for samme vare i flere retter. Kan ett av dem ikke regnes i en enhet, kan ikke summen det heller. */
@@ -89,6 +92,28 @@ export const partOfNeed = (need: PurchaseNeed, part: number): PurchaseNeed => ({
   shares: need.shares.map((share) => share && share * part),
   pieces: need.pieces && need.pieces * part,
 });
+
+/** Antall pakker og stykker i kjøpet. */
+export const unitCount = ({ units }: Pick<Purchase, "units">): number =>
+  units.reduce((sum, { count }) => sum + count, 0);
+
+/**
+ * Kjøpet med `extra` enheter mer eller mindre, når en åpnet pakke ikke holder til neste rett, eller når det er igjen av en.
+ * Gjelder bare varer som `unitsNeeded` kan telle, så alle enhetene er omtrent like store.
+ */
+export function withUnits(purchase: Purchase, extra: number): Purchase {
+  const before = unitCount(purchase);
+  const after = Math.max(1, before + extra);
+  if (extra === 0 || before === 0) return purchase;
+  let left = after;
+  const units = purchase.units.flatMap((unit, index) => {
+    const isLast = index === purchase.units.length - 1;
+    const count = isLast ? left : Math.min(unit.count, left);
+    left -= count;
+    return count > 0 ? [{ ...unit, count }] : [];
+  });
+  return { ...purchase, units, ratio: (purchase.ratio * after) / before };
+}
 
 /** Antall hele for å dekke `exact`. Flyttallsstøy skal ikke gi en pakning til. */
 const wholeUnits = (exact: number): number => Math.max(0, Math.ceil(exact - 1e-9));
