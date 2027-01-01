@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ring, stopRinging, unlockAlarm } from "./alarm";
 import {
   adjust,
-  hasNewlyFinished,
   isPaused,
+  nextRinging,
   parseTimers,
   togglePause,
   withFinished,
   type CookingTimer,
+  type Ringing,
 } from "./timers";
 
 /** Så lenge ringer en ferdig timer, og så ofte, til kokken svarer. */
@@ -92,25 +93,25 @@ export function useCookingTimers(storageKey: string) {
 
   // Hver fane ringer selv: lyden kan være sperret i en fane kokken ikke har åpen.
   const heard = useRef<readonly CookingTimer[]>([]);
-  const [ringingSince, setRingingSince] = useState<number | null>(null);
+  const [ringing, setRinging] = useState<Ringing | null>(null);
   useEffect(() => {
     if (timers === null) return;
-    if (hasNewlyFinished(heard.current, timers)) setRingingSince(Date.now());
-    else if (!timers.some(({ done }) => done)) setRingingSince(null);
+    const before = heard.current;
     heard.current = timers;
+    setRinging((current) => nextRinging(current, before, timers, Date.now()));
   }, [timers]);
   useEffect(() => {
-    if (ringingSince === null) return;
+    if (ringing === null) return;
     ring();
     const id = window.setInterval(() => {
-      if (Date.now() - ringingSince < RING_FOR_MS) ring();
-      else setRingingSince(null);
+      if (Date.now() - ringing.since < RING_FOR_MS) ring();
+      else setRinging(null);
     }, RING_EVERY_MS);
     return () => {
       window.clearInterval(id);
       stopRinging();
     };
-  }, [ringingSince]);
+  }, [ringing]);
 
   // Lastes siden på nytt mens en timer går, er lyden sperret til kokken trykker på noe.
   useEffect(() => {

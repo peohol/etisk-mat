@@ -17,6 +17,8 @@ export interface CookingTimer {
 
 /** En timer som ble ferdig for så lenge siden, hører til en matlaging som er over. */
 const FORGET_AFTER_MS = 2 * 60 * 60 * 1000;
+/** Kokken har selv satt den på pause og kan ville fortsette senere samme dag. */
+const FORGET_PAUSED_AFTER_MS = 24 * 60 * 60 * 1000;
 
 const msLeft = ({ endsAt, pausedMs }: CookingTimer, now: number): number =>
   Math.max(0, pausedMs ?? endsAt - now);
@@ -65,12 +67,29 @@ export function withFinished(
     : timers;
 }
 
-/** Ble en timer som gikk, ferdig? Det gjelder også når en annen fane så det først. */
-export const hasNewlyFinished = (
+/** Varselet som går nå, og timerne det gjelder. */
+export interface Ringing {
+  since: number;
+  keys: readonly string[];
+}
+
+/**
+ * Varselet etter at timerne er endret. Det begynner på nytt når en timer som gikk, blir ferdig, også når en annen fane så
+ * det først. Det stopper når kokken har svart på dem det gjelder. En eldre timer som har ringt ut, holder det ikke i gang.
+ */
+export function nextRinging(
+  ringing: Ringing | null,
   before: readonly CookingTimer[],
   after: readonly CookingTimer[],
-): boolean =>
-  after.some(({ key, done }) => done && before.some((timer) => timer.key === key && !timer.done));
+  now: number,
+): Ringing | null {
+  const done = new Set(after.filter((timer) => timer.done).map(({ key }) => key));
+  const unanswered = ringing?.keys.filter((key) => done.has(key)) ?? [];
+  const finished = before.filter((timer) => !timer.done && done.has(timer.key));
+  if (finished.length > 0)
+    return { since: now, keys: [...unanswered, ...finished.map(({ key }) => key)] };
+  return unanswered.length > 0 ? ringing : null;
+}
 
 /** Den som er ferdig først, står først. En som settes på pause, blir stående der den var, så den ikke flytter seg. */
 export const byEnd = (timers: readonly CookingTimer[]): CookingTimer[] =>
@@ -98,7 +117,7 @@ export function parseTimers(raw: string | null, now: number): CookingTimer[] {
       typeof stepId === "string" &&
       typeof label === "string" &&
       typeof endsAt === "number" &&
-      now - endsAt < FORGET_AFTER_MS
+      now - endsAt < (typeof pausedMs === "number" ? FORGET_PAUSED_AFTER_MS : FORGET_AFTER_MS)
       ? [
           {
             key,

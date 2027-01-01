@@ -6,7 +6,7 @@ import {
   enteredSeconds,
   finishedText,
   formatClock,
-  hasNewlyFinished,
+  nextRinging,
   parseTimers,
   secondsLeft,
   togglePause,
@@ -74,13 +74,33 @@ describe("timerne i matlagingsmodusen", () => {
     expect(finishedText(timer("ris", -7.5, { done: true }), NOW)).toBe("Ferdig for 7 min siden");
   });
 
-  it("sier fra i alle faner som så timeren gå, men bare én gang", () => {
+  it("ringer i alle faner som så timeren gå, til kokken svarer", () => {
     const running = [timer("ris", 1)];
     const done = [timer("ris", 1, { done: true })];
-    expect(hasNewlyFinished(running, done)).toBe(true);
-    expect(hasNewlyFinished(done, done)).toBe(false);
-    expect(hasNewlyFinished([], done)).toBe(false);
-    expect(hasNewlyFinished(running, [])).toBe(false);
+    const ringing = nextRinging(null, running, done, NOW);
+    expect(ringing).toEqual({ since: NOW, keys: ["ris"] });
+    // Det samme varselet fortsetter når noe annet endres.
+    expect(nextRinging(ringing, done, [...done, timer("gryte", 5)], NOW + 1000)).toBe(ringing);
+    expect(nextRinging(ringing, done, running, NOW)).toBeNull();
+    expect(nextRinging(ringing, done, [], NOW)).toBeNull();
+    expect(nextRinging(null, [], done, NOW)).toBeNull();
+    expect(nextRinging(null, done, done, NOW)).toBeNull();
+  });
+
+  it("stopper når den nye er besvart, selv om en gammel som har ringt ut, fortsatt står der", () => {
+    const old = timer("ris", -10, { done: true });
+    const finished = [old, timer("gryte", 0, { done: true })];
+    const ringing = nextRinging(null, [old, timer("gryte", 0)], finished, NOW);
+    expect(ringing?.keys).toEqual(["gryte"]);
+    expect(nextRinging(ringing, finished, [old], NOW)).toBeNull();
+  });
+
+  it("ringer til begge er besvart når to blir ferdige etter hverandre", () => {
+    const [rice, pot] = [timer("ris", 0, { done: true }), timer("gryte", 0, { done: true })];
+    const first = { since: NOW - 5000, keys: ["ris"] };
+    const both = nextRinging(first, [rice, timer("gryte", 0)], [rice, pot], NOW);
+    expect(both).toEqual({ since: NOW, keys: ["ris", "gryte"] });
+    expect(nextRinging(both, [rice, pot], [rice], NOW)).toBe(both);
   });
 
   it("husker timerne når siden lastes på nytt, men ikke dem fra i går", () => {
@@ -88,6 +108,9 @@ describe("timerne i matlagingsmodusen", () => {
     expect(parseTimers(JSON.stringify(saved), NOW)).toEqual(saved.slice(0, 2));
     const paused = [togglePause(timer("ris", 20), NOW)];
     expect(parseTimers(JSON.stringify(paused), NOW)).toEqual(paused);
+    // En pause på fem timer, så lenge etter at den ellers ville vært ferdig.
+    expect(parseTimers(JSON.stringify(paused), NOW + 5 * 3_600_000)).toEqual(paused);
+    expect(parseTimers(JSON.stringify(paused), NOW + 30 * 3_600_000)).toEqual([]);
   });
 
   it("tåler ugyldig lagring", () => {
