@@ -19,6 +19,8 @@ const REMOVES_LIQUID = new RegExp(
   ].join("|")})(?![\\p{L}])`,
   "giu",
 );
+/** Skylles varen, er vannet i setningen skyllevann. */
+const RINSES = /(?<!\p{L})(?:rins(?:e|ed|es|ing)|skyll(?:e|er|es|et|ede|te|t)?)(?!\p{L})/iu;
 const NEGATED = /(?<!\p{L})(?:not|never|without|ikke|uten)\s+(?:\p{L}+\s+){0,2}$|n['’]t\s+$/iu;
 
 const removesLiquid = (text: string): boolean =>
@@ -89,7 +91,7 @@ function drainedInStep(step: string, lineNames: readonly string[][]): number[] {
       if (!removesLiquid(clause)) return [];
       const named = namedIn(clause);
       if (named.length > 0) return named;
-      if (OTHER_LIQUID.test(clause)) return [];
+      if (OTHER_LIQUID.test(clause) && !RINSES.test(clause)) return [];
       if (CONTAINER_LIQUID.test(clause)) return lineNames.map((_, position) => position);
       // «Skyll dem godt»: varen er nevnt før eller etter i setningen, eller i setningen foran.
       const nearby = [

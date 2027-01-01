@@ -92,6 +92,8 @@ describe("væsken helles av i fremgangsmåten (#1078)", () => {
     "Hell av væsken fra kikertene.",
     "Hell laken av boksene.",
     "Rinse the chickpeas in cold water.",
+    "Pour the chickpeas into a colander and rinse under cold water.",
+    "Hell kikertene i et dørslag og skyll dem i kaldt vann.",
   ])("kikertene, men ikke tomatene: %s", (step) => {
     expect(withLiquid([CHICKPEAS, TOMATOES], [step])).toEqual(["Kikerter"]);
   });
