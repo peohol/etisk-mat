@@ -3,8 +3,8 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2027-01-01T22:48:33.150Z",
-    "contentHash": "sha256:6f685f191cd40c03cdaff8cecd5315aaa02992d55d39f3c74dd07c0954abe91c"
+    "retrievedAt": "2027-01-01T22:54:45.072Z",
+    "contentHash": "sha256:8caeb9dd09b818a039a54192614bd07cf002bc65be404fa56033391806ba33b1"
   },
   "foods": [
     {
@@ -533,47 +533,6 @@
           "amount": 1,
           "measure": "cup",
           "grams": 288
-        }
-      ]
-    },
-    {
-      "fdcId": "171290",
-      "description": "Cheese, pasteurized process, American, without added vitamin D",
-      "measures": [
-        {
-          "amount": 1,
-          "measure": "oz",
-          "grams": 28.35
-        },
-        {
-          "amount": 1,
-          "measure": "slice (3/4 oz)",
-          "grams": 21
-        },
-        {
-          "amount": 1,
-          "measure": "slice (1 oz)",
-          "grams": 28
-        },
-        {
-          "amount": 1,
-          "measure": "cubic inch",
-          "grams": 18
-        },
-        {
-          "amount": 1,
-          "measure": "cup, diced",
-          "grams": 140
-        },
-        {
-          "amount": 1,
-          "measure": "cup, shredded",
-          "grams": 113
-        },
-        {
-          "amount": 1,
-          "measure": "cup, melted",
-          "grams": 244
         }
       ]
     },

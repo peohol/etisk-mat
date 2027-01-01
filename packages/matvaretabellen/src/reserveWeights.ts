@@ -86,8 +86,6 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   eplejuicekonsentrat: { volume: { fdcId: "173934", measure: "can (6 fl oz)", per: "sixFlOz" } },
   // Løkflak.
   "tørket løk": { volume: { fdcId: "170002", measure: "tbsp", per: "tbsp" } },
-  // Ett stykk er en skive. USDA har også en på 28 g, men toastost i norske butikker er tynnere.
-  smelteost: { piece: { fdcId: "171290", measure: "slice (3/4 oz)" } },
   // Malt. Hele korn veier noe annet.
   allehånde: { volume: { fdcId: "171315", measure: "tsp", per: "tsp" } },
   // Peppermynte (11 g per dl). Raden for grønnmynte (173475) er vraket: 39 g per dl avviker sterkt fra andre hakkede urter.

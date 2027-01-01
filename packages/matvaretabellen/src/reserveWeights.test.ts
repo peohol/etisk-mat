@@ -168,14 +168,6 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(weigh("Tørket løk", 30)).toBeCloseTo(10.1, 1);
   });
 
-  it("veier en skive smelteost som USDAs skive på 3/4 oz", () => {
-    const cheese = withReserveWeights("Smelteost", {
-      ...corpus("ing-mvt-gulrot"),
-      gramPerPiece: undefined,
-    });
-    expect(cheese.gramPerPiece).toBe(21);
-  });
-
   it("regner hakket squash fra 124 g per cup, ikke fra agurk", () => {
     // 711 ml ÷ 236,588 ml × 124 g = 372,7 g
     const squash = { displayQuantity: 711, displayUnit: "ml", canonicalQuantity: 711 };

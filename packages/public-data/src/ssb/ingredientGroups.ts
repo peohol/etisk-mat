@@ -4,7 +4,7 @@ import type { IngredientCategory } from "@etisk-mat/domain";
  * Versjonen av koblingen under. Økes når en kobling endres, for da endres anslåtte priser. Testen låser
  * innholdet til versjonen, og endringene føres i `docs/scoring/recipe-price-1.2.0.md`.
  */
-export const SSB_GROUP_MAPPING_VERSION = "1.3.0";
+export const SSB_GROUP_MAPPING_VERSION = "1.4.0";
 
 /**
  * Hvilken varegruppe i SSBs konsumprisindeks (tabell 14700) en gammel butikkpris justeres med. Koblingen er
@@ -128,6 +128,9 @@ export const SSB_GROUP_BY_INGREDIENT: Readonly<Record<string, string>> = {
   "ing-mvt-miso": "01.1.9.3_2",
   "ing-mvt-soyasaus": "01.1.9.3_2",
   "ing-gronnsakskraft": "01.1.9.3_2",
+  "ing-fiskekraft": "01.1.9.3_2",
+  "ing-kyllingkraft": "01.1.9.3_2",
+  "ing-mvt-worcestersaus": "01.1.9.3_2",
   "ing-salsa": "01.1.9.3_2",
   "ing-sterk-chilisaus": "01.1.9.3_2",
   "ing-dijonsennep": "01.1.9.3_3", // Ketchup, sennep
@@ -163,6 +166,7 @@ export const SSB_GROUP_BY_INGREDIENT: Readonly<Record<string, string>> = {
   "ing-mvt-bakepulver": "01.1.9.9_2", // Tilbehør baking
   "ing-mvt-natron": "01.1.9.9_2",
   // Drikke
+  "ing-rodvin": "02.1.2.1", // Som hvitvin.
   "ing-hvitvin": "02.1.2.1", // Vin fra druer. Varen er alkoholfri; SSBs egen plassering er ikke bekreftet (#951).
 };
 

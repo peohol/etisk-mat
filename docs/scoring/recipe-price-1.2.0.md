@@ -69,6 +69,8 @@ kobling følger gruppen for kategorien sin.
   (#951). I dag endrer det bare hvitvin, som følger «Vin fra druer»: 186,53 kr/kg fra mai blir 186,35 kr/kg, ikke
   190,00. Vinen vår er alkoholfri. At den hører til den gruppen, er en tolkning som ikke er bekreftet hos SSB.
   Kokosmelk og sukkerkulør følger fortsatt kategorien, for ingen gruppe passer tydelig.
+- **1.4.0 (1.1.2027):** fire nye varer fra den store piloten (#696). Fiskekraft, kyllingkraft og worcestersaus følger
+  samme gruppe som grønnsakskraft, og rødvin følger samme gruppe som hvitvin. Ingen andre koblinger er endret.
 
 ## Versjoner
 
