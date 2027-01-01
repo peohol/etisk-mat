@@ -14,6 +14,7 @@ import { upperFirst, wordList } from "@/lib/text";
 import { NO_WISHES, type MenuWishes, type Priority } from "@/lib/menu-proposal/wishes";
 import { useCalendarEditor } from "./CalendarEditor";
 import { useAnnounce } from "./CalendarNotices";
+import { Choices } from "./Choices";
 import { useCalendarAction } from "./useCalendarAction";
 
 /* «Foreslå middager»: velg dager og ønsker, se forslaget, bytt enkeltdager, og legg alt i kalenderen. Ingenting lagres før
@@ -301,38 +302,6 @@ function AtLeast({
         onChange={onChange}
       />
     </div>
-  );
-}
-
-function Choices<Id extends string | number | null>({
-  legend,
-  hint,
-  options,
-  onPick,
-}: {
-  legend: string;
-  hint?: string;
-  options: readonly { id: Id; label: string; on: boolean }[];
-  onPick: (id: Id) => void;
-}) {
-  return (
-    <fieldset className="emd-wishes__group">
-      <legend className="em-cardtitle">{legend}</legend>
-      <div className="emd-wishes__options">
-        {options.map(({ id, label, on }) => (
-          <button
-            key={String(id)}
-            type="button"
-            className="em-filterchip"
-            aria-pressed={on}
-            onClick={() => onPick(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {hint ? <p className="em-faint emd-wishes__hint">{hint}</p> : null}
-    </fieldset>
   );
 }
 

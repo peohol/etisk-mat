@@ -7,7 +7,12 @@ import { CalendarNotices } from "@/components/calendar/CalendarNotices";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
 import { LEFTOVER_LOOKBACK_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
-import { frontPageDishes, loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
+import {
+  frontPageDishes,
+  loadPlannedDishes,
+  loadSidesToShow,
+  toCalendarDishes,
+} from "@/lib/meal-calendar/server";
 import { sortRecipes } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
@@ -63,7 +68,12 @@ export default async function HomePage() {
     loadPreferences(),
     loadPlannedDishes(addDays(today, -LEFTOVER_LOOKBACK_DAYS), LEFTOVER_LOOKBACK_DAYS + DAYS_SHOWN),
   ]);
-  const calendar = planned && frontPageDishes(toCalendarDishes(planned, items), today);
+  const calendar =
+    planned &&
+    frontPageDishes(
+      toCalendarDishes(planned, items, await loadSidesToShow(planned, userPrefs)),
+      today,
+    );
   // Hovedrettene som gir mest for pengene, samme rekkefølge som i oppskriftslista. Dipper og annet tilbehør koster lite
   // per porsjon og er ikke et måltid. FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser og viser
   // de tre øverste.

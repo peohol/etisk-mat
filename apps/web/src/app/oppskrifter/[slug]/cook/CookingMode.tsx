@@ -153,7 +153,7 @@ export function CookingMode({
   gatherGroups: GatherGroup[];
   /** Utstyrsoversikten som kan krysses av i utstyrs-steget, gruppert som på oppskriftssiden. */
   equipmentGroups?: readonly EquipmentGroup[];
-  /** Satt når retten lages i et annet antall porsjoner enn oppskriften oppgir. */
+  /** Antallet porsjoner når det er et annet enn oppskriften oppgir, og tilbehøret brukeren har valgt i kalenderen. */
   portionsNote?: string;
   /** Satt når retten er planlagt i kalenderen. Da registreres den som laget når den er ferdig. */
   planned?: PlannedCooking | null;

@@ -23,7 +23,7 @@ import { portionCount } from "@/lib/format-servings";
 import { relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
 import { EditFeedback, FeedbackSummary } from "./CookedFeedback";
-import { dishTitle } from "./dish-title";
+import { dishTitle, sidesText } from "./dish-title";
 import { EditDish } from "./EditDish";
 import { EditPortions } from "./EditPortions";
 import { CHECK_FIRST } from "./StorageAdvice";
@@ -77,6 +77,7 @@ export function PlannedDishRow({
     (!leftoversOf ||
       (leftoversOf.cooked !== null && leftoverTiming(leftoversOf.cooked.on, dish.date) !== "late"));
   const portions = portionsText(dish);
+  const sides = doneOn ? null : sidesText(dish);
   const note = leftoversNote(dish, today);
   const locked = editable && dish.locked;
 
@@ -120,6 +121,7 @@ export function PlannedDishRow({
             {locked ? <span className="em-chip em-chip--neutral">Låst</span> : null}
           </span>
         ) : null}
+        {sides ? <span className="emd-dish__meta">med {sides}</span> : null}
         {note ? <span className="emd-dish__meta">{note}</span> : null}
         {editable && dish.cooked?.feedback && doneOn ? (
           <FeedbackSummary feedback={dish.cooked.feedback} />

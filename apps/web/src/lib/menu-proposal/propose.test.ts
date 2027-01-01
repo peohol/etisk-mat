@@ -40,6 +40,7 @@ const planned = (date: string, recipeId: string, rest: Partial<PlannedDish> = {}
   locked: false,
   cooked: null,
   portions: { servings: null, eating: null, leftovers: [] },
+  sides: null,
   leftoversOf: null,
   ...rest,
 });

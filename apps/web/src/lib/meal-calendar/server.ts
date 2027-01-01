@@ -6,11 +6,16 @@ import {
   usableLeftovers,
   type IsoDate,
   type PlannedDish,
+  type SideChoice,
+  type UserPreferences,
 } from "@etisk-mat/domain";
+import { exclusionsOf } from "@/lib/exclusions";
+import { loadMealSource } from "@/lib/recipe-data";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { todayInNorway } from "./dates";
+import { plannedSides, type PlannedSides } from "./sides";
 import { createMealCalendarStore, type CalendarSettings, type MealCalendarStore } from "./store";
 
 /* Henter kalenderen til den som er innlogget. Brukeren kommer alltid fra økten, aldri fra klienten. */
@@ -67,15 +72,36 @@ export const plannedDishFor = (
     return (await calendar.between(today, today)).find(isTheDish) ?? null;
   });
 
+/** Tilbehøret til det brukeren har planlagt. */
+export const loadPlannedSides = async ({ ingredients }: UserPreferences): Promise<PlannedSides> =>
+  plannedSides(await loadMealSource(), exclusionsOf(ingredients));
+
+/** Tilbehøret til `dishes`. Null når ingen av dem skal lages, eller når det ikke kan vises. */
+export async function loadSidesToShow(
+  dishes: readonly PlannedDish[],
+  preferences: UserPreferences | null,
+): Promise<PlannedSides | null> {
+  if (!preferences || !dishes.some((dish) => !dish.cooked && !dish.leftoversOf)) return null;
+  try {
+    return await loadPlannedSides(preferences);
+  } catch (error) {
+    console.error("Tilbehøret kunne ikke hentes:", error);
+    return null;
+  }
+}
+
 /** En planlagt rett slik den vises. */
 export interface CalendarDish extends PlannedDish {
   /** Null når oppskriften ikke lenger er synlig. */
   recipe: Pick<RecipeListItem, "slug" | "title" | "imageUrl" | "timeLabel" | "servings"> | null;
+  /** Tilbehøret brukeren kan velge. Det som gjelder nå, er `chosenAdditions(sideChoices, sides)`. */
+  sideChoices: SideChoice[];
 }
 
 export function toCalendarDishes(
   dishes: readonly PlannedDish[],
   recipes: readonly RecipeListItem[],
+  sides: Pick<PlannedSides, "choicesOf"> | null = null,
 ): CalendarDish[] {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   return dishes.map((dish) => {
@@ -91,6 +117,7 @@ export function toCalendarDishes(
             servings: recipe.servings,
           }
         : null,
+      sideChoices: (recipe && !dish.cooked && sides?.choicesOf(dish)) || [],
     };
   });
 }

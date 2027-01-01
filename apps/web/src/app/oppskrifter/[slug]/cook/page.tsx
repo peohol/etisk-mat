@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
+  additionWeighing,
   INGREDIENT_CATEGORY_LABELS_NB,
   portionWeighing,
   withPresentedDetails,
 } from "@etisk-mat/domain";
-import type { Ingredient, IngredientCategory, RecipeStep } from "@etisk-mat/domain";
+import type { Ingredient, IngredientCategory, QuantityMode, RecipeStep } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import {
@@ -33,7 +34,9 @@ import { recipeEquipmentGroups } from "@/lib/step-containers";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { loadCalendarSettings, plannedDishFor } from "@/lib/meal-calendar/server";
+import { loadCalendarSettings, loadSidesToShow, plannedDishFor } from "@/lib/meal-calendar/server";
+import type { MealPart } from "@/lib/meal-calendar/sides";
+import { wordList } from "@/lib/text";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
@@ -105,6 +108,21 @@ function buildGatherGroups(
     .sort((a, b) => a.categoryLabel.localeCompare(b.categoryLabel, "nb"));
 }
 
+/** «Server med 220 g ris (veid tørr) og 4 gulrøtter.» Står øverst, så tilbehøret kan settes i gang i tide. */
+function sidesNote(
+  { additions, view }: MealPart,
+  scale: number,
+  quantityMode: QuantityMode | undefined,
+): string {
+  const { lines } = shownQuantities(view, scale, quantityMode);
+  const names = additions.map((addition, index) => {
+    const amount = measuredAmountText(view.ingredients[index]!, lines[index]!);
+    const weighing = amount && additionWeighing(addition);
+    return [amount, addition.label, weighing && `(${weighing})`].filter(Boolean).join(" ");
+  });
+  return `Server med ${wordList(names)}.`;
+}
+
 export default async function CookPage({
   params,
   searchParams,
@@ -168,11 +186,11 @@ export default async function CookPage({
     recipe.servings,
   );
   const targetKcal = cookedTargetKcal(chosen, defaultTargetKcal(userPrefs?.recipeFilters));
-  const shown = shownQuantities(
-    view,
-    recipeScale(view, servings, targetKcal),
-    chosen.quantityMode ?? userPrefs?.recipeFilters.quantityMode,
-  );
+  const scale = recipeScale(view, servings, targetKcal);
+  const quantityMode = chosen.quantityMode ?? userPrefs?.recipeFilters.quantityMode;
+  const shown = shownQuantities(view, scale, quantityMode);
+  const sides =
+    plannedDish && (await loadSidesToShow([plannedDish], userPrefs))?.sidesOf(plannedDish);
   const gatherGroups = buildGatherGroups(
     view,
     shown,
@@ -187,9 +205,14 @@ export default async function CookPage({
       recipeTitle={recipe.title}
       steps={withGatherList(shown.steps(withPresentedDetails(steps)), gatherGroups)}
       portionsNote={
-        servings === recipe.servings
-          ? undefined
-          : `Mengdene er regnet for ${portionCount(servings)}.`
+        [
+          servings === recipe.servings
+            ? undefined
+            : `Mengdene er regnet for ${portionCount(servings)}.`,
+          sides && sidesNote(sides, scale, quantityMode),
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined
       }
       gatherGroups={gatherGroups}
       equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}

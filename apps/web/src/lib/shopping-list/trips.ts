@@ -6,6 +6,7 @@ import {
   purchased,
   shoppingTrips,
   type IsoDate,
+  type MealAddition,
   type PlannedDish,
   type QuantityMode,
   type ShoppingNeed,
@@ -29,11 +30,19 @@ export type ShoppingRecipe = Pick<
 > &
   QuantityRecipe;
 
+/** Tilbehøret til en rett, som en egen oppskrift. */
+export interface ShoppingSides {
+  additions: readonly Pick<MealAddition, "label">[];
+  view: QuantityRecipe;
+}
+
 export interface TripDish {
   id: string;
   date: IsoDate;
   /** Null når oppskriften ikke lenger er synlig. Da er varene ikke med. */
   recipe: Pick<RecipeView, "slug" | "title"> | null;
+  /** Navnene på tilbehøret som handles til retten. */
+  sides: string[];
 }
 
 export interface CalendarTrip extends ShoppingTrip {
@@ -60,6 +69,7 @@ export function calendarTrips({
   weekdays,
   dishes,
   recipeById,
+  sidesOf = () => undefined,
   purchases,
   pantry,
   quantityMode,
@@ -69,6 +79,8 @@ export function calendarTrips({
   weekdays: readonly number[];
   dishes: readonly PlannedDish[];
   recipeById: ReadonlyMap<string, ShoppingRecipe>;
+  /** Tilbehøret til retten, med mengder til like mange porsjoner som oppskriften. */
+  sidesOf?: (dish: PlannedDish) => ShoppingSides | undefined;
   purchases: readonly ShoppingPurchase[];
   pantry: ReadonlySet<string>;
   /** Om brukeren vil ha praktiske eller nøyaktige mengder. */
@@ -87,9 +99,13 @@ export function calendarTrips({
       const recipe = recipeById.get(dish.recipeId);
       if (!recipe) return [];
       const scale = recipeScale(recipe, dish.portions.servings ?? recipe.servings, targetKcal);
-      return [{ dish, recipe, lines: recipeContributions(recipe, scale, quantityMode) }];
+      // Tilbehøret regnes for seg, så rettens egne mengder er de samme som på oppskriftssiden.
+      const sides = sidesOf(dish);
+      const parts = sides ? [recipe, sides.view] : [recipe];
+      const lines = parts.flatMap((part) => recipeContributions(part, scale, quantityMode));
+      return [{ dish, parts, lines }];
     });
-    const metaById = ingredientMeta(known.map(({ recipe }) => recipe));
+    const metaById = ingredientMeta(known.flatMap(({ parts }) => parts));
     const summarize = (
       contributions: readonly ShoppingContribution[],
       checkedIngredientIds: ReadonlySet<string> = new Set(),
@@ -142,9 +158,15 @@ export function calendarTrips({
     return [
       {
         ...trip,
-        dishes: ofTheTrip.map(({ id, date, recipeId }) => {
+        dishes: ofTheTrip.map((dish) => {
+          const { id, date, recipeId } = dish;
           const recipe = recipeById.get(recipeId);
-          return { id, date, recipe: recipe ? { slug: recipe.slug, title: recipe.title } : null };
+          return {
+            id,
+            date,
+            recipe: recipe ? { slug: recipe.slug, title: recipe.title } : null,
+            sides: sidesOf(dish)?.additions.map(({ label }) => label) ?? [],
+          };
         }),
         list,
         atHome,

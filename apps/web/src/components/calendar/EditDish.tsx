@@ -9,25 +9,28 @@ import {
   leftoverTiming,
   moveTo,
   moveToDay,
+  ChosenSides,
   type DayMove,
   type IsoDate,
   type SeenDish,
 } from "@etisk-mat/domain";
 import { Icon, Sheet, type IconName } from "@etisk-mat/ui";
-import { blockDish, lockDish, removeDish, replaceDish } from "@/app/kalender/actions";
+import { blockDish, lockDish, removeDish, replaceDish, setDishSides } from "@/app/kalender/actions";
 import { formatDay, PLANNING_DAYS, relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
 import { useCalendarEditor } from "./CalendarEditor";
 import { useAnnounce } from "./CalendarNotices";
-import { dishTitle } from "./dish-title";
+import { ChooseSides } from "./ChooseSides";
+import { dishTitle, sidesText } from "./dish-title";
 import { DishPicker, type DishChoice } from "./DishPicker";
 import { EditPortions } from "./EditPortions";
 import { CHECK_FIRST } from "./StorageAdvice";
 import { ShoppingPreviewSheet, useShoppingPreview } from "./ShoppingPreview";
+import { upperFirst } from "@/lib/text";
 import { useCalendarAction } from "./useCalendarAction";
 import { useMoveDish } from "./useMoveDish";
 
-type View = "menu" | "move" | "replace" | "portions";
+type View = "menu" | "move" | "replace" | "portions" | "sides";
 
 type Titles = Readonly<Record<Exclude<View, "portions">, string>>;
 
@@ -35,6 +38,7 @@ const TITLES: Titles = {
   menu: "Endre retten",
   move: "Når vil du lage retten?",
   replace: "Velg en annen rett",
+  sides: "Tilbehør",
 };
 const LEFTOVER_TITLES: Titles = {
   ...TITLES,
@@ -63,6 +67,9 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
   const blocked = choices.some((choice) => choice.id === dish.recipeId && choice.blocked);
   const seen: SeenDish = { id: dish.id, recipeId: dish.recipeId, date: dish.date };
 
+  /** Det «Angre» setter tilbake. Er et tilbehør tatt ut av appen siden, gjaldt standarden. */
+  const sidesBefore = ChosenSides.safeParse(dish.sides).data ?? null;
+
   const move = useMoveDish({ run, preview, onDone: close, onError });
   const replace = (choice: DishChoice) =>
     preview({ kind: "replace", id: dish.id, toRecipeId: choice.id }, "Bytt rett", () =>
@@ -71,7 +78,21 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
           close();
           announce({
             text: `${title} er byttet ut med ${choice.title}.`,
-            undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId),
+            undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId, sidesBefore),
+          });
+        },
+        onError,
+      }),
+    );
+  const changeSides = (sides: ChosenSides) =>
+    preview({ kind: "sides", id: dish.id, sides }, "Lagre tilbehøret", () =>
+      run(() => setDishSides(seen, dish.sides, sides), {
+        onSuccess: () => {
+          close();
+          const now = sidesText({ ...dish, sides });
+          announce({
+            text: now ? `${title} serveres med ${now}.` : `${title} er uten tilbehør.`,
+            undo: () => setDishSides(seen, sides, sidesBefore),
           });
         },
         onError,
@@ -134,6 +155,15 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                   label="Porsjoner og rester"
                   disabled={pending}
                   onClick={() => setView("portions")}
+                />
+              ) : null}
+              {dish.sideChoices.length > 0 ? (
+                <MenuItem
+                  icon="utensils"
+                  label="Tilbehør"
+                  hint={upperFirst(sidesText(dish) ?? "uten")}
+                  disabled={pending}
+                  onClick={() => setView("sides")}
                 />
               ) : null}
               {dish.locked ? null : (
@@ -199,6 +229,8 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
               pending={pending}
               onMove={(change, date) => move(dish, change, date, today)}
             />
+          ) : view === "sides" ? (
+            <ChooseSides dish={dish} pending={pending} onSave={changeSides} />
           ) : (
             <DishPicker pending={pending} without={dish.recipeId} onPick={replace} />
           )}

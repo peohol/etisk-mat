@@ -6,6 +6,7 @@ import {
   canHaveCookedOn,
   canMoveTo,
   canPlanOn,
+  ChosenSides,
   cookingDay,
   DEFAULT_MEAL,
   DishFeedback,
@@ -15,6 +16,7 @@ import {
   isUuid,
   leftoverDays,
   movesWhenCooked,
+  PlannedDish,
   Portions,
   portionsAddUp,
   reversedMoves,
@@ -24,11 +26,11 @@ import {
   usableLeftovers,
   Uuid,
   type DishMove,
-  type PlannedDish,
   type SavedFeedback,
 } from "@etisk-mat/domain";
+import { loadPreferences } from "@/app/konto/preferences-actions";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { mealCalendar } from "@/lib/meal-calendar/server";
+import { loadPlannedSides, mealCalendar } from "@/lib/meal-calendar/server";
 import { recipeSnapshot } from "@/lib/meal-calendar/snapshot";
 import {
   saveRecipeSnapshot,
@@ -89,6 +91,8 @@ const NOT_COOKED = "Merk først retten som laget. Da kan restene registreres.";
 const FEEDBACK_CHANGED =
   "Notatet er endret på en annen enhet, eller matlagingen er angret. Åpne det på nytt fra kalenderen.";
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
+const SIDES_CHANGED =
+  "Tilbehøret er endret i kalenderen, så retten ble ikke registrert. Last siden på nytt og prøv igjen.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
 function toResult(outcome: ChangeOutcome): CalendarResult {
@@ -163,15 +167,36 @@ export async function moveDishes(input: DishMove[]): Promise<CalendarResult> {
   });
 }
 
-/** Bytter ut retten med en annen oppskrift samme dag. */
-export async function replaceDish(input: SeenDish, toRecipeId: string): Promise<CalendarResult> {
+/** Bytter ut retten med en annen oppskrift samme dag. `sides` er med når et bytte angres. */
+export async function replaceDish(
+  input: SeenDish,
+  toRecipeId: string,
+  sides: PlannedDish["sides"] = null,
+): Promise<CalendarResult> {
   const seen = SeenDish.safeParse(input);
-  if (!seen.success || !canPlanOn(seen.data.date, todayInNorway())) return { error: INVALID };
+  const chosen = ChosenSides.safeParse(sides);
+  if (!seen.success || !chosen.success || !canPlanOn(seen.data.date, todayInNorway()))
+    return { error: INVALID };
   return change(async (calendar) => {
     const recipe = (await loadVisibleRecipeViews()).find((view) => view.id === toRecipeId);
     if (!recipe) return { error: RECIPE_GONE };
-    return toResult(await calendar.replace(seen.data, recipe.id));
+    return toResult(await calendar.replace(seen.data, recipe.id, chosen.data));
   });
+}
+
+/** Velger tilbehøret til en rett som skal lages. `seenSides` er det brukeren så, og null er standarden. */
+export async function setDishSides(
+  input: SeenDish,
+  seenSides: PlannedDish["sides"],
+  sides: PlannedDish["sides"],
+): Promise<CalendarResult> {
+  const seen = SeenDish.safeParse(input);
+  const chosen = ChosenSides.safeParse(sides);
+  const before = PlannedDish.shape.sides.safeParse(seenSides);
+  if (!seen.success || !chosen.success || !before.success) return { error: INVALID };
+  return change(async (calendar) =>
+    toResult(await calendar.setSides(seen.data, before.data, chosen.data)),
+  );
 }
 
 export async function lockDish(input: SeenDish, locked: boolean): Promise<CalendarResult> {
@@ -221,7 +246,11 @@ export async function markCooked(
     const recipe = (await publishedRecipeViews()).find((view) => view.id === dish.recipeId);
     const admin = createSupabaseAdminClient();
     if (!recipe || !admin) return { error: RECIPE_GONE };
-    const snapshot = recipeSnapshot(recipe);
+    // Vet vi ikke hva brukeren unngår, vet vi heller ikke hvilket tilbehør retten hadde. Da registreres ingenting.
+    const preferences = await loadPreferences();
+    if (!preferences) return { error: FAILED };
+    const sides = await loadPlannedSides(preferences);
+    const snapshot = recipeSnapshot(recipe, sides.mealOf(dish));
     await saveRecipeSnapshot(admin, snapshot);
     const moved = await moveToCookingDay(calendar, dish, day.data);
     if (!(await calendar.markCooked(dishId, day.data, snapshot.fingerprint))) {
@@ -230,10 +259,11 @@ export async function markCooked(
     // Leses på nytt, for ved samtidige trykk kan det være den andre registreringen som står.
     const saved = await calendar.find(dishId);
     if (!saved?.cooked) return { error: FAILED };
-    if (saved.recipeId !== recipeId) {
-      // Byttet ut akkurat mens den ble registrert.
+    // Etter registreringen kan verken retten eller tilbehøret endres, så her ser vi om det skjedde akkurat mens den ble lagret.
+    const replaced = saved.recipeId !== recipeId;
+    if (replaced || JSON.stringify(saved.sides) !== JSON.stringify(dish.sides)) {
       await calendar.undoCooked(saved.cooked.id);
-      return { error: DISH_REPLACED };
+      return { error: replaced ? DISH_REPLACED : SIDES_CHANGED };
     }
     return { ...registered(saved, saved.cooked), moved };
   });

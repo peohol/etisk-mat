@@ -1,12 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { foodGroupOf } from "./foodGroup";
+import { MealSideId } from "./portionReference";
 import type { Recipe } from "./recipe";
 import { RecipePortions, type ServedWith } from "./recipePortions";
-import { mealAdditions, mealComponentsOf, missingComponents, withAdditions } from "./wholeMeal";
+import {
+  additionWeighing,
+  allowedChoices,
+  chosenAdditions,
+  mealAdditions,
+  mealComponentsOf,
+  missingComponents,
+  sideChoices,
+  withAdditions,
+} from "./wholeMeal";
 
 const rice = { group: "mettende", grams: 55, kcal: 190, proteinGrams: 4 } as const;
 const fish = { group: "protein", grams: 150, kcal: 150, proteinGrams: 28 } as const;
 const carrot = { group: "gronnsaker", grams: 100, kcal: 25, proteinGrams: 1 } as const;
+
+it("bare ris og pasta er veid tørre", () => {
+  expect(MealSideId.options.filter((side) => additionWeighing({ side }))).toEqual(["ris", "pasta"]);
+  expect(additionWeighing({ side: "ris" })).toBe("veid tørr");
+});
 
 describe("gruppen en ingrediens hører til", () => {
   it("følger kategorien, men potet er mettende og tofu er protein", () => {
@@ -181,5 +196,55 @@ describe("hvilket tilbehør en rett kan ha", () => {
     expect(messages({ side: "ris" }, { side: "ris", alternative: true })).toEqual([
       expect.stringMatching(/flere ganger/u),
     ]);
+  });
+});
+
+describe("tilbehøret brukeren velger", () => {
+  const choices = sideChoices(
+    {
+      completeFor: [],
+      servedWith: [
+        { side: "brod", inSource: true, purpose: "servering" },
+        { side: "ris", inSource: false, purpose: "servering", alternative: true },
+        { side: "kal", inSource: false, purpose: "ernaering" },
+        { side: "erter", inSource: false, purpose: "ernaering", alternative: true },
+      ],
+    },
+    "middag",
+  )!;
+  const chosen = (sides: string[] | null, from = choices) =>
+    chosenAdditions(from, sides).map(({ side }) => side);
+
+  it("gir ett valg for hver del, med standarden først", () => {
+    expect(
+      choices.map(({ component, needed, options }) => [
+        component,
+        needed,
+        options.map(({ side }) => side),
+      ]),
+    ).toEqual([
+      ["mettende", true, ["brod", "ris"]],
+      ["gronnsaker", false, ["kal", "erter"]],
+    ]);
+  });
+
+  it("er standarden til noe er valgt, og ellers akkurat det som er valgt", () => {
+    expect(chosen(null)).toEqual(["brod", "kal"]);
+    expect(chosen(["erter", "ris"])).toEqual(["ris", "erter"]);
+    expect(chosen(["ris"])).toEqual(["ris"]);
+    expect(chosen([])).toEqual([]);
+  });
+
+  it("går tilbake til standarden når noe av det valgte ikke kan velges lenger", () => {
+    expect(chosen(["ris", "gulrot"])).toEqual(["brod", "kal"]);
+    expect(chosen(["ikke-et-tilbehør"])).toEqual(["brod", "kal"]);
+  });
+
+  it("bytter til et alternativ når brukeren ikke kan ha standarden, og dropper delen når ingenting passer", () => {
+    const without = (...avoided: string[]) =>
+      allowedChoices(choices, ({ side }) => !avoided.includes(side));
+    expect(chosen(null, without("brod"))).toEqual(["ris", "kal"]);
+    expect(chosen(["brod"], without("brod"))).toEqual(["ris", "kal"]);
+    expect(chosen(null, without("brod", "ris"))).toEqual(["kal"]);
   });
 });

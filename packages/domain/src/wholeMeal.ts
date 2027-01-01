@@ -8,6 +8,7 @@ import {
   sidePurpose,
   standardSides,
 } from "./recipePortions";
+import { WEIGHED_DRY } from "./cookingFat";
 import { gramsForServings } from "./standardPortion";
 
 /**
@@ -124,27 +125,81 @@ function additionOf(served: ServedWith): MealAddition | undefined {
   };
 }
 
-/**
- * Standardtilbehøret som gjør retten til et helt måltid, eller `undefined` når det ikke er vurdert hvordan den serveres. Serveres
- * retten alene til måltidet, gjenstår bare forslagene.
- */
-export function mealAdditions(
-  { completeFor, servedWith }: Pick<RecipePortions, "completeFor" | "servedWith"> = {},
-  meal: Meal,
-): MealAddition[] | undefined {
-  if (completeFor === undefined) return undefined;
-  const additions = standardSides(servedWith).flatMap((served) => additionOf(served) ?? []);
-  return completeFor.includes(meal) ? additions.filter(({ needed }) => !needed) : additions;
+/** Ris og pasta veies før koking: porsjonen lages av mindre enn den veier når den spises. */
+export const additionWeighing = ({ side }: Pick<MealAddition, "side">): string | undefined => {
+  const { grams, madeOf }: MealSide = MEAL_SIDES[side];
+  return madeOf && madeOf.grams < grams ? WEIGHED_DRY : undefined;
+};
+
+/** Tilbehøret retten kan ha i én del av måltidet. */
+export interface SideChoice {
+  component: MealComponent;
+  needed: boolean;
+  /** Standarden først, så de godkjente alternativene. */
+  options: readonly [MealAddition, ...MealAddition[]];
 }
 
 /**
- * Retten med tilbehøret som egne linjer, så pris, næring, klima, skårer og allergener regnes av hele måltidet med de
- * vanlige formlene, aldri som gjennomsnittet av to ferdige tall.
+ * Delene retten kan ha tilbehør til, eller `undefined` når det ikke er vurdert hvordan den serveres. Serveres retten alene
+ * til måltidet, gjenstår bare forslagene.
  */
-export function withAdditions(recipe: Recipe, additions: readonly MealAddition[]): Recipe {
-  if (additions.length === 0) return recipe;
-  const lines = additions.map(({ ingredientId, grams }): RecipeIngredient => {
-    const quantity = gramsForServings(grams, recipe.servings);
+export function sideChoices(
+  { completeFor, servedWith = [] }: Pick<RecipePortions, "completeFor" | "servedWith"> = {},
+  meal: Meal,
+): SideChoice[] | undefined {
+  if (completeFor === undefined) return undefined;
+  return standardSides(servedWith).flatMap((served): SideChoice[] => {
+    const standard = additionOf(served);
+    if (!standard || (standard.needed && completeFor.includes(meal))) return [];
+    const { component, needed } = standard;
+    const alternatives = servedWith
+      .filter(({ side, alternative }) => alternative && sideComponent(side) === component)
+      .flatMap((other) => additionOf(other) ?? []);
+    return [{ component, needed, options: [standard, ...alternatives] }];
+  });
+}
+
+/** Standardtilbehøret som gjør retten til et helt måltid, eller `undefined` når det ikke er vurdert. */
+export const mealAdditions = (
+  portions: Pick<RecipePortions, "completeFor" | "servedWith"> | undefined,
+  meal: Meal,
+): MealAddition[] | undefined =>
+  sideChoices(portions, meal)?.map(({ options: [standard] }) => standard);
+
+/** Valgene uten det brukeren ikke vil eller kan ha. Passer ikke standarden, står det første som gjør det, i stedet. */
+export const allowedChoices = (
+  choices: readonly SideChoice[],
+  isAllowed: (addition: MealAddition) => boolean,
+): SideChoice[] =>
+  choices.flatMap((choice): SideChoice[] => {
+    const [first, ...others] = choice.options.filter(isAllowed);
+    return first ? [{ ...choice, options: [first, ...others] }] : [];
+  });
+
+/**
+ * Tilbehøret til en planlagt rett. Null er standarden. Ellers akkurat det som er valgt, og et valg som ikke finnes lenger,
+ * går tilbake til standarden.
+ */
+export function chosenAdditions(
+  choices: readonly SideChoice[],
+  sides: readonly string[] | null,
+): MealAddition[] {
+  const offered = new Set<string>(
+    choices.flatMap(({ options }) => options.map(({ side }) => side)),
+  );
+  const chosen = sides?.every((side) => offered.has(side)) ? sides : null;
+  return choices.flatMap(({ options }) =>
+    chosen ? (options.find(({ side }) => chosen.includes(side)) ?? []) : options[0],
+  );
+}
+
+/** Tilbehøret som linjer i en ingrediensliste for så mange porsjoner. */
+export const additionLines = (
+  additions: readonly MealAddition[],
+  servings: number,
+): RecipeIngredient[] =>
+  additions.map(({ ingredientId, grams }) => {
+    const quantity = gramsForServings(grams, servings);
     return {
       ingredientId,
       displayQuantity: quantity,
@@ -155,6 +210,14 @@ export function withAdditions(recipe: Recipe, additions: readonly MealAddition[]
       optional: false,
     };
   });
+
+/**
+ * Retten med tilbehøret som egne linjer, så pris, næring, klima, skårer og allergener regnes av hele måltidet med de
+ * vanlige formlene, aldri som gjennomsnittet av to ferdige tall.
+ */
+export function withAdditions(recipe: Recipe, additions: readonly MealAddition[]): Recipe {
+  if (additions.length === 0) return recipe;
+  const lines = additionLines(additions, recipe.servings);
   const { servedWith = [], ...portions } = recipe.portions ?? { source: {} };
   // Alternativene til det som er lagt til, er heller ikke tilbehør lenger.
   const filled = new Set<MealComponent | undefined>(additions.map(({ component }) => component));

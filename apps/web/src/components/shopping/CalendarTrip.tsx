@@ -6,6 +6,7 @@ import type { IsoDate, ShoppingNeed } from "@etisk-mat/domain";
 import { EmptyState } from "@etisk-mat/ui";
 import { setBought } from "@/app/handleliste/actions";
 import { relativeDay } from "@/lib/meal-calendar/dates";
+import { wordList } from "@/lib/text";
 import type { CalendarTrip } from "@/lib/shopping-list/trips";
 import { ShoppingGroups, ShoppingNotes, ShoppingSummary } from "./ShoppingRows";
 import { checkable, useChecks } from "./useChecks";
@@ -37,12 +38,13 @@ export function CalendarTripList({
     <section className="emd-shop__part" aria-label={title}>
       <h2 className="em-cardtitle">{title}</h2>
       <ul className="emd-shop__dishes">
-        {dishes.map(({ id, date, recipe }) =>
+        {dishes.map(({ id, date, recipe, sides }) =>
           recipe ? (
             <li key={id}>
               <Link href={`/oppskrifter/${recipe.slug}`} className="em-link">
                 {recipe.title}
               </Link>{" "}
+              {sides.length > 0 ? `med ${wordList(sides)} ` : null}
               <span className="em-faint">{relativeDay(date, today)}</span>
             </li>
           ) : null,

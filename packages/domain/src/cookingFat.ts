@@ -120,7 +120,7 @@ export function estimatedQuantityNote(
   return existingNote ? `${estimate}; ${existingNote}` : estimate;
 }
 
-const WEIGHED_DRY = "veid tørr";
+export const WEIGHED_DRY = "veid tørr";
 
 /** Matvarens navn sier at den er tørr («Ris, polert, langkornet, tørr»), så vekten gjelder før koking. */
 const DRY_FOOD_NAME = /(?<!\p{L})tørre?(?!\p{L})/iu;
