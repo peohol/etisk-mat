@@ -18,24 +18,27 @@ import {
   type RecipeIngredient,
   type RecipeOverride,
   type RecipeStep,
-  type RecipeVisibilityState,
+  type RecipeVisibilityAction,
   type StepKind,
 } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import {
   getRecipeOverrideAuditRepository,
   loadOverrideAuditForRecipe,
 } from "@/lib/supabase/recipe-override-audit";
 import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
-import { getRecipeAdminStateRepository } from "@/lib/supabase/recipe-admin-state";
 import {
   getIngredientSubstitutionRepository,
   loadSubstitutionsForRecipe,
 } from "@/lib/supabase/ingredient-substitution";
 import { publishedRecipes } from "@/lib/recipe-data";
+import {
+  adminActor,
+  changeRecipeVisibility,
+  revalidateRecipe,
+} from "@/lib/recipe-visibility-change";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
@@ -144,13 +147,6 @@ export interface RecipeAdminEditPayload {
   };
 }
 
-/** Best-effort innlogget admin-e-post (for provenans), eller `undefined`. Kaster aldri. */
-async function adminActor(): Promise<string | undefined> {
-  return getAuthenticatedUser()
-    .then((user) => user?.email ?? undefined)
-    .catch(() => undefined);
-}
-
 /** Den gjeldende (ev. allerede overlagte) oppskriften + råoverlegget. */
 async function currentRecipeState(recipeId: string): Promise<{
   recipe: Recipe;
@@ -219,14 +215,6 @@ async function appendOverrideAudit(
   } catch {
     // Bevisst svelget: audit er sekundært til fasit-skrivingen.
   }
-}
-
-/** Revalider alle flater som viser oppskriften. */
-function revalidateRecipe(slug: string): void {
-  revalidatePath(`/oppskrifter/${encodeURIComponent(slug)}`);
-  revalidatePath(`/oppskrifter/${encodeURIComponent(slug)}/cook`);
-  revalidatePath("/oppskrifter");
-  revalidatePath("/");
 }
 
 /** Gjengir en ingredienslinje som menneskelesbar tekst (for agent-innsendingen). */
@@ -502,26 +490,15 @@ export async function saveRecipeAdminEdits(
 
     // Skjul oppskriften midlertidig (reversibelt): den skal ikke vises med en ingrediens vi ennå
     // ikke har data for. Admin kan vise den igjen når som helst fra oppskriftssiden.
-    let hidden = false;
-    const stateRepo = getRecipeAdminStateRepository();
-    if (stateRepo) {
-      try {
-        const existingState = await stateRepo.findBySlug(payload.slug);
-        const now = new Date().toISOString();
-        if (existingState?.state !== "deleted") {
-          await stateRepo.setState({
-            recipeSlug: payload.slug,
-            state: "hidden",
-            note: "Skjult automatisk: venter på innhenting av ny ingrediens.",
-            createdAt: existingState?.createdAt ?? now,
-            updatedAt: now,
-          });
-          hidden = true;
-        }
-      } catch {
-        // Innsendingen står; skjulingen er best-effort og rapporteres ærlig i svaret.
-      }
-    }
+    // Innsendingen står uansett; skjulingen er best-effort og rapporteres ærlig i svaret.
+    const hidden = await changeRecipeVisibility(
+      payload.slug,
+      "hide",
+      "Skjult automatisk: venter på innhenting av ny ingrediens.",
+    ).then(
+      (change) => change.ok,
+      () => false,
+    );
     revalidateRecipe(payload.slug);
     return { ok: true, outcome: "queued", hidden };
   }
@@ -723,36 +700,24 @@ export async function undoLastRecipeEdit(input: {
 /** Skjul, vis igjen eller slett en oppskrift – admin-valgene nederst på oppskriftssiden (ADR 0085). */
 export async function setRecipeVisibilityAction(input: {
   slug: string;
-  action: "hide" | "restore" | "delete";
+  action: RecipeVisibilityAction;
 }): Promise<AdminActionResult> {
   await assertAdminAction();
   const slug = input.slug.trim();
   if (!slug) return { ok: false, error: "Ugyldig oppskrift." };
-  const repo = getRecipeAdminStateRepository();
-  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
-
   try {
-    const existing = await repo.findBySlug(slug);
-    if (input.action === "restore") {
-      if (existing?.state === "deleted") {
-        return { ok: false, error: "Oppskriften er slettet permanent og kan ikke gjenopprettes." };
-      }
-      await repo.deleteBySlug(slug);
-    } else {
-      const state: RecipeVisibilityState = input.action === "hide" ? "hidden" : "deleted";
-      const now = new Date().toISOString();
-      await repo.setState({
-        recipeSlug: slug,
-        state,
-        createdAt: existing?.createdAt ?? now,
-        updatedAt: now,
-      });
-    }
+    const change = await changeRecipeVisibility(slug, input.action);
+    if (change.ok) return { ok: true };
+    return {
+      ok: false,
+      error:
+        change.code === "deleted"
+          ? "Oppskriften er slettet permanent og kan ikke endres."
+          : "Databasen er ikke tilgjengelig i dette miljøet.",
+    };
   } catch {
     return { ok: false, error: "Klarte ikke å lagre valget. Prøv igjen." };
   }
-  revalidateRecipe(slug);
-  return { ok: true };
 }
 
 // ── Substitusjoner (byttealternativer) per ingredienslinje, redigert på oppskriftssiden ──────────

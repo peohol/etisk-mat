@@ -43,9 +43,17 @@ import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel, describeRecipeDataGaps } from "../../_components/labels";
-import { decideRecipe, makeRecipeLive, undoRecipeDecision } from "../actions";
+import {
+  decideRecipe,
+  hideRecipe,
+  makeRecipeLive,
+  showRecipeAgain,
+  undoRecipeDecision,
+} from "../actions";
 import { servingsLabel } from "@/lib/format-servings";
 import { loadCatalogVisibility } from "@/data/live-catalog-status";
+import { loadRecipeVisibilityHistory } from "@/lib/recipe-visibility-change";
+import { VisibilityButton, VisibilityHistory } from "../_components/RecipeVisibility";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
 import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 
@@ -144,7 +152,11 @@ function LiveStatusBanner({ status }: { status?: string }) {
     },
     live_nostore: {
       tone: amber,
-      text: "Databasen er ikke tilgjengelig i dette miljøet – oppskriften ble ikke gjort synlig.",
+      text: "Databasen er ikke tilgjengelig i dette miljøet, så ingenting ble endret.",
+    },
+    live_withdrawn: {
+      tone: amber,
+      text: "Oppskriften er skjult eller slettet, og ble ikke gjort synlig.",
     },
     live_waiting_data: {
       tone: amber,
@@ -360,6 +372,8 @@ export default async function AdminRecipeReviewPage({
     detail.candidate.status === "published" && fileRecipe
       ? await loadCatalogVisibility(fileRecipe.id)
       : null;
+  const visibilityHistory =
+    catalogVisibility && fileRecipe ? await loadRecipeVisibilityHistory(fileRecipe.slug) : [];
   // Publiseringsklar (ADR 0190): åpne datahull i oppskriftens ingredienser, målt levende.
   const dataGaps: RecipeDataGap[] =
     detail.candidate.status === "rejected" ? [] : await loadRecipeDataGaps(candidateId);
@@ -473,7 +487,31 @@ export default async function AdminRecipeReviewPage({
       {detail.candidate.status === "published" ? (
         <Section id="synlighet" title="Synlighet i katalogen">
           <LiveStatusBanner status={status} />
-          {catalogVisibility?.isLive ? (
+          {catalogVisibility?.withdrawn ? (
+            <div className="mt-1 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              {catalogVisibility.withdrawn === "deleted" ? (
+                <>
+                  <p className="font-medium">Oppskriften er slettet permanent.</p>
+                  <p className="mt-1">Den vises ikke på nettstedet og kan ikke vises igjen.</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-medium">Oppskriften er skjult for besøkende.</p>
+                  <p className="mt-1">
+                    {catalogVisibility.isLive
+                      ? "Viser du den igjen, blir den synlig med det samme, slik den var."
+                      : "Den kan gjøres synlig når du har opphevet skjulingen."}
+                    {catalogVisibility.isLive && catalogVisibility.hasNewVersion
+                      ? " En nyere versjon finnes, og kan vises etterpå."
+                      : ""}
+                  </p>
+                  <VisibilityButton action={showRecipeAgain} candidateId={candidateId}>
+                    Vis oppskriften igjen
+                  </VisibilityButton>
+                </>
+              )}
+            </div>
+          ) : catalogVisibility?.isLive ? (
             <div className="mt-1 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
               <p className="font-medium">
                 {status === "live_ok"
@@ -502,6 +540,13 @@ export default async function AdminRecipeReviewPage({
                   Se oppskriften på nettstedet →
                 </Link>
               ) : null}
+              <VisibilityButton
+                action={hideRecipe}
+                candidateId={candidateId}
+                hint="Du kan vise den igjen når som helst."
+              >
+                Skjul oppskriften
+              </VisibilityButton>
             </div>
           ) : catalogVisibility?.status === "waiting_for_sub_recipe" ? (
             <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
@@ -573,6 +618,7 @@ export default async function AdminRecipeReviewPage({
               </p>
             </div>
           )}
+          <VisibilityHistory entries={visibilityHistory} />
         </Section>
       ) : null}
 

@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Recipe, ReviewIssue, ReviewResolution, type RecipeOverride } from "@etisk-mat/domain";
+import {
+  Recipe,
+  ReviewIssue,
+  ReviewResolution,
+  type RecipeOverride,
+  type RecipeVisibilityChange,
+} from "@etisk-mat/domain";
 
 /*
  * Issue #601: redigering skal aldri lagres oppå et annet utgangspunkt enn det editoren ble bygget fra.
@@ -10,14 +16,17 @@ import { Recipe, ReviewIssue, ReviewResolution, type RecipeOverride } from "@eti
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("@/lib/supabase/admin-auth", () => ({ assertAdminAction: async () => undefined }));
-vi.mock("@/lib/supabase/server", () => ({ getAuthenticatedUser: async () => null }));
+vi.mock("@/lib/supabase/server", () => ({
+  getAuthenticatedUser: async () => ({ email: "redaktor@example.com" }),
+}));
 
 const store = {
   override: null as RecipeOverride | null,
   upserts: [] as RecipeOverride[],
   audits: [] as unknown[],
   submissions: [] as unknown[],
-  adminStates: [] as unknown[],
+  visibilityChanges: [] as unknown[],
+  visibilityAnswer: { ok: true, changed: true } as RecipeVisibilityChange | Error,
   published: [] as Recipe[],
   candidateRecipe: undefined as Recipe | undefined,
   issues: [] as ReviewIssue[],
@@ -49,9 +58,10 @@ vi.mock("@/lib/supabase/recipe-submission", () => ({
 }));
 vi.mock("@/lib/supabase/recipe-admin-state", () => ({
   getRecipeAdminStateRepository: () => ({
-    findBySlug: async () => null,
-    setState: async (state: unknown) => {
-      store.adminStates.push(state);
+    change: async (change: unknown) => {
+      store.visibilityChanges.push(change);
+      if (store.visibilityAnswer instanceof Error) throw store.visibilityAnswer;
+      return store.visibilityAnswer;
     },
   }),
 }));
@@ -71,7 +81,7 @@ vi.mock("@/lib/guided-steps", () => ({
   resolveGuidedSteps: (recipe: Recipe) => recipe.structuredSteps ?? [],
 }));
 
-const { saveRecipeAdminEdits } = await import("./admin-actions");
+const { saveRecipeAdminEdits, setRecipeVisibilityAction } = await import("./admin-actions");
 const { candidateRecipeAsItWillBe, recipeEditFingerprint, STALE_RECIPE_EDIT_MESSAGE } =
   await import("@/data/recipe-edit-baseline");
 
@@ -126,7 +136,8 @@ beforeEach(() => {
   store.upserts.length = 0;
   store.audits.length = 0;
   store.submissions.length = 0;
-  store.adminStates.length = 0;
+  store.visibilityChanges.length = 0;
+  store.visibilityAnswer = { ok: true, changed: true };
   store.published = [];
   store.candidateRecipe = undefined;
   store.issues = [];
@@ -177,7 +188,7 @@ describe("saveRecipeAdminEdits – publisert oppskrift", () => {
 
     expect(result).toEqual({ ok: false, error: STALE_RECIPE_EDIT_MESSAGE });
     expect(store.submissions).toHaveLength(0);
-    expect(store.adminStates).toHaveLength(0);
+    expect(store.visibilityChanges).toHaveLength(0);
   });
 
   it("avviser en lagring uten gyldig fingeravtrykk", async () => {
@@ -273,5 +284,29 @@ describe("recipeEditFingerprint", () => {
     expect(fingerprint({ ...recipe, updatedAt: "2026-12-13T00:00:00.000Z" })).toBe(
       fingerprint(recipe),
     );
+  });
+});
+
+describe("setRecipeVisibilityAction (#612)", () => {
+  it("sender handlingen videre med hvem som gjorde den", async () => {
+    expect(await setRecipeVisibilityAction({ slug: " testrett ", action: "hide" })).toEqual({
+      ok: true,
+    });
+    expect(store.visibilityChanges).toEqual([
+      { slug: "testrett", action: "hide", actor: "redaktor@example.com", note: undefined },
+    ]);
+  });
+
+  it("sier fra når oppskriften er slettet permanent, og når lagringen svikter", async () => {
+    store.visibilityAnswer = { ok: false, code: "deleted" };
+    expect(await setRecipeVisibilityAction({ slug: "testrett", action: "restore" })).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("slettet permanent"),
+    });
+    store.visibilityAnswer = new Error("nede");
+    expect(await setRecipeVisibilityAction({ slug: "testrett", action: "hide" })).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("Prøv igjen"),
+    });
   });
 });

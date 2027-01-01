@@ -1,65 +1,38 @@
 import { describe, expect, it } from "vitest";
 import { SupabaseRecipeAdminStateRepository } from "./recipeAdminStateRepository";
-import type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./recipeAdminStateRow";
-import { RepositoryValidationError } from "../errors";
+import type { RecipeAdminStateRowStore, SetRecipeVisibilityArgs } from "./recipeAdminStateRow";
 
-const TS = "2026-06-15T00:00:00.000Z";
-
-/** Fake store som speiler DB-semantikken: PK på recipe_slug via upsert. */
-class FakeStore implements RecipeAdminStateRowStore {
-  readonly rows = new Map<string, RecipeAdminStateRow>(); // nøkkel: recipe_slug
-  async upsertBySlug(row: RecipeAdminStateRow): Promise<void> {
-    this.rows.set(row.recipe_slug, row);
-  }
-  async selectBySlug(recipeSlug: string): Promise<RecipeAdminStateRow | null> {
-    return this.rows.get(recipeSlug) ?? null;
-  }
-  async selectAll(): Promise<RecipeAdminStateRow[]> {
-    return [...this.rows.values()];
-  }
-  async deleteBySlug(recipeSlug: string): Promise<boolean> {
-    return this.rows.delete(recipeSlug);
-  }
-}
-
-function repo(): { repo: SupabaseRecipeAdminStateRepository; store: FakeStore } {
-  const store = new FakeStore();
-  return { repo: new SupabaseRecipeAdminStateRepository(store), store };
+/** Reglene ligger i databasefunksjonen og prøves i recipeVisibility.pg.test.ts. Her prøves bare oversettelsen. */
+function repository(overrides: Partial<RecipeAdminStateRowStore> = {}) {
+  const calls: SetRecipeVisibilityArgs[] = [];
+  const store: RecipeAdminStateRowStore = {
+    change: async (args) => {
+      calls.push(args);
+      return { ok: true, changed: true };
+    },
+    selectAll: async () => [],
+    selectHistory: async () => [],
+    ...overrides,
+  };
+  return { repo: new SupabaseRecipeAdminStateRepository(store), calls };
 }
 
 describe("SupabaseRecipeAdminStateRepository", () => {
-  it("setState validerer og lagrer en skjul-tilstand", async () => {
-    const { repo: r } = repo();
-    const saved = await r.setState({
-      recipeSlug: "ovnsbakte-poteter",
-      state: "hidden",
-      createdAt: TS,
-      updatedAt: TS,
+  it("sender handlingen med hvem som gjorde den", async () => {
+    const { repo, calls } = repository();
+    await repo.change({ slug: "tzatziki", action: "hide", actor: "redaktør" });
+    expect(calls).toEqual([
+      { p_slug: "tzatziki", p_action: "hide", p_actor: "redaktør", p_note: null },
+    ]);
+  });
+
+  it("gir avslaget videre, og godtar ikke et svar den ikke kjenner", async () => {
+    const refused = repository({ change: async () => ({ ok: false, code: "deleted" }) });
+    expect(await refused.repo.change({ slug: "x", action: "restore" })).toEqual({
+      ok: false,
+      code: "deleted",
     });
-    expect(saved.state).toBe("hidden");
-    expect((await r.findBySlug("ovnsbakte-poteter"))?.state).toBe("hidden");
-  });
-
-  it("setState erstatter forrige tilstand for samme oppskrift (skjult → slettet)", async () => {
-    const { repo: r, store } = repo();
-    await r.setState({ recipeSlug: "x", state: "hidden", createdAt: TS, updatedAt: TS });
-    await r.setState({ recipeSlug: "x", state: "deleted", createdAt: TS, updatedAt: TS });
-    expect(store.rows.size).toBe(1);
-    expect((await r.findBySlug("x"))?.state).toBe("deleted");
-  });
-
-  it("avviser ukjent tilstand", async () => {
-    const { repo: r } = repo();
-    await expect(
-      r.setState({ recipeSlug: "x", state: "archived", createdAt: TS, updatedAt: TS }),
-    ).rejects.toBeInstanceOf(RepositoryValidationError);
-  });
-
-  it("list + deleteBySlug (gjenopprett)", async () => {
-    const { repo: r } = repo();
-    await r.setState({ recipeSlug: "skjult", state: "hidden", createdAt: TS, updatedAt: TS });
-    expect(await r.list()).toHaveLength(1);
-    expect(await r.deleteBySlug("skjult")).toBe(true);
-    expect(await r.list()).toHaveLength(0);
+    const unknown = repository({ change: async () => null });
+    await expect(unknown.repo.change({ slug: "x", action: "hide" })).rejects.toThrow();
   });
 });

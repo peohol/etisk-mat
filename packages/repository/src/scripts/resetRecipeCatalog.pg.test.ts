@@ -26,6 +26,7 @@ const OVERLAY_TABLES = [
   "entity_images",
   "favorites",
   "recipe_admin_state",
+  "recipe_visibility_audit",
   "recipe_overrides",
   "recipe_override_audit",
   "recipe_review_decisions",
@@ -129,10 +130,7 @@ describe.skipIf(!DATABASE_URL)(
             now,
           ],
         );
-        await pool.query(
-          `insert into recipe_admin_state (recipe_slug, state) values ($1, 'hidden')`,
-          [recipeSlug],
-        );
+        await pool.query(`select set_recipe_visibility($1, 'hide', null, null)`, [recipeSlug]);
         await pool.query(
           `insert into recipe_overrides (recipe_id, ingredients) values ($1, '[]'::jsonb)`,
           [recipeSlug],
@@ -161,6 +159,7 @@ describe.skipIf(!DATABASE_URL)(
           "recipe_steps",
           "user_ratings",
           "recipe_admin_state",
+          "recipe_visibility_audit",
           "recipe_overrides",
           "recipe_submissions",
           "review_resolutions",

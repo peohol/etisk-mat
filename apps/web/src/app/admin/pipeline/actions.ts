@@ -12,6 +12,7 @@ import {
 } from "@/data/recipe-review";
 import { checkRecipeDecision } from "@/data/recipe-decision-override";
 import { openLiveProjector } from "@/lib/live-projection";
+import { changeRecipeVisibility } from "@/lib/recipe-visibility-change";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
@@ -107,6 +108,34 @@ export async function makeRecipeLive(formData: FormData): Promise<void> {
   finish(candidateId, typeof project === "string" ? project : await project(recipe), {
     anchor: "synlighet",
   });
+}
+
+/**
+ * Skjul en oppskrift som vises på nettstedet, eller vis den igjen (#612). Å vise den igjen henter tilbake versjonen som
+ * alt var godkjent og synlig. En nyere versjon må fortsatt gjennom «Gjør synlig» og kravene der (ADR 0190).
+ */
+async function changeVisibility(formData: FormData, action: "hide" | "restore"): Promise<never> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  const recipe = loadCandidateRecipe(candidateId);
+  if (!recipe) finish(candidateId, "live_error", { anchor: "synlighet" });
+  // Siden viser selv om oppskriften nå er synlig, skjult eller slettet, så den trenger bare å vite om noe gikk galt.
+  let status = "live_error";
+  try {
+    const change = await changeRecipeVisibility(recipe.slug, action);
+    status = !change.ok && change.code === "no_database" ? "live_nostore" : "live_changed";
+  } catch (error) {
+    console.error(`[synlighet] kunne ikke endre «${recipe.slug}»:`, error);
+  }
+  finish(candidateId, status, { anchor: "synlighet" });
+}
+
+export async function hideRecipe(formData: FormData): Promise<void> {
+  await changeVisibility(formData, "hide");
+}
+
+export async function showRecipeAgain(formData: FormData): Promise<void> {
+  await changeVisibility(formData, "restore");
 }
 
 /** Angre en beslutning: legg kandidaten tilbake i køen (sletter Supabase-raden for kandidaten). */

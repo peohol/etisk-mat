@@ -11,7 +11,7 @@ import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
-import { liveVersions } from "@/data/live-catalog-status";
+import { loadLiveCatalog } from "@/data/live-catalog-status";
 import { loadNewVersions } from "@/data/new-recipe-versions";
 import { loadRecipesNotLive } from "@/data/ready-for-catalog";
 import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../_components/labels";
@@ -136,7 +136,7 @@ export default async function AdminGapsPage({
       loadRecipeReviewDecisions(),
       loadPublishedIngredients(),
       getLiveIngredients(),
-      liveVersions(),
+      loadLiveCatalog(),
       loadRecentAgentFillTasks(),
     ]);
 

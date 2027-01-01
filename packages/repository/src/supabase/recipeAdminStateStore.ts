@@ -1,51 +1,43 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RepositoryError } from "../errors";
-import type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./recipeAdminStateRow";
+import type {
+  RecipeAdminStateRow,
+  RecipeAdminStateRowStore,
+  RecipeVisibilityAuditRow,
+  SetRecipeVisibilityArgs,
+} from "./recipeAdminStateRow";
 
-const TABLE = "recipe_admin_state";
-
-/** Supabase-adapter for `recipe_admin_state`. Upsert skjer på `recipe_slug`. */
+/** Supabase-adapter for `recipe_admin_state` og historikken i `recipe_visibility_audit`. */
 export function createSupabaseRecipeAdminStateStore(
   client: SupabaseClient,
 ): RecipeAdminStateRowStore {
   return {
-    async upsertBySlug(row: RecipeAdminStateRow): Promise<void> {
-      const { error } = await client.from(TABLE).upsert(row, { onConflict: "recipe_slug" });
+    async change(args: SetRecipeVisibilityArgs): Promise<unknown> {
+      const { data, error } = await client.rpc("set_recipe_visibility", args);
       if (error) {
-        throw new RepositoryError(`Supabase upsert feilet: ${error.message}`);
+        throw new RepositoryError(`Supabase rpc feilet: ${error.message}`);
       }
-    },
-
-    async selectBySlug(recipeSlug: string): Promise<RecipeAdminStateRow | null> {
-      const { data, error } = await client
-        .from(TABLE)
-        .select("*")
-        .eq("recipe_slug", recipeSlug)
-        .maybeSingle();
-      if (error) {
-        throw new RepositoryError(`Supabase select feilet: ${error.message}`);
-      }
-      return (data as RecipeAdminStateRow | null) ?? null;
+      return data;
     },
 
     async selectAll(): Promise<RecipeAdminStateRow[]> {
-      const { data, error } = await client.from(TABLE).select("*");
+      const { data, error } = await client.from("recipe_admin_state").select("*");
       if (error) {
         throw new RepositoryError(`Supabase select feilet: ${error.message}`);
       }
       return (data as RecipeAdminStateRow[] | null) ?? [];
     },
 
-    async deleteBySlug(recipeSlug: string): Promise<boolean> {
+    async selectHistory(recipeSlug: string): Promise<RecipeVisibilityAuditRow[]> {
       const { data, error } = await client
-        .from(TABLE)
-        .delete()
+        .from("recipe_visibility_audit")
+        .select("*")
         .eq("recipe_slug", recipeSlug)
-        .select("recipe_slug");
+        .order("recorded_at", { ascending: false });
       if (error) {
-        throw new RepositoryError(`Supabase delete feilet: ${error.message}`);
+        throw new RepositoryError(`Supabase select feilet: ${error.message}`);
       }
-      return ((data as unknown[] | null) ?? []).length > 0;
+      return (data as RecipeVisibilityAuditRow[] | null) ?? [];
     },
   };
 }

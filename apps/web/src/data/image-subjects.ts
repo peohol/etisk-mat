@@ -66,7 +66,7 @@ export async function loadImageSubjects(): Promise<ImageSubjectEntry[]> {
   const upcoming = selectPublishedNotLive(
     loadPipelineAdminData().candidates,
     loadCatalogReadiness(pipelineDir),
-    new Set(views.map((view) => view.id)),
+    { versions: new Map(views.map((view) => [view.id, view.updatedAt])), visibility },
   ).map(({ recipeId, title }): ImageSubjectEntry => {
     const file = Recipe.safeParse(
       pipelineDir && readJsonFile(path.join(pipelineDir, "recipes", `${recipeId}.json`)),

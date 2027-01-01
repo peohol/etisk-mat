@@ -3,8 +3,9 @@ import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { loadIngredientGapState } from "@/data/ingredient-gaps";
 import { hasServingsGap } from "@/data/ingredient-gaps-core";
 import {
-  liveVersions,
+  loadLiveCatalog,
   selectPublishedNotLive,
+  type LiveCatalog,
   type PublishedNotLiveRecipe,
 } from "@/data/live-catalog-status";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
@@ -22,12 +23,12 @@ export interface RecipesNotLive {
 /** De ferdige oppskriftene som ikke er synlige ennå (ADR 0172), delt på det de venter på. */
 export async function loadRecipesNotLive(
   gapState?: Awaited<ReturnType<typeof loadIngredientGapState>>,
-  live?: ReadonlyMap<string, string>,
+  live?: LiveCatalog,
 ): Promise<RecipesNotLive> {
   const recipes = selectPublishedNotLive(
     loadPipelineAdminData().candidates,
     loadCatalogReadiness(findPipelineDir()),
-    new Set((live ?? (await liveVersions())).keys()),
+    live ?? (await loadLiveCatalog()),
   );
   const result: RecipesNotLive = {
     ready: [],

@@ -92,8 +92,8 @@ ikke er slått på i miljøet – ingen stille skriving.
   ADR 0169/PR #496 er borte.
 - Provenans/prinsippene står ved lag: ingen LLM-genererte tall, deterministiske UUID-er, bevart
   `external_id`. Projiseringen skriver kun rader seed-veien ellers ville skrevet.
-- **Bevisst ikke løst her:** en «fjern fra katalogen / un-publish»-vei (kan legges på samme lag
-  senere). Full avstemming mot allowlisten skjer fortsatt kun i full-seeden – projiseringen er additiv
+- Å ta en oppskrift bort igjen er løst med «Skjul oppskriften»
+  ([ADR 0085, tillegg 1.1.2027](0085-admin-ingredient-and-recipe-management.md)). Full avstemming mot allowlisten skjer fortsatt kun i full-seeden – projiseringen er additiv
   per design (den fjerner aldri andre oppskrifter).
 
 ## Oppdatering (2026-07-08): lasteindikator + tidsgrense
@@ -155,3 +155,8 @@ Se [ADR 20261229-st09](20261229-st09-fremgangsmate-utstyr-og-ingredienslinjer-et
 
 `/admin/gaps` har også en knapp som gjør alle de klare oppskriftene synlige. Den viser bare
 oppskrifter som sto i lista redaktøren så, og som fortsatt er klare. Den bruker samme vakt, datakrav og tidsgrense som knappen for nye versjoner. Redaktøren trykker fortsatt selv.
+
+## Tillegg 1.1.2027: skjulte oppskrifter (#612)
+
+En oppskrift redaktøren har skjult eller slettet, tilbys ikke i noen av listene, og `openLiveProjector` skriver den ikke.
+Den ville fortsatt vært usynlig, og siden kunne ikke ærlig sagt at den var synlig. Den må vises igjen først.
