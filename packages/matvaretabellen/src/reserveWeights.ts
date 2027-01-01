@@ -29,7 +29,7 @@ import { USDA_SOURCE_RECORD_ID, USDA_TABLE, USDA_TITLE } from "./usda/usdaTable"
 const WITH_PEEL = /\b(?:flesh and skin|with (?:peel|skin))\b/i;
 
 /** Amerikanske volummål i ml. */
-const ML_PER_US_MEASURE = { cup: 236.588, tsp: 4.929 } as const;
+const ML_PER_US_MEASURE = { cup: 236.588, tbsp: 14.787, tsp: 4.929 } as const;
 
 type UsdaRef = { fdcId: string; measure: string };
 type VolumeRef = UsdaRef & { per: keyof typeof ML_PER_US_MEASURE };
@@ -81,6 +81,8 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   teriyakisaus: { volume: { fdcId: "171167", measure: "cup", per: "cup" } },
   // Malt. Hele korn veier noe annet.
   allehånde: { volume: { fdcId: "171315", measure: "tsp", per: "tsp" } },
+  // Peppermynte (11 g per dl). Raden for grønnmynte (173475) er vraket: 39 g per dl avviker sterkt fra andre hakkede urter.
+  mynte: { volume: { fdcId: "173474", measure: "tbsp", per: "tbsp" } },
   // USDA har bare en liten agurk uten skall. Med skall veier den litt mer, så tallet er heller lavt enn høyt.
   agurk: { liten: { fdcId: "169225", measure: 'small (6-3/8" long)' } },
   // USDAs «small» (91 g) er for lik den norske vekten (95 g) til å bruke.

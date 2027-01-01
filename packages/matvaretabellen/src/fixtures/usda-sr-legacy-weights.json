@@ -3,8 +3,8 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2027-01-01T19:54:36.839Z",
-    "contentHash": "sha256:29fef1df48b380a9c3d0c3e37976db28f93ece7b30dbae539b42fd539e90448f"
+    "retrievedAt": "2027-01-01T20:32:01.796Z",
+    "contentHash": "sha256:9f9e3a1d5addf2fbd4d635f74281fe5fa0c78e9a258bad84c308c2d4f4c8a559"
   },
   "foods": [
     {
@@ -533,6 +533,22 @@
           "amount": 1,
           "measure": "tbsp",
           "grams": 6
+        }
+      ]
+    },
+    {
+      "fdcId": "173474",
+      "description": "Peppermint, fresh",
+      "measures": [
+        {
+          "amount": 2,
+          "measure": "leaves",
+          "grams": 0.1
+        },
+        {
+          "amount": 2,
+          "measure": "tbsp",
+          "grams": 3.2
         }
       ]
     },
