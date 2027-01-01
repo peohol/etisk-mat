@@ -297,4 +297,11 @@ describe("hvor god en rett er på hvert hensyn", () => {
     expect(scored(71, 41)).toEqual(scored(72, 39));
     expect(scored(71, 41)).toEqual({ health: 0.7, price: 0.6 });
   });
+
+  it("lar en ufullstendig pris telle som dyr, men aldri som billig", () => {
+    const partly = (nok: number) =>
+      meritsOf({ scores: {}, price: { low: nok, high: nok, complete: false } }).price;
+    expect(partly(10)).toBe(0.5);
+    expect(partly(90)).toBeCloseTo(0.1);
+  });
 });

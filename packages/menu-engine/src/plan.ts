@@ -9,7 +9,7 @@ import {
   type MenuStatus,
   type RecipeMenuFacts,
 } from "@etisk-mat/domain";
-import { NOK_SCALE, NOK_STEP, SCORE_STEP } from "./assumptions";
+import { NOK_SCALE, NOK_STEP, SCORE_STEP, UNKNOWN_MERIT } from "./assumptions";
 import { costTerms, type CostTerms } from "./cost";
 import { findAllowedMenu } from "./feasible";
 import {
@@ -83,9 +83,12 @@ export function meritsOf({ scores, price }: Pick<MenuRecipe, "scores" | "price">
     const score = scores[dimension];
     if (score && !score.preliminary) merits[dimension] = inSteps(score.value, SCORE_STEP) / 100;
   }
-  if (price?.complete)
-    merits.price =
+  if (price) {
+    const known =
       1 - Math.min(inSteps((price.low + price.high) / 2, NOK_STEP), NOK_SCALE) / NOK_SCALE;
+    // Mangler prisen på en vare, koster retten minst det vi vet. Den kan være dyr, men aldri billigere enn ukjent.
+    merits.price = price.complete ? known : Math.min(known, UNKNOWN_MERIT);
+  }
   return merits;
 }
 
