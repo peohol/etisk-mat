@@ -2,6 +2,7 @@
 const PLURALS: Readonly<Record<string, string>> = {
   bit: "biter",
   boks: "bokser",
+  bukett: "buketter",
   bunt: "bunter",
   båt: "båter",
   eske: "esker",

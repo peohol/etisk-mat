@@ -409,14 +409,19 @@ function countsInText(texts: readonly string[], count: number): string[] {
 /**
  * Teller antallet det samme som i teksten? «2 cloves of garlic» er to fedd, ikke to hele hvitløk, og må ha
  * `countedUnit` «fedd». `expected` er enhetene teksten kan mene; tom når delen er ukjent, `null` for hele
- * stykker. Ren funksjon.
+ * stykker. Er ingrediensen selv delen («Kyllingfilet», «Laurbærblad»), er hver del et helt stykke. Ren funksjon.
  */
 export function countedUnitCheck(
   texts: readonly string[],
   { displayQuantity, countedUnit }: { displayQuantity: number; countedUnit?: string },
+  ingredientName = "",
 ): { ok: true } | { ok: false; expected: string[] | null } {
   const [rest] = countsInText(texts, displayQuantity);
-  const expected = rest === undefined ? null : countedUnitsAfterNumber(rest);
+  const counted = rest === undefined ? null : countedUnitsAfterNumber(rest);
+  const isNamedAsPart = counted?.some((unit) =>
+    new RegExp(`${unit}(?!\\p{L})`, "iu").test(ingredientName),
+  );
+  const expected = isNamedAsPart ? null : counted;
   const matches =
     expected === null
       ? countedUnit === undefined

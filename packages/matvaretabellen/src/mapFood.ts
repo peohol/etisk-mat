@@ -6,6 +6,8 @@ import {
   IngredientCategory,
   ML_PER_SS,
   ML_PER_TS,
+  SERVING_PARTS,
+  isServingPart,
   type PieceSize,
   type ServingPortion,
 } from "@etisk-mat/domain";
@@ -370,12 +372,15 @@ export interface DerivedMassFact {
 }
 
 /**
- * Telte DELENHETER (ADR 0099/0123): navngitte deler av den hele varen. Avgrenset vokabular – samme som
+ * Telte DELENHETER (ADR 0099/0123, #1064): navngitte deler av den hele varen. Avgrenset vokabular – samme som
  * `RecipeIngredient.countedUnit`. Matvaretabellen bruker `portionUnit: "stk"` også for disse (f.eks.
  * `{ portionName: "fedd", portionUnit: "stk", quantity: 3, unit: "g" }`), så vi gjenkjenner dem på at
  * `portionName` STARTER med delenhets-ordet (ikke skje/glass/porsjon/boks/beger – de er ikke deler av varen).
  */
-const SUB_UNIT_PORTION_NAMES: ReadonlySet<string> = new Set(["fedd", "skive", "båt"]);
+const SUB_UNIT_PORTION_NAMES: ReadonlySet<string> = new Set([
+  ...SERVING_PARTS,
+  ...["stilk", "bukett", "blad", "filet"],
+]);
 
 /** Delenhet-etiketten en porsjon teller, eller `undefined` om porsjonsnavnet ikke er en kjent delenhet. */
 function subUnitName(portionName: string): string | undefined {
@@ -524,11 +529,14 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
 
 /**
  * Matvarens eget mål «porsjon» (ris: 55 g tørr), til standardporsjonen (ADR 0184 pkt. 8, #900). `undefined` når
- * raden også har vekt per stykk eller del («skive»): da er det den som er porsjonen.
+ * raden også har vekt per stykk eller en del som er en porsjon («skive»): da er det den som er porsjonen.
  */
 export function servingPortionOf(row: SnapshotRow): ServingPortion | undefined {
   const weights = resolvePortionMassFacts(row.portions);
-  if (weights.some(({ field }) => field !== "densityGramPerMl")) return undefined;
+  const hasOwnPortion = weights.some(({ field, countedUnit }) =>
+    field === "gramPerCountedUnit" ? isServingPart(countedUnit) : field !== "densityGramPerMl",
+  );
+  if (hasOwnPortion) return undefined;
   const portions = (row.portions ?? []).filter(
     ({ portionName, unit, quantity }) =>
       portionName.trim().toLowerCase() === "porsjon" && unit === "g" && quantity > 0,

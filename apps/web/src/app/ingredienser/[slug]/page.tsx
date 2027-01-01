@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { INGREDIENT_CATEGORY_LABELS_NB, massValueOf } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type {
   EvidenceValueUnit,
   Ingredient,
@@ -170,8 +170,8 @@ function conversionsFor(
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
   }
   if (ingredient.gramPerPiece) rows.push(["1 stk", `${ingredient.gramPerPiece} g (anslått)`]);
-  const gramPerSlice = massValueOf(ingredient, "gramPerCountedUnit.skive");
-  if (gramPerSlice) rows.push(["1 skive", `${fmtQty(gramPerSlice)} g (anslått)`]);
+  for (const [part, grams] of Object.entries(ingredient.gramPerCountedUnit ?? {}))
+    rows.push([`1 ${part}`, `${fmtQty(grams)} g (anslått)`]);
   rows.push(...reserveNotes.map(({ label, value }): [string, string] => [label, value]));
   return rows;
 }
