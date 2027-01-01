@@ -37,6 +37,20 @@ oppskrifter, uten forutgående reset), **sletter** seeden de oppskriftene fra da
 står på listen. Slik gjelder «kun godkjente er live» uansett databasens utgangstilstand, ikke bare rett
 etter en nullstilling.
 
+## Oppskrifter med åpne datahull hoppes over (ADR 0190, #742)
+
+En oppskrift på allowlisten skrives bare når den er publiseringsklar, målt med samme regel og data som «Gjør
+synlig». Mangler den data, eller bruker den en oppskrift som gjør det, hoppes den over, og loggen og Step Summary
+sier hvorfor. Hull som er godkjent som «ikke aktuelt», stopper ikke. Er oppskriften alt synlig, blir versjonen som
+vises, stående.
+
+Målingen leser avklaringer, lån og priser fra databasen, også i dry-run. Uten nøklene måles hullene bare mot filene
+i repoet, og nesten alt ser da ut til å mangle data. Kan databasen ikke leses i en ekte kjøring, hoppes
+oppskriftene over i stedet for å vises.
+
+**Nullstilling:** `reset-and-seed-dev-corpus.yml` tømmer katalogen før seeden kjører. Da finnes det ingen synlig
+versjon å beholde, og oppskriftene med åpne hull blir borte til hullene er fylt. Se lista i en dry-run først.
+
 ## Hva seeden IKKE skriver (bevisst)
 
 - **Oppskriftsskår** persisteres ikke (`recipes.scores` settes til `[]`). Skårene re-beregnes
