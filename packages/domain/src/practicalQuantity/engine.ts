@@ -107,7 +107,7 @@ const byCost = (a: QuantityCandidate, b: QuantityCandidate): number => {
 
 /** Praktiske mengder innenfor toleransen, den beste først. Alltid minst én når linjen har mengde. */
 function ranked(line: PracticalLine, scale: number): QuantityCandidate[] {
-  const all = quantityCandidates(line, scale);
+  const all = quantityCandidates(line, scale).filter((option) => keepsRange(line, scale, option));
   const { rule } = line;
   const allowed = all
     .filter((option) => isWithin(rule, option))
@@ -160,6 +160,14 @@ function lowerBound(
   )[0];
   return (best ?? nearest)?.quantity;
 }
+
+/** Et intervall i volum vises bare i antall når begge endene kan det. Ellers ville «60–120 ml løk» blitt «½ løk». */
+const keepsRange = (line: PracticalLine, scale: number, option: QuantityCandidate): boolean =>
+  line.displayQuantityMin === undefined ||
+  line.displayUnit === "stk" ||
+  option.unit !== "stk" ||
+  option.pack !== undefined ||
+  lowerBound(line, scale, option) !== undefined;
 
 /** Kildens mengde ganget med skalaen. */
 function plainQuantity(

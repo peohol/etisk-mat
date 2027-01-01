@@ -319,6 +319,15 @@ describe("grønnsaker kilden måler i volum", () => {
     expect(chosen(squash, 2).factor).toBeCloseTo((3 * 285) / (2 * 711 * 0.55), 6);
   });
 
+  it("beholder intervallet i volum når nedre verdi er for liten til å telles", () => {
+    // 120 ml × 0,55 ÷ 160 er 0,41 løk, men 60 ml er bare 0,21.
+    const onion = volume(120, {}, { displayQuantityMin: 60, gramPerPiece: 160 });
+    expect(amount(onion, 1)).toBe("60–120 ml");
+    expect(amount(onion, 2)).toBe("120–250 ml");
+    // Til fire ganger så mange er det 0,83 og 1,65 løk, og begge endene kan telles.
+    expect(amount(onion, 4)).toBe("0.75–1.5 stk");
+  });
+
   it("gjør det samme når kilden oppgir milliliter selv", () => {
     expect(amount(volume(700, {}, { isMetricInSource: true }), 1)).toBe("1.5 stk");
   });
