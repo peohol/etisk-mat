@@ -111,13 +111,13 @@ bønner og ris med svarte bønner.
 | Rett | Mangler | Legg til | kcal | Kroner | Dyrevelferd | Etikk |
 |---|---|---|---:|---:|---:|---:|
 | Italiensk kyllinggryte | mettende | ris | 557 (368) | 63 (62) | 72 (59) | 65 (61) |
-| Lysing med urter | mettende | poteter | 437 (301) | 85 (79) | 85 (79) | 78 (73) |
+| Lysing med urter | mettende | poteter | 437 (301) | 85 (79) | 85 (78) | 78 (73) |
 | Rød linsesuppe | mettende | brød | 442 (238) | 13 (7) | 100 (100) | 82 (83) |
-| Frikadeller | mettende, grønnsaker | poteter, råkost | 539 (378) | 50 (42) | 72 (62) | 64 (50) |
+| Frikadeller | mettende, grønnsaker | poteter, råkost | 539 (378) | 50 (42) | 72 (61) | 64 (50) |
 | Sprø laks med panko | mettende, grønnsaker | poteter, råkost | 670 (509) | 72 (63) | 62 (52) | 64 (51) |
 | Frittata med asparges | mer mettende, grønnsaker | brød, råkost | 554 (325) | 44 (35) | 86 (77) | 74 (67) |
-| Laks med chilisaus og ris | grønnsaker (63 g) | råkost | 628 (603) | 47 (44) | 72 (71) | 66 (62) |
-| Spagetti med laks | grønnsaker (22 g) | råkost | 673 (648) | 42 (39) | 71 (70) | 65 (61) |
+| Laks med chilisaus og ris | grønnsaker (63 g) | råkost | 628 (603) | 47 (44) | 72 (70) | 66 (62) |
+| Spagetti med laks | grønnsaker (22 g) | råkost | 673 (648) | 42 (39) | 71 (69) | 65 (61) |
 | Koshary | grønnsaker (50 g) | råkost | 464 (439) | 13 (10) | 100 (100) | 84 (82) |
 | Ris med tofu | grønnsaker (0 g) | råkost | 589 (564) | 29 (26) | 100 (100) | 75 (71) |
 | Falafel | grønnsaker (29 g) | råkost | 567 (542) | 19 (17) | 100 (100) | 84 (82) |
