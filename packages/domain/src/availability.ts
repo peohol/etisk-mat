@@ -2,13 +2,14 @@ import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
 
 /**
- * Er varen å få i vanlige norske butikker? Et krav for å komme inn i katalogen, ikke en skår (ADR 20270102-vftf).
+ * Er varen lett å få i Norge? Et krav for å komme inn i katalogen, ikke en skår (ADR 20270102-vftf).
  * Registeret ligger i `data/availability/ingredients.json` og eies av Kunnskap. Rene regler, ingen oppslag.
  */
 
 export const AvailabilityClass = z.enum([
   "common", // vanlig dagligvare
   "larger_stores", // større dagligvarebutikker
+  "vinmonopolet", // vin, sherry og annet som bare selges på Vinmonopolet
   "specialty", // hovedsakelig spesialbutikk, grossist eller restsalg
   "hard_to_find", // svært vanskelig å få
   "unknown", // ikke avklart. Aldri det samme som utilgjengelig.
@@ -18,6 +19,7 @@ export type AvailabilityClass = z.infer<typeof AvailabilityClass>;
 export const AVAILABILITY_LABELS_NB: Readonly<Record<AvailabilityClass, string>> = {
   common: "vanlig i dagligvarebutikker",
   larger_stores: "å få i større dagligvarebutikker",
+  vinmonopolet: "å få på Vinmonopolet",
   specialty: "hovedsakelig å få i spesialbutikker",
   hard_to_find: "svært vanskelig å få i Norge",
   unknown: "ikke avklart",
@@ -165,8 +167,13 @@ export function withAvailabilityEntry(
   };
 }
 
-const isEasyToGet = (found: AvailabilityClass): boolean =>
-  found === "common" || found === "larger_stores";
+/** Klassene som godkjennes. Vinmonopolet regnes som lett å få (repo-eier 2.1.2027). */
+const EASY_TO_GET: ReadonlySet<AvailabilityClass> = new Set([
+  "common",
+  "larger_stores",
+  "vinmonopolet",
+]);
+const isEasyToGet = (found: AvailabilityClass): boolean => EASY_TO_GET.has(found);
 
 const wordsOf = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 

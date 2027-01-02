@@ -971,15 +971,18 @@
     },
     {
       "ingredientId": "ing-hvitvin",
-      "class": "unknown",
+      "class": "vinmonopolet",
       "basis": {
-        "checkedAt": "2027-01-02T14:10:00.000Z",
-        "sourceId": "src-kassalapp",
-        "searchTerms": [],
+        "checkedAt": "2027-01-02T18:45:04.000Z",
+        "sourceId": "src-admin-manual-entry",
+        "searchTerms": [
+          "hvitvin",
+          "tørr hvitvin"
+        ],
         "chains": [],
-        "note": "Vin selges på Vinmonopolet, ikke i dagligvarebutikken. Om det er lett nok å få, er ikke avgjort."
+        "note": "Selges på Vinmonopolet. Repo-eier har avgjort at Vinmonopolet regnes som lett å få (2.1.2027)."
       },
-      "confidence": 0.5
+      "confidence": 0.9
     },
     {
       "ingredientId": "ing-ingefaer",
@@ -7475,15 +7478,18 @@
     },
     {
       "ingredientId": "ing-rodvin",
-      "class": "unknown",
+      "class": "vinmonopolet",
       "basis": {
-        "checkedAt": "2027-01-02T14:10:00.000Z",
-        "sourceId": "src-kassalapp",
-        "searchTerms": [],
+        "checkedAt": "2027-01-02T18:45:04.000Z",
+        "sourceId": "src-admin-manual-entry",
+        "searchTerms": [
+          "rødvin",
+          "tørr rødvin"
+        ],
         "chains": [],
-        "note": "Vin selges på Vinmonopolet, ikke i dagligvarebutikken. Om det er lett nok å få, er ikke avgjort."
+        "note": "Selges på Vinmonopolet. Repo-eier har avgjort at Vinmonopolet regnes som lett å få (2.1.2027)."
       },
-      "confidence": 0.5
+      "confidence": 0.9
     },
     {
       "ingredientId": "ing-rokt-laks",
@@ -7778,15 +7784,18 @@
     },
     {
       "ingredientId": "ing-sherry",
-      "class": "unknown",
+      "class": "vinmonopolet",
       "basis": {
-        "checkedAt": "2027-01-02T14:10:00.000Z",
-        "sourceId": "src-kassalapp",
-        "searchTerms": [],
+        "checkedAt": "2027-01-02T18:45:04.000Z",
+        "sourceId": "src-admin-manual-entry",
+        "searchTerms": [
+          "sherry",
+          "tørr sherry"
+        ],
         "chains": [],
-        "note": "Sherry selges på Vinmonopolet, ikke i dagligvarebutikken. Om det er lett nok å få, er ikke avgjort."
+        "note": "Selges på Vinmonopolet. Repo-eier har avgjort at Vinmonopolet regnes som lett å få (2.1.2027)."
       },
-      "confidence": 0.5
+      "confidence": 0.9
     },
     {
       "ingredientId": "ing-sitronpepper",
