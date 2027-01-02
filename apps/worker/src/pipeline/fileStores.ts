@@ -131,6 +131,14 @@ export async function listCandidates(baseDir: string): Promise<RecipeCandidate[]
 }
 
 /** Sporet av ett modellsteg, eller `undefined` når det ikke er lagret (de eldste kjøringene). */
+export async function listRejectedCandidates(baseDir: string): Promise<RejectedCandidate[]> {
+  const rejected: RejectedCandidate[] = [];
+  for (const file of await listJsonFiles(path.join(baseDir, "rejected"))) {
+    rejected.push(validateOrThrow(RejectedCandidate, await readJson(file), "RejectedCandidate"));
+  }
+  return rejected;
+}
+
 export async function loadRun(baseDir: string, id: string): Promise<ProvenanceRun | undefined> {
   assertSafePathSegment(id, "runId");
   const file = path.join(baseDir, "runs", `${id}.json`);
@@ -540,6 +548,21 @@ export async function appendToLiveCatalogAllowlist(
   baseDir: string,
   recipeId: string,
 ): Promise<void> {
+  await updateLiveCatalogAllowlist(baseDir, (ids) => ids.add(recipeId));
+}
+
+/** Tar en oppskrift ut av lista, så ingen kjøring kan gjøre den synlig igjen. */
+export async function removeFromLiveCatalogAllowlist(
+  baseDir: string,
+  recipeId: string,
+): Promise<void> {
+  await updateLiveCatalogAllowlist(baseDir, (ids) => ids.delete(recipeId));
+}
+
+async function updateLiveCatalogAllowlist(
+  baseDir: string,
+  change: (ids: Set<string>) => void,
+): Promise<void> {
   const file = path.join(baseDir, LIVE_CATALOG_ALLOWLIST_FILE);
   let description = DEFAULT_ALLOWLIST_DESCRIPTION;
   const ids = new Set<string>();
@@ -550,8 +573,9 @@ export async function appendToLiveCatalogAllowlist(
       for (const id of raw.recipeIds) if (typeof id === "string") ids.add(id);
     }
   }
-  if (ids.has(recipeId)) return;
-  ids.add(recipeId);
+  const before = ids.size;
+  change(ids);
+  if (ids.size === before) return;
   await writeJson(file, {
     description,
     recipeIds: [...ids].sort(),
@@ -698,17 +722,11 @@ export function createFilePipelineStores(
       },
     },
     rejected: {
-      existsByFingerprint: async (fingerprint) => {
-        for (const file of await listJsonFiles(path.join(baseDir, "rejected"))) {
-          const rejected = validateOrThrow(
-            RejectedCandidate,
-            await readJson(file),
-            "RejectedCandidate",
-          );
-          if (rejected.fingerprint === fingerprint) return true;
-        }
-        return false;
-      },
+      existsByFingerprint: async (fingerprint) =>
+        (await listRejectedCandidates(baseDir)).some(
+          (rejected) => rejected.fingerprint === fingerprint,
+        ),
+      list: () => listRejectedCandidates(baseDir),
       save: async (rejected) => {
         await writeJson(path.join(baseDir, "rejected", `${rejected.id}.json`), rejected);
       },
@@ -822,9 +840,16 @@ export function createFilePipelineStores(
       findComparableRecipes: async (): Promise<RecipeDedupExistingRecipe[]> => {
         // Alle er med, uten tak: en oppskrift som utelates, kan ikke bli funnet som duplikat. 51 oppskrifter er 15 000
         // tegn. Blir det for mye, må et forfilter sortere etter likhet, aldri etter filnavn.
-        // Kandidatens egen oppskrift finnes alt når kilden er hentet på nytt, og er ikke en annen rett.
+        // Kandidatens egen oppskrift finnes alt når kilden er hentet på nytt, og er ikke en annen rett. En oppskrift som
+        // er tatt ut av bruk, skal kunne erstattes av en bedre på samme rett.
+        const withdrawn = new Set(
+          (await listCandidates(baseDir))
+            .filter(({ status }) => status === "rejected")
+            .map(({ id }) => id),
+        );
         const imported = (await listImportedRecipes(baseDir)).filter(
-          (entry) => entry.candidateId !== options.excludeCandidateId,
+          ({ candidateId }) =>
+            candidateId !== options.excludeCandidateId && !withdrawn.has(candidateId),
         );
         return imported.map((entry) => ({
           recipeId: entry.recipe.id,

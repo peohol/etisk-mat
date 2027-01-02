@@ -16,6 +16,7 @@
 //                         web legger dem på oppskriftene den leser derfra.
 //   - recipePortions:     kildens ord om porsjonene og vurderingen av dem, på samme måte (ADR 20270101-h4x4).
 //   - recipeStepFlows:    rekkefølgen i stegene, med teksten den gjelder (ADR 20270101-6wx4).
+//   - withdrawnRecipes:   adressen til oppskriftene som er tatt ut av bruk, så de skjules (ADR 20270102-vftf).
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
 // `pnpm --filter @etisk-mat/web sync:reference` (eller `pnpm sync:reference` fra repo-roten), og commit
@@ -80,6 +81,7 @@ const reviewable = [];
 const recipeCategories = {};
 const recipePortions = {};
 const recipeStepFlows = {};
+const withdrawnRecipes = {};
 
 /** Samme form som `flowSheetOf` i packages/domain, som en test sammenligner med. */
 function stepFlowSheet(steps) {
@@ -97,6 +99,10 @@ function stepFlowSheet(steps) {
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
+  if (statusByCandidateId.get(raw.candidateId) === "rejected") {
+    withdrawnRecipes[recipe.id] = recipe.slug;
+    continue;
+  }
   if (recipe.categories) recipeCategories[recipe.id] = recipe.categories;
   if (recipe.portions) recipePortions[recipe.id] = recipe.portions;
   const sheet = stepFlowSheet(recipe.structuredSteps ?? []);
@@ -138,6 +144,7 @@ writeFileSync(
       recipeCategories,
       recipePortions,
       recipeStepFlows,
+      withdrawnRecipes,
     },
     null,
     2,

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSourceUrlKey, normalizeTitleKey } from "./candidateFingerprint";
+import {
+  haveSameIngredientLines,
+  normalizeSourceUrlKey,
+  normalizeTitleKey,
+} from "./candidateFingerprint";
+import { findRejectedWithSameContent, RejectedCandidate } from "./recipeCandidate";
 import { RecipeDedupDecision } from "./recipeDedup";
 
 describe("candidateFingerprint", () => {
@@ -63,5 +68,50 @@ describe("RecipeDedupDecision", () => {
       }).success,
     ).toBe(false);
     expect(RecipeDedupDecision.safeParse({ ...base, decision: "unique" }).success).toBe(true);
+  });
+});
+
+describe("den samme oppskriften under et annet navn (ADR 20270102-vftf)", () => {
+  const omelette = [
+    "2 eggs, room temperature and beaten",
+    "1 cup grated Monterey Jack cheese",
+    "2 ½ slices pepper jack cheese, diced",
+    "Butter",
+  ];
+  const rejected = (reason: string, sourceIngredientLines?: string[]) =>
+    RejectedCandidate.parse({
+      id: "r",
+      fingerprint: "url:en.wikibooks.org/wiki/cookbook:cheese_omelette",
+      reason,
+      ...(sourceIngredientLines ? { sourceIngredientLines } : {}),
+      rejectedAt: "2027-01-02T12:00:00.000Z",
+    });
+
+  it("kjenner igjen lista i en annen rekkefølge og med små endringer i ordlyden", () => {
+    const reworded = [
+      "Butter",
+      "2 eggs (room temperature), beaten",
+      "1 cup grated Monterey Jack",
+      "2 ½ slices Pepper Jack cheese, finely diced",
+    ];
+    expect(haveSameIngredientLines(omelette, reworded)).toBe(true);
+    expect(findRejectedWithSameContent(reworded, [rejected("withdrawn", omelette)])).toBeDefined();
+  });
+
+  it("slipper gjennom en vanlig oppskrift på den samme retten", () => {
+    const ordinary = ["3 eggs", "40 g grated mild cheese", "1 tablespoon of butter", "salt"];
+    expect(findRejectedWithSameContent(ordinary, [rejected("withdrawn", omelette)])).toBe(
+      undefined,
+    );
+    expect(haveSameIngredientLines([], [])).toBe(false);
+  });
+
+  it("gjelder bare når det var innholdet som ble forkastet, og linjene er kjent", () => {
+    expect(
+      findRejectedWithSameContent(omelette, [
+        rejected("not_a_recipe", omelette),
+        rejected("withdrawn"),
+      ]),
+    ).toBeUndefined();
   });
 });

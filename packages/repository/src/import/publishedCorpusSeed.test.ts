@@ -319,6 +319,20 @@ describe("seedPublishedCorpus (in-memory)", () => {
     expect(await repos.recipes.list()).toEqual(approved);
   });
 
+  it("beholder raden til en oppskrift som er tatt ut av bruk (ADR 20270102-vftf)", async () => {
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    await seedPublishedCorpus(repos, {
+      raw: rawCorpus(),
+      mapId,
+      allowlist: new Set(["recipe-demo"]),
+    });
+    const raw = { ...rawCorpus(), withdrawnRecipeIds: new Set(["recipe-demo"]) };
+    const result = await seedPublishedCorpus(repos, { raw, mapId, allowlist: new Set() });
+    expect(result.recipesRemoved).toBe(0);
+    expect(await repos.recipes.list()).toHaveLength(1);
+  });
+
   it("ADR 0157: uten allowlist rører seeden ikke eksisterende rader (additiv)", async () => {
     const repos = makeRepos();
     const mapId = createFixtureIdToUuidMapper();

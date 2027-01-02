@@ -25,6 +25,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Nå
 
+- [ ] Tilgjengelighet i norske butikker som krav for oppskrifter (Peder 2.1.2027,
+      [#1147](https://github.com/peohol/etisk-mat/issues/1147), høy, ADR 20270102-vftf):
+  - [x] Osteomeletten er tatt ut av bruk og kommer ikke inn igjen. Historikken og analysedataene er beholdt.
+  - [ ] Norske tilpasninger av kilden, også i beregninger og visning.
+  - [ ] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen.
+  - [ ] Alle oppskrifter gjennomgått (Kunnskap, [#1148](https://github.com/peohol/etisk-mat/issues/1148)).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
@@ -245,8 +251,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       kilden, står den tom.
 - [x] Mengder kilden ikke oppgir, er rettet i ti eldre oppskrifter
       ([#695](https://github.com/peohol/etisk-mat/issues/695)). Tre varer mangler kildebelagt vekt for
-      målet kilden bruker (helt brød, bunt persille og hakket fersk tomat). Cheddar i osteomelett står som
-      gulost og byttes når cheddar har miljøtall.
+      målet kilden bruker (helt brød, bunt persille og hakket fersk tomat).
 - [x] Forny 76 gamle priser og fyll ti prishull med prisdato og merket hel eller renset
       ([#702](https://github.com/peohol/etisk-mat/issues/702)). Fasiten for tzatziki, gresk salat og
       speilegg er regnet på nytt med de nye prisene.

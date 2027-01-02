@@ -111,6 +111,7 @@ import {
   unionIngredientWelfareSources,
   ingredientIdForCondition,
   stepQuantityProblems,
+  findRejectedWithSameContent,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
@@ -172,6 +173,8 @@ export interface CandidateStorePort {
 /** Port mot forkastningsarkivet (ADR 0052 steg 11). */
 export interface RejectedCandidateStorePort {
   existsByFingerprint(fingerprint: string): Promise<boolean>;
+  /** Alle forkastede, så den samme oppskriften kjennes igjen fra en annen side. Valgfri: smale tester har den ikke. */
+  list?(): Promise<RejectedCandidate[]>;
   save(rejected: RejectedCandidate): Promise<void>;
 }
 
@@ -513,7 +516,9 @@ export async function advanceCandidate(
     // Gjelder til kjøringen er ferdig, også når oppskriften blir holdt tilbake underveis.
     ...(keepsCatalogPlacement && to !== "published" ? { keepsCatalogPlacement } : {}),
     // Fra nå av lages en ny versjon, og det som ble besluttet om den forrige, gjelder ikke den (#794).
-    ...(candidate.status === "published" ? { reworkStartedAt: changedAt } : {}),
+    ...(candidate.status === "published" && to !== "rejected"
+      ? { reworkStartedAt: changedAt }
+      : {}),
     ...changes,
     status: to,
     statusChangedAt: changedAt,
@@ -692,6 +697,43 @@ export async function runExtractStep(
     );
     return { candidate: halted, run: extraction.run, outcome: "halted" };
   }
+  // En oppskrift vi har forkastet, kommer ikke inn igjen under et annet navn eller fra en annen side. En ferdig
+  // oppskrift som leses på nytt, er alt vurdert.
+  const sameContent =
+    candidate.sourceRefetchedAt === undefined
+      ? findRejectedWithSameContent(
+          extraction.data.ingredientLines,
+          (await stores.rejected.list?.()) ?? [],
+        )
+      : undefined;
+  if (sameContent) {
+    await stores.rejected.save(
+      validateOrThrow(
+        RejectedCandidate,
+        {
+          id: createIdOf(stores)(),
+          candidateId: candidate.id,
+          fingerprint: candidate.fingerprint,
+          sourceUrl: candidate.sourceUrl,
+          reason: "previously_rejected",
+          notes: `Samme oppskrift som ${sameContent.sourceUrl ?? sameContent.fingerprint}, som er forkastet: ${sameContent.notes ?? sameContent.reason}`,
+          rejectedAt: nowOf(stores)().toISOString(),
+        },
+        "RejectedCandidate",
+      ),
+    );
+    return {
+      candidate: await advanceCandidate(
+        candidate,
+        "rejected",
+        { provenanceRunIds: [...candidate.provenanceRunIds, extraction.run.id] },
+        stores,
+      ),
+      run: extraction.run,
+      outcome: "rejected",
+      data: extraction.data,
+    };
+  }
   const advanced = await advanceCandidate(
     candidate,
     "extracted",
@@ -797,6 +839,18 @@ export async function runStandardizeStep(
     const halted = await haltCandidate(
       candidate,
       standardization.run.errors.join("; ") || "Standardisering validerte ikke.",
+      stores,
+    );
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // En id som alt er i bruk, ville overskrevet den andre oppskriften. Det gjelder også oppskrifter som er tatt ut.
+  if (
+    candidate.recipeId === undefined &&
+    (await stores.corpus.getRecipeById?.(standardization.data.id)) !== undefined
+  ) {
+    const halted = await haltCandidate(
+      candidate,
+      `Id-en ${standardization.data.id} er brukt av en annen oppskrift. Gi retten en mer beskrivende tittel, og bruk den i "id", "slug" og "title".`,
       stores,
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };

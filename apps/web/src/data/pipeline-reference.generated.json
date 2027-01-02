@@ -995,7 +995,6 @@
     "ing-mvt-estragon",
     "ing-mvt-feta",
     "ing-mvt-ghee",
-    "ing-mvt-gulost",
     "ing-mvt-gulrot",
     "ing-mvt-gurkemeie",
     "ing-mvt-havregryn",
@@ -1554,17 +1553,6 @@
         "suppe"
       ]
     },
-    "recipe-osteomelett": {
-      "meals": [
-        "frokost",
-        "lunsj",
-        "kveldsmat"
-      ],
-      "servingRoles": [
-        "hovedrett"
-      ],
-      "dishTypes": []
-    },
     "recipe-ovnsbakt-kveite-med-sitron-og-timian": {
       "meals": [
         "middag"
@@ -1804,17 +1792,6 @@
       ],
       "dishTypes": [
         "ovnsrett"
-      ]
-    },
-    "recipe-stekt-ris": {
-      "meals": [
-        "middag"
-      ],
-      "servingRoles": [
-        "hovedrett"
-      ],
-      "dishTypes": [
-        "risrett"
       ]
     },
     "recipe-sursot-fiskeform-med-paprika-og-tomat": {
@@ -2937,35 +2914,6 @@
         }
       ]
     },
-    "recipe-osteomelett": {
-      "source": {},
-      "review": {
-        "servings": 2,
-        "reason": "Ca. 420 kcal og 140 g per halve omelett. Med tykkere osteskiver opp mot 500 kcal.",
-        "certainty": "middels",
-        "weighedAs": [
-          "omelett"
-        ],
-        "cookedGrams": {
-          "low": 255,
-          "high": 295,
-          "basis": "Ca. 305 g råvarer. Litt vann fordamper ved steking."
-        },
-        "reference": "portion-reference@1.0.0"
-      },
-      "completeFor": [
-        "frokost",
-        "lunsj",
-        "kveldsmat"
-      ],
-      "servedWith": [
-        {
-          "side": "brod",
-          "grams": 40,
-          "inSource": false
-        }
-      ]
-    },
     "recipe-ovnsbakt-kveite-med-sitron-og-timian": {
       "source": {
         "text": "Servings = 16 ounces (5 servings)",
@@ -3577,11 +3525,6 @@
           "alternative": true
         }
       ]
-    },
-    "recipe-stekt-ris": {
-      "source": {
-        "servings": 4
-      }
     },
     "recipe-sursot-fiskeform-med-paprika-og-tomat": {
       "source": {},
@@ -7404,5 +7347,9 @@
         "flexible": false
       }
     ]
+  },
+  "withdrawnRecipes": {
+    "recipe-osteomelett": "osteomelett",
+    "recipe-stekt-ris": "stekt-ris"
   }
 }

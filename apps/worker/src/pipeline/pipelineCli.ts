@@ -748,6 +748,14 @@ export async function handleSubmit(
     if (result.run) await saveRun(baseDir, result.run);
     // Nødutgang (ADR 0134): råkilden er ikke en oppskrift → kandidaten er forkastet og arkivert.
     // Det er et FORVENTET utfall (ikke en feil å rette/forsøke på nytt), så meld det som ok.
+    if (result.outcome === "rejected" && result.data) {
+      return {
+        ok: true,
+        message:
+          `FORKASTET: den samme oppskriften er forkastet før, fra en annen side.\n` +
+          `  Kandidat ${candidateId} er arkivert (reason: previously_rejected). Ingen videre handling.`,
+      };
+    }
     if (result.outcome === "rejected") {
       return {
         ok: true,

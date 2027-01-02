@@ -55,3 +55,34 @@ export function normalizeTitleKey(title: string): string {
     .replace(/\s+/g, " ");
   return `tittel:${normalized}`;
 }
+
+/** Andelen ord og tall to ingredienslister må ha felles for å regnes som den samme oppskriften. */
+const SAME_LINES_SHARE = 0.8;
+
+/** Hvor mange ganger hvert ord og tall står i linjene. Rekkefølgen og tegnsettingen betyr ikke noe. */
+function countWords(lines: readonly string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const word of lines
+    .join(" ")
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu) ?? []) {
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Er dette den samme ingredienslista, med små endringer i ordlyden? Mengdene teller med, så to ulike oppskrifter på den
+ * samme retten regnes ikke som like.
+ */
+export function haveSameIngredientLines(a: readonly string[], b: readonly string[]): boolean {
+  const [left, right] = [countWords(a), countWords(b)];
+  let shared = 0;
+  let total = 0;
+  for (const word of new Set([...left.keys(), ...right.keys()])) {
+    const [inLeft, inRight] = [left.get(word) ?? 0, right.get(word) ?? 0];
+    shared += Math.min(inLeft, inRight);
+    total += Math.max(inLeft, inRight);
+  }
+  return total > 0 && shared / total >= SAME_LINES_SHARE;
+}

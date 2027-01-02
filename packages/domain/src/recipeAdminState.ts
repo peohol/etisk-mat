@@ -64,15 +64,17 @@ export type RecipeVisibilityAuditEntry = z.infer<typeof RecipeVisibilityAuditEnt
 export interface RecipeVisibilityIndex {
   /** Når hver skjulte oppskrift ble skjult, per slug. */
   hidden: ReadonlyMap<string, string>;
+  /** Borte for alle: slettet av redaktøren, eller tatt ut av bruk i oppskriftsfilene (ADR 20270102-vftf). */
   deleted: ReadonlySet<string>;
 }
 
-/** Bygger et oppslag (skjult/slettet) fra overleggene. Ren funksjon. */
+/** Bygger et oppslag fra overleggene og oppskriftene som er tatt ut av bruk. Ren funksjon. */
 export function buildRecipeVisibilityIndex(
   states: readonly RecipeAdminState[],
+  withdrawnSlugs: Iterable<string> = [],
 ): RecipeVisibilityIndex {
   const hidden = new Map<string, string>();
-  const deleted = new Set<string>();
+  const deleted = new Set<string>(withdrawnSlugs);
   for (const state of states) {
     if (state.state === "deleted") deleted.add(state.recipeSlug);
     else hidden.set(state.recipeSlug, state.updatedAt);

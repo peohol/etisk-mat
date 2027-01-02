@@ -9,6 +9,7 @@ import {
   isRecipeSlugVisible,
   type RecipeVisibilityIndex,
 } from "@etisk-mat/domain";
+import { loadPipelineReference } from "@/data/pipeline-reference";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { publishedRecipeViews, type RecipeView } from "@/lib/recipe-data";
 import { toRecipeListItem } from "@/lib/search-data";
@@ -18,9 +19,12 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
 export { isRecipeSlugVisible };
 export type { RecipeVisibilityIndex };
 
-/** Skjul/slett-overlegget for oppskrifter. Tomt (alt synlig) når Supabase ikke er konfigurert. */
+/** Hva som er skjult, slettet eller tatt ut av bruk. Uten Supabase gjelder bare det siste. */
 export async function loadRecipeVisibility(): Promise<RecipeVisibilityIndex> {
-  return buildRecipeVisibilityIndex(await loadRecipeAdminStates());
+  return buildRecipeVisibilityIndex(
+    await loadRecipeAdminStates(),
+    loadPipelineReference().withdrawnRecipes.values(),
+  );
 }
 
 /** Synlige oppskrifts-visninger: publiserte (inkl. godkjente) minus skjulte/slettede. */

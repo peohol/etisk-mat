@@ -93,6 +93,8 @@ export interface RawPipelineCorpus {
   ingredientDrafts: unknown[];
   /** Oppskrifter siste kjøring holdt tilbake eller ikke er ferdig med (utledet av kandidatene). */
   heldRecipeIds?: ReadonlySet<string>;
+  /** Oppskrifter som er tatt ut av bruk. Nettstedet skjuler dem, og raden blir stående som historikk. */
+  withdrawnRecipeIds?: ReadonlySet<string>;
 }
 
 function readJsonDir(dir: string): unknown[] {
@@ -126,7 +128,17 @@ export function loadPipelineCorpus(pipelineDir: string = defaultPipelineDir()): 
     const parsed = RecipeCandidate.safeParse(raw);
     return parsed.success ? [parsed.data] : [];
   });
-  return { recipes, ingredientDrafts, heldRecipeIds: heldRecipeIds(candidates) };
+  const withdrawnRecipeIds = new Set(
+    candidates.flatMap(({ status, recipeId }) =>
+      status === "rejected" && recipeId !== undefined ? [recipeId] : [],
+    ),
+  );
+  return {
+    recipes,
+    ingredientDrafts,
+    heldRecipeIds: heldRecipeIds(candidates),
+    withdrawnRecipeIds,
+  };
 }
 
 /** Grunnlaget for `catalogReadiness`. Ugyldige oppskriftsfiler hoppes over. */
@@ -459,8 +471,9 @@ export async function seedPublishedCorpus(
   let recipesRemoved = 0;
   if (options.allowlist !== undefined) {
     //    En oppskrift på listen slettes ikke, heller ikke når siste versjon er holdt tilbake eller venter på en
-    //    underoppskrift (#775): da står versjonen som alt er godkjent, urørt.
-    const keepIds = new Set([...options.allowlist].map(mapId));
+    //    underoppskrift (#775): da står versjonen som alt er godkjent, urørt. En oppskrift som er tatt ut av bruk,
+    //    beholder raden som historikk (ADR 20270102-vftf).
+    const keepIds = new Set([...options.allowlist, ...(raw.withdrawnRecipeIds ?? [])].map(mapId));
     const existingRecipes = await repositories.recipes.list();
     for (const existing of existingRecipes) {
       if (!keepIds.has(existing.id)) {
