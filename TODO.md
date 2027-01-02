@@ -33,7 +33,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [ ] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen.
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
-  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Gjenstår: feltet `replaces`, data for sennepsfrø og rødbete, og innsending.
+  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Gjenstår: innsending, og data for sennepsfrø og rødbete (#1163).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
