@@ -1,5 +1,5 @@
 import { ENVIRONMENT_SUBSCORE_WEIGHTS } from "@etisk-mat/scoring";
-import type { StudyBasis, StudyDish, StudyLine } from "./basis";
+import type { StudyBasis, StudyDish, StudyLine, StudyUnit } from "./basis";
 import {
   BASIS_LABELS,
   SUBSCORE_KEYS,
@@ -22,6 +22,7 @@ import {
   type Transform,
 } from "./model";
 import type { References } from "./references";
+import { WORLD_DIET } from "./world-diet";
 
 /* Simuleringene i revisjonen av miljøskåringen (docs/scoring/miljorevisjon/plan.md). Ren logikk: tilfeldige menyer bruker
    et fast frø, så samme grunnlag alltid gir samme tall. */
@@ -331,7 +332,6 @@ export function overturnedPairs(study: Study, method: Method) {
 
 const WEEKS = 2000;
 const DAYS = 7;
-const DINNER_KCAL = 600;
 
 /** Mulberry32. Fast frø, så menyene er de samme hver gang. */
 function seeded(seed: number): () => number {
@@ -344,39 +344,57 @@ function seeded(seed: number): () => number {
   };
 }
 
-export interface MenuFit {
-  /** Uker med 600 kcal hver kveld. */
-  equalEnergy: number;
-  /** De av dem som ligger innen 10 % av medianen for både protein og fiber. */
-  equalNutrition: number;
-  /** Uker der porsjonene står slik de er i oppskriftene. */
-  asWritten: number;
-  /** Så mye lavere belastning enn snittet har tidelen av ukene med best skår, med 600 kcal hver kveld. */
+/**
+ * Hva som er likt hver kveld når retter settes sammen til uker. Lik energi gir metoder med energi i nevneren en fordel, og
+ * lik vekt gir dem som deler på kilo en fordel, så de må ses samlet.
+ */
+export const SAME_EVERY_DAY = {
+  energy: "Lik energi",
+  asWritten: "Porsjonene som de står",
+  both: "Halvt energi, halvt vekt",
+  weight: "Lik vekt",
+} as const;
+export type SameEveryDay = keyof typeof SAME_EVERY_DAY;
+const SAME_KEYS = Object.keys(SAME_EVERY_DAY) as SameEveryDay[];
+
+interface Fit {
+  /** Hvor godt snittet av skårene rangerer ukene (1 = lavest belastning øverst, hele veien). */
+  rank: number;
+  /** Så mye lavere belastning enn snittet har tidelen av ukene med best skår. */
   saving: number;
 }
+export interface MenuFit extends Record<SameEveryDay, Fit> {
+  /** Ukene med lik energi som også ligger innen 10 % av medianen for protein og fiber. */
+  equalNutrition: number;
+}
 
-/** Hvor godt snittet av skårene følger ukens belastning (1 = samme rekkefølge, lavest belastning øverst). */
-export function menuFit(
-  study: Study,
-  methods: readonly Method[],
-): { fits: MenuFit[]; bestSaving: number; similarWeeks: number; dinners: number } {
+/** Hvor godt snittet av skårene følger belastningen i tilfeldige uker. */
+export function menuFit(study: Study, methods: readonly Method[]) {
   const pool = study.all.filter(({ mainDish }) => mainDish);
   const meals = pool.map((dish) => {
     const meal = study.mealOf(dish);
-    const { megacalories } = amountsOf(meal, study.ingredients);
+    const { megacalories, rawKg } = amountsOf(meal, study.ingredients);
     const content = (unit: string) =>
       meal.lines.reduce(
         (total, { ingredientId, grams }) =>
           total + (grams / 100) * (study.ingredients[ingredientId]!.per100g[unit] ?? 0),
         0,
       );
-    const people = (megacalories * 1000) / DINNER_KCAL;
+    /** Hvor mange kvelder oppskriften rekker til. Bare forholdet mellom rettene betyr noe, ikke enheten. */
+    const evenings: Record<SameEveryDay, number> = {
+      energy: megacalories,
+      asWritten: meal.servings,
+      both: (megacalories * 1000) / WORLD_DIET.kcal + (rawKg * 1000) / WORLD_DIET.grams,
+      weight: rawKg,
+    };
     const index = burdenIndex(burdensOf(meal, study.ingredients), study.references.perKg);
     return {
-      scaled: index / people,
-      asWritten: index / meal.servings,
-      protein: content("g_protein") / people,
-      fiber: content("g_fiber") / people,
+      loads: Object.fromEntries(SAME_KEYS.map((same) => [same, index / evenings[same]])) as Record<
+        SameEveryDay,
+        number
+      >,
+      protein: content("g_protein") / megacalories,
+      fiber: content("g_fiber") / megacalories,
       scores: methods.map((method) => method.score(meal).value),
     };
   });
@@ -388,39 +406,60 @@ export function menuFit(
       () => meals[left.splice(Math.floor(random() * left.length), 1)[0]!]!,
     );
   });
-  const total = (week: (typeof weeks)[number], of: (meal: (typeof meals)[number]) => number) =>
+  type Meal = (typeof meals)[number];
+  const total = (week: readonly Meal[], of: (meal: Meal) => number) =>
     week.reduce((sum, meal) => sum + of(meal), 0);
-  const near = (of: (meal: (typeof meals)[number]) => number) => {
+  const near = (of: (meal: Meal) => number) => {
     const middle = median(weeks.map((week) => total(week, of)));
-    return (week: (typeof weeks)[number]) => Math.abs(total(week, of) / middle - 1) <= 0.1;
+    return (week: readonly Meal[]) => Math.abs(total(week, of) / middle - 1) <= 0.1;
   };
   const [nearProtein, nearFiber] = [near(({ protein }) => protein), near(({ fiber }) => fiber)];
   const similar = weeks.filter((week) => nearProtein(week) && nearFiber(week));
-  const fit = (chosen: typeof weeks, method: number, load: "scaled" | "asWritten") =>
+  const rank = (chosen: typeof weeks, method: number, same: SameEveryDay) =>
     rankCorrelation(
       chosen.map((week) => total(week, ({ scores }) => scores[method]!)),
-      chosen.map((week) => -total(week, (meal) => meal[load])),
+      chosen.map((week) => -total(week, ({ loads }) => loads[same])),
     );
-  const loads = weeks.map((week) => total(week, ({ scaled }) => scaled));
-  const savingOf = (goodness: readonly number[]) => {
+  const savingOf = (same: SameEveryDay, goodness: readonly number[]) => {
+    const loads = weeks.map((week) => total(week, (meal) => meal.loads[same]));
     const places = ranksOf(goodness);
-    const best = loads.filter((_, i) => places[i]! <= WEEKS / 10);
-    return 1 - mean(best) / mean(loads);
+    return 1 - mean(loads.filter((_, i) => places[i]! <= WEEKS / 10)) / mean(loads);
   };
+  const each = <T>(of: (same: SameEveryDay) => T) =>
+    Object.fromEntries(SAME_KEYS.map((same) => [same, of(same)])) as Record<SameEveryDay, T>;
   return {
-    bestSaving: savingOf(loads.map((load) => -load)),
-    fits: methods.map((_, method) => ({
-      saving: savingOf(weeks.map((week) => total(week, ({ scores }) => scores[method]!))),
-      equalEnergy: fit(weeks, method, "scaled"),
-      equalNutrition: fit(similar, method, "scaled"),
-      asWritten: fit(weeks, method, "asWritten"),
-    })),
+    bestSaving: each((same) =>
+      savingOf(
+        same,
+        weeks.map((week) => -total(week, ({ loads }) => loads[same])),
+      ),
+    ),
+    fits: methods.map((_, method): MenuFit => {
+      const scores = weeks.map((week) => total(week, (meal) => meal.scores[method]!));
+      return {
+        ...each((same) => ({ rank: rank(weeks, method, same), saving: savingOf(same, scores) })),
+        equalNutrition: rank(similar, method, "energy"),
+      };
+    }),
     similarWeeks: similar.length,
     dinners: pool.length,
   };
 }
 
 /* ---- Fordeling og følsomhet ---- */
+
+/** Hvor stor del av vekten som mangler tall for et mål, av varene miljø er aktuelt for. */
+export function missingShare(dish: StudyDish, ingredients: Ingredients, unit: StudyUnit): number {
+  const counted = dish.lines.filter(
+    ({ ingredientId }) => !ingredients[ingredientId]!.notApplicable,
+  );
+  const weight = (lines: readonly StudyLine[]) =>
+    lines.reduce((total, { grams }) => total + grams, 0);
+  return (
+    weight(counted.filter(({ ingredientId }) => !ingredients[ingredientId]!.perKg[unit])) /
+    weight(counted)
+  );
+}
 
 export function distribution(values: readonly number[]) {
   return {

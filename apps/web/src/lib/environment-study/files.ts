@@ -50,3 +50,13 @@ export type AgribalyseRows = z.infer<typeof AgribalyseRows>["ingredients"];
 /** AGRIBALYSE-raden bak økotoksisiteten til hver vare, med radens klima og vann. */
 export const readAgribalyseRows = (): AgribalyseRows =>
   AgribalyseRows.parse(read("agribalyse-rader.json")).ingredients;
+
+const NorwegianFigure = z.object({ value: z.number(), low: z.number(), high: z.number() });
+export type NorwegianClimate = Record<string, z.infer<typeof NorwegianFigure>>;
+/** Kunnskaps norske overslag, kg CO₂e per kg spiselig vare i butikk, etter varegruppe i Poore & Nemecek. */
+export const readNorwegianClimate = (): NorwegianClimate => {
+  const { _note, ...groups } = z
+    .object({ harmonizedClimate: z.record(z.string(), z.unknown()) })
+    .parse(read("norske-data.json")).harmonizedClimate;
+  return z.record(z.string(), NorwegianFigure).parse(groups);
+};

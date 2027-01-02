@@ -91,5 +91,9 @@ menymotoren setter øverst.
 - **Krav 5 (kraft) gjelder bare supper og gryter.** I en skål nøtter gir prøven ingen mening.
 - **Nye prøver fra Kunnskap:** 20 g olje, 50 g sukker, potet, ost og storfe per person, og hermetiske i stedet for tørre
   belgvekster. Grensen er 5 poeng.
-- **Flere datavalg:** rettet kraft og hermetikk, og median bare for vann. Norske tall venter på Kunnskaps kontroll.
+- **Flere datavalg:** rettet kraft og hermetikk, og median bare for vann. Norske klimatall og lavere avskogingsrisiko for storfe
+  kom til da Kunnskap hadde kontrollert dem.
 - **Krav 6** gjelder hovedretter. Alle resultatene for de opprinnelige metodene er beholdt.
+- **Etter Kunnskaps kontroll:** ukene er også regnet med lik porsjon, lik vekt og halvt om halvt, for lik energi alene favoriserer
+  metoder med energi i nevneren. Kravene for kilo og mengde mat er telt opp på nytt med rettede data.
+- **Menyforslagene** regnes med appens egen regel, også prisen, og ikke bare med delskårene.

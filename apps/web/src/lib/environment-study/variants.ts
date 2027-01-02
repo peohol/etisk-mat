@@ -1,5 +1,5 @@
 import type { StudyBasis, StudyDish, StudyIngredient, StudyUnit } from "./basis";
-import type { AgribalyseRows, PooreNemecekSpread } from "./files";
+import type { AgribalyseRows, NorwegianClimate, PooreNemecekSpread } from "./files";
 import { productOf } from "./references";
 import { WORLD_DIET, type ReferenceUnit } from "./world-diet";
 
@@ -38,6 +38,13 @@ const mapFigures = (
 const DRY_PULSE_KCAL = 270;
 const COOKED_PULSE_KCAL = 200;
 const PULSE_LAND = 15.57;
+
+/** Rettelsene rapporten foreslår. */
+export const CORRECTED = "Alle tre rettelsene (vann fra Poore & Nemecek)";
+export const NORWEGIAN_CLIMATE = "Norsk klima for dyrevarer";
+
+/** Poengene for «moderat» i avskogingsrubrikken (ADR 0044). */
+const MODERATE_DEFORESTATION_RISK = 55;
 
 /** Vannet i verdens kosthold (dekket del) med tallene i AGRIBALYSE (Kunnskap: 4 800 L-ekv. for 2 494 kcal). */
 const AGRIBALYSE_WATER = (4800 * WORLD_DIET.kcal) / 2494;
@@ -103,6 +110,7 @@ export function dataVariants(
   basis: StudyBasis,
   spread: PooreNemecekSpread,
   agribalyse: AgribalyseRows,
+  norwegian: NorwegianClimate,
 ): DataVariant[] {
   const product = (ingredient: StudyIngredient) => productOf(ingredient.perKg, spread) ?? "";
   const producers =
@@ -111,6 +119,20 @@ export function dataVariants(
       mapFigures(ingredient, (unit, value, source) =>
         source === "pn" ? spread.products[product(ingredient)]![unit]![at] : value,
       );
+  const norwegianClimate =
+    (at: "value" | "low" | "high"): Change =>
+    (ingredient) =>
+      mapFigures(ingredient, (unit, value, source) =>
+        unit === "kg_co2e" && source === "pn"
+          ? (norwegian[product(ingredient)]?.[at] ?? value)
+          : value,
+      );
+  const moderateBeef: Change = (ingredient) =>
+    product(ingredient).startsWith("Bovine Meat")
+      ? mapFigures(ingredient, (unit, value) =>
+          unit === "biodiversity_risk" ? MODERATE_DEFORESTATION_RISK : value,
+        )
+      : ingredient;
   return [
     {
       label: "Vann bare fra Poore & Nemecek (mangler ellers)",
@@ -138,7 +160,7 @@ export function dataVariants(
     { label: "Hermetiske belgvekster regnet som tørre", basis: changed(basis, dryPulses) },
     { label: "Kraft regnet som vann", basis: changed(basis, stockAsWater) },
     {
-      label: "Alle tre rettelsene (vann fra Poore & Nemecek)",
+      label: CORRECTED,
       basis: changed(basis, (ingredient, id) =>
         stockAsWater(dryPulses(onlyPooreNemecekWater(ingredient, id), id), id),
       ),
@@ -159,5 +181,15 @@ export function dataVariants(
     },
     { label: "Beste tidel av produsentene", basis: changed(basis, producers("p10")) },
     { label: "Verste tidel av produsentene", basis: changed(basis, producers("p90")) },
+    { label: NORWEGIAN_CLIMATE, basis: changed(basis, norwegianClimate("value")) },
+    {
+      label: "Norsk klima for dyrevarer, lavest i spennet",
+      basis: changed(basis, norwegianClimate("low")),
+    },
+    {
+      label: "Norsk klima for dyrevarer, høyest i spennet",
+      basis: changed(basis, norwegianClimate("high")),
+    },
+    { label: "Moderat avskogingsrisiko for storfe", basis: changed(basis, moderateBeef) },
   ];
 }

@@ -7,6 +7,7 @@ import { extractBasis } from "../src/lib/environment-study/basis";
 import {
   STUDY_DIR,
   readAgribalyseRows,
+  readNorwegianClimate,
   readBasis,
   readPooreNemecekSpread,
   readReferenceDishes,
@@ -27,6 +28,7 @@ if (command === "grunnlag") {
     readReferenceDishes(),
     readPooreNemecekSpread(),
     readAgribalyseRows(),
+    readNorwegianClimate(),
   );
   writeFileSync(`${STUDY_DIR}simulering.md`, report);
 } else {

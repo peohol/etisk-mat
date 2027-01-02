@@ -1,7 +1,7 @@
 import { environmentMappings, ENVIRONMENT_SUBSCORE_WEIGHTS } from "@etisk-mat/scoring";
 import type { StudyBasis, StudyDish } from "./basis";
 import { appDishes, levelCounts, type AppDish } from "./consequences";
-import type { AgribalyseRows, PooreNemecekSpread } from "./files";
+import type { AgribalyseRows, NorwegianClimate, PooreNemecekSpread } from "./files";
 import { BASES, SUBSCORE_LABELS, amountsOf, median, type EnvironmentResult } from "./model";
 import { referencesOf } from "./references";
 import {
@@ -15,14 +15,23 @@ import {
   indicatorInfluence,
   largestSmallChange,
   menuFit,
+  missingShare,
   overturnedPairs,
   rankCorrelation,
+  SAME_EVERY_DAY,
   swapEffects,
   type Change,
   type Method,
+  type SameEveryDay,
   type Study,
 } from "./simulate";
-import { dataVariants, withCannedPulses } from "./variants";
+import {
+  CORRECTED,
+  dataVariants,
+  NORWEGIAN_CLIMATE,
+  withCannedPulses,
+  type DataVariant,
+} from "./variants";
 
 /* Rapporten fra simuleringene, i Markdown. Skrives av `pnpm miljo:utred simuler`. */
 
@@ -243,38 +252,31 @@ function worldAverage(study: Study, spread: PooreNemecekSpread): string {
   );
 }
 
-function dataTable(
-  basis: StudyBasis,
-  study: Study,
-  spread: PooreNemecekSpread,
-  agribalyse: AgribalyseRows,
-): string {
-  const rows = dataVariants(basis, spread, agribalyse).map(
-    ({ label, basis: other, worldBurden }) => {
-      const changedStudy = createStudy(other, [], study.references);
-      const compare = (from: Method, to: Method) => {
-        const before = basis.dishes.map((dish) => dishScore(from, dish).value);
-        const after = basis.dishes.map((dish) => dishScore(to, dish).value);
-        const points = after.map((value, i) => value - before[i]!);
-        const most = points.reduce(
-          (best, value, i) => (Math.abs(value) > Math.abs(points[best]!) ? i : best),
-          0,
-        );
-        return [
-          `${signed(median(points))} (${range(points)})`,
-          number(rankCorrelation(before, after), 2),
-          basis.dishes[most]!.title,
-        ];
-      };
-      const [points, rank] = compare(study.method("A"), changedStudy.method("A"));
+function dataTable(basis: StudyBasis, study: Study, variants: readonly DataVariant[]): string {
+  const rows = variants.map(({ label, basis: other, worldBurden }) => {
+    const changedStudy = createStudy(other, [], study.references);
+    const compare = (from: Method, to: Method) => {
+      const before = basis.dishes.map((dish) => dishScore(from, dish).value);
+      const after = basis.dishes.map((dish) => dishScore(to, dish).value);
+      const points = after.map((value, i) => value - before[i]!);
+      const most = points.reduce(
+        (best, value, i) => (Math.abs(value) > Math.abs(points[best]!) ? i : best),
+        0,
+      );
       return [
-        label,
-        points!,
-        rank!,
-        ...compare(study.proposal(), changedStudy.proposal({ worldBurden })),
+        `${signed(median(points))} (${range(points)})`,
+        number(rankCorrelation(before, after), 2),
+        basis.dishes[most]!.title,
       ];
-    },
-  );
+    };
+    const [points, rank] = compare(study.method("A"), changedStudy.method("A"));
+    return [
+      label,
+      points!,
+      rank!,
+      ...compare(study.proposal(), changedStudy.proposal({ worldBurden })),
+    ];
+  });
   return table(
     [
       "Data",
@@ -288,36 +290,169 @@ function dataTable(
   );
 }
 
-/** Samme mat med hermetiske i stedet for tørre belgvekster. Skåren burde vært lik. */
-function pulseTable(study: Study): string {
+/** Endringen i poeng for hver rett med belgvekster, når de er hermetiske i stedet for tørre. */
+function cannedPoints(study: Study, method: (study: Study) => Method): number[] {
   const { basis, pairs } = withCannedPulses(study.basis, study.all);
-  const canned = createStudy(basis, [], study.references);
-  const rows: [string, Method, Method][] = [
-    [TODAY, study.method("A"), canned.method("A")],
-    ["A, ny omregning", study.method("A", "T2"), canned.method("A", "T2")],
-    ...([0.75, 0.5, 0.25, 0] as const).map((weightShare): [string, Method, Method] => [
-      `Forslaget, ${percent(weightShare)} vekt`,
-      study.proposal({ weightShare }),
-      canned.proposal({ weightShare }),
-    ]),
+  const canned = method(createStudy(basis, [], study.references));
+  return pairs.map(
+    ({ dish, canned: same }) =>
+      dishScore(canned, same).value - dishScore(method(study), dish).value,
+  );
+}
+
+interface Contender {
+  name: string;
+  method: (study: Study) => Method;
+}
+const KILO: Contender = { name: "Kilo, ny omregning", method: (study) => study.method("A", "T2") };
+const AMOUNT: Contender = { name: "Mengde mat", method: (study) => study.proposal() };
+const CONTENDERS = [KILO, AMOUNT];
+
+/** Brudd på kravene i planen for de to metodene valget står mellom, med dagens og med rettede data. */
+function breaches(today: Study, corrected: Study): string {
+  const columns = [
+    { data: "dagens data", study: today },
+    { data: "rettede data", study: corrected },
+  ].flatMap(({ data, study }) =>
+    CONTENDERS.map(({ name, method }) => ({ name: `${name}, ${data}`, study, method })),
+  );
+  const over = (points: readonly number[], limit: number) =>
+    `${points.filter((value) => value > limit).length} av ${points.length} (${signed(Math.max(...points))})`;
+  const mains = (study: Study) => study.all.filter(({ mainDish }) => mainDish);
+  const soups = (study: Study) => study.all.filter(({ group }) => /suppe|gryte/.test(group));
+  type Column = (typeof columns)[number];
+  const change =
+    (key: Change, limit: number, dishes: (study: Study) => readonly StudyDish[] = mains) =>
+    ({ study, method }: Column) =>
+      over(pointsOf(study, key, method(study), dishes(study)), limit);
+  const rows: [string, string, (column: Column) => string][] = [
+    ["5 Kraft i stedet for vann, supper og gryter", "2", change("kraft", 2, soups)],
+    ["6 30 g olje mer til fire", "2", change("olje", 2)],
+    ["6 50 g sukker mer til fire", "2", change("sukker", 2)],
+    [
+      "8 Snudde par",
+      "0",
+      ({ study, method }) => {
+        const { overturned, pairs } = overturnedPairs(study, method(study));
+        return `${overturned} av ${pairs}`;
+      },
+    ],
+    [
+      "9–10 Brutt rekkefølge",
+      "0",
+      ({ study, method }) => String(brokenOrders(study, method(study)).length),
+    ],
+    [
+      "11 Verste utslag av 10 % mer av én vare",
+      "3",
+      ({ study, method }) => number(Math.abs(largestSmallChange(study, method(study)).points)),
+    ],
+    ["20 g olje mer per person", "5", change("myeOlje", 5)],
+    ["50 g sukker mer per person", "5", change("myeSukker", 5)],
+    ["200 g potet mer per person", "5", change("potet", 5)],
+    [
+      "Hermetiske i stedet for tørre belgvekster",
+      "5",
+      ({ study, method }) => over(cannedPoints(study, method), 5),
+    ],
   ];
   return table(
-    ["Metode", "Median", "Spenn", `Over 5 poeng, av ${pairs.length}`],
-    rows.map(([name, before, after]) => {
-      const points = pairs.map(
-        ({ dish, canned: same }) => dishScore(after, same).value - dishScore(before, dish).value,
-      );
-      return [
-        name,
-        signed(median(points)),
-        range(points),
-        points.filter((value) => value > 5).length,
-      ];
-    }),
+    ["Krav", "Grense", ...columns.map(({ name }) => name)],
+    rows.map(([name, limit, of]) => [name, limit, ...columns.map(of)]),
+  );
+}
+
+/** Ukene igjen, med ulike valg av hva som er likt hver kveld. */
+function weeksTable(today: Study, corrected: Study): string {
+  const keys = Object.keys(SAME_EVERY_DAY) as SameEveryDay[];
+  const rows = [
+    { data: "dagens data", study: today },
+    { data: "rettede data", study: corrected },
+  ].flatMap(({ data, study }) => {
+    const { fits, bestSaving } = menuFit(
+      study,
+      CONTENDERS.map(({ method }) => method(study)),
+    );
+    return [
+      ...CONTENDERS.map(({ name }, i) => [
+        `${name}, ${data}`,
+        ...keys.map((key) => {
+          const { rank, saving } = fits[i]![key];
+          return `${number(rank, 2)} / ${percent(saving)}`;
+        }),
+      ]),
+      [`Best mulig, ${data}`, ...keys.map((key) => `1,00 / ${percent(bestSaving[key])}`)],
+    ];
+  });
+  return table(["Metode", ...Object.values(SAME_EVERY_DAY)], rows);
+}
+
+/** Så mye av vekten kan mangle tall før delskåren er usikker. */
+const MUCH_MISSING = 0.15;
+
+function gaps(today: Study, corrected: Study): string {
+  const units = [
+    ["m2_land", "Areal"],
+    ["l_water_scarcity", "Vann"],
+    ["g_so2e", "Forsuring"],
+    ["g_po4e", "Overgjødsling"],
+    ["ctue_ecotox", "Giftstoffer"],
+    ["biodiversity_risk", "Avskoging"],
+  ] as const;
+  const cell = ({ dishes, ingredients }: Study, unit: (typeof units)[number][0]) => {
+    const missing = dishes
+      .map((dish) => ({ dish, share: missingShare(dish, ingredients, unit) }))
+      .filter(({ share }) => share > MUCH_MISSING)
+      .sort((a, b) => b.share - a.share);
+    const worst = missing.slice(0, 3).map(({ dish, share }) => `${dish.title} ${percent(share)}`);
+    return `${missing.length} av ${dishes.length}${worst.length ? ` (${worst.join(", ")})` : ""}`;
+  };
+  return table(
+    ["Del", "Dagens data", "Rettede data"],
+    units.map(([unit, label]) => [label, cell(today, unit), cell(corrected, unit)]),
+  );
+}
+
+/** Samme mat med hermetiske i stedet for tørre belgvekster. Skåren burde vært lik. */
+function pulseTable(study: Study): string {
+  const rows: Contender[] = [
+    { name: TODAY, method: (own) => own.method("A") },
+    { name: "A, ny omregning", method: KILO.method },
+    ...[0.75, 0.5, 0.25, 0].map((weightShare) => ({
+      name: `Forslaget, ${percent(weightShare)} vekt`,
+      method: (own: Study) => own.proposal({ weightShare }),
+    })),
+  ];
+  const all = rows.map(({ name, method }) => ({ name, points: cannedPoints(study, method) }));
+  return table(
+    ["Metode", "Median", "Spenn", `Over 5 poeng, av ${all[0]!.points.length}`],
+    all.map(({ name, points }) => [
+      name,
+      signed(median(points)),
+      range(points),
+      points.filter((value) => value > 5).length,
+    ]),
   );
 }
 
 const TOP = 10;
+
+/** Rettene der de norske overslagene betyr mest, med dagens metode og med forslaget. */
+function norwegianDishes(study: Study, norwegian: DataVariant): string {
+  const other = createStudy(norwegian.basis, [], study.references);
+  const methods = [study.method("A"), other.method("A"), study.proposal(), other.proposal()];
+  return table(
+    ["Rett", "I dag", "I dag, norske tall", "Forslaget", "Forslaget, norske tall"],
+    study.basis.dishes
+      .map((dish) => ({
+        title: dish.title,
+        scores: methods.map((method) => dishScore(method, dish).value),
+      }))
+      .sort((a, b) => b.scores[1]! - b.scores[0]! - (a.scores[1]! - a.scores[0]!))
+      .slice(0, TOP)
+      .map(({ title, scores }) => [title, ...scores.map((value) => number(value, 0))]),
+  );
+}
 
 function consequences(study: Study, before: Named, after: readonly Named[]): string {
   const named = [before, ...after].map(({ name, method }) => ({
@@ -339,20 +474,35 @@ function consequences(study: Study, before: Named, after: readonly Named[]): str
     const own = new Set(top(first, of));
     return `${top(dishes, of).filter((title) => own.has(title)).length} av ${TOP}`;
   };
+  const changeOf = (dishes: readonly AppDish[]) =>
+    dishes.map(({ environment }, i) => Math.abs(environment - first[i]!.environment));
+  const mainDishes = named.map(({ dishes }) =>
+    dishes.filter(({ dish }) => dish.mainDish && dish.onSite),
+  );
+  const moved = (index: number, of: (dish: AppDish) => number | null) => {
+    const ranked = mainDishes[0]!.filter((item) => of(item) !== null);
+    const changed = mainDishes[index]!.filter((item, i) => of(item) !== of(mainDishes[0]![i]!));
+    return `${changed.length} av ${ranked.length}`;
+  };
   const summary = table(
     [
       "Metode",
       "Miljø: lav / middels / god",
+      "Typisk endring i miljø",
+      "Over 5 poeng",
       "Etikk: lav / middels / god",
       "Etikk, endring",
       "Etikk, samme rekkefølge",
       "Miljø under 15",
       "Like topp ti, «Mest for pengene»",
-      "Like topp ti, miljø først",
+      "Ny verdi i menyforslag",
+      "Ny verdi i menyforslag, miljø først",
     ],
-    named.map(({ name, dishes }) => [
+    named.map(({ name, dishes }, index) => [
       name,
       levels(dishes.map(({ environment }) => environment)),
+      number(median(changeOf(dishes))),
+      `${changeOf(dishes).filter((value) => value > 5).length} av ${dishes.length}`,
       levels(dishes.map(({ ethics }) => ethics)),
       range(dishes.map(({ ethics }, i) => ethics - first[i]!.ethics)),
       number(
@@ -364,7 +514,8 @@ function consequences(study: Study, before: Named, after: readonly Named[]): str
       ),
       dishes.filter(({ environment }) => environment < 15).length,
       shared(dishes, ({ value }) => value),
-      shared(dishes, ({ environmentFirst }) => environmentFirst),
+      moved(index, ({ menu }) => menu),
+      moved(index, ({ menuEnvironmentFirst }) => menuEnvironmentFirst),
     ]),
   );
   const lists = (title: string, of: (dish: AppDish) => number | null) => {
@@ -374,10 +525,19 @@ function consequences(study: Study, before: Named, after: readonly Named[]): str
       Array.from({ length: TOP }, (_, i) => [i + 1, ...columns.map((column) => column[i]!)]),
     )}`;
   };
+  const menuChanges = table(
+    ["Rett", ...named.map(({ name }) => name)],
+    mainDishes[0]!.flatMap(({ dish }, i) => {
+      const values = mainDishes.map((dishes) => dishes[i]!.menuEnvironmentFirst);
+      return values.some((value) => value !== values[0])
+        ? [[dish.title, ...values.map((value) => value ?? "–")]]
+        : [];
+    }),
+  );
   return [
     summary,
     lists("Ti øverste hovedretter, «Mest for pengene»", ({ value }) => value),
-    lists("Ti øverste hovedretter når miljø settes først", (item) => item.environmentFirst),
+    `**Hovedretter som får ny verdi i menyforslagene når miljø settes først**\n\nRegnet med appens egen regel, der pris teller 20 % og verdien går i trinn på 5. Retter uten pris eller med en foreløpig skår får ingen verdi.\n\n${menuChanges}`,
   ].join("\n\n");
 }
 
@@ -386,6 +546,7 @@ export function studyReport(
   referenceDishes: readonly StudyDish[],
   spread: PooreNemecekSpread,
   agribalyse: AgribalyseRows,
+  norwegian: NorwegianClimate,
 ): string {
   const study = createStudy(basis, referenceDishes, referencesOf(basis, spread));
   const methods = methodsOf(study);
@@ -406,6 +567,9 @@ export function studyReport(
       Math.abs(current.method.score(dish).value - dish.app!.environment!.value),
     ),
   );
+  const variants = dataVariants(basis, spread, agribalyse, norwegian);
+  const variant = (name: string) => variants.find(({ label }) => label === name)!;
+  const corrected = createStudy(variant(CORRECTED).basis, referenceDishes, study.references);
   return `${[
     "# Simulering av miljøskåren",
     `Laget av \`pnpm miljo:utred simuler\`, ikke rediger for hånd. Grunnlag: ${basis.dishes.length} retter og ${basis.meals.length} måltider frosset ${basis.frozenAt} (commit \`${basis.commit}\`), og ${referenceDishes.length} referanseretter. Planen og kravene står i [plan.md](plan.md), tolkningen i [README.md](README.md).`,
@@ -421,11 +585,11 @@ export function studyReport(
     "Samme linser eller bønner og samme belastning, men 2,5 ganger så høy vekt. Endringen burde vært 0.",
     pulseTable(study),
     "## Menyer over tid",
-    `2 000 tilfeldige uker med sju av ${menus.dinners} middager. Tallet er rangkorrelasjonen mellom snittet av skårene og ukens samlede belastning per person (1 = skårene rangerer ukene helt riktig). Lik næring er de ${menus.similarWeeks} ukene innen 10 % av medianen for protein og fiber. C har en fordel når energien er lik. Siste kolonne er hvor mye lavere belastning enn snittet tidelen av ukene med best skår har. Det beste mulige er ${percent(menus.bestSaving)}.`,
+    `2 000 tilfeldige uker med sju av ${menus.dinners} middager. Hver kveld har lik energi i alle kolonnene unntatt den tredje. Tallet er rangkorrelasjonen mellom snittet av skårene og ukens samlede belastning per person (1 = skårene rangerer ukene helt riktig). Lik næring er de ${menus.similarWeeks} ukene innen 10 % av medianen for protein og fiber. Metoder med energi i nevneren (C, F1, forslaget) har en fordel når energien er lik, se neste tabell. Siste kolonne er hvor mye lavere belastning enn snittet tidelen av ukene med best skår har. Det beste mulige er ${percent(menus.bestSaving.energy)}.`,
     table(
       [
         "Metode",
-        "600 kcal hver kveld",
+        "Lik energi",
         "Også lik næring",
         "Porsjonene som de står",
         "Spart med de beste ukene",
@@ -434,11 +598,17 @@ export function studyReport(
         const fit = menus.fits[i]!;
         return [
           name,
-          ...[fit.equalEnergy, fit.equalNutrition, fit.asWritten].map((v) => number(v, 2)),
-          percent(fit.saving),
+          ...[fit.energy.rank, fit.equalNutrition, fit.asWritten.rank].map((v) => number(v, 2)),
+          percent(fit.energy.saving),
         ];
       }),
     ),
+    "### Hva som er likt hver kveld",
+    "Resultatet avhenger av om folk spiser like mye energi, like stor porsjon eller like mye vekt. Hver rute viser rangkorrelasjon / spart belastning med de beste ukene. Rettede data er vann bare fra Poore & Nemecek, kraft som vann og riktige tall for hermetiske belgvekster.",
+    weeksTable(study, corrected),
+    "## Kravene for kilo og mengde mat",
+    "Antall brudd på grensen i planen, og det høyeste utslaget. Krav 1–4 holder for begge. Supper og gryter for kraft, hovedretter for tilleggene.",
+    breaches(study, corrected),
     "## Fordeling og rekkefølge",
     "Rettene i databasen. De tre siste kolonnene er rangkorrelasjoner. En metode som følger energitetthet, løfter tørr og fet mat. En som følger tilsatt vann, løfter suppe.",
     rankings(study, methods),
@@ -459,7 +629,13 @@ export function studyReport(
     ]),
     "## Dataene",
     "Samme oppskrifter og metode, men andre miljødata. Endringen er mot dagens data.",
-    dataTable(basis, study, spread, agribalyse),
+    dataTable(basis, study, variants),
+    "### Retter som mangler tall",
+    "Retter der en del mangler for over 15 % av vekten. Å bruke én vannkilde gir flere hull for vann.",
+    gaps(study, corrected),
+    "### Norske klimatall",
+    "Kunnskaps overslag for melk, ost, egg, kjøtt og laks ([norske-data.md](norske-data.md)). De er ikke kontrollert mot originalene. Rettene der de betyr mest:",
+    norwegianDishes(study, variant(NORWEGIAN_CLIMATE)),
     "## Følger for resten av appen",
     "Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter og nivågrenser er som i dag. Retter som mangler en skår, er ikke med.",
     consequences(study, current, [calibrated, proposal]),

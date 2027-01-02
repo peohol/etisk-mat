@@ -63,9 +63,9 @@ Samme linser eller bønner og samme belastning, men 2,5 ganger så høy vekt. En
 
 ## Menyer over tid
 
-2 000 tilfeldige uker med sju av 72 middager. Tallet er rangkorrelasjonen mellom snittet av skårene og ukens samlede belastning per person (1 = skårene rangerer ukene helt riktig). Lik næring er de 288 ukene innen 10 % av medianen for protein og fiber. C har en fordel når energien er lik. Siste kolonne er hvor mye lavere belastning enn snittet tidelen av ukene med best skår har. Det beste mulige er 35 %.
+2 000 tilfeldige uker med sju av 72 middager. Hver kveld har lik energi i alle kolonnene unntatt den tredje. Tallet er rangkorrelasjonen mellom snittet av skårene og ukens samlede belastning per person (1 = skårene rangerer ukene helt riktig). Lik næring er de 288 ukene innen 10 % av medianen for protein og fiber. Metoder med energi i nevneren (C, F1, forslaget) har en fordel når energien er lik, se neste tabell. Siste kolonne er hvor mye lavere belastning enn snittet tidelen av ukene med best skår har. Det beste mulige er 35 %.
 
-| Metode | 600 kcal hver kveld | Også lik næring | Porsjonene som de står | Spart med de beste ukene |
+| Metode | Lik energi | Også lik næring | Porsjonene som de står | Spart med de beste ukene |
 | --- | --- | --- | --- | --- |
 | A, dagens omregning | 0,78 | 0,73 | 0,78 | 28 % |
 | B, dagens omregning | 0,79 | 0,77 | 0,77 | 29 % |
@@ -84,6 +84,36 @@ Samme linser eller bønner og samme belastning, men 2,5 ganger så høy vekt. En
 | Forslaget, 75 % vekt | 0,83 | 0,77 | 0,80 | 30 % |
 | Forslaget (halvt vekt, halvt energi) | 0,88 | 0,82 | 0,82 | 32 % |
 | Forslaget, 25 % vekt | 0,91 | 0,86 | 0,83 | 32 % |
+
+### Hva som er likt hver kveld
+
+Resultatet avhenger av om folk spiser like mye energi, like stor porsjon eller like mye vekt. Hver rute viser rangkorrelasjon / spart belastning med de beste ukene. Rettede data er vann bare fra Poore & Nemecek, kraft som vann og riktige tall for hermetiske belgvekster.
+
+| Metode | Lik energi | Porsjonene som de står | Halvt energi, halvt vekt | Lik vekt |
+| --- | --- | --- | --- | --- |
+| Kilo, ny omregning, dagens data | 0,78 / 28 % | 0,77 / 35 % | 0,89 / 34 % | 0,91 / 38 % |
+| Mengde mat, dagens data | 0,88 / 32 % | 0,82 / 37 % | 0,92 / 35 % | 0,87 / 37 % |
+| Best mulig, dagens data | 1,00 / 35 % | 1,00 / 43 % | 1,00 / 36 % | 1,00 / 39 % |
+| Kilo, ny omregning, rettede data | 0,79 / 28 % | 0,78 / 36 % | 0,89 / 34 % | 0,91 / 37 % |
+| Mengde mat, rettede data | 0,88 / 32 % | 0,83 / 38 % | 0,92 / 35 % | 0,87 / 36 % |
+| Best mulig, rettede data | 1,00 / 35 % | 1,00 / 43 % | 1,00 / 36 % | 1,00 / 39 % |
+
+## Kravene for kilo og mengde mat
+
+Antall brudd på grensen i planen, og det høyeste utslaget. Krav 1–4 holder for begge. Supper og gryter for kraft, hovedretter for tilleggene.
+
+| Krav | Grense | Kilo, ny omregning, dagens data | Mengde mat, dagens data | Kilo, ny omregning, rettede data | Mengde mat, rettede data |
+| --- | --- | --- | --- | --- | --- |
+| 5 Kraft i stedet for vann, supper og gryter | 2 | 21 av 25 (+11,7) | 11 av 25 (+5,4) | 0 av 25 (0,0) | 0 av 25 (0,0) |
+| 6 30 g olje mer til fire | 2 | 0 av 72 (+0,7) | 2 av 72 (+2,7) | 0 av 72 (+0,7) | 3 av 72 (+2,7) |
+| 6 50 g sukker mer til fire | 2 | 1 av 72 (+2,8) | 2 av 72 (+3,3) | 1 av 72 (+2,9) | 1 av 72 (+3,3) |
+| 8 Snudde par | 0 | 8 av 2547 | 3 av 2547 | 6 av 2581 | 7 av 2581 |
+| 9–10 Brutt rekkefølge | 0 | 0 | 0 | 0 | 0 |
+| 11 Verste utslag av 10 % mer av én vare | 3 | 1,3 | 1,1 | 1,3 | 1,1 |
+| 20 g olje mer per person | 5 | 0 av 72 (+1,8) | 2 av 72 (+6,1) | 0 av 72 (+1,8) | 2 av 72 (+6,2) |
+| 50 g sukker mer per person | 5 | 1 av 72 (+5,6) | 4 av 72 (+7,2) | 1 av 72 (+5,7) | 2 av 72 (+7,2) |
+| 200 g potet mer per person | 5 | 62 av 72 (+17,7) | 58 av 72 (+15,0) | 62 av 72 (+17,7) | 60 av 72 (+15,2) |
+| Hermetiske i stedet for tørre belgvekster | 5 | 11 av 13 (+13,8) | 2 av 13 (+6,7) | 11 av 13 (+13,8) | 2 av 13 (+6,9) |
 
 ## Fordeling og rekkefølge
 
@@ -224,16 +254,50 @@ Samme oppskrifter og metode, men andre miljødata. Endringen er mot dagens data.
 | Medianprodusenten i stedet for snittet | +6,2 (+0,4 til +9,5) | 0,98 | +6,7 (+0,6 til +11,7) | 0,98 | Pico de gallo |
 | Beste tidel av produsentene | +13,0 (+0,8 til +24,9) | 0,92 | +14,5 (+1,2 til +24,1) | 0,93 | Caprese-salat |
 | Verste tidel av produsentene | −8,3 (−11,6 til −0,4) | 0,98 | −8,8 (−13,7 til −0,6) | 0,96 | Kikertgryte med squash og peanøttsmør |
+| Norsk klima for dyrevarer | 0,0 (0,0 til +5,4) | 0,99 | 0,0 (0,0 til +4,8) | 1,00 | Sprø ovnsbakt laks med panko |
+| Norsk klima for dyrevarer, lavest i spennet | 0,0 (0,0 til +9,4) | 0,99 | 0,0 (0,0 til +9,3) | 0,99 | Speilegg |
+| Norsk klima for dyrevarer, høyest i spennet | 0,0 (−0,8 til +5,0) | 1,00 | 0,0 (−0,5 til +4,4) | 1,00 | Sprø ovnsbakt laks med panko |
+| Moderat avskogingsrisiko for storfe | 0,0 (0,0 til +1,5) | 1,00 | 0,0 (0,0 til +1,5) | 1,00 | Wokket biff med chili, gulrot og honning |
+
+### Retter som mangler tall
+
+Retter der en del mangler for over 15 % av vekten. Å bruke én vannkilde gir flere hull for vann.
+
+| Del | Dagens data | Rettede data |
+| --- | --- | --- |
+| Areal | 13 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Ovnsbakt kveite med sitron og timian 75 %) | 13 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Krydret kikertsuppe med kokos 85 %) |
+| Vann | 0 av 66 | 17 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Krydret kikertsuppe med kokos 85 %) |
+| Forsuring | 13 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Ovnsbakt kveite med sitron og timian 75 %) | 13 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Krydret kikertsuppe med kokos 85 %) |
+| Overgjødsling | 13 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Ovnsbakt kveite med sitron og timian 75 %) | 13 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 98 %, Guacamole 92 %, Krydret kikertsuppe med kokos 85 %) |
+| Giftstoffer | 0 av 66 | 0 av 66 |
+| Avskoging | 7 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 93 %, Ovnsbakt kveite med sitron og timian 75 %, Krydret kikertsuppe med kokos 70 %) | 8 av 66 (Ovnsbakt torsk med kokos, ingefær og mynte 93 %, Krydret kikertsuppe med kokos 85 %, Ovnsbakt kveite med sitron og timian 83 %) |
+
+### Norske klimatall
+
+Kunnskaps overslag for melk, ost, egg, kjøtt og laks ([norske-data.md](norske-data.md)). De er ikke kontrollert mot originalene. Rettene der de betyr mest:
+
+| Rett | I dag | I dag, norske tall | Forslaget | Forslaget, norske tall |
+| --- | --- | --- | --- | --- |
+| Sprø ovnsbakt laks med panko | 40 | 45 | 40 | 45 |
+| Laks trukket i rødvin og tomat | 44 | 49 | 42 | 47 |
+| Osteomelett | 29 | 34 | 30 | 34 |
+| Ovnsbakt kylling med paprika og fløte | 38 | 42 | 32 | 36 |
+| Ertesuppe med røkt svinenakke | 41 | 45 | 40 | 44 |
+| Caprese-salat | 40 | 44 | 35 | 38 |
+| Gresk salat med vannmelon og feta | 43 | 47 | 42 | 45 |
+| Spagetti med laks, fløtesaus og dill | 54 | 57 | 54 | 58 |
+| Ovnsbakt laks med chilisaus, ris og grønnsaker | 53 | 56 | 51 | 55 |
+| Italiensk kyllinggryte med tomat og sopp | 55 | 59 | 45 | 48 |
 
 ## Følger for resten av appen
 
 Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter og nivågrenser er som i dag. Retter som mangler en skår, er ikke med.
 
-| Metode | Miljø: lav / middels / god | Etikk: lav / middels / god | Etikk, endring | Etikk, samme rekkefølge | Miljø under 15 | Like topp ti, «Mest for pengene» | Like topp ti, miljø først |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A, dagens omregning | 4 / 28 / 34 | 0 / 16 / 50 | 0,0 | 1,00 | 0 | 10 av 10 | 10 av 10 |
-| A, ny omregning | 5 / 37 / 24 | 0 / 19 / 47 | −2,5 til +0,5 | 1,00 | 0 | 10 av 10 | 10 av 10 |
-| Forslaget (halvt vekt, halvt energi) | 5 / 36 / 25 | 0 / 19 / 47 | −4,0 til +1,6 | 0,98 | 0 | 9 av 10 | 8 av 10 |
+| Metode | Miljø: lav / middels / god | Typisk endring i miljø | Over 5 poeng | Etikk: lav / middels / god | Etikk, endring | Etikk, samme rekkefølge | Miljø under 15 | Like topp ti, «Mest for pengene» | Ny verdi i menyforslag | Ny verdi i menyforslag, miljø først |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A, dagens omregning | 4 / 28 / 34 | 0,0 | 0 av 66 | 0 / 16 / 50 | 0,0 | 1,00 | 0 | 10 av 10 | 0 av 40 | 0 av 37 |
+| A, ny omregning | 5 / 37 / 24 | 2,3 | 3 av 66 | 0 / 19 / 47 | −2,5 til +0,5 | 1,00 | 0 | 10 av 10 | 7 av 40 | 7 av 37 |
+| Forslaget (halvt vekt, halvt energi) | 5 / 36 / 25 | 4,0 | 22 av 66 | 0 / 19 / 47 | −4,0 til +1,6 | 0,98 | 0 | 9 av 10 | 9 av 40 | 15 av 37 |
 
 **Ti øverste hovedretter, «Mest for pengene»**
 
@@ -250,20 +314,29 @@ Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter 
 | 9 | Falafel | Falafel | Ris med svarte bønner, tomat og chili |
 | 10 | Kikertgryte med squash og peanøttsmør | Kikertgryte med squash og peanøttsmør | Pasta med svarte bønner, mais og tacokrydder |
 
-**Ti øverste hovedretter når miljø settes først**
+**Hovedretter som får ny verdi i menyforslagene når miljø settes først**
 
-| Plass | A, dagens omregning | A, ny omregning | Forslaget (halvt vekt, halvt energi) |
+Regnet med appens egen regel, der pris teller 20 % og verdien går i trinn på 5. Retter uten pris eller med en foreløpig skår får ingen verdi.
+
+| Rett | A, dagens omregning | A, ny omregning | Forslaget (halvt vekt, halvt energi) |
 | --- | --- | --- | --- |
-| 1 | Auberginepanne med kikerter og brokkoli | Kikertgryte med potet, safran og røkt paprika | Auberginepanne med kikerter og brokkoli |
-| 2 | Kikertgryte med potet, safran og røkt paprika | Auberginepanne med kikerter og brokkoli | Karrigryte med potet og kikerter |
-| 3 | Kikertgryte med squash og peanøttsmør | Kikertgryte med squash og peanøttsmør | Krydret kikertsuppe med kokos |
-| 4 | Pasta med svarte bønner, mais og tacokrydder | Krydret kikertsuppe med kokos | Falafel |
-| 5 | Krydret kikertsuppe med kokos | Pasta med svarte bønner, mais og tacokrydder | Pasta med svarte bønner, mais og tacokrydder |
-| 6 | Karrigryte med potet og kikerter | Karrigryte med potet og kikerter | Kikertgryte med potet, safran og røkt paprika |
-| 7 | Vegansk chili med bønner og mais | Vegansk chili med bønner og mais | Kikertgryte med squash og peanøttsmør |
-| 8 | Falafel | Falafel | Rød linsesuppe |
-| 9 | Bønnegryte med paprika og ris | Bønnegryte med paprika og ris | Koshary med ris, linser, makaroni og tomatsaus |
-| 10 | Ris med svarte bønner, tomat og chili | Ris med svarte bønner, tomat og chili | Bønnegryte med paprika og ris |
+| Amerikanske pannekaker | 75 | 70 | 70 |
+| Auberginepanne med kikerter og brokkoli | 80 | 75 | 75 |
+| Frikadeller av kalv og svin | 55 | 55 | 50 |
+| Frittata med asparges | 65 | 60 | 60 |
+| Italiensk kyllinggryte med tomat og sopp | 55 | 50 | 50 |
+| Kikertgryte med potet, safran og røkt paprika | 80 | 80 | 75 |
+| Kikertgryte med squash og peanøttsmør | 80 | 80 | 75 |
+| Kikertomelett med gurkemeie | 75 | 75 | 70 |
+| Kylling i folie med appelsin, spinat og cherrytomater | 55 | 55 | 50 |
+| Kylling med safranris, paprika og erter | 60 | 60 | 55 |
+| Lasagne | 60 | 55 | 55 |
+| Ovnsbakt kylling med paprika og fløte | 50 | 50 | 45 |
+| Ovnsbakt torsk med kokos, ingefær og mynte | 65 | 65 | 60 |
+| Pasta med spinat og pekannøtter | 70 | 65 | 70 |
+| Pasta med svarte bønner, mais og tacokrydder | 80 | 80 | 75 |
+| Ris med svarte bønner, tomat og chili | 80 | 80 | 75 |
+| Ris med tofu, mandler og cashewnøtter | 70 | 65 | 70 |
 
 ## Alle rettene
 

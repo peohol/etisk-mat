@@ -1,5 +1,6 @@
 import { composeRecipeEthicsV2, valueForMoney } from "@etisk-mat/scoring";
 import { SCORE_BANDS } from "@etisk-mat/ui";
+import { dinnerValue } from "@/lib/menu-proposal/weights";
 import type { StudyDish } from "./basis";
 import type { Method } from "./simulate";
 
@@ -12,8 +13,9 @@ export interface AppDish {
   ethics: number;
   /** Null når retten mangler pris. */
   value: number | null;
-  /** Det menyforslagene rangerer etter når brukeren setter miljø først. */
-  environmentFirst: number;
+  /** Verdien i menyforslagene (0–100, i trinn på 5) uten og med miljø først. Null når retten ikke får noen verdi. */
+  menu: number | null;
+  menuEnvironmentFirst: number | null;
 }
 
 /** Rettene som har alle skårene i dag. Hovedretter regnes som måltid med tilbehør, som i appen. */
@@ -26,22 +28,37 @@ export function appDishes(
     const { app } = mealOf(dish);
     if (!app?.health || !app.welfare || !app.environment) return [];
     const environment = method.score(mealOf(dish)).value;
-    const ethics = composeRecipeEthicsV2({
+    const composed = composeRecipeEthicsV2({
       healthValue: app.health.value,
       environmentValue: environment,
       welfareValue: app.welfare.value,
       healthConfidence: app.health.confidence,
       environmentConfidence: app.environment.confidence,
       welfareConfidence: app.welfare.confidence,
-    }).value;
+    });
+    const ethics = composed.value;
     const nokPerServing = app.nokPerServing ?? undefined;
+    const basis = {
+      scores: [
+        { dimension: "health" as const, ...app.health },
+        { dimension: "environment" as const, ...app.environment, value: environment },
+        { dimension: "welfare" as const, ...app.welfare },
+        { dimension: "ethics" as const, value: ethics, confidence: composed.confidence },
+      ],
+      comparablePriceNok: nokPerServing,
+    };
+    const menu = (priority: "balansert" | "miljo") => {
+      const value = dinnerValue(basis, priority, 1);
+      return value === undefined ? null : Math.round(value * 100);
+    };
     return [
       {
         dish,
         environment,
         ethics,
         value: valueForMoney({ ethics, nokPerServing }) ?? null,
-        environmentFirst: environment ** 0.5 * app.health.value ** 0.25 * app.welfare.value ** 0.25,
+        menu: menu("balansert"),
+        menuEnvironmentFirst: menu("miljo"),
       },
     ];
   });

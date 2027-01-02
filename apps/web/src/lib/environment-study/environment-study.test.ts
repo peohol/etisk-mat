@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { appDishes } from "./consequences";
 import {
   STUDY_DIR,
   readAgribalyseRows,
+  readNorwegianClimate,
   readBasis,
   readPooreNemecekSpread,
   readReferenceDishes,
@@ -63,6 +65,15 @@ describe("revisjonen av miljøskåringen", () => {
     },
   );
 
+  it("gir menyforslagenes verdi med miljø først, og ingen verdi uten pris", () => {
+    const today = appDishes(study.dishes, study.mealOf, study.method("A"));
+    const valueOf = (title: string) =>
+      today.find((item) => item.dish.title === title)!.menuEnvironmentFirst;
+    // Skåren: 67,50^½ · 86,95^¼ · 100^¼ = 79,3. Prisen: 100 / (1 + (22,51 / 40)²) = 75,9. 79,3^0,8 · 75,9^0,2 = 78,6.
+    expect(valueOf("Falafel")).toBe(80);
+    expect(valueOf("Krydret kikertsuppe med kokos")).toBeNull();
+  });
+
   it("lar like verdier dele plass", () => {
     expect(ranksOf([5, 9, 5, 1])).toEqual([2.5, 1, 2.5, 4]);
   });
@@ -73,7 +84,13 @@ describe("revisjonen av miljøskåringen", () => {
   });
 
   it("har en rapport som er lik den skriptet lager (pnpm miljo:utred simuler)", () => {
-    const report = studyReport(basis, readReferenceDishes(), spread, readAgribalyseRows());
+    const report = studyReport(
+      basis,
+      readReferenceDishes(),
+      spread,
+      readAgribalyseRows(),
+      readNorwegianClimate(),
+    );
     expect(readFileSync(`${STUDY_DIR}simulering.md`, "utf8")).toBe(report);
   });
 });
