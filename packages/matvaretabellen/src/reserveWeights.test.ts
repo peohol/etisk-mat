@@ -230,6 +230,17 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     });
   });
 
+  it("gir kikertmel vekten av et volum", () => {
+    // USDA: 1 cup (236,588 ml) = 92 g, altså 0,3889 g per ml. Oppskriftens 237 ml blir 92 g.
+    const facts = resolveIngredientMassFacts(
+      "ing-mvt-kikertmel",
+      "Kikertmel",
+      "2027-01-02T00:00:00.000Z",
+    )!;
+    expect(facts.densityGramPerMl).toBe(0.3889);
+    expect(Math.round(237 * facts.densityGramPerMl!)).toBe(92);
+  });
+
   it("har kilde med rad, utgave og lavere sikkerhet enn norske tall", () => {
     const facts = resolveIngredientMassFacts("ing-x", "Tomat", "2026-12-31T00:00:00.000Z")!;
     const provenance = facts.attributeProvenance.find((p) => p.attribute === "densityGramPerMl")!;

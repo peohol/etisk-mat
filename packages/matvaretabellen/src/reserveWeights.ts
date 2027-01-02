@@ -87,6 +87,8 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   // Osten selges i skiver på 3/4 og 1 ounce. Vi bruker den minste. Matvaretabellen har bare skiver på 10 g,
   // av annen ost.
   smelteost: { slice: { fdcId: "171290", measure: "slice (3/4 oz)" } },
+  // Matvaretabellen har bare vekten av en pose.
+  kikertmel: { volume: { fdcId: "174288", measure: "cup", per: "cup" } },
   teriyakisaus: { volume: { fdcId: "171167", measure: "cup", per: "cup" } },
   worcestersaus: { volume: { fdcId: "171610", measure: "cup", per: "cup" } },
   fiskekraft: { volume: { fdcId: "172885", measure: "cup", per: "cup" } },

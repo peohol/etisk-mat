@@ -6955,6 +6955,7 @@
       "servedWith": [
         {
           "side": "tomat",
+          "grams": 50,
           "inSource": false,
           "purpose": "ernaering"
         }

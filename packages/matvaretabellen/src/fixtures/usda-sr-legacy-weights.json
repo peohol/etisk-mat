@@ -3,8 +3,8 @@
     "description": "USDA FoodData Central, SR Legacy (april 2018): vekten av husholdningsmål, bare for matvarene vi bruker.",
     "sourceRecordId": "src-usda-fooddata-central",
     "sourceFile": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
-    "retrievedAt": "2027-01-02T00:00:47.318Z",
-    "contentHash": "sha256:6f685f191cd40c03cdaff8cecd5315aaa02992d55d39f3c74dd07c0954abe91c"
+    "retrievedAt": "2027-01-02T00:54:39.446Z",
+    "contentHash": "sha256:de9fab6aa21f868b757fec2c3d80d85610beb6e98f7059e12c364164bb9218d7"
   },
   "foods": [
     {
@@ -701,6 +701,17 @@
           "amount": 1,
           "measure": "NLEA serving",
           "grams": 126
+        }
+      ]
+    },
+    {
+      "fdcId": "174288",
+      "description": "Chickpea flour (besan)",
+      "measures": [
+        {
+          "amount": 1,
+          "measure": "cup",
+          "grams": 92
         }
       ]
     }
