@@ -181,6 +181,13 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall, men bruker to hele kyllingfileter. Én filet per person (195 g etter regelen) er Matvaretabellens porsjon. Med ost og fløte blir det ca. 300–350 kcal per person før tilbehør. To var også mitt valg på forhånd. Kontroll: Min egen vurdering på forhånd var 2: to hele kyllingfileter, én per person. Mitt overslag er ca. 355 kcal og 210 g per porsjon før tilbehør. Kilden oppgir ikke antall.
+- Mangler vekt (linje 1): Kilden sier «2 boneless chicken breasts», altså to hele fileter uten vekt. Regel 9591d72f gir 195 g per hele filet, hentet av koden og merket som anslag. Kontroll: Kilden sier «2 boneless chicken breasts» uten vekt noe sted. De legges hele i formen, så det er to fileter og ikke strimler eller doble bryst. Regel 9591d72f gir 2 × 195 = 390 g, merket som anslag.
+- Mangler vekt (linje 5): Smelteost har nå vekten av en ferdig skåret skive fra USDA: 21 g (PR 1126). Kilden sier «3 slices», altså 63 g til to porsjoner. Kontroll: Skivevekten (21 g, USDA 171290) er kontrollert i PR 1126, som er slått sammen og rullet ut. Kilden sier tre skiver, altså 63 g. En ny kjøring kan nå regne linjen.
+
 ## Oppskrift: Ovnsbakt kylling med paprika og fløte
 Ingredienser (posisjon i klammer):
   [0] 2 stk kyllingfilet

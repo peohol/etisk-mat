@@ -6,6 +6,7 @@
     "description": "Kyllingfilet bakt i ildfast form med fløte, sitronsaft, paprikapulver og ost.",
     "servings": 2,
     "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "portions": {
       "source": {}
     },
@@ -14,6 +15,9 @@
         "ingredientId": "ing-kyllingfilet",
         "displayQuantity": 2,
         "displayUnit": "stk",
+        "canonicalQuantity": 390,
+        "canonicalUnit": "g",
+        "note": "anslått vekt, 195 g per filet",
         "optional": false,
         "sourceLines": [
           "2 boneless chicken breasts"
@@ -281,7 +285,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:07.727Z",
-    "updatedAt": "2027-01-01T23:26:26.279Z"
+    "updatedAt": "2027-01-02T00:33:57.844Z"
   },
   "sourceIngredientLines": [
     "2 boneless chicken breasts",

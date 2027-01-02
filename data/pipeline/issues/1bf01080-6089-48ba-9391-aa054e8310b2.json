@@ -2,72 +2,6 @@
   "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
   "issues": [
     {
-      "id": "issue-1bf01080-6089-48ba-9391-aa054e8310b2-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 2 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 2
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.444Z"
-    },
-    {
-      "id": "issue-1bf01080-6089-48ba-9391-aa054e8310b2-missing_weight-line0",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
-      "ingredientId": "ing-kyllingfilet",
-      "linePosition": 0,
-      "explanation": "«Kyllingfilet» er ikke med i skårene: mengden er «2 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "2 boneless chicken breasts",
-        "sourceLines": [
-          "2 boneless chicken breasts"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.444Z",
-      "firstFoundAt": "2027-01-01T23:28:31.444Z"
-    },
-    {
-      "id": "issue-1bf01080-6089-48ba-9391-aa054e8310b2-missing_weight-line4",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
-      "ingredientId": "ing-smelteost",
-      "linePosition": 4,
-      "explanation": "«Smelteost» er ikke med i skårene: mengden er «3 skive», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "3 slices of Provel (a brand of processed cheese product) or Muenster",
-        "sourceLines": [
-          "3 slices of Provel (a brand of processed cheese product) or Muenster"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.444Z",
-      "firstFoundAt": "2027-01-01T23:28:31.444Z"
-    },
-    {
-      "id": "issue-1bf01080-6089-48ba-9391-aa054e8310b2-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 2 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 3,
-        "resolvedLines": 3,
-        "unresolvedMassLines": 2
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.444Z"
-    },
-    {
       "id": "issue-1bf01080-6089-48ba-9391-aa054e8310b2-unreviewed_portions",
       "kind": "unreviewed_portions",
       "severity": "blocker",
@@ -81,7 +15,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.444Z"
+      "detectedAt": "2027-01-02T00:34:32.204Z"
     }
   ]
 }

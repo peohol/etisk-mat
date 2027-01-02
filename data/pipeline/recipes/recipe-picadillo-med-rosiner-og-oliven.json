@@ -153,6 +153,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -162,6 +163,7 @@
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "form": "nykvernet",
@@ -171,14 +173,18 @@
       },
       {
         "ingredientId": "ing-kokt-ris",
-        "unspecifiedQuantity": true,
-        "note": "til servering",
+        "displayQuantity": 385,
+        "displayUnit": "g",
+        "canonicalQuantity": 385,
+        "canonicalUnit": "g",
+        "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
         "optional": false,
         "condition": "kokt",
         "isGarnish": true,
         "sourceLines": [
           "steamed rice"
-        ]
+        ],
+        "gramPerServing": 55
       },
       {
         "ingredientId": "ing-mvt-kokebanan",
@@ -209,6 +215,7 @@
       "bolle",
       "liten bolle",
       "målebeger",
+      "kjøkkenvekt",
       "kjele",
       "stor stekepanne",
       "stekespade",
@@ -338,6 +345,7 @@
           "bolle",
           "liten bolle",
           "målebeger",
+          "kjøkkenvekt",
           "kjele",
           "stor stekepanne",
           "stekespade",
@@ -422,13 +430,14 @@
         "id": "klargjor-ris",
         "order": 4,
         "kind": "prep",
-        "text": "Mål opp ris og vann etter anvisningen på pakken, og ha begge deler i en kjele. Sjekk hvor lang koketid risen trenger.",
+        "text": "Vei opp risen, og ha den i en kjele med vann etter anvisningen på pakken. Sjekk hvor lang koketid risen trenger.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 13
           }
         ],
         "equipment": [
+          "kjøkkenvekt",
           "kjele",
           "målebeger"
         ],
@@ -800,7 +809,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:03.966Z",
-    "updatedAt": "2027-01-01T23:26:28.735Z"
+    "updatedAt": "2027-01-02T00:34:00.139Z"
   },
   "sourceIngredientLines": [
     "2 pounds ground beef",

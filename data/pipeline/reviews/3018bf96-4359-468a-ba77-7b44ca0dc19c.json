@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ikke antall porsjoner. Ti porsjoner er et anslag ut fra omtrent 3,8 liter væske, og bare 22 g røkt laks per person gjør suppen lett. Porsjonen og tilbehøret må vurderes."
+        "detail": "Kilden oppgir ikke antall porsjoner. Ti er vurdert og godkjent ut fra omtrent 3,8 liter suppe, men suppen er lett og trenger brød ved siden av."
       },
       {
         "category": "skjult_usikkerhet",
@@ -25,11 +25,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Kilden oppgir ikke antall porsjoner",
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.3090374054119936 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

@@ -184,7 +184,7 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Usikker ingrediens-match (linje 1): Kilden sier «1 cup raw dal (any variety)», altså tørre, delte linser av valgfri sort. Røde linser er delte linser, koker mykt uten bløtlegging slik retten krever, og er den vanlige typen i norske butikker. Vurdert: brune linser (hele, holder formen og trenger lengre koketid) og gule splitterter (en annen belgvekst). Koblingen beholdes. Kontroll: Kilden sier delte linser av valgfri sort. Røde linser er delte og kokes uten bløtlegging, som i trinnene.
+- Porsjonen er ikke vurdert: Hele retten er 4 × 174 = ca. 696 kcal. På fire blir det 174 + ris 178 = 352 kcal, under 400 for middag. På tre blir det 232 + 178 = 410 kcal. Vekten per person er ca. 160 g dal og 160 g kokt ris. Dal er en tykk gryte som trenger noe mettende ved siden av; kilden nevner ikke tilbehør. Retten har bare ca. 10 g løk per person, så grønnsaker anbefales. Valgt før jeg så kodens svar: 3 porsjoner, ris må til, grønnsaker anbefales. Kontroll: Min egen vurdering før jeg så forslaget: 3 porsjoner, ris må til, spinat anbefales. Kildens 4 gir 174 + 178 = 352 kcal, under 400 og under 450 g. Ved 3 blir det 410 kcal. Råvarer og vann veier ca. 505 g, så ferdig vekt 440–510 g stemmer. Kilden nevner ikke tilbehør.
 
 ## Oppskrift: Dal med løk og gurkemeie
 Ingredienser (posisjon i klammer):

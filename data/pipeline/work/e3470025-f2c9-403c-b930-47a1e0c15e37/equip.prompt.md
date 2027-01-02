@@ -181,6 +181,12 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 2): Kilden sier «Salt to taste» uten mengde (regel 6b54d4c1). Kontroll: Lista sier «to taste». Merk at første steg sier to klyper salt. Det står riktig i vårt steg, og en klype er tidligere regnet som uten mengde (frittata i fasiten). Det gjelder under 1 g i hele retten. Følger regel 6b54d4c1.
+- Uklar/uspesifisert mengde (linje 3): Kilden sier «Pepper to taste» uten mengde (regel 6b54d4c1 og 1170f1de). Kontroll: Lista sier «to taste». Første steg sier en klype pepper, og det står riktig i vårt steg. En klype er tidligere regnet som uten mengde og betyr ingenting for tallene. Følger regel 6b54d4c1 og 1170f1de.
+
 ## Oppskrift: Kylling med safranris, paprika og erter
 Ingredienser (posisjon i klammer):
   [0] 1 stk kylling (hel, med bein)

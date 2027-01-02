@@ -33,7 +33,10 @@
         "optional": false,
         "sourceLines": [
           "3–4 cups water or vegetable stock"
-        ]
+        ],
+        "cookingWater": {
+          "use": "poured_off"
+        }
       },
       {
         "ingredientId": "ing-hvitlokssalt",
@@ -696,7 +699,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:30:59.727Z",
-    "updatedAt": "2027-01-01T23:26:31.194Z"
+    "updatedAt": "2027-01-02T00:34:02.482Z"
   },
   "sourceIngredientLines": [
     "1½ cups dried lentils, picked through",

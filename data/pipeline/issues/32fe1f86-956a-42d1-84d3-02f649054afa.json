@@ -2,19 +2,6 @@
   "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa",
   "issues": [
     {
-      "id": "issue-32fe1f86-956a-42d1-84d3-02f649054afa-ill_defined_quantity-line7",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa",
-      "ingredientId": "ing-mvt-vann",
-      "linePosition": 7,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.376Z",
-      "firstFoundAt": "2027-01-01T23:28:31.376Z"
-    },
-    {
       "id": "issue-32fe1f86-956a-42d1-84d3-02f649054afa-missing_environment-line6",
       "kind": "missing_environment",
       "severity": "warning",
@@ -24,29 +11,13 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.376Z",
+      "detectedAt": "2027-01-02T00:34:32.180Z",
       "context": {
         "sourceLines": [
           "¼ teaspoon thyme"
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:31.376Z"
-    },
-    {
-      "id": "issue-32fe1f86-956a-42d1-84d3-02f649054afa-unreviewed_portions",
-      "kind": "unreviewed_portions",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa",
-      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
-      "context": {
-        "problems": [
-          "not_reviewed",
-          "complete_for_missing"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:31.376Z"
     }
   ]
 }

@@ -91,7 +91,14 @@
         ]
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "bolle",
+      "målebeger",
+      "måleskjeer",
+      "visp",
+      "stekepanne",
+      "stekespade"
+    ],
     "preparationSteps": [
       "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
       "Rør inn soyamelken litt etter litt, til røren er jevn."
@@ -107,6 +114,243 @@
       "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
       "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
       "Stek den andre siden i omtrent 30 sekunder, og server."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "bolle",
+          "målebeger",
+          "måleskjeer",
+          "visp",
+          "stekepanne",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "torr",
+        "order": 2,
+        "kind": "combine",
+        "text": "Bland kikertmelet, bakepulveret, gurkemeien, paprikapulveret og litt salt i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "bolle",
+          "målebeger",
+          "måleskjeer",
+          "visp"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "rore",
+        "order": 3,
+        "kind": "combine",
+        "text": "Rør inn soyamelken litt etter litt, til røren er jevn.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "bolle",
+          "målebeger",
+          "visp"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "torr"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "varm",
+        "order": 4,
+        "kind": "cook",
+        "text": "Ha olivenoljen i en stekepanne på middels varme. Fordel den utover bunnen, og la den bli litt varm.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "stekepanne",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "rore"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek",
+        "order": 5,
+        "kind": "cook",
+        "text": "Hell røren i pannen, og stek omeletten til det kommer bobler i midten.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "varm"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "snu",
+        "order": 6,
+        "kind": "cook",
+        "text": "Snu omeletten forsiktig med en stekespade. Stek den andre siden i omtrent 30 sekunder, og server.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stekepanne",
+          "stekespade"
+        ],
+        "timer": {
+          "durationSeconds": 30,
+          "label": "Omelett, omtrent 30 sekunder",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "stek"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
     ],
     "source": {
       "id": "srcmeta-kikertomelett-med-gurkemeie",
@@ -137,7 +381,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T22:32:14.006Z",
-    "updatedAt": "2027-01-01T22:34:58.444Z"
+    "updatedAt": "2027-01-02T00:34:02.581Z"
   },
   "sourceIngredientLines": [
     "1 cup chickpea flour",

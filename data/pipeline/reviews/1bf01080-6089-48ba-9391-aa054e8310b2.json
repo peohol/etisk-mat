@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kyllingfiletene og smelteosten mangler vekt og er ikke med i skårene. Skårene beskriver da bare fløten, sitronsaften og paprikapulveret, ikke retten. Vektene må på plass før tallene kan brukes."
+        "detail": "Kyllingvekten (195 g per filet) er et godkjent anslag, ikke kildens tall. Kyllingen er over halvparten av kaloriene, så større eller mindre fileter flytter tallene merkbart."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et anslag ut fra to kyllingfileter."
+        "detail": "Dyrevelferden har bare 30 % sikkerhet. Det står i forklaringen."
       },
       {
         "category": "annet",
@@ -27,12 +27,10 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Kilden oppgir ikke antall porsjoner",
-      "Mangler vekt (linje 1)",
-      "Mangler vekt (linje 5)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
+      "Lav samlet confidence (0.3 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

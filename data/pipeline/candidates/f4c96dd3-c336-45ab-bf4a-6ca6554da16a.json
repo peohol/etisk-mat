@@ -1,6 +1,6 @@
 {
   "id": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Beans_and_Rice",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:beans_and_rice",
@@ -22,8 +22,12 @@
     "0c86b8ab-f9f7-42e6-b316-6eea509487e3",
     "run-1798845714527-b1e013c3-6813-42a5-83e7-e56278f31a61",
     "run-1798845993453-89c6e5c4-5147-4401-a89d-1aa8eb186220",
-    "run-1798846121755-c576ee32-111e-4cb6-8f38-3ce26f64314c"
+    "run-1798846121755-c576ee32-111e-4cb6-8f38-3ce26f64314c",
+    "0f73331b-ade2-4b58-9258-7e067cf9b459",
+    "run-1798849992447-479bfbfa-db08-4c81-87c5-a966060ba61e",
+    "run-1798850042508-1571f9c9-d9dd-4fc1-976f-95bff9d49c8f",
+    "run-1798850078822-6f5212db-56b6-4209-a816-6d51b0b507a9"
   ],
   "discoveredAt": "2027-01-01T22:29:34.622Z",
-  "statusChangedAt": "2027-01-01T23:28:42.071Z"
+  "statusChangedAt": "2027-01-02T00:34:39.120Z"
 }

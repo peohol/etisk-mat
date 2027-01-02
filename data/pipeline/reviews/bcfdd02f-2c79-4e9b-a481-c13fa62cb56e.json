@@ -1,0 +1,34 @@
+{
+  "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kikertmelet mangler vekt og er ikke med i skårene, selv om det er hovedingrediensen. Skårene beskriver da bare soyamelken, oljen og krydderet og må regnes på nytt når vekten er på plass."
+      },
+      {
+        "category": "annet",
+        "detail": "Kilden lar kokken velge mellom soyamelk og vann. Skårene er regnet med soyamelk. Kilden sier at vann gir en tynnere og større omelett."
+      },
+      {
+        "category": "annet",
+        "detail": "Kilden sier ikke hvor lenge den første siden skal stekes, bare at det skal komme bobler i midten. Tegnet står i steget."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Mangler vekt (linje 1)",
+      "Uklar/uspesifisert mengde (linje 3)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

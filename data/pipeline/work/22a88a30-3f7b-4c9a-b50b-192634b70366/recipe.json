@@ -5,6 +5,7 @@
   "description": "Laksefileter brunet i panne og trukket ferdig i rødvin med tomatpuré, kapers og hvitløk.",
   "servings": 4,
   "servingsNotInSource": true,
+  "servingsEstimateApproved": true,
   "portions": {
     "source": {}
   },
@@ -20,7 +21,10 @@
       "optional": false,
       "sourceLines": [
         "4 ea. (24 ounces) salmon filets, pin bones removed"
-      ]
+      ],
+      "edibleWeight": {
+        "fraction": 1
+      }
     },
     {
       "ingredientId": "ing-rodvin",
@@ -59,7 +63,8 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
-      "note": "til å krydre laksen med",
+      "unspecifiedAccepted": true,
+      "note": "etter smak, til å krydre laksen med",
       "optional": false,
       "sourceLines": [
         "Salt"
@@ -68,7 +73,8 @@
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
-      "note": "til å krydre laksen med",
+      "unspecifiedAccepted": true,
+      "note": "etter smak, til å krydre laksen med",
       "optional": false,
       "form": "nykvernet",
       "sourceLines": [
@@ -589,5 +595,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:31:04.518Z",
-  "updatedAt": "2027-01-01T23:26:26.278Z"
+  "updatedAt": "2027-01-02T00:33:57.875Z"
 }

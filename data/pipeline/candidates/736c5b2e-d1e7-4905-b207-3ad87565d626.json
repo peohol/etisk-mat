@@ -1,6 +1,6 @@
 {
   "id": "736c5b2e-d1e7-4905-b207-3ad87565d626",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Langar_Dal",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:langar_dal",
@@ -21,8 +21,12 @@
     "bf7b6457-86e9-43fe-bf66-95f2c3ffd353",
     "run-1798845709688-0e334c98-4b12-4cf1-a54b-7ba417d89865",
     "run-1798845988725-d87d5b3d-7002-46e0-b59e-15db1d2dbd1e",
-    "run-1798846115045-bccc7fd9-c1df-45ab-8fb5-3fc6b070cd69"
+    "run-1798846115045-bccc7fd9-c1df-45ab-8fb5-3fc6b070cd69",
+    "30430cb0-c56e-4e7e-851e-a39980368796",
+    "run-1798849990198-61ebdbc1-7dfb-4eb1-bcf4-9e75ef611157",
+    "run-1798850040248-1cd3bdb3-d452-4695-a201-807ba4757377",
+    "run-1798850075444-9671beb9-530f-420d-9d60-cf6307c5b416"
   ],
   "discoveredAt": "2027-01-01T22:29:41.367Z",
-  "statusChangedAt": "2027-01-01T23:28:35.265Z"
+  "statusChangedAt": "2027-01-02T00:34:35.702Z"
 }

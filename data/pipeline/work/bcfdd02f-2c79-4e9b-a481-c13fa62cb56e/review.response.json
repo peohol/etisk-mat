@@ -1,0 +1,20 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kikertmelet mangler vekt og er ikke med i skårene, selv om det er hovedingrediensen. Skårene beskriver da bare soyamelken, oljen og krydderet og må regnes på nytt når vekten er på plass."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden lar kokken velge mellom soyamelk og vann. Skårene er regnet med soyamelk. Kilden sier at vann gir en tynnere og større omelett."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden sier ikke hvor lenge den første siden skal stekes, bare at det skal komme bobler i midten. Tegnet står i steget."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

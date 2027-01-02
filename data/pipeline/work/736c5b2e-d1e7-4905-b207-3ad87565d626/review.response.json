@@ -3,12 +3,12 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren har bare 33 % sikkerhet, og dyrevelferden 30 %. Begge må leses som grove anslag. Det står i forklaringen."
+      "category": "annet",
+      "detail": "Like mye vann som linser gir en tykk gryte. Det er kildens mengder. Antallet er satt til tre porsjoner, og retten må ha ris eller noe annet mettende ved siden av."
     },
     {
-      "category": "annet",
-      "detail": "240 ml tørre linser til fire er en liten porsjon, og like mye vann som linser gir en tykk gryte. Begge deler er kildens mengder. Porsjonen bør vurderes, og retten passer best med noe ved siden av."
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren har bare 33 % sikkerhet, og dyrevelferden 30 %. Begge må leses som grove anslag. Det står i forklaringen."
     }
   ],
   "requiredActions": [],

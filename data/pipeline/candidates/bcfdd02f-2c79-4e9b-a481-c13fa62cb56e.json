@@ -1,6 +1,6 @@
 {
   "id": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Omelette",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chickpea_omelette",
@@ -12,9 +12,13 @@
     "run-1798842627862-6fecf44d-11c9-41bd-b880-31ce2a70335b",
     "run-1798842734010-fe1a4934-2df2-4148-859c-10224624e8bd",
     "run-1798842763041-93c0d972-c447-4635-a33a-b44ec5b04999",
-    "run-1798842898442-230a4d8d-85f7-4db4-bf3b-59c57d42062a"
+    "run-1798842898442-230a4d8d-85f7-4db4-bf3b-59c57d42062a",
+    "89854a0c-3f80-4aff-a65d-ef1b26d90186",
+    "daa85925-fef5-431a-9905-8ac0b37ba3cd",
+    "run-1798849992448-6d07b45c-f360-43f7-af52-1c13599f9833",
+    "run-1798850042578-b8700a3a-7dd5-44a6-8e09-50b269c8afa5",
+    "run-1798850078774-5bc47427-3c6d-47a3-bb9a-d93f211e46b1"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Soyamelk mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T22:29:37.990Z",
-  "statusChangedAt": "2027-01-01T22:35:05.252Z"
+  "statusChangedAt": "2027-01-02T00:34:38.977Z"
 }

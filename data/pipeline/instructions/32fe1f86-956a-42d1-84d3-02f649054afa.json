@@ -1,0 +1,19 @@
+{
+  "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa",
+  "instructions": [
+    {
+      "issueId": "issue-32fe1f86-956a-42d1-84d3-02f649054afa-ill_defined_quantity-line7",
+      "action": "accept_unspecified",
+      "instruction": "Vannet brukes til å koke svinenakken i en egen gryte. Det blir ikke med i suppen, bortsett fra litt til å spe med ved behov. Kilden oppgir ingen mengde, og vann har ikke næring eller pris av betydning. Vannet i selve suppen står på sin egen linje med 2844 ml. Kontroll: Lest i kilden: kjøttet kokes i en egen gryte, og vannet derfra brukes bare til å spe med ved behov. Ingen mengde er oppgitt. Vannet i suppen har egen linje (12 kopper). Uten virkning på næring, klima og pris.",
+      "context": "Uklar/uspesifisert mengde (linje 8)",
+      "recordedAt": "2027-01-02T00:08:02.791+00:00"
+    },
+    {
+      "issueId": "issue-32fe1f86-956a-42d1-84d3-02f649054afa-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden sier 12 porsjoner. Det gir 409 kcal og ca. 402 g rå vekt, omtrent 340–400 g ferdig, nær en vanlig suppeporsjon på 350 g. Med brød (80 g, ca. 200 kcal) blir måltidet ca. 610 kcal, innenfor 400–800. Ertene teller som protein, så retten mangler noe mettende. Løken gir bare ca. 13 g grønnsaker, så gulrot anbefales. Kilden skriver «with bread for a simple meal». Kontroll: Min egen vurdering på forhånd: 12 porsjoner som i kilden, brød må til, gulrot anbefales. 409 kcal og ca. 340–400 g ferdig, og ca. 610 kcal med brød. Kilden nevner brød, så inSource er riktig. Retten har bare 13 g grønnsaker, så hel porsjon gulrot er riktig.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T00:11:14.91+00:00"
+    }
+  ]
+}

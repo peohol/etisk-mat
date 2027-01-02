@@ -181,6 +181,12 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 8): Vannet brukes til å koke svinenakken i en egen gryte. Det blir ikke med i suppen, bortsett fra litt til å spe med ved behov. Kilden oppgir ingen mengde, og vann har ikke næring eller pris av betydning. Vannet i selve suppen står på sin egen linje med 2844 ml. Kontroll: Lest i kilden: kjøttet kokes i en egen gryte, og vannet derfra brukes bare til å spe med ved behov. Ingen mengde er oppgitt. Vannet i suppen har egen linje (12 kopper). Uten virkning på næring, klima og pris.
+- Porsjonen er ikke vurdert: Kilden sier 12 porsjoner. Det gir 409 kcal og ca. 402 g rå vekt, omtrent 340–400 g ferdig, nær en vanlig suppeporsjon på 350 g. Med brød (80 g, ca. 200 kcal) blir måltidet ca. 610 kcal, innenfor 400–800. Ertene teller som protein, så retten mangler noe mettende. Løken gir bare ca. 13 g grønnsaker, så gulrot anbefales. Kilden skriver «with bread for a simple meal». Kontroll: Min egen vurdering på forhånd: 12 porsjoner som i kilden, brød må til, gulrot anbefales. 409 kcal og ca. 340–400 g ferdig, og ca. 610 kcal med brød. Kilden nevner brød, så inSource er riktig. Retten har bare 13 g grønnsaker, så hel porsjon gulrot er riktig.
+
 ## Oppskrift: Ertesuppe med røkt svinenakke
 Ingredienser (posisjon i klammer):
   [0] 448 g tørkede erter (gule, delte)
