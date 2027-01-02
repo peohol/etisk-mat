@@ -1,0 +1,48 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Chickpea_Soup",
+  "description": "Glatt suppe av hermetiske kikerter, lett kokosmelk og salsa, krydret med garam masala og ingefær.",
+  "changes": [
+    {
+      "sourceLines": [
+        "2 tablespoons frozen apple juice concentrate"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-eplejuice",
+          "name": "eplejuice",
+          "quantity": 120,
+          "unit": "ml"
+        }
+      ],
+      "reason": "Frossent eplejuicekonsentrat selges ikke i vanlige norske butikker. 30 ml konsentrat blandet med vann blir omtrent 120 ml juice."
+    },
+    {
+      "sourceLines": [
+        "1 cup low-sodium chicken broth"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-kyllingkraft",
+          "name": "kyllingkraft",
+          "quantity": 150,
+          "unit": "ml",
+          "note": "med lite salt"
+        }
+      ],
+      "reason": "Eplejuicen inneholder vannet konsentratet manglet, så vi bruker mindre kraft. Da blir suppen omtrent like tykk."
+    }
+  ],
+  "steps": [
+    "Hell kikertene i et dørslag, og la dem renne av.",
+    "Ha kikertene og resten av ingrediensene i en hurtigmikser, og kjør suppen glatt. Ta det i flere omganger hvis ikke alt får plass.",
+    "Hell suppen i en stor kjele, og varm den til den småkoker. Rør ofte.",
+    "La suppen småkoke i 4–5 minutter, og rør ofte. Server den varm."
+  ],
+  "newIngredients": [
+    {
+      "id": "ing-eplejuice",
+      "name": "Eplejuice",
+      "category": "annet"
+    }
+  ]
+}

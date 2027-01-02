@@ -1,0 +1,41 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chili_(Vegan)",
+  "description": "Chiligryte med tre slags bønner, mais, tomat og sprø paprika, rundet av med mørk sirup.",
+  "changes": [
+    {
+      "sourceLines": [
+        "50 ml molasses"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mork-sirup",
+          "name": "mørk sirup",
+          "quantity": 50,
+          "unit": "ml"
+        }
+      ],
+      "reason": "Melasse er vanskelig å få tak i i Norge. Mørk sirup gir mye av den samme smaken."
+    }
+  ],
+  "steps": [
+    "Hakk løken og hvitløken, og ha begge deler i en bolle.",
+    "Hakk jalapeñoen, og ha den i en liten bolle.",
+    "Hakk tomaten, og bland den med tomatpuré, chilipulver, oregano og eventuelt salt i en middels stor bolle.",
+    "Åpne boksene med bønner og mais. Hell bønnene i et stort dørslag, og skyll dem godt. Hell væsken av maisen, og la alt renne av i dørslaget.",
+    "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løken og hvitløken. Rør til løken er myk eller lett brunet.",
+    "Tilsett jalapeñoen, og fres den i noen sekunder. Rør inn tomatblandingen, og la det koke opp.",
+    "Tilsett bønnene, maisen og sirupen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
+    "Legg på lokk, og la chilien småkoke i minst 30 minutter. Den får mer smak hvis den får stå lenger.",
+    "Hakk paprikaene mens chilien småkoker.",
+    "Ta av lokket. Er chilien for tykk, sper du med litt vann. Er den for tynn, lar du den småkoke uten lokk til den har tyknet.",
+    "Rør inn paprikaene, og la dem småkoke i et minutt eller to. De skal fortsatt være sprø.",
+    "Server chilien med brød."
+  ],
+  "newIngredients": [
+    {
+      "id": "ing-mork-sirup",
+      "name": "Mørk sirup",
+      "category": "sauser_smakstilsetninger"
+    }
+  ]
+}

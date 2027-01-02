@@ -1,0 +1,27 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
+  "description": "Enkel, klassisk grønnsaksuppe med løk, rotgrønnsaker og selleri, servert over ristet brød.",
+  "changes": [
+    {
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-salt",
+          "name": "salt",
+          "note": "etter smak"
+        },
+        {
+          "ingredientId": "ing-mvt-pepper",
+          "name": "pepper",
+          "note": "etter smak"
+        }
+      ],
+      "reason": "Kilden krydrer ikke suppen, og uten salt smaker den lite."
+    }
+  ],
+  "steps": [
+    "Skrell poteten, og rens løken, nepen, gulroten og stangsellerien. Del grønnsakene i biter.",
+    "Kok grønnsakene møre i vannet i en stor kjele.",
+    "Rist brødskiven, smør den, og legg den i en suppebolle.",
+    "Smak suppen til med salt og pepper, hell den over brødet, og server."
+  ]
+}

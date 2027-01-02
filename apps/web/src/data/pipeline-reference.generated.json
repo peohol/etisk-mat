@@ -45,6 +45,17 @@
       "updatedAt": "2026-12-28T19:21:53.553Z"
     },
     {
+      "id": "ing-brune-bonner",
+      "canonicalName": "Brune bønner",
+      "slug": "brune-bonner",
+      "category": "belgfrukt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.231Z",
+      "updatedAt": "2027-01-02T13:51:02.231Z"
+    },
+    {
       "id": "ing-brune-linser",
       "canonicalName": "Brune linser",
       "slug": "brune-linser",
@@ -134,6 +145,17 @@
       "updatedAt": "2027-01-01T21:35:17.318Z"
     },
     {
+      "id": "ing-eplejuice",
+      "canonicalName": "Eplejuice",
+      "slug": "eplejuice",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.238Z",
+      "updatedAt": "2027-01-02T13:51:02.238Z"
+    },
+    {
       "id": "ing-eplejuicekonsentrat",
       "canonicalName": "Eplejuicekonsentrat",
       "slug": "eplejuicekonsentrat",
@@ -202,6 +224,17 @@
       "isExampleData": false,
       "createdAt": "2027-01-01T21:36:25.642Z",
       "updatedAt": "2027-01-01T21:36:25.642Z"
+    },
+    {
+      "id": "ing-gronne-linser",
+      "canonicalName": "Grønne linser",
+      "slug": "gronne-linser",
+      "category": "belgfrukt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.236Z",
+      "updatedAt": "2027-01-02T13:51:02.236Z"
     },
     {
       "id": "ing-gronnsakskraft",
@@ -396,6 +429,17 @@
       "updatedAt": "2026-12-28T19:21:58.590Z"
     },
     {
+      "id": "ing-kokt-bayonneskinke",
+      "canonicalName": "Kokt bayonneskinke",
+      "slug": "kokt-bayonneskinke",
+      "category": "kjøtt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:56:14.502Z",
+      "updatedAt": "2027-01-02T13:56:14.502Z"
+    },
+    {
       "id": "ing-kokt-brun-ris",
       "canonicalName": "Naturris",
       "slug": "kokt-brun-ris",
@@ -462,6 +506,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:32.428Z",
       "updatedAt": "2026-12-28T19:21:32.428Z"
+    },
+    {
+      "id": "ing-kyllingkjottdeig",
+      "canonicalName": "Kyllingkjøttdeig",
+      "slug": "kyllingkjottdeig",
+      "category": "kjøtt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.234Z",
+      "updatedAt": "2027-01-02T13:51:02.234Z"
     },
     {
       "id": "ing-kyllingkraft",
@@ -531,6 +586,17 @@
       "isExampleData": false,
       "createdAt": "2027-01-01T18:52:07.224Z",
       "updatedAt": "2027-01-01T18:52:07.224Z"
+    },
+    {
+      "id": "ing-mork-sirup",
+      "canonicalName": "Mørk sirup",
+      "slug": "mork-sirup",
+      "category": "sauser_smakstilsetninger",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.239Z",
+      "updatedAt": "2027-01-02T13:51:02.239Z"
     },
     {
       "id": "ing-mozzarella",
@@ -1136,16 +1202,35 @@
     "ing-yoghurt"
   ],
   "pendingIngredientIds": [
+    "ing-brune-bonner",
+    "ing-chiliflak",
+    "ing-eplejuice",
+    "ing-gronne-linser",
     "ing-gronnsakskraft",
+    "ing-hvitlokssalt",
     "ing-ingefaer",
     "ing-kajennepepper",
+    "ing-kjernemelk",
+    "ing-kjottdeig",
+    "ing-kokt-bayonneskinke",
+    "ing-kyllingkjottdeig",
+    "ing-kyllingkraft",
+    "ing-mork-sirup",
+    "ing-mvt-banan",
     "ing-mvt-gulost",
+    "ing-mvt-hermetiske-tomater",
+    "ing-mvt-loff",
+    "ing-mvt-natron",
+    "ing-mvt-olivenolje",
     "ing-mvt-pepper",
+    "ing-mvt-persille",
     "ing-mvt-rode-linser",
     "ing-mvt-rodvinseddik",
     "ing-mvt-salt",
+    "ing-mvt-smor",
     "ing-mvt-spisskummen",
-    "ing-mvt-tomatpure"
+    "ing-mvt-tomatpure",
+    "ing-vaniljeekstrakt"
   ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {

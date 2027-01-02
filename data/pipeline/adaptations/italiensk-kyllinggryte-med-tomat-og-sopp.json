@@ -1,0 +1,27 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
+  "description": "Kylling langtidskokt i saktekoker med tomat, sopp, løk og urter.",
+  "changes": [
+    {
+      "sourceLines": [
+        "¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-kyllingkraft",
+          "name": "kyllingkraft",
+          "quantity": 60,
+          "unit": "ml"
+        }
+      ],
+      "reason": "Kilden lar deg velge mellom hvitvin og kyllingkraft. Kraft finnes i alle dagligvarebutikker."
+    }
+  ],
+  "steps": [
+    "Hakk løken, og legg den i en saktekoker på 3,5 liter sammen med kyllingen.",
+    "Hell væsken av soppen. Rør soppen sammen med resten av ingrediensene i en bolle.",
+    "Hell blandingen over kyllingen, så den er dekket, og legg på lokket.",
+    "Kok på lav varme i 6–8 timer eller på høy varme i 3–4 timer.",
+    "Ta ut laurbærbladet, og server."
+  ]
+}
