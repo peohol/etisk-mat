@@ -8,6 +8,7 @@ import {
   fractionText,
   practicalMeasure,
   quantityText,
+  adaptedLineText,
   adaptExtract,
   adaptRecipe,
   describeAdaptation,
@@ -140,7 +141,7 @@ import {
   type RecipeScoresV2Result,
   unresolvedWeightLines,
 } from "@etisk-mat/scoring";
-import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
+import { isApprovedSourceUrl, sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import {
   INGREDIENT_DATA_BORROWS,
   recipePortionProblems,
@@ -801,18 +802,37 @@ export function adaptSource(
       : adapted;
 }
 
-/** Ingrediensene tilpasningen bruker som ikke finnes. */
-export async function unknownAdaptationIngredients(
+/** Det i tilpasningen som må rettes uansett hvilken oppskrift den gjelder: varene, hvordan de er målt, og kildene. */
+export async function adaptationBasisProblems(
   { changes }: RecipeAdaptation,
   { ingredients }: Pick<PipelineStores, "ingredients">,
+  /** Ingredienser som blir opprettet, og som derfor ikke finnes ennå i en prøvekjøring. */
+  upcoming: ReadonlySet<string> = new Set(),
 ): Promise<string[]> {
-  const ids = [
-    ...new Set(changes.flatMap(({ lines }) => lines.map(({ ingredientId }) => ingredientId))),
-  ];
-  const found = await Promise.all(ids.map((id) => ingredients.getById(id)));
-  return ids
-    .filter((_id, index) => found[index] === undefined)
-    .map((id) => `${id} finnes ikke. Skriv den i newIngredients, og kjør «pnpm pipeline adapt».`);
+  const problems = changes.flatMap(({ sourceUrl }) =>
+    sourceUrl === undefined || isApprovedSourceUrl(sourceUrl)
+      ? []
+      : [`${sourceUrl} er ikke en godkjent kilde i kilderegisteret.`],
+  );
+  for (const line of changes.flatMap(({ lines }) => lines)) {
+    const { ingredientId, name, quantity, measuredAs } = line;
+    const ingredient = await ingredients.getById(ingredientId);
+    if (!ingredient && !upcoming.has(ingredientId))
+      problems.push(
+        `${ingredientId} finnes ikke. Skriv den i newIngredients, og kjør «pnpm pipeline adapt».`,
+      );
+    // «474 ml ris, kokt» leses ellers som tørr ris som skal kokes, og blir over tre ganger så mye mat.
+    else if (
+      ingredient?.category === "korn" &&
+      quantity !== undefined &&
+      measuredAs === undefined &&
+      /(?<!\p{L})(?:kokt|rester|dagen før|kald|(?:av)?kjølt)/iu.test(adaptedLineText(line))
+    )
+      problems.push(
+        `«${name}»: skriv measuredAs, «dry» når mengden er målt tørr, og «cooked» når den er målt kokt.`,
+      );
+  }
+  return [...new Set(problems)];
 }
 
 /** Feilmelding agenten kan rette svaret sitt etter, eller `null` når alle kildelinjene er gjort rede for. */
@@ -989,10 +1009,10 @@ export async function runStandardizeStep(
     extract,
   );
   const adaptation = await stores.adaptations?.forSource(candidate.fingerprint);
-  const unknown = adaptation ? await unknownAdaptationIngredients(adaptation, stores) : [];
+  const basisProblems = adaptation ? await adaptationBasisProblems(adaptation, stores) : [];
   const adapted =
-    unknown.length > 0
-      ? { problems: unknown }
+    basisProblems.length > 0
+      ? { problems: basisProblems }
       : adaptation
         ? adaptRecipe(standardized, adaptation, {
             sourceTitle: candidate.sourceTitle ?? extract.title,

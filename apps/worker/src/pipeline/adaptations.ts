@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  adaptedLineText,
   adaptRecipe,
   canRescoreCandidate,
   describeAdaptation,
@@ -12,6 +13,7 @@ import {
   type RecipeAdaptation,
   type RecipeCandidate,
 } from "@etisk-mat/domain";
+import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
   createFilePipelineStores,
@@ -24,11 +26,12 @@ import {
   saveUsedStepDraft,
   saveWorkRecipe,
 } from "./fileStores";
+import { loadPipelineDbOverlay, withDbOverlay } from "./dbOverlay";
 import type { CliResult } from "./pipelineCli";
 import {
   adaptSource,
   saveNewIngredient,
-  unknownAdaptationIngredients,
+  adaptationBasisProblems,
   type PipelineStores,
 } from "./steps";
 
@@ -97,8 +100,8 @@ export async function applyAdaptation(
   if (!adaptation || !imported) return { outcome: "none" };
   const planned = await planAdaptation(baseDir, candidate, imported.recipe, adaptation, stores);
   if (planned === undefined) return { outcome: "none" };
-  const unknown = await unknownAdaptationIngredients(adaptation, stores);
-  const problems = [...unknown, ...("problems" in planned ? planned.problems : [])];
+  const basis = await adaptationBasisProblems(adaptation, stores);
+  const problems = [...basis, ...("problems" in planned ? planned.problems : [])];
   if (problems.length > 0 || "problems" in planned) return { problems };
   const recipe = validateOrThrow(Recipe, planned.recipe, "Recipe");
   if (dryRun) return { outcome: "applied" };
@@ -143,6 +146,26 @@ async function addNewIngredients(
   return { added, problems };
 }
 
+/** Hvor mye de nye linjene regnes som, så den som kontrollerer, ser om en vekt er feil. */
+async function weightsOf(
+  { ingredients }: Pick<Recipe, "ingredients">,
+  { changes }: RecipeAdaptation,
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<string[]> {
+  const texts = new Set(changes.flatMap(({ lines }) => lines.map(adaptedLineText)));
+  const weights: string[] = [];
+  for (const line of ingredients) {
+    const text = line.sourceLines?.find((source) => texts.has(source));
+    const ingredient = text && (await stores.ingredients.getById(line.ingredientId));
+    if (!ingredient || line.unspecifiedQuantity) continue;
+    const { grams } = resolveIngredientMassGrams(line, ingredient);
+    weights.push(
+      `Regnes som: ${text} = ${grams === undefined ? "ukjent vekt, må avgjøres" : `${Math.round(grams)} g`}`,
+    );
+  }
+  return weights;
+}
+
 /**
  * `pnpm pipeline adapt [--dry-run]`: kontrollerer alle tilpasningene mot kilden, oppretter de nye ingrediensene og viser
  * hva som blir endret. Oppskriftene endres først i kjøringen som bestilles når PR-en er ute.
@@ -157,10 +180,13 @@ export async function handleAdapt(
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) };
   }
-  const stores = createFilePipelineStores(baseDir, { now });
+  const fileStores = createFilePipelineStores(baseDir, { now });
+  // Vekter som ligger i databasen (kokt ris, stykkvekter), er de samme som i kjøringen.
+  const stores = withDbOverlay(
+    fileStores,
+    adaptations.size > 0 ? await loadPipelineDbOverlay(fileStores.ingredients) : undefined,
+  );
   const { added, problems } = await addNewIngredients(adaptations.values(), stores, dryRun);
-  const isKnown = async (id: string) =>
-    added.has(id) ? { canonicalName: id } : stores.ingredients.getById(id);
   const candidates = new Map(
     (await listCandidates(baseDir)).map((entry) => [entry.fingerprint, entry]),
   );
@@ -173,10 +199,7 @@ export async function handleAdapt(
     const recipe = candidate && imported.get(candidate.id);
     const title = adaptation.title?.text ?? recipe?.title ?? adaptation.sourceUrl;
     const fail = (texts: string[]) => problems.push(...texts.map((text) => `${title}: ${text}`));
-    for (const { ingredientId } of adaptation.changes.flatMap((change) => change.lines)) {
-      if (!(await isKnown(ingredientId)))
-        fail([`${ingredientId} finnes ikke. Skriv den i newIngredients.`]);
-    }
+    fail(await adaptationBasisProblems(adaptation, stores, added));
     if (!candidate || !recipe) {
       if (!adaptation.steps) fail(["En side som ikke er hentet ennå, må ha steps."]);
       lines.push(`  - ${title}: tilpasses når siden hentes.`);
@@ -196,6 +219,7 @@ export async function handleAdapt(
           ? `  - ${title}: klar til kjøring (${candidate.id}).`
           : `  - ${title}: legges inn når oppskriften er ferdig behandlet (${candidate.id}, nå ${candidate.status}).`,
         ...describeAdaptation(planned.recipe.adaptation!).map(({ text }) => `      ${text}`),
+        ...(await weightsOf(planned.recipe, adaptation, stores)).map((text) => `      ${text}`),
       );
     }
   }

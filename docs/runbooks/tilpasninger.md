@@ -51,12 +51,19 @@ Skjemaet er `RecipeAdaptation` i `packages/domain/src/recipeAdaptation.ts`.
     annen enn oppskriftens egen. Den må være godkjent i kilderegisteret.
 - **En linje** har `ingredientId`, `name` (slik varen heter i butikken, med liten forbokstav), og enten `quantity` og `unit` (`g`, `ml`,
   `ts`, `ss`, `stk`) eller en `note` som «etter smak». Valgfritt: `countedUnit` («fedd»), `form`, `condition`, `section`, `optional`.
+  Den gamle linjens felter følger ikke med, så tre ting må skrives når de gjelder:
+  - **Kokt eller tørr:** ris og pasta som er kokt, trenger `measuredAs`: `cooked` når mengden er målt kokt, `dry` når den er målt tørr.
+  - **Hermetikk:** `condition` («hermetisert») og en `note` om væsken («1 boks, uten væsken»). Mengden er vekten på hele
+    boksen, og koden trekker fra laken.
+  - **Stykk der vekten er avgjort i oppskriften** (fire laksestykker, en hel kylling): skriv mengden i gram, og antallet i `note`.
+    Ellers brukes standardvekten.
 - **`steps`**: hele fremgangsmåten. Kjøringen bruker teksten ordrett. Den er påkrevd for en side som ikke er hentet ennå, når varene
   blir andre, og når stegene nevner en mengde som endres. Gå ut fra `structuredSteps` i oppskriftsfila, uten de to
   «Finn frem»-stegene. Det er stegene leserne ser. Feltet `steps` kan være en eldre og kortere versjon. Følg
   reglene i [stegutkast](stegutkast.md).
-- **`stepsReason`**: trengs når en tid eller temperatur ikke står i kilden (skriv tallet og hvor det kommer fra), eller når et råd om
-  håndvask, steketermometer eller gjennomsteking er tatt ut.
+- **`stepsReason`**: trengs når en tid eller temperatur ikke står i kilden. Skriv tallet og hvor det kommer fra.
+- **`safetyReason`**: trengs når et råd om håndvask, steketermometer eller gjennomsteking er tatt ut. Skriv hvorfor retten ikke
+  lenger trenger det.
 - **`title`** og **`description`**: nytt navn når retten ikke lenger er det kilden kaller den. Får en ferdig rett andre varer, må
   beskrivelsen skrives, også når den er uendret. Adressen til en ferdig rett endres ikke.
 - **`newIngredients`** (`id`, `name`, `category`): varer vi ikke har fra før. Søk først. Kategorien er en av `korn`, `grønnsak`, `frukt`,
@@ -68,7 +75,8 @@ Allergener, kosthold, pris og skårer skal ikke skrives. De regnes av de nye lin
 ## Fremgangsmåte
 
 1. Skriv filene, og kjør `pnpm pipeline adapt`. Den kontrollerer alle mot kilden, lager de nye ingrediensene og viser
-   hva leseren får se. Med `--dry-run` skrives ingenting.
+   hva leseren får se, og hvor mange gram hver ny linje regnes som. Se over vektene før du går videre. Med `--dry-run` skrives
+   ingenting.
 2. Kjør `pnpm sync:reference`, og åpne en PR med alt. En annen enn den som skrev tilpasningene, kontrollerer dem.
 3. Når PR-en er ute: har den nye ingredienser, fører `enqueue_new_ingredient_tasks` dem inn i køen. Fyll dataene før kjøringen,
    ellers holdes oppskriften tilbake.

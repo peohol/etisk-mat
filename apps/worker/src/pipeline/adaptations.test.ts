@@ -260,4 +260,49 @@ describe("tilpasninger til norske varer", () => {
     expect(result).toMatchObject({ ok: false });
     expect(result.message).toContain("Tilpasningen passer ikke med kilden");
   });
+
+  it("viser vekten på de nye linjene, og stopper når kokt eller tørr ikke er avgjort", async () => {
+    await importOmelette();
+    const change = (line: object) => ({
+      ...ADAPTATION,
+      changes: [
+        ...ADAPTATION.changes,
+        {
+          sourceLines: [LINES[2]],
+          lines: [{ name: "ris", quantity: 240, unit: "ml", condition: "kokt", ...line }],
+          reason: "Ris i stedet for egg.",
+        },
+      ],
+    });
+    const rice = { ingredientId: "ing-kokt-ris" };
+    await putJson("ingredients/ing-kokt-ris.json", {
+      id: "ing-kokt-ris",
+      canonicalName: "Ris",
+      slug: "kokt-ris",
+      category: "korn",
+      cookedForm: { dryFraction: 0.35, densityGramPerMl: 0.68 },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    await putAdaptation(change(rice));
+    expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("skriv measuredAs"),
+    });
+    // 240 ml · 0,68 g/ml · 0,35 = 57 g tørr ris.
+    await putAdaptation(change({ ...rice, measuredAs: "cooked" }));
+    const { message } = await handleAdapt(baseDir, { dryRun: true });
+    expect(message).toContain("Regnes som: 240 ml ris, kokt = 57 g");
+  });
+
+  it("stopper en endring som bygger på en kilde som ikke er godkjent", async () => {
+    await putAdaptation({
+      ...ADAPTATION,
+      changes: [{ ...ADAPTATION.changes[0], sourceUrl: "https://blogg.example.org/ost" }],
+    });
+    expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("ikke en godkjent kilde"),
+    });
+  });
 });

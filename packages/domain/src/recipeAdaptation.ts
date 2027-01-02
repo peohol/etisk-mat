@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id, isHttpUrl } from "./common";
+import { MeasuredAs } from "./cookedForm";
 import { IngredientCategory } from "./ingredient";
 import { DisplayUnit } from "./units";
 
@@ -29,6 +30,8 @@ export const AdaptedLine = z
     note: ShortText.optional(),
     section: ShortText.optional(),
     optional: z.boolean().optional(),
+    /** Om mengden er målt før eller etter koking. Påkrevd for varer koden regner om, som ris og pasta. */
+    measuredAs: MeasuredAs.optional(),
   })
   .strict()
   .refine(({ quantity, unit }) => (quantity === undefined) === (unit === undefined), {
@@ -41,7 +44,12 @@ export const AdaptedLine = z
   .refine(({ countedUnit, unit }) => countedUnit === undefined || unit === "stk", {
     message: 'countedUnit kan bare brukes når unit er "stk".',
     path: ["countedUnit"],
-  });
+  })
+  .refine(
+    ({ note, condition }) =>
+      condition !== undefined || !/(?<!\p{L})(?:boks|hermeti|væske|lake)/iu.test(note ?? ""),
+    { message: "Skriv condition, for eksempel «hermetisert».", path: ["condition"] },
+  );
 export type AdaptedLine = z.infer<typeof AdaptedLine>;
 
 /** En linje oppskriften har uten at den står i kildens ingrediensliste, for eksempel vann fra stegene. */
@@ -94,8 +102,10 @@ export const RecipeAdaptation = z
     changes: z.array(AdaptationChange).default([]),
     /** Hele fremgangsmåten for den tilpassede retten, på norsk. Kjøringen bruker teksten ordrett. */
     steps: z.array(z.string().trim().min(5).max(1000)).min(1).max(40).optional(),
-    /** Hvorfor en tid eller temperatur er en annen enn i kilden (tallene må stå her), eller et råd om trygg mat er borte. */
+    /** Hvorfor en tid eller temperatur er en annen enn i kilden. Tallene må stå her. */
     stepsReason: Reason.optional(),
+    /** Hvorfor et råd om trygg mat ikke lenger trengs. Uten den kan ikke stegene miste rådet. */
+    safetyReason: Reason.optional(),
     /** Ingredienser vi ikke har fra før. Næring, pris, miljø og dyrevelferd fylles i agentkøen. */
     newIngredients: z
       .array(z.object({ id: Id, name: ShortText, category: IngredientCategory }).strict())

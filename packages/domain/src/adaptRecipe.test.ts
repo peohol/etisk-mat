@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adaptExtract, adaptRecipe, isAdaptationApplied, isAdaptedVersion } from "./adaptRecipe";
+import { measuredFormOf } from "./cookedForm";
 import { ExtractedRecipe } from "./extractedRecipe";
 import { Recipe } from "./recipe";
 import { adaptationText, describeAdaptation, RecipeAdaptation } from "./recipeAdaptation";
@@ -148,6 +149,44 @@ describe("adaptRecipe", () => {
     expect(isAdaptedVersion(recipe, adapted.adaptation!)).toBe(false);
   });
 
+  it("merker ikke den gamle versjonen når bare navnet eller en linje uten kildelinje er endret", () => {
+    const water = { ingredientId: "ing-vann", name: "vann", note: "fra stegene" };
+    const noWater = { ownLines: [water], reason: "Omeletten trenger ikke vann." };
+    for (const fields of [{ changes: [] }, { title: undefined, changes: [noWater] }]) {
+      const adapted = ok(adapt(fields));
+      expect(isAdaptedVersion(adapted, adapted.adaptation!)).toBe(true);
+      expect(isAdaptedVersion(recipe, adapted.adaptation!)).toBe(false);
+    }
+  });
+
+  it("lar ikke en linje om den samme varen miste tilstanden, og tar med hvordan den er målt", () => {
+    const rice = Recipe.parse({
+      ...recipe,
+      ingredients: [
+        ...recipe.ingredients.slice(0, 2),
+        {
+          ingredientId: "ing-ris",
+          displayQuantity: 474,
+          displayUnit: "ml",
+          canonicalQuantity: 474,
+          canonicalUnit: "ml",
+          condition: "kokt",
+          sourceLines: [LINES[2]],
+        },
+      ],
+    });
+    const change = (fields: object) => ({
+      sourceLines: [LINES[2]],
+      lines: [{ ingredientId: "ing-ris", name: "ris", quantity: 400, unit: "ml", ...fields }],
+      reason: "Det ble mye ris til to personer.",
+    });
+    expect(adapt({ changes: [change({})] }, rice)).toMatchObject({
+      problems: expect.stringContaining("mangler condition. Linjen hadde «kokt»"),
+    });
+    const changes = [change({ condition: "kokt", measuredAs: "cooked" })];
+    expect(measuredFormOf(ok(adapt({ changes }, rice)).ingredients[2]!)).toBe("cooked");
+  });
+
   it("kan rettes og legges inn på nytt uten å miste eller doble linjer", () => {
     const more = { ...CHEESE, lines: [{ ...CHEESE.lines[0], quantity: 50 }] };
     const first = ok(adapt());
@@ -210,8 +249,10 @@ describe("adaptRecipe", () => {
     expect(adapt({ steps }, shown)).toMatchObject({
       problems: expect.stringContaining("å vaske hendene"),
     });
-    const stepsReason = "Retten har ikke lenger rått kjøtt.";
-    expect(ok(adapt({ steps, stepsReason }, shown)).steps).toEqual(steps);
+    const reason = "Retten har ikke lenger rått kjøtt.";
+    // En grunn til en ny temperatur er ikke en grunn til å ta ut rådet.
+    expect(adapt({ steps, stepsReason: reason }, shown)).toHaveProperty("problems");
+    expect(ok(adapt({ steps, safetyReason: reason }, shown)).steps).toEqual(steps);
   });
 
   it("stopper når linjen også bygger på en annen kildelinje", () => {
@@ -236,6 +277,7 @@ describe("RecipeAdaptation", () => {
     for (const wrong of [
       line({ quantity: 1 }),
       line({}),
+      line({ quantity: 380, unit: "g", note: "1 boks, uten væsken" }),
       { sourceUrl: URL },
       { ...FULL, changes: [{ ...NO_BACON, reason: "Nei" }] },
     ])

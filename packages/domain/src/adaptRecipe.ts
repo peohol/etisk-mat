@@ -246,6 +246,20 @@ export function adaptRecipe(
   });
   if (ingredients.length === 0) problems.push("Alle ingredienslinjene er tatt ut.");
 
+  // «hermetisert» og «kokt» avgjør vekten, så en linje om den samme varen kan ikke miste tilstanden stille.
+  for (const [index, { lines }] of changes.entries())
+    for (const next of lines) {
+      const old = recipe.ingredients.find(
+        (line) =>
+          line.ingredientId === next.ingredientId &&
+          line.sourceLines?.some((source) => keys[index]!.has(lineKey(source))),
+      );
+      if (old?.condition !== undefined && next.condition === undefined)
+        problems.push(
+          `«${adaptedLineText(next)}» mangler condition. Linjen hadde «${old.condition}».`,
+        );
+    }
+
   const before = new Set(recipe.ingredients.map(({ ingredientId }) => ingredientId));
   const after = new Set(ingredients.map(({ ingredientId }) => ingredientId));
   const removed = [...before].filter((id) => !after.has(id));
@@ -269,8 +283,7 @@ export function adaptRecipe(
         problems.push(`Stegene sier «${amount}», og den mengden endres. Skriv dem i steps.`);
     }
   }
-  // Uten kjøtt trengs kanskje ikke rådet. Da sier `stepsReason` det.
-  if (isFinished && steps && !adaptation.stepsReason)
+  if (isFinished && steps && !adaptation.safetyReason)
     problems.push(...lostSafetyAdvice(recipeInstructionTexts(recipe), steps));
   if (problems.length > 0) return { problems };
 
@@ -296,13 +309,23 @@ export function adaptRecipe(
  * da ikke vises som tilpasset.
  */
 export function isAdaptedVersion(
-  { ingredients }: Pick<Recipe, "ingredients">,
-  { changes }: AppliedAdaptation,
+  recipe: Pick<Recipe, "title" | "ingredients">,
+  { title, changes }: AppliedAdaptation,
 ): boolean {
-  const shown = new Set(ingredients.flatMap(({ sourceLines = [] }) => sourceLines.map(lineKey)));
-  return changes.every(
-    (change) =>
-      textsOf(change).every((text) => shown.has(lineKey(text))) &&
-      change.sourceLines.every((line) => !shown.has(lineKey(line))),
+  const shown = new Set(
+    recipe.ingredients.flatMap(({ sourceLines = [] }) => sourceLines.map(lineKey)),
+  );
+  return (
+    (title === undefined || recipe.title === title.text) &&
+    changes.every(
+      (change) =>
+        textsOf(change).every((text) => shown.has(lineKey(text))) &&
+        change.sourceLines.every(
+          (line) =>
+            !shown.has(lineKey(line)) ||
+            textsOf(change).some((text) => lineKey(text) === lineKey(line)),
+        ) &&
+        !recipe.ingredients.some((line) => isOwnLine(line, change)),
+    )
   );
 }
