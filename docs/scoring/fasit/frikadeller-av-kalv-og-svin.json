@@ -1,6 +1,6 @@
 {
   "recipeSlug": "frikadeller-av-kalv-og-svin",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Linjen for hvitløk er lagt til 31.12.2026; ingen tall er endret.. Kalvekjøttet er byttet med kjøttdeig av storfe 02.01.2027 (#1148), regnet fra kildetallene",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Linjen for hvitløk er lagt til 31.12.2026; ingen tall er endret. Kalvekjøttet er byttet med kjøttdeig av storfe 02.01.2027 (#1148), regnet fra kildetallene",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 03.348, 03.397, 05.069",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
