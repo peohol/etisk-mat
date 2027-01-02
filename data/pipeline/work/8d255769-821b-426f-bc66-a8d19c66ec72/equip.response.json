@@ -14,7 +14,16 @@
         "kniv",
         "skjærefjøl",
         "blender eller foodprosessor"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -34,7 +43,18 @@
         "kniv",
         "skjærefjøl",
         "blender eller foodprosessor"
-      ]
+      ],
+      "dependsOn": [
+        "s-0"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -52,7 +72,19 @@
       "equipment": [
         "blender eller foodprosessor",
         "måleskjeer"
-      ]
+      ],
+      "dependsOn": [
+        "s-0",
+        "s-1"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -68,7 +100,18 @@
         "kniv",
         "skjærefjøl",
         "skje"
-      ]
+      ],
+      "dependsOn": [
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "confidence": 0.9,

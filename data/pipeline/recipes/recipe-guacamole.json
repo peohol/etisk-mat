@@ -61,7 +61,6 @@
         "ingredientId": "ing-mvt-jalape-o",
         "displayQuantity": 2,
         "displayUnit": "stk",
-        "note": "eller 2 ss knust rød chili eller 1 ss kajennepepper",
         "optional": false,
         "form": "hakket",
         "sourceLines": [
@@ -118,7 +117,7 @@
         "ingredientId": "ing-mvt-jalape-o",
         "displayQuantity": 1,
         "displayUnit": "stk",
-        "note": "eller 2 serranochilier; juster etter ønsket styrke",
+        "note": "juster etter ønsket styrke",
         "optional": false,
         "form": "finhakket",
         "sourceLines": [
@@ -251,7 +250,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 7
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
@@ -274,7 +281,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 7
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -312,7 +327,18 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0",
+          "s-1"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-3",
@@ -327,7 +353,17 @@
         "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-2"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "source": {
@@ -1517,7 +1553,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T08:24:32.566Z",
-    "updatedAt": "2026-12-31T23:46:05.000Z"
+    "updatedAt": "2027-01-02T13:14:52.270Z"
   },
   "sourceIngredientLines": [
     "4 avocados",

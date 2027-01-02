@@ -4,10 +4,6 @@
   "noncriticalFindings": [
     {
       "category": "enhetskonvertering",
-      "detail": "Serranochilien er regnet med stykkvekten til vanlig fersk chili (7 g per stykk, 42 g til sammen), fordi datagrunnlaget ikke har et eget tall for serrano. Forklaringen sier at vekten er et anslag. Beskjeden fra redaksjonen er fulgt."
-    },
-    {
-      "category": "enhetskonvertering",
       "detail": "Bunten med koriander er regnet som en vanlig norsk pakke, 34 g spiselig vekt. En amerikansk bunt kan være større. Forklaringen sier at vekten er et anslag."
     },
     {
@@ -21,6 +17,18 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Antallet på 10 porsjoner er et anslag som redaksjonen har godkjent. Kilden oppgir det ikke. Det står i forklaringen."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Chilien er regnet med stykkvekten til vanlig fersk chili (7 g per stykk, 42 g til sammen), fordi datagrunnlaget ikke har et eget tall for små, sterke sorter. Forbeholdene sier at vekten er et anslag. Beskjeden fra redaksjonen om kobling, antall og «begynn med 3» er fulgt."
+    },
+    {
+      "category": "formell_inkonsistens",
+      "detail": "Merknaden sier nå «små, sterke chilier», mens forbeholdene fortsatt sier at chilien er av sorten serrano. Tallene er de samme. Teksten bør rettes neste gang forklaringen skrives på nytt."
+    },
+    {
+      "category": "annet",
+      "detail": "Siste steg sier «server kald», men ikke at salsaen må stå i kjøleskapet først hvis ingrediensene er romtempererte."
     }
   ],
   "requiredActions": [],
