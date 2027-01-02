@@ -1,5 +1,6 @@
 {
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup",
+  "replaces": "recipe-gronnsaksuppe",
   "title": {
     "text": "Grønnsaksuppe med kål og rødbeter",
     "reason": "Suppen er laget med grønnsakskraft, og navnet sier hvilke grønnsaker som preger den."

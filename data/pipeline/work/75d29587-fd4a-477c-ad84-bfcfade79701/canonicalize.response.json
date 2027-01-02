@@ -1,0 +1,39 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-mvt-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 0.99,
+      "mergeReason": "Hele hønseegg."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-gulost",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulost",
+      "mergeConfidence": 0.99,
+      "mergeReason": "Revet, mild gulost er vanlig gulost."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-smor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«Butter» er smør."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.99,
+      "mergeReason": "Vanlig salt til å krydre eggene."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Vanlig malt pepper."
+    }
+  ]
+}

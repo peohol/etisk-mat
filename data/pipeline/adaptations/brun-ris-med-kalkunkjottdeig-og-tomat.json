@@ -1,0 +1,56 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Brown_Rice_with_Ground_Turkey",
+  "title": {
+    "text": "Brun ris med kyllingkjøttdeig og tomat",
+    "reason": "Kalkunkjøttdeigen er byttet med kyllingkjøttdeig."
+  },
+  "description": "Kyllingkjøttdeig stekt med tomat, blandet med brun ris, allehånde og teriyakisaus.",
+  "changes": [
+    {
+      "sourceLines": [
+        "20 ounces of extra lean ground turkey breast"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-kyllingkjottdeig",
+          "name": "kyllingkjøttdeig",
+          "quantity": 560,
+          "unit": "g"
+        }
+      ],
+      "reason": "Kalkunkjøttdeig er vanskelig å få tak i i Norge. Kyllingkjøttdeig ligner mest og brukes på samme måte."
+    },
+    {
+      "sourceLines": [
+        "1 can (12 ounces) diced tomatoes with green chiles"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-hermetiske-tomater",
+          "name": "hermetiske tomater",
+          "quantity": 336,
+          "unit": "g",
+          "form": "i terninger",
+          "condition": "hermetisert",
+          "note": "1 boks, gjerne med chili"
+        }
+      ],
+      "reason": "Tomater med grønn chili på boks er en amerikansk vare. Vanlige hakkede tomater virker like godt, og finnes også med chili."
+    }
+  ],
+  "steps": [
+    "Åpne boksen med tomater.",
+    "Har du ikke ferdigkokt naturris, koker du den først, etter anvisningen på pakken.",
+    "Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kyllingkjøttdeigen, og smuldre den mens den steker.",
+    "Rør tomatene inn i kjøttdeigen, og stek videre til kyllingkjøttdeigen er gjennomstekt. Ta pannen av varmen.",
+    "Ha rapsoljen og allehånden i en wok eller en dyp stekepanne. Tilsett risen mens pannen langsomt blir varm, og pass på, for varm olje kan sprute. Rør til risen er jevnt varm.",
+    "Rør teriyakisausen jevnt inn i risen. Tilsett kyllingkjøttdeigen med tomatene, bland godt, og server."
+  ],
+  "newIngredients": [
+    {
+      "id": "ing-kyllingkjottdeig",
+      "name": "Kyllingkjøttdeig",
+      "category": "kjøtt"
+    }
+  ]
+}

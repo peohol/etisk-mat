@@ -1,0 +1,39 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil,_Barley,_and_Tomato_Soup",
+  "description": "Glatt suppe av linser, bygg, smørstekt løk og tomat.",
+  "changes": [
+    {
+      "sourceLines": [
+        "1 cup (240 ml) lentils"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-gronne-linser",
+          "name": "grønne linser",
+          "quantity": 240,
+          "unit": "ml",
+          "condition": "tørket"
+        }
+      ],
+      "reason": "Kilden sier bare «lentils». Tørre grønne linser er lettere å få tak i enn brune og brukes på samme måte."
+    }
+  ],
+  "steps": [
+    "Ha linsene og byggrynene i en bolle med rikelig med vann, og la dem ligge over natten. Du kan hoppe over dette, men da blir koketiden lengre.",
+    "Hell linsene og byggrynene i et dørslag, og la dem renne av. Mål opp vannet til suppen i et målebeger.",
+    "Skrell tomatene, ta ut frøene, og skjær tomatene i terninger. Ha dem i en bolle.",
+    "Skjær løken i terninger.",
+    "Smelt smøret i en gryte, og stek løken til den er myk.",
+    "Tilsett linsene, byggrynene og vannet, og kok til linsene nesten er møre.",
+    "Tilsett tomatene, og kok til linsene er helt møre.",
+    "Ta gryten av varmen, og kjør suppen glatt med en stavmikser. Du kan også bruke hurtigmikser eller foodprosessor og helle suppen tilbake i gryten.",
+    "Varm suppen opp igjen, smak til med salt og pepper, og server."
+  ],
+  "newIngredients": [
+    {
+      "id": "ing-gronne-linser",
+      "name": "Grønne linser",
+      "category": "belgfrukt"
+    }
+  ]
+}

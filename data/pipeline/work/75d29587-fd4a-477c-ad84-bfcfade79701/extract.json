@@ -1,0 +1,25 @@
+{
+  "title": "Osteomelett med gulost",
+  "language": "en",
+  "ingredientLines": [
+    "3 eggs",
+    "100 ml gulost, revet, mild, for eksempel Norvegia",
+    "1 Tablespoon of butter",
+    "salt, etter smak",
+    "pepper, etter smak"
+  ],
+  "steps": [
+    "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
+    "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+    "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+    "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+    "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+    "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker."
+  ],
+  "servings": 1,
+  "servingsText": "servings=1",
+  "totalTimeMinutes": 10,
+  "totalTimeText": "time=5–10 minutes",
+  "category": "Breakfast recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Bacon_Cheese_Omelet"
+}

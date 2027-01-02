@@ -1,0 +1,20 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Baked_Lemon_Thyme_Halibut",
+  "description": "Kveitefilet bakt under lokk av matpapir og folie med sitronskiver, timian, olivenolje og litt fiskekraft.",
+  "changes": [
+    {
+      "sourceLines": [
+        "1 Tbsp black pepper"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-pepper",
+          "name": "pepper",
+          "quantity": 1,
+          "unit": "ts"
+        }
+      ],
+      "reason": "1 ss pepper på 450 g fisk blir svært sterkt. Dryss heller over mer til slutt hvis du vil."
+    }
+  ]
+}

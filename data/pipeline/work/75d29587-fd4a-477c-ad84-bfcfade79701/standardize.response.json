@@ -1,0 +1,85 @@
+{
+  "id": "recipe-osteomelett-med-gulost",
+  "title": "Osteomelett med gulost",
+  "slug": "osteomelett-med-gulost",
+  "description": "Enkel omelett stekt i smør og fylt med smeltet gulost.",
+  "servings": 1,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-egg",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "sourceLines": [
+        "3 eggs"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gulost",
+      "displayQuantity": 100,
+      "displayUnit": "ml",
+      "canonicalQuantity": 100,
+      "canonicalUnit": "ml",
+      "form": "revet",
+      "note": "mild, for eksempel Norvegia",
+      "sourceLines": [
+        "100 ml gulost, revet, mild, for eksempel Norvegia"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-smor",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 Tablespoon of butter"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "salt, etter smak"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "pepper, etter smak"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle."
+  ],
+  "cookingSteps": [
+    "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+    "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+    "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+    "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+    "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker."
+  ],
+  "categories": {
+    "meals": [
+      "frokost",
+      "lunsj",
+      "kveldsmat"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "tags": [],
+  "steps": [
+    "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
+    "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+    "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+    "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+    "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+    "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker."
+  ]
+}

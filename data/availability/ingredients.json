@@ -92,6 +92,31 @@
       "confidence": 0.8
     },
     {
+      "ingredientId": "ing-brune-bonner",
+      "class": "larger_stores",
+      "basis": {
+        "checkedAt": "2027-01-02T14:13:14.716Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "bønner brune tørkede",
+          "brune bønner tørkede"
+        ],
+        "chains": [
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:02:35.000Z",
+            "product": "Bønner Brune Tørkede 500g Eldorado"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2027-01-02T08:02:01.000Z",
+            "product": "Bønner Brune Tørkede 500g Eldorado"
+          }
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
       "ingredientId": "ing-brune-linser",
       "class": "specialty",
       "basis": {
@@ -105,6 +130,7 @@
         "note": "Ingen treff i dagligvarekjedene. Hos kjedene Kassalapp følger, finnes de bare i FUDI, som er en innvandrerbutikk."
       },
       "alternative": {
+        "ingredientId": "ing-gronne-linser",
         "text": "tørre grønne linser",
         "reason": "Samme mengde og bruk. De holder formen bedre, så de kokes lenger når retten skal være myk."
       },
@@ -385,6 +411,51 @@
       "confidence": 0.8
     },
     {
+      "ingredientId": "ing-eplejuice",
+      "class": "common",
+      "basis": {
+        "checkedAt": "2027-01-02T14:04:48.445Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "eplejuice",
+          "eplemost"
+        ],
+        "chains": [
+          {
+            "chain": "BUNNPRIS",
+            "lastSeen": "2027-01-02T08:17:55.000Z",
+            "product": "EPLEJUICE 2 l First Price"
+          },
+          {
+            "chain": "COOP_NO",
+            "lastSeen": "2023-01-30T08:31:18.000Z",
+            "product": "Smak Eplejuice 1l"
+          },
+          {
+            "chain": "JOKER_NO",
+            "lastSeen": "2027-01-02T08:00:32.000Z",
+            "product": "Eplejuice 1,5l Eldorado"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:03:01.000Z",
+            "product": "Eplemost 3l Bib Askim"
+          },
+          {
+            "chain": "ODA_NO",
+            "lastSeen": "2027-01-02T09:04:59.000Z",
+            "product": "Mozell Eplemost 0,33 l"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2027-01-02T08:02:42.000Z",
+            "product": "Eplejuice 1,5l Eldorado"
+          }
+        ]
+      },
+      "confidence": 0.8
+    },
+    {
       "ingredientId": "ing-eplejuicekonsentrat",
       "class": "hard_to_find",
       "basis": {
@@ -400,6 +471,7 @@
         "note": "Ingen treff på noen av søkeordene. Vanlig eplejuice ga treff i seks kjeder samme dag. Frossent konsentrat er en amerikansk vare som ikke er i vanlig salg her."
       },
       "alternative": {
+        "ingredientId": "ing-eplejuice",
         "text": "eplejuice, med tilsvarende mindre annen væske",
         "reason": "Samme smak. Konsentratet er tre til fire ganger så sterkt, så det brukes mer juice og mindre vann eller kraft."
       },
@@ -576,6 +648,48 @@
             "chain": "SPAR_NO",
             "lastSeen": "2026-08-19T07:01:36.000Z",
             "product": "Garam Masala 33g Santa-Maria"
+          }
+        ]
+      },
+      "confidence": 0.8
+    },
+    {
+      "ingredientId": "ing-gronne-linser",
+      "class": "common",
+      "basis": {
+        "checkedAt": "2027-01-02T14:13:14.716Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "linser grønne 400g",
+          "linser grønne 500g",
+          "linser grønne 1kg",
+          "grønne linser 1kg"
+        ],
+        "chains": [
+          {
+            "chain": "COOP_NO",
+            "lastSeen": "2023-01-30T08:31:04.000Z",
+            "product": "Hasat Grønne Linser 1kg"
+          },
+          {
+            "chain": "JOKER_NO",
+            "lastSeen": "2026-07-04T07:00:41.000Z",
+            "product": "Linser Grønne 500g Jasmin"
+          },
+          {
+            "chain": "KIWI",
+            "lastSeen": "2023-04-13T04:59:33.000Z",
+            "product": "Linser Grønne 500g Jasmin"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:02:30.000Z",
+            "product": "Linser Grønne 400g Gogreen"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2023-08-03T05:02:56.000Z",
+            "product": "Linser Grønne 500g Jasmin"
           }
         ]
       },
@@ -976,6 +1090,7 @@
         "note": "Bare Oda har den nå, og SPAR hadde en frossen variant i 2023. Ingen andre kjeder ga treff."
       },
       "alternative": {
+        "ingredientId": "ing-kyllingkjottdeig",
         "text": "kyllingkjøttdeig",
         "reason": "Like mager og mild, og stekes på samme måte."
       },
@@ -1261,6 +1376,36 @@
       "confidence": 0.8
     },
     {
+      "ingredientId": "ing-kokt-bayonneskinke",
+      "class": "larger_stores",
+      "basis": {
+        "checkedAt": "2027-01-02T14:04:48.445Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "bayonneskinke kokt",
+          "kokt bayonneskinke"
+        ],
+        "chains": [
+          {
+            "chain": "COOP_NO",
+            "lastSeen": "2022-12-21T21:29:17.000Z",
+            "product": "Coop Kokt Bayonneskinke 750g"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:00:21.000Z",
+            "product": "Bayonneskinke Kokt 1kg Folkets"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2025-02-04T07:00:38.000Z",
+            "product": "Bayonneskinke Kokt Ca1kg Folkets"
+          }
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
       "ingredientId": "ing-kokt-brun-ris",
       "class": "common",
       "basis": {
@@ -1489,6 +1634,57 @@
             "chain": "SPAR_NO",
             "lastSeen": "2027-01-02T08:01:13.000Z",
             "product": "Kyllingfilet Naturell 110g Prior"
+          }
+        ]
+      },
+      "confidence": 0.8
+    },
+    {
+      "ingredientId": "ing-kyllingkjottdeig",
+      "class": "common",
+      "basis": {
+        "checkedAt": "2027-01-02T14:04:48.445Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "kyllingkjøttdeig",
+          "kjøttdeig kylling",
+          "kjøttdeig av kylling"
+        ],
+        "chains": [
+          {
+            "chain": "BUNNPRIS",
+            "lastSeen": "2027-01-02T08:19:02.000Z",
+            "product": "KYLLINGKJØTTDEIG 400 g u/salt & vann Prior"
+          },
+          {
+            "chain": "COOP_NO",
+            "lastSeen": "2023-01-30T08:32:02.000Z",
+            "product": "Coop Kjøttdeig av Kylling 400g"
+          },
+          {
+            "chain": "KIWI",
+            "lastSeen": "2023-04-13T04:59:43.000Z",
+            "product": "Kyllingkjøttdeig 600g First Price"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:00:31.000Z",
+            "product": "Kyllingkjøttdeig 600g First Price"
+          },
+          {
+            "chain": "ODA_NO",
+            "lastSeen": "2027-01-02T08:10:04.000Z",
+            "product": "Kyllingkjøttdeig 400 g"
+          },
+          {
+            "chain": "REMA_1000",
+            "lastSeen": "2023-07-08T14:11:18.000Z",
+            "product": "KYLLINGKJØTTDEIG 600G PRIMA"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2027-01-02T08:01:19.000Z",
+            "product": "Kyllingkjøttdeig 600g First Price"
           }
         ]
       },
@@ -1744,10 +1940,57 @@
         "note": "Bare et treff hos MENY fra 2023. Selges ellers hovedsakelig i helsekost."
       },
       "alternative": {
+        "ingredientId": "ing-mork-sirup",
         "text": "mørk sirup",
         "reason": "Mørk, seig og søt. Litt mildere og søtere, så mengden kan trenge en liten justering."
       },
       "confidence": 0.6
+    },
+    {
+      "ingredientId": "ing-mork-sirup",
+      "class": "common",
+      "basis": {
+        "checkedAt": "2027-01-02T14:04:48.445Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "mørk sirup",
+          "sirup mørk",
+          "brødsirup"
+        ],
+        "chains": [
+          {
+            "chain": "COOP_NO",
+            "lastSeen": "2023-01-30T08:31:18.000Z",
+            "product": "Dansukker Sirup Mørk 500g"
+          },
+          {
+            "chain": "JOKER_NO",
+            "lastSeen": "2027-01-02T08:01:05.000Z",
+            "product": "Sirup Mørk 500g Eldorado"
+          },
+          {
+            "chain": "KIWI",
+            "lastSeen": "2023-04-13T04:59:53.000Z",
+            "product": "Sirup Mørk 500g Eldorado"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:00:19.000Z",
+            "product": "Sirup Mørk 500g Eldorado"
+          },
+          {
+            "chain": "ODA_NO",
+            "lastSeen": "2027-01-02T08:52:03.000Z",
+            "product": "Mørk sirup 500 g"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2027-01-02T08:01:30.000Z",
+            "product": "Sirup Mørk 500g Eldorado"
+          }
+        ]
+      },
+      "confidence": 0.8
     },
     {
       "ingredientId": "ing-mozzarella",
@@ -3864,6 +4107,7 @@
         "note": "Tørkede kidneybønner ga ingen treff i dagligvarekjedene. De finnes hos FUDI og Europris. Hermetiske er vanlige, og har sin egen post."
       },
       "alternative": {
+        "ingredientId": "ing-brune-bonner",
         "text": "tørre brune bønner",
         "reason": "Samme mengde og bruk. Bløtlegges og kokes hardt på samme måte."
       },
@@ -7306,6 +7550,7 @@
         "note": "Røkt svinenakke i stykke ga ingen treff nå. Oda hadde den i skiver sist i 2025. Rå svinenakke er vanlig, men er en annen vare."
       },
       "alternative": {
+        "ingredientId": "ing-kokt-bayonneskinke",
         "text": "kokt bayonneskinke i stykke",
         "reason": "Røkt og salt som nakken, men magrere og ferdig kokt, så den has i til slutt og saltet tilpasses."
       },

@@ -1,0 +1,30 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)",
+  "title": {
+    "text": "Frikadeller av storfe og svin",
+    "reason": "Kalvekjøttet er byttet med kjøttdeig av storfe."
+  },
+  "description": "Danske kjøttkaker av storfekjøtt og svinekjøtt, stekt i smør.",
+  "changes": [
+    {
+      "sourceLines": [
+        "250 grams (about 0.5 lb) ground veal"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-kjottdeig",
+          "name": "kjøttdeig av storfe",
+          "quantity": 250,
+          "unit": "g"
+        }
+      ],
+      "reason": "Kvernet kalvekjøtt er vanskelig å få tak i i norske butikker. Kjøttdeig av storfe er nærmest."
+    }
+  ],
+  "steps": [
+    "Finhakk løken og eventuelt hvitløken.",
+    "Bland kjøttdeigen, det kvernede svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
+    "Form farsen til små, flate kaker, og legg dem på et fat.",
+    "Stek kakene i rikelig med smør i en varm stekepanne til de er gjennomstekt."
+  ]
+}

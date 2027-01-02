@@ -1,0 +1,403 @@
+{
+  "id": "recipe-osteomelett-med-gulost",
+  "title": "Osteomelett med gulost",
+  "slug": "osteomelett-med-gulost",
+  "description": "Enkel omelett stekt i smør og fylt med smeltet gulost.",
+  "servings": 1,
+  "portions": {
+    "source": {
+      "text": "servings=1",
+      "servings": 1
+    }
+  },
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-egg",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "optional": false,
+      "sourceLines": [
+        "3 eggs"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gulost",
+      "displayQuantity": 100,
+      "displayUnit": "ml",
+      "canonicalQuantity": 100,
+      "canonicalUnit": "ml",
+      "note": "mild, for eksempel Norvegia",
+      "optional": false,
+      "form": "revet",
+      "sourceLines": [
+        "100 ml gulost, revet, mild, for eksempel Norvegia"
+      ],
+      "confirmedIngredientId": "ing-mvt-gulost"
+    },
+    {
+      "ingredientId": "ing-mvt-smor",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 Tablespoon of butter"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "salt, etter smak"
+      ],
+      "confirmedIngredientId": "ing-mvt-salt"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "pepper, etter smak"
+      ],
+      "confirmedIngredientId": "ing-mvt-pepper"
+    }
+  ],
+  "adaptation": {
+    "sourceTitle": "Bacon Cheese Omelet",
+    "title": {
+      "text": "Osteomelett med gulost",
+      "reason": "Retten har ikke bacon, og osten er vanlig gulost."
+    },
+    "changes": [
+      {
+        "sourceLines": [
+          "2 slices of American cheese"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-mvt-gulost",
+            "name": "gulost",
+            "quantity": 100,
+            "unit": "ml",
+            "form": "revet",
+            "note": "mild, for eksempel Norvegia"
+          }
+        ],
+        "reason": "Amerikansk smelteost er lite vanlig i Norge. 1 dl revet gulost veier omtrent like mye som to slike skiver."
+      },
+      {
+        "sourceLines": [
+          "2 medium (10 oz) slices of cooked bacon"
+        ],
+        "ownLines": [],
+        "lines": [],
+        "reason": "Dette er en vanlig osteomelett uten kjøtt."
+      },
+      {
+        "sourceLines": [],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-mvt-salt",
+            "name": "salt",
+            "note": "etter smak"
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "name": "pepper",
+            "note": "etter smak"
+          }
+        ],
+        "reason": "Uten bacon trenger eggene litt krydder.",
+        "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Omelette"
+      }
+    ]
+  },
+  "equipment": [
+    "bolle",
+    "visp",
+    "rivjern",
+    "målebeger",
+    "slippbelagt stekepanne",
+    "måleskjeer",
+    "stekespade"
+  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
+  "steps": [
+    "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
+    "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+    "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+    "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+    "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+    "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker."
+  ],
+  "structuredSteps": [
+    {
+      "id": "gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem ingrediensene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 100,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret.",
+      "ingredientRefs": [],
+      "equipment": [
+        "bolle",
+        "visp",
+        "rivjern",
+        "målebeger",
+        "slippbelagt stekepanne",
+        "måleskjeer",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "klargjor",
+      "order": 2,
+      "kind": "combine",
+      "text": "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "bolle",
+        "visp",
+        "rivjern",
+        "målebeger"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "smor",
+      "order": 3,
+      "kind": "cook",
+      "text": "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        }
+      ],
+      "equipment": [
+        "slippbelagt stekepanne",
+        "måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "klargjor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "hell",
+      "order": 4,
+      "kind": "cook",
+      "text": "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "slippbelagt stekepanne"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "klargjor",
+        "smor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "stek",
+      "order": 5,
+      "kind": "cook",
+      "text": "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "slippbelagt stekepanne",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "hell"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "fyll",
+      "order": 6,
+      "kind": "cook",
+      "text": "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "slippbelagt stekepanne",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "klargjor",
+        "stek"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    },
+    {
+      "id": "smelt",
+      "order": 7,
+      "kind": "cook",
+      "text": "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "slippbelagt stekepanne"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "fyll"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    }
+  ],
+  "source": {
+    "id": "srcmeta-osteomelett-med-gulost",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Bacon Cheese Omelet",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Bacon_Cheese_Omelet",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2027-01-02T13:55:30.147Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "frokost",
+      "lunsj",
+      "kveldsmat"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2027-01-02T13:56:08.013Z",
+  "updatedAt": "2027-01-02T13:57:05.832Z"
+}
