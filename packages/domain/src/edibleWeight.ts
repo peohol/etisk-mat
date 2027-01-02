@@ -221,7 +221,7 @@ const USUALLY_WITH_BONE = new RegExp(
     "\\p{L}*(?:lår|klubbe|vinge|kotelett|skank|ribbe|knoke|skrott|hale)(?:r|ne|ene|er|n|en|a)?",
     "(?:i\\s+)?deler|hel(?:e|t)?|pinnekjøtt|fårikålkjøtt",
     // Hele dyr oppgitt i antall («1 kylling (ca. 1200 g)», «1 (3 lb) chicken»).
-    `(?<![\\d.,/–-])\\d+\\s+(?:\\([^)]*\\)\\s*)?(?:${ANIMALS})(?!\\s+(?:breasts?|tenders?|livers?|stock))`,
+    `(?<![\\d.,/–-])\\d+\\s+(?:ea\\.?\\s+)?(?:\\([^)]*\\)\\s*)?(?:${ANIMALS})(?!\\s+(?:breasts?|tenders?|livers?|stock))`,
     "reker?|rekene|shrimps?|prawns?",
     "(?:blå|o-?|kam|hjerte)?skjell|østers|(?:taske)?krabbe[rn]?|hummer(?:e|en)?|sjøkreps|kreps",
     // Engelsk.

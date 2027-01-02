@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { detectAllergens } from "./allergen";
+import { hasEstimatedQuantityNote } from "./cookingFat";
 import type { Ingredient } from "./ingredient";
 import type { Recipe, RecipeIngredient } from "./recipe";
 
@@ -54,6 +55,17 @@ export const FISH_COATING_ADHERENCE = {
   citation:
     "Matvaretabellen: ti melpanerte fisker, stekt, mot samme fisk rå (median 4,5 g mel per 100 g rå fisk), og torsk, sei og rødspette, kavringpanert, rå (04.070, 04.069, 04.068: 23 g strø, 18 g når det er mel under)",
 } as const;
+
+/**
+ * Gram mel eller strø som fester seg på fisken, i hele gram, når kilden ikke oppgir mengden (#1125). `null` når fisken
+ * mangler vekt eller mengden blir under et halvt gram.
+ */
+export function adheringCoatingGrams(
+  material: keyof Pick<typeof FISH_COATING_ADHERENCE, "flour" | "crumb" | "crumbOverFlour">,
+  fishGrams: number,
+): number | null {
+  return fishGrams > 0 ? Math.round(fishGrams * FISH_COATING_ADHERENCE[material]) || null : null;
+}
 
 /** Fisk, men ikke skalldyr og bløtdyr. Kategorien skiller dem ikke, så navnet avgjør, som for allergener. */
 export function isFishForCoating(
@@ -152,7 +164,8 @@ const COATS =
 
 /**
  * Linjen spørsmålet om panering stilles på: den første med mel eller strø, når trinnene sier at noe paneres
- * og ingen har avgjort det. Er avgjørelsen blitt ufullstendig (maten er tatt ut), stilles det på nytt.
+ * og ingen har avgjort det. Er mengden et anslag, er den alt det som fester seg (`adheringCoatingGrams`). Er
+ * avgjørelsen blitt ufullstendig (maten er tatt ut), stilles det på nytt.
  * Koden foreslår bare spørsmålet. Ren funksjon.
  */
 export function undecidedCoatingPosition(
@@ -168,7 +181,8 @@ export function undecidedCoatingPosition(
   if (!recipe.steps.some((step) => COATS.test(step))) return undefined;
   const position = recipe.ingredients.findIndex((line) => {
     const name = ingredientsById.get(line.ingredientId)?.canonicalName;
-    return name !== undefined && !line.unspecifiedQuantity && coatingMaterial(name) !== null;
+    const hasStatedQuantity = !line.unspecifiedQuantity && !hasEstimatedQuantityNote(line);
+    return name !== undefined && hasStatedQuantity && coatingMaterial(name) !== null;
   });
   return position === -1 ? undefined : position;
 }

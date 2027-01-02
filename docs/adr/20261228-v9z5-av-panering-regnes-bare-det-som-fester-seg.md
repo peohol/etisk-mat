@@ -57,3 +57,16 @@ fester seg, men all oljen ble regnet som spist. Det følger av repo-eiers valg a
 4. **Prisen** regnes fortsatt av alt. Utregningen står i [recipe-mass@1.5.0](../scoring/recipe-mass-1.5.0.md).
 5. **Et spørsmål som er åpnet på nytt (`context.reopenedAt`), følger med til neste kjøring** til det er besvart
    (`carryOverReopenedIssues`, #924). Kjøringen finner det ikke selv, fordi linjene alt har roller.
+
+## Tillegg 2.1.2027: mel og strø uten mengde ([#1125](https://github.com/peohol/etisk-mat/issues/1125))
+
+Laksen som trekkes i rødvin, vendes i hvetemel, og kilden sier bare «Flour». Etter repo-eiers regel teller bare det som
+fester seg, og det kan regnes ut uten kildens mengde:
+
+1. **Linjen får det som fester seg**, med andelene i punkt 2: 672 g laks × 4,5 g per 100 g = 30 g mel. Den er merket som
+   anslag, på samme måte som stekefett.
+2. **Agenten oppgir bare linjene med fisken** (`set_quantity` med `coatedFish`), og en annen agent kontrollerer. Det
+   kreves samme tillatelse som i punkt 6, og vekten av fisken må være avgjort og innført først.
+3. **Prisen regnes av samme mengde**, fordi kilden ikke oppgir noen annen.
+4. Spørsmålet i punkt 5 stilles ikke for en slik linje. Oppgir kilden mengden strø, stilles det fortsatt for strøet.
+5. Annen mat enn fisk avvises som før.

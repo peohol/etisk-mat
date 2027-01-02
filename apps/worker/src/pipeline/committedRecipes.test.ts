@@ -29,6 +29,7 @@ import {
   unsupportedTotalTimeReason,
   withCookingWaterFromSteps,
   withLiquidFromSteps,
+  withWeightsFromSourceRange,
   withoutEstimatedPieceMass,
   withServingsOrigin,
   withSourceOptional,
@@ -225,6 +226,17 @@ describe("oppskriftene i køen (#674)", () => {
           .map((line) => `${recipe.id}: ${line.ingredientId}`),
       );
     expect(undecided).toEqual([]);
+  });
+
+  it("har ingen publisert rett der vekten kilden oppgir som et intervall, ikke er brukt (#1124)", () => {
+    const wrong = committed
+      .filter(({ recipe }) => recipe.status === "published")
+      .flatMap(({ recipe }) =>
+        withWeightsFromSourceRange(recipe.ingredients)
+          .filter((line, position) => line !== recipe.ingredients[position])
+          .map((line) => `${recipe.id}: ${line.ingredientId}`),
+      );
+    expect(wrong).toEqual([]);
   });
 
   it("har ingen publisert rett der kokevann som helles av, er regnet med (#1121)", () => {

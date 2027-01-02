@@ -14,6 +14,7 @@ import {
   withDecidedPackageWeights,
   withCookingWaterFromSteps,
   withLiquidFromSteps,
+  withWeightsFromSourceRange,
   type EvidenceItem,
   type SourceRecord,
   type RecipeCandidate,
@@ -474,8 +475,8 @@ export async function handleStart(
 
 /**
  * Oppskriften slik bevis- og skåringssteget skal regne på den. Her leses også kildens fremgangsmåte, for den kan si
- * at vekten på en boks er med væsken (#1078), eller at kokevannet helles av (#1121). Endrer det oppskriften, lagres den, så senere steg og nettstedet ser
- * det samme. Begge stegene gjør det, så en oppskrift som alt er forbi kanoniseringen, også får det.
+ * at vekten på en boks er med væsken (#1078), eller at kokevannet helles av (#1121). Kildelinjene kan oppgi vekten av et
+ * stykke som et intervall (#1124). Endrer det oppskriften, lagres den, så senere steg og nettstedet ser det samme. Begge stegene gjør det, så en oppskrift som alt er forbi kanoniseringen, også får det.
  */
 async function readRecipeForCalculation(
   baseDir: string,
@@ -501,8 +502,12 @@ async function readRecipeForCalculation(
     if (ingredient) names.set(ingredientId, ingredient.canonicalName);
   }
   const nameOf = (id: string) => names.get(id);
+  const weighed = {
+    ...recipe,
+    ingredients: withWeightsFromSourceRange(recipe.ingredients),
+  };
   const marked = withCookingWaterFromSteps(
-    withLiquidFromSteps(recipe, sourceSteps, nameOf),
+    withLiquidFromSteps(weighed, sourceSteps, nameOf),
     sourceSteps,
     nameOf,
   );

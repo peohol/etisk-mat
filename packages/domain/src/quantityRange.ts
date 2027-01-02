@@ -1,5 +1,6 @@
 import {
   DIMENSION_UNIT,
+  IMPRECISE_SOURCE_UNITS,
   lookupUnit,
   normalizeQuantityText,
   NUMBER,
@@ -65,6 +66,30 @@ export function sourceQuantityRange(text: string): SourceQuantityRange | null {
   const high = readLeadingNumber(range.high)?.value;
   if (low === undefined || high === undefined || !(low > 0 && low < high)) return null;
   return { low, high, highText: `${range.high}${range.rest}` };
+}
+
+const IMPRECISE_WEIGHT_WORDS: ReadonlySet<string> = new Set(
+  IMPRECISE_SOURCE_UNITS.filter(({ unit }) => unit === "g").flatMap(({ words }) => words),
+);
+/** Begynner teksten etter intervallet med en vektenhet («170–225 g», «6–8 oz»)? */
+function isWeight(range: NumberRange): boolean {
+  const word = /^\s*(\p{L}+)/u.exec(range.rest)?.[1]?.toLowerCase();
+  return word !== undefined && (lookupUnit(word)?.unit === "g" || IMPRECISE_WEIGHT_WORDS.has(word));
+}
+
+/**
+ * «1 (6–8 oz / 170–225 g) steak» → «1 (225 g) steak» (#1124): et vektintervall i parentes er vekten av det som telles
+ * foran, og også der gjelder høyeste verdi, i gram når kilden oppgir det. Oppgir parentesen også en eksakt mengde, går
+ * den foran. `null` når teksten ikke har noe slikt intervall. Teksten må være normalisert. Ren funksjon.
+ */
+export function withHighestWeightInParentheses(normalizedText: string): string | null {
+  const text = normalizedText.replace(/\(([^()]*)\)/gu, (match: string, content: string) => {
+    const weights = numberRanges(content).filter(isWeight);
+    if (weights.length === 0 || textStatesQuantity(withoutNumberRanges(content))) return match;
+    const { high, rest } = weights.find(isMetric) ?? weights[0]!;
+    return `(${high}${rest})`;
+  });
+  return text === normalizedText ? null : text;
 }
 
 /** Er mengden teksten oppgir, et intervall? Se {@link sourceQuantityRange}. Ren funksjon. */

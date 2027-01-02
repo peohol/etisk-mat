@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bindCoatingRoles,
   coatingFractions,
+  adheringCoatingGrams,
   coatingMaterial,
   coatingProblem,
   isFishForCoating,
@@ -196,12 +197,31 @@ describe("spørsmålet om panering (#869)", () => {
     expect(undecidedCoatingPosition(recipeWith([step]), NAMES)).toBeUndefined();
   });
 
+  it("det som fester seg på fisken, regnes i hele gram (#1125)", () => {
+    // 672 × 4,5 % = 30,24; 672 × 23 % = 154,56; 672 × 18 % = 120,96.
+    expect(adheringCoatingGrams("flour", 672)).toBe(30);
+    expect(adheringCoatingGrams("crumb", 672)).toBe(155);
+    expect(adheringCoatingGrams("crumbOverFlour", 672)).toBe(121);
+    expect(adheringCoatingGrams("flour", 0)).toBeNull();
+    expect(adheringCoatingGrams("flour", 10)).toBeNull();
+  });
+
   it("kjenner igjen mel og strø på navnet", () => {
     expect(coatingMaterial("Hvetemel, siktet")).toBe("flour");
     expect(coatingMaterial("Maisstivelse")).toBe("flour");
     expect(coatingMaterial("Griljermel")).toBe("crumb");
     expect(coatingMaterial("Panko")).toBe("crumb");
     expect(coatingMaterial("Karamell")).toBeNull();
+  });
+
+  it("stilles ikke for et anslag av det som fester seg (#1125), men fortsatt for strøet kilden oppgir", () => {
+    const estimated = { ...ingredient("mel", 27), note: "anslått mengde; til å vende laksen i" };
+    const [fish, , salt, panko] = recipeWith([STEP]).ingredients;
+    const withPanko = [fish!, estimated, salt!, panko!] as typeof LINES;
+    expect(undecidedCoatingPosition(recipeWith([STEP], withPanko), NAMES)).toBe(3);
+    expect(
+      undecidedCoatingPosition(recipeWith([STEP], withPanko.slice(0, 3)), NAMES),
+    ).toBeUndefined();
   });
 
   it("stilles på nytt når avgjørelsen er blitt ufullstendig, men ellers bare én gang", () => {
