@@ -2,18 +2,11 @@
   "candidateId": "e05bc857-ae77-491c-b132-86f9f6e0d918",
   "instructions": [
     {
-      "issueId": "issue-e05bc857-ae77-491c-b132-86f9f6e0d918-ill_defined_quantity-line14",
-      "action": "set_quantity",
-      "instruction": "Kilden: «you can place on a bun … You could also serve without the bun». Brødet er valgfritt tilbehør til servering uten mengde. Regel 797a9a19 gir én standardporsjon per person. Matvaretabellens hamburgerbrød (05.061) veier 80 g per stykk, og 6 × 80 g er 480 g. Kontroll: Kilden nevner brød først og uten mengde, og «uten brød» som et annet valg. Regel 797a9a19 gir én standardporsjon per person. 6 × 80 g = 480 g, samme tall som eksempelet i ADR 0184. Min egen vurdering på forhånd var også burger med brød, og uten brødet er 268 kcal for lite til en middag.",
-      "context": "Uklar/uspesifisert mengde (linje 15)",
-      "recordedAt": "2027-01-02T04:20:03.706+00:00"
-    },
-    {
-      "issueId": "issue-e05bc857-ae77-491c-b132-86f9f6e0d918-unreviewed_portions",
-      "action": "set_portions",
-      "instruction": "Kilden gir 4–8 burgere; midten er 6 (regel 4e3b0f5f), og antallet er alt godkjent. Burgerdeig 1070–1165 g + 480 g brød = 1550–1645 g, ca. 260–275 g per person og 508 kcal. Vekten sammenlignes med stekt burger i brød på samme måte som falafel i pitabrød (stekt_kjott + pitabrod, 112–337 g). Brødet gir det mettende, linser og egg gir protein. Under 30 g grønnsaker per person, så en hel porsjon anbefales: tomat, med salat, agurk eller kål som alternativer. Rettet etter kontroll. Kontroll: 6 er midten av kildens 4–8 burgere, én burger i brød til hver. Ferdig vekt 1550–1645 g gir ca. 260–275 g per person, innenfor 112–337 g med samme vektgruppe som falafel i pitabrød. 508 kcal er rimelig for en middag og stemmer med min egen vurdering på forhånd (515 kcal). Under 30 g grønnsaker per person, så full porsjon tomat med like alternativer er riktig.",
-      "context": "Porsjonen er ikke vurdert",
-      "recordedAt": "2027-01-02T05:25:38.075+00:00"
+      "issueId": "issue-e05bc857-ae77-491c-b132-86f9f6e0d918-uncertain_edible_weight-line1",
+      "action": "set_edible_weight",
+      "instruction": "Vannet er kokevann for linsene og helles av. Kilden: «Place the lentils in a large saucepan, and add water or stock so that it covers the lentils» og deretter «Place the cooked lentils into a fine sieve and allow to drain and cool». Steget vårt sier det samme: linsene helles i en finmasket sil og renner av. Vannet brukes ikke videre i burgerdeigen. Kontroll: Lest kilden først: linsene kokes dekket av vannet, legges i sil, renner av og avkjøles. Vannet brukes ikke videre. Helles av.",
+      "context": "Uklart om vekten er med bein, skall eller væske (linje 2)",
+      "recordedAt": "2027-01-02T15:00:48.852+00:00"
     }
   ]
 }

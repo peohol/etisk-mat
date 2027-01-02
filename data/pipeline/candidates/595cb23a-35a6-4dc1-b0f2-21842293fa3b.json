@@ -1,6 +1,6 @@
 {
   "id": "595cb23a-35a6-4dc1-b0f2-21842293fa3b",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:potato_and_cabbage_soup",
@@ -17,8 +17,12 @@
     "bc2bee49-65f0-458b-9f07-5df3301fe245",
     "run-1798900010352-de7aeaba-474a-4882-9045-a2a1b0735c04",
     "run-1798900131567-b59596c3-af11-4c92-a11a-63eab5022cb0",
-    "run-1798900414837-7b102470-b73e-4355-9ad5-b9c63c2469d0"
+    "run-1798900414837-7b102470-b73e-4355-9ad5-b9c63c2469d0",
+    "aac15899-aa6f-4a43-94d3-70cf138fe5d9",
+    "run-1798902236255-6d41e6a1-ec4f-43ce-84d7-67bc4202421b",
+    "run-1798902318456-e56878e6-9207-4579-bd41-5786e8d6f122",
+    "run-1798902322803-96077468-aeed-4fc9-9e5f-ffe91f3d0fe8"
   ],
   "discoveredAt": "2027-01-02T14:12:29.550Z",
-  "statusChangedAt": "2027-01-02T14:33:35.134Z"
+  "statusChangedAt": "2027-01-02T15:05:23.094Z"
 }

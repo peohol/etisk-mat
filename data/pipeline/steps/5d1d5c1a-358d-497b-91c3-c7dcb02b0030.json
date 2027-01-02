@@ -86,16 +86,16 @@
         "equipment": [
           "sil",
           "målebeger",
-          "kjele",
+          "2 kjeler",
           "sleiv",
           "kniv",
           "skjærefjøl",
-          "liten bolle",
+          "2 små boller",
           "måleskjeer",
+          "lokk",
           "stor stekepanne",
           "skje",
-          "serveringsskje",
-          "bolle"
+          "serveringsskje"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -165,8 +165,30 @@
         }
       },
       {
-        "id": "hakk",
+        "id": "ris-klar",
         "order": 4,
+        "kind": "prep",
+        "text": "Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha det i en annen kjele. Sjekk også hvor lang koketid risen trenger.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kjele",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "hakk",
+        "order": 5,
         "kind": "prep",
         "text": "Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.",
         "ingredientRefs": [
@@ -189,7 +211,7 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
-          "liten bolle"
+          "2 små boller"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -205,7 +227,7 @@
       },
       {
         "id": "krydder",
-        "order": 5,
+        "order": 6,
         "kind": "prep",
         "text": "Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.",
         "ingredientRefs": [
@@ -221,7 +243,7 @@
         ],
         "equipment": [
           "måleskjeer",
-          "liten bolle"
+          "2 små boller"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -236,8 +258,32 @@
         }
       },
       {
+        "id": "ris-kok",
+        "order": 7,
+        "kind": "cook",
+        "text": "Sett risen til koking når linsene begynner å bli myke, eller tidligere hvis den trenger lang tid. Følg anvisningen på pakken. Blir risen ferdig først, lar du den stå under lokk.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kjele",
+          "lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "ris-klar"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
         "id": "sennep",
-        "order": 6,
+        "order": 8,
         "kind": "cook",
         "text": "Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.",
         "ingredientRefs": [
@@ -270,7 +316,7 @@
       },
       {
         "id": "lok",
-        "order": 7,
+        "order": 9,
         "kind": "cook",
         "text": "Ha i løken og chiliene, og stek til løken er blank.",
         "ingredientRefs": [
@@ -301,7 +347,7 @@
       },
       {
         "id": "hvitlok",
-        "order": 8,
+        "order": 10,
         "kind": "cook",
         "text": "Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.",
         "ingredientRefs": [
@@ -342,7 +388,7 @@
       },
       {
         "id": "tomat",
-        "order": 9,
+        "order": 11,
         "kind": "cook",
         "text": "Ha i tomatene, og stek i 2–3 minutter.",
         "ingredientRefs": [
@@ -375,7 +421,7 @@
       },
       {
         "id": "smakok",
-        "order": 10,
+        "order": 12,
         "kind": "cook",
         "text": "Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.",
         "ingredientRefs": [
@@ -409,9 +455,9 @@
       },
       {
         "id": "server",
-        "order": 11,
+        "order": 13,
         "kind": "serve",
-        "text": "Smak til med salt, og server med ris.",
+        "text": "Smak til med salt, og server med risen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 12
@@ -424,7 +470,8 @@
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": [
-          "smakok"
+          "smakok",
+          "ris-kok"
         ],
         "flow": {
           "activeMinutes": {

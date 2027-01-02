@@ -1,0 +1,19 @@
+{
+  "candidateId": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
+  "instructions": [
+    {
+      "issueId": "issue-5d1d5c1a-358d-497b-91c3-c7dcb02b0030-ill_defined_quantity-line12",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «1 pinch of salt (to taste)». Linjen står som «en klype, etter smak», og det notatet skal beholdes. Siste steg sier «Smak til med salt». En klype er ikke en måleenhet med sikker vekt, og regel 6b54d4c1 tillater salt etter smak uten mengde. Kontroll: Kilden sier «1 pinch of salt (to taste)». Notatet «en klype, etter smak» gjengir det, og en klype har ingen sikker vekt. Siste steg sier «Smak til med salt».",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2027-01-02T15:00:10.271+00:00"
+    },
+    {
+      "issueId": "issue-5d1d5c1a-358d-497b-91c3-c7dcb02b0030-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden sier 2 porsjoner. Ferdig vekt er anslått til 650–800 g, altså 325–400 g hver, innenfor gryte (300 g ± 50 %: 150–450 g). Energi: 350 kcal per porsjon i appen, og min egen utregning gir 349. Med ris (160 g kokt, 178 kcal) blir det ca. 528 kcal, innenfor middag (400–800). Kildens antall står derfor. Kilden foreslår ris, så den er standard. Kilden nevner også chapati, som ikke er et valg i appen. Pitabrød ligner mest. Grønnsaker: tomat, løk og chili gir ca. 117 g per person, over 75 g, så ingen ekstra anbefales. Kontroll: Kildens 2 porsjoner gir 325–400 g hver, innenfor gryte (150–450 g). Min egen utregning ga 349 kcal per porsjon mot 350 i appen. Med ris ca. 528 kcal, innenfor middag. Ca. 117 g grønnsaker per person, så ingen ekstra trengs. Ris er kildens forslag; pitabrød og brød er naturlige alternativer.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T15:01:54.505+00:00"
+    }
+  ]
+}

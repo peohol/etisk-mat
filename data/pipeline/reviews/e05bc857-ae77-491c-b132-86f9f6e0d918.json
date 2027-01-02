@@ -6,10 +6,6 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kokevannet er ikke med i skårene, fordi koden er usikker på om det helles av. Steg 5 heller linsene i en sil, så vannet skal ikke være med. Skårene er derfor trolig riktige, men linjen bør avklares så sikkerheten ikke trekkes ned."
-      },
-      {
-        "category": "skjult_usikkerhet",
         "detail": "Kilden oppgir bare 4–8 burgere, ikke antall personer. Seks porsjoner med én burger hver er et godkjent anslag."
       },
       {
@@ -29,12 +25,10 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklart om vekten er med bein, skall eller væske (linje 2)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.26115734116861905 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2829204529326707 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

@@ -1,6 +1,6 @@
 {
   "id": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tadka_Dhal_(Spiced_Lentil_Curry)_II",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:tadka_dhal_(spiced_lentil_curry)_ii",
@@ -17,8 +17,12 @@
     "f3c6e870-e614-4eeb-9200-0b0b8a8d88bd",
     "run-1798900010402-735d729b-3a69-4b87-ba79-dcd16d8a8247",
     "run-1798900131621-173a9a73-c15e-4f82-96fa-7a83e7f2dd17",
-    "run-1798900414907-e3af4448-4d3e-44bd-b557-a173fd5875b8"
+    "run-1798900414907-e3af4448-4d3e-44bd-b557-a173fd5875b8",
+    "f4250199-69a9-4f91-961d-e791a12c7afd",
+    "run-1798902236294-5add6ff9-36ce-45ac-a99a-3378f8bdbb3e",
+    "run-1798902317745-eacae3c1-fa72-4daa-bd8c-ce963cc606b0",
+    "run-1798902322385-2acc6d5e-7925-441a-b449-164b179efd6b"
   ],
   "discoveredAt": "2027-01-02T14:12:31.422Z",
-  "statusChangedAt": "2027-01-02T14:33:35.295Z"
+  "statusChangedAt": "2027-01-02T15:05:22.903Z"
 }

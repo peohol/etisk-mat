@@ -111,17 +111,19 @@ Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis l
 - «Sour milk or buttermilk, ⅓ cup (81 g)» er byttet med 81 g kjernemelk, omtrent 0,8 dl, eller kulturmelk. En tredels amerikansk cup er omtrent 0,8 dl, og det er enklere å måle enn 81 g. Kulturmelk er en vanlig norsk surmelk.
 
 Fremgangsmåten slik leseren ser den:
-1. Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.
-2. Mos bananene i en stor bolle.
-3. Tilsett resten av ingrediensene, og rør godt til en jevn røre.
-4. Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.
+1. Ta smøret ut av kjøleskapet i god tid, så det blir mykt.
+2. Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.
+3. Mos bananene i en stor bolle.
+4. Tilsett det myke smøret og resten av ingrediensene, og rør godt til en jevn røre.
+5. Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.
 Utstyrsoversikten: ovn, brødform (omtrent 20 × 10 cm), stor bolle, gaffel, kjøkkenvekt, målebeger, måleskjeer, sleiv, slikkepott, tannpirker.
 
 Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
-1. venter ikke på noe; hendene er opptatt i omtrent 2–4 min; passer seg selv etterpå
-2. venter ikke på noe; hendene er opptatt i omtrent 1–3 min
-3. venter på steg 2; hendene er opptatt i omtrent 5–9 min
-4. venter på steg 1, 3; hendene er opptatt i omtrent 2–4 min; passer seg selv etterpå
+1. venter ikke på noe; hendene er opptatt i omtrent 1–2 min; passer seg selv etterpå
+2. venter ikke på noe; hendene er opptatt i omtrent 2–4 min; passer seg selv etterpå
+3. venter ikke på noe; hendene er opptatt i omtrent 1–3 min
+4. venter på steg 1, 3; hendene er opptatt i omtrent 5–9 min
+5. venter på steg 2, 4; hendene er opptatt i omtrent 2–4 min; passer seg selv etterpå
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Banana_Bread_I, råteksten lest 26.12.2026) oppgir ikke antall porsjoner: feltet «Servings» i oppskriftsboksen er tomt, og teksten nevner verken skiver eller utbytte. Den bakes i en brødform på 20 × 10 cm.

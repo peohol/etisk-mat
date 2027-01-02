@@ -64,7 +64,7 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Grønnsaksuppe med kål og rødbeter (4 porsjoner, 14 ulike ingredienser).
+Grønnsaksuppe med kål og rødbeter (5 porsjoner, 14 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Potato and Cabbage Soup (src-wikibooks-cookbook).
@@ -139,3 +139,8 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 
 Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
 - Steg 1 klargjør ting som brukes til ulik tid, uten å si hvor de legges: løk og gulrot i steg 2; potet og rødbete i steg 3.
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Uklar/uspesifisert mengde (linje 13): Kilden sier bare «Pepper» uten mengde, og linjen står som «etter smak». Steg 7 sier «Smak til med salt og pepper». Regel 6b54d4c1 tillater pepper etter smak uten mengde. Kontroll: Kildelinjen er bare «Pepper» uten mengde, og siste steg sier «Smak til med salt og pepper». «Etter smak» er riktig.
+- Uklar/uspesifisert mengde (linje 12): Kilden sier bare «Salt» uten mengde, og linjen står som «etter smak». Steg 7 sier «Smak til med salt og pepper». Regel 6b54d4c1 tillater salt etter smak uten mengde. Det meste av saltet kommer fra kraften, og det regnes med. Kontroll: Kildelinjen er bare «Salt», og siste steg sier «Smak til med salt og pepper». Kilden har ingen mengde å bruke, så «etter smak» er riktig. Saltet i kraften regnes med.
+- Porsjonen er ikke vurdert: Kilden sier 4 porsjoner. Ferdig vekt er anslått til 2400–2680 g. På fire blir det 600–670 g hver, og hele spennet er over grensen for suppe (350 g ± 50 %, altså 525 g). På fem blir det 480–536 g, som er nærmeste antall innenfor. Energi: appen viser 339 kcal på fire, altså ca. 1356 kcal i alt og 271 på fem. Med 80 g brød blir det ca. 470 kcal, innenfor middag (400–800). Uten brød er den for lett, så brød må til. Grønnsaker: ca. 200 g per person uten potet, så ingen ekstra anbefales. Brød står ikke i kilden, men suppe får brød etter reglene for hele måltider. Min egen utregning ga 1230 kcal i alt, fordi utkastet hadde matfløte. Oppskriften har kremfløte, og det gir ca. 100 kcal mer. Antallet blir det samme. Kontroll: Regnet selv: råvarene veier ca. 2820 g uten skall og skrell. Med 5–15 % kokt bort blir det 2400–2680 g. Fire porsjoner gir 600–670 g, over grensen på 525 g for suppe. Fem gir 480–536 g og er antallet nærmest kildens som passer. 271 kcal + 80 g brød (ca. 200) = ca. 470 kcal, innenfor middag. Over 75 g grønnsaker per person, så ingen ekstra trengs. Brød er naturlig standard til suppe. Kremfløte er en riktig lesing av «cream».

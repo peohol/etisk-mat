@@ -5,10 +5,6 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "arbeidsflyt",
-        "detail": "Steg 10: Kokken får først vite helt til slutt at dalen skal serveres med ris. Da er maten ferdig, og risen trenger 15–20 minutter til. Risen bør settes på mens linsene koker, eller nevnes tidligere i stegene."
-      },
-      {
         "category": "skjult_usikkerhet",
         "detail": "Kilden serverer med ris eller chapati uten mengde. Ris er ikke en ingrediens i oppskriften, så næring og skårer gjelder bare dalen."
       },
@@ -29,11 +25,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 13)",
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.31860772022434847 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

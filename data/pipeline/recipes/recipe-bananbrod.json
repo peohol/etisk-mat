@@ -197,9 +197,10 @@
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
+      "Ta smøret ut av kjøleskapet i god tid, så det blir mykt.",
       "Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.",
       "Mos bananene i en stor bolle.",
-      "Tilsett resten av ingrediensene, og rør godt til en jevn røre.",
+      "Tilsett det myke smøret og resten av ingrediensene, og rør godt til en jevn røre.",
       "Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren."
     ],
     "structuredSteps": [
@@ -283,8 +284,31 @@
         "dependsOn": []
       },
       {
-        "id": "s-0",
+        "id": "smor",
         "order": 2,
+        "kind": "prep",
+        "text": "Ta smøret ut av kjøleskapet i god tid, så det blir mykt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "s-0",
+        "order": 3,
         "kind": "preheat",
         "text": "Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.",
         "ingredientRefs": [],
@@ -306,7 +330,7 @@
       },
       {
         "id": "s-1",
-        "order": 3,
+        "order": 4,
         "kind": "prep",
         "text": "Mos bananene i en stor bolle.",
         "ingredientRefs": [
@@ -332,9 +356,9 @@
       },
       {
         "id": "s-2",
-        "order": 4,
+        "order": 5,
         "kind": "combine",
-        "text": "Tilsett resten av ingrediensene, og rør godt til en jevn røre.",
+        "text": "Tilsett det myke smøret og resten av ingrediensene, og rør godt til en jevn røre.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -371,6 +395,7 @@
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": [
+          "smor",
           "s-1"
         ],
         "flow": {
@@ -384,7 +409,7 @@
       },
       {
         "id": "s-3",
-        "order": 5,
+        "order": 6,
         "kind": "bake",
         "text": "Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
         "ingredientRefs": [],
@@ -1178,7 +1203,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T08:36:26.976Z",
-    "updatedAt": "2027-01-02T14:33:40.397Z"
+    "updatedAt": "2027-01-02T15:05:22.394Z"
   },
   "sourceIngredientLines": [
     "White sugar, 1 cup (200 g)",

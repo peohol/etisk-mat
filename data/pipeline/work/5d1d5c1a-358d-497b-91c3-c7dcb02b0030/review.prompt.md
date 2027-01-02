@@ -121,24 +121,35 @@ Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis l
 Fremgangsmåten slik leseren ser den:
 1. Skyll linsene i en sil, og la dem renne av.
 2. Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt.
-3. Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.
-4. Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.
-5. Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.
-6. Ha i løken og chiliene, og stek til løken er blank.
-7. Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.
-8. Ha i tomatene, og stek i 2–3 minutter.
-9. Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.
-10. Smak til med salt, og server med ris.
-Utstyrsoversikten: sil, målebeger, kjele, sleiv, kniv, skjærefjøl, liten bolle, måleskjeer, stor stekepanne, skje, serveringsskje, bolle.
+3. Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha det i en annen kjele. Sjekk også hvor lang koketid risen trenger.
+4. Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.
+5. Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.
+6. Sett risen til koking når linsene begynner å bli myke, eller tidligere hvis den trenger lang tid. Følg anvisningen på pakken. Blir risen ferdig først, lar du den stå under lokk.
+7. Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.
+8. Ha i løken og chiliene, og stek til løken er blank.
+9. Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.
+10. Ha i tomatene, og stek i 2–3 minutter.
+11. Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.
+12. Smak til med salt, og server med risen.
+Utstyrsoversikten: sil, målebeger, 2 kjeler, sleiv, kniv, skjærefjøl, 2 små boller, måleskjeer, lokk, stor stekepanne, skje, serveringsskje.
 
 Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
 1. venter ikke på noe; hendene er opptatt i omtrent 1–3 min
 2. venter på steg 1; hendene er opptatt i omtrent 2–5 min; passer seg selv etterpå
-3. venter ikke på noe; hendene er opptatt i omtrent 8–14 min
-4. venter ikke på noe; hendene er opptatt i omtrent 1–2 min; kan gjøres tidligere
-5. venter på steg 2, 3, 4; hendene er opptatt i omtrent 2–4 min
-6. venter på steg 5; hendene er opptatt i omtrent 3–6 min
-7. venter på steg 6, 4; hendene er opptatt i omtrent 2–4 min
-8. venter på steg 7; hendene er opptatt i omtrent 2–4 min
-9. venter på steg 8, 2; hendene er opptatt i omtrent 1–3 min; passer seg selv etterpå
-10. venter på steg 9; hendene er opptatt i omtrent 1–3 min
+3. venter ikke på noe; hendene er opptatt i omtrent 1–3 min; kan gjøres tidligere
+4. venter ikke på noe; hendene er opptatt i omtrent 8–14 min
+5. venter ikke på noe; hendene er opptatt i omtrent 1–2 min; kan gjøres tidligere
+6. venter på steg 3; hendene er opptatt i omtrent 1–3 min; passer seg selv etterpå
+7. venter på steg 2, 4, 5; hendene er opptatt i omtrent 2–4 min
+8. venter på steg 7; hendene er opptatt i omtrent 3–6 min
+9. venter på steg 8, 5; hendene er opptatt i omtrent 2–4 min
+10. venter på steg 9; hendene er opptatt i omtrent 2–4 min
+11. venter på steg 10, 2; hendene er opptatt i omtrent 1–3 min; passer seg selv etterpå
+12. venter på steg 11, 6; hendene er opptatt i omtrent 1–3 min
+
+Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
+- Steg 4 har klargjøring etter at varmebehandlingen er i gang: «Finhakk».
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «1 pinch of salt (to taste)». Linjen står som «en klype, etter smak», og det notatet skal beholdes. Siste steg sier «Smak til med salt». En klype er ikke en måleenhet med sikker vekt, og regel 6b54d4c1 tillater salt etter smak uten mengde. Kontroll: Kilden sier «1 pinch of salt (to taste)». Notatet «en klype, etter smak» gjengir det, og en klype har ingen sikker vekt. Siste steg sier «Smak til med salt».
+- Porsjonen er ikke vurdert: Kilden sier 2 porsjoner. Ferdig vekt er anslått til 650–800 g, altså 325–400 g hver, innenfor gryte (300 g ± 50 %: 150–450 g). Energi: 350 kcal per porsjon i appen, og min egen utregning gir 349. Med ris (160 g kokt, 178 kcal) blir det ca. 528 kcal, innenfor middag (400–800). Kildens antall står derfor. Kilden foreslår ris, så den er standard. Kilden nevner også chapati, som ikke er et valg i appen. Pitabrød ligner mest. Grønnsaker: tomat, løk og chili gir ca. 117 g per person, over 75 g, så ingen ekstra anbefales. Kontroll: Kildens 2 porsjoner gir 325–400 g hver, innenfor gryte (150–450 g). Min egen utregning ga 349 kcal per porsjon mot 350 i appen. Med ris ca. 528 kcal, innenfor middag. Ca. 117 g grønnsaker per person, så ingen ekstra trengs. Ris er kildens forslag; pitabrød og brød er naturlige alternativer.

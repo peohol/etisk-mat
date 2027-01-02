@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Vannet er ikke med i skårene, fordi koden ikke vet om det helles av. Stegene viser at bløtleggingsvannet helles av, mens de 3 koppene med kokevann blir i gryten. Linjen bør avklares, for det påvirker tall per 100 g og sikkerheten for helse (30 %)."
+      "detail": "Miljøskåren har bare 20 % sikkerhet, blant annet fordi vannet nå regnes med i vekten, men ikke har egne miljøtall. Selve skåren er uendret. Det står i forklaringen at tallet er usikkert."
     },
     {
       "category": "skjult_usikkerhet",

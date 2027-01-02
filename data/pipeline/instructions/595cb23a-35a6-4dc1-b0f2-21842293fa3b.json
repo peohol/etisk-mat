@@ -1,0 +1,26 @@
+{
+  "candidateId": "595cb23a-35a6-4dc1-b0f2-21842293fa3b",
+  "instructions": [
+    {
+      "issueId": "issue-595cb23a-35a6-4dc1-b0f2-21842293fa3b-ill_defined_quantity-line12",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier bare «Pepper» uten mengde, og linjen står som «etter smak». Steg 7 sier «Smak til med salt og pepper». Regel 6b54d4c1 tillater pepper etter smak uten mengde. Kontroll: Kildelinjen er bare «Pepper» uten mengde, og siste steg sier «Smak til med salt og pepper». «Etter smak» er riktig.",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2027-01-02T15:00:08.5+00:00"
+    },
+    {
+      "issueId": "issue-595cb23a-35a6-4dc1-b0f2-21842293fa3b-ill_defined_quantity-line11",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier bare «Salt» uten mengde, og linjen står som «etter smak». Steg 7 sier «Smak til med salt og pepper». Regel 6b54d4c1 tillater salt etter smak uten mengde. Det meste av saltet kommer fra kraften, og det regnes med. Kontroll: Kildelinjen er bare «Salt», og siste steg sier «Smak til med salt og pepper». Kilden har ingen mengde å bruke, så «etter smak» er riktig. Saltet i kraften regnes med.",
+      "context": "Uklar/uspesifisert mengde (linje 12)",
+      "recordedAt": "2027-01-02T15:00:06.713+00:00"
+    },
+    {
+      "issueId": "issue-595cb23a-35a6-4dc1-b0f2-21842293fa3b-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden sier 4 porsjoner. Ferdig vekt er anslått til 2400–2680 g. På fire blir det 600–670 g hver, og hele spennet er over grensen for suppe (350 g ± 50 %, altså 525 g). På fem blir det 480–536 g, som er nærmeste antall innenfor. Energi: appen viser 339 kcal på fire, altså ca. 1356 kcal i alt og 271 på fem. Med 80 g brød blir det ca. 470 kcal, innenfor middag (400–800). Uten brød er den for lett, så brød må til. Grønnsaker: ca. 200 g per person uten potet, så ingen ekstra anbefales. Brød står ikke i kilden, men suppe får brød etter reglene for hele måltider. Min egen utregning ga 1230 kcal i alt, fordi utkastet hadde matfløte. Oppskriften har kremfløte, og det gir ca. 100 kcal mer. Antallet blir det samme. Kontroll: Regnet selv: råvarene veier ca. 2820 g uten skall og skrell. Med 5–15 % kokt bort blir det 2400–2680 g. Fire porsjoner gir 600–670 g, over grensen på 525 g for suppe. Fem gir 480–536 g og er antallet nærmest kildens som passer. 271 kcal + 80 g brød (ca. 200) = ca. 470 kcal, innenfor middag. Over 75 g grønnsaker per person, så ingen ekstra trengs. Brød er naturlig standard til suppe. Kremfløte er en riktig lesing av «cream».",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T15:01:52.026+00:00"
+    }
+  ]
+}

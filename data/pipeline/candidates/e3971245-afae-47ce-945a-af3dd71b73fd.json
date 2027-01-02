@@ -1,6 +1,6 @@
 {
   "id": "e3971245-afae-47ce-945a-af3dd71b73fd",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil,_Barley,_and_Tomato_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentil,_barley,_and_tomato_soup",
@@ -25,10 +25,13 @@
     "749e01d7-25aa-45d3-a89c-0aa5b2559c08",
     "run-1798900015866-a9fd24c8-b7fa-4d11-9e54-9ead6f87e855",
     "run-1798900137177-8c354812-ed63-429a-9f94-84995eaab277",
-    "run-1798900425361-8bbc4eae-72aa-4dd1-a740-3b9ef0d52366"
+    "run-1798900425361-8bbc4eae-72aa-4dd1-a740-3b9ef0d52366",
+    "798191f4-e25a-4b14-a52d-44dc8f6897aa",
+    "run-1798902236059-362d4d10-352a-4dc0-9348-00ce2bc9f908",
+    "run-1798902318133-a0987299-d326-46f8-b42f-ad4aeab20af9",
+    "run-1798902322573-dbf87198-d9b4-4a93-9681-c5062a093d12"
   ],
   "discoveredAt": "2027-01-01T22:29:36.346Z",
   "reworkStartedAt": "2027-01-02T14:24:19.758Z",
-  "keepsCatalogPlacement": true,
-  "statusChangedAt": "2027-01-02T14:33:45.681Z"
+  "statusChangedAt": "2027-01-02T15:05:23.021Z"
 }
