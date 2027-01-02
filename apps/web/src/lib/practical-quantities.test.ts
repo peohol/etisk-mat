@@ -8,7 +8,7 @@ import {
 } from "./practical-quantities";
 import { shownPerServing } from "./rounded-portion";
 
-const viewOf = (title: string) => recipeViews.find((view) => view.title.startsWith(title))!;
+const viewOf = (slug: string) => recipeViews.find((view) => view.slug === slug)!;
 const amounts = (view: (typeof recipeViews)[number], scale: number, mode?: "exact") => {
   const shown = shownQuantities(view, scale, mode);
   return Object.fromEntries(
@@ -19,7 +19,7 @@ const amounts = (view: (typeof recipeViews)[number], scale: number, mode?: "exac
   );
 };
 
-const PORRIDGE = viewOf("Havregrøt");
+const PORRIDGE = viewOf("havregrot");
 
 describe("shownQuantities", () => {
   it("viser samme mengde i steget som på ingredienslinjen", () => {
@@ -53,7 +53,9 @@ describe("shownQuantities", () => {
   });
 
   it("lar prisen, men ikke næringen, følge egget som blir igjen i skålen", () => {
-    const line = viewOf("Ovnsbakt lysing").ingredients.find(({ name }) => /egg/iu.test(name))!;
+    const line = viewOf("ovnsbakt-lysing-med-urter-og-pinjekjerner").ingredients.find(({ name }) =>
+      /egg/iu.test(name),
+    )!;
     const recipe = {
       servings: 2,
       ingredients: [line],
@@ -70,7 +72,7 @@ describe("shownQuantities", () => {
   });
 
   it("viser squashen i kikertgryten i antall, med samme næring ved eget porsjonstall", () => {
-    const view = viewOf("Kikertgryte med squash");
+    const view = viewOf("kikertgryte-med-squash-og-peanottsmor");
     const index = view.ingredients.findIndex(({ name }) => name === "Squash");
     const line = view.ingredients[index]!;
     // USDA: 124 g per cup. 474–711 ml er 248–373 g, altså 0,87–1,31 squash à 285 g.
@@ -86,19 +88,19 @@ describe("shownQuantities", () => {
   });
 
   it("viser løken i volum når antallet er for langt unna, og limesaften i skje", () => {
-    const amountsFor = (title: string, servings: number) => {
-      const view = viewOf(title);
+    const amountsFor = (slug: string, servings: number) => {
+      const view = viewOf(slug);
       return amounts(view, servings / view.servings);
     };
     // ½ cup (118 ml) til seks er 0,41 løk, og 98 ml til fem er 0,34.
-    expect(amountsFor("Pico de gallo", 6)["Løk"]).toBe("125 ml");
-    expect(amountsFor("Pico de gallo", 5)["Løk"]).toBe("100 ml");
+    expect(amountsFor("pico-de-gallo", 6)["Løk"]).toBe("125 ml");
+    expect(amountsFor("pico-de-gallo", 5)["Løk"]).toBe("100 ml");
     // 1½ cup (355 ml) er 1,2 løk.
-    expect(amountsFor("Italiensk kyllinggryte", 4)["Løk"]).toBe("1");
-    const lime = [1, 2, 3, 4, 6].map((servings) => amountsFor("Guacamole", servings)["Limesaft"]);
+    expect(amountsFor("italiensk-kyllinggryte-med-tomat-og-sopp", 4)["Løk"]).toBe("1");
+    const lime = [1, 2, 3, 4, 6].map((servings) => amountsFor("guacamole", servings)["Limesaft"]);
     expect(lime).toEqual(["½ ts", "1 ts", "1½ ts", "¼ stk", "1 ss"]);
     // Notatet «saft av ½ lime» følger antallet, og er borte når saften måles i skje.
-    const guacamole = viewOf("Guacamole");
+    const guacamole = viewOf("guacamole");
     const index = guacamole.ingredients.findIndex(({ name }) => name === "Limesaft");
     const noteFor = (servings: number) =>
       shownQuantities(guacamole, servings / guacamole.servings).noteOf(index);

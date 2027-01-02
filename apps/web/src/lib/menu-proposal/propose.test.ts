@@ -127,21 +127,16 @@ describe("det brukeren unngår og ønsker", () => {
     const fresh = [...committedIngredients.values()].find(
       ({ canonicalName }) => canonicalName === "Koriander",
     )!;
-    const withSeeds = recipes.filter((view) =>
-      view.allIngredients.some(({ name }) => /korianderfrø|malt koriander/i.test(name)),
-    );
-    expect(withSeeds.length).toBeGreaterThan(0);
-    const [dish] = withSeeds.filter(
-      (view) =>
-        !view.allIngredients.some(({ id }) => id === fresh.id) &&
-        view.categories?.servingRoles.includes("hovedrett"),
-    );
+    const dish = byId.get(idOf("falafel"))!;
+    const names = dish.allIngredients.map(({ name }) => name).join();
+    expect(names).toMatch(/korianderfrø|malt koriander/i);
+    expect(dish.allIngredients.map(({ id }) => id)).not.toContain(fresh.id);
     const proposal = propose({
       dates: [MONDAY],
-      recipes: [dish!],
+      recipes: [dish],
       preferences: { ...EMPTY_INGREDIENT_PREFERENCES, excludedIngredientIds: [fresh.id] },
     });
-    expect(dinnersOf(proposal)[0]!.recipeId).toBe(dish!.id);
+    expect(dinnersOf(proposal)[0]!.recipeId).toBe(dish.id);
   });
 
   it("foreslår ikke det brukeren har sagt nei til", () => {
@@ -189,6 +184,7 @@ describe("fast kosthold og ukjent tid", () => {
 });
 
 describe("fiskemiddager", () => {
+  // Bare disse rettene, så svarene ikke endrer seg når katalogen får flere eller billigere middager.
   const FISH = new Set([
     "fiskegryte-med-potet-paprika-og-tomat",
     "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
@@ -196,8 +192,18 @@ describe("fiskemiddager", () => {
     "spagetti-med-laks-flotesaus-og-dill",
     "spro-ovnsbakt-laks-med-panko",
   ]);
+  const OTHERS = [
+    "rod-linsesuppe",
+    "ris-med-svarte-bonner-tomat-og-chili",
+    "koshary-med-ris-linser-makaroni-og-tomatsaus",
+    "karrigryte-med-potet-og-kikerter",
+    "falafel",
+    "kikertgryte-med-squash-og-peanottsmor",
+    "pasta-med-spinat-og-pekannotter",
+  ];
+  const dishes = [...FISH, ...OTHERS].map((slug) => byId.get(idOf(slug))!);
   /** Hovedråvaren er vurdert i databasen, ikke i filene, så her er den satt for hånd. */
-  const assessed = recipes.map((view) => ({
+  const assessed = dishes.map((view) => ({
     ...view,
     menuFacts: {
       mainIngredientIds: [
@@ -225,9 +231,9 @@ describe("fiskemiddager", () => {
     });
   });
 
-  // Øverst i prisanslaget, med tilbehøret: fiskemiddagene 46,9, 59, 79,9, 85 og 122,9 kr, og de billigste ellers 17,3, 21,5,
-  // 23,8, 26, 27 og 33,7 kr. Tre fiskemiddager og fire andre koster 274,4 kr, altså 39,2 kr i snitt. Med to blir snittet
-  // 31,6 kr, og med én 28 kr. Alle fem og to andre: 61,8 kr.
+  // Øverst i prisanslaget, med tilbehøret: fiskemiddagene 46,9, 59, 81,2, 85 og 122,9 kr, og de billigste ellers 17,3, 21,5,
+  // 23,8, 26, 27 og 33,5 kr. Tre fiskemiddager og fire andre koster 275,7 kr, altså 39,4 kr i snitt. Med to blir snittet
+  // 31,6 kr, og med én 28 kr. Alle fem og to andre: 62 kr.
   // Motoren prøver 33, 37,5, 45 og 60 kr før den foreslår å fjerne grensen på 30, og svaret rundes opp til nærmeste ti.
   it.each([
     { fish: 3, maxPrice: 40, eased: null },
