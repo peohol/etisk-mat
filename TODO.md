@@ -25,6 +25,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Nå
 
+- [ ] Tilgjengelighet i norske butikker som krav
+      ([#1147](https://github.com/peohol/etisk-mat/issues/1147), høy). Alle aktive oppskrifter er lest, og
+      rettinger og tilpasninger følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),

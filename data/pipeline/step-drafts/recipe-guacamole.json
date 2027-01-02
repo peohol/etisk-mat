@@ -1,0 +1,21 @@
+{
+  "recipeId": "recipe-guacamole",
+  "steps": [
+    "Finhakk hvitløken og jalapeñoene.",
+    "Del avokadoene i to, fjern steinene, og skrap kjøttet ut i en bolle. Press limesaften over, og rør så avokadoen dekkes jevnt.",
+    "Rør inn pico de gallo, hvitløk, jalapeño, olivenolje, salt og pepper, og mos lett. Det skal være igjen flere store avokadobiter enn mos.",
+    "Pynt med koriander, og server."
+  ],
+  "lines": [
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "position": 3,
+      "note": null
+    },
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "position": 8,
+      "note": "juster etter ønsket styrke"
+    }
+  ]
+}
