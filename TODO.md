@@ -492,6 +492,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Hele måltider (leveranse 5): [reglene](docs/plans/hele-maltider.md) er vedtatt ([ADR 20270101-ws1v](docs/adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)) og prøvd på ti nye middager uten uenighet om mengdegrensene. Retten kan ha ett
   standardtilbehør for hver del av måltidet og flere godkjente alternativer, og de tolv rettene som trenger det, har fått tilbehør. «Mest for pengene» og «Foreslå middager» sammenligner hele måltider. Tilbehøret vises i kalenderen, handlelista og matlagingen, og kan
   byttes eller fjernes der. Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
+- Revisjon av miljøskåren ([#1146](https://github.com/peohol/etisk-mat/issues/1146)): [fagvurdering av sammenligningsgrunnlag og referanseverdier](docs/scoring/miljorevisjon/kunnskap.md)
+  levert som forslag. Gjenstår: norske data, Devs simulering og Peders valg. Metoden endres ikke før det.
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
