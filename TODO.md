@@ -144,8 +144,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       pilotoppskriftene er ferdig. Gjenstår: et helt løp fra ny innsending til vurdering uten kall for hånd,
       i den store piloten. Timesvakten har Peders ja (26.12) bare for den.
   - [x] Funn i den store piloten: duplikatkontrollen ser alle oppskriftene, «1 (heaping) tbsp» leses som en
-        spiseskje, og en feil i uthentingen kan rettes uten å starte på nytt (#1109). Testene tåler nye oppskrifter,
-        og stegene kan dele en mengde når delene blir hele (#1108). Mel får kategori og miljøtall etter råvaren,
+        spiseskje, og en feil i uthentingen kan rettes uten å starte på nytt (#1109). Testene tåler nye oppskrifter
+        (#1108, #1131), og stegene kan dele en mengde når delene blir hele (#1108). Mel får kategori og miljøtall etter råvaren,
         og ghee regnes som smør og ikke planteolje (#1112). «2 toppede ss» følger porsjonene, og naturris og malt
         ingefær vises ikke lenger som glutenholdige (#1120). Kokevann som helles av, regnes ikke med i vekt
         og skår (#1121, `recipe-mass@1.9.0`). Vekten av et stykke leses når den er et intervall (#1124), og mel uten
