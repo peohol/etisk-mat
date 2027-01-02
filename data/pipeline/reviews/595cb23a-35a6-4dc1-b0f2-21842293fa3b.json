@@ -10,7 +10,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Grønnsakskraften gjør at suppen har omtrent 3,4 g salt per porsjon før kokken salter selv. Hvor salt den blir, avhenger av kraften eller buljongen som brukes."
+        "detail": "Grønnsakskraften gjør at suppen har omtrent 2,7 g salt per porsjon før kokken salter selv. Hvor salt den blir, avhenger av kraften eller buljongen som brukes."
       },
       {
         "category": "skjult_usikkerhet",
@@ -23,18 +23,18 @@
       {
         "category": "annet",
         "detail": "Kilden koker kålen i 15 minutter og har i potetene og rødbetene de siste 5. Her koker alt i omtrent 20 minutter. Det er en forbedring, for rå rødbeter i terninger blir ikke møre på 5 minutter."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Fem porsjoner er vår vurdering; kilden sier fire. Suppen er lett, med omtrent 270 kcal per porsjon, og blir først en middag med brød ved siden av."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 12)",
-      "Uklar/uspesifisert mengde (linje 13)",
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.2571428571428571 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

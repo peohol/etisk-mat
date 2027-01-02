@@ -90,11 +90,13 @@ Ingredienser (posisjon i klammer):
 Fremgangsmåte (ferdig tekst):
   1. Skyll linsene i en sil, og la dem renne av.
   2. Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt.
-  3. Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.
-  4. Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.
-  5. Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.
-  6. Ha i løken og chiliene, og stek til løken er blank.
-  7. Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.
-  8. Ha i tomatene, og stek i 2–3 minutter.
-  9. Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.
-  10. Smak til med salt, og server med ris.
+  3. Gjør klar risen: Mål opp ris og vann etter anvisningen på pakken, og ha det i en annen kjele. Sjekk også hvor lang koketid risen trenger.
+  4. Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.
+  5. Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.
+  6. Sett risen til koking når linsene begynner å bli myke, eller tidligere hvis den trenger lang tid. Følg anvisningen på pakken. Blir risen ferdig først, lar du den stå under lokk.
+  7. Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.
+  8. Ha i løken og chiliene, og stek til løken er blank.
+  9. Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.
+  10. Ha i tomatene, og stek i 2–3 minutter.
+  11. Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.
+  12. Smak til med salt, og server med risen.

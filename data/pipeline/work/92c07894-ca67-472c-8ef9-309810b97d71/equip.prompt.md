@@ -84,7 +84,8 @@ Ingredienser (posisjon i klammer):
   [8] 1 ts vaniljeekstrakt (1 ts)
 
 Fremgangsmåte (ferdig tekst):
-  1. Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.
-  2. Mos bananene i en stor bolle.
-  3. Tilsett resten av ingrediensene, og rør godt til en jevn røre.
-  4. Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.
+  1. Ta smøret ut av kjøleskapet i god tid, så det blir mykt.
+  2. Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.
+  3. Mos bananene i en stor bolle.
+  4. Tilsett det myke smøret og resten av ingrediensene, og rør godt til en jevn røre.
+  5. Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.

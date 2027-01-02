@@ -17,7 +17,7 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 - Ikke få tall til å se mer presise ut enn grunnlaget tillater.
 
 ## Subjekt (oppskrift)
-Grønnsaksuppe med kål og rødbeter (4 porsjoner, 14 ulike ingredienser).
+Grønnsaksuppe med kål og rødbeter (5 porsjoner, 14 ulike ingredienser).
 
 ## Vurderingsgrunnlag
 ### health = 71.7/100 (confidence 70 %, health-recipe@1.3.0)

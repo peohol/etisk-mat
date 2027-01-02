@@ -1,39 +1,4 @@
 {
   "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
-  "issues": [
-    {
-      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-uncertain_edible_weight-line4",
-      "kind": "uncertain_edible_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
-      "ingredientId": "ing-mvt-vann",
-      "linePosition": 4,
-      "explanation": "Det er uklart om vannet helles av etter kokingen eller blir igjen i retten. Helles det av, skal det ikke regnes med i vekt og skår, så det må avgjøres.",
-      "context": {
-        "ingredientName": "Vann",
-        "sourceLines": [
-          "3 cups (720 ml) water"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T14:33:45.364Z",
-      "firstFoundAt": "2027-01-02T14:33:45.364Z"
-    },
-    {
-      "id": "issue-e3971245-afae-47ce-945a-af3dd71b73fd-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "e3971245-afae-47ce-945a-af3dd71b73fd",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 5,
-        "resolvedLines": 5,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T14:33:45.364Z"
-    }
-  ]
+  "issues": []
 }

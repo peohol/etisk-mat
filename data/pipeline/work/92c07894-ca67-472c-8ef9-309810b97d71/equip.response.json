@@ -1,8 +1,29 @@
 {
   "steps": [
     {
-      "id": "s-0",
+      "id": "smor",
       "order": 0,
+      "kind": "prep",
+      "text": "Ta smøret ut av kjøleskapet i god tid, så det blir mykt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
+      }
+    },
+    {
+      "id": "s-0",
+      "order": 1,
       "kind": "preheat",
       "text": "Sett stekeovnen på 175 °C, og smør en brødform på omtrent 20 × 10 cm.",
       "ingredientRefs": [],
@@ -22,7 +43,7 @@
     },
     {
       "id": "s-1",
-      "order": 1,
+      "order": 2,
       "kind": "prep",
       "text": "Mos bananene i en stor bolle.",
       "ingredientRefs": [
@@ -46,9 +67,9 @@
     },
     {
       "id": "s-2",
-      "order": 2,
+      "order": 3,
       "kind": "combine",
-      "text": "Tilsett resten av ingrediensene, og rør godt til en jevn røre.",
+      "text": "Tilsett det myke smøret og resten av ingrediensene, og rør godt til en jevn røre.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -83,6 +104,7 @@
         "sleiv"
       ],
       "dependsOn": [
+        "smor",
         "s-1"
       ],
       "flow": {
@@ -96,7 +118,7 @@
     },
     {
       "id": "s-3",
-      "order": 3,
+      "order": 4,
       "kind": "bake",
       "text": "Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
       "ingredientRefs": [],
