@@ -45,11 +45,12 @@ export async function syncPipelineIngredients(
   const knownIds = new Set(existing.map((ingredient) => ingredient.id));
   const knownSlugs = new Set(existing.map((ingredient) => ingredient.slug));
 
-  const used = new Set(
-    options.raw.recipes.flatMap((raw) =>
+  const used = new Set([
+    ...options.raw.recipes.flatMap((raw) =>
       Recipe.parse(raw).ingredients.map((line) => line.ingredientId),
     ),
-  );
+    ...(options.raw.adaptedIngredientIds ?? []),
+  ]);
 
   const addDraft = (draft: Ingredient) => () =>
     repositories.ingredients.save({

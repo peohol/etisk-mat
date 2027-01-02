@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RecipeStep } from "@etisk-mat/domain";
 import {
+  adaptationText,
+  normalizeSourceUrlKey,
   detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
   coatingProblem,
@@ -41,7 +43,8 @@ import {
 } from "@etisk-mat/matvaretabellen";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
-import { loadCandidate } from "./fileStores";
+import { handleAdapt } from "./adaptations";
+import { loadAdaptations, loadCandidate } from "./fileStores";
 import { listOwnRecipeIds, readOwnRecipeText } from "./ownRecipes";
 
 /*
@@ -79,6 +82,9 @@ const ingredientsById = new Map<string, Ingredient>([
     }),
 ]);
 
+/** Det en gjennomgått tilpasning sier (ADR 20270102-vftf), gjelder ved siden av kilden. */
+const adaptations = await loadAdaptations(PIPELINE_DIR);
+
 const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
   .filter((file) => file.endsWith(".json"))
   .map(
@@ -100,6 +106,8 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
     const workRecipePath = workPath("recipe.json");
     const stepsPath = path.join(PIPELINE_DIR, "steps", `${entry.candidateId}.json`);
     const issuesPath = path.join(PIPELINE_DIR, "issues", `${entry.candidateId}.json`);
+    const url = Recipe.parse(entry.recipe).source.url;
+    const adaptation = url && adaptations.get(normalizeSourceUrlKey(url));
     return {
       candidateId: entry.candidateId,
       recipe: Recipe.parse(entry.recipe),
@@ -108,7 +116,10 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
             ReviewIssue.parse(issue),
           )
         : [],
-      source: existsSync(sourcePath) ? readFileSync(sourcePath, "utf8") : "",
+      source: [
+        existsSync(sourcePath) ? readFileSync(sourcePath, "utf8") : "",
+        ...(adaptation ? [adaptationText(adaptation)] : []),
+      ].join("\n"),
       workCopy: existsSync(workRecipePath) ? Recipe.parse(readJson(workRecipePath)) : undefined,
       generatedSteps: existsSync(stepsPath)
         ? (readJson(stepsPath) as { result: { steps: RecipeStep[] } }).result.steps
@@ -127,6 +138,12 @@ describe("ingrediensene i filene", () => {
       return draft ? [`${id} = ${draft.id}`] : [];
     });
     expect(duplicates).toEqual([]);
+  });
+});
+
+describe("tilpasningene i filene (ADR 20270102-vftf)", () => {
+  it("passer med kilden og med ingrediensene vi har", async () => {
+    expect(await handleAdapt(PIPELINE_DIR, { dryRun: true })).toMatchObject({ ok: true });
   });
 });
 

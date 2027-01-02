@@ -33,8 +33,12 @@ Agentens fulle instruks står i `packages/prompts/src/guidedStepGeneration.ts`, 
 - **`restore`** (valgfri): setter inn igjen en ingrediens kilden kaller valgfri og ikke oppgir mengde for. `sourceLine` er
   kildens linje, ordrett. `section` må være en del oppskriften har. Linjen vises med «valgfritt» og regnes ikke med.
 
-Mengder og ingredienser kan ikke endres her. Slikt rettes i agentkøen
-([agent-API-et](agent-api.md#spørsmål-på-oppskrifter-trinn-c)).
+Mengder og ingredienser kan ikke endres her. En feil i hvordan kilden er lest, rettes i agentkøen
+([agent-API-et](agent-api.md#spørsmål-på-oppskrifter-trinn-c)). Skal retten avvike fra kilden, skrives en
+[tilpasning](tilpasninger.md).
+
+Sier dagens steg at hendene skal vaskes, at temperaturen skal måles, eller at maten skal være gjennomstekt, må utkastet også si
+det. Ellers brukes det ikke.
 
 En linje som er satt inn igjen, blir stående ved senere kjøringer: den gir ikke lenger noen sak, så den gamle avgjørelsen
 om å ta den ut brukes ikke igjen.

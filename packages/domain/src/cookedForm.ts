@@ -37,6 +37,9 @@ const FOOD =
 /** Hele navnet: «basmati rice», «rice noodles». */
 const FOOD_NAME = new RegExp(word(`${FOOD}(?:\\s+${FOOD})*`), "iu");
 
+/** Nevner navnet en vare som selges tørr, men ofte måles kokt? */
+export const isOftenMeasuredCooked = (name: string): boolean => FOOD_NAME.test(name);
+
 /** «Kokt» etter varen er en tilberedning av den tørre varen («1 cup rice, cooked», «rice cooked in stock»). */
 const COOKED_AS_PREPARATION = new RegExp(`^[^\\d(]*${word(COOKED)}`, "iu");
 const COOKED_BY_METHOD = new RegExp(

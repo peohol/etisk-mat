@@ -51,7 +51,9 @@ import {
   saveGuidedSteps,
   saveImportedRecipe,
   saveRecipeAndWorkCopy,
+  saveExtract,
   saveReview,
+  saveUsedStepDraft,
   saveRun,
   saveScores,
   updateImportedRecipe,
@@ -775,7 +777,7 @@ export async function handleSubmit(
     // Et svar som bygger på en annen uthenting, gjelder ikke lenger.
     if (previousText !== extractText)
       await rm(workPath(baseDir, candidateId, "standardize.response.json"), { force: true });
-    await writeText(workPath(baseDir, candidateId, "extract.json"), extractText);
+    await saveExtract(baseDir, candidateId, result.data, result.sourceExtract);
     await writeText(
       workPath(baseDir, candidateId, "standardize.prompt.md"),
       recipeStandardizationPrompt({
@@ -965,6 +967,7 @@ export async function handleSubmit(
       workPath(baseDir, candidateId, "recipe.json"),
       JSON.stringify(result.data, null, 2),
     );
+    if (result.data.adaptation) await saveUsedStepDraft(baseDir, candidateId, result.data);
     await writeDedupPrompt(
       baseDir,
       candidateId,

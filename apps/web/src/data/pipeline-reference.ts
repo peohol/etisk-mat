@@ -1,8 +1,10 @@
 import { z } from "zod";
 import {
+  AppliedAdaptation,
   applyFlowSheet,
   EvidenceItem,
   Ingredient,
+  isAdaptedVersion,
   Recipe,
   RecipeCategories,
   RecipePortions,
@@ -31,7 +33,7 @@ export interface PipelineReference {
   reviewable: ReviewableRecipe[];
   /** Distinkte ingrediens-id-er brukt i de publiserte oppskriftene (ingrediens-katalogens kilde). */
   recipeIngredientIds: string[];
-  /** Ingrediens-id-ene i oppskrifter til vurdering eller holdt tilbake av manglende ingrediensdata. */
+  /** Ingrediens-id-ene i oppskrifter til vurdering eller holdt tilbake av manglende ingrediensdata, og i tilpasningene. */
   pendingIngredientIds: string[];
   /** Kategoriene per oppskrift-id (#825). Databasen har dem ikke, se `withRecipeFileData`. */
   recipeCategories: ReadonlyMap<string, RecipeCategories>;
@@ -39,6 +41,8 @@ export interface PipelineReference {
   recipePortions: ReadonlyMap<string, RecipePortions>;
   /** Rekkefølgen i stegene, per oppskrift-id (ADR 20270101-6wx4). Følger med teksten den gjelder. */
   recipeStepFlows: ReadonlyMap<string, StepFlowSheet>;
+  /** Hva som er tilpasset fra kilden, per oppskrift-id (ADR 20270102-vftf). */
+  recipeAdaptations: ReadonlyMap<string, AppliedAdaptation>;
   /** Oppskriftene som er tatt ut av bruk: adressen per oppskrift-id (ADR 20270102-vftf). */
   withdrawnRecipes: ReadonlyMap<string, string>;
 }
@@ -76,6 +80,7 @@ export function loadPipelineReference(): PipelineReference {
     recipeCategories?: Record<string, unknown>;
     recipePortions?: Record<string, unknown>;
     recipeStepFlows?: Record<string, unknown>;
+    recipeAdaptations?: Record<string, unknown>;
     withdrawnRecipes?: Record<string, unknown>;
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
@@ -118,6 +123,7 @@ export function loadPipelineReference(): PipelineReference {
     recipeCategories: byRecipeId(RecipeCategories, source.recipeCategories),
     recipePortions: byRecipeId(RecipePortions, source.recipePortions),
     recipeStepFlows: byRecipeId(StepFlowSheet, source.recipeStepFlows),
+    recipeAdaptations: byRecipeId(AppliedAdaptation, source.recipeAdaptations),
     withdrawnRecipes: byRecipeId(z.string().min(1), source.withdrawnRecipes),
   };
   return cachedReference;
@@ -130,6 +136,14 @@ export function withStepFlow(recipe: Recipe, sheet: StepFlowSheet | undefined): 
   return "steps" in applied ? { ...recipe, structuredSteps: applied.steps } : recipe;
 }
 
+/** Tilpasningen følger bare den tilpassede versjonen. Databasen har den gamle til redaktøren tar i bruk den nye. */
+export function withRecipeAdaptation(
+  recipe: Recipe,
+  adaptation: AppliedAdaptation | undefined,
+): Recipe {
+  return adaptation && isAdaptedVersion(recipe, adaptation) ? { ...recipe, adaptation } : recipe;
+}
+
 /**
  * Legger kategoriene (#825) og vurderingen av porsjonene på oppskrifter fra databasen. Fasiten er oppskriftsfila, og
  * databasen lagrer dem ikke, så en rettelse gjelder fra neste utrulling, uten migrasjon eller «Gjør synlig». Vurderingen
@@ -137,10 +151,14 @@ export function withStepFlow(recipe: Recipe, sheet: StepFlowSheet | undefined): 
  * legges på samme måte, men bare når teksten er den samme.
  */
 export function withRecipeFileData(recipes: readonly Recipe[]): Recipe[] {
-  const { recipeCategories, recipePortions, recipeStepFlows } = loadPipelineReference();
+  const { recipeCategories, recipePortions, recipeStepFlows, recipeAdaptations } =
+    loadPipelineReference();
   return recipes.map((stored) => {
     const id = stored.externalId ?? stored.id;
-    const recipe = withStepFlow(stored, recipeStepFlows.get(id));
+    const recipe = withRecipeAdaptation(
+      withStepFlow(stored, recipeStepFlows.get(id)),
+      recipeAdaptations.get(id),
+    );
     const categories = recipeCategories.get(id);
     const portions = recipePortions.get(id);
     if (!categories && !portions) return recipe;

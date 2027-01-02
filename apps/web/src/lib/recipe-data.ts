@@ -1,4 +1,5 @@
 import type {
+  AdaptationNote,
   PersonalPortion,
   DisplayUnit,
   EvidenceItem,
@@ -22,6 +23,7 @@ import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
   closedGapIngredientIds,
+  describeAdaptation,
   cookedFormOfLine,
   currentRecipeReviewDecisions,
   gramPerPieceFor,
@@ -718,6 +720,8 @@ export interface RecipeView extends ServingsInfo {
   /** Fremgangsmåten som ren tekst, fra de veiledede stegene når de finnes (`recipeInstructionTexts`). */
   instructions: string[];
   source: SourceLike;
+  /** Hva som er endret fra kilden, og hvorfor. Tom når oppskriften følger den. */
+  adaptationNotes: AdaptationNote[];
   /** Kildene bak prisen. Tom når retten ikke har pris. */
   priceSources: SourceLike[];
   dietChips: RecipeCardChip[];
@@ -1473,6 +1477,7 @@ export function pipelineRecipeView(
     steps: recipe.steps,
     instructions: recipeInstructionTexts(recipe),
     source: toSourceLike(recipe.source),
+    adaptationNotes: recipe.adaptation ? describeAdaptation(recipe.adaptation) : [],
     priceSources,
     dietChips,
     diet: diet ?? null,

@@ -28,7 +28,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Tilgjengelighet i norske butikker som krav for oppskrifter (Peder 2.1.2027,
       [#1147](https://github.com/peohol/etisk-mat/issues/1147), høy, ADR 20270102-vftf):
   - [x] Osteomeletten er tatt ut av bruk og kommer ikke inn igjen. Historikken og analysedataene er beholdt.
-  - [ ] Norske tilpasninger av kilden, også i beregninger og visning.
+  - [x] Norske tilpasninger av kilden, også i beregninger og visning ([runbook](docs/runbooks/tilpasninger.md)).
   - [ ] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen.
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).

@@ -26,6 +26,7 @@ import {
   heldRecipeIds,
   Ingredient,
   Recipe,
+  RecipeAdaptation,
   RecipeCandidate,
   SourceMetadata,
   SourceRecord,
@@ -95,6 +96,8 @@ export interface RawPipelineCorpus {
   heldRecipeIds?: ReadonlySet<string>;
   /** Oppskrifter som er tatt ut av bruk. Nettstedet skjuler dem, og raden blir stående som historikk. */
   withdrawnRecipeIds?: ReadonlySet<string>;
+  /** Ingrediensene i tilpasningene, så dataene kan fylles før oppskriftene tar dem i bruk (ADR 20270102-vftf). */
+  adaptedIngredientIds?: ReadonlySet<string>;
 }
 
 function readJsonDir(dir: string): unknown[] {
@@ -138,6 +141,16 @@ export function loadPipelineCorpus(pipelineDir: string = defaultPipelineDir()): 
     ingredientDrafts,
     heldRecipeIds: heldRecipeIds(candidates),
     withdrawnRecipeIds,
+    adaptedIngredientIds: new Set(
+      readJsonDir(path.join(pipelineDir, "adaptations")).flatMap((raw) => {
+        const parsed = RecipeAdaptation.safeParse(raw);
+        return parsed.success
+          ? parsed.data.changes.flatMap(({ lines }) =>
+              lines.map(({ ingredientId }) => ingredientId),
+            )
+          : [];
+      }),
+    ),
   };
 }
 

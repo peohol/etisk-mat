@@ -12,6 +12,7 @@ import { LineCoating } from "./coating";
 import { LineCookingWater } from "./cookingWater";
 import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
+import { AppliedAdaptation } from "./recipeAdaptation";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
 import { RecipePortions } from "./recipePortions";
@@ -345,6 +346,11 @@ export const Recipe = z
      * Settes bare av `planReviewResolutions`.
      */
     removedIngredientIds: z.array(Id).min(1).optional(),
+    /**
+     * Det som er endret fra kilden med vilje, med grunn (ADR 20270102-vftf). Linjene det gjelder, har den nye teksten i
+     * `sourceLines`. Settes av koden fra en gjennomgått fil, aldri av en modell.
+     */
+    adaptation: AppliedAdaptation.optional(),
     /** Utstyr som trengs (valgfritt). Norsk bokmål. */
     equipment: z.array(z.string().min(1)).default([]),
     /** Forberedelser (mise en place), ett steg per element. Norsk bokmål. */
@@ -425,7 +431,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - vurderingen av porsjonene gjøres for seg (ADR 20270101-h4x4);
- *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
+ *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`, og tilpasninger av `adaptRecipe`;
  *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
  *  - de strukturerte stegene lages og kontrolleres i et eget steg, og publisering skjer gjennom porten.
  * Ren funksjon.
@@ -439,6 +445,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
     servingsRange: _servingsRange,
     portions: _portions,
     removedIngredientIds: _removed,
+    adaptation: _adaptation,
     ...rest
   } = recipe;
   return {

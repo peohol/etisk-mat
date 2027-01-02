@@ -17,6 +17,9 @@ import {
   Score,
   SkepticReview,
   StepDraft,
+  ExtractedRecipe,
+  normalizeSourceUrlKey,
+  RecipeAdaptation,
   AttributeProvenance,
   EvidenceItem,
   ProvenanceRun,
@@ -61,12 +64,65 @@ export const PIPELINE_SUBDIRS = [
   "explanations",
   "steps",
   "step-drafts",
+  "adaptations",
   "own-recipes",
   "reviews",
   "issues",
   "instructions",
   "canonicalizations",
 ] as const;
+
+/** Tilpasningene til norske varer, nøklet på fingeravtrykket til siden de gjelder (ADR 20270102-vftf). */
+export async function loadAdaptations(baseDir: string): Promise<Map<string, RecipeAdaptation>> {
+  const loaded = new Map<string, RecipeAdaptation>();
+  for (const file of await listJsonFiles(path.join(baseDir, "adaptations"))) {
+    const parsed = RecipeAdaptation.safeParse(await readJson(file));
+    if (!parsed.success) {
+      const problems = parsed.error.issues.map(
+        ({ path, message }) => `${path.join(".")}: ${message}`,
+      );
+      throw new Error(`${path.basename(file)}: ${problems.join(" ")}`);
+    }
+    const key = normalizeSourceUrlKey(parsed.data.sourceUrl);
+    if (loaded.has(key)) throw new Error(`To tilpasninger gjelder ${parsed.data.sourceUrl}.`);
+    loaded.set(key, parsed.data);
+  }
+  return loaded;
+}
+
+const extractFile = (baseDir: string, candidateId: string, name: string): string => {
+  assertSafePathSegment(candidateId, "candidateId");
+  return path.join(baseDir, "work", candidateId, name);
+};
+
+/**
+ * Lagrer uthentingen de neste stegene bygger på. Er den tilpasset, ligger kildens egen ved siden av, så tilpasningen kan
+ * rettes og legges inn på nytt.
+ */
+export async function saveExtract(
+  baseDir: string,
+  candidateId: string,
+  extract: ExtractedRecipe,
+  sourceExtract?: ExtractedRecipe,
+): Promise<void> {
+  await writeJson(extractFile(baseDir, candidateId, "extract.json"), extract);
+  const source = extractFile(baseDir, candidateId, "extract.source.json");
+  if (sourceExtract) await writeJson(source, sourceExtract);
+  else await rm(source, { force: true });
+}
+
+/** Uthentingen slik kilden er, uten tilpasninger. */
+export async function loadSourceExtract(
+  baseDir: string,
+  candidateId: string,
+): Promise<ExtractedRecipe | undefined> {
+  const file = ["extract.source.json", "extract.json"]
+    .map((name) => extractFile(baseDir, candidateId, name))
+    .find(existsSync);
+  return file === undefined
+    ? undefined
+    : validateOrThrow(ExtractedRecipe, await readJson(file), "ExtractedRecipe");
+}
 
 /** Importert oppskriftsutkast + kilde-ingredienslinjene (trengs som navnegrunnlag for dedup). */
 export interface ImportedRecipeFile {
@@ -497,6 +553,20 @@ export const usedStepDraftPath = (baseDir: string, candidateId: string): string 
   return path.join(baseDir, "work", candidateId, "step-draft.json");
 };
 
+/** Merker teksten i stegene som ferdig skrevet, så utstyrssteget bruker den ordrett. */
+export async function saveUsedStepDraft(
+  baseDir: string,
+  candidateId: string,
+  recipe: Pick<Recipe, "id" | "steps">,
+): Promise<void> {
+  const draft = validateOrThrow(
+    StepDraft,
+    { recipeId: recipe.id, steps: recipe.steps },
+    "StepDraft",
+  );
+  await writeJson(usedStepDraftPath(baseDir, candidateId), draft);
+}
+
 /** Funnene stegene sist ble skrevet på nytt etter (ADR 20261231-h4rj). Ligger den der, er den ene omskrivingen brukt. */
 const stepRevisionPath = (baseDir: string, candidateId: string): string => {
   assertSafePathSegment(candidateId, "candidateId");
@@ -916,6 +986,9 @@ export function createFilePipelineStores(
     },
     adminInstructions: {
       listFor: async (candidateId) => loadAdminInstructions(baseDir, candidateId),
+    },
+    adaptations: {
+      forSource: async (fingerprint) => (await loadAdaptations(baseDir)).get(fingerprint),
     },
     usedStepDraft: async (candidateId) => {
       const file = usedStepDraftPath(baseDir, candidateId);
