@@ -88,6 +88,8 @@ export const AppliedAdaptation = z
     sourceTitle: z.string().min(1),
     title: AdaptedTitle.optional(),
     changes: z.array(AdaptationChange),
+    /** Oppskriften denne erstatter. Den skjules når denne blir synlig. */
+    replaces: Id.optional(),
   })
   .strict();
 export type AppliedAdaptation = z.infer<typeof AppliedAdaptation>;
@@ -100,6 +102,11 @@ export const RecipeAdaptation = z
     title: AdaptedTitle.optional(),
     description: z.string().trim().min(10).max(500).optional(),
     changes: z.array(AdaptationChange).default([]),
+    /**
+     * Id-en til en oppskrift vi har på den samme retten, som denne skal erstatte. Duplikatkontrollen ser bort fra den, og
+     * den står synlig til denne blir det.
+     */
+    replaces: Id.optional(),
     /** Hele fremgangsmåten for den tilpassede retten, på norsk. Kjøringen bruker teksten ordrett. */
     steps: z.array(z.string().trim().min(5).max(1000)).min(1).max(40).optional(),
     /** Hvorfor en tid eller temperatur er en annen enn i kilden. Tallene må stå her. */
@@ -112,9 +119,11 @@ export const RecipeAdaptation = z
       .default([]),
   })
   .strict()
-  .refine(({ title, changes }) => title !== undefined || changes.length > 0, {
-    message: "Tilpasningen endrer ingenting.",
-  });
+  .refine(
+    ({ title, changes, replaces }) =>
+      title !== undefined || changes.length > 0 || replaces !== undefined,
+    { message: "Tilpasningen endrer ingenting." },
+  );
 export type RecipeAdaptation = z.infer<typeof RecipeAdaptation>;
 
 export const numberNb = new Intl.NumberFormat("nb-NO", {

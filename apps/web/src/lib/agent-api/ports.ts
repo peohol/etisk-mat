@@ -10,6 +10,7 @@ import {
 import { loadImageSubjects } from "@/data/image-subjects";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { loadPipelineReference, withRecipeFileData } from "@/data/pipeline-reference";
+import { loadReplacedRecipeSlugs } from "@/lib/recipe-visibility";
 import { entityImageKey, listEntityImages } from "@/lib/supabase/entity-image";
 import { createImageCandidateStore } from "@/lib/supabase/image-candidate";
 import { createWebBorrowedWeightPort } from "./borrowed-weight";
@@ -35,11 +36,17 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     ...supabasePorts,
     content: {
       ...supabasePorts.content,
-      // En oppskrift som er tatt ut av bruk, er ikke lenger i katalogen for agentene heller.
-      listRecipes: async () =>
-        withRecipeFileData(await supabasePorts.content.listRecipes()).filter(
-          ({ id, externalId }) => !loadPipelineReference().withdrawnRecipes.has(externalId ?? id),
-        ),
+      // En oppskrift som er tatt ut av bruk eller erstattet, er ikke lenger i katalogen for agentene heller.
+      listRecipes: async () => {
+        const [stored, replaced] = await Promise.all([
+          supabasePorts.content.listRecipes(),
+          loadReplacedRecipeSlugs(),
+        ]);
+        return withRecipeFileData(stored).filter(
+          ({ id, externalId, slug }) =>
+            !loadPipelineReference().withdrawnRecipes.has(externalId ?? id) && !replaced.has(slug),
+        );
+      },
     },
     newIngredients: {
       ...createSupabaseNewIngredientPort(client),

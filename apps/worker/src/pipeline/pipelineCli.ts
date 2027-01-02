@@ -967,7 +967,9 @@ export async function handleSubmit(
       workPath(baseDir, candidateId, "recipe.json"),
       JSON.stringify(result.data, null, 2),
     );
-    if (result.data.adaptation) await saveUsedStepDraft(baseDir, candidateId, result.data);
+    // Bare steg som står i tilpasningen, er ferdig skrevet. Ellers skrives de etter reglene, som i andre oppskrifter.
+    if ((await stores.adaptations?.forSource(candidate.fingerprint))?.steps)
+      await saveUsedStepDraft(baseDir, candidateId, result.data);
     await writeDedupPrompt(
       baseDir,
       candidateId,
