@@ -11,31 +11,13 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2027-01-02T01:21:01.807Z",
+      "detectedAt": "2027-01-02T14:33:50.100Z",
       "context": {
         "sourceLines": [
-          "1 cup low-sodium chicken broth"
+          "150 ml kyllingkraft, med lite salt"
         ]
       },
-      "firstFoundAt": "2027-01-01T23:28:38.280Z"
-    },
-    {
-      "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-missing_price-line6",
-      "kind": "missing_price",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
-      "ingredientId": "ing-eplejuicekonsentrat",
-      "linePosition": 6,
-      "explanation": "Ingrediensen på linje 7 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
-      "status": "open",
-      "detectedAt": "2027-01-02T01:21:01.807Z",
-      "context": {
-        "sourceLines": [
-          "2 tablespoons frozen apple juice concentrate"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:38.280Z"
+      "firstFoundAt": "2027-01-02T14:33:50.100Z"
     },
     {
       "id": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-composite_ingredient-line3",
@@ -55,7 +37,7 @@
         ]
       },
       "status": "dismissed",
-      "detectedAt": "2027-01-02T01:21:01.807Z",
+      "detectedAt": "2027-01-02T14:33:50.100Z",
       "firstFoundAt": "2027-01-01T23:28:38.280Z"
     }
   ]

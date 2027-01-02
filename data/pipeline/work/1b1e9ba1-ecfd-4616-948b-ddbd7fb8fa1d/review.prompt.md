@@ -70,14 +70,14 @@ Vegansk chili med bønner og mais (8 porsjoner, 19 ulike ingredienser).
 Kilde: Cookbook:Chili (Vegan) (src-wikibooks-cookbook).
 
 Skårer:
-### health = 86.7/100 (confidence 66 %, health-recipe@1.3.0)
+### health = 85.7/100 (confidence 65 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 30.0, vekt 35 %); Uheldig næringsbelastning (bidrag 32.2, vekt 35 %); Makroprofil/forholdstall (bidrag 16.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 29.8, vekt 35 %); Uheldig næringsbelastning (bidrag 31.3, vekt 35 %); Makroprofil/forholdstall (bidrag 16.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Oregano, Sterk chilisaus, Vann. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 70.7/100 (confidence 63 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 21.6, vekt 28 %); Arealbeslag (bidrag 8.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.9, vekt 11 %); Vannbruk (bidrag 5.9, vekt 11 %); Biodiversitet og avskoging (bidrag 17.6, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 21.6, vekt 28 %); Arealbeslag (bidrag 8.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.0, vekt 11 %); Vannbruk (bidrag 5.9, vekt 11 %); Biodiversitet og avskoging (bidrag 17.6, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Oregano, Sterk chilisaus, Vann. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 100.0/100 (confidence 79 %, welfare-recipe@2.1.0)
@@ -85,14 +85,14 @@ Skårer:
   Delskårer: Ingen vesentlig animalsk andel (bidrag 100.0, vekt 100 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Oregano, Sterk chilisaus, Vann. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen. | Regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert.
 
-### ethics = 84.9/100 (confidence 69 %, ethics-recipe@2.0.0)
+### ethics = 84.6/100 (confidence 69 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 86.7, vekt 30 %); Miljø (rett) (bidrag 70.7, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 85.7, vekt 30 %); Miljø (rett) (bidrag 70.7, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Oregano, Sterk chilisaus, Vann. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
 Forklaring (kort): Chilien får full skår for dyrevelferd, og kommer godt ut på helse, miljø og etikk. Brødet til servering er med i tallene. Vi har regnet med én skive per person.
-Forklaring (teknisk): Helse omtrent 87 av 100 (sikkerhet 66 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 71 av 100 (sikkerhet 63 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 79 %, welfare-recipe@2.1.0) er regnet med loff uten melk og egg, og uten vesentlig animalsk andel. Etikk omtrent 85 av 100 (sikkerhet 69 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt, oregano, sterk chilisaus og vann har ingen mengde i oppskriften og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Salt, oregano, sterk chilisaus og vann er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Mengden brød er anslått, fordi kilden ikke oppgir den. | Dyrevelferd er regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.
+Forklaring (teknisk): Helse omtrent 86 av 100 (sikkerhet 65 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 71 av 100 (sikkerhet 63 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 79 %, welfare-recipe@2.1.0) er regnet med loff uten melk og egg. Etikk omtrent 85 av 100 (sikkerhet 69 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt, oregano, sterk chilisaus og vann har ingen mengde i oppskriften og er ikke med i skårene.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Mengden brød er anslått, fordi kilden ikke oppgir den. | Salt, oregano, sterk chilisaus og vann er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Dyrevelferd er regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Kidneybønner, røde (uten væsken) ← «2 cans (30 oz) red kidney beans»
@@ -110,10 +110,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [12] Salt (en stor klype) ← «1 large pinch salt (optional)»
 [13] Oregano (en klype) ← «pinch of oregano»
 [14] Olivenolje (eller en annen vegetabilsk olje) ← «10 ml olive oil (or any other kind of vegetable oil)»
-[15] Melasse ← «50 ml molasses»
+[15] Mørk sirup ← «50 ml mørk sirup» [koblingen er kontrollert]
 [16] Sterk chilisaus (etter smak) ← «Chili garlic sauce (optional)» [koblingen er kontrollert]
 [17] Vann (noen dråper, og litt til å spe med ved behov) ← «a few drops of water»
 [18] Loff (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «bread» [koblingen er kontrollert]
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «50 ml molasses» er byttet med 50 ml mørk sirup. Melasse er vanskelig å få tak i i Norge. Mørk sirup gir mye av den samme smaken.
 
 Fremgangsmåten slik leseren ser den:
 1. Hakk løken og hvitløken, og ha begge deler i en bolle.
@@ -122,7 +125,7 @@ Fremgangsmåten slik leseren ser den:
 4. Åpne boksene med bønner og mais. Hell bønnene i et stort dørslag, og skyll dem godt. Hell væsken av maisen, og la alt renne av i dørslaget.
 5. Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løken og hvitløken. Rør til løken er myk eller lett brunet.
 6. Tilsett jalapeñoen, og fres den i noen sekunder. Rør inn tomatblandingen, og la det koke opp.
-7. Tilsett bønnene, maisen og melassen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.
+7. Tilsett bønnene, maisen og sirupen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.
 8. Legg på lokk, og la chilien småkoke i minst 30 minutter. Den får mer smak hvis den får stå lenger.
 9. Hakk paprikaene mens chilien småkoker.
 10. Ta av lokket. Er chilien for tykk, sper du med litt vann. Er den for tynn, lar du den småkoke uten lokk til den har tyknet.

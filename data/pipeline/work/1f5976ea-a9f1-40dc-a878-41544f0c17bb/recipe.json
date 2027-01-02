@@ -163,27 +163,48 @@
       ]
     },
     {
-      "ingredientId": "ing-challah",
+      "ingredientId": "ing-mvt-loff",
       "displayQuantity": 160,
       "displayUnit": "g",
       "canonicalQuantity": 160,
       "canonicalUnit": "g",
-      "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering",
+      "note": "til servering",
       "optional": false,
-      "isGarnish": true,
       "sourceLines": [
-        "challah"
+        "160 g loff, til servering"
       ],
-      "gramPerServing": 40
+      "confirmedIngredientId": "ing-mvt-loff"
     }
   ],
+  "adaptation": {
+    "sourceTitle": "Chraime (Sephardic Fish and Vegetable Casserole)",
+    "changes": [
+      {
+        "sourceLines": [
+          "challah"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-mvt-loff",
+            "name": "loff",
+            "quantity": 160,
+            "unit": "g",
+            "note": "til servering"
+          }
+        ],
+        "reason": "Challah, et flettet hvetebrød, er vanskelig å få tak i i Norge. Loff er nærmest. Mengden er én vanlig porsjon på 40 g per person."
+      }
+    ]
+  },
   "equipment": [
     "kniv",
     "skjærefjøl",
     "stor gryte med lokk",
     "målebeger",
     "kjøkkenvekt",
-    "måleskjeer"
+    "måleskjeer",
+    "brødkniv"
   ],
   "preparationSteps": [],
   "cookingSteps": [],
@@ -194,7 +215,7 @@
     "Legg torsken i gryten, og dryss over paprikapulver og litt salt. Fordel tomatene og korianderen over.",
     "Hell vannet i langs kanten av gryten. Hell olivenoljen over, og strø på rikelig med grovt salt.",
     "Legg på lokk, og kok opp på høy varme. Skru ned, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt. Se til den etter 20 minutter, og ta av lokket resten av tiden hvis det er mye væske.",
-    "Server gryten varm eller lunken med challah."
+    "Server gryten varm eller lunken med loff."
   ],
   "structuredSteps": [
     {
@@ -260,7 +281,9 @@
           "recipeIngredientPosition": 11
         },
         {
-          "recipeIngredientPosition": 12
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 160,
+          "displayUnit": "g"
         }
       ],
       "equipment": [],
@@ -280,7 +303,8 @@
         "stor gryte med lokk",
         "målebeger",
         "kjøkkenvekt",
-        "måleskjeer"
+        "måleskjeer",
+        "brødkniv"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -303,7 +327,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -331,7 +363,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-0"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 10,
+          "high": 16
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -353,7 +395,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -384,7 +434,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-1",
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-4",
@@ -408,7 +469,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-3"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-5",
@@ -426,22 +497,44 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-4"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-6",
       "order": 8,
       "kind": "serve",
-      "text": "Server gryten varm eller lunken med challah.",
+      "text": "Server gryten varm eller lunken med loff.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 12
         }
       ],
-      "equipment": [],
+      "equipment": [
+        "brødkniv"
+      ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-5"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "source": {
@@ -462,18 +555,18 @@
       "subjectId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 78.8451716444624,
-      "confidence": 0.6845202160373567,
+      "value": 78.97357583389073,
+      "confidence": 0.719440542676611,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T21:44:45.708Z",
+      "computedAt": "2027-01-02T14:24:48.303Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 21.406737956681507,
-            "value": 61.16210844766145,
+            "contribution": 22.302381079194962,
+            "value": 63.72108879769989,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-004-g-fiber",
@@ -486,7 +579,7 @@
               "ev-mvt-06-121-g-fiber",
               "ev-mvt-13-033-g-fiber",
               "ev-mvt-08-019-g-fiber",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_fiber-per_100g",
+              "ev-mvt-05-060-g-fiber",
               "ev-mvt-06-004-kcal",
               "ev-mvt-06-048-kcal",
               "ev-mvt-06-038-kcal",
@@ -497,7 +590,7 @@
               "ev-mvt-06-121-kcal",
               "ev-mvt-13-033-kcal",
               "ev-mvt-08-019-kcal",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-kcal-per_100g",
+              "ev-mvt-05-060-kcal",
               "ev-mvt-06-004-g-protein",
               "ev-mvt-06-048-g-protein",
               "ev-mvt-06-038-g-protein",
@@ -508,7 +601,7 @@
               "ev-mvt-06-121-g-protein",
               "ev-mvt-13-033-g-protein",
               "ev-mvt-08-019-g-protein",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_protein-per_100g",
+              "ev-mvt-05-060-g-protein",
               "ev-mvt-06-004-mg-iron",
               "ev-mvt-06-048-mg-iron",
               "ev-mvt-06-038-mg-iron",
@@ -519,7 +612,7 @@
               "ev-mvt-06-121-mg-iron",
               "ev-mvt-13-033-mg-iron",
               "ev-mvt-08-019-mg-iron",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_iron-per_100g",
+              "ev-mvt-05-060-mg-iron",
               "ev-mvt-06-004-mg-zinc",
               "ev-mvt-06-048-mg-zinc",
               "ev-mvt-06-038-mg-zinc",
@@ -530,7 +623,7 @@
               "ev-mvt-06-121-mg-zinc",
               "ev-mvt-13-033-mg-zinc",
               "ev-mvt-08-019-mg-zinc",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_zinc-per_100g",
+              "ev-mvt-05-060-mg-zinc",
               "ev-mvt-06-004-mg-calcium",
               "ev-mvt-06-048-mg-calcium",
               "ev-mvt-06-038-mg-calcium",
@@ -541,7 +634,7 @@
               "ev-mvt-06-121-mg-calcium",
               "ev-mvt-13-033-mg-calcium",
               "ev-mvt-08-019-mg-calcium",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_calcium-per_100g",
+              "ev-mvt-05-060-mg-calcium",
               "ev-mvt-06-004-mg-magnesium",
               "ev-mvt-06-048-mg-magnesium",
               "ev-mvt-06-038-mg-magnesium",
@@ -552,7 +645,7 @@
               "ev-mvt-06-121-mg-magnesium",
               "ev-mvt-13-033-mg-magnesium",
               "ev-mvt-08-019-mg-magnesium",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_magnesium-per_100g",
+              "ev-mvt-05-060-mg-magnesium",
               "ev-mvt-06-004-mg-potassium",
               "ev-mvt-06-048-mg-potassium",
               "ev-mvt-06-038-mg-potassium",
@@ -563,7 +656,7 @@
               "ev-mvt-06-121-mg-potassium",
               "ev-mvt-13-033-mg-potassium",
               "ev-mvt-08-019-mg-potassium",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_potassium-per_100g",
+              "ev-mvt-05-060-mg-potassium",
               "ev-mvt-06-004-µg-folate",
               "ev-mvt-06-048-µg-folate",
               "ev-mvt-06-038-µg-folate",
@@ -574,7 +667,7 @@
               "ev-mvt-06-121-µg-folate",
               "ev-mvt-13-033-µg-folate",
               "ev-mvt-08-019-µg-folate",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-µg_folate-per_100g",
+              "ev-mvt-05-060-µg-folate",
               "ev-mvt-06-004-µg-b12",
               "ev-mvt-06-048-µg-b12",
               "ev-mvt-06-038-µg-b12",
@@ -584,7 +677,7 @@
               "ev-mvt-06-121-µg-b12",
               "ev-mvt-13-033-µg-b12",
               "ev-mvt-08-019-µg-b12",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-µg_b12-per_100g",
+              "ev-mvt-05-060-µg-b12",
               "ev-mvt-06-004-µg-vitamin-d",
               "ev-mvt-06-048-µg-vitamin-d",
               "ev-mvt-06-038-µg-vitamin-d",
@@ -595,7 +688,7 @@
               "ev-mvt-06-121-µg-vitamin-d",
               "ev-mvt-13-033-µg-vitamin-d",
               "ev-mvt-08-019-µg-vitamin-d",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-µg_vitamin_d-per_100g",
+              "ev-mvt-05-060-µg-vitamin-d",
               "ev-mvt-06-004-mg-vitamin-c",
               "ev-mvt-06-048-mg-vitamin-c",
               "ev-mvt-06-038-mg-vitamin-c",
@@ -606,7 +699,7 @@
               "ev-mvt-06-121-mg-vitamin-c",
               "ev-mvt-13-033-mg-vitamin-c",
               "ev-mvt-08-019-mg-vitamin-c",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_vitamin_c-per_100g",
+              "ev-mvt-05-060-mg-vitamin-c",
               "ev-mvt-06-004-mg-vitamin-e",
               "ev-mvt-06-048-mg-vitamin-e",
               "ev-mvt-06-038-mg-vitamin-e",
@@ -617,7 +710,7 @@
               "ev-mvt-06-121-mg-vitamin-e",
               "ev-mvt-13-033-mg-vitamin-e",
               "ev-mvt-08-019-mg-vitamin-e",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-mg_vitamin_e-per_100g",
+              "ev-mvt-05-060-mg-vitamin-e",
               "ev-mvt-06-004-µg-vitamin-a-rae",
               "ev-mvt-06-048-µg-vitamin-a-rae",
               "ev-mvt-06-038-µg-vitamin-a-rae",
@@ -628,7 +721,7 @@
               "ev-mvt-06-121-µg-vitamin-a-rae",
               "ev-mvt-13-033-µg-vitamin-a-rae",
               "ev-mvt-08-019-µg-vitamin-a-rae",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-µg_vitamin_a_rae-per_100g",
+              "ev-mvt-05-060-µg-vitamin-a-rae",
               "ev-mvt-06-004-µg-iodine",
               "ev-mvt-06-048-µg-iodine",
               "ev-mvt-06-038-µg-iodine",
@@ -638,7 +731,7 @@
               "ev-mvt-06-121-µg-iodine",
               "ev-mvt-13-033-µg-iodine",
               "ev-mvt-08-019-µg-iodine",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-µg_iodine-per_100g",
+              "ev-mvt-05-060-µg-iodine",
               "ev-mvt-06-004-µg-selenium",
               "ev-mvt-06-048-µg-selenium",
               "ev-mvt-06-038-µg-selenium",
@@ -649,14 +742,14 @@
               "ev-mvt-06-121-µg-selenium",
               "ev-mvt-13-033-µg-selenium",
               "ev-mvt-08-019-µg-selenium",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-µg_selenium-per_100g"
+              "ev-mvt-05-060-µg-selenium"
             ],
-            "note": "Delskår 61.2/100 (rettens profil per 100 g: fiber 1.1791332100610452 g/100 g → 19.7/100; fiber 1.22 g/100 kcal → 40.8/100; protein 7.59 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 84.2/100); renormalisert andel 35 %"
+            "note": "Delskår 63.7/100 (rettens profil per 100 g: fiber 1.3549433706881109 g/100 g → 22.6/100; fiber 1.46 g/100 kcal → 48.7/100; protein 6.63 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 83.6/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 33.07108992274457,
-            "value": 94.48882835069877,
+            "contribution": 33.25105743390344,
+            "value": 95.00302123972412,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-004-g-salt",
@@ -669,7 +762,7 @@
               "ev-mvt-06-121-g-salt",
               "ev-mvt-13-033-g-salt",
               "ev-mvt-08-019-g-salt",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_salt-per_100g",
+              "ev-mvt-05-060-g-salt",
               "ev-mvt-06-004-g-saturated-fat",
               "ev-mvt-06-048-g-saturated-fat",
               "ev-mvt-06-038-g-saturated-fat",
@@ -680,7 +773,7 @@
               "ev-mvt-06-121-g-saturated-fat",
               "ev-mvt-13-033-g-saturated-fat",
               "ev-mvt-08-019-g-saturated-fat",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_saturated_fat-per_100g",
+              "ev-mvt-05-060-g-saturated-fat",
               "ev-mvt-06-004-g-added-sugar",
               "ev-mvt-06-048-g-added-sugar",
               "ev-mvt-06-038-g-added-sugar",
@@ -691,7 +784,7 @@
               "ev-mvt-06-121-g-added-sugar",
               "ev-mvt-13-033-g-added-sugar",
               "ev-mvt-08-019-g-added-sugar",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_added_sugar-per_100g",
+              "ev-mvt-05-060-g-added-sugar",
               "ev-mvt-06-004-kcal",
               "ev-mvt-06-048-kcal",
               "ev-mvt-06-038-kcal",
@@ -702,14 +795,14 @@
               "ev-mvt-06-121-kcal",
               "ev-mvt-13-033-kcal",
               "ev-mvt-08-019-kcal",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-kcal-per_100g"
+              "ev-mvt-05-060-kcal"
             ],
-            "note": "Delskår 94.5/100 (rettens profil per 100 g: salt 0.15967223080625145 g/100 g → −4.8, salt 0.79 g/porsjon → −23.6; mettet fett 0.6455583981357178 g/100 g → −6.5; tilsatt sukker 0.05673902581119076 g/100 g → −0.2; energitetthet 96.3066946984473 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 95.0/100 (rettens profil per 100 g: salt 0.12547423316546907 g/100 g → −3.8, salt 0.79 g/porsjon → −23.6; mettet fett 0.5072951292820319 g/100 g → −5.1; tilsatt sukker 0.04458687473874878 g/100 g → −0.2; energitetthet 92.81418818049725 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 16.9971216216183,
-            "value": 84.9856081080915,
+            "contribution": 16.5575604382907,
+            "value": 82.7878021914535,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-06-004-g-carbohydrate",
@@ -722,7 +815,7 @@
               "ev-mvt-06-121-g-carbohydrate",
               "ev-mvt-13-033-g-carbohydrate",
               "ev-mvt-08-019-g-carbohydrate",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_carbohydrate-per_100g",
+              "ev-mvt-05-060-g-carbohydrate",
               "ev-mvt-06-004-g-fiber",
               "ev-mvt-06-048-g-fiber",
               "ev-mvt-06-038-g-fiber",
@@ -733,7 +826,7 @@
               "ev-mvt-06-121-g-fiber",
               "ev-mvt-13-033-g-fiber",
               "ev-mvt-08-019-g-fiber",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_fiber-per_100g",
+              "ev-mvt-05-060-g-fiber",
               "ev-mvt-06-004-g-total-sugar",
               "ev-mvt-06-048-g-total-sugar",
               "ev-mvt-06-038-g-total-sugar",
@@ -744,7 +837,7 @@
               "ev-mvt-06-121-g-total-sugar",
               "ev-mvt-13-033-g-total-sugar",
               "ev-mvt-08-019-g-total-sugar",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_total_sugar-per_100g",
+              "ev-mvt-05-060-g-total-sugar",
               "ev-mvt-06-004-g-fat",
               "ev-mvt-06-048-g-fat",
               "ev-mvt-06-038-g-fat",
@@ -755,7 +848,7 @@
               "ev-mvt-06-121-g-fat",
               "ev-mvt-13-033-g-fat",
               "ev-mvt-08-019-g-fat",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_fat-per_100g",
+              "ev-mvt-05-060-g-fat",
               "ev-mvt-06-004-g-saturated-fat",
               "ev-mvt-06-048-g-saturated-fat",
               "ev-mvt-06-038-g-saturated-fat",
@@ -766,17 +859,17 @@
               "ev-mvt-06-121-g-saturated-fat",
               "ev-mvt-13-033-g-saturated-fat",
               "ev-mvt-08-019-g-saturated-fat",
-              "ev-borrow-ing-challah-from-ing-mvt-loff-g_saturated_fat-per_100g"
+              "ev-mvt-05-060-g-saturated-fat"
             ],
-            "note": "Delskår 85.0/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 17.9 % → 89.3; sukker/karbo 19.1 % → 80.9); fettkvalitet (mettet/totalt fett 15.2 % → 84.8/100)); renormalisert andel 20 %"
+            "note": "Delskår 82.8/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 15.3 % → 76.6; sukker/karbo 15.3 % → 84.7); fettkvalitet (mettet/totalt fett 15.1 % → 84.9/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.370222143418021,
-            "value": 73.7022214341802,
+            "contribution": 6.862576882501642,
+            "value": 68.62576882501642,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 73.7/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 73.7/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 68.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 68.6/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -790,7 +883,7 @@
           "ev-mvt-06-121-g-fiber",
           "ev-mvt-13-033-g-fiber",
           "ev-mvt-08-019-g-fiber",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_fiber-per_100g",
+          "ev-mvt-05-060-g-fiber",
           "ev-mvt-06-004-kcal",
           "ev-mvt-06-048-kcal",
           "ev-mvt-06-038-kcal",
@@ -801,7 +894,7 @@
           "ev-mvt-06-121-kcal",
           "ev-mvt-13-033-kcal",
           "ev-mvt-08-019-kcal",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-kcal-per_100g",
+          "ev-mvt-05-060-kcal",
           "ev-mvt-06-004-g-protein",
           "ev-mvt-06-048-g-protein",
           "ev-mvt-06-038-g-protein",
@@ -812,7 +905,7 @@
           "ev-mvt-06-121-g-protein",
           "ev-mvt-13-033-g-protein",
           "ev-mvt-08-019-g-protein",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_protein-per_100g",
+          "ev-mvt-05-060-g-protein",
           "ev-mvt-06-004-mg-iron",
           "ev-mvt-06-048-mg-iron",
           "ev-mvt-06-038-mg-iron",
@@ -823,7 +916,7 @@
           "ev-mvt-06-121-mg-iron",
           "ev-mvt-13-033-mg-iron",
           "ev-mvt-08-019-mg-iron",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_iron-per_100g",
+          "ev-mvt-05-060-mg-iron",
           "ev-mvt-06-004-mg-zinc",
           "ev-mvt-06-048-mg-zinc",
           "ev-mvt-06-038-mg-zinc",
@@ -834,7 +927,7 @@
           "ev-mvt-06-121-mg-zinc",
           "ev-mvt-13-033-mg-zinc",
           "ev-mvt-08-019-mg-zinc",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_zinc-per_100g",
+          "ev-mvt-05-060-mg-zinc",
           "ev-mvt-06-004-mg-calcium",
           "ev-mvt-06-048-mg-calcium",
           "ev-mvt-06-038-mg-calcium",
@@ -845,7 +938,7 @@
           "ev-mvt-06-121-mg-calcium",
           "ev-mvt-13-033-mg-calcium",
           "ev-mvt-08-019-mg-calcium",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_calcium-per_100g",
+          "ev-mvt-05-060-mg-calcium",
           "ev-mvt-06-004-mg-magnesium",
           "ev-mvt-06-048-mg-magnesium",
           "ev-mvt-06-038-mg-magnesium",
@@ -856,7 +949,7 @@
           "ev-mvt-06-121-mg-magnesium",
           "ev-mvt-13-033-mg-magnesium",
           "ev-mvt-08-019-mg-magnesium",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_magnesium-per_100g",
+          "ev-mvt-05-060-mg-magnesium",
           "ev-mvt-06-004-mg-potassium",
           "ev-mvt-06-048-mg-potassium",
           "ev-mvt-06-038-mg-potassium",
@@ -867,7 +960,7 @@
           "ev-mvt-06-121-mg-potassium",
           "ev-mvt-13-033-mg-potassium",
           "ev-mvt-08-019-mg-potassium",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_potassium-per_100g",
+          "ev-mvt-05-060-mg-potassium",
           "ev-mvt-06-004-µg-folate",
           "ev-mvt-06-048-µg-folate",
           "ev-mvt-06-038-µg-folate",
@@ -878,7 +971,7 @@
           "ev-mvt-06-121-µg-folate",
           "ev-mvt-13-033-µg-folate",
           "ev-mvt-08-019-µg-folate",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-µg_folate-per_100g",
+          "ev-mvt-05-060-µg-folate",
           "ev-mvt-06-004-µg-b12",
           "ev-mvt-06-048-µg-b12",
           "ev-mvt-06-038-µg-b12",
@@ -888,7 +981,7 @@
           "ev-mvt-06-121-µg-b12",
           "ev-mvt-13-033-µg-b12",
           "ev-mvt-08-019-µg-b12",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-µg_b12-per_100g",
+          "ev-mvt-05-060-µg-b12",
           "ev-mvt-06-004-µg-vitamin-d",
           "ev-mvt-06-048-µg-vitamin-d",
           "ev-mvt-06-038-µg-vitamin-d",
@@ -899,7 +992,7 @@
           "ev-mvt-06-121-µg-vitamin-d",
           "ev-mvt-13-033-µg-vitamin-d",
           "ev-mvt-08-019-µg-vitamin-d",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-µg_vitamin_d-per_100g",
+          "ev-mvt-05-060-µg-vitamin-d",
           "ev-mvt-06-004-mg-vitamin-c",
           "ev-mvt-06-048-mg-vitamin-c",
           "ev-mvt-06-038-mg-vitamin-c",
@@ -910,7 +1003,7 @@
           "ev-mvt-06-121-mg-vitamin-c",
           "ev-mvt-13-033-mg-vitamin-c",
           "ev-mvt-08-019-mg-vitamin-c",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_vitamin_c-per_100g",
+          "ev-mvt-05-060-mg-vitamin-c",
           "ev-mvt-06-004-mg-vitamin-e",
           "ev-mvt-06-048-mg-vitamin-e",
           "ev-mvt-06-038-mg-vitamin-e",
@@ -921,7 +1014,7 @@
           "ev-mvt-06-121-mg-vitamin-e",
           "ev-mvt-13-033-mg-vitamin-e",
           "ev-mvt-08-019-mg-vitamin-e",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-mg_vitamin_e-per_100g",
+          "ev-mvt-05-060-mg-vitamin-e",
           "ev-mvt-06-004-µg-vitamin-a-rae",
           "ev-mvt-06-048-µg-vitamin-a-rae",
           "ev-mvt-06-038-µg-vitamin-a-rae",
@@ -932,7 +1025,7 @@
           "ev-mvt-06-121-µg-vitamin-a-rae",
           "ev-mvt-13-033-µg-vitamin-a-rae",
           "ev-mvt-08-019-µg-vitamin-a-rae",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-µg_vitamin_a_rae-per_100g",
+          "ev-mvt-05-060-µg-vitamin-a-rae",
           "ev-mvt-06-004-µg-iodine",
           "ev-mvt-06-048-µg-iodine",
           "ev-mvt-06-038-µg-iodine",
@@ -942,7 +1035,7 @@
           "ev-mvt-06-121-µg-iodine",
           "ev-mvt-13-033-µg-iodine",
           "ev-mvt-08-019-µg-iodine",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-µg_iodine-per_100g",
+          "ev-mvt-05-060-µg-iodine",
           "ev-mvt-06-004-µg-selenium",
           "ev-mvt-06-048-µg-selenium",
           "ev-mvt-06-038-µg-selenium",
@@ -953,7 +1046,7 @@
           "ev-mvt-06-121-µg-selenium",
           "ev-mvt-13-033-µg-selenium",
           "ev-mvt-08-019-µg-selenium",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-µg_selenium-per_100g",
+          "ev-mvt-05-060-µg-selenium",
           "ev-mvt-06-004-g-salt",
           "ev-mvt-06-048-g-salt",
           "ev-mvt-06-038-g-salt",
@@ -964,7 +1057,7 @@
           "ev-mvt-06-121-g-salt",
           "ev-mvt-13-033-g-salt",
           "ev-mvt-08-019-g-salt",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_salt-per_100g",
+          "ev-mvt-05-060-g-salt",
           "ev-mvt-06-004-g-saturated-fat",
           "ev-mvt-06-048-g-saturated-fat",
           "ev-mvt-06-038-g-saturated-fat",
@@ -975,7 +1068,7 @@
           "ev-mvt-06-121-g-saturated-fat",
           "ev-mvt-13-033-g-saturated-fat",
           "ev-mvt-08-019-g-saturated-fat",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_saturated_fat-per_100g",
+          "ev-mvt-05-060-g-saturated-fat",
           "ev-mvt-06-004-g-added-sugar",
           "ev-mvt-06-048-g-added-sugar",
           "ev-mvt-06-038-g-added-sugar",
@@ -986,7 +1079,7 @@
           "ev-mvt-06-121-g-added-sugar",
           "ev-mvt-13-033-g-added-sugar",
           "ev-mvt-08-019-g-added-sugar",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_added_sugar-per_100g",
+          "ev-mvt-05-060-g-added-sugar",
           "ev-mvt-06-004-kcal",
           "ev-mvt-06-048-kcal",
           "ev-mvt-06-038-kcal",
@@ -997,7 +1090,7 @@
           "ev-mvt-06-121-kcal",
           "ev-mvt-13-033-kcal",
           "ev-mvt-08-019-kcal",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-kcal-per_100g",
+          "ev-mvt-05-060-kcal",
           "ev-mvt-06-004-g-carbohydrate",
           "ev-mvt-06-048-g-carbohydrate",
           "ev-mvt-06-038-g-carbohydrate",
@@ -1008,7 +1101,7 @@
           "ev-mvt-06-121-g-carbohydrate",
           "ev-mvt-13-033-g-carbohydrate",
           "ev-mvt-08-019-g-carbohydrate",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_carbohydrate-per_100g",
+          "ev-mvt-05-060-g-carbohydrate",
           "ev-mvt-06-004-g-fiber",
           "ev-mvt-06-048-g-fiber",
           "ev-mvt-06-038-g-fiber",
@@ -1019,7 +1112,7 @@
           "ev-mvt-06-121-g-fiber",
           "ev-mvt-13-033-g-fiber",
           "ev-mvt-08-019-g-fiber",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_fiber-per_100g",
+          "ev-mvt-05-060-g-fiber",
           "ev-mvt-06-004-g-total-sugar",
           "ev-mvt-06-048-g-total-sugar",
           "ev-mvt-06-038-g-total-sugar",
@@ -1030,7 +1123,7 @@
           "ev-mvt-06-121-g-total-sugar",
           "ev-mvt-13-033-g-total-sugar",
           "ev-mvt-08-019-g-total-sugar",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_total_sugar-per_100g",
+          "ev-mvt-05-060-g-total-sugar",
           "ev-mvt-06-004-g-fat",
           "ev-mvt-06-048-g-fat",
           "ev-mvt-06-038-g-fat",
@@ -1041,7 +1134,7 @@
           "ev-mvt-06-121-g-fat",
           "ev-mvt-13-033-g-fat",
           "ev-mvt-08-019-g-fat",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_fat-per_100g",
+          "ev-mvt-05-060-g-fat",
           "ev-mvt-06-004-g-saturated-fat",
           "ev-mvt-06-048-g-saturated-fat",
           "ev-mvt-06-038-g-saturated-fat",
@@ -1052,7 +1145,7 @@
           "ev-mvt-06-121-g-saturated-fat",
           "ev-mvt-13-033-g-saturated-fat",
           "ev-mvt-08-019-g-saturated-fat",
-          "ev-borrow-ing-challah-from-ing-mvt-loff-g_saturated_fat-per_100g"
+          "ev-mvt-05-060-g-saturated-fat"
         ],
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
@@ -1070,18 +1163,18 @@
       "subjectId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 61.89067200675294,
-      "confidence": 0.411810667274585,
+      "value": 66.08116481833667,
+      "confidence": 0.4622967548451735,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T21:44:45.708Z",
+      "computedAt": "2027-01-02T14:24:48.303Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 12.61317640229511,
-            "value": 45.40743504826239,
+            "contribution": 14.2544111207639,
+            "value": 51.31588003475004,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-potet",
@@ -1092,28 +1185,28 @@
               "ev-pn-co2e-ing-mvt-tomat",
               "ev-agb-fb-co2e-ing-mvt-koriander",
               "ev-pn-co2e-ing-mvt-olivenolje",
-              "ev-pn-co2e-ing-challah"
+              "ev-pn-co2e-ing-mvt-loff"
             ],
-            "note": "Delskår 45.4/100 (rettens massevektede intensitet: 5.632847 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 51.3/100 (rettens massevektede intensitet: 4.404668 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 10.504343615813841,
-            "value": 63.02606169488305,
+            "contribution": 11.679952428799384,
+            "value": 70.0797145727963,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-potet",
               "ev-pn-land-ing-mvt-hvitlok",
               "ev-pn-land-ing-mvt-tomat",
               "ev-pn-land-ing-mvt-olivenolje",
-              "ev-pn-land-ing-challah"
+              "ev-pn-land-ing-mvt-loff"
             ],
-            "note": "Delskår 63.0/100 (rettens massevektede intensitet: 3.961826 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 70.1/100 (rettens massevektede intensitet: 2.655371 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 7.174923948285241,
-            "value": 64.57431553456718,
+            "contribution": 7.672567831510677,
+            "value": 69.0531104835961,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-potet",
@@ -1124,14 +1217,14 @@
               "ev-agb-ecotox-ing-mvt-tomat",
               "ev-agb-fb-ecotox-ing-mvt-koriander",
               "ev-agb-ecotox-ing-mvt-olivenolje",
-              "ev-agb-fb-ecotox-ing-challah"
+              "ev-agb-ecotox-ing-mvt-loff"
             ],
-            "note": "Delskår 64.6/100 (rettens massevektede intensitet: 36.399372 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 69.1/100 (rettens massevektede intensitet: 28.216101 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 4.562918744360014,
-            "value": 41.06626869924013,
+            "contribution": 5.0347836471593475,
+            "value": 45.31305282443413,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-potet",
@@ -1142,14 +1235,14 @@
               "ev-pn-watersc-ing-mvt-tomat",
               "ev-agb-fb-watersc-ing-mvt-koriander",
               "ev-pn-watersc-ing-mvt-olivenolje",
-              "ev-pn-watersc-ing-challah"
+              "ev-pn-watersc-ing-mvt-loff"
             ],
-            "note": "Delskår 41.1/100 (rettens massevektede intensitet: 11846.987598 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 45.3/100 (rettens massevektede intensitet: 9688.10513 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.777777777777775,
-            "value": 79.99999999999999,
+            "contribution": 17.77777777777778,
+            "value": 80,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-potet",
@@ -1159,28 +1252,28 @@
               "ev-deduce-bio-ing-mvt-tomat",
               "ev-deduce-bio-ing-mvt-koriander",
               "ev-deduce-bio-ing-mvt-olivenolje",
-              "ev-deduce-bio-ing-challah"
+              "ev-deduce-bio-ing-mvt-loff"
             ],
             "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 9.257531518220963,
-            "value": 83.31778366398868,
+            "contribution": 9.661672012325596,
+            "value": 86.95504811093036,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-potet",
               "ev-pn-so2e-ing-mvt-hvitlok",
               "ev-pn-so2e-ing-mvt-tomat",
               "ev-pn-so2e-ing-mvt-olivenolje",
-              "ev-pn-so2e-ing-challah",
+              "ev-pn-so2e-ing-mvt-loff",
               "ev-pn-po4e-ing-mvt-potet",
               "ev-pn-po4e-ing-mvt-hvitlok",
               "ev-pn-po4e-ing-mvt-tomat",
               "ev-pn-po4e-ing-mvt-olivenolje",
-              "ev-pn-po4e-ing-challah"
+              "ev-pn-po4e-ing-mvt-loff"
             ],
-            "note": "Delskår 83.3/100 (rettens massevektede intensitet: snitt av 14.418326 g SO2e/kg → 100 − 15·log2(1 + v/10) og 9.136556 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 87.0/100 (rettens massevektede intensitet: snitt av 9.946654 g SO2e/kg → 100 − 15·log2(1 + v/10) og 6.738615 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -1192,12 +1285,12 @@
           "ev-pn-co2e-ing-mvt-tomat",
           "ev-agb-fb-co2e-ing-mvt-koriander",
           "ev-pn-co2e-ing-mvt-olivenolje",
-          "ev-pn-co2e-ing-challah",
+          "ev-pn-co2e-ing-mvt-loff",
           "ev-pn-land-ing-mvt-potet",
           "ev-pn-land-ing-mvt-hvitlok",
           "ev-pn-land-ing-mvt-tomat",
           "ev-pn-land-ing-mvt-olivenolje",
-          "ev-pn-land-ing-challah",
+          "ev-pn-land-ing-mvt-loff",
           "ev-agb-ecotox-ing-mvt-potet",
           "ev-agb-fb-ecotox-ing-mvt-paprika",
           "ev-agb-ecotox-ing-mvt-hvitlok",
@@ -1206,7 +1299,7 @@
           "ev-agb-ecotox-ing-mvt-tomat",
           "ev-agb-fb-ecotox-ing-mvt-koriander",
           "ev-agb-ecotox-ing-mvt-olivenolje",
-          "ev-agb-fb-ecotox-ing-challah",
+          "ev-agb-ecotox-ing-mvt-loff",
           "ev-pn-watersc-ing-mvt-potet",
           "ev-agb-fb-watersc-ing-mvt-paprika",
           "ev-pn-watersc-ing-mvt-hvitlok",
@@ -1215,7 +1308,7 @@
           "ev-pn-watersc-ing-mvt-tomat",
           "ev-agb-fb-watersc-ing-mvt-koriander",
           "ev-pn-watersc-ing-mvt-olivenolje",
-          "ev-pn-watersc-ing-challah",
+          "ev-pn-watersc-ing-mvt-loff",
           "ev-deduce-bio-ing-mvt-potet",
           "ev-deduce-bio-ing-mvt-paprika",
           "ev-deduce-bio-ing-mvt-hvitlok",
@@ -1223,17 +1316,17 @@
           "ev-deduce-bio-ing-mvt-tomat",
           "ev-deduce-bio-ing-mvt-koriander",
           "ev-deduce-bio-ing-mvt-olivenolje",
-          "ev-deduce-bio-ing-challah",
+          "ev-deduce-bio-ing-mvt-loff",
           "ev-pn-so2e-ing-mvt-potet",
           "ev-pn-so2e-ing-mvt-hvitlok",
           "ev-pn-so2e-ing-mvt-tomat",
           "ev-pn-so2e-ing-mvt-olivenolje",
-          "ev-pn-so2e-ing-challah",
+          "ev-pn-so2e-ing-mvt-loff",
           "ev-pn-po4e-ing-mvt-potet",
           "ev-pn-po4e-ing-mvt-hvitlok",
           "ev-pn-po4e-ing-mvt-tomat",
           "ev-pn-po4e-ing-mvt-olivenolje",
-          "ev-pn-po4e-ing-challah"
+          "ev-pn-po4e-ing-mvt-loff"
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
@@ -1248,46 +1341,37 @@
       "subjectId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 69.8435089993009,
-      "confidence": 0.10948237377692234,
+      "value": 86.40314405062547,
+      "confidence": 0.16923076923076924,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T21:44:45.708Z",
+      "computedAt": "2027-01-02T14:24:48.303Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 32.0 % av kaloriene og trekker skåren til 69.8/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 23.1 % av kaloriene og trekker skåren til 86.4/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.5023844767564803,
+            "contribution": 0.7692462102918103,
             "value": 100,
-            "weight": 0.502384,
+            "weight": 0.769246,
             "evidenceIds": [],
-            "note": "kaloriandel 50.2 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 76.9 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Torsk",
-            "contribution": 0.12656003181565428,
-            "value": 20,
-            "weight": 0.282997,
+            "contribution": 0.1602867049437152,
+            "value": 48.25,
+            "weight": 0.230754,
             "evidenceIds": [],
-            "note": "kaloriandel 28.3 % × √(velferd 20.0/100) = 0.1266 (welfare@1.0.0, confidence 0.00)"
-          },
-          {
-            "label": "Challah (bare den animalske delen)",
-            "contribution": 0.20677978208418513,
-            "value": 62,
-            "weight": 0.214619,
-            "evidenceIds": [],
-            "note": "kaloriandel 21.5 % × √(velferd 92.8/100) = 0.2068 (welfare-composite@1.0.0, confidence 0.30)"
+            "note": "kaloriandel 23.1 % × √(velferd 48.3/100) = 0.1603 (welfare@1.0.0, confidence 0.20)"
           }
         ],
         "evidenceIds": [
-          "ev-animalia-egg-ing-challah-wq_feeding",
-          "ev-animalia-egg-ing-challah-wq_environment",
-          "ev-animalia-egg-ing-challah-wq_health",
-          "ev-animalia-egg-ing-challah-wq_behaviour",
-          "ev-animalia-egg-ing-challah-wq_slaughter",
-          "ev-animal-share-ing-challah"
+          "ev-wild-fish-ing-torsk-wq_feeding",
+          "ev-wild-fish-ing-torsk-wq_environment",
+          "ev-wild-fish-ing-torsk-wq_health",
+          "ev-wild-fish-ing-torsk-wq_behaviour",
+          "ev-wild-fish-ing-torsk-wq_slaughter"
         ],
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
@@ -1295,7 +1379,7 @@
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
         ],
         "notices": [
-          "Bare egget i challah teller som animalsk. Andelen er anslått fra brioche."
+          "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør."
         ]
       },
       "isExampleData": false
@@ -1305,37 +1389,37 @@
       "subjectId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 69.4297286607279,
-      "confidence": 0.301668881221208,
+      "value": 76.56972253161811,
+      "confidence": 0.37135436498552504,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T21:44:45.708Z",
+      "computedAt": "2027-01-02T14:24:48.303Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 78.8451716444624,
-            "value": 78.8451716444624,
+            "contribution": 78.97357583389073,
+            "value": 78.97357583389073,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "78.8/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "79.0/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 61.89067200675294,
-            "value": 61.89067200675294,
+            "contribution": 66.08116481833667,
+            "value": 66.08116481833667,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "61.9/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "66.1/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 69.8435089993009,
-            "value": 69.8435089993009,
+            "contribution": 86.40314405062547,
+            "value": 86.40314405062547,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "69.8/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "86.4/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
@@ -1345,7 +1429,7 @@
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
         ],
         "notices": [
-          "Bare egget i challah teller som animalsk. Andelen er anslått fra brioche."
+          "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør."
         ]
       },
       "isExampleData": false
@@ -1369,5 +1453,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:12.470Z",
-  "updatedAt": "2026-12-29T10:35:47.602Z"
+  "updatedAt": "2027-01-02T14:33:37.899Z"
 }

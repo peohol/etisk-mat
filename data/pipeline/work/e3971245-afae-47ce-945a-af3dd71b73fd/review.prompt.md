@@ -70,32 +70,32 @@ Linsesuppe med bygg og tomat (3 porsjoner, 8 ulike ingredienser).
 Kilde: Cookbook:Lentil, Barley, and Tomato Soup (src-wikibooks-cookbook).
 
 Skårer:
-### health = 85.6/100 (confidence 58 %, health-recipe@1.3.0)
+### health = 89.3/100 (confidence 53 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 30.2, vekt 35 %); Uheldig næringsbelastning (bidrag 34.4, vekt 35 %); Makroprofil/forholdstall (bidrag 14.3, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.7, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 32.5, vekt 35 %); Uheldig næringsbelastning (bidrag 33.7, vekt 35 %); Makroprofil/forholdstall (bidrag 14.3, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.8, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 66.9/100 (confidence 30 %, environment-recipe@1.1.0)
+### environment = 66.9/100 (confidence 66 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
   Delskårer: Klimagassutslipp (bidrag 19.9, vekt 28 %); Arealbeslag (bidrag 9.2, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.3, vekt 11 %); Vannbruk (bidrag 4.7, vekt 11 %); Biodiversitet og avskoging (bidrag 17.7, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 94.1/100 (confidence 22 %, welfare-recipe@2.1.0)
+### welfare = 94.1/100 (confidence 19 %, welfare-recipe@2.1.0)
   Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 12.8 % av kaloriene og trekker skåren til 94.1/100.
   Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 87 %); Smør (bidrag 0.1, vekt 13 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
-### ethics = 81.2/100 (confidence 33 %, ethics-recipe@2.0.0)
+### ethics = 82.2/100 (confidence 40 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 85.6, vekt 30 %); Miljø (rett) (bidrag 66.9, vekt 35 %); Dyrevelferd (rett) (bidrag 94.1, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
+  Delskårer: Helse (rett) (bidrag 89.3, vekt 30 %); Miljø (rett) (bidrag 66.9, vekt 35 %); Dyrevelferd (rett) (bidrag 94.1, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
-Forklaring (kort): Suppen kommer godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Smøret er den eneste ingrediensen fra dyr og trekker dyrevelferden litt ned. Tallene for miljø, dyrevelferd og etikk er svært usikre.
-Forklaring (teknisk): Helse omtrent 86 av 100 (sikkerhet 58 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 67 av 100 (sikkerhet 30 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 94 av 100 (sikkerhet 22 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der smør står for omtrent 13 % av kaloriene. Etikk omtrent 81 av 100 (sikkerhet 33 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt og pepper er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (kort): Suppen kommer godt ut på helse, miljø, dyrevelferd og etikk. Smøret er den eneste ingrediensen fra dyr og trekker dyrevelferden litt ned. Tallene for dyrevelferd og etikk er usikre.
+Forklaring (teknisk): Helse omtrent 89 av 100 (sikkerhet 53 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 67 av 100 (sikkerhet 66 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 94 av 100 (sikkerhet 19 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 13 % av kaloriene: smør 13 %. Etikk omtrent 82 av 100 (sikkerhet 40 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene. Vann er heller ikke med, fordi vekten ikke er avgjort.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt og pepper er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Vann er ikke med i skårene, fordi vekten ikke er avgjort. | Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Brune linser ← «1 cup (240 ml) lentils»
+[0] Grønne linser ← «240 ml grønne linser, tørket» [koblingen er kontrollert]
 [1] Byggryn (2 toppede ss) ← «2 heaped tablespoons (30 ml) barley»
 [2] Smør ← «1 tablespoon (15 ml) butter»
 [3] Løk ← «1 onion, diced»
@@ -103,6 +103,9 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Tomat (uten skinn og frø) ← «2 tomatoes, peeled, seeded, and diced»
 [6] Salt (etter smak) ← «Salt to taste»
 [7] Pepper (etter smak) ← «Pepper, to taste»
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «1 cup (240 ml) lentils» er byttet med 240 ml grønne linser, tørket. Kilden sier bare «lentils». Tørre grønne linser er lettere å få tak i enn brune og brukes på samme måte.
 
 Fremgangsmåten slik leseren ser den:
 1. Ha linsene og byggrynene i en bolle med rikelig med vann, og la dem ligge over natten. Du kan hoppe over dette, men da blir koketiden lengre.

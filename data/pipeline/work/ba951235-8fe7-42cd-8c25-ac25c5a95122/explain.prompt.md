@@ -20,9 +20,9 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 Picadillo med rosiner og oliven (7 porsjoner, 16 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 71.3/100 (confidence 72 %, health-recipe@1.3.0)
+### health = 71.5/100 (confidence 73 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 21.5, vekt 35 %); Uheldig næringsbelastning (bidrag 29.9, vekt 35 %); Makroprofil/forholdstall (bidrag 13.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 21.5, vekt 35 %); Uheldig næringsbelastning (bidrag 29.9, vekt 35 %); Makroprofil/forholdstall (bidrag 13.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 39.4/100 (confidence 64 %, environment-recipe@1.1.0)
@@ -30,12 +30,12 @@ Picadillo med rosiner og oliven (7 porsjoner, 16 ulike ingredienser).
   Delskårer: Klimagassutslipp (bidrag 7.4, vekt 28 %); Arealbeslag (bidrag 5.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.7, vekt 11 %); Vannbruk (bidrag 1.1, vekt 11 %); Biodiversitet og avskoging (bidrag 15.0, vekt 22 %); Eutrofiering og forsuring (bidrag 4.8, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 80.3/100 (confidence 26 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 37.1 % av kaloriene og trekker skåren til 80.3/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 63 %); Kjøttdeig av storfe (bidrag 0.3, vekt 37 %)
+### welfare = 80.0/100 (confidence 26 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 37.5 % av kaloriene og trekker skåren til 80.0/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 62 %); Kjøttdeig av storfe (bidrag 0.3, vekt 38 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
-### ethics = 60.4/100 (confidence 48 %, ethics-recipe@2.0.0)
+### ethics = 60.4/100 (confidence 49 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 71.3, vekt 30 %); Miljø (rett) (bidrag 39.4, vekt 35 %); Dyrevelferd (rett) (bidrag 80.3, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 71.5, vekt 30 %); Miljø (rett) (bidrag 39.4, vekt 35 %); Dyrevelferd (rett) (bidrag 80.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.

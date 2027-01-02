@@ -6,23 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (97) har bare 14 % sikkerhet, fordi skåren for honning er lånt fra andre husdyr. Forklaringen sier dette tydelig. Verste tilfelle endrer etikkskåren med ca. 4 %, som er under grensen på 5 %."
+        "detail": "Dyrevelferd (97) har bare 14 % sikkerhet, fordi tallet for honning er svært usikkert. Forklaringen sier dette tydelig. Verste tilfelle endrer etikkskåren med omtrent 4 %, som er under grensen på 5 %."
       },
       {
         "category": "enhetskonvertering",
         "detail": "Kilden sier én liten løk, men løken er regnet som ett stykk med standardvekt. Vekten er derfor trolig litt for høy."
       },
       {
-        "category": "enhetskonvertering",
-        "detail": "Vekten av dijonsennep (1 ts = 5 g) er lånt fra vanlig sennep, slik redaksjonen har godkjent. Mengden er liten, så avviket betyr lite."
-      },
-      {
         "category": "skjult_usikkerhet",
-        "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for jalapeño, dijonsennep og honning, som er små mengder. Det står ikke i forklaringen."
+        "detail": "Salt og koriander har ingen mengde og er ikke med i skårene. Salaten viser derfor nesten ikke salt, selv om den skal smakes til med det."
       },
       {
         "category": "annet",
-        "detail": "Beskjedene fra redaksjonen er fulgt: Salt og koriander står uten mengde, og sennepen er med i skårene."
+        "detail": "Kildens navn sier «fitfit», som er retter med revet injera. Salaten har ikke brød, så det nye navnet passer bedre."
       }
     ],
     "requiredActions": [],
@@ -32,7 +28,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.1388493153837492 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.13864951811912601 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

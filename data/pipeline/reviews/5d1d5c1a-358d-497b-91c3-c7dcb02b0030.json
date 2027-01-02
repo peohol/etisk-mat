@@ -1,0 +1,42 @@
+{
+  "candidateId": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "arbeidsflyt",
+        "detail": "Steg 10: Kokken får først vite helt til slutt at dalen skal serveres med ris. Da er maten ferdig, og risen trenger 15–20 minutter til. Risen bør settes på mens linsene koker, eller nevnes tidligere i stegene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden serverer med ris eller chapati uten mengde. Ris er ikke en ingrediens i oppskriften, så næring og skårer gjelder bare dalen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren (67) har bare 32 % sikkerhet og må leses som et grovt anslag. Det står i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir intervaller for olje, løk, tomat og chili. Skårene er regnet med de høyeste mengdene, blant annet 3 ss olje på to porsjoner. Med 2 ss blir retten merkbart mindre fet."
+      },
+      {
+        "category": "annet",
+        "detail": "Karriblad, bukkehornkløver og asafoetida er tatt ut. Smaken blir mildere enn i kilden. Byttene er begrunnet i oppskriften."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Uklar/uspesifisert mengde (linje 13)",
+      "Porsjonen er ikke vurdert"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.31860772022434847 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

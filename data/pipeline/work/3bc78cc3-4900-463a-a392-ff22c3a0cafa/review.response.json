@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir fem porsjoner, som bare ville gitt 90 g fisk til hver. Oppskriften bruker to porsjoner etter en godkjent vurdering, altså 225 g rå fisk per person. Retten er regnet uten poteter og grønnsaker, som foreslås ved siden av."
+      "detail": "Kilden oppgir fem porsjoner, som bare ville gitt 90 g fisk til hver. Oppskriften bruker to porsjoner etter en godkjent vurdering, altså 225 g rå fisk per person. Retten er regnet uten tilbehør."
     },
     {
       "category": "skjult_usikkerhet",
@@ -12,11 +12,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Fiskekraften mangler dyrevelferdstall, og timiankvistene regnes ikke med etter den faste regelen for hele krydderkvister. Begge betyr lite for skårene, og det står i forklaringen."
+      "detail": "Fiskekraften mangler dyrevelferdstall, og timiankvistene regnes ikke med etter den faste regelen for hele krydderkvister. Begge betyr lite for skårene."
     },
     {
       "category": "annet",
-      "detail": "En spiseskje pepper er mye til 450 g fisk, særlig når retten nå er regnet for to. Det er kildens mengde."
+      "detail": "Kilden har ikke salt, og stegene nevner det heller ikke. Fisken får bare salt fra kraften, så mange vil ønske å salte selv."
     }
   ],
   "requiredActions": [],

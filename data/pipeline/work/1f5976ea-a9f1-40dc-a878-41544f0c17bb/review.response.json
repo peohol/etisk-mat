@@ -4,15 +4,11 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd for challah bygger på at bare egget teller som animalsk. Andelen egg er anslått fra brioche, ikke fra challah, og er trolig litt for høy. Det kan gjøre dyrevelferd (omtrent 70) og etikk (omtrent 69) litt for lave."
+      "detail": "Dyrevelferd (86) har bare 17 % sikkerhet og etikk (77) bare 37 %. Begge er foreløpige, og det står i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Sikkerheten er 11 % for dyrevelferd og 30 % for etikk. De to skårene er bare foreløpige, og det står i forklaringen."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ingen mengde challah. 160 g er anslått til én vanlig porsjon per person, med skivevekt lånt fra loff. Challah skjæres ofte tykkere, så mengden kan være litt lav. Beskjeden fra redaksjonen er fulgt, og notatet på linjen viser anslaget."
+      "detail": "Kilden oppgir ingen mengde brød. 160 g loff er et anslag på én vanlig porsjon per person, og det står på linjen for avviket."
     },
     {
       "category": "skjult_usikkerhet",
@@ -20,15 +16,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Fisken er oppgitt som et intervall (1¼–1½ pund). Skårene bygger på den høyeste mengden etter vedtatt regel. Kilden nevner flere hvite fiskeslag, og tallene gjelder torsk."
+      "detail": "Fisken er oppgitt som et intervall (1¼–1½ pund), og skårene bygger på den høyeste mengden. Kilden nevner flere hvite fiskeslag, og tallene gjelder torsk."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "De store bakepotetene regnes med 100 g per stykk, det største målet kilden for vekter har. Den virkelige vekten er trolig høyere."
-    },
-    {
-      "category": "enhetskonvertering",
-      "detail": "Koriander er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+      "detail": "De store bakepotetene er regnet med en standardvekt, og korianderen er oppgitt i volum. Begge vektene er omtrentlige."
     },
     {
       "category": "skjult_usikkerhet",

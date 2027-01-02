@@ -3,7 +3,7 @@
   "language": "en",
   "ingredientLines": [
     "1 cup basmati rice",
-    "1 cup brown lentils",
+    "237 ml grønne linser, tørket",
     "1 cup elbow macaroni",
     "½ cup chickpeas",
     "½ onion, diced",
@@ -19,7 +19,7 @@
       "name": "Base",
       "lines": [
         "1 cup basmati rice",
-        "1 cup brown lentils",
+        "237 ml grønne linser, tørket",
         "1 cup elbow macaroni",
         "½ cup chickpeas"
       ]
@@ -38,17 +38,16 @@
     }
   ],
   "steps": [
-    "If using dried chickpeas and lentils, soak them in water overnight.",
-    "Boil the rice, chickpeas, and lentils until tender. Cook the macaroni until al dente. Drain all.",
-    "In a sealable container (e.g. a tupperware), layer the rice, the lentils, and the macaroni, and then the chickpeas. This is the koshari base.",
-    "Sauté the diced onions in olive oil until crisp. Drain off the excess oil if desired, and reserve for garnish.",
-    "Mix the tomato paste and water in a saucepan. Put on medium high heat, and stir in the cumin, black pepper and vinegar.",
-    "Heat the sauce until most of the liquid evaporates.",
-    "Add warm or hot water, and simmer it on low heat. Using a hand blender to increase consistency is optional.",
-    "Scoop 1½ cups of the koshari base into an individual bowl.",
-    "Pour some sauce over the serving.",
-    "Garnish with 1 tablespoon of the onions.",
-    "Add vinegar and black pepper to taste, and serve."
+    "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
+    "Hell av vannet kikertene og linsene lå i. Kok kikertene møre i nytt vann i en kjele. De tar lengst tid av det som skal kokes.",
+    "Kok risen mør i en annen kjele mens kikertene koker. Hell av vannet, og legg risen i bunnen av en stor boks.",
+    "Kok linsene møre i samme kjele som risen. Hell av vannet, og legg dem oppå risen.",
+    "Kok makaronien al dente i den samme kjelen. Hell av vannet, og legg den oppå linsene.",
+    "Hell av vannet når kikertene er møre, og legg dem øverst i boksen.",
+    "Skjær løken i små terninger, og stek den sprø i olivenoljen. Hell av overflødig olje om du vil, og ta vare på løken til pynt.",
+    "Rør sammen tomatpuré og vann i en kjele på middels høy varme. Rør inn spisskummen, pepper og hvitvinseddik, og la sausen koke til det meste av væsken er borte.",
+    "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med en stavmikser om du vil.",
+    "Fordel risblandingen i skålene, hell over saus, og topp med 1 ss stekt løk i hver. Smak til med hvitvinseddik og pepper."
   ],
   "servings": 7,
   "servingsText": "Servings = 7",

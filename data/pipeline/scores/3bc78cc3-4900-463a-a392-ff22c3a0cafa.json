@@ -6,18 +6,18 @@
       "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 76.90643274948152,
-      "confidence": 0.6811334083264442,
+      "value": 74.49912825783994,
+      "confidence": 0.6810835656628388,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2027-01-02T07:19:22.874Z",
+      "computedAt": "2027-01-02T14:24:50.909Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 18.896197773136794,
-            "value": 53.98913649467656,
+            "contribution": 17.754116997451735,
+            "value": 50.72604856414782,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-90ce00cff0a0-g-fiber",
@@ -100,12 +100,12 @@
               "ev-fdc-db-508d898f0c0e-µg-selenium",
               "ev-mvt-12-111-µg-selenium"
             ],
-            "note": "Delskår 54.0/100 (rettens profil per 100 g: fiber 0.7615420292589361 g/100 g → 12.7/100; fiber 0.68 g/100 kcal → 22.7/100; protein 12.68 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 80.5/100); renormalisert andel 35 %"
+            "note": "Delskår 50.7/100 (rettens profil per 100 g: fiber 0.5210028660119563 g/100 g → 8.7/100; fiber 0.47 g/100 kcal → 15.8/100; protein 12.90 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 78.4/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 33.506338882916,
-            "value": 95.73239680833143,
+            "contribution": 33.51452836287074,
+            "value": 95.75579532248784,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-90ce00cff0a0-g-salt",
@@ -128,12 +128,12 @@
               "ev-fdc-db-508d898f0c0e-kcal",
               "ev-mvt-12-111-kcal"
             ],
-            "note": "Delskår 95.7/100 (rettens profil per 100 g: salt 0.11228281803960412 g/100 g → −3.4, salt 0.34 g/porsjon → −10.3; mettet fett 0.9390631257746439 g/100 g → −9.4; tilsatt sukker 0 g/100 g → −0.0; energitetthet 111.61856210383436 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 95.8/100 (rettens profil per 100 g: salt 0.11240471105677244 g/100 g → −3.4, salt 0.34 g/porsjon → −10.2; mettet fett 0.9344888508694628 g/100 g → −9.3; tilsatt sukker 0 g/100 g → −0.0; energitetthet 109.97733918708997 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 16.426611205304997,
-            "value": 82.13305602652498,
+            "contribution": 15.122659452322331,
+            "value": 75.61329726161165,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-db-90ce00cff0a0-g-carbohydrate",
@@ -162,15 +162,15 @@
               "ev-fdc-db-508d898f0c0e-g-saturated-fat",
               "ev-mvt-12-111-g-saturated-fat"
             ],
-            "note": "Delskår 82.1/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 84.8 % → 100.0; sukker/karbo 37.5 % → 62.5); fettkvalitet (mettet/totalt fett 17.0 % → 83.0/100)); renormalisert andel 20 %"
+            "note": "Delskår 75.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 99.7 % → 100.0; sukker/karbo 63.8 % → 36.2); fettkvalitet (mettet/totalt fett 16.9 % → 83.1/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 8.077284888123744,
-            "value": 80.77284888123744,
+            "contribution": 8.10782344519513,
+            "value": 81.0782344519513,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 80.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 80.8/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 81.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 81.1/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -315,10 +315,10 @@
       "dimension": "environment",
       "basis": "per_100g",
       "value": 68.08722149306713,
-      "confidence": 0.4137514837786637,
+      "confidence": 0.41785749728086147,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2027-01-02T07:19:22.874Z",
+      "computedAt": "2027-01-02T14:24:50.909Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -440,29 +440,29 @@
       "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 59.137275596478304,
-      "confidence": 0.1643932801268106,
+      "value": 58.24010744436929,
+      "confidence": 0.16433645627694068,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2027-01-02T07:19:22.874Z",
+      "computedAt": "2027-01-02T14:24:50.909Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 75.6 % av kaloriene og trekker skåren til 59.1/100. Regnet uten fiskekraft.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 77.6 % av kaloriene og trekker skåren til 58.2/100. Regnet uten fiskekraft.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.24358497582744518,
+            "contribution": 0.2244101093604625,
             "value": 100,
-            "weight": 0.243585,
+            "weight": 0.22441,
             "evidenceIds": [],
-            "note": "kaloriandel 24.4 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 22.4 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Kveite",
-            "contribution": 0.5254226678047771,
+            "contribution": 0.5387419557246639,
             "value": 48.25,
-            "weight": 0.756415,
+            "weight": 0.77559,
             "evidenceIds": [],
-            "note": "kaloriandel 75.6 % × √(velferd 48.3/100) = 0.5254 (welfare@1.0.0, confidence 0.20)"
+            "note": "kaloriandel 77.6 % × √(velferd 48.3/100) = 0.5387 (welfare@1.0.0, confidence 0.20)"
           }
         ],
         "evidenceIds": [
@@ -476,7 +476,7 @@
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
           "Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian.",
-          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,4 %, etikk 0,8 % (grense 5,0 %)."
+          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,4 %, etikk 0,9 % (grense 5,0 %)."
         ],
         "notices": [
           "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.",
@@ -490,21 +490,21 @@
       "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 67.22227774627792,
-      "confidence": 0.3478467287411464,
+      "value": 66.22867707445533,
+      "confidence": 0.3490011524523496,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2027-01-02T07:19:22.874Z",
+      "computedAt": "2027-01-02T14:24:50.909Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 76.90643274948152,
-            "value": 76.90643274948152,
+            "contribution": 74.49912825783994,
+            "value": 74.49912825783994,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "76.9/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "74.5/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
@@ -516,11 +516,11 @@
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 59.137275596478304,
-            "value": 59.137275596478304,
+            "contribution": 58.24010744436929,
+            "value": 58.24010744436929,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "59.1/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "58.2/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],

@@ -2,13 +2,13 @@
   "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Retten kommer godt ut på helse, miljø og etikk, og middels ut på dyrevelferd. Kveiten står for mesteparten av kaloriene og trekker dyrevelferden ned. Dyrevelferdstallet er svært usikkert.",
-    "technicalText": "Helse omtrent 77 av 100 (sikkerhet 68 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 68 av 100 (sikkerhet 41 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 59 av 100 (sikkerhet 16 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kveite står for omtrent 76 % av kaloriene. Skåren er regnet uten fiskekraft, som mangler dyrevelferdstall. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 2 % og etikken med omtrent 1 %. Etikk omtrent 67 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Timian er oppgitt i kvister og er ikke med i skårene.",
+    "shortText": "Retten kommer godt ut på helse, miljø og etikk, og middels ut på dyrevelferd. Kveiten står for mesteparten av kaloriene og trekker dyrevelferden ned. Tallet for dyrevelferd er svært usikkert.",
+    "technicalText": "Helse omtrent 74 av 100 (sikkerhet 68 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 68 av 100 (sikkerhet 42 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 58 av 100 (sikkerhet 16 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 78 % av kaloriene: kveite 78 %. Skåren er regnet uten fiskekraft, som mangler dyrevelferdstall. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 2 % og etikken med omtrent 1 %. Etikk omtrent 66 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
     "caveats": [
       "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
       "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.",
+      "Timian er ikke med i skårene, fordi krydderet er oppgitt i kvister.",
       "Dyrevelferden er regnet uten fiskekraft, fordi tall mangler.",
-      "Timian er ikke med i skårene, fordi den er oppgitt i kvister.",
       "Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag."
     ]
   }

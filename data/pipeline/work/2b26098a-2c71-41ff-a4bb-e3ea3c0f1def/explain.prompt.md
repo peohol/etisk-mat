@@ -20,9 +20,9 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 Ovnsbakt torsk med kokos, ingefær og mynte (3 porsjoner, 9 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 67.5/100 (confidence 85 %, health-recipe@1.3.0)
+### health = 64.3/100 (confidence 85 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 20.3, vekt 35 %); Uheldig næringsbelastning (bidrag 28.1, vekt 35 %); Makroprofil/forholdstall (bidrag 11.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 18.1, vekt 35 %); Uheldig næringsbelastning (bidrag 28.1, vekt 35 %); Makroprofil/forholdstall (bidrag 10.7, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 64.2/100 (confidence 29 %, environment-recipe@1.1.0)
@@ -30,12 +30,12 @@ Ovnsbakt torsk med kokos, ingefær og mynte (3 porsjoner, 9 ulike ingredienser).
   Delskårer: Klimagassutslipp (bidrag 9.3, vekt 28 %); Arealbeslag (bidrag 15.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.3, vekt 11 %); Vannbruk (bidrag 9.8, vekt 11 %); Biodiversitet og avskoging (bidrag 12.7, vekt 22 %); Eutrofiering og forsuring (bidrag 10.6, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 76.3/100 (confidence 20 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 41.4 % av kaloriene og trekker skåren til 76.3/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 59 %); Torsk (bidrag 0.3, vekt 41 %)
+### welfare = 75.2/100 (confidence 20 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 43.5 % av kaloriene og trekker skåren til 75.2/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 57 %); Torsk (bidrag 0.3, vekt 43 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 69.2/100 (confidence 35 %, ethics-recipe@2.0.0)
+### ethics = 67.9/100 (confidence 35 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 67.5, vekt 30 %); Miljø (rett) (bidrag 64.2, vekt 35 %); Dyrevelferd (rett) (bidrag 76.3, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 64.3, vekt 30 %); Miljø (rett) (bidrag 64.2, vekt 35 %); Dyrevelferd (rett) (bidrag 75.2, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.

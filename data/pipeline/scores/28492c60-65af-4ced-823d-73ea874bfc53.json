@@ -6,18 +6,18 @@
       "subjectId": "recipe-tabbouleh",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 69.08868266461987,
-      "confidence": 0.6805970149253707,
+      "value": 74.04378305721872,
+      "confidence": 0.6187245590230642,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T17:38:36.373Z",
+      "computedAt": "2027-01-02T14:24:48.731Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 16.534907617343595,
-            "value": 47.242593192410276,
+            "contribution": 17.32684520824356,
+            "value": 49.50527202355304,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-05-233-g-fiber",
@@ -149,12 +149,12 @@
               "ev-mvt-06-048-µg-selenium",
               "ev-mvt-06-754-µg-selenium"
             ],
-            "note": "Delskår 47.2/100 (rettens profil per 100 g: fiber 2.9447236180904524 g/100 g → 49.1/100; fiber 1.64 g/100 kcal → 54.7/100; protein 1.64 g/100 kcal → 32.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 52.4/100); renormalisert andel 35 %"
+            "note": "Delskår 49.5/100 (rettens profil per 100 g: fiber 3.047828477185267 g/100 g → 50.8/100; fiber 1.72 g/100 kcal → 57.2/100; protein 1.68 g/100 kcal → 33.7/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 56.3/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 26.663686839258425,
-            "value": 76.18196239788122,
+            "contribution": 30.88839160515103,
+            "value": 88.25254744328866,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-05-233-g-salt",
@@ -190,12 +190,12 @@
               "ev-mvt-06-048-kcal",
               "ev-mvt-06-754-kcal"
             ],
-            "note": "Delskår 76.2/100 (rettens profil per 100 g: salt 2.1434394193188164 g/100 g → −64.3, salt 2.40 g/porsjon → −72.0; mettet fett 1.7475153545505304 g/100 g → −17.5; tilsatt sukker 0 g/100 g → −0.0; energitetthet 179.35678391959797 kcal/100 g → 91.8/100); renormalisert andel 35 %"
+            "note": "Delskår 88.3/100 (rettens profil per 100 g: salt 0.7083562396921386 g/100 g → −21.3, salt 0.81 g/porsjon → −24.2; mettet fett 1.720615722924684 g/100 g → −17.2; tilsatt sukker 0 g/100 g → −0.0; energitetthet 177.54590434304563 kcal/100 g → 92.1/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 17.87009937496368,
-            "value": 89.35049687481839,
+            "contribution": 17.855044319689984,
+            "value": 89.27522159844992,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-05-233-g-carbohydrate",
@@ -239,15 +239,15 @@
               "ev-mvt-06-048-g-saturated-fat",
               "ev-mvt-06-754-g-saturated-fat"
             ],
-            "note": "Delskår 89.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 23.5 % → 100.0; sukker/karbo 14.4 % → 85.6); fettkvalitet (mettet/totalt fett 14.1 % → 85.9/100)); renormalisert andel 20 %"
+            "note": "Delskår 89.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 24.6 % → 100.0; sukker/karbo 14.7 % → 85.3); fettkvalitet (mettet/totalt fett 14.1 % → 85.9/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 8.01998883305416,
-            "value": 80.1998883305416,
+            "contribution": 7.97350192413414,
+            "value": 79.73501924134139,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 80.2/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 80.2/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 79.7/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 79.7/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -455,7 +455,7 @@
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt, Oliven.",
           "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
           "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
           "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
@@ -468,18 +468,18 @@
       "subjectId": "recipe-tabbouleh",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 65.73652463788297,
-      "confidence": 0.6104354676050366,
+      "value": 66.09687427434594,
+      "confidence": 0.6206459806265477,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T17:38:36.373Z",
+      "computedAt": "2027-01-02T14:24:48.731Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 19.300174327593954,
-            "value": 69.48062757933823,
+            "contribution": 19.41329480726525,
+            "value": 69.88786130615489,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-bulgurgryn",
@@ -490,12 +490,12 @@
               "ev-agb-fb-co2e-ing-mvt-paprika",
               "ev-pn-co2e-ing-mvt-tomat"
             ],
-            "note": "Delskår 69.5/100 (rettens massevektede intensitet: 1.8798 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 69.9/100 (rettens massevektede intensitet: 1.839441 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 9.546283961392838,
-            "value": 57.277703768357036,
+            "contribution": 9.655135439782615,
+            "value": 57.9308126386957,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-bulgurgryn",
@@ -504,12 +504,12 @@
               "ev-pn-land-ing-mvt-persille",
               "ev-pn-land-ing-mvt-tomat"
             ],
-            "note": "Delskår 57.3/100 (rettens massevektede intensitet: 5.364925 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 57.9/100 (rettens massevektede intensitet: 5.187361 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 7.896914172978545,
-            "value": 71.07222755680691,
+            "contribution": 7.937433097517093,
+            "value": 71.43689787765383,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-bulgurgryn",
@@ -520,12 +520,12 @@
               "ev-agb-fb-ecotox-ing-mvt-paprika",
               "ev-agb-ecotox-ing-mvt-tomat"
             ],
-            "note": "Delskår 71.1/100 (rettens massevektede intensitet: 25.015308 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 71.4/100 (rettens massevektede intensitet: 24.466478 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 2.1614252262072,
-            "value": 19.4528270358648,
+            "contribution": 2.2250614751050932,
+            "value": 20.02555327594584,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-bulgurgryn",
@@ -536,7 +536,7 @@
               "ev-agb-fb-watersc-ing-mvt-paprika",
               "ev-pn-watersc-ing-mvt-tomat"
             ],
-            "note": "Delskår 19.5/100 (rettens massevektede intensitet: 31767.60468 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 20.0/100 (rettens massevektede intensitet: 30964.595238 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
@@ -556,8 +556,8 @@
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 9.053949171932658,
-            "value": 81.48554254739392,
+            "contribution": 9.088171676898108,
+            "value": 81.79354509208298,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-bulgurgryn",
@@ -571,7 +571,7 @@
               "ev-pn-po4e-ing-mvt-persille",
               "ev-pn-po4e-ing-mvt-tomat"
             ],
-            "note": "Delskår 81.5/100 (rettens massevektede intensitet: snitt av 16.659576 g SO2e/kg → 100 − 15·log2(1 + v/10) og 10.761929 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 81.8/100 (rettens massevektede intensitet: snitt av 16.294485 g SO2e/kg → 100 − 15·log2(1 + v/10) og 10.459446 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -621,7 +621,7 @@
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt, Oliven.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
         ]
       },
@@ -633,10 +633,10 @@
       "dimension": "welfare",
       "basis": "unspecified",
       "value": 100,
-      "confidence": 0.8,
+      "confidence": 0.7272727272727273,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-26T17:38:36.373Z",
+      "computedAt": "2027-01-02T14:24:48.731Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
         "factors": [
@@ -653,7 +653,7 @@
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt, Oliven.",
           "Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen."
         ]
       },
@@ -664,29 +664,29 @@
       "subjectId": "recipe-tabbouleh",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 77.27774356173639,
-      "confidence": 0.6933019522641675,
+      "value": 79.05146133663095,
+      "confidence": 0.6554486051744549,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T17:38:36.373Z",
+      "computedAt": "2027-01-02T14:24:48.731Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 69.08868266461987,
-            "value": 69.08868266461987,
+            "contribution": 74.04378305721872,
+            "value": 74.04378305721872,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "69.1/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "74.0/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 65.73652463788297,
-            "value": 65.73652463788297,
+            "contribution": 66.09687427434594,
+            "value": 66.09687427434594,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "65.7/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "66.1/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
@@ -701,7 +701,7 @@
         "caveats": [
           "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt, Oliven.",
           "Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
         ]
       },

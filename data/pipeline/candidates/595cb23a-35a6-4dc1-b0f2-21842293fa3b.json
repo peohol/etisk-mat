@@ -1,6 +1,6 @@
 {
   "id": "595cb23a-35a6-4dc1-b0f2-21842293fa3b",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:potato_and_cabbage_soup",
@@ -12,9 +12,13 @@
     "run-1798899193143-4f75267f-a147-455c-bc61-61475da7cc29",
     "run-1798899265132-9bfb9fc1-43a1-4d49-8d27-e9afdd2c138c",
     "run-1798899275839-f71d300f-1b03-4e63-a6b1-ff7349650fdd",
-    "run-1798899302470-9c09bf8f-504d-4592-9dfa-19f94512751a"
+    "run-1798899302470-9c09bf8f-504d-4592-9dfa-19f94512751a",
+    "2bcdc00e-12eb-465f-84ff-8382e6a1184b",
+    "bc2bee49-65f0-458b-9f07-5df3301fe245",
+    "run-1798900010352-de7aeaba-474a-4882-9045-a2a1b0735c04",
+    "run-1798900131567-b59596c3-af11-4c92-a11a-63eab5022cb0",
+    "run-1798900414837-7b102470-b73e-4355-9ad5-b9c63c2469d0"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Rødbete mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-02T14:12:29.550Z",
-  "statusChangedAt": "2027-01-02T14:15:20.459Z"
+  "statusChangedAt": "2027-01-02T14:33:35.134Z"
 }

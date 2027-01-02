@@ -1,9 +1,9 @@
 {
   "recipe": {
     "id": "recipe-ertesuppe-med-rokt-svinenakke",
-    "title": "Ertesuppe med røkt svinenakke",
+    "title": "Ertesuppe med bayonneskinke",
     "slug": "ertesuppe-med-rokt-svinenakke",
-    "description": "Suppe av gule splitterter med kokt, røkt svinenakke, løk og timian.",
+    "description": "Suppe av gule splitterter med kokt bayonneskinke, løk og timian.",
     "servings": 12,
     "portions": {
       "source": {
@@ -65,17 +65,18 @@
         ]
       },
       {
-        "ingredientId": "ing-rokt-svinenakke",
-        "displayQuantity": 1362,
-        "displayQuantityMin": 908,
+        "ingredientId": "ing-kokt-bayonneskinke",
+        "displayQuantity": 1000,
         "displayUnit": "g",
-        "canonicalQuantity": 1362,
+        "canonicalQuantity": 1000,
         "canonicalUnit": "g",
+        "note": "se etter «kokt» på pakken, den selges også rå",
         "optional": false,
-        "condition": "røkt",
+        "form": "i små terninger",
         "sourceLines": [
-          "2–3 lb smoked pork butt"
-        ]
+          "1000 g kokt bayonneskinke, i små terninger, se etter «kokt» på pakken, den selges også rå"
+        ],
+        "confirmedIngredientId": "ing-kokt-bayonneskinke"
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -102,14 +103,14 @@
       },
       {
         "ingredientId": "ing-mvt-salt",
-        "displayQuantity": 1,
-        "displayUnit": "ts",
-        "canonicalQuantity": 5,
-        "canonicalUnit": "ml",
+        "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "etter smak",
         "optional": false,
         "sourceLines": [
-          "1 teaspoon salt"
-        ]
+          "salt, etter smak"
+        ],
+        "confirmedIngredientId": "ing-mvt-salt"
       },
       {
         "ingredientId": "ing-mvt-timian",
@@ -121,45 +122,81 @@
         "sourceLines": [
           "¼ teaspoon thyme"
         ]
-      },
-      {
-        "ingredientId": "ing-mvt-vann",
-        "unspecifiedQuantity": true,
-        "unspecifiedAccepted": true,
-        "note": "til koking av kjøttet",
-        "optional": false
       }
     ],
+    "adaptation": {
+      "sourceTitle": "Ertesuppe (Pea Soup)",
+      "title": {
+        "text": "Ertesuppe med bayonneskinke",
+        "reason": "Kjøttet er byttet fra røkt svinenakke til kokt bayonneskinke."
+      },
+      "changes": [
+        {
+          "sourceLines": [
+            "2–3 lb smoked pork butt"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-kokt-bayonneskinke",
+              "name": "kokt bayonneskinke",
+              "quantity": 1000,
+              "unit": "g",
+              "form": "i små terninger",
+              "note": "se etter «kokt» på pakken, den selges også rå"
+            }
+          ],
+          "reason": "Røkt svinenakke er vanskelig å få tak i i Norge. Kokt bayonneskinke er også saltet svinekjøtt, og selges i stykker på omtrent 1 kg. Velg en som er ferdig kokt, for den skal bare varmes i suppen."
+        },
+        {
+          "sourceLines": [
+            "1 teaspoon salt"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-salt",
+              "name": "salt",
+              "note": "etter smak"
+            }
+          ],
+          "reason": "Skinken er salt fra før, så suppen trenger lite eller ikke noe ekstra salt."
+        },
+        {
+          "sourceLines": [],
+          "ownLines": [
+            {
+              "ingredientId": "ing-mvt-vann",
+              "name": "vann",
+              "note": "til koking av kjøttet"
+            }
+          ],
+          "lines": [],
+          "reason": "Skinken er ferdig kokt og skal ikke kokes for seg."
+        }
+      ]
+    },
     "equipment": [
       "stor gryte",
       "målebeger",
-      "gryte",
       "sleiv",
       "kniv",
       "skjærefjøl",
-      "bolle",
-      "stekegaffel",
+      "2 boller",
       "måleskjeer",
       "skje",
       "øse"
     ],
-    "preparationSteps": [
-      "Bløtlegg ertene over natten i omtrent 950 ml av vannet."
-    ],
-    "cookingSteps": [
-      "Hell resten av vannet over ertene og bløtleggingsvannet, og la ertene småkoke til de er myke.",
-      "Kok svinenakken i vann i en egen gryte. Regn 40 minutter per 454 g kjøtt.",
-      "Skjær svinenakken i små terninger, og ha dem i ertesuppen.",
-      "Tilsett løken og halvparten av saltet og pepperet. Smak til med resten, og rør inn timianen.",
-      "Kok alt sammen i minst 5 minutter. Spe med kokevann fra kjøttet hvis suppen er for tykk, og kok den lenger hvis den er for tynn."
-    ],
+    "preparationSteps": [],
+    "cookingSteps": [],
     "steps": [
-      "Bløtlegg ertene over natten i omtrent 950 ml av vannet.",
-      "Hell resten av vannet over ertene og bløtleggingsvannet, og la ertene småkoke til de er myke.",
-      "Kok svinenakken i vann i en egen gryte. Regn 40 minutter per 454 g kjøtt.",
-      "Skjær svinenakken i små terninger, og ha dem i ertesuppen.",
-      "Tilsett løken og halvparten av saltet og pepperet. Smak til med resten, og rør inn timianen.",
-      "Kok alt sammen i minst 5 minutter. Spe med kokevann fra kjøttet hvis suppen er for tykk, og kok den lenger hvis den er for tynn."
+      "Ha ertene i en stor gryte med omtrent 950 ml av vannet, og la dem ligge over natten.",
+      "Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.",
+      "Skrell og hakk løken mens ertene koker. Ha den i en bolle.",
+      "Skjær den kokte bayonneskinken i små terninger, og ha dem i en annen bolle.",
+      "Ha løken i ertesuppen. Rør inn timianen og halvparten av pepperen, og kok i minst 5 minutter.",
+      "Er suppen for tykk, sper du med litt vann. Er den for tynn, koker du den litt lenger.",
+      "Ha i bayonneskinken til slutt, og la den bare bli varm. Smak til med resten av pepperen og eventuelt litt salt, og server suppen."
     ],
     "structuredSteps": [
       {
@@ -180,7 +217,7 @@
           },
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 1362,
+            "displayQuantity": 1000,
             "displayUnit": "g"
           },
           {
@@ -194,17 +231,12 @@
             "displayUnit": "ts"
           },
           {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 1,
-            "displayUnit": "ts"
+            "recipeIngredientPosition": 5
           },
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 0.25,
             "displayUnit": "ts"
-          },
-          {
-            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [],
@@ -221,12 +253,10 @@
         "equipment": [
           "stor gryte",
           "målebeger",
-          "gryte",
           "sleiv",
           "kniv",
           "skjærefjøl",
-          "bolle",
-          "stekegaffel",
+          "2 boller",
           "måleskjeer",
           "skje",
           "øse"
@@ -267,36 +297,8 @@
         }
       },
       {
-        "id": "kjott",
-        "order": 3,
-        "kind": "cook",
-        "text": "Ha svinenakken i en annen gryte, og dekk den med vann. Kok opp, og regn drøyt 40 minutter koketid per halve kilo kjøtt.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2
-          },
-          {
-            "recipeIngredientPosition": 7
-          }
-        ],
-        "equipment": [
-          "gryte"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [],
-        "flow": {
-          "activeMinutes": {
-            "low": 4,
-            "high": 8
-          },
-          "unattended": true,
-          "flexible": false
-        }
-      },
-      {
         "id": "erter",
-        "order": 4,
+        "order": 3,
         "kind": "cook",
         "text": "Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.",
         "ingredientRefs": [
@@ -330,9 +332,9 @@
       },
       {
         "id": "lok",
-        "order": 5,
+        "order": 4,
         "kind": "prep",
-        "text": "Skrell og hakk løken mens ertene og kjøttet koker. Ha den i en bolle.",
+        "text": "Skrell og hakk løken mens ertene koker. Ha den i en bolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
@@ -356,45 +358,38 @@
         }
       },
       {
-        "id": "terning",
-        "order": 6,
+        "id": "skinke",
+        "order": 5,
         "kind": "prep",
-        "text": "Løft svinenakken opp av gryten, og skjær den i små terninger. Ta vare på kokevannet.",
+        "text": "Skjær den kokte bayonneskinken i små terninger, og ha dem i en annen bolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
-          "gryte",
           "kniv",
           "skjærefjøl",
-          "stekegaffel"
+          "bolle"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "kjott",
-          "lok"
-        ],
+        "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 6,
-            "high": 12
+            "low": 5,
+            "high": 10
           },
           "unattended": false,
-          "flexible": false
+          "flexible": true
         }
       },
       {
-        "id": "bland",
-        "order": 7,
+        "id": "kok-lok",
+        "order": 6,
         "kind": "cook",
-        "text": "Ha kjøttet og løken i ertesuppen. Rør inn timianen og halvparten av saltet og pepperen, og smak til med resten.",
+        "text": "Ha løken i ertesuppen. Rør inn timianen og halvparten av pepperen, og kok i minst 5 minutter.",
         "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2
-          },
           {
             "recipeIngredientPosition": 3
           },
@@ -402,48 +397,15 @@
             "recipeIngredientPosition": 6
           },
           {
-            "recipeIngredientPosition": 5
-          },
-          {
-            "recipeIngredientPosition": 4
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
           }
         ],
         "equipment": [
           "stor gryte",
           "måleskjeer",
-          "sleiv",
-          "skje"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [
-          "terning",
-          "erter",
-          "lok"
-        ],
-        "flow": {
-          "activeMinutes": {
-            "low": 2,
-            "high": 4
-          },
-          "unattended": false,
-          "flexible": false
-        }
-      },
-      {
-        "id": "kok",
-        "order": 8,
-        "kind": "cook",
-        "text": "Kok alt sammen i minst 5 minutter. Er suppen for tykk, sper du med kokevann fra kjøttet. Er den for tynn, koker du den litt lenger. Server suppen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 7
-          }
-        ],
-        "equipment": [
-          "stor gryte",
-          "sleiv",
-          "øse"
+          "sleiv"
         ],
         "timer": {
           "durationSeconds": 300,
@@ -453,12 +415,77 @@
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": [
-          "bland"
+          "erter",
+          "lok"
         ],
         "flow": {
           "activeMinutes": {
-            "low": 5,
-            "high": 10
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "juster",
+        "order": 7,
+        "kind": "cook",
+        "text": "Er suppen for tykk, sper du med litt vann. Er den for tynn, koker du den litt lenger.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok-lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 8,
+        "kind": "serve",
+        "text": "Ha i bayonneskinken til slutt, og la den bare bli varm. Smak til med resten av pepperen og eventuelt litt salt, og server suppen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv",
+          "måleskjeer",
+          "skje",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "juster",
+          "skinke"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
           },
           "unattended": false,
           "flexible": false
@@ -483,396 +510,352 @@
         "subjectId": "recipe-ertesuppe-med-rokt-svinenakke",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 68.61693537226806,
-        "confidence": 0.67125150068945,
+        "value": 75.46913554901218,
+        "confidence": 0.7294311755139,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2027-01-02T00:31:36.111Z",
+        "computedAt": "2027-01-02T14:24:57.654Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
               "label": "Gunstig næringstetthet",
-              "contribution": 19.91381823768232,
-              "value": 56.89662353623521,
+              "contribution": 22.668534466183523,
+              "value": 64.76724133195293,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-029-g-fiber",
                 "ev-mvt-13-033-g-fiber",
-                "ev-fdc-db-1b4104f4247a-g-fiber",
+                "ev-mvt-db-377a32a951bd-g-fiber",
                 "ev-mvt-06-042-g-fiber",
                 "ev-mvt-12-111-g-fiber",
-                "ev-mvt-12-022-g-fiber",
                 "ev-mvt-06-171-g-fiber",
                 "ev-mvt-06-029-kcal",
                 "ev-mvt-13-033-kcal",
-                "ev-fdc-db-1b4104f4247a-kcal",
+                "ev-mvt-db-377a32a951bd-kcal",
                 "ev-mvt-06-042-kcal",
                 "ev-mvt-12-111-kcal",
-                "ev-mvt-12-022-kcal",
                 "ev-mvt-06-171-kcal",
                 "ev-mvt-06-029-g-protein",
                 "ev-mvt-13-033-g-protein",
-                "ev-fdc-db-1b4104f4247a-g-protein",
+                "ev-mvt-db-377a32a951bd-g-protein",
                 "ev-mvt-06-042-g-protein",
                 "ev-mvt-12-111-g-protein",
-                "ev-mvt-12-022-g-protein",
                 "ev-mvt-06-171-g-protein",
                 "ev-mvt-06-029-mg-iron",
                 "ev-mvt-13-033-mg-iron",
-                "ev-fdc-db-1b4104f4247a-mg-iron",
+                "ev-mvt-db-377a32a951bd-mg-iron",
                 "ev-mvt-06-042-mg-iron",
                 "ev-mvt-12-111-mg-iron",
-                "ev-mvt-12-022-mg-iron",
                 "ev-mvt-06-171-mg-iron",
                 "ev-mvt-06-029-mg-zinc",
                 "ev-mvt-13-033-mg-zinc",
-                "ev-fdc-db-1b4104f4247a-mg-zinc",
+                "ev-mvt-db-377a32a951bd-mg-zinc",
                 "ev-mvt-06-042-mg-zinc",
                 "ev-mvt-12-111-mg-zinc",
-                "ev-mvt-12-022-mg-zinc",
                 "ev-mvt-06-171-mg-zinc",
                 "ev-mvt-06-029-mg-calcium",
                 "ev-mvt-13-033-mg-calcium",
-                "ev-fdc-db-1b4104f4247a-mg-calcium",
+                "ev-mvt-db-377a32a951bd-mg-calcium",
                 "ev-mvt-06-042-mg-calcium",
                 "ev-mvt-12-111-mg-calcium",
-                "ev-mvt-12-022-mg-calcium",
                 "ev-mvt-06-171-mg-calcium",
                 "ev-mvt-06-029-mg-magnesium",
                 "ev-mvt-13-033-mg-magnesium",
-                "ev-fdc-db-1b4104f4247a-mg-magnesium",
+                "ev-mvt-db-377a32a951bd-mg-magnesium",
                 "ev-mvt-06-042-mg-magnesium",
                 "ev-mvt-12-111-mg-magnesium",
-                "ev-mvt-12-022-mg-magnesium",
                 "ev-mvt-06-171-mg-magnesium",
                 "ev-mvt-06-029-mg-potassium",
                 "ev-mvt-13-033-mg-potassium",
-                "ev-fdc-db-1b4104f4247a-mg-potassium",
+                "ev-mvt-db-377a32a951bd-mg-potassium",
                 "ev-mvt-06-042-mg-potassium",
                 "ev-mvt-12-111-mg-potassium",
-                "ev-mvt-12-022-mg-potassium",
                 "ev-mvt-06-171-mg-potassium",
                 "ev-mvt-06-029-µg-folate",
                 "ev-mvt-13-033-µg-folate",
-                "ev-fdc-db-1b4104f4247a-µg-folate",
+                "ev-mvt-db-377a32a951bd-µg-folate",
                 "ev-mvt-06-042-µg-folate",
                 "ev-mvt-12-111-µg-folate",
-                "ev-mvt-12-022-µg-folate",
                 "ev-mvt-06-171-µg-folate",
                 "ev-mvt-06-029-µg-b12",
                 "ev-mvt-13-033-µg-b12",
-                "ev-fdc-db-1b4104f4247a-µg-b12",
+                "ev-mvt-db-377a32a951bd-µg-b12",
                 "ev-mvt-06-042-µg-b12",
                 "ev-mvt-12-111-µg-b12",
-                "ev-mvt-12-022-µg-b12",
                 "ev-mvt-06-171-µg-b12",
                 "ev-mvt-06-029-µg-vitamin-d",
                 "ev-mvt-13-033-µg-vitamin-d",
+                "ev-mvt-db-377a32a951bd-µg-vitamin-d",
                 "ev-mvt-06-042-µg-vitamin-d",
                 "ev-mvt-12-111-µg-vitamin-d",
-                "ev-mvt-12-022-µg-vitamin-d",
                 "ev-mvt-06-171-µg-vitamin-d",
                 "ev-mvt-06-029-mg-vitamin-c",
                 "ev-mvt-13-033-mg-vitamin-c",
-                "ev-fdc-db-1b4104f4247a-mg-vitamin-c",
+                "ev-mvt-db-377a32a951bd-mg-vitamin-c",
                 "ev-mvt-06-042-mg-vitamin-c",
                 "ev-mvt-12-111-mg-vitamin-c",
-                "ev-mvt-12-022-mg-vitamin-c",
                 "ev-mvt-06-171-mg-vitamin-c",
                 "ev-mvt-06-029-mg-vitamin-e",
                 "ev-mvt-13-033-mg-vitamin-e",
-                "ev-fdc-db-1b4104f4247a-mg-vitamin-e",
+                "ev-mvt-db-377a32a951bd-mg-vitamin-e",
                 "ev-mvt-06-042-mg-vitamin-e",
                 "ev-mvt-12-111-mg-vitamin-e",
-                "ev-mvt-12-022-mg-vitamin-e",
                 "ev-mvt-06-029-µg-vitamin-a-rae",
                 "ev-mvt-13-033-µg-vitamin-a-rae",
-                "ev-fdc-db-1b4104f4247a-µg-vitamin-a-rae",
+                "ev-mvt-db-377a32a951bd-µg-vitamin-a-rae",
                 "ev-mvt-06-042-µg-vitamin-a-rae",
                 "ev-mvt-12-111-µg-vitamin-a-rae",
-                "ev-mvt-12-022-µg-vitamin-a-rae",
                 "ev-mvt-06-171-µg-vitamin-a-rae",
                 "ev-mvt-06-029-µg-iodine",
                 "ev-mvt-13-033-µg-iodine",
+                "ev-mvt-db-377a32a951bd-µg-iodine",
                 "ev-mvt-06-042-µg-iodine",
                 "ev-mvt-12-111-µg-iodine",
-                "ev-mvt-12-022-µg-iodine",
                 "ev-mvt-06-171-µg-iodine",
                 "ev-mvt-06-029-µg-selenium",
                 "ev-mvt-13-033-µg-selenium",
-                "ev-fdc-db-1b4104f4247a-µg-selenium",
+                "ev-mvt-db-377a32a951bd-µg-selenium",
                 "ev-mvt-06-042-µg-selenium",
-                "ev-mvt-12-111-µg-selenium",
-                "ev-mvt-12-022-µg-selenium"
+                "ev-mvt-12-111-µg-selenium"
               ],
-              "note": "Delskår 56.9/100 (rettens profil per 100 g: fiber 1.3563099248509978 g/100 g → 22.6/100; fiber 1.33 g/100 kcal → 44.5/100; protein 7.15 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 60.5/100); renormalisert andel 35 %"
+              "note": "Delskår 64.8/100 (rettens profil per 100 g: fiber 1.4684922282700188 g/100 g → 24.5/100; fiber 2.34 g/100 kcal → 78.1/100; protein 10.52 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 56.5/100); renormalisert andel 35 %"
             },
             {
               "label": "Uheldig næringsbelastning",
-              "contribution": 28.11101894409514,
-              "value": 80.31719698312898,
+              "contribution": 31.602020294470737,
+              "value": 90.29148655563068,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-029-g-salt",
                 "ev-mvt-13-033-g-salt",
-                "ev-fdc-db-1b4104f4247a-g-salt",
+                "ev-mvt-db-377a32a951bd-g-salt",
                 "ev-mvt-06-042-g-salt",
                 "ev-mvt-12-111-g-salt",
-                "ev-mvt-12-022-g-salt",
                 "ev-mvt-06-171-g-salt",
                 "ev-mvt-06-029-g-saturated-fat",
                 "ev-mvt-13-033-g-saturated-fat",
-                "ev-fdc-db-1b4104f4247a-g-saturated-fat",
+                "ev-mvt-db-377a32a951bd-g-saturated-fat",
                 "ev-mvt-06-042-g-saturated-fat",
                 "ev-mvt-12-111-g-saturated-fat",
-                "ev-mvt-12-022-g-saturated-fat",
                 "ev-mvt-06-171-g-saturated-fat",
                 "ev-mvt-06-029-g-added-sugar",
                 "ev-mvt-13-033-g-added-sugar",
+                "ev-mvt-db-377a32a951bd-g-added-sugar",
                 "ev-mvt-06-042-g-added-sugar",
                 "ev-mvt-12-111-g-added-sugar",
-                "ev-mvt-12-022-g-added-sugar",
                 "ev-mvt-06-171-g-added-sugar",
                 "ev-mvt-06-029-kcal",
                 "ev-mvt-13-033-kcal",
-                "ev-fdc-db-1b4104f4247a-kcal",
+                "ev-mvt-db-377a32a951bd-kcal",
                 "ev-mvt-06-042-kcal",
                 "ev-mvt-12-111-kcal",
-                "ev-mvt-12-022-kcal",
                 "ev-mvt-06-171-kcal"
               ],
-              "note": "Delskår 80.3/100 (rettens profil per 100 g: salt 1.0481616999222596 g/100 g → −31.4, salt 4.21 g/porsjon → −80.0; mettet fett 1.907222596527598 g/100 g → −19.1; tilsatt sukker 0 g/100 g → −0.0; energitetthet 101.65156776366935 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+              "note": "Delskår 90.3/100 (rettens profil per 100 g: salt 0.45903147971494307 g/100 g → −13.8, salt 1.70 g/porsjon → −51.1; mettet fett 0.4227652769204871 g/100 g → −4.2; tilsatt sukker 0.044890859098816 g/100 g → −0.2; energitetthet 62.68778407496774 kcal/100 g → 100.0/100); renormalisert andel 35 %"
             },
             {
               "label": "Makroprofil/forholdstall",
-              "contribution": 16.121064243872308,
-              "value": 80.60532121936154,
+              "contribution": 16.462539039858953,
+              "value": 82.31269519929477,
               "weight": 0.2,
               "evidenceIds": [
                 "ev-mvt-06-029-g-carbohydrate",
                 "ev-mvt-13-033-g-carbohydrate",
-                "ev-fdc-db-1b4104f4247a-g-carbohydrate",
+                "ev-mvt-db-377a32a951bd-g-carbohydrate",
                 "ev-mvt-06-042-g-carbohydrate",
                 "ev-mvt-12-111-g-carbohydrate",
-                "ev-mvt-12-022-g-carbohydrate",
                 "ev-mvt-06-171-g-carbohydrate",
                 "ev-mvt-06-029-g-fiber",
                 "ev-mvt-13-033-g-fiber",
-                "ev-fdc-db-1b4104f4247a-g-fiber",
+                "ev-mvt-db-377a32a951bd-g-fiber",
                 "ev-mvt-06-042-g-fiber",
                 "ev-mvt-12-111-g-fiber",
-                "ev-mvt-12-022-g-fiber",
                 "ev-mvt-06-171-g-fiber",
                 "ev-mvt-06-029-g-total-sugar",
                 "ev-mvt-13-033-g-total-sugar",
-                "ev-fdc-db-1b4104f4247a-g-total-sugar",
+                "ev-mvt-db-377a32a951bd-g-total-sugar",
                 "ev-mvt-06-042-g-total-sugar",
                 "ev-mvt-12-111-g-total-sugar",
-                "ev-mvt-12-022-g-total-sugar",
                 "ev-mvt-06-171-g-total-sugar",
                 "ev-mvt-06-029-g-fat",
                 "ev-mvt-13-033-g-fat",
-                "ev-fdc-db-1b4104f4247a-g-fat",
+                "ev-mvt-db-377a32a951bd-g-fat",
                 "ev-mvt-06-042-g-fat",
                 "ev-mvt-12-111-g-fat",
-                "ev-mvt-12-022-g-fat",
                 "ev-mvt-06-171-g-fat",
                 "ev-mvt-06-029-g-saturated-fat",
                 "ev-mvt-13-033-g-saturated-fat",
-                "ev-fdc-db-1b4104f4247a-g-saturated-fat",
+                "ev-mvt-db-377a32a951bd-g-saturated-fat",
                 "ev-mvt-06-042-g-saturated-fat",
                 "ev-mvt-12-111-g-saturated-fat",
-                "ev-mvt-12-022-g-saturated-fat",
                 "ev-mvt-06-171-g-saturated-fat"
               ],
-              "note": "Delskår 80.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 28.1 % → 100.0; sukker/karbo 7.6 % → 92.4); fettkvalitet (mettet/totalt fett 35.0 % → 65.0/100)); renormalisert andel 20 %"
+              "note": "Delskår 82.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 27.8 % → 100.0; sukker/karbo 8.8 % → 91.2); fettkvalitet (mettet/totalt fett 31.0 % → 69.0/100)); renormalisert andel 20 %"
             },
             {
               "label": "Kostråd-samsvar (matgruppe)",
-              "contribution": 4.471033946618295,
-              "value": 44.71033946618295,
+              "contribution": 4.736041748498962,
+              "value": 47.36041748498962,
               "weight": 0.1,
               "evidenceIds": [],
-              "note": "Delskår 44.7/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 44.7/100 (massedekning 100 %)); renormalisert andel 10 %"
+              "note": "Delskår 47.4/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 47.4/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
             "ev-mvt-06-029-g-fiber",
             "ev-mvt-13-033-g-fiber",
-            "ev-fdc-db-1b4104f4247a-g-fiber",
+            "ev-mvt-db-377a32a951bd-g-fiber",
             "ev-mvt-06-042-g-fiber",
             "ev-mvt-12-111-g-fiber",
-            "ev-mvt-12-022-g-fiber",
             "ev-mvt-06-171-g-fiber",
             "ev-mvt-06-029-kcal",
             "ev-mvt-13-033-kcal",
-            "ev-fdc-db-1b4104f4247a-kcal",
+            "ev-mvt-db-377a32a951bd-kcal",
             "ev-mvt-06-042-kcal",
             "ev-mvt-12-111-kcal",
-            "ev-mvt-12-022-kcal",
             "ev-mvt-06-171-kcal",
             "ev-mvt-06-029-g-protein",
             "ev-mvt-13-033-g-protein",
-            "ev-fdc-db-1b4104f4247a-g-protein",
+            "ev-mvt-db-377a32a951bd-g-protein",
             "ev-mvt-06-042-g-protein",
             "ev-mvt-12-111-g-protein",
-            "ev-mvt-12-022-g-protein",
             "ev-mvt-06-171-g-protein",
             "ev-mvt-06-029-mg-iron",
             "ev-mvt-13-033-mg-iron",
-            "ev-fdc-db-1b4104f4247a-mg-iron",
+            "ev-mvt-db-377a32a951bd-mg-iron",
             "ev-mvt-06-042-mg-iron",
             "ev-mvt-12-111-mg-iron",
-            "ev-mvt-12-022-mg-iron",
             "ev-mvt-06-171-mg-iron",
             "ev-mvt-06-029-mg-zinc",
             "ev-mvt-13-033-mg-zinc",
-            "ev-fdc-db-1b4104f4247a-mg-zinc",
+            "ev-mvt-db-377a32a951bd-mg-zinc",
             "ev-mvt-06-042-mg-zinc",
             "ev-mvt-12-111-mg-zinc",
-            "ev-mvt-12-022-mg-zinc",
             "ev-mvt-06-171-mg-zinc",
             "ev-mvt-06-029-mg-calcium",
             "ev-mvt-13-033-mg-calcium",
-            "ev-fdc-db-1b4104f4247a-mg-calcium",
+            "ev-mvt-db-377a32a951bd-mg-calcium",
             "ev-mvt-06-042-mg-calcium",
             "ev-mvt-12-111-mg-calcium",
-            "ev-mvt-12-022-mg-calcium",
             "ev-mvt-06-171-mg-calcium",
             "ev-mvt-06-029-mg-magnesium",
             "ev-mvt-13-033-mg-magnesium",
-            "ev-fdc-db-1b4104f4247a-mg-magnesium",
+            "ev-mvt-db-377a32a951bd-mg-magnesium",
             "ev-mvt-06-042-mg-magnesium",
             "ev-mvt-12-111-mg-magnesium",
-            "ev-mvt-12-022-mg-magnesium",
             "ev-mvt-06-171-mg-magnesium",
             "ev-mvt-06-029-mg-potassium",
             "ev-mvt-13-033-mg-potassium",
-            "ev-fdc-db-1b4104f4247a-mg-potassium",
+            "ev-mvt-db-377a32a951bd-mg-potassium",
             "ev-mvt-06-042-mg-potassium",
             "ev-mvt-12-111-mg-potassium",
-            "ev-mvt-12-022-mg-potassium",
             "ev-mvt-06-171-mg-potassium",
             "ev-mvt-06-029-µg-folate",
             "ev-mvt-13-033-µg-folate",
-            "ev-fdc-db-1b4104f4247a-µg-folate",
+            "ev-mvt-db-377a32a951bd-µg-folate",
             "ev-mvt-06-042-µg-folate",
             "ev-mvt-12-111-µg-folate",
-            "ev-mvt-12-022-µg-folate",
             "ev-mvt-06-171-µg-folate",
             "ev-mvt-06-029-µg-b12",
             "ev-mvt-13-033-µg-b12",
-            "ev-fdc-db-1b4104f4247a-µg-b12",
+            "ev-mvt-db-377a32a951bd-µg-b12",
             "ev-mvt-06-042-µg-b12",
             "ev-mvt-12-111-µg-b12",
-            "ev-mvt-12-022-µg-b12",
             "ev-mvt-06-171-µg-b12",
             "ev-mvt-06-029-µg-vitamin-d",
             "ev-mvt-13-033-µg-vitamin-d",
+            "ev-mvt-db-377a32a951bd-µg-vitamin-d",
             "ev-mvt-06-042-µg-vitamin-d",
             "ev-mvt-12-111-µg-vitamin-d",
-            "ev-mvt-12-022-µg-vitamin-d",
             "ev-mvt-06-171-µg-vitamin-d",
             "ev-mvt-06-029-mg-vitamin-c",
             "ev-mvt-13-033-mg-vitamin-c",
-            "ev-fdc-db-1b4104f4247a-mg-vitamin-c",
+            "ev-mvt-db-377a32a951bd-mg-vitamin-c",
             "ev-mvt-06-042-mg-vitamin-c",
             "ev-mvt-12-111-mg-vitamin-c",
-            "ev-mvt-12-022-mg-vitamin-c",
             "ev-mvt-06-171-mg-vitamin-c",
             "ev-mvt-06-029-mg-vitamin-e",
             "ev-mvt-13-033-mg-vitamin-e",
-            "ev-fdc-db-1b4104f4247a-mg-vitamin-e",
+            "ev-mvt-db-377a32a951bd-mg-vitamin-e",
             "ev-mvt-06-042-mg-vitamin-e",
             "ev-mvt-12-111-mg-vitamin-e",
-            "ev-mvt-12-022-mg-vitamin-e",
             "ev-mvt-06-029-µg-vitamin-a-rae",
             "ev-mvt-13-033-µg-vitamin-a-rae",
-            "ev-fdc-db-1b4104f4247a-µg-vitamin-a-rae",
+            "ev-mvt-db-377a32a951bd-µg-vitamin-a-rae",
             "ev-mvt-06-042-µg-vitamin-a-rae",
             "ev-mvt-12-111-µg-vitamin-a-rae",
-            "ev-mvt-12-022-µg-vitamin-a-rae",
             "ev-mvt-06-171-µg-vitamin-a-rae",
             "ev-mvt-06-029-µg-iodine",
             "ev-mvt-13-033-µg-iodine",
+            "ev-mvt-db-377a32a951bd-µg-iodine",
             "ev-mvt-06-042-µg-iodine",
             "ev-mvt-12-111-µg-iodine",
-            "ev-mvt-12-022-µg-iodine",
             "ev-mvt-06-171-µg-iodine",
             "ev-mvt-06-029-µg-selenium",
             "ev-mvt-13-033-µg-selenium",
-            "ev-fdc-db-1b4104f4247a-µg-selenium",
+            "ev-mvt-db-377a32a951bd-µg-selenium",
             "ev-mvt-06-042-µg-selenium",
             "ev-mvt-12-111-µg-selenium",
-            "ev-mvt-12-022-µg-selenium",
             "ev-mvt-06-029-g-salt",
             "ev-mvt-13-033-g-salt",
-            "ev-fdc-db-1b4104f4247a-g-salt",
+            "ev-mvt-db-377a32a951bd-g-salt",
             "ev-mvt-06-042-g-salt",
             "ev-mvt-12-111-g-salt",
-            "ev-mvt-12-022-g-salt",
             "ev-mvt-06-171-g-salt",
             "ev-mvt-06-029-g-saturated-fat",
             "ev-mvt-13-033-g-saturated-fat",
-            "ev-fdc-db-1b4104f4247a-g-saturated-fat",
+            "ev-mvt-db-377a32a951bd-g-saturated-fat",
             "ev-mvt-06-042-g-saturated-fat",
             "ev-mvt-12-111-g-saturated-fat",
-            "ev-mvt-12-022-g-saturated-fat",
             "ev-mvt-06-171-g-saturated-fat",
             "ev-mvt-06-029-g-added-sugar",
             "ev-mvt-13-033-g-added-sugar",
+            "ev-mvt-db-377a32a951bd-g-added-sugar",
             "ev-mvt-06-042-g-added-sugar",
             "ev-mvt-12-111-g-added-sugar",
-            "ev-mvt-12-022-g-added-sugar",
             "ev-mvt-06-171-g-added-sugar",
             "ev-mvt-06-029-kcal",
             "ev-mvt-13-033-kcal",
-            "ev-fdc-db-1b4104f4247a-kcal",
+            "ev-mvt-db-377a32a951bd-kcal",
             "ev-mvt-06-042-kcal",
             "ev-mvt-12-111-kcal",
-            "ev-mvt-12-022-kcal",
             "ev-mvt-06-171-kcal",
             "ev-mvt-06-029-g-carbohydrate",
             "ev-mvt-13-033-g-carbohydrate",
-            "ev-fdc-db-1b4104f4247a-g-carbohydrate",
+            "ev-mvt-db-377a32a951bd-g-carbohydrate",
             "ev-mvt-06-042-g-carbohydrate",
             "ev-mvt-12-111-g-carbohydrate",
-            "ev-mvt-12-022-g-carbohydrate",
             "ev-mvt-06-171-g-carbohydrate",
             "ev-mvt-06-029-g-fiber",
             "ev-mvt-13-033-g-fiber",
-            "ev-fdc-db-1b4104f4247a-g-fiber",
+            "ev-mvt-db-377a32a951bd-g-fiber",
             "ev-mvt-06-042-g-fiber",
             "ev-mvt-12-111-g-fiber",
-            "ev-mvt-12-022-g-fiber",
             "ev-mvt-06-171-g-fiber",
             "ev-mvt-06-029-g-total-sugar",
             "ev-mvt-13-033-g-total-sugar",
-            "ev-fdc-db-1b4104f4247a-g-total-sugar",
+            "ev-mvt-db-377a32a951bd-g-total-sugar",
             "ev-mvt-06-042-g-total-sugar",
             "ev-mvt-12-111-g-total-sugar",
-            "ev-mvt-12-022-g-total-sugar",
             "ev-mvt-06-171-g-total-sugar",
             "ev-mvt-06-029-g-fat",
             "ev-mvt-13-033-g-fat",
-            "ev-fdc-db-1b4104f4247a-g-fat",
+            "ev-mvt-db-377a32a951bd-g-fat",
             "ev-mvt-06-042-g-fat",
             "ev-mvt-12-111-g-fat",
-            "ev-mvt-12-022-g-fat",
             "ev-mvt-06-171-g-fat",
             "ev-mvt-06-029-g-saturated-fat",
             "ev-mvt-13-033-g-saturated-fat",
-            "ev-fdc-db-1b4104f4247a-g-saturated-fat",
+            "ev-mvt-db-377a32a951bd-g-saturated-fat",
             "ev-mvt-06-042-g-saturated-fat",
             "ev-mvt-12-111-g-saturated-fat",
-            "ev-mvt-12-022-g-saturated-fat",
             "ev-mvt-06-171-g-saturated-fat"
           ],
           "caveats": [
             "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Vann.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.",
             "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
             "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
             "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
@@ -885,116 +868,116 @@
         "subjectId": "recipe-ertesuppe-med-rokt-svinenakke",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 40.86097337811934,
-        "confidence": 0.2878219129061318,
+        "value": 42.58426983984418,
+        "confidence": 0.25436443361363414,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2027-01-02T00:31:36.111Z",
+        "computedAt": "2027-01-02T14:24:57.654Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 9.505638223060114,
-              "value": 34.220297603016405,
+              "contribution": 10.186468250297306,
+              "value": 36.6712857010703,
               "weight": 0.2777777777777778,
               "evidenceIds": [
                 "ev-pn-co2e-ing-mvt-erter",
-                "ev-pn-co2e-ing-rokt-svinenakke",
+                "ev-pn-co2e-ing-kokt-bayonneskinke",
                 "ev-pn-co2e-ing-mvt-lok"
               ],
-              "note": "Delskår 34.2/100 (rettens massevektede intensitet: 8.774244 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              "note": "Delskår 36.7/100 (rettens massevektede intensitet: 7.978259 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
-              "contribution": 6.318079214724713,
-              "value": 37.90847528834828,
+              "contribution": 6.537637614399198,
+              "value": 39.22582568639519,
               "weight": 0.16666666666666666,
               "evidenceIds": [
                 "ev-pn-land-ing-mvt-erter",
-                "ev-pn-land-ing-rokt-svinenakke",
+                "ev-pn-land-ing-kokt-bayonneskinke",
                 "ev-pn-land-ing-mvt-lok"
               ],
-              "note": "Delskår 37.9/100 (rettens massevektede intensitet: 13.730355 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+              "note": "Delskår 39.2/100 (rettens massevektede intensitet: 12.913234 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 4.231467965116019,
-              "value": 38.08321168604417,
+              "contribution": 4.310308426210352,
+              "value": 38.792775835893174,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-agb-ecotox-ing-mvt-erter",
-                "ev-agb-fb-ecotox-ing-rokt-svinenakke",
+                "ev-agb-fb-ecotox-ing-kokt-bayonneskinke",
                 "ev-agb-ecotox-ing-mvt-lok"
               ],
-              "note": "Delskår 38.1/100 (rettens massevektede intensitet: 136.19269 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 38.8/100 (rettens massevektede intensitet: 131.767164 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
-              "contribution": 0.8963242208518285,
-              "value": 8.066917987666457,
+              "contribution": 1.0539227282962318,
+              "value": 9.485304554666087,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-watersc-ing-mvt-erter",
-                "ev-pn-watersc-ing-rokt-svinenakke",
+                "ev-pn-watersc-ing-kokt-bayonneskinke",
                 "ev-pn-watersc-ing-mvt-lok"
               ],
-              "note": "Delskår 8.1/100 (rettens massevektede intensitet: 52661.579898 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              "note": "Delskår 9.5/100 (rettens massevektede intensitet: 49463.503483 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 13.936830231246475,
-              "value": 62.715736040609144,
+              "contribution": 14.322830292979546,
+              "value": 64.45273631840796,
               "weight": 0.2222222222222222,
               "evidenceIds": [
                 "ev-deduce-bio-ing-mvt-erter",
-                "ev-deduce-bio-ing-rokt-svinenakke",
+                "ev-deduce-bio-ing-kokt-bayonneskinke",
                 "ev-deduce-bio-ing-mvt-lok"
               ],
-              "note": "Delskår 62.7/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 62.7/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+              "note": "Delskår 64.5/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 64.5/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
             },
             {
               "label": "Eutrofiering og forsuring",
-              "contribution": 5.972633523120197,
-              "value": 53.75370170808178,
+              "contribution": 6.173102527661549,
+              "value": 55.55792274895394,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-so2e-ing-mvt-erter",
-                "ev-pn-so2e-ing-rokt-svinenakke",
+                "ev-pn-so2e-ing-kokt-bayonneskinke",
                 "ev-pn-so2e-ing-mvt-lok",
                 "ev-pn-po4e-ing-mvt-erter",
-                "ev-pn-po4e-ing-rokt-svinenakke",
+                "ev-pn-po4e-ing-kokt-bayonneskinke",
                 "ev-pn-po4e-ing-mvt-lok"
               ],
-              "note": "Delskår 53.8/100 (rettens massevektede intensitet: snitt av 100.856467 g SO2e/kg → 100 − 15·log2(1 + v/10) og 54.780162 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 55.6/100 (rettens massevektede intensitet: snitt av 91.445473 g SO2e/kg → 100 − 15·log2(1 + v/10) og 49.917512 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
             }
           ],
           "evidenceIds": [
             "ev-pn-co2e-ing-mvt-erter",
-            "ev-pn-co2e-ing-rokt-svinenakke",
+            "ev-pn-co2e-ing-kokt-bayonneskinke",
             "ev-pn-co2e-ing-mvt-lok",
             "ev-pn-land-ing-mvt-erter",
-            "ev-pn-land-ing-rokt-svinenakke",
+            "ev-pn-land-ing-kokt-bayonneskinke",
             "ev-pn-land-ing-mvt-lok",
             "ev-agb-ecotox-ing-mvt-erter",
-            "ev-agb-fb-ecotox-ing-rokt-svinenakke",
+            "ev-agb-fb-ecotox-ing-kokt-bayonneskinke",
             "ev-agb-ecotox-ing-mvt-lok",
             "ev-pn-watersc-ing-mvt-erter",
-            "ev-pn-watersc-ing-rokt-svinenakke",
+            "ev-pn-watersc-ing-kokt-bayonneskinke",
             "ev-pn-watersc-ing-mvt-lok",
             "ev-deduce-bio-ing-mvt-erter",
-            "ev-deduce-bio-ing-rokt-svinenakke",
+            "ev-deduce-bio-ing-kokt-bayonneskinke",
             "ev-deduce-bio-ing-mvt-lok",
             "ev-pn-so2e-ing-mvt-erter",
-            "ev-pn-so2e-ing-rokt-svinenakke",
+            "ev-pn-so2e-ing-kokt-bayonneskinke",
             "ev-pn-so2e-ing-mvt-lok",
             "ev-pn-po4e-ing-mvt-erter",
-            "ev-pn-po4e-ing-rokt-svinenakke",
+            "ev-pn-po4e-ing-kokt-bayonneskinke",
             "ev-pn-po4e-ing-mvt-lok"
           ],
           "caveats": [
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Vann.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.",
             "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
           ]
         },
@@ -1005,42 +988,42 @@
         "subjectId": "recipe-ertesuppe-med-rokt-svinenakke",
         "dimension": "welfare",
         "basis": "unspecified",
-        "value": 63.55284852830931,
-        "confidence": 0.2625,
+        "value": 75.38212866048057,
+        "confidence": 0.2571428571428571,
         "formulaVersion": "welfare-recipe@2.1.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-        "computedAt": "2027-01-02T00:31:36.111Z",
+        "computedAt": "2027-01-02T14:24:57.654Z",
         "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 68.3 % av kaloriene og trekker skåren til 63.6/100.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 44.4 % av kaloriene og trekker skåren til 75.4/100.",
           "factors": [
             {
               "label": "Plantebaserte ingredienser",
-              "contribution": 0.31669697715929757,
+              "contribution": 0.5560166457952718,
               "value": 100,
-              "weight": 0.316697,
+              "weight": 0.556017,
               "evidenceIds": [],
-              "note": "kaloriandel 31.7 % × velferdsverdi 1,0 (plantebasert)"
+              "note": "kaloriandel 55.6 % × velferdsverdi 1,0 (plantebasert)"
             },
             {
-              "label": "Røkt svinenakke",
-              "contribution": 0.48050342755904757,
+              "label": "Kokt bayonneskinke",
+              "contribution": 0.3122121757747137,
               "value": 49.45,
-              "weight": 0.683303,
+              "weight": 0.443983,
               "evidenceIds": [],
-              "note": "kaloriandel 68.3 % × √(velferd 49.5/100) = 0.4805 (welfare@1.0.0, confidence 0.30)"
+              "note": "kaloriandel 44.4 % × √(velferd 49.5/100) = 0.3122 (welfare@1.0.0, confidence 0.30)"
             }
           ],
           "evidenceIds": [
-            "ev-animalia-pig-ing-rokt-svinenakke-wq_feeding",
-            "ev-animalia-pig-ing-rokt-svinenakke-wq_environment",
-            "ev-animalia-pig-ing-rokt-svinenakke-wq_health",
-            "ev-animalia-pig-ing-rokt-svinenakke-wq_behaviour",
-            "ev-animalia-pig-ing-rokt-svinenakke-wq_slaughter"
+            "ev-animalia-pig-ing-kokt-bayonneskinke-wq_feeding",
+            "ev-animalia-pig-ing-kokt-bayonneskinke-wq_environment",
+            "ev-animalia-pig-ing-kokt-bayonneskinke-wq_health",
+            "ev-animalia-pig-ing-kokt-bayonneskinke-wq_behaviour",
+            "ev-animalia-pig-ing-kokt-bayonneskinke-wq_slaughter"
           ],
           "caveats": [
             "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Vann."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
           ]
         },
         "isExampleData": false
@@ -1050,44 +1033,44 @@
         "subjectId": "recipe-ertesuppe-med-rokt-svinenakke",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 55.71661203519721,
-        "confidence": 0.3592974938391883,
+        "value": 61.74644711476153,
+        "confidence": 0.350240282257825,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2027-01-02T00:31:36.111Z",
+        "computedAt": "2027-01-02T14:24:57.654Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 68.61693537226806,
-              "value": 68.61693537226806,
+              "contribution": 75.46913554901218,
+              "value": 75.46913554901218,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "68.6/100 (health-recipe@1.3.0), eksponent 0.3"
+              "note": "75.5/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 40.86097337811934,
-              "value": 40.86097337811934,
+              "contribution": 42.58426983984418,
+              "value": 42.58426983984418,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "40.9/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "42.6/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
-              "contribution": 63.55284852830931,
-              "value": 63.55284852830931,
+              "contribution": 75.38212866048057,
+              "value": 75.38212866048057,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "63.6/100 (welfare-recipe@2.1.0), eksponent 0.35"
+              "note": "75.4/100 (welfare-recipe@2.1.0), eksponent 0.35"
             }
           ],
           "evidenceIds": [],
           "caveats": [
             "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Vann."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
           ]
         },
         "isExampleData": false
@@ -1110,15 +1093,15 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2027-01-01T22:34:33.243Z",
-    "updatedAt": "2027-01-02T00:34:32.507Z"
+    "updatedAt": "2027-01-02T14:33:48.264Z"
   },
   "sourceIngredientLines": [
     "16 oz split yellow Swedish peas",
     "12 cup water",
-    "2–3 lb smoked pork butt",
+    "1000 g kokt bayonneskinke, i små terninger, se etter «kokt» på pakken, den selges også rå",
     "1 large yellow onion, peeled and chopped",
     "1 teaspoon black pepper",
-    "1 teaspoon salt",
+    "salt, etter smak",
     "¼ teaspoon thyme"
   ],
   "candidateId": "32fe1f86-956a-42d1-84d3-02f649054afa"

@@ -17,12 +17,12 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 - Ikke få tall til å se mer presise ut enn grunnlaget tillater.
 
 ## Subjekt (oppskrift)
-Brun ris med kalkunkjøttdeig og tomat (3 porsjoner, 7 ulike ingredienser).
+Brun ris med kyllingkjøttdeig og tomat (3 porsjoner, 7 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 71.8/100 (confidence 63 %, health-recipe@1.3.0)
+### health = 69.9/100 (confidence 69 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 17.6, vekt 35 %); Uheldig næringsbelastning (bidrag 32.5, vekt 35 %); Makroprofil/forholdstall (bidrag 15.2, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 17.1, vekt 35 %); Uheldig næringsbelastning (bidrag 31.6, vekt 35 %); Makroprofil/forholdstall (bidrag 14.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 51.2/100 (confidence 67 %, environment-recipe@1.1.0)
@@ -30,12 +30,12 @@ Brun ris med kalkunkjøttdeig og tomat (3 porsjoner, 7 ulike ingredienser).
   Delskårer: Klimagassutslipp (bidrag 11.7, vekt 28 %); Arealbeslag (bidrag 8.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.4, vekt 11 %); Vannbruk (bidrag 4.0, vekt 11 %); Biodiversitet og avskoging (bidrag 14.7, vekt 22 %); Eutrofiering og forsuring (bidrag 7.0, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 74.6/100 (confidence 26 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 41.4 % av kaloriene og trekker skåren til 74.6/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 59 %); Kalkunkjøttdeig (bidrag 0.3, vekt 41 %)
+### welfare = 72.2/100 (confidence 26 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 47.3 % av kaloriene og trekker skåren til 72.2/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.5, vekt 53 %); Kyllingkjøttdeig (bidrag 0.3, vekt 47 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver.
 
-### ethics = 64.7/100 (confidence 47 %, ethics-recipe@2.0.0)
+### ethics = 63.4/100 (confidence 49 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 71.8, vekt 30 %); Miljø (rett) (bidrag 51.2, vekt 35 %); Dyrevelferd (rett) (bidrag 74.6, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 69.9, vekt 30 %); Miljø (rett) (bidrag 51.2, vekt 35 %); Dyrevelferd (rett) (bidrag 72.2, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver.

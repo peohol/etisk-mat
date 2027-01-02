@@ -3,12 +3,12 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferdsskåren har lav sikkerhet (31 %), og miljø og etikk har 57 % og 51 %. Det står i forklaringen at dyrevelferden er usikker."
+      "category": "arbeidsflyt",
+      "detail": "Steg 3: Kilden bruker mykt smør, men verken ingredienslisten eller stegene sier det. Kokken tar smøret rett fra kjøleskapet, og kaldt smør blir liggende i klumper i røren. Steg 1 bør be kokken ta smøret frem i god tid eller smelte det, og «mykt» bør stå på linjen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for sukker og smør, som er en stor del av røren. Det står ikke i forklaringen."
+      "detail": "Dyrevelferdsskåren har lav sikkerhet (31 %), og miljø og etikk har 57 % og 51 %. Det står i forklaringen at dyrevelferden er usikker."
     },
     {
       "category": "skjult_usikkerhet",

@@ -20,9 +20,9 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 Bananbrød (12 porsjoner, 9 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 44.9/100 (confidence 79 %, health-recipe@1.3.0)
+### health = 44.8/100 (confidence 79 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 11.8, vekt 35 %); Uheldig næringsbelastning (bidrag 19.5, vekt 35 %); Makroprofil/forholdstall (bidrag 7.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.2, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 11.8, vekt 35 %); Uheldig næringsbelastning (bidrag 19.4, vekt 35 %); Makroprofil/forholdstall (bidrag 7.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.2, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 66.6/100 (confidence 57 %, environment-recipe@1.1.0)
@@ -35,7 +35,7 @@ Bananbrød (12 porsjoner, 9 ulike ingredienser).
   Delskårer: Plantebaserte ingredienser (bidrag 0.7, vekt 66 %); Smør (bidrag 0.2, vekt 28 %); Egg (bidrag 0.0, vekt 5 %); Kjernemelk (bidrag 0.0, vekt 1 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Vaniljeekstrakt. | Kalori-dekning: 100 % av den løste massen har kcal-data.
 
-### ethics = 64.4/100 (confidence 51 %, ethics-recipe@2.0.0)
+### ethics = 64.3/100 (confidence 51 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 44.9, vekt 30 %); Miljø (rett) (bidrag 66.6, vekt 35 %); Dyrevelferd (rett) (bidrag 84.7, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 44.8, vekt 30 %); Miljø (rett) (bidrag 66.6, vekt 35 %); Dyrevelferd (rett) (bidrag 84.7, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.

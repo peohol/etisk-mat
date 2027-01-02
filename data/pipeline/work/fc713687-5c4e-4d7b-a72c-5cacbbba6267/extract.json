@@ -1,8 +1,8 @@
 {
-  "title": "Cookbook:Frikadeller (Danish Meatballs)",
+  "title": "Frikadeller av storfe og svin",
   "language": "en",
   "ingredientLines": [
-    "250 grams (about 0.5 lb) ground veal",
+    "250 g kjøttdeig av storfe",
     "250 grams ground pork",
     "1 large egg",
     "1 onion, finely chopped",
@@ -14,9 +14,10 @@
     "Butter"
   ],
   "steps": [
-    "Mix all ingredients except butter together.",
-    "Shape mixture into small patties.",
-    "Fry in hot skillet with lots of butter."
+    "Finhakk løken og eventuelt hvitløken.",
+    "Bland kjøttdeigen, det kvernede svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
+    "Form farsen til små, flate kaker, og legg dem på et fat.",
+    "Stek kakene i rikelig med smør i en varm stekepanne til de er gjennomstekt."
   ],
   "category": "Meat recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)"

@@ -4,15 +4,15 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjed er fulgt: retten er regnet for tre porsjoner, ikke kildens fem, og mengdene er de samme. Det gir omtrent 140 g rå torsk per person."
+      "detail": "Redaksjonens beskjed er fulgt: retten er regnet for tre porsjoner, ikke kildens fem. Det gir omtrent 140 g rå torsk per person."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (76) har bare 20 % sikkerhet og miljø (64) bare 29 %. Begge må leses som grove anslag. Det står i forklaringen og forbeholdene."
+      "detail": "Dyrevelferd (75) har bare 20 % sikkerhet og miljø (64) bare 29 %. Begge må leses som grove anslag. Det står i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden bruker soyasaus med mindre salt, men ingrediensen er vanlig soyasaus. Saltinnholdet kan derfor bli litt for høyt. Det står ikke i forklaringen."
+      "detail": "Linjen gjelder soyasaus med mindre salt, men tallene er for vanlig soyasaus. Saltinnholdet kan derfor bli litt for høyt. Det står ikke i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",

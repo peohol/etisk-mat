@@ -16,13 +16,22 @@
       "equipment": [
         "kniv",
         "skjærefjøl"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
       "order": 1,
       "kind": "combine",
-      "text": "Bland kalvekjøttet, svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
+      "text": "Bland kjøttdeigen, det kvernede svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -57,7 +66,18 @@
         "kjøkkenvekt",
         "målebeger",
         "sleiv"
-      ]
+      ],
+      "dependsOn": [
+        "s-0"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -67,7 +87,18 @@
       "ingredientRefs": [],
       "equipment": [
         "fat"
-      ]
+      ],
+      "dependsOn": [
+        "s-1"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 12
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -82,7 +113,18 @@
       "equipment": [
         "stekepanne",
         "stekespade"
-      ]
+      ],
+      "dependsOn": [
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 10,
+          "high": 20
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "confidence": 0.9,

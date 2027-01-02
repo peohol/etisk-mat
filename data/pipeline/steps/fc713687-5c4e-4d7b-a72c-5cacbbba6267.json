@@ -94,13 +94,21 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
         "order": 3,
         "kind": "combine",
-        "text": "Bland kalvekjøttet, svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
+        "text": "Bland kjøttdeigen, det kvernede svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -138,7 +146,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 7
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -151,7 +169,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-1"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-3",
@@ -169,7 +197,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-2"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 10,
+            "high": 20
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "confidence": 0.9,

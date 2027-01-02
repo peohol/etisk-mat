@@ -6,15 +6,23 @@
     "noncriticalFindings": [
       {
         "category": "annet",
-        "detail": "Tørkede kidneybønner må bli gjennomkokt for å være trygge. Stegene har kokeopp og deretter småkoking under lokk i 1–2 timer til bønnene er møre, og det holder når gryten faktisk koker. Kilden sier ikke hvorfor det er viktig, og verken kilden eller stegene advarer mot å bruke lavere varme, for eksempel i saktekoker."
+        "detail": "Tørkede bønner må bli gjennomkokt for å være trygge. Stegene har bløtlegging, kokeopp og 1–2 timer under lokk til bønnene er møre, og det holder når gryten faktisk koker. Verken kilden eller stegene advarer mot lavere varme, for eksempel i saktekoker."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir 1–2 kopper ris og foretrekker kidneybønner eller svarte bønner. Skårene er regnet med den høyeste mengden ris og med kidneybønner, så en annen mengde eller sort flytter dem noe."
+        "detail": "Kilden oppgir 1–2 kopper ris, og skårene er regnet med den høyeste mengden."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ingen mengde olje. 12 g er et godkjent anslag ut fra hvor mye grønnsaker som stekes, og linjen er merket som anslått."
+        "detail": "Kilden foretrekker kidneybønner eller svarte bønner. Her er det brune bønner, som er lettere å få i Norge, og tallene gjelder dem."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ingen mengde olje. Mengden er et godkjent anslag ut fra hvor mye grønnsaker som stekes, og linjen er merket som anslått."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Salt og vann har ingen mengde og er ikke med i skårene. Den ferdige gryten har mer salt enn tallene viser. Det står i forklaringen."
       }
     ],
     "requiredActions": [],

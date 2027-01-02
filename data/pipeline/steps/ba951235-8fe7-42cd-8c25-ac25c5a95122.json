@@ -73,10 +73,17 @@
             "recipeIngredientPosition": 13
           },
           {
-            "recipeIngredientPosition": 14
+            "recipeIngredientPosition": 14,
+            "displayQuantity": 350,
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 15
+          },
+          {
+            "recipeIngredientPosition": 16,
+            "displayQuantity": 11,
+            "displayUnit": "g"
           }
         ],
         "equipment": [],
@@ -104,8 +111,9 @@
           "sleiv",
           "måleskjeer",
           "lokk til kjelen",
-          "liten kjele",
+          "boksåpner",
           "dørslag",
+          "liten kjele",
           "skje",
           "stekepanne",
           "serveringsskje"
@@ -246,7 +254,7 @@
         "id": "stek-lok",
         "order": 6,
         "kind": "cook",
-        "text": "Ha resten av olivenoljen i den samme pannen, og stek løken, paprikaen og hvitløken til de er lett brune.",
+        "text": "Ha den andre halvparten av olivenoljen i den samme pannen, og stek løken, paprikaen og hvitløken til de er lett brune.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1,
@@ -386,28 +394,24 @@
         "id": "tilbehor",
         "order": 10,
         "kind": "prep",
-        "text": "Skrell kokebananen, og skjær den i skiver. Hell væsken av de svarte bønnene i et dørslag, og ha bønnene i en liten kjele.",
+        "text": "Hell væsken av de svarte bønnene i et dørslag, og ha bønnene i en liten kjele.",
         "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 14
-          },
           {
             "recipeIngredientPosition": 15
           }
         ],
         "equipment": [
-          "kniv",
-          "skjærefjøl",
-          "liten kjele",
-          "dørslag"
+          "boksåpner",
+          "dørslag",
+          "liten kjele"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 2,
-            "high": 5
+            "low": 1,
+            "high": 3
           },
           "unattended": false,
           "flexible": true
@@ -465,17 +469,23 @@
         "id": "stek-banan",
         "order": 12,
         "kind": "cook",
-        "text": "Varm de svarte bønnene på svak varme. Stek kokebananen i en annen stekepanne så lenge.",
+        "text": "Varm de svarte bønnene på svak varme. Skrell bananen så lenge, og skjær den i skiver. Varm den siste olivenoljen i en annen stekepanne, og stek bananen raskt på begge sider, til den så vidt er gyllen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 15
           },
           {
             "recipeIngredientPosition": 14
+          },
+          {
+            "recipeIngredientPosition": 16
           }
         ],
         "equipment": [
           "liten kjele",
+          "sleiv",
+          "kniv",
+          "skjærefjøl",
           "stekepanne",
           "stekespade"
         ],
@@ -486,8 +496,8 @@
         ],
         "flow": {
           "activeMinutes": {
-            "low": 5,
-            "high": 10
+            "low": 6,
+            "high": 11
           },
           "unattended": false,
           "flexible": false
@@ -497,7 +507,7 @@
         "id": "server",
         "order": 13,
         "kind": "serve",
-        "text": "Server picadilloen over risen, med kokebananen og de svarte bønnene ved siden av.",
+        "text": "Server picadilloen over risen, med bananen og de svarte bønnene ved siden av.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0

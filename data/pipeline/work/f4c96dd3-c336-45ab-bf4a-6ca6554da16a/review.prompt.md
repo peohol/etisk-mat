@@ -70,9 +70,9 @@ Bønnegryte med paprika og ris (6 porsjoner, 15 ulike ingredienser).
 Kilde: Cookbook:Beans and Rice (src-wikibooks-cookbook).
 
 Skårer:
-### health = 90.5/100 (confidence 58 %, health-recipe@1.3.0)
+### health = 89.5/100 (confidence 58 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 30.5, vekt 35 %); Uheldig næringsbelastning (bidrag 34.0, vekt 35 %); Makroprofil/forholdstall (bidrag 18.2, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.8, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 30.5, vekt 35 %); Uheldig næringsbelastning (bidrag 33.6, vekt 35 %); Makroprofil/forholdstall (bidrag 17.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.8, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Vann. | Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 63.9/100 (confidence 70 %, environment-recipe@1.1.0)
@@ -85,17 +85,17 @@ Skårer:
   Delskårer: Plantebasert rett (bidrag 100.0, vekt 100 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Vann. | Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.
 
-### ethics = 83.0/100 (confidence 66 %, ethics-recipe@2.0.0)
+### ethics = 82.7/100 (confidence 66 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 90.5, vekt 30 %); Miljø (rett) (bidrag 63.9, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 89.5, vekt 30 %); Miljø (rett) (bidrag 63.9, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Vann. | Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
 Forklaring (kort): Gryten er helt plantebasert og får full skår for dyrevelferd. Den kommer godt ut på helse og etikk, og middels ut på miljø. Tallene er litt usikre, blant annet fordi saltet og vannet ikke har noen mengde i oppskriften.
-Forklaring (teknisk): Helse omtrent 91 av 100 (sikkerhet 58 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 64 av 100 (sikkerhet 70 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 69 %, welfare-recipe@2.1.0) er en faktisk vurdert 100, fordi retten er helt plantebasert. Etikk omtrent 83 av 100 (sikkerhet 66 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt, pepper og vann har ingen mengde i oppskriften og er ikke med i skårene. Hele krydder som tas ut før servering, er heller ikke med: laurbærblad.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt, pepper og vann er ikke med i skårene, fordi oppskriften ikke oppgir mengde.
+Forklaring (teknisk): Helse omtrent 90 av 100 (sikkerhet 58 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 64 av 100 (sikkerhet 70 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 69 %, welfare-recipe@2.1.0) er en faktisk vurdert 100, fordi retten er helt plantebasert. Etikk omtrent 83 av 100 (sikkerhet 66 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt, pepper og vann har ingen mengde i oppskriften og er ikke med i skårene. Hele krydder som tas ut før servering, er ikke med: laurbærblad.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt, pepper og vann er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Laurbærblad tas ut før servering og er ikke med i skårene.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Kidneybønner (eller svarte bønner) ← «1 package (16 oz) dry beans (kidney or black beans preferred)»
+[0] Brune bønner ← «448 g brune bønner, tørket» [koblingen er kontrollert]
 [1] Løk ← «1 onion, chopped»
 [2] Paprika, grønn ← «1 green bell pepper, chopped»
 [3] Stangselleri ← «1 celery stalk, sliced thin»
@@ -111,6 +111,9 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [13] Vann (så det dekker alt i gryten) ← «enough water to cover all ingredients»
 [14] Ris ← «1–2 cups rice»
 [15] Vann (dobbelt så mye som risen) ← «twice as much water»
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «1 package (16 oz) dry beans (kidney or black beans preferred)» er byttet med 448 g brune bønner, tørket. Tørre kidneybønner finnes nesten bare i spesialbutikker. Tørre brune bønner er vanlige i Norge og kokes på samme måte.
 
 Fremgangsmåten slik leseren ser den:
 1. Ha bønnene i en stor bolle med rikelig med vann, og la dem ligge over natten. Har du ikke tid til det, kan du koke dem opp i vann i en gryte og la dem stå i 1 time.

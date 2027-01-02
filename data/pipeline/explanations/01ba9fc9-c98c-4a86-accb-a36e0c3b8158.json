@@ -2,17 +2,15 @@
   "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Timatim fitfit er en kald tomatsalat med løk, jalapeño og en dressing av olivenolje, sitronsaft, dijonsennep og honning. Den får omtrent 74 av 100 for helse, 73 for miljø, 97 for dyrevelferd og 81 for etikk samlet. Honningen er den eneste ingrediensen fra dyr, og den er bare en liten del av retten. Vi mangler egne velferdstall for honning og har lånt et tall fra andre husdyr, så dyrevelferdstallet er svært usikkert. Helse og miljø er middels sikre. Salt og koriander har ingen oppgitt mengde og er ikke med i tallene.",
-    "technicalText": "Salt (etter smak) og koriander (til pynt) er uten mengde og inngår ikke. Helse (health-recipe@1.3.0): ca. 74, sikkerhet 66 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 18 (vekt 35 %), uheldig næringsbelastning 34 (vekt 35 %), makroprofil/forholdstall 14 (vekt 20 %), kostråd-samsvar (matgruppe) 8,6 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 73, sikkerhet 63 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 20 (vekt 28 %), arealbeslag 13 (vekt 17 %), pesticid- og økotoksisk belastning 8,9 (vekt 11 %), vannbruk 4,6 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 9,4 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 97, sikkerhet 14 %. Honning står for ca. 6 % av kaloriene. Skåren for honning er lånt: 58, medianen av verpehøne, melkeku, sau og geit. Dijonsennep mangler kaloridata og er holdt utenfor nevneren. Med lavest mulig velferd for ingrediensene som mangler data, faller dyrevelferdsskåren med ca. 11 % og etikkskåren med ca. 4 % (grense 5 %). Etikk (ethics-recipe@2.0.0): ca. 81, sikkerhet 37 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
+    "shortText": "Salaten kommer godt ut på helse, miljø, dyrevelferd og etikk. Honningen er den eneste ingrediensen fra dyr, og den er bare en liten del av retten. Tallet for dyrevelferd er svært usikkert.",
+    "technicalText": "Helse omtrent 71 av 100 (sikkerhet 66 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 71 av 100 (sikkerhet 62 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 97 av 100 (sikkerhet 14 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 7 % av kaloriene: honning 7 %. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 12 % og etikken med omtrent 4 %. Etikk omtrent 79 av 100 (sikkerhet 37 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og koriander har ingen mengde i oppskriften og er ikke med i skårene.",
     "caveats": [
-      "Skåren for honning er lånt fra andre husdyr, fordi vi mangler velferdsdata for honning. Den er derfor svært usikker.",
-      "Salt og koriander har ingen oppgitt mengde og er ikke med i skårene.",
+      "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+      "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.",
       "Honning og jalapeño er valgfrie i oppskriften, men er regnet med i skårene.",
-      "Flere ingredienser er oppgitt i antall, ikke vekt. De er regnet med vanlig vekt per stykk, som er et anslag.",
-      "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
-      "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
-      "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
-      "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
+      "Salt og koriander er ikke med i skårene, fordi oppskriften ikke oppgir mengde.",
+      "Dijonsennep mangler kaloridata og er holdt utenfor dyrevelferdsskåren. Det senker sikkerheten.",
+      "Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag."
     ]
   }
 }

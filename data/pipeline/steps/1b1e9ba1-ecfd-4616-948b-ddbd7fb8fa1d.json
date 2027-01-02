@@ -344,7 +344,7 @@
         "id": "tilsett-bonner",
         "order": 8,
         "kind": "cook",
-        "text": "Tilsett bønnene, maisen og melassen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
+        "text": "Tilsett bønnene, maisen og sirupen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0

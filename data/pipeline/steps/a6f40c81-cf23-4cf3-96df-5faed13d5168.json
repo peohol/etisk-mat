@@ -89,7 +89,8 @@
           "kjøkkenvekt",
           "sleiv",
           "stavmikser",
-          "skåler"
+          "skåler",
+          "serveringsskje"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -98,7 +99,7 @@
       {
         "id": "s-0",
         "order": 2,
-        "kind": "prep",
+        "kind": "wait",
         "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
         "ingredientRefs": [
           {
@@ -114,7 +115,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
@@ -132,7 +141,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -152,7 +171,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 8
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-3",
@@ -171,7 +198,18 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0",
+          "s-2"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-4",
@@ -191,7 +229,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-3"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-5",
@@ -209,7 +257,18 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-1",
+          "s-4"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-6",
@@ -233,7 +292,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 15
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-7",
@@ -266,7 +333,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-8",
@@ -281,7 +356,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-7"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-9",
@@ -313,11 +398,24 @@
         ],
         "equipment": [
           "skåler",
+          "serveringsskje",
           "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-5",
+          "s-6",
+          "s-8"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "confidence": 0.9,

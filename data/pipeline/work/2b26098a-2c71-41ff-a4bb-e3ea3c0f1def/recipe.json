@@ -87,13 +87,15 @@
     {
       "ingredientId": "ing-chiliflak",
       "displayQuantity": 1,
-      "displayUnit": "ss",
-      "canonicalQuantity": 15,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
       "canonicalUnit": "ml",
+      "note": "mer etter smak",
       "optional": false,
       "sourceLines": [
-        "1 Tbsp crushed red pepper flakes"
-      ]
+        "1 ts chiliflak, mer etter smak"
+      ],
+      "confirmedIngredientId": "ing-chiliflak"
     },
     {
       "ingredientId": "ing-ingefaer",
@@ -111,13 +113,15 @@
     {
       "ingredientId": "ing-mvt-pepper",
       "displayQuantity": 1,
-      "displayUnit": "ss",
-      "canonicalQuantity": 15,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
       "canonicalUnit": "ml",
+      "note": "mer etter smak",
       "optional": false,
       "sourceLines": [
-        "1 Tbsp black pepper"
-      ]
+        "1 ts pepper, mer etter smak"
+      ],
+      "confirmedIngredientId": "ing-mvt-pepper"
     },
     {
       "ingredientId": "ing-torsk",
@@ -165,6 +169,43 @@
   "removedIngredientIds": [
     "ing-mvt-rapsolje"
   ],
+  "adaptation": {
+    "sourceTitle": "Coconut Crusted Baked Cod",
+    "changes": [
+      {
+        "sourceLines": [
+          "1 Tbsp crushed red pepper flakes"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-chiliflak",
+            "name": "chiliflak",
+            "quantity": 1,
+            "unit": "ts",
+            "note": "mer etter smak"
+          }
+        ],
+        "reason": "1 ss chiliflak på 420 g fisk blir svært sterkt for de fleste."
+      },
+      {
+        "sourceLines": [
+          "1 Tbsp black pepper"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "name": "pepper",
+            "quantity": 1,
+            "unit": "ts",
+            "note": "mer etter smak"
+          }
+        ],
+        "reason": "1 ss pepper på 420 g fisk blir svært sterkt, særlig sammen med chilien."
+      }
+    ]
+  },
   "equipment": [
     "kniv",
     "skjærefjøl",
@@ -175,25 +216,17 @@
     "ildfast form",
     "stekepanne"
   ],
-  "preparationSteps": [
-    "Finhakk ingefæren, og hakk mynten.",
-    "Rist kokosflakene lett."
-  ],
-  "cookingSteps": [
-    "Bland kokosmelk, soyasaus, sesamolje, chiliflak, ingefær og svart pepper i en bolle.",
-    "Legg torsken i marinaden, og la den ligge i 15 minutter.",
-    "Smør en ildfast form med matolje, og legg torskefiletene i formen.",
-    "Stek torsken på 180 °C i 15 minutter, eller til den flaker seg lett.",
-    "Dryss kokosflak og mynte over torsken før servering."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Finhakk ingefæren, og hakk mynten.",
-    "Rist kokosflakene lett.",
-    "Bland kokosmelk, soyasaus, sesamolje, chiliflak, ingefær og svart pepper i en bolle.",
-    "Legg torsken i marinaden, og la den ligge i 15 minutter.",
-    "Smør en ildfast form med matolje, og legg torskefiletene i formen.",
-    "Stek torsken på 180 °C i 15 minutter, eller til den flaker seg lett.",
-    "Dryss kokosflak og mynte over torsken før servering."
+    "Finhakk ingefæren, og ha den i en stor bolle. Rør inn kokosmelk, soyasaus, sesamolje, chiliflak og pepper.",
+    "Vend torsken i marinaden, og la den ligge i 15 minutter. Vask hendene.",
+    "Sett ovnen på 180 °C.",
+    "Smør en ildfast form.",
+    "Legg torskefiletene i formen, og stek dem i ovnen i 15 minutter, eller til fisken flaker seg lett.",
+    "Hakk mynten mens torsken er i ovnen.",
+    "Rist kokosflakene lett i en tørr stekepanne. Følg med, og ta dem ut av pannen når de har fått litt farge.",
+    "Dryss kokosflakene og mynten over torsken, og server."
   ],
   "structuredSteps": [
     {
@@ -220,7 +253,7 @@
         {
           "recipeIngredientPosition": 3,
           "displayQuantity": 1,
-          "displayUnit": "ss"
+          "displayUnit": "ts"
         },
         {
           "recipeIngredientPosition": 4,
@@ -230,7 +263,7 @@
         {
           "recipeIngredientPosition": 5,
           "displayQuantity": 1,
-          "displayUnit": "ss"
+          "displayUnit": "ts"
         },
         {
           "recipeIngredientPosition": 6,
@@ -547,18 +580,18 @@
       "subjectId": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 67.46807285133562,
-      "confidence": 0.8493031769069165,
+      "value": 64.33734022275799,
+      "confidence": 0.8492752270881709,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2027-01-01T22:37:37.456Z",
+      "computedAt": "2027-01-02T14:24:52.897Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 20.275917448884844,
-            "value": 57.931192711099555,
+            "contribution": 18.091642144827137,
+            "value": 51.690406128077534,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-ff7872a192c1-g-fiber",
@@ -705,12 +738,12 @@
               "ev-mvt-06-259-µg-selenium",
               "ev-mvt-db-aa650b23831c-µg-selenium"
             ],
-            "note": "Delskår 57.9/100 (rettens profil per 100 g: fiber 1.2889544171279874 g/100 g → 21.5/100; fiber 0.96 g/100 kcal → 32.0/100; protein 9.93 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 78.3/100); renormalisert andel 35 %"
+            "note": "Delskår 51.7/100 (rettens profil per 100 g: fiber 0.7822326802210533 g/100 g → 13.0/100; fiber 0.60 g/100 kcal → 20.0/100; protein 10.27 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 73.7/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 28.096931045011125,
-            "value": 80.27694584288894,
+            "contribution": 28.0779854990288,
+            "value": 80.22281571151086,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-ff7872a192c1-g-salt",
@@ -750,12 +783,12 @@
               "ev-mvt-06-259-kcal",
               "ev-mvt-db-aa650b23831c-kcal"
             ],
-            "note": "Delskår 80.3/100 (rettens profil per 100 g: salt 0.6329765002561962 g/100 g → −19.0, salt 1.26 g/porsjon → −37.8; mettet fett 4.571125656817336 g/100 g → −45.7; tilsatt sukker 0 g/100 g → −0.0; energitetthet 134.34540805561969 kcal/100 g → 98.6/100); renormalisert andel 35 %"
+            "note": "Delskår 80.2/100 (rettens profil per 100 g: salt 0.6439056524458386 g/100 g → −19.3, salt 1.26 g/porsjon → −37.7; mettet fett 4.616671793136681 g/100 g → −46.2; tilsatt sukker 0 g/100 g → −0.0; energitetthet 130.41536198004775 kcal/100 g → 99.2/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 11.633729174937356,
-            "value": 58.168645874686774,
+            "contribution": 10.65574227141639,
+            "value": 53.278711357081946,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-db-ff7872a192c1-g-carbohydrate",
@@ -804,15 +837,15 @@
               "ev-mvt-06-259-g-saturated-fat",
               "ev-mvt-db-aa650b23831c-g-saturated-fat"
             ],
-            "note": "Delskår 58.2/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 63.8 % → 100.0; sukker/karbo 50.4 % → 49.6); fettkvalitet (mettet/totalt fett 58.5 % → 41.5/100)); renormalisert andel 20 %"
+            "note": "Delskår 53.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 57.4 % → 100.0; sukker/karbo 68.0 % → 32.0); fettkvalitet (mettet/totalt fett 59.4 % → 40.6/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.461495182502285,
-            "value": 74.61495182502284,
+            "contribution": 7.5119703074856705,
+            "value": 75.1197030748567,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 74.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 74.6/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 75.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 75.1/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -1057,10 +1090,10 @@
       "dimension": "environment",
       "basis": "per_100g",
       "value": 64.22545536257792,
-      "confidence": 0.28685727670803307,
+      "confidence": 0.29273953761886395,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2027-01-01T22:37:37.456Z",
+      "computedAt": "2027-01-02T14:24:52.897Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -1195,29 +1228,29 @@
       "subjectId": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 76.33672789867325,
+      "value": 75.20972555549477,
       "confidence": 0.19999999999999998,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2027-01-01T22:37:37.456Z",
+      "computedAt": "2027-01-02T14:24:52.897Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 41.4 % av kaloriene og trekker skåren til 76.3/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 43.5 % av kaloriene og trekker skåren til 75.2/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.5864431580142736,
+            "contribution": 0.565244787821571,
             "value": 100,
-            "weight": 0.586443,
+            "weight": 0.565245,
             "evidenceIds": [],
-            "note": "kaloriandel 58.6 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 56.5 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Torsk",
-            "contribution": 0.28726576318702246,
+            "contribution": 0.30199062171550956,
             "value": 48.25,
-            "weight": 0.413557,
+            "weight": 0.434755,
             "evidenceIds": [],
-            "note": "kaloriandel 41.4 % × √(velferd 48.3/100) = 0.2873 (welfare@1.0.0, confidence 0.20)"
+            "note": "kaloriandel 43.5 % × √(velferd 48.3/100) = 0.3020 (welfare@1.0.0, confidence 0.20)"
           }
         ],
         "evidenceIds": [
@@ -1242,21 +1275,21 @@
       "subjectId": "recipe-ovnsbakt-torsk-med-kokos-ingefaer-og-mynte",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 69.24425514287113,
-      "confidence": 0.3501566494249934,
+      "value": 67.90978404966063,
+      "confidence": 0.35264970039041443,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2027-01-01T22:37:37.456Z",
+      "computedAt": "2027-01-02T14:24:52.897Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 67.46807285133562,
-            "value": 67.46807285133562,
+            "contribution": 64.33734022275799,
+            "value": 64.33734022275799,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "67.5/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "64.3/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
@@ -1268,11 +1301,11 @@
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 76.33672789867325,
-            "value": 76.33672789867325,
+            "contribution": 75.20972555549477,
+            "value": 75.20972555549477,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "76.3/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "75.2/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
@@ -1302,5 +1335,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2027-01-01T18:50:32.756Z",
-  "updatedAt": "2027-01-01T22:37:57.335Z"
+  "updatedAt": "2027-01-02T14:33:43.021Z"
 }

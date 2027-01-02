@@ -26,7 +26,7 @@
     {
       "id": "kok",
       "kind": "cook",
-      "text": "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter.",
+      "text": "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter. De skal være helt møre og lette å mose.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -206,7 +206,7 @@
     {
       "id": "deig",
       "kind": "combine",
-      "text": "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+      "text": "Rør inn eggene og omtrent 60 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 10

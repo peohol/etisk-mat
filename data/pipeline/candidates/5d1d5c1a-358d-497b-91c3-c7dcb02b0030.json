@@ -1,6 +1,6 @@
 {
   "id": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tadka_Dhal_(Spiced_Lentil_Curry)_II",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:tadka_dhal_(spiced_lentil_curry)_ii",
@@ -12,9 +12,13 @@
     "run-1798899195007-03456e21-ba1a-4389-8b02-4b648afcc4aa",
     "run-1798899268210-a6d718b0-8409-44ae-8e12-9fa1b0163124",
     "run-1798899304312-ab52b5a4-1d4b-4536-bbed-95351c28cb84",
-    "run-1798899317814-4e004512-741e-434a-a074-2bd09d877a1e"
+    "run-1798899317814-4e004512-741e-434a-a074-2bd09d877a1e",
+    "0e6570be-256f-45b4-af80-3c2902fb9053",
+    "f3c6e870-e614-4eeb-9200-0b0b8a8d88bd",
+    "run-1798900010402-735d729b-3a69-4b87-ba79-dcd16d8a8247",
+    "run-1798900131621-173a9a73-c15e-4f82-96fa-7a83e7f2dd17",
+    "run-1798900414907-e3af4448-4d3e-44bd-b557-a173fd5875b8"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Sennepsfrø mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-02T14:12:31.422Z",
-  "statusChangedAt": "2027-01-02T14:15:23.420Z"
+  "statusChangedAt": "2027-01-02T14:33:35.295Z"
 }

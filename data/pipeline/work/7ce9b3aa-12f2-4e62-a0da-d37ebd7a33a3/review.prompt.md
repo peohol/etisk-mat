@@ -64,15 +64,15 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Brun ris med kalkunkjøttdeig og tomat (3 porsjoner, 7 ulike ingredienser).
+Brun ris med kyllingkjøttdeig og tomat (3 porsjoner, 7 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Brown Rice with Ground Turkey (src-wikibooks-cookbook).
 
 Skårer:
-### health = 71.8/100 (confidence 63 %, health-recipe@1.3.0)
+### health = 69.9/100 (confidence 69 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 17.6, vekt 35 %); Uheldig næringsbelastning (bidrag 32.5, vekt 35 %); Makroprofil/forholdstall (bidrag 15.2, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 17.1, vekt 35 %); Uheldig næringsbelastning (bidrag 31.6, vekt 35 %); Makroprofil/forholdstall (bidrag 14.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 51.2/100 (confidence 67 %, environment-recipe@1.1.0)
@@ -80,37 +80,42 @@ Skårer:
   Delskårer: Klimagassutslipp (bidrag 11.7, vekt 28 %); Arealbeslag (bidrag 8.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.4, vekt 11 %); Vannbruk (bidrag 4.0, vekt 11 %); Biodiversitet og avskoging (bidrag 14.7, vekt 22 %); Eutrofiering og forsuring (bidrag 7.0, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 74.6/100 (confidence 26 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 41.4 % av kaloriene og trekker skåren til 74.6/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 59 %); Kalkunkjøttdeig (bidrag 0.3, vekt 41 %)
+### welfare = 72.2/100 (confidence 26 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 47.3 % av kaloriene og trekker skåren til 72.2/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.5, vekt 53 %); Kyllingkjøttdeig (bidrag 0.3, vekt 47 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver.
 
-### ethics = 64.7/100 (confidence 47 %, ethics-recipe@2.0.0)
+### ethics = 63.4/100 (confidence 49 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 71.8, vekt 30 %); Miljø (rett) (bidrag 51.2, vekt 35 %); Dyrevelferd (rett) (bidrag 74.6, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 69.9, vekt 30 %); Miljø (rett) (bidrag 51.2, vekt 35 %); Dyrevelferd (rett) (bidrag 72.2, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Hvitløkspulver.
 
-Forklaring (kort): Retten kommer ganske godt ut på helse, dyrevelferd og etikk, og midt på treet på miljø. Tallet for dyrevelferd er svært usikkert.
-Forklaring (teknisk): Helse omtrent 72 av 100 (sikkerhet 63 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 51 av 100 (sikkerhet 67 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 75 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der animalske ingredienser (kalkunkjøttdeig) står for omtrent 41 % av kaloriene. Etikk omtrent 65 av 100 (sikkerhet 47 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Hvitløkspulver har ingen mengde i oppskriften og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Skåren for dyrevelferd har lav sikkerhet. | Mengden olje til steking er anslått, fordi kilden ikke oppgir den. | Hvitløkspulver er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.
+Forklaring (kort): Retten kommer godt ut på helse og dyrevelferd, og middels ut på miljø og etikk. Kyllingkjøttdeigen er den eneste ingrediensen fra dyr. Tallet for dyrevelferd er usikkert.
+Forklaring (teknisk): Helse omtrent 70 av 100 (sikkerhet 69 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 51 av 100 (sikkerhet 67 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 72 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 47 % av kaloriene: kyllingkjøttdeig 47 %. Etikk omtrent 63 av 100 (sikkerhet 49 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Hvitløkspulver har ingen mengde i oppskriften og er ikke med i skårene.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Mengden olje til steking er anslått, fordi kilden ikke oppgir den. | Hvitløkspulver er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Naturris ← «2 cups cooked brown rice»
-[1] Kalkunkjøttdeig (ekstra mager, av kalkunbryst) ← «20 ounces of extra lean ground turkey breast»
-[2] Hermetiske tomater (1 boks, med grønn chili) ← «1 can (12 ounces) diced tomatoes with green chiles»
+[1] Kyllingkjøttdeig ← «560 g kyllingkjøttdeig» [koblingen er kontrollert]
+[2] Hermetiske tomater (1 boks, gjerne med chili) ← «336 g hermetiske tomater, hermetisert, i terninger, 1 boks, gjerne med chili» [koblingen er kontrollert]
 [3] Rapsolje ← «1 ounce vegetable oil»
 [4] Teriyakisaus ← «1 tablespoon teriyaki sauce»
 [5] Hvitløkspulver (etter smak, gjerne med sitronpepper eller annet krydder) ← «Seasonings to taste (e.g. garlic powder, lemon pepper, allspice, etc.)»
 [6] Rapsolje (anslått mengde; til steking av kjøttdeigen) ← «cooking spray» [koblingen er kontrollert]
 [7] Allehånde (eller annet krydder) ← «1 teaspoon allspice and/or other seasonings»
 
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- Kilden kaller retten «Brown Rice with Ground Turkey». Kalkunkjøttdeigen er byttet med kyllingkjøttdeig.
+- «20 ounces of extra lean ground turkey breast» er byttet med 560 g kyllingkjøttdeig. Kalkunkjøttdeig er vanskelig å få tak i i Norge. Kyllingkjøttdeig ligner mest og brukes på samme måte.
+- «1 can (12 ounces) diced tomatoes with green chiles» er byttet med 336 g hermetiske tomater, hermetisert, i terninger, 1 boks, gjerne med chili. Tomater med grønn chili på boks er en amerikansk vare. Vanlige hakkede tomater virker like godt, og finnes også med chili.
+
 Fremgangsmåten slik leseren ser den:
 1. Åpne boksen med tomater.
 2. Har du ikke ferdigkokt naturris, koker du den først, etter anvisningen på pakken.
-3. Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kalkunkjøttdeigen, og smuldre den mens den steker.
-4. Rør tomatene inn i kjøttdeigen, og stek videre til kalkunen er gjennomstekt. Ta pannen av varmen.
+3. Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kyllingkjøttdeigen, og smuldre den mens den steker.
+4. Rør tomatene inn i kjøttdeigen, og stek videre til kyllingkjøttdeigen er gjennomstekt. Ta pannen av varmen.
 5. Ha rapsoljen og allehånden i en wok eller en dyp stekepanne. Tilsett risen mens pannen langsomt blir varm, og pass på, for varm olje kan sprute. Rør til risen er jevnt varm.
-6. Rør teriyakisausen jevnt inn i risen. Tilsett kalkunen med tomatene, bland godt, og server.
+6. Rør teriyakisausen jevnt inn i risen. Tilsett kyllingkjøttdeigen med tomatene, bland godt, og server.
 Utstyrsoversikten: boksåpner, kjele, målebeger, stekepanne, stekespade, wok eller dyp stekepanne, måleskjeer.
 
 Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):

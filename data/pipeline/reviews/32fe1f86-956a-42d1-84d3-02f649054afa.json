@@ -6,19 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren har bare 29 % sikkerhet, selv om svinenakken står for mesteparten av kaloriene. Tallet er et grovt anslag."
-      },
-      {
-        "category": "enhetskonvertering",
-        "detail": "Kilden oppgir 2–3 pund svinenakke, og skårene er regnet med det høyeste tallet. Med den minste mengden blir både salt og miljøbelastning lavere."
+        "detail": "Miljøskåren (43) har bare 25 % sikkerhet, og dyrevelferden bare 26 %. Begge er grove anslag. Det står i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Salt per porsjon er regnet til over 4 g, fordi alt saltet i den røkte svinenakken teller. Noe av det går ut i kokevannet, som bare brukes til å spe suppen."
+        "detail": "De 12 porsjonene er kildens tall og ble vurdert med svinenakken, som var både fetere og mer. Med bayonneskinke er én porsjon omtrent 230 kcal mot omtrent 410 før, så suppen trenger brød ved siden av for å bli et måltid."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Saltet er regnet til omtrent 1,7 g per porsjon, nesten alt fra skinken. Bayonneskinke varierer i saltinnhold, og ekstra salt etter smak er ikke med."
       },
       {
         "category": "annet",
-        "detail": "Kilden oppgir koketiden som 40 minutter per pund. Steget sier drøyt 40 minutter per halve kilo, som er det samme i norske mål."
+        "detail": "Kilden oppgir ingen koketid for ertene, så steget sier bare at de skal være myke. Kilden oppgir to timer i alt etter bløtleggingen."
       }
     ],
     "requiredActions": [],
@@ -28,7 +28,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.2625 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.25436443361363414 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

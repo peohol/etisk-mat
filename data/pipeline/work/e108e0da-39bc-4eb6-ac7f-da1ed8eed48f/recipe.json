@@ -2,7 +2,7 @@
   "id": "recipe-linser-og-brun-ris-med-spisskummen",
   "title": "Linser og brun ris med spisskummen",
   "slug": "linser-og-brun-ris-med-spisskummen",
-  "description": "Libanesisk gryte der brune linser og brun ris kokes sammen med stekt løk og spisskummen.",
+  "description": "Libanesisk gryte der grønne linser og brun ris kokes sammen med stekt løk og spisskummen.",
   "servings": 2,
   "servingsNotInSource": true,
   "servingsEstimateApproved": true,
@@ -32,7 +32,7 @@
   },
   "ingredients": [
     {
-      "ingredientId": "ing-brune-linser",
+      "ingredientId": "ing-gronne-linser",
       "displayQuantity": 119,
       "displayUnit": "ml",
       "canonicalQuantity": 119,
@@ -41,8 +41,9 @@
       "optional": false,
       "condition": "tørket",
       "sourceLines": [
-        "½ cup brown lentils, soaked an hour or more"
-      ]
+        "119 ml grønne linser, tørket, bløtlagt i minst en time"
+      ],
+      "confirmedIngredientId": "ing-gronne-linser"
     },
     {
       "ingredientId": "ing-mvt-lok",
@@ -109,7 +110,10 @@
       "optional": false,
       "sourceLines": [
         "3 cups water"
-      ]
+      ],
+      "cookingWater": {
+        "use": "unclear"
+      }
     },
     {
       "ingredientId": "ing-mvt-spisskummen",
@@ -181,6 +185,28 @@
       ]
     }
   ],
+  "adaptation": {
+    "sourceTitle": "Lentils and Rice (Mjeddrah)",
+    "changes": [
+      {
+        "sourceLines": [
+          "½ cup brown lentils, soaked an hour or more"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-gronne-linser",
+            "name": "grønne linser",
+            "quantity": 119,
+            "unit": "ml",
+            "condition": "tørket",
+            "note": "bløtlagt i minst en time"
+          }
+        ],
+        "reason": "Tørre brune linser finnes nesten bare i spesialbutikker. Grønne linser er lettere å få tak i og brukes på samme måte."
+      }
+    ]
+  },
   "equipment": [
     "2 boller",
     "målebeger",
@@ -197,23 +223,19 @@
     "2 dype tallerkener",
     "øse"
   ],
-  "preparationSteps": [
-    "Se over linsene, og plukk bort småstein. Bløtlegg dem, og hell av vannet før koking.",
-    "Skyll risen. Skjær løken i skiver, og hakk gulroten, stangsellerien og hvitløken hvis du bruker dem."
-  ],
-  "cookingSteps": [
-    "Stek løken, gulroten og stangsellerien i olivenoljen i en gryte i et minutt eller to. Stek gjerne risen med en kort stund, men pass på at den ikke brenner seg.",
-    "Ha i linsene, vannet, spisskummenen, hvitløken, chilien, kanelstangen og kardemommen, og kok opp.",
-    "La gryten småkoke under lokk i 40 minutter til 1 time, til risen og linsene er møre. Se til den av og til, og spe med vann ved behov. Den skal ha litt væske igjen, men ikke være tynn som en suppe.",
-    "Smak til med salt og pepper."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Se over linsene, og plukk bort småstein. Bløtlegg dem, og hell av vannet før koking.",
-    "Skyll risen. Skjær løken i skiver, og hakk gulroten, stangsellerien og hvitløken hvis du bruker dem.",
-    "Stek løken, gulroten og stangsellerien i olivenoljen i en gryte i et minutt eller to. Stek gjerne risen med en kort stund, men pass på at den ikke brenner seg.",
-    "Ha i linsene, vannet, spisskummenen, hvitløken, chilien, kanelstangen og kardemommen, og kok opp.",
-    "La gryten småkoke under lokk i 40 minutter til 1 time, til risen og linsene er møre. Se til den av og til, og spe med vann ved behov. Den skal ha litt væske igjen, men ikke være tynn som en suppe.",
-    "Smak til med salt og pepper."
+    "Se over linsene, og plukk bort småstein. Legg dem i en bolle med rikelig vann, og la dem ligge i minst en time.",
+    "Skyll risen i en finmasket sil, og la den renne av.",
+    "Skjær løken i skiver, og hakk eventuelt gulrot og stangselleri. Ha alt i en annen bolle.",
+    "Finhakk hvitløken hvis du bruker den, og ha den i en liten skål. Ha i spisskummen og eventuelt chili, kanelstang og kardemomme.",
+    "Hell linsene i et dørslag, og la dem renne av. Mål opp vannet til gryten i et målebeger.",
+    "Varm olivenoljen i en stor gryte. Stek løken og eventuell gulrot og stangselleri i et minutt eller to.",
+    "Rør inn risen. Stek den gjerne med en kort stund, men pass på at den ikke brenner seg.",
+    "Tilsett linsene, hvitløken, krydderet og vannet, og kok opp.",
+    "Legg på lokk, og la gryten småkoke i 40 minutter til 1 time, til risen og linsene er møre. Se til den av og til, og spe med litt vann hvis den blir tørr. Den skal ha litt væske igjen, men ikke være tynn som en suppe.",
+    "Ta ut kanelstangen og kardemommen hvis du brukte dem. Smak til med salt og pepper, og server."
   ],
   "structuredSteps": [
     {
@@ -1277,5 +1299,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:31:28.164Z",
-  "updatedAt": "2027-01-01T23:28:38.759Z"
+  "updatedAt": "2027-01-02T14:28:57.054Z"
 }

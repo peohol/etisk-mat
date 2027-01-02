@@ -4,11 +4,15 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et godkjent anslag ut fra mengden linser og ris, og tall per porsjon avhenger av det."
+      "detail": "Vannet er ikke med i skårene, fordi koden ikke vet om det helles av. Stegene viser at bløtleggingsvannet helles av, mens de 3 koppene med kokevann blir i gryten. Linjen bør avklares, for det påvirker tall per 100 g og sikkerheten for helse (30 %)."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Sju av fjorten ingredienser har ingen mengde og er ikke med i skårene. De fleste er krydder eller litt grønnsaker, og det står i forklaringen og forbeholdene."
+      "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et godkjent anslag ut fra mengden linser og ris."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sju ingredienser har ingen mengde og er ikke med i skårene. De fleste er krydder eller litt grønnsaker."
     },
     {
       "category": "skjult_usikkerhet",

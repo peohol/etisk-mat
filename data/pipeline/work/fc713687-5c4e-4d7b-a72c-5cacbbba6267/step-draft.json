@@ -2,26 +2,10 @@
   "recipeId": "recipe-frikadeller-av-kalv-og-svin",
   "steps": [
     "Finhakk løken og eventuelt hvitløken.",
-    "Bland kalvekjøttet, svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
+    "Bland kjøttdeigen, det kvernede svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
     "Form farsen til små, flate kaker, og legg dem på et fat.",
     "Stek kakene i rikelig med smør i en varm stekepanne til de er gjennomstekt."
   ],
-  "lines": [
-    {
-      "ingredientId": "ing-brodsmuler",
-      "note": null
-    },
-    {
-      "ingredientId": "ing-mvt-persille",
-      "form": null,
-      "condition": "tørket"
-    }
-  ],
-  "restore": [
-    {
-      "ingredientId": "ing-mvt-hvitlok",
-      "sourceLine": "Minced garlic (optional)",
-      "form": "finhakket"
-    }
-  ]
+  "lines": [],
+  "restore": []
 }
