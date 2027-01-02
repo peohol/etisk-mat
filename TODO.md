@@ -32,6 +32,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] En ny oppskrift kan erstatte en bestemt gammel, uten hull i utvalget.
   - [x] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen ([runbook](docs/runbooks/tilgjengelighet.md)).
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
+  - [x] Vekter fra USDA gjelder også når varen bare låner næring ([#1175](https://github.com/peohol/etisk-mat/issues/1175)),
+        og alle ferske urter kan få klimatall etter regelen ([#1176](https://github.com/peohol/etisk-mat/issues/1176)).
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
   - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Oppskriftene er lest inn. Gjenstår: porsjoner, ny kjøring og «Gjør synlig».
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
