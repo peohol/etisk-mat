@@ -60,11 +60,11 @@ describe("oppskrift, skåring og handleliste bruker redaktørens navn og kategor
     expect(scoreValues(after)).toEqual(scoreValues(before));
     expect(after.dietChips).toEqual(before.dietChips);
 
-    const soup = viewWith("gronnsaksuppe", [
+    const soup = viewWith("linsesuppe-med-bygg-og-tomat", [
       { ingredientId: "ing-mvt-smor", category: "fett_olje" },
     ]);
     expect(recipeAllergens(soup)).toContain("melk");
     expect(soup.dietChips.map((chip) => chip.label)).not.toContain("Vegansk");
-    expect(scoreValues(soup)).toEqual(scoreValues(viewWith("gronnsaksuppe")));
+    expect(scoreValues(soup)).toEqual(scoreValues(viewWith("linsesuppe-med-bygg-og-tomat")));
   });
 });

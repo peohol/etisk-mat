@@ -131,9 +131,12 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   }
 }
 
-for (const { changes = [] } of readJsonDir(path.join(pipelineDir, "adaptations"))) {
+// Samme utvalg som `loadPipelineCorpus`.
+const adaptations = readJsonDir(path.join(pipelineDir, "adaptations"));
+for (const { changes = [], newIngredients = [] } of adaptations) {
   for (const { lines = [] } of changes)
     for (const { ingredientId } of lines) pendingIngredientIds.add(ingredientId);
+  for (const { id } of newIngredients) pendingIngredientIds.add(id);
 }
 
 const replacedRecipes = {};

@@ -145,9 +145,13 @@ export function loadPipelineCorpus(pipelineDir: string = defaultPipelineDir()): 
       readJsonDir(path.join(pipelineDir, "adaptations")).flatMap((raw) => {
         const parsed = RecipeAdaptation.safeParse(raw);
         return parsed.success
-          ? parsed.data.changes.flatMap(({ lines }) =>
-              lines.map(({ ingredientId }) => ingredientId),
-            )
+          ? [
+              ...parsed.data.changes.flatMap(({ lines }) =>
+                lines.map(({ ingredientId }) => ingredientId),
+              ),
+              // Også de som står uendret fra kilden, og derfor ikke er i noen endring (#1163).
+              ...parsed.data.newIngredients.map(({ id }) => id),
+            ]
           : [];
       }),
     ),

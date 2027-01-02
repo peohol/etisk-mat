@@ -37,9 +37,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Varer fra Vinmonopolet regnes som lette å få (Peder 2.1.2027).
   - [x] Blandingsforhold som «1 ss eddik per 2 dl vann» står fast når leseren endrer antall porsjoner.
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
-  - [ ] Vin og sherry beholdes i tre retter, med et bytte uten alkohol i stegene (Peder 2.1.2027). Tilpasningene er skrevet.
-        Gjenstår: kjøring og «Gjør synlig».
-  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Oppskriftene er lest inn. Gjenstår: porsjoner, ny kjøring og «Gjør synlig».
+  - [ ] Vin og sherry beholdes i tre retter, med et bytte uten alkohol i stegene (Peder 2.1.2027). Rettene er kjørt og
+        kontrollert. Gjenstår: «Vis alle på nettstedet».
+  - [x] Ny dal og grønnsaksuppe er synlige, og de gamle er arkivert.
+  - [x] Nye ingredienser i en tilpasning kommer i køen også når de står uendret fra kilden
+        ([#1163](https://github.com/peohol/etisk-mat/issues/1163)).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
