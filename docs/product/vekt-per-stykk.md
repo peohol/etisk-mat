@@ -82,6 +82,8 @@ skallet trukket fra for potet). Det er et grovt mål på hvor feil vektene kan v
   smaker bare til og tas ut. Urter i blader vises uten å telle, slik repo-eier har bestemt.
 - **Uten egen vekt for størrelsen:** liten aubergine og liten jalapeño. Ingen av kildene har den, så vanlig vekt brukes.
 - **Deler av en vare:** stilk, bukett, blad og filet leses fra Matvaretabellen. En neve har ingen vekt, og linjen stoppes.
+- **Skiver av smelteost** er fra USDA (21 g, den minste av to ferdig skårne størrelser). Matvaretabellen har bare skiver på
+  10 g, av annen ost.
 - **Grønnsaker i volum** vises i antall når et helt, halvt eller kvart antall er nær nok
   ([praktiske mengder](praktiske-mengder.md)). Vekten per volum avgjør antallet. For squash er den fra USDA
   (124 g per cup hakket, 0,52 g/ml).

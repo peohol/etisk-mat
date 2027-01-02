@@ -2,6 +2,10 @@ import {
   AttributeProvenance,
   EvidenceItem,
   type GramPerPieceBySize,
+  type MassAttribute,
+  type MassFields,
+  massFieldsOf,
+  massValueOf,
   type VariantWeight,
   type VariantWeightFacts,
 } from "@etisk-mat/domain";
@@ -46,6 +50,8 @@ interface VariantRef {
 interface ReserveRef {
   /** Vekten av ett stykk uten oppgitt størrelse. Går foran et lån fra en annen vare. */
   piece?: UsdaRef;
+  /** Vekten av én skive, for varer som selges ferdig skåret. Går også foran et lån. */
+  slice?: UsdaRef;
   liten?: UsdaRef;
   stor?: UsdaRef;
   /** Vekten av ett volummål. Har raden flere, velg det oppskriftene bruker mest. */
@@ -78,6 +84,9 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
   limesaft: { piece: { fdcId: "168156", measure: "lime yields" } },
   // Matvaretabellen har bare lys sirup, som er tynnere.
   melasse: { volume: { fdcId: "168820", measure: "cup", per: "cup" } },
+  // Osten selges i skiver på 3/4 og 1 ounce. Vi bruker den minste. Matvaretabellen har bare skiver på 10 g,
+  // av annen ost.
+  smelteost: { slice: { fdcId: "171290", measure: "slice (3/4 oz)" } },
   teriyakisaus: { volume: { fdcId: "171167", measure: "cup", per: "cup" } },
   worcestersaus: { volume: { fdcId: "171610", measure: "cup", per: "cup" } },
   fiskekraft: { volume: { fdcId: "172885", measure: "cup", per: "cup" } },
@@ -122,6 +131,9 @@ const RESERVE: Readonly<Record<string, ReserveRef>> = {
     ],
   },
 };
+
+/** Vektene en ingrediens kan ha fra før. */
+type ReserveFacts = VariantWeightFacts & MassFields;
 
 const round4 = (value: number): number => Number(value.toFixed(4));
 const refFor = (name: string): ReserveRef | undefined =>
@@ -181,20 +193,42 @@ function sizedPieces(
   return Object.keys(found).length > 0 ? found : undefined;
 }
 
-const pieceWeight = ({ piece }: ReserveRef) => piece && usdaMeasure(piece.fdcId, piece.measure);
+/** Vektene per stykk og per skive i raden, med feltet de hører til. */
+const countedWeights = ({ piece, slice }: ReserveRef) =>
+  (
+    [
+      ["gramPerPiece", piece],
+      ["gramPerCountedUnit.skive", slice],
+    ] as const
+  ).flatMap(([attribute, ref]) =>
+    ref ? [{ attribute, ref, ...usdaMeasure(ref.fdcId, ref.measure) }] : [],
+  );
 
-/** Ingrediensen med vekten per stykk fra reservekildene, når den mangler en egen. Må stå foran et lån fra en annen vare. */
-export function withReservePieceWeight<T extends VariantWeightFacts>(name: string, facts: T): T {
+/**
+ * Ingrediensen med vekten per stykk og per skive fra reservekildene, når den mangler en egen. Må stå foran et lån fra en
+ * annen vare.
+ */
+export function withReservePieceWeight<T extends ReserveFacts>(name: string, facts: T): T {
   const ref = refFor(name);
-  const piece = ref && facts.gramPerPiece === undefined ? pieceWeight(ref) : undefined;
-  return piece === undefined ? facts : { ...facts, gramPerPiece: piece.grams };
+  if (ref === undefined) return facts;
+  return countedWeights(ref).reduce<T>((known, { attribute, grams }) => {
+    if (massValueOf(known, attribute) !== undefined) return known;
+    const added = massFieldsOf(attribute, grams);
+    return {
+      ...known,
+      ...added,
+      ...(added.gramPerCountedUnit
+        ? { gramPerCountedUnit: { ...known.gramPerCountedUnit, ...added.gramPerCountedUnit } }
+        : {}),
+    };
+  }, facts);
 }
 
 /**
  * Ingrediensen med vektene reservekildene kan fylle inn. Uendret når ingen mangler, og trygg å kalle flere ganger. Felles
  * for nettsiden og pipelinen. Ren funksjon.
  */
-export function withReserveWeights<T extends VariantWeightFacts>(name: string, given: T): T {
+export function withReserveWeights<T extends ReserveFacts>(name: string, given: T): T {
   const ref = refFor(name);
   if (ref === undefined) return given;
   const facts = withReservePieceWeight(name, given);
@@ -233,14 +267,14 @@ const usdaSource = (ingredientId: string, fdcId: string, foodName: string) => ({
 
 /** Ett masse-faktatall USDA gir ingrediensen, med bevis på samme form som fra de andre kildene. */
 export interface ReserveMassFact {
-  attribute: "densityGramPerMl" | "gramPerPiece";
+  attribute: MassAttribute;
   value: number;
   evidence: EvidenceItem;
   attributeProvenance: AttributeProvenance;
   matchedFoodName: string;
 }
 
-/** Tettheten og vekten per stykk USDA har for ingrediensen. Tom når ingen av dem er koblet. */
+/** Tettheten og vekten per stykk eller skive USDA har for ingrediensen. Tom når ingen av dem er koblet. */
 export function reserveMassFactsFor(name: string, ingredientId: string): ReserveMassFact[] {
   const ref = refFor(name);
   if (ref === undefined) return [];
@@ -299,15 +333,15 @@ export function reserveMassFactsFor(name: string, ingredientId: string): Reserve
       }),
     );
   }
-  if (ref.piece) {
-    const { grams, foodName } = pieceWeight(ref)!;
+  for (const { attribute, ref: measured, grams, foodName } of countedWeights(ref)) {
+    const isPiece = attribute === "gramPerPiece";
     facts.push(
-      fact(ref.piece, foodName, {
-        attribute: "gramPerPiece",
+      fact(measured, foodName, {
+        attribute,
         value: grams,
-        key: "grampiece",
-        claim: `${grams} g per stykk (${USDA_TITLE}, «${foodName}», «${ref.piece.measure}»)`,
-        unit: { value: undefined, attribute: "g/stk" },
+        key: isPiece ? "grampiece" : "gramskive",
+        claim: `${grams} g per ${isPiece ? "stykk" : "skive"} (${USDA_TITLE}, «${foodName}», «${measured.measure}»)`,
+        unit: { value: undefined, attribute: isPiece ? "g/stk" : "g/skive" },
         notes: "Masse-faktatall for enhetsomregning (ikke et næringstall).",
       }),
     );
