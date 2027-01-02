@@ -29,6 +29,7 @@ const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
 const OMELETTE = "recipe-osteomelett";
 const TABBOULEH = "recipe-tabbouleh";
 const RICE_AND_BEANS = "recipe-ris-med-svarte-bonner-tomat-og-chili";
+const FALAFEL = "recipe-falafel";
 const PORRIDGE = "recipe-havregrot";
 
 type Saved = Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds">;
@@ -85,9 +86,22 @@ async function call(
   return JSON.parse(text);
 }
 const ids = (result: { recipes: { id: string }[] }) => result.recipes.map(({ id }) => id);
-/** Pastaen blant rettene med spinat, uansett hvor mange slike retter katalogen har. */
+/** Alle treffene, side for side, så testene ikke avhenger av hvor mange oppskrifter katalogen har. */
+async function searchAll(args: object, server = serverFor(null)) {
+  const limit = 25;
+  const search = (offset: number) => call("search_recipes", { ...args, limit, offset }, server);
+  const first = await search(0);
+  const recipes = [...first.recipes];
+  while (recipes.length < first.total) {
+    const next = await search(recipes.length);
+    expect(next.total).toBe(first.total);
+    expect(next.recipes.length).toBe(Math.min(limit, first.total - recipes.length));
+    recipes.push(...next.recipes);
+  }
+  return { ...first, recipes };
+}
 const spinachPasta = async () => {
-  const result = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+  const result = await searchAll({ useIngredientIds: [SPINACH] });
   return result.recipes.find(({ id }: { id: string }) => id === SPINACH_PASTA);
 };
 
@@ -139,14 +153,13 @@ describe("search_recipes", () => {
     const expected = sortRecipes(visible, "health", "desc", null).map(({ title }) => title);
     expect(expected.length).toBeGreaterThan(3);
 
-    const result = await call(
-      "search_recipes",
-      { meals: ["middag"], minHealth: 50, sort: "health", limit: 25 },
+    const result = await searchAll(
+      { meals: ["middag"], minHealth: 50, sort: "health" },
       serverFor(preferences),
     );
     expect(result.recipes.map(({ title }: { title: string }) => title)).toEqual(expected);
     expect(result.total).toBe(expected.length);
-    expect(result.hiddenByProfile).toBe(hidden.length);
+    expect(result.hiddenByProfile ?? 0).toBe(hidden.length);
   });
 
   it("sorterer «Mest for pengene» som nettstedet, og forstår de gamle valgene uten å tilby dem", async () => {
@@ -157,9 +170,7 @@ describe("search_recipes", () => {
     );
     const server = serverFor(null, views);
     for (const sort of ["value-for-money", "ratio-ethics", "ratio-welfare"])
-      expect(ids(await call("search_recipes", { sort, limit: 25 }, server))).toEqual(
-        expected.slice(0, 25),
-      );
+      expect(ids(await searchAll({ sort }, server))).toEqual(expected);
 
     const tools = await server.listTools();
     const { properties } = tools.find(({ name }) => name === "search_recipes")!.inputSchema as {
@@ -187,26 +198,27 @@ describe("search_recipes", () => {
 
   it("skjuler det profilen unngår, og viser det bare når det bes om uttrykkelig", async () => {
     const server = serverFor(saved({ excludedAllergens: ["melk"] }));
-    const search = { query: "tomatsuppe", limit: 25 };
-    expect(ids(await call("search_recipes", search, server))).not.toContain(TOMATO_SOUP);
-    expect(ids(await call("search_recipes", { ...search, ignoreProfile: true }, server))).toContain(
-      TOMATO_SOUP,
-    );
+    const search = { query: "tomatsuppe" };
+    expect(ids(await searchAll(search, server))).not.toContain(TOMATO_SOUP);
+    expect(ids(await searchAll({ ...search, ignoreProfile: true }, server))).toContain(TOMATO_SOUP);
   });
 
   it("sier hvor mange som mangler tid, og hva som gir flere treff", async () => {
-    const result = await call("search_recipes", {
-      diet: "vegansk",
-      servingRoles: ["hovedrett"],
-      maxTotalMinutes: 30,
-    });
-    // Linsegryta, linsesuppa og falafelen er veganske hovedretter uten oppgitt tid.
-    expect(result.leftOutAsUnknown.maxTotalMinutes).toBeGreaterThanOrEqual(3);
-    expect(result.moreWithout.maxTotalMinutes).toBeGreaterThanOrEqual(3);
+    // Veganske hovedretter uten oppgitt tid. Bare disse, for moreWithout gis bare når treffene er få.
+    const untimed = recipeViews.filter(({ id }) =>
+      [LENTIL_STEW, LENTIL_SOUP, FALAFEL].includes(id),
+    );
+    const result = await call(
+      "search_recipes",
+      { diet: "vegansk", servingRoles: ["hovedrett"], maxTotalMinutes: 30 },
+      serverFor(null, untimed),
+    );
+    expect(result.leftOutAsUnknown.maxTotalMinutes).toBe(3);
+    expect(result.moreWithout.maxTotalMinutes).toBe(3);
   });
 
   it("finner retter med spinat og stopper på en id som ikke finnes", async () => {
-    const { recipes } = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
+    const { recipes } = await searchAll({ useIngredientIds: [SPINACH] });
     expect(ids({ recipes })).toContain(SPINACH_PASTA);
     expect(ids({ recipes })).not.toContain(LENTIL_SOUP);
     for (const { uses } of recipes) expect(uses).toEqual(["Spinat"]);
@@ -217,7 +229,7 @@ describe("search_recipes", () => {
 
   it("rangerer etter det brukeren har hjemme, uten å si noe om mengden", async () => {
     const server = serverFor(saved({}, [SPINACH, "ing-mvt-lok"]));
-    const { recipes } = await call("search_recipes", { sort: "at-home", limit: 25 }, server);
+    const { recipes } = await searchAll({ sort: "at-home" }, server);
     const pasta = recipes.find(({ id }: { id: string }) => id === SPINACH_PASTA);
     expect(pasta.hasAtHome.sort()).toEqual(["Løk", "Spinat"]);
     expect(pasta.missing).toContain("Pasta");
@@ -231,7 +243,7 @@ describe("search_recipes", () => {
   });
 
   it("gir skårene som bånd med et omtrentlig tall", async () => {
-    const { recipes } = await call("search_recipes", { limit: 25 });
+    const { recipes } = await searchAll({});
     const texts: string[] = recipes.flatMap(({ scores }: { scores: object }) =>
       Object.values(scores),
     );
@@ -313,8 +325,8 @@ describe("get_my_food_profile og find_ingredients", () => {
 
   it("finner varer på navn", async () => {
     const found = await call("find_ingredients", { names: ["Spinat", "enhjørning"] });
-    const withSpinach = await call("search_recipes", { useIngredientIds: [SPINACH], limit: 25 });
-    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: withSpinach.recipes.length });
+    const withSpinach = await call("search_recipes", { useIngredientIds: [SPINACH] });
+    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: withSpinach.total });
     expect(found["enhjørning"]).toEqual([]);
   });
 });
