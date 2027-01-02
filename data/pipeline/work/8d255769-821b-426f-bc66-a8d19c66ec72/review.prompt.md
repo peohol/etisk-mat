@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.3.0)
+# Oppgave (versjon skeptic-review@0.5.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,17 +21,42 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
-- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
-  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
-  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
-  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
-  underveis er ikke feil, og fett uten mengde skal ikke veies.
+- en fremgangsmåte som ikke holder i praksis (se den praktiske gjennomgangen under)
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
 - konflikt mellom kilder
 - logiske feil i etikk-/skåringssammenslåing
 - tall som ser mer presise ut enn grunnlaget tillater
+
+## Praktisk gjennomgang av fremgangsmåten
+Målet er å minimere den samlede praktiske og mentale belastningen for den som lager maten: arbeid, tidspress, ting å
+huske, ting som kan gå galt, uventede oppgaver, rot på benken og oppvask. Oppmerksomhet er en knapp ressurs. Færrest
+mulig steg, ord eller boller er ikke et mål i seg selv.
+Gå gjennom stegene ett for ett i denne situasjonen: Du står alene på et vanlig hjemmekjøkken med begrenset benkeplass
+og én normalstor skjærefjøl. Du har bare lest instruksjonene frem til og med det aktuelle steget. Du kjenner ikke de
+kommende stegene. Vurder fortløpende om du har nok plass, tid, utstyr og ferdig klargjorte ingredienser til å
+gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
+- Hvor er hver ingrediens nå, og hvordan kommer den i pannen eller gryten? Er skjærefjølen ledig når den trengs?
+- Er kniv, dørslag, boller og kokekar ledige når steget trenger dem, eller i bruk til noe annet?
+- Er alt et varmt eller tidskritisk steg trenger, gjort klart før det begynner? Dukker det opp noe å kutte, åpne,
+  skylle eller måle mens noe annet krever oppmerksomhet?
+- Er to ting satt til samme tid uten at den ene passer seg selv? Blir tilbehør og hovedrett ferdige samtidig?
+- Gjør noe steg det lista krever (revet, hakket, avrent), og får du vite ting i tide uten å lese fremover?
+- Er det beholdere, flyttinger eller steg som ikke gjør noe enklere?
+Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?»
+- Meld det som gjør retten tungvint eller stressende å lage, med category 'arbeidsflyt' og critical false: ett funn per
+  problem, med hvilket steg det gjelder, hva som skjer på kjøkkenet, og hva som bør endres. Stegene skrives da på nytt
+  før publisering, så meld bare det en kokk faktisk ville merket. Har du ingen slike funn, melder du ingen.
+- Blir maten feil eller utrygg av å følge stegene (et steg mangler, tiden er feil, råd om trygg mat er borte), er funnet
+  kritisk og har category 'annet'. Småting i ordlyden meldes også med 'annet', men er ikke kritiske.
+- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
+  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
+  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha rekkefølgen appen bruker i ventetiden. Meld med category 'annet' (ikke kritisk) når den kan gi et
+  dårlig råd: et steg som mangler noe det må vente på, noe som krever tilsyn, men er oppgitt å passe seg selv, eller noe
+  som ikke tåler å gjøres tidligere. Anslåtte minutter som er litt feil, er ikke et funn.
+- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
 - 'pass': ingen kritiske funn og ingen publiseringsblokkere.
@@ -72,7 +97,7 @@ Forbehold: Pepper har ingen mengde i oppskriften og er ikke med i skårene. | Bu
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Hermetiske tomater (1 boks) ← «1 can (14–16 oz) of peeled, diced tomatoes»
 [1] Koriander (vanlig norsk bunt, 34 g spiselig vekt) ← «1 bunch of fresh cilantro»
-[2] Chilipepper (serrano, etter ønsket styrke, begynn med 3) ← «3–6 fresh serrano chili peppers (start with 3)» [koblingen er kontrollert]
+[2] Chilipepper (små, sterke chilier, etter ønsket styrke, begynn med 3) ← «3–6 fresh serrano chili peppers (start with 3)» [koblingen er kontrollert]
 [3] Løk ← «½ finely chopped onion»
 [4] Salt ← «1 tsp salt»
 [5] Pepper (og/eller hvitløk, etter smak) ← «1 pinch of pepper and/or garlic to taste (optional)»
@@ -82,6 +107,13 @@ Fremgangsmåten slik leseren ser den:
 2. Skyll korianderen og chilien. Start med 3 chilier, og bruk flere hvis du vil ha sterkere salsa. Skjær bort bare det nederste av korianderstilkene, hakk alt, og ha det i blenderen. Vask hendene godt etterpå, og ikke ta deg i øynene.
 3. Tilsett tomatene og saltet, og kjør forsiktig til salsaen er blandet, men ikke helt glatt.
 4. Smak eventuelt til med pepper og/eller finhakket hvitløk, og server kald.
+Utstyrsoversikten: kniv, skjærefjøl, blender eller foodprosessor, dørslag, måleskjeer, skje.
+
+Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
+1. venter ikke på noe; hendene er opptatt i omtrent 2–4 min
+2. venter på steg 1; hendene er opptatt i omtrent 5–9 min
+3. venter på steg 1, 2; hendene er opptatt i omtrent 2–3 min
+4. venter på steg 3; hendene er opptatt i omtrent 1–4 min
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Usikker ingrediens-match (linje 3): Kildelinjen sier «3–6 fresh serrano chili peppers (start with 3)». Vi har ingen egen ingrediens for serrano, og Matvaretabellen har den ikke. Vurdert: Jalapeño (dagens kobling) er en annen sort og en større chili, 14 g per stykk (06.125). «Chilipepper» (ing-chili) er den generelle ingrediensen for fersk chili, 7 g per stykk (06.115/06.146), og passer bedre til den lille serranoen. At serrano veier omtrent som vanlig chili, er et skjønn; Matvaretabellen har ikke noe eget tall. Sorten vises med variety «serrano». Mengden (6 stk, høyeste verdi etter cf5bb804) og notatet «begynn med 3» skal stå uendret. Vekten går fra 84 g til 42 g. Kontroll: Lest mot Cookbook:Salsa_(recipe) 26.12.2026: «3–6 fresh serrano chili peppers (the more the spicier; start with 3)». Eget søk ga ingen serrano i korpuset, og Matvaretabellen har den ikke. Chilipepper (ing-chili, fersk chili, 7 g per stykk i 06.115 og 06.146) passer bedre enn jalapeño (14 g, 06.125). Vekten er rimelig: nettsteder som gjengir USDA oppgir ca. 6,1 g per serrano (ikke slått opp hos USDA selv), så 6 stk blir ca. 37 g mot 42 g her. Avviket er lite. Forhåndsvisningen endrer bare denne linjen: 3–6 stk og «begynn med 3» står, og serrano vises først i notatet. Etikk regnet for hånd fra helse 81,2, miljø 77,6 og dyrevelferd 100: 86,0, stemmer.

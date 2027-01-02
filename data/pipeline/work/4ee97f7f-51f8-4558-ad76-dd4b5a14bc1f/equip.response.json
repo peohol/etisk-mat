@@ -19,7 +19,16 @@
       "equipment": [
         "kniv",
         "skjærefjøl"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -39,7 +48,16 @@
         "skjærefjøl",
         "skje",
         "bolle"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -74,7 +92,19 @@
         "måleskjeer",
         "skje",
         "gaffel"
-      ]
+      ],
+      "dependsOn": [
+        "s-0",
+        "s-1"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -86,7 +116,18 @@
           "recipeIngredientPosition": 9
         }
       ],
-      "equipment": []
+      "equipment": [],
+      "dependsOn": [
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "confidence": 0.9,

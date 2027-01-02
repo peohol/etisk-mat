@@ -8,18 +8,14 @@
   ],
   "lines": [
     {
-      "ingredientId": "ing-mvt-avokado",
-      "form": null
-    },
-    {
       "ingredientId": "ing-mvt-jalape-o",
       "position": 3,
-      "note": "eller 2 ss knust rød chili eller 1 ss kajennepepper"
+      "note": null
     },
     {
       "ingredientId": "ing-mvt-jalape-o",
       "position": 8,
-      "note": "eller 2 serranochilier; juster etter ønsket styrke"
+      "note": "juster etter ønsket styrke"
     }
   ]
 }

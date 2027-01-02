@@ -74,7 +74,8 @@
           "foodprosessor",
           "2 dype tallerkener",
           "gaffel",
-          "ildfast form"
+          "ildfast form",
+          "grytekluter"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -91,7 +92,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
@@ -128,7 +137,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -146,7 +163,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-3",
@@ -164,7 +189,18 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-1",
+          "s-2"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-4",
@@ -181,7 +217,8 @@
         ],
         "equipment": [
           "ildfast form",
-          "ovn"
+          "ovn",
+          "grytekluter"
         ],
         "timer": {
           "durationSeconds": 1200,
@@ -190,7 +227,18 @@
         },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0",
+          "s-3"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-5",
@@ -205,7 +253,15 @@
         "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 9
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-6",
@@ -223,7 +279,18 @@
         "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-4",
+          "s-5"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "confidence": 0.9,

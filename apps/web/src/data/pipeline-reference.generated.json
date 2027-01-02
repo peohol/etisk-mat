@@ -4426,6 +4426,53 @@
         "flexible": false
       }
     ],
+    "recipe-guacamole": [
+      {
+        "text": "Finhakk hvitløken og jalapeñoene.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Del avokadoene i to, fjern steinene, og skrap kjøttet ut i en bolle. Press limesaften over, og rør så avokadoen dekkes jevnt.",
+        "after": [],
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Rør inn pico de gallo, hvitløk, jalapeño, olivenolje, salt og pepper, og mos lett. Det skal være igjen flere store avokadobiter enn mos.",
+        "after": [
+          1,
+          2
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Pynt med koriander, og server.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
     "recipe-gulrotsuppe": [
       {
         "text": "Hakk løken grovt, og finhakk hvitløken. Ha begge deler i en stor gryte.",
@@ -6572,6 +6619,41 @@
         "flexible": false
       }
     ],
+    "recipe-ris-med-svarte-bonner-tomat-og-chili": [
+      {
+        "text": "Kok risen etter anvisningen på pakken, hvis du ikke har ferdigkokt ris.",
+        "after": [],
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      {
+        "text": "Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.",
+        "after": [],
+        "activeMinutes": {
+          "low": 6,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Server over den varme risen.",
+        "after": [
+          1,
+          2
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
     "recipe-ris-med-tofu-mandler-og-cashewnotter": [
       {
         "text": "Skjær tofuen i terninger, og legg dem på en tallerken.",
@@ -6662,6 +6744,55 @@
         "activeMinutes": {
           "low": 2,
           "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
+    ],
+    "recipe-salsa": [
+      {
+        "text": "Finhakk løken, og ha den i en blender eller foodprosessor.",
+        "after": [],
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Skyll korianderen og chilien. Start med 3 chilier, og bruk flere hvis du vil ha sterkere salsa. Skjær bort bare det nederste av korianderstilkene, hakk alt, og ha det i blenderen. Vask hendene godt etterpå, og ikke ta deg i øynene.",
+        "after": [
+          1
+        ],
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Tilsett tomatene og saltet, og kjør forsiktig til salsaen er blandet, men ikke helt glatt.",
+        "after": [
+          1,
+          2
+        ],
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      {
+        "text": "Smak eventuelt til med pepper og/eller finhakket hvitløk, og server kald.",
+        "after": [
+          3
+        ],
+        "activeMinutes": {
+          "low": 1,
+          "high": 4
         },
         "unattended": false,
         "flexible": false

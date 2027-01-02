@@ -23,6 +23,10 @@
       {
         "category": "enhetskonvertering",
         "detail": "Vekten av brødsmulene er lånt fra kavring. Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+      },
+      {
+        "category": "annet",
+        "detail": "Merknaden foreslår torsk eller hyse i stedet for lysing. Det står ikke i kilden, men er en bevisst tilpasning fordi lysing er vanskelig å få kjøpt. Skårene og prisen gjelder lysing."
       }
     ],
     "requiredActions": [],
