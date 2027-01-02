@@ -79,6 +79,8 @@ const INGREDIENTS_BY_GROUP: Record<FoodGroup, readonly string[]> = {
     "ing-mvt-sukker",
     "ing-brunt-sukker",
     "ing-melasse",
+    "ing-mork-sirup",
+    "ing-eplejuice",
     "ing-eplejuicekonsentrat",
     "ing-lonnesirup",
     "ing-mvt-honning",

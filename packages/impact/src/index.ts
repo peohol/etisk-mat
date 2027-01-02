@@ -397,6 +397,8 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-brunt-sukker", ...ruleFor("brunt sukker", "Cane Sugar") },
   // Melasse er siste rest av sukkerrøret, og teriyakisaus er mest soyasaus og sukker (#696).
   { ingredientId: "ing-melasse", ...ruleFor("melasse", "Cane Sugar") },
+  // Pakningene oppgir ikke om sukkeret er av rør eller bete. Risikoen følger brunt sukker, som klimatallene gjør (#1148).
+  { ingredientId: "ing-mork-sirup", ...ruleFor("mørk sirup", "Cane Sugar") },
   { ingredientId: "ing-mvt-teriyakisaus", ...ruleFor("soyasaus") },
   // Vurdert av Kunnskap (#935).
   { ingredientId: "ing-mvt-cashewnotter", ...ruleFor("cashewnøtter") },
@@ -1312,6 +1314,7 @@ const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
   // Klimatallene ligger i databasen; koden har bare avskogingsrisikoen (#805).
   "ing-brunt-sukker",
   "ing-melasse",
+  "ing-mork-sirup",
   "ing-riseddik",
   "ing-torket-lok",
   "ing-hvitlokssalt",
