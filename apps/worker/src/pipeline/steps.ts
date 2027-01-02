@@ -8,8 +8,8 @@ import {
   fractionText,
   practicalMeasure,
   quantityText,
-  adaptedLineText,
   adaptExtract,
+  isOftenMeasuredCooked,
   adaptRecipe,
   describeAdaptation,
   stepTextProblems,
@@ -821,12 +821,14 @@ export async function adaptationBasisProblems(
       problems.push(
         `${ingredientId} finnes ikke. Skriv den i newIngredients, og kjør «pnpm pipeline adapt».`,
       );
-    // «474 ml ris, kokt» leses ellers som tørr ris som skal kokes, og blir over tre ganger så mye mat.
+    // Kokt ris som leses som tørr, blir over tre ganger så mye mat. Derfor skal det alltid stå, uansett ordlyd.
     else if (
-      ingredient?.category === "korn" &&
+      ingredient &&
       quantity !== undefined &&
       measuredAs === undefined &&
-      /(?<!\p{L})(?:kokt|rester|dagen før|kald|(?:av)?kjølt)/iu.test(adaptedLineText(line))
+      (ingredient.cookedForm !== undefined ||
+        (ingredient.category === "korn" &&
+          isOftenMeasuredCooked(`${name} ${ingredient.canonicalName}`)))
     )
       problems.push(
         `«${name}»: skriv measuredAs, «dry» når mengden er målt tørr, og «cooked» når den er målt kokt.`,

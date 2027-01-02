@@ -284,11 +284,13 @@ describe("tilpasninger til norske varer", () => {
       createdAt: TS,
       updatedAt: TS,
     });
-    await putAdaptation(change(rice));
-    expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({
-      ok: false,
-      message: expect.stringContaining("skriv measuredAs"),
-    });
+    for (const condition of ["kokt", "ferdigkokt", "dampet", undefined]) {
+      await putAdaptation(change({ ...rice, condition }));
+      expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("skriv measuredAs"),
+      });
+    }
     // 240 ml · 0,68 g/ml · 0,35 = 57 g tørr ris.
     await putAdaptation(change({ ...rice, measuredAs: "cooked" }));
     const { message } = await handleAdapt(baseDir, { dryRun: true });

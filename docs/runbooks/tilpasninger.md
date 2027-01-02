@@ -52,7 +52,8 @@ Skjemaet er `RecipeAdaptation` i `packages/domain/src/recipeAdaptation.ts`.
 - **En linje** har `ingredientId`, `name` (slik varen heter i butikken, med liten forbokstav), og enten `quantity` og `unit` (`g`, `ml`,
   `ts`, `ss`, `stk`) eller en `note` som «etter smak». Valgfritt: `countedUnit` («fedd»), `form`, `condition`, `section`, `optional`.
   Den gamle linjens felter følger ikke med, så tre ting må skrives når de gjelder:
-  - **Kokt eller tørr:** ris og pasta som er kokt, trenger `measuredAs`: `cooked` når mengden er målt kokt, `dry` når den er målt tørr.
+  - **Kokt eller tørr:** ris, pasta og lignende med mengde trenger alltid `measuredAs`: `cooked` når mengden er målt kokt, `dry` når den er målt
+    tørr.
   - **Hermetikk:** `condition` («hermetisert») og en `note` om væsken («1 boks, uten væsken»). Mengden er vekten på hele
     boksen, og koden trekker fra laken.
   - **Stykk der vekten er avgjort i oppskriften** (fire laksestykker, en hel kylling): skriv mengden i gram, og antallet i `note`.
