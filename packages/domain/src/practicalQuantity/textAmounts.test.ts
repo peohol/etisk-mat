@@ -77,6 +77,15 @@ describe("notater", () => {
     expect(shown("Bruk 4 dl vann, med 1 ss eddik per 2 dl vann. Ha i 2 ss olje.", 2)).toBe(
       "Bruk 8 dl vann, med 1 ss eddik per 2 dl vann. Ha i 4 ss olje.",
     );
+    // Også uten komma, og når den er linjens egen mengde.
+    const text = "2 dl vann med 1 ss eddik per 2 dl vann";
+    for (const context of [{ lines: [wine], ownLine: 0 }, { lines: [wine] }, { lines: [spoon] }])
+      expect(
+        scaleTextAmounts(text, context, {
+          scale: 2,
+          quantities: practicalQuantities(context.lines, 2),
+        }),
+      ).toBe("4 dl vann med 1 ss eddik per 2 dl vann");
   });
 
   it("lar toppede og strøkne mål følge porsjonene, også når linjen er i ml (linsesuppen)", () => {

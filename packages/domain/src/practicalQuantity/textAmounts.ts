@@ -88,10 +88,10 @@ const PER_ITEM = /(?<!\p{L})(?:per|pr\.?|hver|hvert)(?!\p{L})/iu;
  */
 const PER = String.raw`(?<!\p{L})(?:per|pr\.?|hver|hvert)\s+(?:(?:omtrent|ca\.?|cirka)\s*)?`;
 const RATIO_BEFORE = new RegExp(`${PER}$`, "iu");
-const RATIO_AFTER = new RegExp(
-  String.raw`^(?:[^.;,]|(?<=\d)[.,](?=\d))*?${PER}(?:${SINGLE}|(?:[dm]?l|liter|k?g|[st]s)(?!\p{L}))`,
-  "iu",
-);
+const RATIO_TAIL = String.raw`[^.;,\p{N}]*?${PER}(?:${SINGLE}|(?:[dm]?l|liter|k?g|[st]s)(?!\p{L}))`;
+const RATIO_AFTER = new RegExp(`^${RATIO_TAIL}`, "iu");
+/** «2 dl vann med 1 ss eddik per 2 dl»: forholdet gjelder skjeen, ikke de første desiliterne. */
+const LATER_RATIO = new RegExp(`(?:${SINGLE})${RATIO_TAIL}.*$`, "iu");
 /** «¾ av tomatens vekt», «halvparten av …». */
 const SHARE_OF = /^\s*(?:av|of)\s/iu;
 const PACK_CONTENT = /vanlig norsk[t]? \p{L}+,\s*$/iu;
@@ -276,10 +276,9 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
         return { ...role("pack", ownLine), end: start + match[0].length + pack.length };
       }
     }
-    if (PER_ITEM.test(clauseAfter(afterNumber)) || SHARE_OF.test(afterNumber)) {
-      // «1 ts av dillblandingen» er en mengde. «¾ av tomatens vekt» er et forhold.
-      if (unitText === undefined || PER_ITEM.test(clauseAfter(afterNumber))) return role("fixed");
-    }
+    if (PER_ITEM.test(clauseAfter(afterNumber).replace(LATER_RATIO, ""))) return role("fixed");
+    // «1 ts av dillblandingen» er en mengde. «¾ av tomatens vekt» er et forhold.
+    if (unitText === undefined && SHARE_OF.test(afterNumber)) return role("fixed");
     if (ownLine === undefined && unitText !== undefined) {
       const ofTheStep = [...new Set(stepLines)].filter(matches);
       const candidates = ofTheStep.length > 0 ? ofTheStep : [...lines.keys()].filter(matches);
