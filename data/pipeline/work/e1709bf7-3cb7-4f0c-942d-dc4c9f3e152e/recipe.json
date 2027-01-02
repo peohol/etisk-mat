@@ -960,7 +960,7 @@
     ],
     "dishTypes": []
   },
-  "status": "published",
+  "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-06-26T11:53:26.292Z",
   "updatedAt": "2026-12-29T10:36:14.576Z"

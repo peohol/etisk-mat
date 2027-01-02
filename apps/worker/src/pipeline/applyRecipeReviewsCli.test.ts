@@ -2,7 +2,11 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { RecipeReviewDecision, ReviewResolution } from "@etisk-mat/domain";
+import {
+  findRejectedWithSameContent,
+  RecipeReviewDecision,
+  ReviewResolution,
+} from "@etisk-mat/domain";
 import {
   buildLocalRecipeReviewDecisions,
   handleApplyRecipeReviews,
@@ -10,7 +14,7 @@ import {
   type RecipeReviewDecisionsPort,
 } from "./applyRecipeReviewsCli";
 import { staticResolutionsPort } from "./applyReviewIssuesCli";
-import { createFilePipelineStores, loadCandidate } from "./fileStores";
+import { createFilePipelineStores, listRejectedCandidates, loadCandidate } from "./fileStores";
 import { returnToScoring } from "./orderedRerunsCli";
 import { advanceCandidate } from "./steps";
 
@@ -244,6 +248,12 @@ describe("handleApplyRecipeReviews", () => {
     expect(await readCandidateStatus()).toBe("rejected");
     const saved = await readRecipeFile();
     expect(saved.recipe.status).toBe("draft"); // oppskriftsfila røres ikke ved forkasting
+
+    // Den samme oppskriften fra en annen side kjennes igjen på linjene (ADR 20270102-vftf).
+    const archive = await listRejectedCandidates(baseDir);
+    expect(findRejectedWithSameContent(IMPORTED_RECIPE.sourceIngredientLines, archive)).toEqual(
+      archive[0],
+    );
   });
 
   it("--dry-run endrer ingenting", async () => {

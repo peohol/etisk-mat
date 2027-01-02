@@ -25,6 +25,7 @@ import { handleFillIn } from "../pipeline/fillInCli";
 import { handleRegisterDeviations } from "../pipeline/registerDeviationsCli";
 import { handleSetCategories } from "../pipeline/setCategoriesCli";
 import { handleSetPortions } from "../pipeline/setPortionsCli";
+import { handleWithdraw } from "../pipeline/withdrawCli";
 import { handleSetStepFlow, listRecipesWithoutFlow } from "../pipeline/setStepFlowCli";
 
 /**
@@ -52,6 +53,7 @@ import { handleSetStepFlow, listRecipesWithoutFlow } from "../pipeline/setStepFl
  *   pnpm pipeline set-portions <fil.json> [--dry-run]   (sett standardporsjoner, kildens antall og tilbehør på oppskriftene i fila, ADR 20270101-h4x4)
  *   pnpm pipeline set-step-flow <fil.json> [--dry-run]   (sett rekkefølge, aktiv tid og tilsyn på stegene i oppskriftene i fila, ADR 20270101-6wx4)
  *   pnpm pipeline register-deviations <fil.json> [--dry-run]   (registrer avvik fra kilden, som agentkøen så retter, #881)
+ *   pnpm pipeline withdraw <fil.json> [--dry-run]   (ta oppskrifter ut av bruk, med grunn, uten å slette dem, ADR 20270102-vftf)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -70,6 +72,7 @@ const JSON_FILE_COMMANDS: Record<
   "set-portions": handleSetPortions,
   "set-step-flow": handleSetStepFlow,
   "register-deviations": handleRegisterDeviations,
+  withdraw: handleWithdraw,
 };
 
 function findRepoRoot(startDir: string): string {
@@ -351,7 +354,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|set-step-flow|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|set-step-flow|register-deviations|withdraw|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

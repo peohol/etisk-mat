@@ -199,6 +199,21 @@ pnpm pipeline register-deviations <fil.json>             # legg sakene til i dat
 
 Er noe i fila ugyldig, skrives ingenting. Når PR-en er ute, legger `advance_recipe_flow` sakene i agentkøen.
 
+## Ta en ferdig oppskrift ut av bruk
+
+En oppskrift som ikke kan rettes eller tilpasses, tas ut i en PR
+([ADR 20270102-vftf](../adr/20270102-vftf-tilgjengelighet-i-norske-butikker-som-opptakskrav.md)). Ingenting slettes:
+
+```json
+{ "recipe-eksempel": { "reason": "hvorfor den tas ut, og hva som eventuelt erstatter den" } }
+```
+
+```bash
+pnpm pipeline withdraw <fil.json> --dry-run
+pnpm pipeline withdraw <fil.json>
+pnpm sync:reference                     # skjuler den på nettstedet og for agentene når PR-en er rullet ut
+```
+
 ## Effektuere vurderinger av needs_review-oppskrifter (ADR 0082/0187)
 
 En forkasting (agentkontrollen eller admin) eller en overstyrt publisering (bare admin) lagres i

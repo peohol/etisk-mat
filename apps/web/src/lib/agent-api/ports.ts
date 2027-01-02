@@ -9,7 +9,7 @@ import {
 } from "@etisk-mat/agent-api";
 import { loadImageSubjects } from "@/data/image-subjects";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
-import { withRecipeFileData } from "@/data/pipeline-reference";
+import { loadPipelineReference, withRecipeFileData } from "@/data/pipeline-reference";
 import { entityImageKey, listEntityImages } from "@/lib/supabase/entity-image";
 import { createImageCandidateStore } from "@/lib/supabase/image-candidate";
 import { createWebBorrowedWeightPort } from "./borrowed-weight";
@@ -35,7 +35,11 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     ...supabasePorts,
     content: {
       ...supabasePorts.content,
-      listRecipes: async () => withRecipeFileData(await supabasePorts.content.listRecipes()),
+      // En oppskrift som er tatt ut av bruk, er ikke lenger i katalogen for agentene heller.
+      listRecipes: async () =>
+        withRecipeFileData(await supabasePorts.content.listRecipes()).filter(
+          ({ id, externalId }) => !loadPipelineReference().withdrawnRecipes.has(externalId ?? id),
+        ),
     },
     newIngredients: {
       ...createSupabaseNewIngredientPort(client),

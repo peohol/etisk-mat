@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { haveSameIngredientLines } from "./candidateFingerprint";
 import { Id, IsoDateTime, isHttpUrl } from "./common";
 
 /**
@@ -82,7 +83,8 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   equipped: ["reviewed", "explained"],
   reviewed: ["published", "needs_review", "rejected"],
   // `explained`: bare stegene skrives på nytt, med skårene og forklaringen fra før (ADR 20261229-st09).
-  published: ["evidence_gathered", "explained", "prefiltered"],
+  // `rejected`: oppskriften er tatt ut av bruk (ADR 20270102-vftf).
+  published: ["evidence_gathered", "explained", "prefiltered", "rejected"],
   needs_review: ["reviewed", "rejected", "evidence_gathered", "explained", "prefiltered"],
   rejected: [],
 };
@@ -231,8 +233,13 @@ export const RejectedCandidateReason = z.enum([
   "ethics_below_threshold", // etikk-skår under MIN_ETHICS_SCORE
   "review_failed", // skeptiker/publiserings-gate avviste
   "manual", // manuell beslutning
+  "withdrawn", // tatt ut av bruk etter at den var ferdig (ADR 20270102-vftf)
+  "previously_rejected", // samme oppskrift som en vi alt har forkastet, fra en annen side (ADR 20270102-vftf)
 ]);
 export type RejectedCandidateReason = z.infer<typeof RejectedCandidateReason>;
+
+/** Grunnene som gjelder innholdet i oppskriften, og derfor også den samme oppskriften fra en annen side. */
+const CONTENT_REASONS: ReadonlySet<RejectedCandidateReason> = new Set(["manual", "withdrawn"]);
 
 /**
  * Arkiv over forkastede kandidater (ADR 0052 steg 11): hindrer at samme kilde vurderes på nytt.
@@ -251,6 +258,8 @@ export const RejectedCandidate = z
       .url()
       .refine(isHttpUrl, "sourceUrl må være en http(s)-adresse.")
       .optional(),
+    /** Kildens ingredienslinjer. Med dem kjennes oppskriften igjen også fra en annen side. */
+    sourceIngredientLines: z.array(z.string().min(1)).optional(),
     reason: RejectedCandidateReason,
     /** Etikk-skåren (0–100) som utløste forkastningen. */
     ethicsScore: z.number().min(0).max(100).optional(),
@@ -289,3 +298,19 @@ export const RejectedCandidate = z
     }
   });
 export type RejectedCandidate = z.infer<typeof RejectedCandidate>;
+
+/**
+ * Finner en forkastet oppskrift med de samme ingredienslinjene, så den ikke kommer inn igjen under et annet navn eller
+ * fra en annen adresse. En annen oppskrift på den samme retten har andre linjer og slipper gjennom.
+ */
+export function findRejectedWithSameContent(
+  ingredientLines: readonly string[],
+  rejected: readonly RejectedCandidate[],
+): RejectedCandidate | undefined {
+  return rejected.find(
+    ({ reason, sourceIngredientLines }) =>
+      CONTENT_REASONS.has(reason) &&
+      sourceIngredientLines !== undefined &&
+      haveSameIngredientLines(ingredientLines, sourceIngredientLines),
+  );
+}
