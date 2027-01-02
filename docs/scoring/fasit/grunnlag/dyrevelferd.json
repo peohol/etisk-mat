@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-31T11:00:00.000Z",
+  "exportedAt": "2027-01-02T14:37:54.990Z",
   "source": "Kildedyrene i ingredient_welfare_sources (DEV-databasen), eksportert med pnpm fasit:velferdsgrunnlag",
   "welfareSources": [
     {
@@ -8,9 +8,19 @@
       "rationale": "Crème fraîche lages av fløte fra kumelk, så dyret bak er melkekua. Kremfløte og de andre meierivarene bruker samme vurdering. Crème fraîche i norske butikker er stort sett norsk (Tine og Q)."
     },
     {
+      "ingredientId": "ing-entrecote",
+      "sourceAnimal": "storfe",
+      "rationale": "Entrecôte er storfekjøtt. Regel d828e5ce: kildedyr storfe."
+    },
+    {
       "ingredientId": "ing-fersk-mozzarella",
       "sourceAnimal": "melkeku",
       "rationale": "Fersk mozzarella i norske butikker lages av kumelk (ingredienslistene hos Tine, Eldorado, Galbani og Valgrande sier melk eller kumelk). Bøffelmozzarella er en egen vare og dekkes ikke. Kildedyret er melkeku. Mye av den ferske mozzarellaen er importert (Italia, Tyskland, Polen), så vurderingen for norsk melkeku brukes som stedfortreder etter repo-eiers regel 8aa092ba om importert ost og meieri av kumelk."
+    },
+    {
+      "ingredientId": "ing-kalkunkjottdeig",
+      "sourceAnimal": "kalkun",
+      "rationale": "Ingrediensen er kvernet kalkunkjøtt, og registeret har et eget kildedyr for kalkun. Slaktekylling er et annet dyr med egne tall og skal ikke brukes."
     },
     {
       "ingredientId": "ing-kalvekjott",
@@ -23,6 +33,21 @@
       "rationale": "Kjernemelk er en norsk meierivare laget av kumelk (syrnet lettmelk fra norske meierier), så kildedyret er melkeku, og de norske velferdsvurderingene for melkeku gjelder."
     },
     {
+      "ingredientId": "ing-kjottdeig",
+      "sourceAnimal": "storfe",
+      "rationale": "Kjøttdeig av storfe. Regel d828e5ce: kildedyr storfe."
+    },
+    {
+      "ingredientId": "ing-kokt-bayonneskinke",
+      "sourceAnimal": "gris",
+      "rationale": "Bayonneskinke er salt og kokt skinke av svin. Kokingen endrer ikke dyrevelferden, så gris er riktig kildedyr."
+    },
+    {
+      "ingredientId": "ing-kveite",
+      "sourceAnimal": "villfisk",
+      "rationale": "Kilden sier «halibut» uten å si oppdrett. Kveite selges både villfanget og fra oppdrett (Sterling) i Norge, men villfanget er det vanlige, og næringsraden i Matvaretabellen og klimaraden gjelder heller ikke oppdrett. Derfor villfisk, med egen vurdering for villfanget fisk. Usikkert: er fisken oppdrettet, passer ikke vurderingen."
+    },
+    {
       "ingredientId": "ing-kylling",
       "sourceAnimal": "slaktekylling",
       "rationale": "Kylling i norske butikker er kjøtt fra slaktekylling. Velferdsregisteret har slaktekylling som eget kildedyr. Verpehøne gjelder egg, og kalkun og and er andre arter."
@@ -31,6 +56,11 @@
       "ingredientId": "ing-kyllingfilet",
       "sourceAnimal": "slaktekylling",
       "rationale": "Kyllingfilet kommer fra slaktekylling, samme kildedyr som for «Kylling» i korpuset."
+    },
+    {
+      "ingredientId": "ing-kyllingkjottdeig",
+      "sourceAnimal": "slaktekylling",
+      "rationale": "Kyllingkjøttdeig lages av slaktekylling, samme kildedyr som kyllingfilet og hel kylling."
     },
     {
       "ingredientId": "ing-laks",
@@ -53,9 +83,34 @@
       "rationale": "Fetaost lages av sauemelk."
     },
     {
+      "ingredientId": "ing-mvt-ghee",
+      "sourceAnimal": "melkeku",
+      "rationale": "Ghee er laget av smør fra kumelk. Kildedyret er melkeku. Importert ghee får vurderingen for norsk melkeku som stedfortreder etter regel 8aa092ba."
+    },
+    {
+      "ingredientId": "ing-mvt-kaffeflote",
+      "sourceAnimal": "melkeku",
+      "rationale": "Kaffefløte i norske butikker lages av kumelk. Matfløte og melk bruker også melkeku."
+    },
+    {
       "ingredientId": "ing-mvt-parmesan",
       "sourceAnimal": "melkeku",
       "rationale": "Stedfortreder: importert meieri av kumelk vurdert som norsk melkeku etter regel fra redaksjonen. Parmesan (Parmigiano Reggiano) lages av kumelk. Etter regel 8aa092ba fra repo-eier brukes norsk melkeku som stedfortreder for importert ost av kumelk."
+    },
+    {
+      "ingredientId": "ing-rokt-laks",
+      "sourceAnimal": "oppdrettslaks",
+      "rationale": "Røkt laks i norske butikker er nesten alltid oppdrettslaks (Salmo salar). Klimaet er også regnet som oppdrettsfisk."
+    },
+    {
+      "ingredientId": "ing-rokt-svinenakke",
+      "sourceAnimal": "gris",
+      "rationale": "Røkt svinenakke er rent svinekjøtt, så kildedyret er gris, som for svinekjøtt og bacon."
+    },
+    {
+      "ingredientId": "ing-smelteost",
+      "sourceAnimal": "melkeku",
+      "rationale": "Smelteost lages av kumelksost, så melkeku er riktig dyr. Er osten importert, gjelder regel 8aa092ba: norsk melkeku som stedfortreder."
     },
     {
       "ingredientId": "ing-svinekjott",
