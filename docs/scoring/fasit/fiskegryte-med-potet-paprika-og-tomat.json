@@ -1,6 +1,6 @@
 {
   "recipeSlug": "fiskegryte-med-potet-paprika-og-tomat",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av potetene rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av potetene rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet. Challahen er byttet med loff 02.01.2027 (#1148), regnet fra kildetallene",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 04.327",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -767,20 +767,18 @@
     },
     {
       "line": {
-        "ingredientId": "ing-challah",
+        "ingredientId": "ing-mvt-loff",
         "displayQuantity": 160,
         "displayUnit": "g",
         "canonicalQuantity": 160,
         "canonicalUnit": "g",
-        "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering",
+        "note": "til servering",
         "optional": false,
-        "isGarnish": true,
-        "sourceLines": ["challah"],
-        "gramPerServing": 40
+        "sourceLines": ["160 g loff, til servering"]
       },
       "grams": {
         "value": 160.0,
-        "source": "Regel de91d7cf: én vanlig porsjon brød per person; vekten er lånt fra Matvaretabellen 05.060 «Loff, fint brød (0-25 %), kjøpt»: 1 skive = 40 g",
+        "source": "Regel de91d7cf: én vanlig porsjon brød per person; Matvaretabellen 05.060 «Loff, fint brød (0-25 %), kjøpt»: 1 skive = 40 g",
         "calculation": "4 porsjoner × 40 g = 160 g"
       },
       "values": {
@@ -830,19 +828,19 @@
           "calculation": "160 g × 1,57 ÷ 1000 = 0,2512 kg CO2e"
         },
         "nok": {
-          "value": 18.528,
-          "source": "DB-prisrad (ingredient_price_snapshots c9d2166f, Kassalapp 28.12.2026): «Brioche Sandwichbrød 500g», Meny, 57,9 kr (115,8 kr/kg)",
-          "calculation": "160 g × 115,8 kr/kg ÷ 1000 = 18,528 kr"
+          "value": 11.3696,
+          "source": "DB-prisrad (ingredient_price_snapshots 6a704a6a, Kassalapp 26.12.2026): «Toast Loff skivet 660g Bakehuset», SPAR, 46,9 kr (71,06 kr/kg)",
+          "calculation": "160 g × 71,06 kr/kg ÷ 1000 = 11,3696 kr"
         },
         "nok_low": {
-          "value": 18.528,
-          "source": "DB-prisrad (ingredient_price_snapshots c9d2166f, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c9d2166f, Kassalapp 28.12.2026): «Brioche Sandwichbrød 500g», Meny, 57,9 kr (115,8 kr/kg)",
-          "calculation": "160 g × 115,8 kr/kg ÷ 1000 = 18,528 kr"
+          "value": 5.248,
+          "source": "DB-prisrad (ingredient_price_snapshots 6a704a6a, Kassalapp 26.12.2026): nedre spenn i prisraden (32,8 kr/kg)",
+          "calculation": "160 g × 32,8 kr/kg ÷ 1000 = 5,248 kr"
         },
         "nok_high": {
-          "value": 21.6,
-          "source": "DB-prisrad (ingredient_price_snapshots c9d2166f, Kassalapp 28.12.2026): øvre spenn i prisraden (135 kr/kg)",
-          "calculation": "160 g × 135 kr/kg ÷ 1000 = 21,6 kr"
+          "value": 12.24,
+          "source": "DB-prisrad (ingredient_price_snapshots 6a704a6a, Kassalapp 26.12.2026): øvre spenn i prisraden (76,5 kr/kg)",
+          "calculation": "160 g × 76,5 kr/kg ÷ 1000 = 12,24 kr"
         }
       }
     }
@@ -856,12 +854,12 @@
     "g_protein": {
       "value": 38.6475125,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(14,022 + 2,32 + 1,185 + 0,126 + 120,537 + 1,269 + 1,14 + 0,24885 + 0,1422 + 13,6) ÷ 4 porsjoner = 38,647512 g"
+      "calculation": "(14,022 + 2,32 + 1,185 + 0,126 + 120,537 + 1,269 + 1,14 + 0,24885 + 0,1422 + 13,6) ÷ 4 porsjoner = 38,647513 g"
     },
     "g_fat": {
       "value": 21.1605625,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,738 + 0,58 + 0,09 + 0,056 + 6,129 + 1,161 + 0 + 0,05925 + 70,389 + 5,44) ÷ 4 porsjoner = 21,160562 g"
+      "calculation": "(0,738 + 0,58 + 0,09 + 0,056 + 6,129 + 1,161 + 0 + 0,05925 + 70,389 + 5,44) ÷ 4 porsjoner = 21,160563 g"
     },
     "g_saturated_fat": {
       "value": 3.18575,
@@ -894,19 +892,19 @@
       "calculation": "(0,33948 + 0,20735 + 0,0075 + 0,01001 + 8,172 + 0,59565 + 0,012206 + 0,385362 + 0,2512) ÷ 4 porsjoner = 2,495189 kg CO2e"
     },
     "nok": {
-      "value": 62.11130914,
+      "value": 60.32170914,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(20,2581 + 37,188235 + 2,829114 + 7,578261 + 118,32375 + 7,4025 + 17,0715 + 12,163676 + 7,1021 + 18,528) ÷ 4 porsjoner = 62,111309 kr"
+      "calculation": "(20,2581 + 37,188235 + 2,829114 + 7,578261 + 118,32375 + 7,4025 + 17,0715 + 12,163676 + 7,1021 + 11,3696) ÷ 4 porsjoner = 60,321709 kr"
     },
     "nok_low": {
-      "value": 51.93912179,
+      "value": 48.61912178,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(14,7231 + 27,464706 + 2,829114 + 7,578261 + 98,57475 + 3,03228 + 15,7605 + 12,163676 + 7,1021 + 18,528) ÷ 4 porsjoner = 51,939122 kr"
+      "calculation": "(14,7231 + 27,464706 + 2,829114 + 7,578261 + 98,57475 + 3,03228 + 15,7605 + 12,163676 + 7,1021 + 5,248) ÷ 4 porsjoner = 48,619122 kr"
     },
     "nok_high": {
-      "value": 81.21251189,
+      "value": 78.87251189,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(20,2581 + 45,376471 + 5,037911 + 7,578261 + 163,0995 + 7,61184 + 21,147 + 17,356765 + 15,7842 + 21,6) ÷ 4 porsjoner = 81,212512 kr"
+      "calculation": "(20,2581 + 45,376471 + 5,037911 + 7,578261 + 163,0995 + 7,61184 + 21,147 + 17,356765 + 15,7842 + 12,24) ÷ 4 porsjoner = 78,872512 kr"
     }
   },
   "completeness": {
@@ -919,7 +917,7 @@
     "Salt til å krydre med og grovt salt på toppen har ingen mengde (regel 6b54d4c1), så næring og pris er delsummer.",
     "Fisken: kilden lar leseren velge sjøtunge, kveite eller torsk. Torsk brukes, og klimatallet er for rå torsk i AGRIBALYSE.",
     "Poteter: kilden sier «2 large baking potatoes». Matvaretabellens største stykkvekt er 100 g og gjelder vanlige poteter, så vekten av en stor bakepotet er fra USDA (369 g, med skall). Oppskriften sier ikke at de skal skrelles, så prisen gjelder de samme 738 g.",
-    "Challah: kilden oppgir ingen mengde og Matvaretabellen har ikke varen. Næring og skivevekt er lånt fra loff, og prisen er for brioche og lignende brød. Challah kan være skåret tykkere enn 40 g.",
+    "Loff: kilden foreslår challah uten mengde. Challah er vanskelig å få i norske butikker, så oppskriften bruker loff (#1148). Næring og klima er de samme som før, fordi challahen lånte tallene fra loff.",
     "Paprikapulver har ikke klimatall; det er «ikke aktuelt» (regel a76136bb).",
     "Vannet teller i vekten, men gir ingen næring, klima eller pris."
   ]

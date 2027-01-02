@@ -1,7 +1,7 @@
 # Italiensk kyllinggryte med tomat og sopp
 
 Utregning til [`italiensk-kyllinggryte-med-tomat-og-sopp.json`](italiensk-kyllinggryte-med-tomat-og-sopp.json), regnet av Kunnskap 28.12.2026 fra kildetallene
-før appens resultat ble sammenlignet (#857). Tallene gjelder 4 porsjoner; hver verdi med kilde står i JSON-fila.
+før appens resultat ble sammenlignet (#857). Hvitvinen er byttet med kyllingkraft 02.01.2027 (#1148). Tallene gjelder 4 porsjoner; hver verdi med kilde står i JSON-fila.
 
 | Linje | Gram | kcal | Protein (g) | Salt (g) | kg CO2e | Pris (kr) |
 |---|---|---|---|---|---|---|
@@ -16,12 +16,12 @@ før appens resultat ble sammenlignet (#857). Tallene gjelder 4 porsjoner; hver 
 | hvitlokspulver | 0,4 | 1,4 | 0,07 | 0,001 | 0,0007 | 0,26 |
 | oregano | 1,0 | 2,5 | 0,09 | 0,001 | ikke aktuelt | 1,58 |
 | torket-basilikum | 0,5 | 1,2 | 0,12 | 0,001 | ikke aktuelt | 1,35 |
-| hvitvin | 60,0 | 41,4 | 0,06 | 0,000 | 0,1074 | 11,18 |
+| kyllingkraft | 60,9 | 21,9 | 1,53 | 0,218 | 0,0323 | 0,31 |
 | sukkerkulor | 2,9 | ikke aktuelt | ikke aktuelt | ikke aktuelt | 0,0052 | 1,02 |
 | sukker | 4,5 | 18,0 | 0,00 | 0,000 | 0,0034 | 0,17 |
-| **Per porsjon** | 527,1 | 368,4 | 55,59 | 2,585 | 2,8460 | 62,24 |
+| **Per porsjon** | 527,3 | 363,5 | 55,96 | 2,640 | 2,8273 | 59,52 |
 
-Prisspenn per porsjon: 57,26–85,69 kr.
+Prisspenn per porsjon: 55,76–82,98 kr.
 
 ## Merknader
 
@@ -33,6 +33,6 @@ Prisspenn per porsjon: 57,26–85,69 kr.
 - Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.
 - Hermetisk sopp: klimatallet er for grønnsaker generelt og er trolig for lavt for sopp. Prisen er per kilo sopp uten væske.
 - Tørket basilikum: egen ingrediens siden 28.12.2026 (#887). Før ble linjen regnet som fersk basilikum (0,125 g). Klima er «ikke aktuelt».
-- Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.
+- Kyllingkraft: kilden lar leseren velge mellom hvitvin og kyllingkraft, og oppskriften bruker nå kraft (#1148). Næringen er for hjemmelaget kraft fra USDA; salt er natrium (143 mg per 100 g) × 2,5. Klimatallet er for grønnsaker generelt, fordi kraft er nesten bare vann. Prisen er for terninger, per liter ferdig kraft.
 - Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.
 - Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig.

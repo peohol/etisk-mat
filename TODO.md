@@ -32,6 +32,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] En ny oppskrift kan erstatte en bestemt gammel, uten hull i utvalget.
   - [x] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen ([runbook](docs/runbooks/tilgjengelighet.md)).
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
+  - [x] Fasiten er regnet på nytt for fire retter som har fått byttet en vare (Kunnskap).
   - [x] Vekter fra USDA gjelder også når varen bare låner næring ([#1175](https://github.com/peohol/etisk-mat/issues/1175)),
         og alle ferske urter kan få klimatall etter regelen ([#1176](https://github.com/peohol/etisk-mat/issues/1176)).
   - [x] Varer fra Vinmonopolet regnes som lette å få (Peder 2.1.2027).
