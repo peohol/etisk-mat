@@ -3,7 +3,13 @@ import { handleApplyReviews, type ReviewDecisionsPort } from "./applyReviewsCli"
 import { loadPipelineDbOverlay, withDbOverlay } from "./dbOverlay";
 import { createFilePipelineStores, listCandidates, loadWorkRecipe } from "./fileStores";
 import type { CliResult } from "./pipelineCli";
-import { advanceCandidate, recipeBorrowedNutrition, type PipelineStores } from "./steps";
+import {
+  advanceCandidate,
+  AVAILABILITY_STOP,
+  recipeBorrowedNutrition,
+  unavailableIngredients,
+  type PipelineStores,
+} from "./steps";
 
 /**
  * Slipper tilbakeholdte oppskrifter videre når ingrediensene har fått det de manglet
@@ -48,6 +54,13 @@ export async function handleResumeHeldBack(
     const recipe = await loadWorkRecipe(baseDir, candidate.id);
     if (!recipe) {
       held.push(`  - ${candidate.id}: mangler work/${candidate.id}/recipe.json`);
+      continue;
+    }
+    const unavailable = await unavailableIngredients(candidate, recipe, stores);
+    if (unavailable.length > 0) {
+      held.push(
+        `  - «${recipe.title}» (${candidate.id}): ${AVAILABILITY_STOP} ${unavailable.join(" ")}`,
+      );
       continue;
     }
     const nutritionFromBorrow = new Set((await recipeBorrowedNutrition(recipe, stores)).keys());

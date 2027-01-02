@@ -208,6 +208,9 @@ En oppskrift som ikke kan rettes eller tilpasses, tas ut i en PR
 { "recipe-eksempel": { "reason": "hvorfor den tas ut, og hva som eventuelt erstatter den" } }
 ```
 
+En ny oppskrift som har stoppet på vei inn, for eksempel fordi en vare ikke er å få, tas ut på samme måte med kandidat-id-en.
+Da hentes den ikke inn igjen, heller ikke med et annet navn eller fra en annen side.
+
 ```bash
 pnpm pipeline withdraw <fil.json> --dry-run
 pnpm pipeline withdraw <fil.json>
@@ -304,6 +307,13 @@ GJØR DETTE:
      FØR kanonisering (ADR 0076). Det er deterministisk (ingen svar-fil) og henter inn nye
      ingredienser korpuset mangler, slik at kanoniseringen kan matche dem. Kjør det, og kjør så
      `submit --step canonicalize`.
+   - På status `canonicalized` for en ny oppskrift: kjør `pnpm pipeline availability` FØR `submit --step evidence`. Den slår
+     opp varene som ikke er vurdert, og skriver dem butikkene selv viser at er vanlige (ADR 20270102-vftf). Lista over
+     hva den la til og hva som må vurderes, tas med i PR-en.
+   - Står det «Tilgjengelighet: …», er en vare ikke vurdert, eller for vanskelig å få. Da hjelper det ikke å svare på nytt,
+     og rollen til varen i "products" skal ikke endres for å komme videre. La oppskriften stå, ta meldingen med i
+     PR-en, og gå videre med de andre. Kjør steget på nytt i en senere kjøring når registeret eller tilpasningen er
+     på main. Er svaret alt lagret, brukes det som det er.
    - Hvis submit melder STOPPET med valideringsfeil: les feilene, rett svar-filen og kjør
      samme submit-kommando på nytt (maks 3 forsøk per steg; gi opp og gå videre etterpå).
 5. Effektuer de godkjente PER-PROBLEM-løsningene FØR endelig publisering (ADR 0102/0103), som ligger i
@@ -326,7 +336,7 @@ GJØR DETTE:
    Kjør til slutt `pnpm pipeline intake-submissions` én gang til. Kom det nye innsendinger mens du
    arbeidet, tar du dem gjennom punkt 3 og 4 i samme kjøring. Gjør dette bare én gang.
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser eller en effektuert vurdering): commit
-   endringene under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`)
+   endringene under data/pipeline/ og data/availability/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`)
    og den genererte referansedataen fra `sync:reference`
    (`apps/web/src/data/pipeline-reference.generated.json`) til en gren med prefiks claude/,
    push, og opprett en PR med tittel «Oppskriftskjøring: <kort sammendrag>» og en kort norsk
@@ -344,8 +354,8 @@ REGLER (ufravikelige):
   via CLI.
 - ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i
   work/<id>/.
-- ALDRI rediger candidates/, rejected/, runs/, recipes/ eller korpus-fixturene for hånd – kun CLI-en
-  (`submit`, `acquire-gaps`, `resume-held-back`, `apply-review-issues`, `apply-recipe-reviews`, `refetch-ordered`,
+- ALDRI rediger candidates/, rejected/, runs/, recipes/, data/availability/ eller korpus-fixturene for hånd – kun CLI-en
+  (`submit`, `acquire-gaps`, `availability`, `resume-held-back`, `apply-review-issues`, `apply-recipe-reviews`, `refetch-ordered`,
   `rerun-ordered`, `intake-submissions`)
   skriver dit. `acquire-gaps` utvider korpuset
   (ADR 0058); det er forventet.

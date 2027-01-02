@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { RecipeStep } from "@etisk-mat/domain";
 import {
   adaptationText,
+  availabilityOfLine,
   normalizeSourceUrlKey,
   detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
@@ -44,7 +45,7 @@ import {
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
 import { handleAdapt } from "./adaptations";
-import { loadAdaptations, loadCandidate } from "./fileStores";
+import { loadAdaptations, loadAvailability, loadCandidate } from "./fileStores";
 import { listOwnRecipeIds, readOwnRecipeText } from "./ownRecipes";
 
 /*
@@ -144,6 +145,19 @@ describe("ingrediensene i filene", () => {
 describe("tilpasningene i filene (ADR 20270102-vftf)", () => {
   it("passer med kilden og med ingrediensene vi har", async () => {
     expect(await handleAdapt(PIPELINE_DIR, { dryRun: true })).toMatchObject({ ok: true });
+  });
+});
+
+describe("tilgjengeligheten til varene (ADR 20270102-vftf)", () => {
+  it("er vurdert for alle varene oppskriftene trenger", async () => {
+    const register = (await loadAvailability(PIPELINE_DIR)) ?? { entries: [] };
+    const missing = committed.flatMap(({ recipe }) =>
+      recipe.ingredients
+        .filter(({ optional, subRecipeId }) => !optional && subRecipeId === undefined)
+        .filter((line) => !availabilityOfLine(line, register))
+        .map(({ ingredientId, condition = "" }) => `${ingredientId} ${condition}`.trim()),
+    );
+    expect([...new Set(missing)]).toEqual([]);
   });
 });
 

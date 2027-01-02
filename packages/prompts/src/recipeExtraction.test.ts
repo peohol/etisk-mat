@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recipeExtractionPrompt } from "./recipeExtraction";
-import { RECIPE_CATEGORY_DIMENSIONS } from "@etisk-mat/domain";
+import { RECIPE_CATEGORY_DIMENSIONS, RequestedProductRole } from "@etisk-mat/domain";
 import { recipeStandardizationPrompt } from "./recipeStandardization";
 import { RECIPE_STYLE_RULES } from "./styleGuide";
 import { PROMPT_VERSIONS } from "./versions";
@@ -34,9 +34,14 @@ describe("recipeExtractionPrompt", () => {
   });
 
   it("instruerer trinn-nevnte ingredienser og seksjoner (ADR 0054)", () => {
-    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.5.0");
+    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.6.0");
     expect(prompt).toContain("kun nevnes i fremgangsmåten");
     expect(prompt).toContain("ingredientSections");
+  });
+
+  it("ber om varene kilden vil ha av en bestemt sort, med rollen de har (ADR 20270102-vftf)", () => {
+    expect(prompt).toContain('"products"');
+    for (const role of RequestedProductRole.options) expect(prompt).toContain(`"${role}"`);
   });
 
   it("krever kildens egne ord for antall porsjoner, og forbyr anslag (#674)", () => {

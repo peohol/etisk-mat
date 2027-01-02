@@ -58,6 +58,7 @@ Skjemaet er `RecipeAdaptation` i `packages/domain/src/recipeAdaptation.ts`.
     boksen, og koden trekker fra laken.
   - **Stykk der vekten er avgjort i oppskriften** (fire laksestykker, en hel kylling): skriv mengden i gram, og antallet i `note`.
     Ellers brukes standardvekten.
+- **Varen du bytter til**, må være vurdert som lett å få i [registeret over tilgjengelighet](tilgjengelighet.md). Ellers stopper `adapt`.
 - **`steps`**: hele fremgangsmåten. Kjøringen bruker teksten ordrett. Den er påkrevd for en side som ikke er hentet ennå, når varene
   blir andre, og når stegene nevner en mengde som endres. Gå ut fra `structuredSteps` i oppskriftsfila, uten de to
   «Finn frem»-stegene. Det er stegene leserne ser. Feltet `steps` kan være en eldre og kortere versjon. Følg

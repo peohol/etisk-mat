@@ -30,10 +30,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Osteomeletten er tatt ut av bruk og kommer ikke inn igjen. Historikken og analysedataene er beholdt.
   - [x] Norske tilpasninger av kilden, også i beregninger og visning ([runbook](docs/runbooks/tilpasninger.md)).
   - [x] En ny oppskrift kan erstatte en bestemt gammel, uten hull i utvalget.
-  - [ ] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen.
+  - [x] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen ([runbook](docs/runbooks/tilgjengelighet.md)).
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
-  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Gjenstår: feltet `replaces`, data for sennepsfrø og rødbete, og innsending.
+  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Gjenstår: data for sennepsfrø og rødbete, og innsending.
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),

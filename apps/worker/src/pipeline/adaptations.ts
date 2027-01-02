@@ -4,6 +4,7 @@ import path from "node:path";
 import {
   adaptedLineText,
   adaptRecipe,
+  availabilityProblems,
   canRescoreCandidate,
   describeAdaptation,
   type ExtractedRecipe,
@@ -214,6 +215,7 @@ export async function handleAdapt(
     }
     return false;
   };
+  const availability = await stores.availability?.load();
   const lines: string[] = [];
   for (const [fingerprint, adaptation] of adaptations) {
     const candidate = candidates.get(fingerprint);
@@ -221,6 +223,11 @@ export async function handleAdapt(
     const title = adaptation.title?.text ?? recipe?.title ?? adaptation.sourceUrl;
     const fail = (texts: string[]) => problems.push(...texts.map((text) => `${title}: ${text}`));
     fail(await adaptationBasisProblems(adaptation, stores, added));
+    // Varen vi bytter til, må selv være lett å få.
+    if (availability) {
+      const replacements = adaptation.changes.flatMap(({ lines }) => lines);
+      fail(availabilityProblems(replacements, availability));
+    }
     const { replaces } = adaptation;
     if (replaces !== undefined && (replaces === recipe?.id || !recipeIds.has(replaces)))
       fail([`${replaces} er ikke en annen oppskrift vi har, så den kan ikke erstattes.`]);

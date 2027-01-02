@@ -5,6 +5,7 @@ import { ReviewResolution } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
 import { handleAdapt } from "../pipeline/adaptations";
+import { handleAvailability } from "../pipeline/availabilityCli";
 import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
@@ -55,6 +56,7 @@ import { handleSetStepFlow, listRecipesWithoutFlow } from "../pipeline/setStepFl
  *   pnpm pipeline set-step-flow <fil.json> [--dry-run]   (sett rekkefølge, aktiv tid og tilsyn på stegene i oppskriftene i fila, ADR 20270101-6wx4)
  *   pnpm pipeline register-deviations <fil.json> [--dry-run]   (registrer avvik fra kilden, som agentkøen så retter, #881)
  *   pnpm pipeline adapt [--dry-run]   (kontroller tilpasningene i data/pipeline/adaptations/ og opprett nye ingredienser, ADR 20270102-vftf)
+ *   pnpm pipeline availability [<ingrediens>=<søkeord>|<søkeord> …] [--dry-run]   (slå opp om varene er å få i norske butikker, ADR 20270102-vftf)
  *   pnpm pipeline withdraw <fil.json> [--dry-run]   (ta oppskrifter ut av bruk, med grunn, uten å slette dem, ADR 20270102-vftf)
  *   pnpm pipeline status
  *
@@ -224,6 +226,15 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "availability") {
+    const result = await handleAvailability(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+      terms: process.argv.slice(3).filter((argument) => argument.includes("=")),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "refetch-ordered") {
     const result = await handleOrderedRefetches(baseDir, {
       dryRun: process.argv.includes("--dry-run"),
@@ -362,7 +373,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|set-step-flow|register-deviations|adapt|withdraw|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|outdated-steps|intake-submissions|reassess|fill-in|set-categories|set-portions|set-step-flow|register-deviations|adapt|availability|withdraw|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

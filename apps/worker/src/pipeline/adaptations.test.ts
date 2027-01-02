@@ -14,6 +14,8 @@ import {
 } from "./fileStores";
 import { handleOrderedReruns } from "./orderedRerunsCli";
 import { handleStart, handleSubmit } from "./pipelineCli";
+import { handleResumeHeldBack } from "./resumeHeldBackCli";
+import { unavailableIngredients } from "./steps";
 
 const TS = "2027-01-02T12:00:00.000Z";
 const URL = "https://www.example.com/oppskrift/bacon-cheese-omelet/";
@@ -133,10 +135,10 @@ const submit = async (id: string, step: string, response?: unknown) => {
   const result = await handleSubmit(id, step as Parameters<typeof handleSubmit>[1], baseDir, io);
   expect(result, result.message).toMatchObject({ ok: true });
 };
-const importOmelette = async (): Promise<string> => {
+const importOmelette = async (extract: object = EXTRACT): Promise<string> => {
   await handleAdapt(baseDir, { now: io.now });
   const id = await start();
-  await submit(id, "extract", EXTRACT);
+  await submit(id, "extract", extract);
   await submit(id, "standardize", STANDARDIZED);
   await submit(id, "dedup", { decision: "unique", reasoning: "Ingen like.", confidence: 0.9 });
   await submit(id, "canonicalize", {
@@ -175,7 +177,8 @@ const rerun = (id: string) =>
   });
 
 beforeEach(async () => {
-  baseDir = await mkdtemp(path.join(tmpdir(), "adaptations-"));
+  // Registeret over tilgjengelighet ligger ved siden av mappen til pipelinen.
+  baseDir = path.join(await mkdtemp(path.join(tmpdir(), "adaptations-")), "pipeline");
   await putAdaptation();
 });
 
@@ -380,5 +383,102 @@ describe("tilpasninger til norske varer", () => {
         "kan ikke erstattes",
       );
     }
+  });
+});
+
+describe("tilgjengelighet i norske butikker (ADR 20270102-vftf)", () => {
+  const shops = (...chains: string[]) =>
+    chains.map((chain) => ({ chain, lastSeen: TS, product: "Varen 400 g" }));
+  const entry = (ingredientId: string, fields: object = {}) => ({
+    ingredientId,
+    class: "common",
+    basis: { checkedAt: TS, chains: shops("BUNNPRIS", "MENY_NO") },
+    confidence: 0.8,
+    ...fields,
+  });
+  const putRegister = (...entries: object[]) =>
+    putJson("../availability/ingredients.json", { entries });
+  const product = (line: string, name: string, role = "essential") => ({
+    line,
+    name,
+    nameNb: name,
+    role,
+  });
+  const extractWith = async (id: string, products?: object[]) => {
+    await putJson(`work/${id}/extract.response.json`, { ...EXTRACT, products });
+    return handleSubmit(id, "extract", baseDir, io);
+  };
+
+  it("stopper rett etter uthentingen når en nødvendig vare ikke er vurdert eller ikke er å få", async () => {
+    await putAdaptation({ ...ADAPTATION, changes: [ADAPTATION.changes[1]] });
+    const id = await start();
+    const cheese = product(LINES[0]!, "American cheese");
+    await putRegister(entry("ing-mvt-egg"));
+    expect((await extractWith(id)).message).toContain('mangler "products"');
+    expect((await extractWith(id, [product("1 cup milk", "milk")])).message).toContain(
+      "ikke er en av linjene",
+    );
+    expect((await extractWith(id, [cheese])).message).toContain(
+      "Tilgjengelighet: «American cheese» er ikke vurdert",
+    );
+    expect((await loadCandidate(baseDir, id)).status).toBe("prefiltered");
+
+    const rare = entry("ing-ost", {
+      variant: { name: "amerikansk ost", terms: ["american cheese"] },
+      class: "hard_to_find",
+      basis: {
+        checkedAt: TS,
+        searchTerms: ["american cheese", "amerikansk ost"],
+        controlSearch: "cheddar",
+        note: "Ingen treff, og varen importeres ikke til norske dagligvarebutikker.",
+      },
+    });
+    await putRegister(rare);
+    expect((await extractWith(id, [cheese])).message).toContain("må tilpasses eller forkastes");
+    // Et eksempel i kilden stopper ingenting. Da brukes den vanlige varen.
+    const example = product(LINES[0]!, "American cheese", "example");
+    expect(await extractWith(id, [example])).toMatchObject({ ok: true });
+  });
+
+  it("slipper gjennom en vare tilpasningen har byttet, og stopper før det hentes data når resten ikke er vurdert", async () => {
+    await putRegister(entry("ing-mvt-egg"));
+    const id = await importOmelette({
+      ...EXTRACT,
+      products: [product(LINES[0]!, "American cheese")],
+    });
+    await submit(id, "evidence");
+    expect(await loadCandidate(baseDir, id)).toMatchObject({
+      status: "blocked_on_ingredients",
+      lastError: expect.stringContaining("Tilgjengelighet: «Prøveost» er ikke vurdert"),
+    });
+    const resume = () =>
+      handleResumeHeldBack(baseDir, {
+        decisions: { list: async () => [], deleteByIngredient: async () => false },
+      });
+    expect((await resume()).message).toContain("«Prøveost» er ikke vurdert");
+
+    await putRegister(entry("ing-mvt-egg"), entry("ing-proveost"));
+    expect((await resume()).message).not.toContain("Tilgjengelighet:");
+  });
+
+  it("krever at varen en tilpasning bytter til, selv er lett å få", async () => {
+    await putRegister(entry("ing-mvt-egg"));
+    expect((await handleAdapt(baseDir, { dryRun: true })).message).toContain(
+      "«prøveost» er ikke vurdert",
+    );
+    await putRegister(entry("ing-proveost"));
+    expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({ ok: true });
+  });
+
+  it("stopper ikke en ferdig oppskrift som regnes ut på nytt", async () => {
+    const id = await importOmelette();
+    await putRegister(entry("ing-mvt-egg"));
+    const candidate = await loadCandidate(baseDir, id);
+    const { recipe } = await onlyRecipe();
+    const stores = createFilePipelineStores(baseDir);
+    expect(await unavailableIngredients(candidate, recipe, stores)).toHaveLength(1);
+    expect(
+      await unavailableIngredients({ ...candidate, reworkStartedAt: TS }, recipe, stores),
+    ).toEqual([]);
   });
 });

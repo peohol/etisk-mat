@@ -81,7 +81,11 @@ import {
   startCandidate,
   type PipelineStores,
   type StepResult,
+  waitsForAvailability,
 } from "./steps";
+
+const WAITS_FOR_AVAILABILITY =
+  "venter på Kunnskap: varen må vurderes i data/availability/, eller retten må tilpasses. Den går videre i neste kjøring når det er på main";
 
 /**
  * CLI-kjernen for den Routine-kjørbare import-pipelinen (ADR 0053).
@@ -414,7 +418,9 @@ function describeHalt(result: StepResult<unknown>): string {
   return [
     `STOPPET (status uendret: ${result.candidate.status}).`,
     detail,
-    "Rett svar-filen og kjør samme submit-kommando på nytt.",
+    waitsForAvailability(result.candidate)
+      ? WAITS_FOR_AVAILABILITY
+      : "Rett svar-filen og kjør samme submit-kommando på nytt.",
   ].join("\n");
 }
 
@@ -583,7 +589,9 @@ export async function handleSubmit(
         message:
           `${result.candidate.lastError ?? "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)."}\n` +
           `  Kandidat ${candidateId} er HOLDT TILBAKE (blocked_on_ingredients) – IKKE til manuell vurdering.\n` +
-          `  Dataene fylles i agentkøen. «pnpm pipeline resume-held-back» slipper den videre når de er på plass.`,
+          (waitsForAvailability(result.candidate)
+            ? `  Den ${WAITS_FOR_AVAILABILITY}`
+            : "  Dataene fylles i agentkøen. «pnpm pipeline resume-held-back» slipper den videre når de er på plass."),
       };
     }
     // Mal-uten-mengder-ruten (ADR 0163/0164): ALLE ingredienslinjer er uspesifiserte («etter smak»)/
@@ -1122,8 +1130,12 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     rejected: "-",
   };
   const lines = candidates.map((candidate) => {
-    const next = nextBy[candidate.status] ?? "-";
-    const error = candidate.lastError ? ` [lastError: ${candidate.lastError.slice(0, 120)}]` : "";
+    const isWaiting = waitsForAvailability(candidate);
+    const next = isWaiting ? WAITS_FOR_AVAILABILITY : (nextBy[candidate.status] ?? "-");
+    const { lastError } = candidate;
+    const error = lastError
+      ? ` [lastError: ${isWaiting ? lastError : lastError.slice(0, 120)}]`
+      : "";
     return `- ${candidate.id} | ${candidate.status} | ${candidate.sourceUrl}${error}\n    neste: ${next}`;
   });
   return { ok: true, message: ["Kandidater:", ...lines].join("\n") };

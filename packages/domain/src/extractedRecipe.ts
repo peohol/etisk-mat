@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RequestedProduct } from "./availability";
 import { isHttpUrl } from "./common";
 
 /**
@@ -48,6 +49,11 @@ export const ExtractedRecipe = z
     totalTimeText: z.string().min(1).optional(),
     /** Kategori slik kilden oppgir den (fritekst, kildespråk). */
     category: z.string().min(1).optional(),
+    /**
+     * Varene der kilden ber om en bestemt sort, et merke, en region, et snitt eller en form, eller noe som kan være vanskelig
+     * å få i Norge. Tom når det ikke er noen. Kontrolleres mot registeret over tilgjengelighet (ADR 20270102-vftf).
+     */
+    products: z.array(RequestedProduct).optional(),
     /** URL-en innholdet ble hentet fra (provenance). */
     sourceUrl: z.string().url().refine(isHttpUrl, "sourceUrl må være en http(s)-adresse."),
   })
