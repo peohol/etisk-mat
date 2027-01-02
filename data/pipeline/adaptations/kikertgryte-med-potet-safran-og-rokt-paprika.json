@@ -1,0 +1,35 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Garbanzo_Bean_Stew",
+  "changes": [
+    {
+      "sourceLines": [
+        "¼ cup sherry"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-sherry",
+          "name": "sherry",
+          "quantity": 59,
+          "unit": "ml",
+          "note": "eller like mye kraft eller vann med 1 ts rødvinseddik per 0,5 dl; tallene gjelder retten med sherry"
+        }
+      ],
+      "reason": "Sherryen er beholdt, men kan byttes ut. Skårer, næring og pris gjelder retten med sherry."
+    }
+  ],
+  "steps": [
+    "Hakk rødløken, og finhakk hvitløken. Ha begge deler i en stor bolle.",
+    "Skrell paprikaen, ta ut kjernehuset, og hakk den. Ha den i bollen med løken.",
+    "Skjær potetene i munnfullstore biter med skallet på, og ha dem i den samme bollen.",
+    "Hell kikertene i et dørslag, skyll dem, og la dem renne av. Åpne boksen med tomater.",
+    "Mål opp sherryen i et glass og kraften i et målebeger. Vil du lage gryten uten sherry, måler du opp like mye ekstra kraft eller vann i stedet og rører inn 1 ts rødvinseddik per 0,5 dl.",
+    "Varm olivenoljen på middels varme i en stor gryte. Tilsett løk, hvitløk, paprika, potet og safran, og fres i omtrent 15 minutter, til potetene begynner å bli myke. Rør av og til.",
+    "Rør inn det røkte paprikapulveret og deretter sherryen, eller blandingen med eddik. La det koke i omtrent 1 minutt.",
+    "Tilsett kikertene, tomatene med væsken og kraften. Krydre med salt og pepper, og kok opp.",
+    "Skru ned til lav varme, og la gryten koke med lokket på gløtt i 30–40 minutter, til potetene er møre og gryten har tyknet.",
+    "Kok risen etter anvisningen på pakken, eller varm ris som alt er kokt. Gryten trenger 45–55 minutter til sammen, medregnet hvilen. Er risen klar først, lar du den stå varm under lokk.",
+    "Ta gryten av varmen, og la den hvile i omtrent 15 minutter, så den tykner litt til.",
+    "Hakk persillen hvis du vil ha den til pynt.",
+    "Legg den varme risen i en topp midt i hver skål, og øs gryten rundt. Dryss over persillen om du vil."
+  ]
+}

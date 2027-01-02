@@ -188,7 +188,7 @@ export function describeAdaptation({
           ? `Lagt til: ${texts}.`
           : lines.length === 0
             ? `Tatt ut: ${before}.`
-            : `${before} er byttet med ${texts}.`;
+            : `${before} er endret til ${texts}.`;
       return { text: `${what} ${reason}`, ...(sourceUrl ? { sourceUrl } : {}) };
     }),
   ];

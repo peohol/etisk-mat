@@ -287,7 +287,7 @@ describe("RecipeAdaptation", () => {
   it("forteller leseren hva kilden har, hva vi bruker og hvorfor", () => {
     expect(describeAdaptation(ok(adapt()).adaptation!).map(({ text }) => text)).toEqual([
       "Kilden kaller retten «Bacon Cheese Omelet». Retten har ikke bacon.",
-      "«2 slices of American cheese» er byttet med 40 g gulost, revet. Amerikansk smelteost er lite vanlig i Norge.",
+      "«2 slices of American cheese» er endret til 40 g gulost, revet. Amerikansk smelteost er lite vanlig i Norge.",
       "Tatt ut: «10 oz cooked bacon». Dette er en omelett uten kjøtt.",
       "Lagt til: salt, etter smak. Uten bacon mangler retten salt.",
     ]);
