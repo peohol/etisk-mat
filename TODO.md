@@ -30,7 +30,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Osteomeletten er tatt ut av bruk og kommer ikke inn igjen. Historikken og analysedataene er beholdt.
   - [ ] Norske tilpasninger av kilden, også i beregninger og visning.
   - [ ] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen.
-  - [ ] Alle oppskrifter gjennomgått (Kunnskap, [#1148](https://github.com/peohol/etisk-mat/issues/1148)).
+  - [x] Alle aktive oppskrifter er lest (Kunnskap).
+  - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
@@ -497,6 +498,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Hele måltider (leveranse 5): [reglene](docs/plans/hele-maltider.md) er vedtatt ([ADR 20270101-ws1v](docs/adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)) og prøvd på ti nye middager uten uenighet om mengdegrensene. Retten kan ha ett
   standardtilbehør for hver del av måltidet og flere godkjente alternativer, og de tolv rettene som trenger det, har fått tilbehør. «Mest for pengene» og «Foreslå middager» sammenligner hele måltider. Tilbehøret vises i kalenderen, handlelista og matlagingen, og kan
   byttes eller fjernes der. Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
+- Revisjon av miljøskåren ([#1146](https://github.com/peohol/etisk-mat/issues/1146)): [fagvurdering av sammenligningsgrunnlag og referanseverdier](docs/scoring/miljorevisjon/kunnskap.md)
+  levert som forslag. Gjenstår: norske data, Devs simulering og Peders valg. Metoden endres ikke før det.
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
