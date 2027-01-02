@@ -172,6 +172,21 @@ describe("varene kilden uttrykkelig ber om (osteomeletten)", () => {
     ]);
   });
 
+  it("finner varen også på ordene den er slått opp med", () => {
+    const rice = entry("ing-naturris", {
+      basis: {
+        checkedAt: CHECKED,
+        searchTerms: ["brun ris"],
+        chains: [seen("BUNNPRIS"), seen("MENY_NO")],
+      },
+    });
+    const names = new Map([["ing-naturris", "Naturris"]]);
+    const check = (name: string) =>
+      requestedProductProblems([product(name, name)], { entries: [rice] }, names);
+    expect(check("Brun ris")).toEqual([]);
+    expect(check("Rød ris")).toEqual(["«Rød ris» er ikke vurdert."]);
+  });
+
   it("stopper ikke et eksempel, en anbefaling eller en vare som er å få", () => {
     expect(
       check(

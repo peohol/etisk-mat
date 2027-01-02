@@ -220,10 +220,13 @@ export function requestedProductProblems(
   return products
     .filter(({ role }) => role === "essential")
     .flatMap(({ name, nameNb }) => {
-      const matches = entries.filter(({ ingredientId, variant }) =>
+      // «Brun ris» er naturris i Matvaretabellen, så ordene varen er slått opp med, teller som navn.
+      const matches = entries.filter(({ ingredientId, variant, basis }) =>
         variant
           ? mentions(`${name} ${nameNb}`, [variant.name, ...variant.terms])
-          : key(nameById.get(ingredientId) ?? "") === key(nameNb),
+          : [nameById.get(ingredientId) ?? "", ...basis.searchTerms].some(
+              (known) => key(known) === key(nameNb),
+            ),
       );
       const entry = matches.find((found) => !isEasyToGet(found.class)) ?? matches[0];
       return entry && isEasyToGet(entry.class) ? [] : [problem(nameNb, entry)];

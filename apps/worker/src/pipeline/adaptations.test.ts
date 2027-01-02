@@ -441,7 +441,7 @@ describe("tilgjengelighet i norske butikker (ADR 20270102-vftf)", () => {
   });
 
   it("slipper gjennom en vare tilpasningen har byttet, og stopper før det hentes data når resten ikke er vurdert", async () => {
-    await putRegister(entry("ing-mvt-egg"));
+    await putRegister(entry("ing-proveost"));
     const id = await importOmelette({
       ...EXTRACT,
       products: [product(LINES[0]!, "American cheese")],
@@ -449,13 +449,13 @@ describe("tilgjengelighet i norske butikker (ADR 20270102-vftf)", () => {
     await submit(id, "evidence");
     expect(await loadCandidate(baseDir, id)).toMatchObject({
       status: "blocked_on_ingredients",
-      lastError: expect.stringContaining("Tilgjengelighet: «Prøveost» er ikke vurdert"),
+      lastError: expect.stringContaining("Tilgjengelighet: «Egg» er ikke vurdert"),
     });
     const resume = () =>
       handleResumeHeldBack(baseDir, {
         decisions: { list: async () => [], deleteByIngredient: async () => false },
       });
-    expect((await resume()).message).toContain("«Prøveost» er ikke vurdert");
+    expect((await resume()).message).toContain("«Egg» er ikke vurdert");
 
     await putRegister(entry("ing-mvt-egg"), entry("ing-proveost"));
     expect((await resume()).message).not.toContain("Tilgjengelighet:");
@@ -468,6 +468,16 @@ describe("tilgjengelighet i norske butikker (ADR 20270102-vftf)", () => {
     );
     await putRegister(entry("ing-proveost"));
     expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({ ok: true });
+
+    // Samme regel når en ferdig oppskrift får en endret tilpasning.
+    const id = await importOmelette({ ...EXTRACT, products: [] });
+    await finish(id);
+    const [cheese, bacon] = ADAPTATION.changes;
+    const more = { ...cheese, lines: [{ ...cheese!.lines![0], quantity: 50 }] };
+    await putAdaptation({ ...ADAPTATION, changes: [more, bacon] });
+    await putRegister(entry("ing-mvt-egg"));
+    expect((await rerun(id)).message).toContain("«prøveost» er ikke vurdert");
+    expect((await loadCandidate(baseDir, id)).status).toBe("needs_review");
   });
 
   it("stopper ikke en ferdig oppskrift som regnes ut på nytt", async () => {
@@ -480,5 +490,10 @@ describe("tilgjengelighet i norske butikker (ADR 20270102-vftf)", () => {
     expect(
       await unavailableIngredients({ ...candidate, reworkStartedAt: TS }, recipe, stores),
     ).toEqual([]);
+    // Er kilden hentet på nytt, kan varene være andre. En senere utregning stopper likevel ikke.
+    const reread = { ...candidate, sourceRefetchedAt: TS, reworkStartedAt: TS };
+    expect(await unavailableIngredients(reread, recipe, stores)).toHaveLength(1);
+    const later = { ...reread, reworkStartedAt: "2027-01-03T12:00:00.000Z" };
+    expect(await unavailableIngredients(later, recipe, stores)).toEqual([]);
   });
 });

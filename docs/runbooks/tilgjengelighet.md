@@ -21,7 +21,8 @@ vurderes én gang og gjenbrukes i alle oppskrifter.
 - **Et tomt søk dokumenterer ingenting.** Prøv norsk navn, synonymer og kildens ord, og gjør et kontrollsøk på en vare i samme
   gruppe. Ferske varer, løsvekt og sesongvarer er ofte dårlig dekket. Er varen en åpenbar norsk hverdagsvare, settes klassen med en
   begrunnelse i `note` og lavere confidence.
-- **Formen teller.** Tørre kidneybønner er ikke det samme som hermetiske. Da får formen sin egen post med `variant.conditions`.
+- **Formen teller.** Tørre kidneybønner er ikke det samme som hermetiske. Da får formen sin egen post med `variant.conditions`. Uten en slik post gjelder den
+  vanlige varen, så `pnpm pipeline availability` lister formene i nye oppskrifter.
 
 ## Posten
 
@@ -58,6 +59,7 @@ vurderes én gang og gjenbrukes i alle oppskrifter.
    `larger_stores`. Ellers holdes oppskriften tilbake.
 
 Ferdige oppskrifter stoppes ikke når de regnes ut på nytt. En test sier fra når en oppskrift i bruk har en vare som ikke er vurdert.
+Hentes kilden til en ferdig oppskrift på nytt, kontrolleres varene som for en ny. Versjonen vi har, blir stående imens.
 
 ## Når en oppskrift har stoppet
 

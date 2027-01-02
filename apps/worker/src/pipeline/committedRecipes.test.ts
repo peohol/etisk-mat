@@ -45,7 +45,7 @@ import {
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
 import { handleAdapt } from "./adaptations";
-import { loadAdaptations, loadAvailability, loadCandidate } from "./fileStores";
+import { loadAdaptations, loadAvailability, loadCandidate, listCandidates } from "./fileStores";
 import { listOwnRecipeIds, readOwnRecipeText } from "./ownRecipes";
 
 /*
@@ -149,9 +149,15 @@ describe("tilpasningene i filene (ADR 20270102-vftf)", () => {
 });
 
 describe("tilgjengeligheten til varene (ADR 20270102-vftf)", () => {
-  it("er vurdert for alle varene oppskriftene trenger", async () => {
+  it("er vurdert for alle varene de ferdige oppskriftene trenger", async () => {
     const register = (await loadAvailability(PIPELINE_DIR)) ?? { entries: [] };
-    const missing = committed.flatMap(({ recipe }) =>
+    const candidates = new Map((await listCandidates(PIPELINE_DIR)).map((item) => [item.id, item]));
+    // En ny oppskrift som venter på en vurdering, holdes tilbake og skal ikke stoppe resten av kjøringen.
+    const finished = committed.filter(({ candidateId }) =>
+      ["needs_review", "published"].includes(candidates.get(candidateId)?.status ?? ""),
+    );
+    expect(finished.length).toBeGreaterThan(0);
+    const missing = finished.flatMap(({ recipe }) =>
       recipe.ingredients
         .filter(({ optional, subRecipeId }) => !optional && subRecipeId === undefined)
         .filter((line) => !availabilityOfLine(line, register))

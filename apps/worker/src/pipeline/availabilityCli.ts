@@ -124,12 +124,17 @@ export async function handleAvailability(
     };
 
   const byHand: string[] = [];
+  /** «Svarte bønner, tørket» går inn under de hermetiske når formen ikke har sin egen post. */
+  const sharedForms = new Set<string>();
   if (terms.length === 0) {
     const seen = new Set<string>();
     for (const line of await linesInUse(baseDir)) {
-      if (availabilityOfLine(line, register) || seen.has(line.ingredientId)) continue;
-      seen.add(line.ingredientId);
       const name = nameById.get(line.ingredientId) ?? line.ingredientId;
+      const entry = availabilityOfLine(line, register);
+      if (entry && !entry.variant && !line.isFinished && FORM.test(line.condition ?? ""))
+        sharedForms.add(`  - ${name} (${line.ingredientId}): brukes ${line.condition}`);
+      if (entry || seen.has(line.ingredientId)) continue;
+      seen.add(line.ingredientId);
       if (FORM.test(line.condition ?? ""))
         byHand.push(`  - ${name} (${line.ingredientId}): brukes ${line.condition}. Vurder formen.`);
       else planned.push({ ingredientId: line.ingredientId, terms: [name.split(",")[0]!] });
@@ -176,6 +181,9 @@ export async function handleAvailability(
       ...written,
       `Må vurderes: ${byHand.length}. Et tomt søk sier ikke at varen er utilgjengelig.`,
       ...byHand,
+      ...(sharedForms.size > 0
+        ? ["Bruker posten for den vanlige varen. Se at den gjelder denne formen:", ...sharedForms]
+        : []),
     ].join("\n"),
   };
 }
@@ -183,15 +191,19 @@ export async function handleAvailability(
 /** Linjene i oppskriftene som er i bruk eller under behandling. Valgfrie linjer trenger ingen vurdering. */
 async function linesInUse(
   baseDir: string,
-): Promise<{ ingredientId: string; condition?: string }[]> {
+): Promise<{ ingredientId: string; condition?: string; isFinished: boolean }[]> {
   const candidates = (await listCandidates(baseDir)).filter(({ status }) => status !== "rejected");
   const imported = new Map(
     (await listImportedRecipes(baseDir)).map((entry) => [entry.candidateId, entry.recipe]),
   );
   const recipes = await Promise.all(
-    candidates.map(async ({ id }) => (await loadWorkRecipe(baseDir, id)) ?? imported.get(id)),
+    candidates.map(async ({ id, status }) => {
+      const recipe = (await loadWorkRecipe(baseDir, id)) ?? imported.get(id);
+      const isFinished = status === "published";
+      return (recipe?.ingredients ?? []).map((line) => ({ ...line, isFinished }));
+    }),
   );
   return recipes
-    .flatMap((recipe) => recipe?.ingredients ?? [])
+    .flat()
     .filter(({ optional, subRecipeId }) => !optional && subRecipeId === undefined);
 }

@@ -806,12 +806,19 @@ export const AVAILABILITY_STOP = "Tilgjengelighet:";
 export const waitsForAvailability = ({ lastError }: Pick<RecipeCandidate, "lastError">): boolean =>
   lastError?.includes(AVAILABILITY_STOP) ?? false;
 
-/** Registeret, når oppskriften er ny. Ferdige oppskrifter er vurdert, og en ny utregning skal ikke stoppe dem. */
+type Versions = Pick<RecipeCandidate, "reworkStartedAt" | "sourceRefetchedAt">;
+
+/** Regnes en ferdig oppskrift bare ut på nytt? Er kilden hentet på nytt, kan den ha andre varer. */
+const isOnlyRecalculated = ({ reworkStartedAt, sourceRefetchedAt }: Versions): boolean =>
+  reworkStartedAt !== undefined &&
+  (sourceRefetchedAt === undefined || Date.parse(sourceRefetchedAt) < Date.parse(reworkStartedAt));
+
+/** Registeret, når varene ikke er vurdert før. En ny utregning skal ikke stoppe en ferdig oppskrift. */
 async function availabilityOfNew(
-  { reworkStartedAt }: Pick<RecipeCandidate, "reworkStartedAt">,
+  candidate: Versions,
   stores: PipelineStores,
 ): Promise<{ register: AvailabilityRegister; nameById: Map<string, string> } | undefined> {
-  const register = reworkStartedAt === undefined ? await stores.availability?.load() : undefined;
+  const register = isOnlyRecalculated(candidate) ? undefined : await stores.availability?.load();
   return (
     register && {
       register,
@@ -894,10 +901,10 @@ export function adaptSource(
       : adapted;
 }
 
-/** Det i tilpasningen som må rettes uansett hvilken oppskrift den gjelder: varene, hvordan de er målt, og kildene. */
+/** Det i tilpasningen som må rettes uansett hvilken oppskrift den gjelder: varene, om de er å få, hvordan de er målt, og kildene. */
 export async function adaptationBasisProblems(
   { changes }: RecipeAdaptation,
-  { ingredients }: Pick<PipelineStores, "ingredients">,
+  { ingredients, availability }: Pick<PipelineStores, "ingredients" | "availability">,
   /** Ingredienser som blir opprettet, og som derfor ikke finnes ennå i en prøvekjøring. */
   upcoming: ReadonlySet<string> = new Set(),
 ): Promise<string[]> {
@@ -925,6 +932,12 @@ export async function adaptationBasisProblems(
       problems.push(
         `«${name}»: skriv measuredAs, «dry» når mengden er målt tørr, og «cooked» når den er målt kokt.`,
       );
+  }
+  // Varen vi bytter til, må selv være lett å få.
+  const register = await availability?.load();
+  if (register) {
+    const replacements = changes.flatMap(({ lines }) => lines);
+    problems.push(...availabilityProblems(replacements, register));
   }
   return [...new Set(problems)];
 }
