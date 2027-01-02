@@ -50,7 +50,7 @@ import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review"
  * Det eneste redaktøren da legger til selv, er bildet. Hullene leses levende (samme mål som ingredienssiden), ikke fra de foreldede problemkortene.
  */
 
-/** Hele krydder (laurbærblad) og urter i blader trenger ikke vekt når en avgjort regel sier det. */
+/** Telte linjer som laurbærblad og timiankvister trenger ikke vekt når en avgjort regel sier det. */
 const needsWeightUnder = (rules: readonly Clarification[]) => (line: UnresolvedWeightLine) =>
   !ruleAllowsCountedLineWithoutWeight(rules, line);
 

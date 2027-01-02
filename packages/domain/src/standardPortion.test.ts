@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { isEstimatedPortion } from "./cookingFat";
 import {
-  isGreenSalad,
   isServedAlongside,
   lineGrams,
   mentionsDecoration,
-  sideSaladNote,
+  sidePortionFor,
+  sidePortionNote,
   standardServingPortion,
 } from "./standardPortion";
 import { relativeQuantityReference } from "./quantityCrossCheck";
@@ -127,12 +128,15 @@ describe("relative mengder (ADR 0184 pkt. 9)", () => {
 });
 
 describe("salat som tilbehør (#957)", () => {
+  const SALAD = sidePortionFor("Salat")!;
+
   it("gjelder grønn salat, ikke retter som heter salat", () => {
+    expect(SALAD).toMatchObject({ grant: "side_salad_portion", gramPerServing: 100 });
     for (const name of ["Salat", "Grønn salat", "Bladsalat, norsk, rå", "Isbergsalat"]) {
-      expect(isGreenSalad(name)).toBe(true);
+      expect(sidePortionFor(name)).toBe(SALAD);
     }
     for (const name of ["Potetsalat", "Gresk salat", "Salatdressing", "Salat nicoise", "Spinat"]) {
-      expect(isGreenSalad(name)).toBe(false);
+      expect(sidePortionFor(name)).toBeUndefined();
     }
     expect(mentionsDecoration(["Lettuce, to garnish"])).toBe(true);
     expect(mentionsDecoration(["til servering"])).toBe(false);
@@ -140,14 +144,36 @@ describe("salat som tilbehør (#957)", () => {
 
   it("notatet sier at mengden er anslått, og bare at dressingen mangler når det er en", () => {
     const portion = "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person";
-    expect(sideSaladNote("til servering")).toBe(
+    expect(sidePortionNote(SALAD, "til servering")).toBe(
       `${portion}; til servering; porsjonen er fra Helsedirektoratet`,
     );
-    const dressed = sideSaladNote("med dressing");
+    const dressed = sidePortionNote(SALAD, "med dressing");
     expect(dressed).toBe(
       `${portion}; med dressing; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med`,
     );
-    expect(sideSaladNote(dressed)).toBe(dressed);
+    expect(sidePortionNote(SALAD, dressed)).toBe(dressed);
+  });
+});
+
+describe("kokebanan og svarte bønner ved siden av (#1140)", () => {
+  it("er 50 g av hver, en halv grønnsaksporsjon, og gjelder ikke andre bananer og bønner", () => {
+    for (const name of ["Kokebanan", "Svarte bønner", "Svarte bønner, hermetiske"]) {
+      expect(sidePortionFor(name)).toMatchObject({
+        grant: "side_vegetable_portion",
+        gramPerServing: 50,
+      });
+    }
+    for (const name of ["Banan", "Kidneybønner", "Grønne bønner", "Svarte bønner i saus"]) {
+      expect(sidePortionFor(name)).toBeUndefined();
+    }
+  });
+
+  it("notatet sier at mengden er et anslag, og leses som en porsjon", () => {
+    const note = sidePortionNote(sidePortionFor("Kokebanan")!, "til servering, moden");
+    expect(note).toBe(
+      "anslått mengde (kilden oppgir ingen), en halv grønnsaksporsjon per person; til servering, moden; porsjonen er fra Helsedirektoratet",
+    );
+    expect(isEstimatedPortion({ note })).toBe(true);
   });
 });
 

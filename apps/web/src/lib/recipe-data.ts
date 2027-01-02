@@ -18,6 +18,7 @@ import type {
   UncountedLineKind,
 } from "@etisk-mat/domain";
 import {
+  UNCOUNTED_LINE_REASONS,
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
   closedGapIngredientIds,
@@ -749,8 +750,8 @@ export interface RecipeView extends ServingsInfo {
   environmentSources: SourceLike[];
   /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
   weightMissingIngredients: string[];
-  /** Navn på urtene som er oppgitt i blader og derfor ikke er med i skårene (#957). */
-  herbLeafIngredients: string[];
+  /** Urter og krydder oppgitt i blader, kvister eller tråder er ikke med i skårene, og hvorfor (#957, #1140). */
+  uncountedIngredients: { names: string[]; reason: string }[];
   /** Ingrediensene der vekten i oppskriften er lånt fra en lignende matvare (regel 64783367, #723). */
   weightStandIns: { name: string; from: string }[];
   /** Ingrediensene uten velferdsdata som skåren er regnet uten eller har lånt skår for (#756). */
@@ -1167,9 +1168,11 @@ export function pipelineRecipeView(
         ),
     ),
   ];
-  // Hele krydder som tas ut før servering, og urter i blader trenger ikke vekt.
+  // Telte linjer uten vekt (`uncountedLineKind`) mangler ikke noe.
   const weightMissingIngredients = unresolvedNames(undefined);
-  const herbLeafIngredients = unresolvedNames("herb_leaves");
+  const uncountedIngredients = Object.entries(UNCOUNTED_LINE_REASONS)
+    .map(([kind, reason]) => ({ names: unresolvedNames(kind as UncountedLineKind), reason }))
+    .filter(({ names }) => names.length > 0);
   const weightStandIns = weightFactsUsed(recipe, { recipesById, ingredientsById }).flatMap(
     ({ ingredientId, fact }) => {
       const own = mvtIngredientById.get(ingredientId);
@@ -1496,7 +1499,7 @@ export function pipelineRecipeView(
     climateMissingIngredients: environment.missingClimateIngredientIds.map(nameOf),
     environmentSources,
     weightMissingIngredients,
-    herbLeafIngredients,
+    uncountedIngredients,
     weightStandIns,
     welfareGapIngredientIds: recipeResult.welfare.assessed
       ? (recipeResult.welfare.gap?.ingredientIds ?? [])

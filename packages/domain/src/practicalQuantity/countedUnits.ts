@@ -17,6 +17,7 @@ const PLURALS: Readonly<Record<string, string>> = {
   skive: "skiver",
   stang: "stenger",
   stilk: "stilker",
+  tråd: "tråder",
   tube: "tuber",
 };
 

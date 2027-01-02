@@ -34,8 +34,8 @@ export function ruleAllowsWaterDensity(
 
 /**
  * Gir en avgjort regel eksplisitt lov til at en telt linje står uten gramvekt og likevel er publiseringsklar?
- * Gjelder hele krydder som tas ut før servering (ADR 0190 pkt. 8) og urter oppgitt i blader (ADR 0184 pkt. 19),
- * med hver sin tillatelse. `uncounted` avgjøres av skåringen (`resolveRecipeMassLines`), så alle bruker samme
+ * Hvilke linjer det gjelder, og tillatelsen hver av dem krever, står i `uncountedLine.ts` (ADR 0190 pkt. 8,
+ * ADR 0184 pkt. 19–20). `uncounted` avgjøres av skåringen (`resolveRecipeMassLines`), så alle bruker samme
  * regel. Andre linjer uten kjent vekt trenger den fortsatt.
  */
 export function ruleAllowsCountedLineWithoutWeight(

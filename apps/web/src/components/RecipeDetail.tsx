@@ -961,12 +961,13 @@ export function RecipeDetail({
                 vekten mangler.
               </p>
             ) : null}
-            {!allUnscored && recipe.herbLeafIngredients.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-                Vurderingene er uten {ingredientNameList(recipe.herbLeafIngredients)}, fordi mengden
-                er oppgitt i blader.
-              </p>
-            ) : null}
+            {allUnscored
+              ? null
+              : recipe.uncountedIngredients.map(({ names, reason }) => (
+                  <p key={reason} className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
+                    Vurderingene er uten {ingredientNameList(names)}, {reason}.
+                  </p>
+                ))}
             <ScoreKey />
           </Section>
 

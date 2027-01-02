@@ -430,7 +430,7 @@ export interface UnresolvedMassLine {
   upperBoundGrams?: number;
   /**
    * Telt linje som kan stå uten vekt: helt krydder som tas ut før servering (regel 4ea97974, ADR 0190 pkt. 8)
-   * eller urter i blader (#957). Neglisjerbar i dekningssjekker, som «etter smak»-linjer.
+   * urter i blader (#957), timiankvister eller safrantråder (#1140). Neglisjerbar i dekningssjekker, som «etter smak»-linjer.
    */
   uncounted?: UncountedLineKind;
 }

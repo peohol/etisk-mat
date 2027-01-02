@@ -416,7 +416,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `countedUnit` når linjen mangler enheten. Hele kyllingfileter uten vekt foreslås også med linjens mengde
    uendret når en regel har `chicken_fillet_weight`; koden henter vekten per filet fra Matvaretabellen. Urter oppgitt i
    blader trenger ikke vekt når en regel har `herb_leaves_without_weight`: foreslå `requeue`. Salat som tilbehør uten
-   mengde regnes ut per person når en regel har `side_salad_portion` (alle tre: ADR 0184 pkt. 19). Mangler ingrediensen vekt per volum eller stykk (`mass` i
+   mengde regnes ut per person når en regel har `side_salad_portion` (alle tre: ADR 0184 pkt. 19). Det samme gjelder
+   kokebanan og svarte bønner ved siden av retten med `side_vegetable_portion` (50 g per person), og timiankvister og
+   safrantråder trenger ikke vekt når en regel har `counted_spice_without_weight`: foreslå `requeue` (pkt. 20). Mangler ingrediensen vekt per volum eller stykk (`mass` i
    `get_ingredient`), kan den lånes fra en matvare i Matvaretabellen med samme form og oppdeling (pkt. 15):
    finn den med `nutrition_candidates` (`portions` viser målene), kall `propose_borrowed_weight` med
    `ingredient`, `measure` (`volume`, `piece` for et helt stykk eller `slice` for en skive; ikke andre deler som fedd), `lookupKey` (`mvt:<kode>`) og `rationale`, og gi

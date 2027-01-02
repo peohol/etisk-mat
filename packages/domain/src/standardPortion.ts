@@ -1,3 +1,4 @@
+import type { ClarificationGrant } from "./agentClarification";
 import { standardPortionNote } from "./cookingFat";
 import { gramPerPieceFor, type PieceSizeText } from "./pieceSize";
 import { displayToCanonical } from "./units";
@@ -57,22 +58,59 @@ export function gramsForServings(gramPerServing: number, servings: number): numb
   return Math.round(gramPerServing * servings);
 }
 
-/**
- * Salat som tilbehør uten mengde (#957, ADR 0184 pkt. 19): repo-eier valgte Helsedirektoratets porsjon
- * 29.12.2026. Matvaretabellen har bare vekten av en desiliter salat, ikke en porsjon.
- */
-export const SIDE_SALAD_PORTION = {
+/** Helsedirektoratets grønnsaksporsjon. Matvaretabellen har bare vekten av en desiliter salat, ikke en porsjon. */
+const VEGETABLE_PORTION = {
   grams: 100,
   sourceId: "src-helsedir-kostrad",
   citation:
     "Helsedirektoratet, «Det bør tilbys grønnsaker og frukt/bær daglig» (0006-0002-cdb03e67-e363-46d3-8952-a2511945133b): «En porsjon (tilsvarende 100 gram) kan for eksempel være: en liten bolle med salat»",
 } as const;
 
-/** Er varen grønn salat? Retter som potetsalat og gresk salat er noe annet. */
-export function isGreenSalad(name: string): boolean {
-  return /^(?:(?:blandet|grønn)\s+)?(?:blad|hjerte|isberg|romano|crispi|plukk|babyleaf)?salat(?:blanding)?(?:,|$)/iu.test(
-    name.trim(),
-  );
+/** En porsjon per person som repo-eier har avgjort for et bestemt tilbehør uten mengde. */
+export interface SidePortion {
+  /** Tillatelsen en avgjort regel må gi. Kontrolløren ser den også som metoden mengden er regnet ut med. */
+  grant: Extract<ClarificationGrant, "side_salad_portion" | "side_vegetable_portion">;
+  /** Varen slik ingrediensen heter. */
+  food: RegExp;
+  gramPerServing: number;
+  /** Porsjonen slik leseren ser den, foran «per person». */
+  portion: string;
+  sourceId: string;
+  citation: string;
+  /** Må linjen eller stegene si at varen serveres ved siden av? Salat uten mengde er nesten alltid tilbehør. */
+  needsServingText: boolean;
+}
+
+/**
+ * Tilbehør med en avgjort porsjon per person. Et nytt tilfelle er en ny rad.
+ * - Salat (#957, ADR 0184 pkt. 19): avgjort 29.12.2026.
+ * - Kokebanan og svarte bønner (#1140, ADR 0184 pkt. 20): 50 g av hver, avgjort 2.1.2027.
+ */
+const SIDE_PORTIONS: readonly SidePortion[] = [
+  {
+    grant: "side_salad_portion",
+    // Retter som potetsalat og gresk salat er noe annet.
+    food: /^(?:(?:blandet|grønn)\s+)?(?:blad|hjerte|isberg|romano|crispi|plukk|babyleaf)?salat(?:blanding)?(?:,|$)/iu,
+    gramPerServing: VEGETABLE_PORTION.grams,
+    portion: "én vanlig porsjon",
+    sourceId: VEGETABLE_PORTION.sourceId,
+    citation: VEGETABLE_PORTION.citation,
+    needsServingText: false,
+  },
+  {
+    grant: "side_vegetable_portion",
+    food: /^(?:kokebanan(?:er)?|svarte\s+bønner)(?:,|$)/iu,
+    gramPerServing: VEGETABLE_PORTION.grams / 2,
+    portion: "en halv grønnsaksporsjon",
+    sourceId: VEGETABLE_PORTION.sourceId,
+    citation: VEGETABLE_PORTION.citation,
+    needsServingText: true,
+  },
+];
+
+/** Den avgjorte porsjonen for varen som tilbehør, eller `undefined`. */
+export function sidePortionFor(name: string): SidePortion | undefined {
+  return SIDE_PORTIONS.find(({ food }) => food.test(name.trim()));
 }
 
 const SERVING = "(?<!\\p{L})(?:server\\p{L}*|serve[ds]?|serving|tilbehør)(?!\\p{L})";
@@ -100,19 +138,22 @@ export function isServedAlongside(
   return steps.some((step) => servedWith.test(step));
 }
 
-/** Er salaten bare pynt? Da er en hel porsjon for mye. */
+/** Er tilbehøret bare pynt? Da er en hel porsjon for mye. */
 export function mentionsDecoration(texts: readonly string[]): boolean {
   return texts.some((text) => /(?<!\p{L})(?:pynt|dekor|garnish|decorat)/iu.test(text));
 }
 
-const SALAD_PORTION_SOURCE = "porsjonen er fra Helsedirektoratet";
+const SIDE_PORTION_SOURCE = "porsjonen er fra Helsedirektoratet";
 
 /** Notatet leseren ser: anslaget, kilden til porsjonen, og at en dressing uten mengde ikke er med. */
-export function sideSaladNote(existingNote?: string | null): string {
-  const note = standardPortionNote(existingNote);
-  if (note.includes(SALAD_PORTION_SOURCE)) return note;
+export function sidePortionNote(
+  { portion }: Pick<SidePortion, "portion">,
+  existingNote?: string | null,
+): string {
+  const note = standardPortionNote(existingNote, undefined, undefined, portion);
+  if (note.includes(SIDE_PORTION_SOURCE)) return note;
   const dressing = /dressing/iu.test(note) ? ", og dressingen er ikke regnet med" : "";
-  return `${note}; ${SALAD_PORTION_SOURCE}${dressing}`;
+  return `${note}; ${SIDE_PORTION_SOURCE}${dressing}`;
 }
 
 /**

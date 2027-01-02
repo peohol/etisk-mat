@@ -81,6 +81,10 @@ export function missingMassCaveats(
       "Urter oppgitt i blader er ikke med i skåren",
       names((line) => line.uncounted === "herb_leaves"),
     ],
+    [
+      "Krydder oppgitt i kvister eller tråder er ikke med i skåren",
+      names((line) => line.uncounted === "herb_sprigs" || line.uncounted === "spice_threads"),
+    ],
   ];
   return groups
     .filter(([, affected]) => affected.length > 0)
