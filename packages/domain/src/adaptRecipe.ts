@@ -92,13 +92,14 @@ export function adaptExtract(
 }
 
 const appliedAdaptation = (
-  { title, changes }: RecipeAdaptation,
+  { title, changes, replaces }: RecipeAdaptation,
   sourceTitle: string,
 ): AppliedAdaptation => ({
   // Sidetittelen har navnerommet foran: «Cookbook:Pea Soup».
   sourceTitle: sourceTitle.replace(/^Cookbook:/u, ""),
   ...(title ? { title } : {}),
   changes,
+  ...(replaces !== undefined ? { replaces } : {}),
 });
 
 /** Er tilpasningen alt lagt inn, slik fila er nå? En endring av bare stegene gjøres med et stegutkast. */

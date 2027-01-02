@@ -9,9 +9,9 @@ import {
   isRecipeSlugVisible,
   type RecipeVisibilityIndex,
 } from "@etisk-mat/domain";
-import { loadPipelineReference } from "@/data/pipeline-reference";
+import { loadPipelineReference, replacedRecipeSlugs } from "@/data/pipeline-reference";
 import type { RecipeListItem } from "@/lib/recipe-list";
-import { publishedRecipeViews, type RecipeView } from "@/lib/recipe-data";
+import { publishedRecipes, publishedRecipeViews, type RecipeView } from "@/lib/recipe-data";
 import { toRecipeListItem } from "@/lib/search-data";
 import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
@@ -19,13 +19,28 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
 export { isRecipeSlugVisible };
 export type { RecipeVisibilityIndex };
 
-/** Hva som er skjult, slettet eller tatt ut av bruk. Uten Supabase gjelder bare det siste. */
-export async function loadRecipeVisibility(): Promise<RecipeVisibilityIndex> {
-  return buildRecipeVisibilityIndex(
-    await loadRecipeAdminStates(),
-    loadPipelineReference().withdrawnRecipes.values(),
+/** Hva som er skjult, slettet eller tatt ut av bruk, og hva som er erstattet av en ny oppskrift som er synlig. */
+async function loadVisibility(): Promise<{ index: RecipeVisibilityIndex; replaced: string[] }> {
+  const { withdrawnRecipes, replacedRecipes } = loadPipelineReference();
+  const states = await loadRecipeAdminStates();
+  const index = buildRecipeVisibilityIndex(states, withdrawnRecipes.values());
+  if (replacedRecipes.size === 0) return { index, replaced: [] };
+  const replaced = replacedRecipeSlugs(
+    (await publishedRecipes()).filter(({ slug }) => isRecipeSlugVisible(slug, index)),
   );
+  return {
+    index: buildRecipeVisibilityIndex(states, [...withdrawnRecipes.values(), ...replaced]),
+    replaced,
+  };
 }
+
+/** Hva som ikke vises. Uten Supabase gjelder bare det som er tatt ut av bruk eller erstattet. */
+export const loadRecipeVisibility = async (): Promise<RecipeVisibilityIndex> =>
+  (await loadVisibility()).index;
+
+/** Adressene til det som er erstattet, etter samme regel for agentene som på nettstedet. */
+export const loadReplacedRecipeSlugs = async (): Promise<ReadonlySet<string>> =>
+  new Set((await loadVisibility()).replaced);
 
 /** Synlige oppskrifts-visninger: publiserte (inkl. godkjente) minus skjulte/slettede. */
 export async function loadVisibleRecipeViews(): Promise<RecipeView[]> {

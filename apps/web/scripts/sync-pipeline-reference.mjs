@@ -18,6 +18,7 @@
 //   - recipePortions:     kildens ord om porsjonene og vurderingen av dem, på samme måte (ADR 20270101-h4x4).
 //   - recipeStepFlows:    rekkefølgen i stegene, med teksten den gjelder (ADR 20270101-6wx4).
 //   - recipeAdaptations:  hva som er tilpasset fra kilden, og hvorfor (ADR 20270102-vftf).
+//   - replacedRecipes:    adressen til oppskriften en ny erstatter, per id på den nye (ADR 20270102-vftf).
 //   - withdrawnRecipes:   adressen til oppskriftene som er tatt ut av bruk, så de skjules (ADR 20270102-vftf).
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
@@ -84,6 +85,7 @@ const recipeCategories = {};
 const recipePortions = {};
 const recipeStepFlows = {};
 const recipeAdaptations = {};
+const slugs = {};
 const withdrawnRecipes = {};
 
 /** Samme form som `flowSheetOf` i packages/domain, som en test sammenligner med. */
@@ -108,6 +110,7 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   }
   if (recipe.categories) recipeCategories[recipe.id] = recipe.categories;
   if (recipe.portions) recipePortions[recipe.id] = recipe.portions;
+  slugs[recipe.id] = recipe.slug;
   if (recipe.adaptation) recipeAdaptations[recipe.id] = recipe.adaptation;
   const sheet = stepFlowSheet(recipe.structuredSteps ?? []);
   if (sheet) recipeStepFlows[recipe.id] = sheet;
@@ -133,6 +136,11 @@ for (const { changes = [] } of readJsonDir(path.join(pipelineDir, "adaptations")
     for (const { ingredientId } of lines) pendingIngredientIds.add(ingredientId);
 }
 
+const replacedRecipes = {};
+for (const [id, { replaces }] of Object.entries(recipeAdaptations)) {
+  if (slugs[replaces]) replacedRecipes[id] = slugs[replaces];
+}
+
 const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
 
 // Admin-innlagte bevis (enter_data, ADR 0113): én fil per ingrediens med `{ evidence: EvidenceItem[] }`.
@@ -154,6 +162,7 @@ writeFileSync(
       recipePortions,
       recipeStepFlows,
       recipeAdaptations,
+      replacedRecipes,
       withdrawnRecipes,
     },
     null,
