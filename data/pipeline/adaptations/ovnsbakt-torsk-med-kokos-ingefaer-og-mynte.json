@@ -1,0 +1,36 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Coconut_Crusted_Baked_Cod",
+  "description": "Torskefilet marinert i kokosmelk, soyasaus, ingefær og chili, bakt i ovnen og toppet med kokosflak og mynte.",
+  "changes": [
+    {
+      "sourceLines": [
+        "1 Tbsp crushed red pepper flakes"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-chiliflak",
+          "name": "chiliflak",
+          "quantity": 1,
+          "unit": "ts",
+          "note": "mer etter smak"
+        }
+      ],
+      "reason": "1 ss chiliflak på 420 g fisk blir svært sterkt for de fleste."
+    },
+    {
+      "sourceLines": [
+        "1 Tbsp black pepper"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-pepper",
+          "name": "pepper",
+          "quantity": 1,
+          "unit": "ts",
+          "note": "mer etter smak"
+        }
+      ],
+      "reason": "1 ss pepper på 420 g fisk blir svært sterkt, særlig sammen med chilien."
+    }
+  ]
+}

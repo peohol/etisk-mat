@@ -1,0 +1,54 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil_Burgers",
+  "description": "Burgere av kokte, grovmoste linser med stekt gulrot og stangselleri, bundet med egg og brødsmuler.",
+  "changes": [
+    {
+      "sourceLines": [
+        "1½ cups dried lentils, picked through"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-gronne-linser",
+          "name": "grønne linser",
+          "quantity": 356,
+          "unit": "ml",
+          "condition": "tørket"
+        }
+      ],
+      "reason": "Kilden sier bare «lentils». Tørre grønne linser er lettere å få tak i enn brune og brukes på samme måte. De må kokes helt møre, ellers holder ikke burgerne sammen."
+    },
+    {
+      "sourceLines": [
+        "1 tbsp garlic salt"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-hvitlokssalt",
+          "name": "hvitløkssalt",
+          "quantity": 1,
+          "unit": "ts"
+        }
+      ],
+      "reason": "Hvitløkssalt er for det meste salt, og 1 ss gir svært salte burgere. Smak heller til med mer."
+    }
+  ],
+  "steps": [
+    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges, og hvor lenge de skal koke.",
+    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter. De skal være helt møre og lette å mose.",
+    "Skjær gulroten og stangsellerien i små terninger mens linsene koker.",
+    "Smelt smøret sammen med olivenoljen i en stor stekepanne på middels varme. Stek gulroten og stangsellerien til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
+    "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
+    "Bland linsene, grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+    "Rør inn eggene og omtrent 60 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og sett dem i kjøleskapet i minst 60 minutter.",
+    "Stek burgerne i en stor stekepanne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+    "Server burgerne i hamburgerbrødene. De kan også serveres uten brød."
+  ],
+  "newIngredients": [
+    {
+      "id": "ing-gronne-linser",
+      "name": "Grønne linser",
+      "category": "belgfrukt"
+    }
+  ]
+}

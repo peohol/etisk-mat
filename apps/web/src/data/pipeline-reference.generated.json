@@ -23,6 +23,17 @@
       "updatedAt": "2026-12-26T06:33:49.245Z"
     },
     {
+      "id": "ing-bayonneskinke",
+      "canonicalName": "Bayonneskinke",
+      "slug": "bayonneskinke",
+      "category": "kjøtt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.235Z",
+      "updatedAt": "2027-01-02T13:51:02.235Z"
+    },
+    {
       "id": "ing-bonnespirer",
       "canonicalName": "Bønnespirer",
       "slug": "bonnespirer",
@@ -43,6 +54,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:53.553Z",
       "updatedAt": "2026-12-28T19:21:53.553Z"
+    },
+    {
+      "id": "ing-brune-bonner",
+      "canonicalName": "Brune bønner",
+      "slug": "brune-bonner",
+      "category": "belgfrukt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.231Z",
+      "updatedAt": "2027-01-02T13:51:02.231Z"
     },
     {
       "id": "ing-brune-linser",
@@ -134,6 +156,17 @@
       "updatedAt": "2027-01-01T21:35:17.318Z"
     },
     {
+      "id": "ing-eplejuice",
+      "canonicalName": "Eplejuice",
+      "slug": "eplejuice",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.238Z",
+      "updatedAt": "2027-01-02T13:51:02.238Z"
+    },
+    {
       "id": "ing-eplejuicekonsentrat",
       "canonicalName": "Eplejuicekonsentrat",
       "slug": "eplejuicekonsentrat",
@@ -202,6 +235,17 @@
       "isExampleData": false,
       "createdAt": "2027-01-01T21:36:25.642Z",
       "updatedAt": "2027-01-01T21:36:25.642Z"
+    },
+    {
+      "id": "ing-gronne-linser",
+      "canonicalName": "Grønne linser",
+      "slug": "gronne-linser",
+      "category": "belgfrukt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.236Z",
+      "updatedAt": "2027-01-02T13:51:02.236Z"
     },
     {
       "id": "ing-gronnsakskraft",
@@ -464,6 +508,17 @@
       "updatedAt": "2026-12-28T19:21:32.428Z"
     },
     {
+      "id": "ing-kyllingkjottdeig",
+      "canonicalName": "Kyllingkjøttdeig",
+      "slug": "kyllingkjottdeig",
+      "category": "kjøtt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.234Z",
+      "updatedAt": "2027-01-02T13:51:02.234Z"
+    },
+    {
       "id": "ing-kyllingkraft",
       "canonicalName": "Kyllingkraft",
       "slug": "kyllingkraft",
@@ -531,6 +586,17 @@
       "isExampleData": false,
       "createdAt": "2027-01-01T18:52:07.224Z",
       "updatedAt": "2027-01-01T18:52:07.224Z"
+    },
+    {
+      "id": "ing-mork-sirup",
+      "canonicalName": "Mørk sirup",
+      "slug": "mork-sirup",
+      "category": "sauser_smakstilsetninger",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:51:02.239Z",
+      "updatedAt": "2027-01-02T13:51:02.239Z"
     },
     {
       "id": "ing-mozzarella",
@@ -1113,7 +1179,29 @@
     "ing-vineddik",
     "ing-yoghurt"
   ],
-  "pendingIngredientIds": [],
+  "pendingIngredientIds": [
+    "ing-bayonneskinke",
+    "ing-brune-bonner",
+    "ing-chiliflak",
+    "ing-eplejuice",
+    "ing-gronne-linser",
+    "ing-hvitlokssalt",
+    "ing-kjernemelk",
+    "ing-kjottdeig",
+    "ing-kyllingkjottdeig",
+    "ing-kyllingkraft",
+    "ing-mork-sirup",
+    "ing-mvt-banan",
+    "ing-mvt-hermetiske-tomater",
+    "ing-mvt-loff",
+    "ing-mvt-natron",
+    "ing-mvt-olivenolje",
+    "ing-mvt-pepper",
+    "ing-mvt-persille",
+    "ing-mvt-salt",
+    "ing-mvt-smor",
+    "ing-vaniljeekstrakt"
+  ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {
       "meals": [

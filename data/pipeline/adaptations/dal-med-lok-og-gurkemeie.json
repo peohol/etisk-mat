@@ -1,0 +1,28 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Langar_Dal",
+  "description": "Linser trykkokt med løk, gurkemeie og smør til en myk gryte.",
+  "changes": [
+    {
+      "sourceLines": [
+        "1 tbsp (15 ml) ghee"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-smor",
+          "name": "smør",
+          "quantity": 1,
+          "unit": "ss"
+        }
+      ],
+      "reason": "Ghee, et klaret smør, finnes mest i spesialbutikker. Vanlig smør gir mye av den samme smaken."
+    }
+  ],
+  "steps": [
+    "Skyll linsene tre ganger, og la dem renne av i en sil.",
+    "Skjær løken i terninger på omtrent 1 cm. Mål opp vannet i et målebeger.",
+    "Smelt smøret i en trykkoker uten lokk på middels varme, så det ikke brenner seg. Tilsett løken, og fres den i 3 minutter.",
+    "Rør gurkemeien godt inn i løken. Tilsett linsene, vannet og saltet.",
+    "Legg på lokket, lukk ventilen, og trykkok i 12 minutter.",
+    "Ta trykkokeren av varmen, og la trykket gå ned av seg selv før du åpner lokket. Server linsene."
+  ]
+}
