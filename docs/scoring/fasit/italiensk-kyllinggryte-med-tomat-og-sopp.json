@@ -1,12 +1,13 @@
 {
   "recipeSlug": "italiensk-kyllinggryte-med-tomat-og-sopp",
-  "preparedBy": "Kunnskap (prøvepartiet, #857), 28.12.2026",
+  "preparedBy": "Kunnskap (prøvepartiet, #857), 28.12.2026. Hvitvinen er byttet med kyllingkraft 02.01.2027 (#1148), regnet fra kildetallene",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Hentet direkte fra API-et (mangler i snapshotet): 03.292, 06.063, 13.032",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
     "Klima for sukker og hvitløkspulver: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
     "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt, hvitvin 1 g/ml",
-    "Oppskriftslinjene: oppskriftsfila slik den ble kjørt 28.12.2026"
+    "Oppskriftslinjene: oppskriftsfila slik den ble kjørt 28.12.2026",
+    "Kyllingkraft: USDA FoodData Central, SR Legacy 172884 «Soup, stock, chicken, home-prepared», næring i docs/scoring/fasit/grunnlag/ingredienser.json og vekt i packages/matvaretabellen/src/fixtures/usda-sr-legacy-weights.json"
   ],
   "servings": 4,
   "tolerance": {
@@ -806,80 +807,79 @@
     },
     {
       "line": {
-        "ingredientId": "ing-hvitvin",
+        "ingredientId": "ing-kyllingkraft",
         "displayQuantity": 60,
         "displayUnit": "ml",
         "canonicalQuantity": 60,
         "canonicalUnit": "ml",
-        "note": "eller kyllingkraft eller alkoholfri hvitvin",
         "optional": false,
-        "sourceLines": ["¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"]
+        "sourceLines": ["60 ml kyllingkraft"]
       },
       "grams": {
-        "value": 60.0,
-        "source": "Matvaretabellen 13.032 «Hvitvin, tørr, 12 vol-% alkohol»: 1 dl = 100 g",
-        "calculation": "60 ml × 100 g ÷ 100 ml = 60 g"
+        "value": 60.86524086,
+        "source": "USDA FoodData Central 172884 «Soup, stock, chicken, home-prepared»: 1 cup = 240 g; 1 cup = 236,588 ml",
+        "calculation": "60 ml × 240 g ÷ 236,588 ml = 60,865241 g"
       },
       "values": {
         "kcal": {
-          "value": 41.4,
-          "source": "Matvaretabellen 13.032: 69 kcal per 100 g",
-          "calculation": "60 g × 69 ÷ 100 = 41,4 kcal"
+          "value": 21.91148671,
+          "source": "USDA FoodData Central 172884: 36 kcal per 100 g",
+          "calculation": "60,865241 g × 36 ÷ 100 = 21,911487 kcal"
         },
         "g_protein": {
-          "value": 0.06,
-          "source": "Matvaretabellen 13.032: 0,1 g per 100 g",
-          "calculation": "60 g × 0,1 ÷ 100 = 0,06 g"
+          "value": 1.53380407,
+          "source": "USDA FoodData Central 172884: 2,52 g per 100 g",
+          "calculation": "60,865241 g × 2,52 ÷ 100 = 1,533804 g"
         },
         "g_fat": {
-          "value": 0.0,
-          "source": "Matvaretabellen 13.032: 0 g per 100 g",
-          "calculation": "60 g × 0 ÷ 100 = 0 g"
+          "value": 0.73038289,
+          "source": "USDA FoodData Central 172884: 1,2 g per 100 g",
+          "calculation": "60,865241 g × 1,2 ÷ 100 = 0,730383 g"
         },
         "g_saturated_fat": {
-          "value": 0.0,
-          "source": "Matvaretabellen 13.032: 0 g per 100 g",
-          "calculation": "60 g × 0 ÷ 100 = 0 g"
+          "value": 0.19537742,
+          "source": "USDA FoodData Central 172884: 0,321 g per 100 g",
+          "calculation": "60,865241 g × 0,321 ÷ 100 = 0,195377 g"
         },
         "g_carbohydrate": {
-          "value": 0.36,
-          "source": "Matvaretabellen 13.032: 0,6 g per 100 g",
-          "calculation": "60 g × 0,6 ÷ 100 = 0,36 g"
+          "value": 2.148543,
+          "source": "USDA FoodData Central 172884: 3,53 g per 100 g",
+          "calculation": "60,865241 g × 3,53 ÷ 100 = 2,148543 g"
         },
         "g_sugar": {
-          "value": 0.36,
-          "source": "Matvaretabellen 13.032: 0,6 g per 100 g",
-          "calculation": "60 g × 0,6 ÷ 100 = 0,36 g"
+          "value": 0.96167081,
+          "source": "USDA FoodData Central 172884: 1,58 g per 100 g",
+          "calculation": "60,865241 g × 1,58 ÷ 100 = 0,961671 g"
         },
         "g_fiber": {
           "value": 0.0,
-          "source": "Matvaretabellen 13.032: 0 g per 100 g",
-          "calculation": "60 g × 0 ÷ 100 = 0 g"
+          "source": "USDA FoodData Central 172884: 0 g per 100 g",
+          "calculation": "60,865241 g × 0 ÷ 100 = 0 g"
         },
         "g_salt": {
-          "value": 0.0,
-          "source": "Matvaretabellen 13.032: 0 g per 100 g",
-          "calculation": "60 g × 0 ÷ 100 = 0 g"
+          "value": 0.21759324,
+          "source": "USDA FoodData Central 172884: 0,3575 g per 100 g",
+          "calculation": "60,865241 g × 0,3575 ÷ 100 = 0,217593 g"
         },
         "kg_co2e": {
-          "value": 0.1074,
-          "source": "P&N Wine: 1,79 kg CO2e per kg",
-          "calculation": "60 g × 1,79 ÷ 1000 = 0,1074 kg CO2e"
+          "value": 0.03225858,
+          "source": "P&N Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "60,865241 g × 0,53 ÷ 1000 = 0,032259 kg CO2e"
         },
         "nok": {
-          "value": 11.181,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Vin fra druer» (tabell 14700): 186,5333 × 101,6 ÷ 101,7 = 186,35 kr/kg",
-          "calculation": "60 g × 186,35 kr/kg ÷ 1000 = 11,181 kr"
+          "value": 0.31345599,
+          "source": "DB-prisrad (ingredient_price_snapshots 4eb76fad, Kassalapp 01.01.2027): «Kyllingbuljong Klar 4l Maggi», Meny, 20,9 kr for 4 liter ferdig kraft (5,15 kr/kg)",
+          "calculation": "60,865241 g × 5,15 kr/kg ÷ 1000 = 0,313456 kr"
         },
         "nok_low": {
-          "value": 6.3138,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): nedre spenn i prisraden (105,33 kr/kg), justert som hovedprisen fordi det gir videst spenn: 105,33 × 101,6 ÷ 101,7 = 105,23 kr/kg",
-          "calculation": "60 g × 105,23 kr/kg ÷ 1000 = 6,3138 kr"
+          "value": 0.31345599,
+          "source": "DB-prisrad (ingredient_price_snapshots 4eb76fad, Kassalapp 01.01.2027): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 4eb76fad, Kassalapp 01.01.2027): «Kyllingbuljong Klar 4l Maggi», Meny, 20,9 kr for 4 liter ferdig kraft (5,15 kr/kg)",
+          "calculation": "60,865241 g × 5,15 kr/kg ÷ 1000 = 0,313456 kr"
         },
         "nok_high": {
-          "value": 11.181,
-          "source": "DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots c5c6ee17, Kassalapp 28.12.2026): «White Viura Alkoholfri hvitvin, 0,75 l», Oda, 139,9 kr (186,5333 kr/kg); prisen er fra 18.05.2026 og justeres med SSBs prisindeks for «Vin fra druer» (tabell 14700): 186,5333 × 101,6 ÷ 101,7 = 186,35 kr/kg",
-          "calculation": "60 g × 186,35 kr/kg ÷ 1000 = 11,181 kr"
+          "value": 0.34084535,
+          "source": "DB-prisrad (ingredient_price_snapshots 4eb76fad, Kassalapp 01.01.2027): øvre spenn i prisraden (5,6 kr/kg)",
+          "calculation": "60,865241 g × 5,6 kr/kg ÷ 1000 = 0,340845 kr"
         }
       }
     },
@@ -1003,34 +1003,34 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 368.367875,
+      "value": 363.49574668,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(59,4 + 1068,93 + 84 + 130,2 + 64,4 + 0 + 2,0775 + 1,384 + 2,46 + 1,22 + 41,4 + 18) ÷ 4 porsjoner = 368,367875 kcal"
+      "calculation": "(59,4 + 1068,93 + 84 + 130,2 + 64,4 + 0 + 2,0775 + 1,384 + 2,46 + 1,22 + 21,911487 + 18) ÷ 4 porsjoner = 363,495747 kcal"
     },
     "g_protein": {
-      "value": 55.58735,
+      "value": 55.95580102,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,98 + 199,8 + 3,2 + 7,44 + 9,52 + 0 + 0,078 + 0,0664 + 0,09 + 0,115 + 0,06 + 0) ÷ 4 porsjoner = 55,58735 g"
+      "calculation": "(1,98 + 199,8 + 3,2 + 7,44 + 9,52 + 0 + 0,078 + 0,0664 + 0,09 + 0,115 + 1,533804 + 0) ÷ 4 porsjoner = 55,955801 g"
     },
     "g_fat": {
-      "value": 8.1427625,
+      "value": 8.32535822,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 29,97 + 0,8 + 0,31 + 1,4 + 0 + 0,02475 + 0,0028 + 0,043 + 0,0205 + 0 + 0) ÷ 4 porsjoner = 8,142762 g"
+      "calculation": "(0 + 29,97 + 0,8 + 0,31 + 1,4 + 0 + 0,02475 + 0,0028 + 0,043 + 0,0205 + 0,730383 + 0) ÷ 4 porsjoner = 8,325358 g"
     },
     "g_saturated_fat": {
-      "value": 2.577075,
+      "value": 2.62591936,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 9,99 + 0 + 0 + 0,28 + 0 + 0,0105 + 0,0008 + 0,016 + 0,011 + 0 + 0) ÷ 4 porsjoner = 2,577075 g"
+      "calculation": "(0 + 9,99 + 0 + 0 + 0,28 + 0 + 0,0105 + 0,0008 + 0,016 + 0,011 + 0,195377 + 0) ÷ 4 porsjoner = 2,625919 g"
     },
     "g_carbohydrate": {
-      "value": 12.5145125,
+      "value": 12.96164825,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,29025 + 0,2548 + 0,216 + 0,05 + 0,36 + 4,5) ÷ 4 porsjoner = 12,514512 g"
+      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,29025 + 0,2548 + 0,216 + 0,05 + 2,148543 + 4,5) ÷ 4 porsjoner = 12,961648 g"
     },
     "g_sugar": {
-      "value": 12.32765,
+      "value": 12.4780677,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,0045 + 0,0096 + 0,041 + 0,0085 + 0,36 + 4,5) ÷ 4 porsjoner = 12,32765 g"
+      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,0045 + 0,0096 + 0,041 + 0,0085 + 0,961671 + 4,5) ÷ 4 porsjoner = 12,478068 g"
     },
     "g_fiber": {
       "value": 5.365875,
@@ -1038,29 +1038,29 @@
       "calculation": "(7,92 + 0 + 4 + 3,1 + 5,6 + 0 + 0,1875 + 0,036 + 0,43 + 0,19 + 0 + 0) ÷ 4 porsjoner = 5,365875 g"
     },
     "g_salt": {
-      "value": 2.5852625,
+      "value": 2.63966081,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 1,998 + 0,4 + 1,55 + 0 + 6,3895 + 0,00075 + 0,0008 + 0,001 + 0,001 + 0 + 0) ÷ 4 porsjoner = 2,585262 g"
+      "calculation": "(0 + 1,998 + 0,4 + 1,55 + 0 + 6,3895 + 0,00075 + 0,0008 + 0,001 + 0,001 + 0,217593 + 0) ÷ 4 porsjoner = 2,639661 g"
     },
     "kg_co2e": {
-      "value": 2.84603719,
+      "value": 2.82725183,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,1074 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,846037 kg CO2e"
+      "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,032259 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,827252 kg CO2e"
     },
     "nok": {
-      "value": 62.23753586,
+      "value": 59.52064985,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 1,35357 + 11,181 + 1,019028 + 0,17055) ÷ 4 porsjoner = 62,237536 kr"
+      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 1,35357 + 0,313456 + 1,019028 + 0,17055) ÷ 4 porsjoner = 59,52065 kr"
     },
     "nok_low": {
-      "value": 57.26375576,
+      "value": 55.76366977,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,598 + 6,3138 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,263756 kr"
+      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,598 + 0,313456 + 1,019028 + 0,15075) ÷ 4 porsjoner = 55,76367 kr"
     },
     "nok_high": {
-      "value": 85.68806228,
+      "value": 82.97802362,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 1,35357 + 11,181 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,688062 kr"
+      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 1,35357 + 0,340845 + 1,019028 + 0,18855) ÷ 4 porsjoner = 82,978024 kr"
     }
   },
   "completeness": {
@@ -1076,7 +1076,7 @@
     "Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.",
     "Hermetisk sopp: klimatallet er for grønnsaker generelt og er trolig for lavt for sopp. Prisen er per kilo sopp uten væske.",
     "Tørket basilikum: egen ingrediens siden 28.12.2026 (#887). Før ble linjen regnet som fersk basilikum (0,125 g). Klima er «ikke aktuelt».",
-    "Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.",
+    "Kyllingkraft: kilden lar leseren velge mellom hvitvin og kyllingkraft, og oppskriften bruker nå kraft (#1148). Næringen er for hjemmelaget kraft fra USDA; salt er natrium (143 mg per 100 g) × 2,5. Klimatallet er for grønnsaker generelt, fordi kraft er nesten bare vann. Prisen er for terninger, per liter ferdig kraft.",
     "Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.",
     "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig."
   ]

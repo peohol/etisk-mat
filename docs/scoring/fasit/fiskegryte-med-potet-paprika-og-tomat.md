@@ -1,7 +1,7 @@
 # Fiskegryte med potet, paprika og tomat
 
 Utregning til [`fiskegryte-med-potet-paprika-og-tomat.json`](fiskegryte-med-potet-paprika-og-tomat.json), regnet av Kunnskap 28.12.2026 fra kildetallene
-(#908). Tallene gjelder 4 porsjoner; hver verdi med kilde står i JSON-fila.
+(#908). Challahen er byttet med loff 02.01.2027 (#1148). Tallene gjelder 4 porsjoner; hver verdi med kilde står i JSON-fila.
 
 | Linje | Gram | kcal | Protein (g) | Salt (g) | kg CO2e | Pris (kr) |
 |---|---|---|---|---|---|---|
@@ -17,10 +17,10 @@ Utregning til [`fiskegryte-med-potet-paprika-og-tomat.json`](fiskegryte-med-pote
 | vann | 237,0 | – | – | – | – | – |
 | olivenolje | 71,1 | 634,2 | 0,14 | 0,000 | 0,3854 | 7,10 |
 | salt | uten mengde | – | – | – | – | – |
-| challah | 160,0 | 408,0 | 13,60 | 1,760 | 0,2512 | 18,53 |
-| **Per porsjon** | 628,0 | 582,9 | 38,65 | 0,788 | 2,4952 | 62,11 |
+| loff | 160,0 | 408,0 | 13,60 | 1,760 | 0,2512 | 11,37 |
+| **Per porsjon** | 628,0 | 582,9 | 38,65 | 0,788 | 2,4952 | 60,32 |
 
-Prisspenn per porsjon: 51,94–81,21 kr.
+Prisspenn per porsjon: 48,62–78,87 kr.
 
 ## Merknader
 
@@ -28,6 +28,6 @@ Prisspenn per porsjon: 51,94–81,21 kr.
 - Salt til å krydre med og grovt salt på toppen har ingen mengde (regel 6b54d4c1), så næring og pris er delsummer.
 - Fisken: kilden lar leseren velge sjøtunge, kveite eller torsk. Torsk brukes, og klimatallet er for rå torsk i AGRIBALYSE.
 - Poteter: kilden sier «2 large baking potatoes». Matvaretabellens største stykkvekt er 100 g og gjelder vanlige poteter, så vekten av en stor bakepotet er fra USDA (369 g, med skall). Oppskriften sier ikke at de skal skrelles, så prisen gjelder de samme 738 g.
-- Challah: kilden oppgir ingen mengde og Matvaretabellen har ikke varen. Næring og skivevekt er lånt fra loff, og prisen er for brioche og lignende brød. Challah kan være skåret tykkere enn 40 g.
+- Loff: kilden foreslår challah uten mengde. Challah er vanskelig å få i norske butikker, så oppskriften bruker loff (#1148). Næring og klima er de samme som før, fordi challahen lånte tallene fra loff.
 - Paprikapulver har ikke klimatall; det er «ikke aktuelt» (regel a76136bb).
 - Vannet teller i vekten, men gir ingen næring, klima eller pris.

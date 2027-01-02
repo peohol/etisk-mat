@@ -17,7 +17,8 @@ import type { RecipeView } from "@/lib/recipe-data";
 import { asWholeMeal, mealComponentsOfView } from "@/lib/whole-meal";
 
 /**
- * Kunnskaps tabell i docs/plans/hele-maltider.md, del 4: 20 middager regnet ut 01.01.2027. Tallene er for hele måltidet per
+ * Kunnskaps tabell i docs/plans/hele-maltider.md, del 4: 20 middager regnet ut 01.01.2027, og tre av dem på nytt
+ * 02.01.2027 etter bytte av varer (#1148). Tallene er for hele måltidet per
  * person, med standardtilbehøret: kcal, kroner, dyrevelferd og etikk.
  */
 const side = (id: ServedWith["side"]): ServedWith => ({ side: id, inSource: false });
@@ -26,12 +27,12 @@ interface Row {
   meal: [kcal: number, nok: number, welfare: number, ethics: number];
 }
 const NEEDS_MORE: Record<string, Row> = {
-  "italiensk-kyllinggryte-med-tomat-og-sopp": { missing: ["mettende"], meal: [557, 63, 72, 65] },
+  "italiensk-kyllinggryte-med-tomat-og-sopp": { missing: ["mettende"], meal: [552, 61, 71, 65] },
   "ovnsbakt-lysing-med-urter-og-pinjekjerner": { missing: ["mettende"], meal: [437, 85, 85, 78] },
   "rod-linsesuppe": { missing: ["mettende"], meal: [442, 13, 100, 82] },
   "frikadeller-av-kalv-og-svin": {
     missing: ["mettende", "gronnsaker"],
-    meal: [541, 49, 72, 64],
+    meal: [541, 36, 72, 64],
   },
   "spro-ovnsbakt-laks-med-panko": {
     missing: ["mettende", "gronnsaker"],
@@ -46,7 +47,7 @@ const NEEDS_MORE: Record<string, Row> = {
   "spagetti-med-laks-flotesaus-og-dill": { missing: ["gronnsaker"], meal: [665, 42, 70, 66] },
   "koshary-med-ris-linser-makaroni-og-tomatsaus": {
     missing: ["gronnsaker"],
-    meal: [444, 16, 100, 83],
+    meal: [444, 18, 100, 83],
   },
   "ris-med-tofu-mandler-og-cashewnotter": { missing: ["gronnsaker"], meal: [590, 35, 100, 76] },
   falafel: { missing: ["gronnsaker"], meal: [554, 23, 100, 84] },
@@ -146,10 +147,10 @@ describe("hele middager (Kunnskaps tabell 01.01.2027)", () => {
     const stew = dinners.get("italiensk-kyllinggryte-med-tomat-og-sopp")!;
     const portions = { ...stew.portions!, servedWith: [side("ris")] };
     const view = committedRecipeView({ ...stew, portions });
-    // Kunnskaps tabell: 59 og 61 uten ris, 72 og 65 med.
-    expect([scoreOf(view, "welfare"), scoreOf(view, "ethics")]).toEqual([59, 61]);
+    // Kunnskaps tabell: 58 og 61 uten ris, 71 og 65 med.
+    expect([scoreOf(view, "welfare"), scoreOf(view, "ethics")]).toEqual([58, 61]);
     const meal = asWholeMeal(view);
-    expect([scoreOf(meal, "welfare"), scoreOf(meal, "ethics")]).toEqual([72, 65]);
+    expect([scoreOf(meal, "welfare"), scoreOf(meal, "ethics")]).toEqual([71, 65]);
     expect(meal.slug).toBe(view.slug);
     expect(view.wholeMeal?.additions.map(({ label }) => label)).toEqual(["ris"]);
 

@@ -1,6 +1,6 @@
 {
   "recipeSlug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av makaronien rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet. Porsjonstallet endret av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Vekten av makaronien rettet av Dev 31.12.2026 (ADR 20261231-d6v7), regnet for hånd fra kildetallet. Porsjonstallet endret av Dev 01.01.2027 (ADR 20270101-h4x4), regnet fra linjenes kildetall med et eget skript, uten appens kode. De brune linsene er byttet med grønne 02.01.2027 (#1148), regnet fra kildetallene",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 05.212, 06.104",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -95,7 +95,7 @@
     },
     {
       "line": {
-        "ingredientId": "ing-brune-linser",
+        "ingredientId": "ing-gronne-linser",
         "displayQuantity": 237,
         "displayUnit": "ml",
         "canonicalQuantity": 237,
@@ -103,7 +103,7 @@
         "section": "Ris, linser og pasta",
         "optional": false,
         "condition": "tørket",
-        "sourceLines": ["1 cup brown lentils"]
+        "sourceLines": ["237 ml grønne linser, tørket"]
       },
       "grams": {
         "value": 201.45,
@@ -157,19 +157,19 @@
           "calculation": "201,45 g × 1,79 ÷ 1000 = 0,360596 kg CO2e"
         },
         "nok": {
-          "value": 10.052355,
-          "source": "DB-prisrad (ingredient_price_snapshots ae366849, Kassalapp 28.12.2026): «Natco Brune Linser 1kg», FUDI, 49,9 kr (49,9 kr/kg)",
-          "calculation": "201,45 g × 49,9 kr/kg ÷ 1000 = 10,052355 kr"
+          "value": 23.6200125,
+          "source": "DB-prisrad (ingredient_price_snapshots 985f0e97, Kassalapp 02.01.2027): «Linser Grønne 400g Gogreen», Meny, 46,9 kr (117,25 kr/kg)",
+          "calculation": "201,45 g × 117,25 kr/kg ÷ 1000 = 23,620013 kr"
         },
         "nok_low": {
-          "value": 8.9302785,
-          "source": "DB-prisrad (ingredient_price_snapshots ae366849, Kassalapp 28.12.2026): nedre spenn i prisraden (44,33 kr/kg)",
-          "calculation": "201,45 g × 44,33 kr/kg ÷ 1000 = 8,930278 kr"
+          "value": 23.6200125,
+          "source": "DB-prisrad (ingredient_price_snapshots 985f0e97, Kassalapp 02.01.2027): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 985f0e97, Kassalapp 02.01.2027): «Linser Grønne 400g Gogreen», Meny, 46,9 kr (117,25 kr/kg)",
+          "calculation": "201,45 g × 117,25 kr/kg ÷ 1000 = 23,620013 kr"
         },
         "nok_high": {
           "value": 23.6200125,
-          "source": "DB-prisrad (ingredient_price_snapshots ae366849, Kassalapp 28.12.2026): øvre spenn i prisraden (117,25 kr/kg)",
-          "calculation": "201,45 g × 117,25 kr/kg ÷ 1000 = 23,620012 kr"
+          "source": "DB-prisrad (ingredient_price_snapshots 985f0e97, Kassalapp 02.01.2027): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 985f0e97, Kassalapp 02.01.2027): «Linser Grønne 400g Gogreen», Meny, 46,9 kr (117,25 kr/kg)",
+          "calculation": "201,45 g × 117,25 kr/kg ÷ 1000 = 23,620013 kr"
         }
       }
     },
@@ -865,14 +865,14 @@
       "calculation": "(0,84372 + 0,360596 + 0,145115 + 0,169692 + 0,04 + 0,14634 + 0,35112 + 0,0048) ÷ 5 porsjoner = 0,412277 kg CO2e"
     },
     "nok": {
-      "value": 10.23520087,
+      "value": 12.94873237,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(3,40332 + 10,052355 + 4,233294 + 6,42744 + 2,970609 + 2,697 + 11,88 + 6,890909 + 1,823077 + 0,798) ÷ 5 porsjoner = 10,235201 kr"
+      "calculation": "(3,40332 + 23,620013 + 4,233294 + 6,42744 + 2,970609 + 2,697 + 11,88 + 6,890909 + 1,823077 + 0,798) ÷ 5 porsjoner = 12,948732 kr"
     },
     "nok_low": {
-      "value": 9.09528278,
+      "value": 12.03322958,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(3,40332 + 8,930279 + 2,763657 + 4,44612 + 2,970609 + 2,697 + 11,88 + 6,890909 + 0,85287 + 0,64165) ÷ 5 porsjoner = 9,095283 kr"
+      "calculation": "(3,40332 + 23,620013 + 2,763657 + 4,44612 + 2,970609 + 2,697 + 11,88 + 6,890909 + 0,85287 + 0,64165) ÷ 5 porsjoner = 12,03323 kr"
     },
     "nok_high": {
       "value": 18.43178263,
@@ -888,7 +888,7 @@
   "notes": [
     "Masse per porsjon: 220,9 g råvarer, med tørr ris, pasta og belgvekster, og bare vannet i sausen.",
     "Pasta: Matvaretabellens 35 g per dl gjelder pasta generelt. Små albuemakaroni pakker seg tettere, så FAOs tall for makaroni brukes (39 g per dl).",
-    "Linser: Matvaretabellen har ikke brune linser. Næring og vekt per dl er for grønne, tørre linser.",
+    "Linser: kilden bruker brune linser, som er vanskelige å få i norske butikker, så oppskriften bruker grønne (#1148). Næring, vekt og klima er de samme som før, fordi de brune lånte tallene fra de grønne. Prisen hviler på én vare i én butikk og er trolig høy.",
     "Tomatpuré: klimatallet er for ferske tomater. Tomatpuré er konsentrert, så det egentlige tallet er trolig høyere (AGRIBALYSE har 2,42 for tomatkonsentrat).",
     "Hvitvinseddik: næring og vekt er lånt fra eplecidereddik, og prisen er for rødvinseddik.",
     "Spisskummen og pepper har ikke klimatall; det er «ikke aktuelt» (regel a76136bb).",

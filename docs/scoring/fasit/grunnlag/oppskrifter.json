@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2027-01-01T06:08:37.545Z",
+  "exportedAt": "2027-01-02T19:21:49.653Z",
   "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
   "recipes": [
     {
@@ -442,16 +442,15 @@
           ]
         },
         {
-          "ingredientId": "fd453e77-7d4a-5e63-9ca3-69e533e07b83",
+          "ingredientId": "3190548b-67b7-5b32-a1d1-574a1ea39690",
           "displayQuantity": 160,
           "displayUnit": "g",
           "canonicalQuantity": 160,
           "canonicalUnit": "g",
-          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering",
+          "note": "til servering",
           "optional": false,
-          "isGarnish": true,
           "sourceLines": [
-            "challah"
+            "160 g loff, til servering"
           ]
         }
       ]
@@ -462,15 +461,14 @@
       "editorOverride": false,
       "ingredients": [
         {
-          "ingredientId": "d2673512-9fdb-505f-b2a2-c38797415ba8",
+          "ingredientId": "2e491ee5-15f4-54aa-9b25-514b7db60e4b",
           "displayQuantity": 250,
           "displayUnit": "g",
           "canonicalQuantity": 250,
           "canonicalUnit": "g",
           "optional": false,
-          "form": "kvernet",
           "sourceLines": [
-            "250 grams (about 0.5 lb) ground veal"
+            "250 g kjøttdeig av storfe"
           ]
         },
         {
@@ -832,6 +830,7 @@
           "sourceLines": [
             "10 oz (280 g) can of mushroom pieces, drained"
           ],
+          "weightWithLiquid": true,
           "edibleWeight": {
             "fraction": 1
           }
@@ -903,15 +902,14 @@
           ]
         },
         {
-          "ingredientId": "b659dc57-5da7-58c7-8ffa-3bfa92baea44",
+          "ingredientId": "3334b095-f33d-5764-8d10-e7dc930ba5cb",
           "displayQuantity": 60,
           "displayUnit": "ml",
           "canonicalQuantity": 60,
           "canonicalUnit": "ml",
-          "note": "eller kyllingkraft eller alkoholfri hvitvin",
           "optional": false,
           "sourceLines": [
-            "¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"
+            "60 ml kyllingkraft"
           ]
         },
         {
@@ -1273,7 +1271,7 @@
           ]
         },
         {
-          "ingredientId": "e3d9aca1-8a3b-5b2c-a7c5-a30016035c9c",
+          "ingredientId": "d49e4dc9-a24a-55e8-9ee3-41c99730e3ce",
           "displayQuantity": 237,
           "displayUnit": "ml",
           "canonicalQuantity": 237,
@@ -1282,7 +1280,7 @@
           "optional": false,
           "condition": "tørket",
           "sourceLines": [
-            "1 cup brown lentils"
+            "237 ml grønne linser, tørket"
           ]
         },
         {
@@ -1718,7 +1716,7 @@
           "canonicalQuantity": 200,
           "canonicalUnit": "g",
           "countedUnit": "filet",
-          "note": "til sammen 200 g",
+          "note": "til sammen 200 g, eller torsk eller hyse",
           "section": "Fisk",
           "optional": false,
           "sourceLines": [
@@ -1972,7 +1970,7 @@
           "displayUnit": "g",
           "canonicalQuantity": 280,
           "canonicalUnit": "g",
-          "note": "1 boks, med grønn chili",
+          "note": "1 boks, med chili",
           "optional": false,
           "condition": "hermetisert",
           "sourceLines": [

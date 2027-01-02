@@ -1,6 +1,6 @@
 {
   "recipeSlug": "frikadeller-av-kalv-og-svin",
-  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Linjen for hvitløk er lagt til 31.12.2026; ingen tall er endret.",
+  "preparedBy": "Kunnskap (tolv middager, #908), 28.12.2026. Linjen for hvitløk er lagt til 31.12.2026; ingen tall er endret.. Kalvekjøttet er byttet med kjøttdeig av storfe 02.01.2027 (#1148), regnet fra kildetallene",
   "sources": [
     "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json: 03.348, 03.397, 05.069",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
@@ -15,18 +15,17 @@
   "lines": [
     {
       "line": {
-        "ingredientId": "ing-kalvekjott",
+        "ingredientId": "ing-kjottdeig",
         "displayQuantity": 250,
         "displayUnit": "g",
         "canonicalQuantity": 250,
         "canonicalUnit": "g",
         "optional": false,
-        "form": "kvernet",
-        "sourceLines": ["250 grams (about 0.5 lb) ground veal"]
+        "sourceLines": ["250 g kjøttdeig av storfe"]
       },
       "grams": {
         "value": 250.0,
-        "source": "Oppskriftslinjen: 250 g (kilden: 250 grams)",
+        "source": "Oppskriftslinjen: 250 g (tilpasset, kilden: 250 grams ground veal)",
         "calculation": "250 g"
       },
       "values": {
@@ -76,19 +75,19 @@
           "calculation": "250 g × 33,3 ÷ 1000 = 8,325 kg CO2e"
         },
         "nok": {
-          "value": 104.9075,
-          "source": "DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): «Fersk kalvesnitzel til panering 2 stk, ca. 500 g», Oda, 207 kr (414 kr/kg); prisen er fra 13.09.2025 og justeres med SSBs prisindeks for «Storfe- og kalvekjøtt» (tabell 14700): 414 × 104,3 ÷ 102,9 = 419,63 kr/kg",
-          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr"
+          "value": 51.8125,
+          "source": "DB-prisrad (ingredient_price_snapshots 2ebe58bb, Kassalapp 01.01.2027): «KJØTTDEIG Storfe u/salt&vann 14% 400g gilde», Bunnpris, 82,9 kr (207,25 kr/kg)",
+          "calculation": "250 g × 207,25 kr/kg ÷ 1000 = 51,8125 kr"
         },
         "nok_low": {
-          "value": 104.9075,
-          "source": "DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): «Fersk kalvesnitzel til panering 2 stk, ca. 500 g», Oda, 207 kr (414 kr/kg); prisen er fra 13.09.2025 og justeres med SSBs prisindeks for «Storfe- og kalvekjøtt» (tabell 14700): 414 × 104,3 ÷ 102,9 = 419,63 kr/kg",
-          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr"
+          "value": 43.6875,
+          "source": "DB-prisrad (ingredient_price_snapshots 2ebe58bb, Kassalapp 01.01.2027): nedre spenn i prisraden (174,75 kr/kg)",
+          "calculation": "250 g × 174,75 kr/kg ÷ 1000 = 43,6875 kr"
         },
         "nok_high": {
-          "value": 104.9075,
-          "source": "DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): «Fersk kalvesnitzel til panering 2 stk, ca. 500 g», Oda, 207 kr (414 kr/kg); prisen er fra 13.09.2025 og justeres med SSBs prisindeks for «Storfe- og kalvekjøtt» (tabell 14700): 414 × 104,3 ÷ 102,9 = 419,63 kr/kg",
-          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr"
+          "value": 56.1875,
+          "source": "DB-prisrad (ingredient_price_snapshots 2ebe58bb, Kassalapp 01.01.2027): øvre spenn i prisraden (224,75 kr/kg)",
+          "calculation": "250 g × 224,75 kr/kg ÷ 1000 = 56,1875 kr"
         }
       }
     },
@@ -588,19 +587,19 @@
       "calculation": "(8,325 + 3,0775 + 0,25685 + 0,08 + 0,111784 + 0,22852) ÷ 4 porsjoner = 3,019914 kg CO2e"
     },
     "nok": {
-      "value": 41.8647991,
+      "value": 28.5910491,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(104,9075 + 41,1875 + 3,327778 + 5,941219 + 8,099 + 3,9962) ÷ 4 porsjoner = 41,864799 kr"
+      "calculation": "(51,8125 + 41,1875 + 3,327778 + 5,941219 + 8,099 + 3,9962) ÷ 4 porsjoner = 28,591049 kr"
     },
     "nok_low": {
-      "value": 37.00607841,
+      "value": 21.70107841,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(104,9075 + 25 + 2,511875 + 5,941219 + 5,66752 + 3,9962) ÷ 4 porsjoner = 37,006078 kr"
+      "calculation": "(43,6875 + 25 + 2,511875 + 5,941219 + 5,66752 + 3,9962) ÷ 4 porsjoner = 21,701078 kr"
     },
     "nok_high": {
-      "value": 45.21002083,
+      "value": 33.03002083,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(104,9075 + 46,8125 + 5,65015 + 8,373333 + 9,7722 + 5,3244) ÷ 4 porsjoner = 45,210021 kr"
+      "calculation": "(56,1875 + 46,8125 + 5,65015 + 8,373333 + 9,7722 + 5,3244) ÷ 4 porsjoner = 33,030021 kr"
     }
   },
   "completeness": {
@@ -612,8 +611,7 @@
     "Masse per porsjon: 203,8 g råvarer, med smøret som blir med i maten.",
     "Salt, pepper og persille «etter smak» har ingen mengde (regel 6b54d4c1 og 1170f1de), så næring, klima og pris er delsummer. Saltet er derfor for lavt.",
     "Antall porsjoner (4) står ikke i kilden og er et anslag.",
-    "Kalvekjøtt: Matvaretabellen har ikke kvernet kalv. Næringen er for kjøttdeig av storfe med 13 % fett. Klimatallet er for storfe fra melkeproduksjon.",
-    "Kalvekjøtt, pris: raden er fra 13.09.2025 og er justert med prisindeksen for «Storfe- og kalvekjøtt». Varen er kalvesnitzel med en pose panering, vekten («ca. 500 g») er lest fra navnet, og det finnes ingen annen vare å lage spenn av. Prisen er derfor usikker.",
+    "Kjøttdeig av storfe: kilden bruker kvernet kalvekjøtt, som er vanskelig å få i norske butikker (#1148). Næring og klima er de samme som før, fordi kalvekjøttet lånte tallene fra kjøttdeig med 13 % fett. Prisen gjelder vanlig kjøttdeig med 14 % fett.",
     "Brødsmuler: næringen er lånt fra lyst knekkebrød og vekten per dl fra kavring.",
     "Smør: kilden sier «lots of butter» uten mengde. Tallet anslår det som blir med i maten, ikke alt som er i pannen.",
     "Hvitløken er valgfri uten mengde i kilden. Den vises på nettstedet, men regnes ikke med.",

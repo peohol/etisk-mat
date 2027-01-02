@@ -177,21 +177,23 @@ bønner og ris med svarte bønner.
 
 | Rett | kcal | Kroner | Dyrevelferd | Etikk |
 |---|---:|---:|---:|---:|
-| Italiensk kyllinggryte | 557 (368) | 63 (62) | 72 (59) | 65 (61) |
+| Italiensk kyllinggryte | 552 (363) | 61 (60) | 71 (58) | 65 (61) |
 | Lysing med urter | 437 (301) | 85 (79) | 85 (78) | 78 (73) |
 | Rød linsesuppe | 442 (238) | 13 (7) | 100 (100) | 82 (83) |
-| Frikadeller | 541 (378) | 49 (42) | 72 (61) | 64 (50) |
+| Frikadeller | 541 (378) | 36 (29) | 72 (61) | 64 (51) |
 | Sprø laks med panko | 671 (509) | 78 (63) | 62 (52) | 64 (51) |
 | Frittata med asparges | 439 (325) | 44 (35) | 83 (77) | 72 (67) |
 | Laks med chilisaus og ris | 607 (603) | 49 (44) | 71 (70) | 64 (62) |
 | Spagetti med laks | 665 (648) | 42 (39) | 70 (69) | 66 (61) |
-| Koshary | 444 (439) | 16 (10) | 100 (100) | 83 (82) |
+| Koshary | 444 (439) | 18 (13) | 100 (100) | 83 (82) |
 | Ris med tofu | 590 (564) | 35 (26) | 100 (100) | 76 (71) |
 | Falafel | 554 (542) | 23 (17) | 100 (100) | 84 (82) |
 | Karrigryte med potet | 502 (437) | 17 (12) | 100 (100) | 83 (77) |
 
 Gulrot er standard på ingen av rettene. Brokkoli, tomat og agurk er standard på to hver, kål, spinat og erter på én. Kilden til frittataen foreslår frisk frukt. Det er ikke én
 bestemt vare, så det kan ikke regnes med.
+
+Kyllinggryten, frikadellene og koshary er regnet på nytt 02.01.2027, etter bytte av varer (#1148). Eksemplene i del 3 står som 01.01.2027.
 
 Tre av måltidene er [regnet for hånd](../scoring/fasit/hele-maltider/README.md) fra kildetallene: kyllinggryten, frikadellene og karrigryten.
 
