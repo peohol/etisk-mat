@@ -160,7 +160,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
         og skår (#1121, `recipe-mass@1.9.0`). Vekten av et stykke leses når den er et intervall (#1124), og mel uten
         mengde, som fisk vendes i, regnes av det som fester seg (#1125). Hamburgerbrød og andre varer med vekten i en
         lagret rad får standardporsjon (#1136). Timiankvister og safrantråder vises uten å telle i skårene, og
-        kokebanan og svarte bønner ved siden av retten får 50 g per person (#1140).
+        kokebanan og svarte bønner ved siden av retten får 50 g per person (#1140). Testene av måltider og porsjoner
+        bruker rettene leserne ser, ikke nye versjoner som venter på «Gjør synlig» (#1147).
 - [x] Kikertgryten har fått tiden «5–10 minutter» tilbake ([#862](https://github.com/peohol/etisk-mat/issues/862)).
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
