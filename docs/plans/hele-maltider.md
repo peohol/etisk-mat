@@ -1,8 +1,8 @@
 # Regler for hele måltider
 
 1. januar 2027 · Etisk mat Kunnskap · **Vedtatt.** Peder sa ja til alle tre valgene 01.01.2027, med presiseringer
-([ADR 20270101-ws1v](../adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)). Mengdegrensene er veiledende til de er prøvd på
-nye oppskrifter (del 6).
+([ADR 20270101-ws1v](../adr/20270101-ws1v-hele-maltider-tilbehor-teller-nar-maltider-sammenlignes-og-a.md)). Mengdegrensene er prøvd på
+ti nye middager uten uenighet (del 6).
 
 Det faglige grunnlaget for leveranse 5 i den [tekniske planen](maltidsplanlegging-teknisk.md): når en rett er en hel middag, hva
 den ellers mangler, og hva som passer til. Hver regel er merket: **[V]** vedtatt før, **[K]** har kilde, **[S]** er vårt skjønn.
@@ -214,7 +214,8 @@ Tre av måltidene er [regnet for hånd](../scoring/fasit/hele-maltider/README.md
 
 ## 5. Sikkerhet og svakheter
 
-- Grensene 75 g, 90 kcal og 10 % er satt med kjennskap til de samme 20 rettene. De er derfor bare veiledende til de er prøvd på nye retter (del 6).
+- Grensene 75 g, 90 kcal og 10 % er satt med kjennskap til de samme 20 rettene. De er siden prøvd på ti nye
+  middager uten uenighet (del 6).
 - Grønnsaker er målt i rå gram, og tomatpuré teller med sin egen vekt. Det gjør tallene litt usikre.
 - Forskjeller på noen få poeng i skår er mindre enn usikkerheten og skal ikke fremheves.
 - Loff er brukt i utregningen fordi grovt brød ikke finnes som ingrediens hos oss. Anbefalingen er grovt brød.
@@ -237,6 +238,27 @@ Grensene regnes ikke som ferdige før de er prøvd på retter de ikke ble laget 
 |---|---|---|
 | Rød linsegryte med gulrot | 237 kcal, mangler noe mettende | Enig. Trenger ris |
 | Krydret tomatsuppe | 891 kcal, 3 % protein, mangler noe mettende | Enig i at den ikke er en god middag. Med brød blir den over 800 kcal, så porsjonen må vurderes først |
+
+**Resultat, 02.01.2027.** Ti nye middager fra den store piloten (#696) er prøvd. Agenten og kontrolløren skrev hver sin vurdering før de så kodens svar.
+
+| Rett (porsjoner) | Koden sier at dette mangler | Agenten og kontrolløren |
+|---|---|---|
+| Kikertgryte med potet og safran (3) | ingenting | Enige |
+| Ovnsbakt torsk med kokos (3) | noe mettende, grønnsaker | Enige: ris må til, brokkoli anbefales |
+| Brun ris med kalkunkjøttdeig (3) | ingenting | Enige. Tomaten gir 112 g grønnsaker |
+| Vegansk chili (8) | ingenting, når brødet kilden foreslår er med | Enige |
+| Bønnegryte med paprika og ris (6) | grønnsaker (67 g) | Enige: litt grønnsaker anbefales |
+| Dal med løk (3) | noe mettende, grønnsaker | Enige: ris må til, grønnsaker anbefales |
+| Linser med brun ris (2) | grønnsaker (33 g) | Enige: grønnsaker anbefales |
+| Linsesuppe med bygg og tomat (3) | noe mettende (bygget gir 26 kcal) | Enige: brød må til |
+| Sursøt fiskeform (4) | noe mettende | Enige: ris må til |
+| Ertesuppe med røkt svinenakke (12) | noe mettende, grønnsaker (13 g) | Enige: brød må til, gulrot anbefales |
+
+- **Ingen uenighet om grensene** på 90 kcal, 10 % protein og 75 g grønnsaker. De foreslås som ferdige, uten endring.
+- **Uenigheten gjaldt antall porsjoner,** ikke delene av måltidet. I kikertgryten og chilien bommet hodeoverslaget av energien, og i torsken trakk
+  koden fra tilbehør som bare anbefales (#1106, rettet).
+- **Begrensning:** De to vurderingene kommer fra samme slags modell og de samme reglene, så enigheten er svakere enn mellom to fagfolk. Ingen av de ti rettene
+  manglet protein (lavest var 13 %), så den grensen er minst prøvd.
 
 ## 7. Hvem gjør hva
 
