@@ -2869,23 +2869,32 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
     cookingFat: { use: "pan_frying", positions: [9] },
   };
 
-  function start({ rules = [rule] }: { rules?: Clarification[] } = {}) {
+  function start({
+    rules = [rule],
+    served = [],
+  }: { rules?: Clarification[]; served?: Line[] } = {}) {
     const missing = issue("issue-fett", "missing_ingredient", "warning");
     const base = setup(
       SERRANO,
-      [SOUP_OIL, CROUTONS],
+      [SOUP_OIL, CROUTONS, ...served],
       [
         issue("issue-kobling", "uncertain_ingredient_match"),
         { ...missing, subject: { ...missing.subject, linePosition: null, stepOrder: 9 } },
       ],
     );
-    const ingredients = ["Olivenolje", "Loff", "Chili", "Jalapeño", "Koriander", "Hvitløk"].map(
-      (name) => ({
-        id: `ing-${name.toLowerCase()}`,
-        slug: name.toLowerCase(),
-        canonicalName: name,
-      }),
-    );
+    const ingredients = [
+      "Olivenolje",
+      "Rapsolje",
+      "Loff",
+      "Chili",
+      "Jalapeño",
+      "Koriander",
+      "Hvitløk",
+    ].map((name) => ({
+      id: `ing-${name.toLowerCase()}`,
+      slug: name.toLowerCase(),
+      canonicalName: name,
+    }));
     const ports = {
       ...base.ports,
       ingredientIdentity: {
@@ -2903,6 +2912,7 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
           "bread",
           "Cilantro (optional)",
           "2 cloves of garlic",
+          ...served.flatMap(({ sourceLines }) => sourceLines ?? []),
         ],
         sourceSteps: async () => ["Serve chilled.", STEP],
       } as RecipeIssuePort,
@@ -2991,6 +3001,31 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
       displayQuantity: 5,
       displayUnit: "g",
       note: "anslått mengde; til steking",
+    });
+  });
+
+  it("sier kilden bare at maten stekes, regnes fettet ut: 350 g kokebanan × 3 % = 10,5, altså 11 g (#1143)", async () => {
+    const plantain = line(14, "Kokebanan", {
+      displayQuantity: 350,
+      displayUnit: "g",
+      canonicalGrams: 350,
+      section: "Garnityr",
+      sourceLines: ["sautéed sliced ripe plantains"],
+    });
+    const scope = { ...rule.scope, ingredients: ["ing-rapsolje", "ing-olivenolje"] };
+    const { propose, check } = start({ rules: [{ ...rule, scope }], served: [plantain] });
+    expect(
+      await propose({
+        ...ADD_OIL,
+        ingredientId: "ing-rapsolje",
+        sourceText: "sautéed sliced ripe plantains",
+        displayQuantity: 11,
+        cookingFat: { use: "pan_frying", positions: [14] },
+      }),
+    ).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      derivedQuantity: { grams: 11, friedGrams: 350, otherFats: ["Olivenolje"] },
+      resolution: { structuredPayload: { note: "anslått mengde; til steking" } },
     });
   });
 

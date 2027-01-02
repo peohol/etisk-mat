@@ -243,6 +243,46 @@ describe("det kjøringen selv melder", () => {
     }
   });
 
+  describe("steking uten at fett er nevnt (#1143)", () => {
+    const fry = (text: string, refs: number[], equipment: string[]) => ({
+      ...step(text, refs),
+      equipment,
+    });
+    const PLANTAIN = "Varm bønnene på svak varme. Stek kokebananen i en annen stekepanne så lenge.";
+    const oiled = fry("Varm olivenoljen, og brun kjøttdeigen.", [0, 2], ["stor stekepanne"]);
+
+    it("gir en sak når verken steget, maten eller pannen har fått fett", () => {
+      expect(detect(oiled, fry(PLANTAIN, [1], ["liten kjele", "stekepanne"]))).toMatchObject([
+        { kind: "missing_ingredient", context: { steps: [PLANTAIN] } },
+      ]);
+      expect(detect(fry("Legg i laksen, og brun den på alle sider.", [1], ["Wok"]))).toHaveLength(
+        1,
+      );
+    });
+
+    it("men ikke når steget fortsetter i samme panne, eller maten alt er vendt i fett", () => {
+      expect(
+        detect(oiled, fry("Tilsett løken, og stek videre.", [1], ["Stor stekepanne"])),
+      ).toEqual([]);
+      const rubbed = fry("Gni fisken med olivenoljen.", [0, 1], ["fat"]);
+      expect(detect(rubbed, fry("Stek fisken gyllen.", [1], ["stekepanne"]))).toEqual([]);
+    });
+
+    it.each([
+      ["Stek kaken midt i ovnen.", "panne"],
+      ["Ta av folien, og stek i 10 minutter til.", "grytekluter"],
+      ["Stek grønnsakene i 30 minutter.", "langpanne"],
+      ["Stek pannekakene gylne.", "slippbelagt stekepanne"],
+      ["Stek frøene i en tørr stekepanne.", "stekepanne"],
+      ["Stek baconet i sitt eget fett.", "stekepanne"],
+      ["Kok pastaen mens løken steker.", "stor gryte"],
+      ["Topp med stekt løk.", "stekepanne"],
+      ["Gratiner til toppen er brun.", "stekepanne"],
+    ])("og ikke for «%s» (%s)", (text, pan) => {
+      expect(detect(fry(text, [1], [pan]))).toEqual([]);
+    });
+  });
+
   it("en avvisning overlever at steget får ny ordlyd og nytt nummer", () => {
     const [first] = detect(step("Stek brødet i litt olje.", [1]));
     const again = detect({ ...step("Fres brødterningene sprø i olivenolje.", [1]), order: 4 });

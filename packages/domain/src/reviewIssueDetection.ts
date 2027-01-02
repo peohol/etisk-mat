@@ -1136,7 +1136,7 @@ export function detectSuspectedMismatchReviewIssues(
   });
 }
 
-const FAT = String.raw`(?:\p{L}*olje|smør|margarin|smult)(?:en|et|n|t)?`;
+const FAT = String.raw`(?:\p{L}*olje|smør|margarin|smult|ghee)(?:en|et|n|t)?`;
 /** «smør» er også et verb: «smør en form», «smør stekebrettet». */
 const FAT_USED = String.raw`(?!smør\s+(?:en|et|den|det|dem|\p{L}*(?:form|brett|panne|jern)))${FAT}`;
 const FAT_WORD = new RegExp(String.raw`(?<!\p{L})${FAT}(?!\p{L})`, "iu");
@@ -1166,10 +1166,43 @@ function friesInFat(text: string): boolean {
   );
 }
 
+/** «stek kokebananen», «fres løken», «brun den på alle sider». «stekt», «steker» og «er brun på toppen» ber ikke om det. */
+const FRY_NOW =
+  /(?<!\p{L})(?<!(?:^|[^\p{L}])(?:er|blir|en)\s+(?:lett\s+)?)(?:stek|fres|brun|surr)(?!\p{L})(?![^.,;]*ovn)/iu;
+const FRYING_PAN = /(?<!(?:lang|ovns?))(?:panne|gryte|kjele|wok)[nr]?(?!\p{L})/iu;
+/** Steget sier at det ikke trengs fett, eller at det alt er fett der: «tørr panne», «slippbelegg», «i sitt eget fett». */
+const NO_FAT_NEEDED =
+  /slippbel|non-?stick|(?<!\p{L})tørr(?:stek|e?\s+\p{L}*(?:panne|gryte))|fett/iu;
+
+/**
+ * Stegene som steker mat i panne uten at fett er nevnt noe sted (#1143): steget nevner det ikke, og verken maten
+ * eller pannen har vært i et steg med fett før. Ren funksjon.
+ */
+function stepsFryingWithoutFat(steps: readonly RecipeStep[], isFat: (position: number) => boolean) {
+  const greased = new Set<string | number>();
+  return steps.filter((step) => {
+    const pans = step.equipment.filter((item) => FRYING_PAN.test(item));
+    const food = step.ingredientRefs.map((ref) => ref.recipeIngredientPosition);
+    const touched = [...pans.map((pan) => pan.toLowerCase()), ...food];
+    if (food.some(isFat) || FAT_WORD.test(step.text)) {
+      touched.forEach((item) => greased.add(item));
+      return false;
+    }
+    return (
+      FRY_NOW.test(step.text) &&
+      food.length > 0 &&
+      pans.length > 0 &&
+      ![step.text, ...pans].some((text) => NO_FAT_NEEDED.test(text)) &&
+      !touched.some((item) => greased.has(item))
+    );
+  });
+}
+
 /**
  * Oppskrifter der et steg steker i fett steget ikke har på ingredienslisten («stek brødet i litt olivenolje»,
- * #769). Da teller fettet verken i skårene eller i innkjøpene. `warning`: steget kan mene fett som alt er i
- * pannen. Én sak per oppskrift, med stegene i `context`: stegene skrives på nytt ved hver kjøring, og en
+ * #769), eller steker uten at fett er nevnt (#1143). Da teller fettet verken i skårene eller i innkjøpene, og
+ * kokken får ikke vite at det trengs. `warning`: steget kan mene fett som alt er i pannen, og noe mat stekes i
+ * sitt eget fett. Én sak per oppskrift, med stegene i `context`: stegene skrives på nytt ved hver kjøring, og en
  * avvisning må overleve ny ordlyd og nytt stegnummer. Ren funksjon; `names` er ingrediensnavnet per linje.
  */
 export function detectMissingFryingFatReviewIssues(
@@ -1178,13 +1211,17 @@ export function detectMissingFryingFatReviewIssues(
   structuredSteps: readonly RecipeStep[] | undefined,
   detectedAt: string,
 ): ReviewIssue[] {
-  const steps = (structuredSteps ?? []).filter(
-    (step) =>
-      step.kind !== "gather_ingredients" &&
-      step.kind !== "gather_equipment" &&
-      friesInFat(step.text) &&
-      !step.ingredientRefs.some((ref) => FAT_WORD.test(names[ref.recipeIngredientPosition] ?? "")),
+  const isFat = (position: number) => FAT_WORD.test(names[position] ?? "");
+  const cooking = (structuredSteps ?? []).filter(
+    ({ kind }) => kind !== "gather_ingredients" && kind !== "gather_equipment",
   );
+  const unlisted = cooking.filter(
+    (step) =>
+      friesInFat(step.text) &&
+      !step.ingredientRefs.some((ref) => isFat(ref.recipeIngredientPosition)),
+  );
+  const unmentioned = new Set(stepsFryingWithoutFat(cooking, isFat));
+  const steps = cooking.filter((step) => unlisted.includes(step) || unmentioned.has(step));
   if (steps.length === 0) return [];
   const kind = "missing_ingredient" as const;
   return [
@@ -1195,8 +1232,11 @@ export function detectMissingFryingFatReviewIssues(
       subjectType: "recipe_candidate",
       candidateId,
       explanation:
-        "Oppskriften steker i fett som ikke står på ingredienslisten. Legg til linjen fra kilden, " +
-        "eller avvis hvis fettet alt er med.",
+        unlisted.length > 0
+          ? "Oppskriften steker i fett som ikke står på ingredienslisten. Legg til linjen fra kilden, " +
+            "eller avvis hvis fettet alt er med."
+          : "Oppskriften steker mat i panne uten å nevne fett. Legg til fettet hvis maten trenger det, " +
+            "eller avvis hvis den stekes uten fett, i sitt eget fett eller i fett som alt er i pannen.",
       context: { steps: steps.map(({ text }) => text) },
       detectedAt,
     }),

@@ -388,7 +388,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    kobling er riktig, og ta med `variety` når kilden navngir en sort ingrediensen ikke har i navnet, f.eks.
    `serrano`), `add_ingredient` (bare for `missing_ingredient`: `ingredientId`, `section`, `sourceText` =
    kildens ord ordrett, `displayQuantity`, `displayUnit`, `countedUnit` når kilden teller
-   fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
+   fedd, skiver eller pakninger, valgfri `note` og `cookingFat`; sier kilden at maten stekes, men ikke i hva,
+   siteres de ordene, og fettet er et nøytralt fett som ikke alt står i samme del;
    ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`,
    `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
    matvaren med samme stykningsdel når vekten er med bein eller skall, strekkoden til en vanlig norsk butikkvare av
