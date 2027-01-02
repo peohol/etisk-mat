@@ -11,6 +11,7 @@ import {
   detectUncertainEdibleWeightReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   lineGrams,
+  standardServingPortion,
   matchChoicePayload,
   Recipe,
   RecipeStep,
@@ -1203,6 +1204,50 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     const loaf = await facts("ing-mvt-loff", "Loff");
     expect(loaf?.gramPerCountedUnit?.skive).toBe(40);
     expect(loaf).not.toHaveProperty("sliceStandIn");
+  });
+
+  it("bruker stykkvekten fra en lagret rad når ingrediensen mangler en egen (#1136)", async () => {
+    // Pitabrød 05.188: 1 stk = 75 g. Seks personer får 450 g.
+    const pita = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === "05.188")!;
+    const facts = async (
+      ingredientId: string,
+      name: string,
+      use: { nutritionMatch: "same_food" | "proxy"; usedFor: "nutrition" | "piece_weight" },
+    ) => {
+      const stored = {
+        id: "00000000-0000-4000-8000-000000001136",
+        ingredientId,
+        ingredientName: name,
+        foodId: pita.raw.foodId,
+        row: pita,
+        lookupKey: `mvt:${pita.raw.foodId}`,
+        rationale: "Test.",
+        ...use,
+      };
+      databaseRows.push({ id: stored.id, ingredientId, ...nutritionSnapshotData(stored) });
+      try {
+        return await createWebRecipeIssuePort().portionMassFacts!({ ingredientId, name });
+      } finally {
+        databaseRows.length = 0;
+      }
+    };
+    const sameFood = { nutritionMatch: "same_food", usedFor: "nutrition" } as const;
+    const bun = await facts("ing-hamburgerbrod", "Hamburgerbrød", sameFood);
+    expect(bun?.gramPerPiece).toBe(75);
+    expect(bun).not.toHaveProperty("pieceStandIn");
+    expect(standardServingPortion(bun, 6)).toMatchObject({ grams: 450, unitLabel: "stk" });
+    // En lånt vekt merkes som lånt.
+    const lent = { nutritionMatch: "proxy", usedFor: "piece_weight" } as const;
+    const borrowed = await facts("ing-hamburgerbrod", "Hamburgerbrød", lent);
+    expect(standardServingPortion(borrowed, 6)).toMatchObject({
+      grams: 450,
+      foodName: pita.raw.foodName,
+      borrowed: true,
+    });
+    // Søtpotet veier 130 g selv.
+    const potato = await facts("ing-mvt-sotpotet", "Søtpotet", lent);
+    expect(potato?.gramPerPiece).toBe(130);
+    expect(potato).not.toHaveProperty("pieceStandIn");
   });
 
   it("oppgir matvarens egen porsjon når den verken har del eller stykke (#900)", async () => {

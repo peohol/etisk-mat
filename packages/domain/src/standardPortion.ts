@@ -19,6 +19,8 @@ export interface PortionMassFacts {
   variantWeights?: VariantWeight[];
   gramPerCountedUnit?: Record<string, number>;
   densityGramPerMl?: number;
+  /** Matvaren stykkvekten er lånt fra, når ingrediensen mangler en egen (#1136). */
+  pieceStandIn?: string;
   /** Matvaren skivevekten er lånt fra, når ingrediensen mangler en egen (#922). */
   sliceStandIn?: string;
   /** Kildens eget mål «porsjon», bare fra matvareraden ingrediensen selv bruker (#900). */
@@ -38,7 +40,7 @@ export interface StandardServingPortion {
   gramPerServing: number;
   /** Porsjonsenheten («skive», «stk», «porsjon»), for forklaring og kontroll. */
   unitLabel: string;
-  /** Matvaren målet er hentet fra, når det er målet «porsjon» eller en lånt skivevekt. */
+  /** Matvaren målet er hentet fra, når det er målet «porsjon» eller en lånt vekt. */
   foodName?: string;
   /** Vekten er lånt fra `foodName`, en lignende matvare (#922). */
   borrowed?: true;
@@ -136,14 +138,13 @@ export function standardServingPortion(
   }
   if (!unit) return null;
   const [unitLabel, gramPerServing] = unit;
+  const standIn = { stk: facts.pieceStandIn, skive: facts.sliceStandIn }[unitLabel];
   return {
     grams: gramsForServings(gramPerServing, servings),
     gramPerServing,
     unitLabel,
     ...(unitLabel === "porsjon" ? { foodName: facts.servingPortion!.foodName } : {}),
-    ...(unitLabel === "skive" && facts.sliceStandIn !== undefined
-      ? { foodName: facts.sliceStandIn, borrowed: true as const }
-      : {}),
+    ...(standIn !== undefined ? { foodName: standIn, borrowed: true as const } : {}),
   };
 }
 
