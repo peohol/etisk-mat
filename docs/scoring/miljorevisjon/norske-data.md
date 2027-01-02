@@ -38,7 +38,7 @@ Bare utredning: ingen formel, vekt eller miljøtall i appen er endret. Tallene l
   141 925 liter i snitt, men 259 i median.
 - Avskogingsrisiko settes per matvaregruppe, uten å se på land. Alt storfe og lam får «høy», også
   norsk, islandsk og tysk.
-- Norske tall mangler for knapphetsvektet vann og giftbelastning. For areal finnes de bare delvis.
+- Norske tall mangler for knapphetsvektet vann og giftbelastning. Overgjødsling er oppgitt i en annen enhet.
 
 **Valg som ikke er feil**
 
@@ -64,13 +64,33 @@ Regnestykkene står i JSON-filen.
 | Kylling | 9,9 | 7,5 | 5,5 | 4,5–7,9 | middels |
 | Laks | 14 | 7,9 | 6,0 | 4,8–7,0 | middels |
 
+Den norske LCA-databasen gir selv nesten det samme for rå vare: storfe 26, svin 4,5, kylling 4,5 og laks 6,6.
+Den er ikke helt uavhengig, fordi den samler andre studier, men den støtter overslagene.
+
+**Areal og forsuring per kg spiselig vare**
+
+| Vare | Areal: app / median / norsk (m²) | Forsuring: app / norsk (g SO₂e) |
+|---|---|---|
+| Melk | 9,0 / 2,1 / 2,9 | 20 / 21 |
+| Ost | 88 / 20 / 9,9 | 170 / 190 |
+| Egg | 6,3 / 5,7 / 6,7 | 54 / 44 |
+| Storfe, melkebruk | 43 / 26 / 33 | 340 / 410 |
+| Svin | 17 / 13 / 11 | 140 / 24 |
+| Kylling | 12 / 11 / 8,5 | 100 / 48 |
+| Laks | 8,4 / 5,6 / 4,0 | 66 / 30 |
+
+For areal er forskjellen stor for melk og ost og mindre for resten. For forsuring er melk, ost og storfe omtrent
+like, mens svin og kylling ser mye lavere ut. Forsuringstallene for svin og laks er særlig usikre.
+
 **Forbehold som trekker mot mindre forskjell**
 
 - Svin ligger under de 5 prosent laveste i Poore & Nemecek (6,9), og egg så vidt under (2,9). Det tyder på
   at regnemåten er ulik, ikke bare produksjonen. Franske tall for svin er 6,6–6,8.
 - Poore & Nemecek regner metan strengere. I deres eget datasett gir dette 11 prosent høyere tall for melk
-  og ost, 16 prosent for storfe og 21 prosent for lam enn en eldre regnemåte. Hvilken utgave de norske
-  studiene bruker, må avklares. Trolig er de norske tallene for drøvtyggere litt for lave i sammenligningen.
+  og ost, 16 prosent for storfe og 21 prosent for lam enn en eldre regnemåte. De norske
+  studiene bruker ulike utgaver. Kjøttrapporten bruker den nyeste, som regner metan lavere, så norske tall for drøvtyggere er trolig litt for lave i sammenligningen.
+- Rapporten for Nortura finnes i to versjoner. Den første har omtrent 55 prosent høyere tall for storfe per kg
+  protein. Vi bruker versjon 2, og grunnen til endringen må sjekkes.
 - Kjøttallene fra Nortura er bestilt av bransjen, selv om NORSUS har regnet dem ut.
 - De fleste norske tallene er hentet fra utdrag, fordi originalene ikke kan åpnes herfra.
   Bare TINE-tallet og metoden i den norske databasen er lest i originalen. **Ingen av overslagene
@@ -219,7 +239,7 @@ Gjennomsnitt eller median behandles i den andre delen av revisjonen (sammenligni
 
 ## Ikke undersøkt eller ikke funnet
 
-- Enkelttall for kjøtt, laks og grønnsaker i den norske databasen.
-- Norske tall for forsuring og overgjødsling, unntatt ett usikkert tall for egg.
+- Enkelttall for lam, tomat og de fleste grønnsaker i den norske databasen.
+- Norske tall for overgjødsling i samme enhet som appen bruker.
 - Hva hele oppskrifter ville fått i skår. Det hører til Devs simuleringer.
 - Villfisk i samme kilde som laks, og reker. Frosne scampi til Norge kommer mest fra Vietnam og India.
