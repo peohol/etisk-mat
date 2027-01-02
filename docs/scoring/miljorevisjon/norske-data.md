@@ -8,10 +8,10 @@ Bare utredning: ingen formel, vekt eller miljøtall i appen er endret. Tallene l
 ## Kort svar
 
 1. **Dagens tall passer dårlig for svin, kylling, egg, laks, melk og ost.** Appen bruker et verdenssnitt.
-   De norske tallene vi fant, ligger på omtrent 40–60 prosent av det for klima. Noe av forskjellen
-   skyldes regnemåten, ikke Norge.
-2. **For storfe og lam er forskjellen liten.** Norsk storfe fra melkebruk blir omtrent 28 kg CO₂e per kg
-   mot 33 i appen, og lam omtrent likt (40). Norsk opprinnelse gjør ikke rødt kjøtt klimavennlig.
+   De norske overslagene ligger på omtrent 45–60 prosent av det for klima, men spennene er brede. Noe av
+   forskjellen skyldes regnemåten og at soyaen regnes som avskogingsfri.
+2. **For storfe og lam er forskjellen liten.** Norsk storfe fra melkebruk blir 26–37 kg CO₂e per kg
+   mot 33 i appen, og lam 40–50 mot 40. Vi har ikke dekning for å si at de ligger under appens tall.
 3. **Norsk betyr ikke uten importert fôr.** Halvparten av råvarene i kraftfôret er importert, og i
    laksefôret 92 prosent. De norske kjøtt-, melke- og laksetallene har med dette fôret.
 4. **«Verste scenario» er ikke i bruk i dag.** Ingen ingrediens har mer enn ett tall per måling.
@@ -56,16 +56,29 @@ Regnestykkene står i JSON-filen.
 |---|---|---|---|---|---|
 | Melk | 3,2 | 2,6 | 1,8 | 1,4–2,1 | middels |
 | Ost | 24 | 19 | 12 | 6,4–14 | middels |
-| Egg | 4,7 | 4,2 | 2,8 | 1,8–4,3 | middels |
-| Storfe, melkebruk | 33 | 34 | 28 | 26–32 | middels |
-| Storfe, ammeku | 99 | 60 | 39 | mangler | middels |
-| Lam | 40 | 41 | 40 | mangler | lav |
-| Svin | 12 | 11 | 5,1 | 3,5–6,5 | middels |
-| Kylling | 9,9 | 7,5 | 5,5 | 4,5–7,9 | middels |
-| Laks | 14 | 7,9 | 6,0 | 4,8–7,0 | middels |
+| Egg | 4,7 | 4,2 | 2,8 | 1,1–4,3 | lav |
+| Storfe, melkebruk | 33 | 34 | 33 | 26–37 | lav |
+| Storfe, ammeku | 99 | 60 | 46 | 39–53 | lav |
+| Lam | 40 | 41 | 45 | 40–50 | lav |
+| Svin | 12 | 11 | 6,3 | 4,5–9,6 | lav |
+| Kylling | 9,9 | 7,5 | 5,3 | 4,5–8,2 | middels |
+| Laks | 14 | 7,9 | 6,2 | 4,8–6,6 | middels |
 
-Den norske LCA-databasen gir selv nesten det samme for rå vare: storfe 26, svin 4,5, kylling 4,5 og laks 6,6.
-Den er ikke helt uavhengig, fordi den samler andre studier, men den støtter overslagene.
+**Kjøtt er regnet om på to måter, og overslaget ligger midt mellom dem.** Kildene oppgir tall per kg slakt med bein.
+
+| Vare | Med Nortura-rapportens proteintall | Med forholdet i Poore & Nemecek |
+|---|---|---|
+| Storfe, melkebruk | 28 | 37 |
+| Storfe, ammeku | 39 | 53 |
+| Lam | 40 | 50 |
+| Svin | 5,1 | 7,6 |
+| Kylling | 5,1 | 5,5 |
+
+Den første måten forutsetter at 76–85 prosent av storfe-, lamme- og svineslaktet blir spiselig vare. Den andre bruker 59–63
+prosent og er på samme grunnlag som tallene i appen. Utbyttet må leses i originalen før vi kan velge.
+
+Den norske LCA-databasen gir for rå vare storfe 26, svin 4,5, kylling 4,5 og laks 6,6. For kjøtt er
+det i nedre del av spennene. Den er ikke helt uavhengig, fordi den samler andre studier.
 
 **Areal og forsuring per kg spiselig vare**
 
@@ -84,13 +97,21 @@ like, mens svin og kylling ser mye lavere ut. Forsuringstallene for svin og laks
 
 **Forbehold som trekker mot mindre forskjell**
 
-- Svin ligger under de 5 prosent laveste i Poore & Nemecek (6,9), og egg så vidt under (2,9). Det tyder på
+- **Arealbruksendring fra soya** (utslipp når skog blir åker) er 42 prosent av klimatallet for kylling i Poore &
+  Nemecek, 21 prosent for svin, 16 for egg og 10 for oppdrettsfisk. Nortura-rapporten regner den som en liten
+  andel, fordi soyaen er sertifisert. Mye av den norske fordelen kan altså hvile på sertifiseringen. For de andre
+  norske tallene vet vi ikke om den er med. Det står per tall i JSON-filen.
+- Svin og egg ligger så vidt under de 5 prosent laveste i Poore & Nemecek (6,9 og 2,9). Det tyder på
   at regnemåten er ulik, ikke bare produksjonen. Franske tall for svin er 6,6–6,8.
 - Poore & Nemecek regner metan strengere. I deres eget datasett gir dette 11 prosent høyere tall for melk
   og ost, 16 prosent for storfe og 21 prosent for lam enn en eldre regnemåte. De norske
-  studiene bruker ulike utgaver. Kjøttrapporten bruker den nyeste, som regner metan lavere, så norske tall for drøvtyggere er trolig litt for lave i sammenligningen.
+  studiene bruker ulike utgaver. Kjøttrapporten bruker den nyeste, som regner
+  metan lavere, så norske tall for drøvtyggere er trolig litt for lave i sammenligningen.
 - Rapporten for Nortura finnes i to versjoner. Den første har omtrent 55 prosent høyere tall for storfe per kg
-  protein. Vi bruker versjon 2, og grunnen til endringen må sjekkes.
+  protein. Vi bruker versjon 2. Den endret fordelingen for lam og omregningen til protein etter
+  dialog mellom Nortura og Norilia.
+- Egg spriker mest: 1,5 i Nortura-rapporten, 2,6 i en norsk artikkel som følger Poore & Nemecek, og 0,78–1,55 i
+  andre norske studier den viser til. Spriket er ikke forklart.
 - Kjøttallene fra Nortura er bestilt av bransjen, selv om NORSUS har regnet dem ut.
 - De fleste norske tallene er hentet fra utdrag, fordi originalene ikke kan åpnes herfra.
   Bare TINE-tallet og metoden i den norske databasen er lest i originalen. **Ingen av overslagene
@@ -105,11 +126,11 @@ Klimadelen av miljøskåren (0–100) for én ingrediens, med dagens formel:
 | Melk | 59 | 63 | 70 |
 | Ost | 7 | 14 | 26 |
 | Egg | 50 | 52 | 61 |
-| Storfe, melkebruk | 0 | 0 | 2 |
+| Storfe, melkebruk | 0 | 0 | 0 |
 | Lam | 0 | 0 | 0 |
-| Svin | 25 | 29 | 48 |
-| Kylling | 31 | 38 | 46 |
-| Laks | 23 | 37 | 44 |
+| Svin | 25 | 29 | 43 |
+| Kylling | 31 | 38 | 47 |
+| Laks | 23 | 37 | 43 |
 
 Klima teller 25 av 90. En endring på 20 poeng her flytter miljøskåren for ingrediensen omtrent 6 poeng.
 
@@ -180,8 +201,14 @@ Landet betyr mer enn varen. HESTIA kan likevel ikke brukes uten kontroll: ris fr
 
 **Storfe:** DeDuCE, som appen allerede bruker, knytter 453 hektar avskoging i 2022 til norsk storfe, 134 til
 tysk, 9 til namibisk og 1,39 millioner til brasiliansk. Norsk storfe blir omtrent 0,05 m² per kg
-slakt. Nivået «høy» er satt ut fra Brasil og passer ikke for storfekjøtt i norske butikker.
-«Høy» for lam har samme problem. «Moderat» for svin, kylling, egg, melk og laks virker rimelig så
+slakt (453 hektar delt på 86 090 tonn), mot rundt 1,3 i Brasil. Tallet gjelder avskoging i Norge, ikke fôret. Fôret endrer
+likevel ikke bildet: brasiliansk soya gir omtrent 0,01 m² per kg bønner (117 340 hektar delt på ca. 120 millioner
+tonn). Produksjonstallene for Brasil er omtrentlige. Nivået «høy» er satt ut fra Brasil og passer ikke for storfekjøtt i
+norske butikker.
+
+**Lam:** DeDuCE har ingen tall for sau eller lam. Både dagens «høy» og en eventuell nedsetting er skjønn.
+
+Trinnet måler bare avskoging. Et lavere trinn betyr ikke at beite er bra for naturmangfoldet. «Moderat» for svin, kylling, egg, melk og laks virker rimelig så
 lenge fôret inneholder brasiliansk soya.
 
 Avskoging teller 20 av 90. Går storfe fra «høy» (40) til «moderat» (55), stiger miljøskåren for
@@ -191,9 +218,9 @@ ingrediensen omtrent 3 poeng.
 
 Ikke i dag, fordi regelen aldri slår inn. Den ville gitt tre skjevheter hvis vi la inn flere tall:
 
-1. **Norske tall ville ikke hatt noen virkning.** Kylling med 5,5 (norsk) og 9,9 (verden) regnes som 9,9.
+1. **Norske tall ville ikke hatt noen virkning.** Kylling med 5,3 (norsk) og 9,9 (verden) regnes som 9,9.
 2. **Godt undersøkte varer straffes.** Jo flere kilder, desto høyere blir det høyeste tallet.
-3. **Sikkerheten synker av mer kunnskap.** I eksemplet over faller den fra 0,80 til omtrent 0,45,
+3. **Sikkerheten synker av mer kunnskap.** I eksemplet over faller den fra 0,80 til omtrent 0,43,
    selv om vi vet mer enn før.
 
 Opprinnelser som finnes samtidig i butikken, er variasjon og ikke usikkerhet. De bør vektes, ikke
@@ -203,7 +230,7 @@ konkurrere om å være verst.
 
 | Kilde | Innhold | Vilkår | Kan blandes med Poore & Nemecek? | Vurdering |
 |---|---|---|---|---|
-| Norsk LCA-database for mat (UiO, CICERO, SINTEF), 2025 | 98 matvarer, seks målinger, norsk salg og import | CC BY 4.0 | Delvis. Går helt til tilberedt mat, vann er uten knapphet | **Førstevalg for norsk mat** |
+| Norsk LCA-database for mat (UiO, CICERO, SINTEF), 2025 | 98 matvarer, seks målinger, norsk salg og import | CC BY 4.0 for artikkelen, ikke bekreftet for databasen | Delvis. Går helt til tilberedt mat, vann er uten knapphet | **Førstevalg for norsk mat** |
 | NORSUS for Nortura, 2024 | Kjøtt og egg | Uavklart | Delvis. Per kg slakt | God kontrollkilde, bestilt av bransjen |
 | TINE 2024 | Rå melk | Uavklart | Delvis. Til gårdsport | God kontrollkilde |
 | SINTEF 2020 og 2022 | Laks og villfisk | Uavklart | Delvis. Fordeler etter vekt | God kontrollkilde |
@@ -221,7 +248,7 @@ konkurrere om å være verst.
 4. **Ikke bland kilder innen samme måling** når tallene skal sammenlignes. Kan de ikke regnes om, vises hull.
 5. **Importert fôr må være med** i hvert norsk tall. Uten det godkjennes ikke tallet.
 6. **Sett avskogingsrisiko etter land og fôr,** ikke bare matvaregruppe. Soyafôr gir aldri «ubetydelig».
-7. **Vis usikkerhet enkelt:** «Norsk, ca. 5,5 (4,5–7,9)» med to gjeldende siffer, og «Foreløpig» når spennet er stort.
+7. **Vis usikkerhet enkelt:** «Norsk, ca. 5,3 (4,5–8,2)» med to gjeldende siffer, og «Foreløpig» når spennet er stort.
    To varer med overlappende spenn skal ikke rangeres mot hverandre på klima alene.
 
 Rekkefølge: klima for melk, ost, egg, svin, kylling, laks og storfe, så avskogingsrisiko for storfe og lam, så
@@ -232,8 +259,9 @@ importert frukt og grønt. Vann bør vente til én felles kilde er valgt.
 | Spørsmål | Anbefaling | Konsekvens |
 |---|---|---|
 | **1. Hvilket tall skal gjelde når varen kan komme fra flere steder?** | Snittet av det som selges i Norge, i stedet for det verste | Norske tall får virkning. Svin, kylling, laks og ost får bedre miljøskår. Rødt kjøtt endres lite. |
-| **2. Kan den norske LCA-databasen og HESTIA godkjennes som kilder?** | Ja, begge | Gratis og åpne. Tallene kontrolleres mot originalen før bruk. Sier du nei, må vi beholde verdenssnittet. |
-| **3. Skal avskogingsrisiko for storfe og lam følge landet?** | Ja, med fôret regnet inn | Norsk storfe går fra «høy» til «moderat», omtrent 3 poeng opp. Brasiliansk storfe blir værende høyt. |
+| **2. Kan den norske LCA-databasen og HESTIA godkjennes som kilder?** | Ja, begge | Gratis. HESTIA har åpen lisens. For den norske er lisensen bekreftet for artikkelen, ikke for selve databasen, og må avklares først. Tallene kontrolleres mot originalen før bruk. Sier du nei, må vi beholde verdenssnittet. |
+| **3a. Skal avskogingsrisiko for storfe følge landet?** | Ja, med fôret regnet inn | Norsk storfe går fra «høy» til «moderat», omtrent 3 poeng opp. Brasiliansk storfe blir værende høyt. |
+| **3b. Skal lam settes ned på samme måte?** | Ja, men merket som skjønn | Omtrent 3 poeng opp. Det finnes ikke tall for lam i kilden, verken for dagens nivå eller for det nye. |
 
 Gjennomsnitt eller median behandles i den andre delen av revisjonen (sammenligningsgrunnlaget).
 
