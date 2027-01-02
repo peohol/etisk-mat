@@ -2,7 +2,7 @@
   "title": "Cookbook:Lentil, Barley, and Tomato Soup",
   "language": "en",
   "ingredientLines": [
-    "1 cup (240 ml) lentils",
+    "240 ml grønne linser, tørket",
     "2 heaped tablespoons (30 ml) barley",
     "1 tablespoon (15 ml) butter",
     "1 onion, diced",
@@ -12,13 +12,15 @@
     "Pepper, to taste"
   ],
   "steps": [
-    "Soak the lentils and barley together overnight, then drain. This step is optional.",
-    "Fry the onion in the butter until soft.",
-    "Add the lentils, barley, and water.",
-    "Cook until the lentils are tender—this will take longer if grains are not soaked.",
-    "Add the tomatoes when the soup is almost ready.",
-    "Purée with a food mill, blender, or food processor.",
-    "Reheat and adjust the seasoning."
+    "Ha linsene og byggrynene i en bolle med rikelig med vann, og la dem ligge over natten. Du kan hoppe over dette, men da blir koketiden lengre.",
+    "Hell linsene og byggrynene i et dørslag, og la dem renne av. Mål opp vannet til suppen i et målebeger.",
+    "Skrell tomatene, ta ut frøene, og skjær tomatene i terninger. Ha dem i en bolle.",
+    "Skjær løken i terninger.",
+    "Smelt smøret i en gryte, og stek løken til den er myk.",
+    "Tilsett linsene, byggrynene og vannet, og kok til linsene nesten er møre.",
+    "Tilsett tomatene, og kok til linsene er helt møre.",
+    "Ta gryten av varmen, og kjør suppen glatt med en stavmikser. Du kan også bruke hurtigmikser eller foodprosessor og helle suppen tilbake i gryten.",
+    "Varm suppen opp igjen, smak til med salt og pepper, og server."
   ],
   "category": "Soup recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil,_Barley,_and_Tomato_Soup"

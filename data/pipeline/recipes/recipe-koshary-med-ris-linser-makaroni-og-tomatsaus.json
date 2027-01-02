@@ -62,7 +62,7 @@
         ]
       },
       {
-        "ingredientId": "ing-brune-linser",
+        "ingredientId": "ing-gronne-linser",
         "displayQuantity": 237,
         "displayUnit": "ml",
         "canonicalQuantity": 237,
@@ -71,8 +71,9 @@
         "optional": false,
         "condition": "tørket",
         "sourceLines": [
-          "1 cup brown lentils"
-        ]
+          "237 ml grønne linser, tørket"
+        ],
+        "confirmedIngredientId": "ing-gronne-linser"
       },
       {
         "ingredientId": "ing-pasta",
@@ -188,6 +189,28 @@
         ]
       }
     ],
+    "adaptation": {
+      "sourceTitle": "Koshary (Egyptian Pasta Salad with Rice and Lentils)",
+      "changes": [
+        {
+          "sourceLines": [
+            "1 cup brown lentils"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-gronne-linser",
+              "name": "grønne linser",
+              "quantity": 237,
+              "unit": "ml",
+              "condition": "tørket",
+              "section": "Ris, linser og pasta"
+            }
+          ],
+          "reason": "Tørre brune linser finnes nesten bare i spesialbutikker. Grønne linser er lettere å få tak i og brukes på samme måte."
+        }
+      ]
+    },
     "equipment": [
       "målebeger",
       "2 boller",
@@ -202,7 +225,8 @@
       "kjøkkenvekt",
       "sleiv",
       "stavmikser",
-      "skåler"
+      "skåler",
+      "serveringsskje"
     ],
     "preparationSteps": [],
     "cookingSteps": [],
@@ -306,7 +330,8 @@
           "kjøkkenvekt",
           "sleiv",
           "stavmikser",
-          "skåler"
+          "skåler",
+          "serveringsskje"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -315,7 +340,7 @@
       {
         "id": "s-0",
         "order": 2,
-        "kind": "prep",
+        "kind": "wait",
         "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
         "ingredientRefs": [
           {
@@ -334,8 +359,8 @@
         "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 1,
-            "high": 2
+            "low": 2,
+            "high": 4
           },
           "unattended": true,
           "flexible": false
@@ -362,8 +387,8 @@
         ],
         "flow": {
           "activeMinutes": {
-            "low": 1,
-            "high": 3
+            "low": 3,
+            "high": 6
           },
           "unattended": true,
           "flexible": false
@@ -390,8 +415,8 @@
         "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 2,
-            "high": 4
+            "low": 4,
+            "high": 8
           },
           "unattended": true,
           "flexible": false
@@ -420,8 +445,8 @@
         ],
         "flow": {
           "activeMinutes": {
-            "low": 2,
-            "high": 4
+            "low": 3,
+            "high": 6
           },
           "unattended": true,
           "flexible": false
@@ -450,10 +475,10 @@
         ],
         "flow": {
           "activeMinutes": {
-            "low": 8,
-            "high": 12
+            "low": 3,
+            "high": 6
           },
-          "unattended": false,
+          "unattended": true,
           "flexible": false
         }
       },
@@ -511,8 +536,8 @@
         "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 10,
-            "high": 16
+            "low": 8,
+            "high": 15
           },
           "unattended": false,
           "flexible": false
@@ -552,8 +577,8 @@
         "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 5,
-            "high": 9
+            "low": 6,
+            "high": 12
           },
           "unattended": false,
           "flexible": false
@@ -577,8 +602,8 @@
         ],
         "flow": {
           "activeMinutes": {
-            "low": 3,
-            "high": 4
+            "low": 2,
+            "high": 5
           },
           "unattended": true,
           "flexible": false
@@ -614,6 +639,7 @@
         ],
         "equipment": [
           "skåler",
+          "serveringsskje",
           "måleskjeer"
         ],
         "introducesContainers": [],
@@ -625,8 +651,8 @@
         ],
         "flow": {
           "activeMinutes": {
-            "low": 4,
-            "high": 6
+            "low": 2,
+            "high": 5
           },
           "unattended": false,
           "flexible": false
@@ -651,22 +677,22 @@
         "subjectId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 89.71910557425801,
-        "confidence": 0.7631572686163134,
+        "value": 89.54256310722563,
+        "confidence": 0.8038284951106727,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-28T21:58:44.072Z",
+        "computedAt": "2027-01-02T14:24:53.122Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
               "label": "Gunstig næringstetthet",
-              "contribution": 31.044226895321685,
-              "value": 88.69779112949054,
+              "contribution": 31.01394693351055,
+              "value": 88.6112769528873,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-db-c1fbf16009bd-g-fiber",
-                "ev-mvt-db-dc8e7c7b3334-g-fiber",
+                "ev-mvt-db-efc0e5c122f8-g-fiber",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_fiber-per_100g",
                 "ev-mvt-06-091-g-fiber",
                 "ev-mvt-06-042-g-fiber",
@@ -677,7 +703,7 @@
                 "ev-mvt-12-111-g-fiber",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
                 "ev-mvt-db-c1fbf16009bd-kcal",
-                "ev-mvt-db-dc8e7c7b3334-kcal",
+                "ev-mvt-db-efc0e5c122f8-kcal",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-kcal-per_100g",
                 "ev-mvt-06-091-kcal",
                 "ev-mvt-06-042-kcal",
@@ -688,7 +714,7 @@
                 "ev-mvt-12-111-kcal",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-protein",
-                "ev-mvt-db-dc8e7c7b3334-g-protein",
+                "ev-mvt-db-efc0e5c122f8-g-protein",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_protein-per_100g",
                 "ev-mvt-06-091-g-protein",
                 "ev-mvt-06-042-g-protein",
@@ -699,7 +725,7 @@
                 "ev-mvt-12-111-g-protein",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_protein-per_100g",
                 "ev-mvt-db-c1fbf16009bd-mg-iron",
-                "ev-mvt-db-dc8e7c7b3334-mg-iron",
+                "ev-mvt-db-efc0e5c122f8-mg-iron",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_iron-per_100g",
                 "ev-mvt-06-091-mg-iron",
                 "ev-mvt-06-042-mg-iron",
@@ -710,7 +736,7 @@
                 "ev-mvt-12-111-mg-iron",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_iron-per_100g",
                 "ev-mvt-db-c1fbf16009bd-mg-zinc",
-                "ev-mvt-db-dc8e7c7b3334-mg-zinc",
+                "ev-mvt-db-efc0e5c122f8-mg-zinc",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_zinc-per_100g",
                 "ev-mvt-06-091-mg-zinc",
                 "ev-mvt-06-042-mg-zinc",
@@ -721,7 +747,7 @@
                 "ev-mvt-12-111-mg-zinc",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_zinc-per_100g",
                 "ev-mvt-db-c1fbf16009bd-mg-calcium",
-                "ev-mvt-db-dc8e7c7b3334-mg-calcium",
+                "ev-mvt-db-efc0e5c122f8-mg-calcium",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_calcium-per_100g",
                 "ev-mvt-06-091-mg-calcium",
                 "ev-mvt-06-042-mg-calcium",
@@ -732,7 +758,7 @@
                 "ev-mvt-12-111-mg-calcium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_calcium-per_100g",
                 "ev-mvt-db-c1fbf16009bd-mg-magnesium",
-                "ev-mvt-db-dc8e7c7b3334-mg-magnesium",
+                "ev-mvt-db-efc0e5c122f8-mg-magnesium",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_magnesium-per_100g",
                 "ev-mvt-06-091-mg-magnesium",
                 "ev-mvt-06-042-mg-magnesium",
@@ -743,7 +769,7 @@
                 "ev-mvt-12-111-mg-magnesium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_magnesium-per_100g",
                 "ev-mvt-db-c1fbf16009bd-mg-potassium",
-                "ev-mvt-db-dc8e7c7b3334-mg-potassium",
+                "ev-mvt-db-efc0e5c122f8-mg-potassium",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_potassium-per_100g",
                 "ev-mvt-06-091-mg-potassium",
                 "ev-mvt-06-042-mg-potassium",
@@ -754,7 +780,7 @@
                 "ev-mvt-12-111-mg-potassium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_potassium-per_100g",
                 "ev-mvt-db-c1fbf16009bd-µg-folate",
-                "ev-mvt-db-dc8e7c7b3334-µg-folate",
+                "ev-mvt-db-efc0e5c122f8-µg-folate",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_folate-per_100g",
                 "ev-mvt-06-091-µg-folate",
                 "ev-mvt-06-042-µg-folate",
@@ -765,7 +791,7 @@
                 "ev-mvt-12-111-µg-folate",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_folate-per_100g",
                 "ev-mvt-db-c1fbf16009bd-µg-b12",
-                "ev-mvt-db-dc8e7c7b3334-µg-b12",
+                "ev-mvt-db-efc0e5c122f8-µg-b12",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_b12-per_100g",
                 "ev-mvt-06-091-µg-b12",
                 "ev-mvt-06-042-µg-b12",
@@ -776,7 +802,7 @@
                 "ev-mvt-12-111-µg-b12",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_b12-per_100g",
                 "ev-mvt-db-c1fbf16009bd-µg-vitamin-d",
-                "ev-mvt-db-dc8e7c7b3334-µg-vitamin-d",
+                "ev-mvt-db-efc0e5c122f8-µg-vitamin-d",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_vitamin_d-per_100g",
                 "ev-mvt-06-091-µg-vitamin-d",
                 "ev-mvt-06-042-µg-vitamin-d",
@@ -786,7 +812,7 @@
                 "ev-mvt-06-266-µg-vitamin-d",
                 "ev-mvt-12-111-µg-vitamin-d",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_d-per_100g",
-                "ev-mvt-db-dc8e7c7b3334-mg-vitamin-c",
+                "ev-mvt-db-efc0e5c122f8-mg-vitamin-c",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_vitamin_c-per_100g",
                 "ev-mvt-06-091-mg-vitamin-c",
                 "ev-mvt-06-042-mg-vitamin-c",
@@ -797,7 +823,7 @@
                 "ev-mvt-12-111-mg-vitamin-c",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_c-per_100g",
                 "ev-mvt-db-c1fbf16009bd-mg-vitamin-e",
-                "ev-mvt-db-dc8e7c7b3334-mg-vitamin-e",
+                "ev-mvt-db-efc0e5c122f8-mg-vitamin-e",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_vitamin_e-per_100g",
                 "ev-mvt-06-091-mg-vitamin-e",
                 "ev-mvt-06-042-mg-vitamin-e",
@@ -808,7 +834,7 @@
                 "ev-mvt-12-111-mg-vitamin-e",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_e-per_100g",
                 "ev-mvt-db-c1fbf16009bd-µg-vitamin-a-rae",
-                "ev-mvt-db-dc8e7c7b3334-µg-vitamin-a-rae",
+                "ev-mvt-db-efc0e5c122f8-µg-vitamin-a-rae",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_vitamin_a_rae-per_100g",
                 "ev-mvt-06-091-µg-vitamin-a-rae",
                 "ev-mvt-06-042-µg-vitamin-a-rae",
@@ -819,7 +845,7 @@
                 "ev-mvt-12-111-µg-vitamin-a-rae",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_a_rae-per_100g",
                 "ev-mvt-db-c1fbf16009bd-µg-iodine",
-                "ev-mvt-db-dc8e7c7b3334-µg-iodine",
+                "ev-mvt-db-efc0e5c122f8-µg-iodine",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_iodine-per_100g",
                 "ev-mvt-06-091-µg-iodine",
                 "ev-mvt-06-042-µg-iodine",
@@ -830,7 +856,7 @@
                 "ev-mvt-12-111-µg-iodine",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_iodine-per_100g",
                 "ev-mvt-db-c1fbf16009bd-µg-selenium",
-                "ev-mvt-db-dc8e7c7b3334-µg-selenium",
+                "ev-mvt-db-efc0e5c122f8-µg-selenium",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_selenium-per_100g",
                 "ev-mvt-06-091-µg-selenium",
                 "ev-mvt-06-042-µg-selenium",
@@ -841,16 +867,16 @@
                 "ev-mvt-12-111-µg-selenium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_selenium-per_100g"
               ],
-              "note": "Delskår 88.7/100 (rettens profil per 100 g: fiber 7.254795396419437 g/100 g → 100.0/100; fiber 3.67 g/100 kcal → 100.0/100; protein 4.35 g/100 kcal → 87.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 67.8/100); renormalisert andel 35 %"
+              "note": "Delskår 88.6/100 (rettens profil per 100 g: fiber 7.226853696526243 g/100 g → 100.0/100; fiber 3.63 g/100 kcal → 100.0/100; protein 4.34 g/100 kcal → 86.7/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 67.7/100); renormalisert andel 35 %"
             },
             {
               "label": "Uheldig næringsbelastning",
-              "contribution": 33.420183402880596,
-              "value": 95.48623829394457,
+              "contribution": 33.27950138551816,
+              "value": 95.08428967290902,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-db-c1fbf16009bd-g-salt",
-                "ev-mvt-db-dc8e7c7b3334-g-salt",
+                "ev-mvt-db-efc0e5c122f8-g-salt",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_salt-per_100g",
                 "ev-mvt-06-091-g-salt",
                 "ev-mvt-06-042-g-salt",
@@ -861,7 +887,7 @@
                 "ev-mvt-12-111-g-salt",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_salt-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
-                "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
+                "ev-mvt-db-efc0e5c122f8-g-saturated-fat",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_saturated_fat-per_100g",
                 "ev-mvt-06-091-g-saturated-fat",
                 "ev-mvt-06-042-g-saturated-fat",
@@ -872,7 +898,7 @@
                 "ev-mvt-12-111-g-saturated-fat",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-added-sugar",
-                "ev-mvt-db-dc8e7c7b3334-g-added-sugar",
+                "ev-mvt-db-efc0e5c122f8-g-added-sugar",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_added_sugar-per_100g",
                 "ev-mvt-06-091-g-added-sugar",
                 "ev-mvt-06-042-g-added-sugar",
@@ -883,7 +909,7 @@
                 "ev-mvt-12-111-g-added-sugar",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_added_sugar-per_100g",
                 "ev-mvt-db-c1fbf16009bd-kcal",
-                "ev-mvt-db-dc8e7c7b3334-kcal",
+                "ev-mvt-db-efc0e5c122f8-kcal",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-kcal-per_100g",
                 "ev-mvt-06-091-kcal",
                 "ev-mvt-06-042-kcal",
@@ -894,16 +920,16 @@
                 "ev-mvt-12-111-kcal",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g"
               ],
-              "note": "Delskår 95.5/100 (rettens profil per 100 g: salt 0.15591888929484835 g/100 g → −4.7, salt 0.24 g/porsjon → −7.3; mettet fett 0.46231731823164046 g/100 g → −4.6; tilsatt sukker 0 g/100 g → −0.0; energitetthet 197.58312020460355 kcal/100 g → 89.1/100); renormalisert andel 35 %"
+              "note": "Delskår 95.1/100 (rettens profil per 100 g: salt 0.1545803600536096 g/100 g → −4.6, salt 0.34 g/porsjon → −10.2; mettet fett 0.4592069040460753 g/100 g → −4.6; tilsatt sukker 0 g/100 g → −0.0; energitetthet 198.8658311297859 kcal/100 g → 88.9/100); renormalisert andel 35 %"
             },
             {
               "label": "Makroprofil/forholdstall",
-              "contribution": 18.17621062132427,
-              "value": 90.88105310662134,
+              "contribution": 18.18847346534401,
+              "value": 90.94236732672005,
               "weight": 0.2,
               "evidenceIds": [
                 "ev-mvt-db-c1fbf16009bd-g-carbohydrate",
-                "ev-mvt-db-dc8e7c7b3334-g-carbohydrate",
+                "ev-mvt-db-efc0e5c122f8-g-carbohydrate",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_carbohydrate-per_100g",
                 "ev-mvt-06-091-g-carbohydrate",
                 "ev-mvt-06-042-g-carbohydrate",
@@ -914,7 +940,7 @@
                 "ev-mvt-12-111-g-carbohydrate",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_carbohydrate-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-fiber",
-                "ev-mvt-db-dc8e7c7b3334-g-fiber",
+                "ev-mvt-db-efc0e5c122f8-g-fiber",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_fiber-per_100g",
                 "ev-mvt-06-091-g-fiber",
                 "ev-mvt-06-042-g-fiber",
@@ -925,7 +951,7 @@
                 "ev-mvt-12-111-g-fiber",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-total-sugar",
-                "ev-mvt-db-dc8e7c7b3334-g-total-sugar",
+                "ev-mvt-db-efc0e5c122f8-g-total-sugar",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_total_sugar-per_100g",
                 "ev-mvt-06-091-g-total-sugar",
                 "ev-mvt-06-042-g-total-sugar",
@@ -936,7 +962,7 @@
                 "ev-mvt-12-111-g-total-sugar",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_total_sugar-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-fat",
-                "ev-mvt-db-dc8e7c7b3334-g-fat",
+                "ev-mvt-db-efc0e5c122f8-g-fat",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_fat-per_100g",
                 "ev-mvt-06-091-g-fat",
                 "ev-mvt-06-042-g-fat",
@@ -947,7 +973,7 @@
                 "ev-mvt-12-111-g-fat",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fat-per_100g",
                 "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
-                "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
+                "ev-mvt-db-efc0e5c122f8-g-saturated-fat",
                 "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_saturated_fat-per_100g",
                 "ev-mvt-06-091-g-saturated-fat",
                 "ev-mvt-06-042-g-saturated-fat",
@@ -958,20 +984,20 @@
                 "ev-mvt-12-111-g-saturated-fat",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g"
               ],
-              "note": "Delskår 90.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 25.1 % → 100.0; sukker/karbo 11.2 % → 88.8); fettkvalitet (mettet/totalt fett 12.6 % → 87.4/100)); renormalisert andel 20 %"
+              "note": "Delskår 90.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 24.7 % → 100.0; sukker/karbo 11.0 % → 89.0); fettkvalitet (mettet/totalt fett 12.6 % → 87.4/100)); renormalisert andel 20 %"
             },
             {
               "label": "Kostråd-samsvar (matgruppe)",
-              "contribution": 7.078484654731459,
-              "value": 70.78484654731459,
+              "contribution": 7.0606413228528995,
+              "value": 70.606413228529,
               "weight": 0.1,
               "evidenceIds": [],
-              "note": "Delskår 70.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 70.8/100 (massedekning 100 %)); renormalisert andel 10 %"
+              "note": "Delskår 70.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 70.6/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
             "ev-mvt-db-c1fbf16009bd-g-fiber",
-            "ev-mvt-db-dc8e7c7b3334-g-fiber",
+            "ev-mvt-db-efc0e5c122f8-g-fiber",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_fiber-per_100g",
             "ev-mvt-06-091-g-fiber",
             "ev-mvt-06-042-g-fiber",
@@ -982,7 +1008,7 @@
             "ev-mvt-12-111-g-fiber",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
             "ev-mvt-db-c1fbf16009bd-kcal",
-            "ev-mvt-db-dc8e7c7b3334-kcal",
+            "ev-mvt-db-efc0e5c122f8-kcal",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-kcal-per_100g",
             "ev-mvt-06-091-kcal",
             "ev-mvt-06-042-kcal",
@@ -993,7 +1019,7 @@
             "ev-mvt-12-111-kcal",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-protein",
-            "ev-mvt-db-dc8e7c7b3334-g-protein",
+            "ev-mvt-db-efc0e5c122f8-g-protein",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_protein-per_100g",
             "ev-mvt-06-091-g-protein",
             "ev-mvt-06-042-g-protein",
@@ -1004,7 +1030,7 @@
             "ev-mvt-12-111-g-protein",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_protein-per_100g",
             "ev-mvt-db-c1fbf16009bd-mg-iron",
-            "ev-mvt-db-dc8e7c7b3334-mg-iron",
+            "ev-mvt-db-efc0e5c122f8-mg-iron",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_iron-per_100g",
             "ev-mvt-06-091-mg-iron",
             "ev-mvt-06-042-mg-iron",
@@ -1015,7 +1041,7 @@
             "ev-mvt-12-111-mg-iron",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_iron-per_100g",
             "ev-mvt-db-c1fbf16009bd-mg-zinc",
-            "ev-mvt-db-dc8e7c7b3334-mg-zinc",
+            "ev-mvt-db-efc0e5c122f8-mg-zinc",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_zinc-per_100g",
             "ev-mvt-06-091-mg-zinc",
             "ev-mvt-06-042-mg-zinc",
@@ -1026,7 +1052,7 @@
             "ev-mvt-12-111-mg-zinc",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_zinc-per_100g",
             "ev-mvt-db-c1fbf16009bd-mg-calcium",
-            "ev-mvt-db-dc8e7c7b3334-mg-calcium",
+            "ev-mvt-db-efc0e5c122f8-mg-calcium",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_calcium-per_100g",
             "ev-mvt-06-091-mg-calcium",
             "ev-mvt-06-042-mg-calcium",
@@ -1037,7 +1063,7 @@
             "ev-mvt-12-111-mg-calcium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_calcium-per_100g",
             "ev-mvt-db-c1fbf16009bd-mg-magnesium",
-            "ev-mvt-db-dc8e7c7b3334-mg-magnesium",
+            "ev-mvt-db-efc0e5c122f8-mg-magnesium",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_magnesium-per_100g",
             "ev-mvt-06-091-mg-magnesium",
             "ev-mvt-06-042-mg-magnesium",
@@ -1048,7 +1074,7 @@
             "ev-mvt-12-111-mg-magnesium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_magnesium-per_100g",
             "ev-mvt-db-c1fbf16009bd-mg-potassium",
-            "ev-mvt-db-dc8e7c7b3334-mg-potassium",
+            "ev-mvt-db-efc0e5c122f8-mg-potassium",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_potassium-per_100g",
             "ev-mvt-06-091-mg-potassium",
             "ev-mvt-06-042-mg-potassium",
@@ -1059,7 +1085,7 @@
             "ev-mvt-12-111-mg-potassium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_potassium-per_100g",
             "ev-mvt-db-c1fbf16009bd-µg-folate",
-            "ev-mvt-db-dc8e7c7b3334-µg-folate",
+            "ev-mvt-db-efc0e5c122f8-µg-folate",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_folate-per_100g",
             "ev-mvt-06-091-µg-folate",
             "ev-mvt-06-042-µg-folate",
@@ -1070,7 +1096,7 @@
             "ev-mvt-12-111-µg-folate",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_folate-per_100g",
             "ev-mvt-db-c1fbf16009bd-µg-b12",
-            "ev-mvt-db-dc8e7c7b3334-µg-b12",
+            "ev-mvt-db-efc0e5c122f8-µg-b12",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_b12-per_100g",
             "ev-mvt-06-091-µg-b12",
             "ev-mvt-06-042-µg-b12",
@@ -1081,7 +1107,7 @@
             "ev-mvt-12-111-µg-b12",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_b12-per_100g",
             "ev-mvt-db-c1fbf16009bd-µg-vitamin-d",
-            "ev-mvt-db-dc8e7c7b3334-µg-vitamin-d",
+            "ev-mvt-db-efc0e5c122f8-µg-vitamin-d",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_vitamin_d-per_100g",
             "ev-mvt-06-091-µg-vitamin-d",
             "ev-mvt-06-042-µg-vitamin-d",
@@ -1091,7 +1117,7 @@
             "ev-mvt-06-266-µg-vitamin-d",
             "ev-mvt-12-111-µg-vitamin-d",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_d-per_100g",
-            "ev-mvt-db-dc8e7c7b3334-mg-vitamin-c",
+            "ev-mvt-db-efc0e5c122f8-mg-vitamin-c",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_vitamin_c-per_100g",
             "ev-mvt-06-091-mg-vitamin-c",
             "ev-mvt-06-042-mg-vitamin-c",
@@ -1102,7 +1128,7 @@
             "ev-mvt-12-111-mg-vitamin-c",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_c-per_100g",
             "ev-mvt-db-c1fbf16009bd-mg-vitamin-e",
-            "ev-mvt-db-dc8e7c7b3334-mg-vitamin-e",
+            "ev-mvt-db-efc0e5c122f8-mg-vitamin-e",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-mg_vitamin_e-per_100g",
             "ev-mvt-06-091-mg-vitamin-e",
             "ev-mvt-06-042-mg-vitamin-e",
@@ -1113,7 +1139,7 @@
             "ev-mvt-12-111-mg-vitamin-e",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_e-per_100g",
             "ev-mvt-db-c1fbf16009bd-µg-vitamin-a-rae",
-            "ev-mvt-db-dc8e7c7b3334-µg-vitamin-a-rae",
+            "ev-mvt-db-efc0e5c122f8-µg-vitamin-a-rae",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_vitamin_a_rae-per_100g",
             "ev-mvt-06-091-µg-vitamin-a-rae",
             "ev-mvt-06-042-µg-vitamin-a-rae",
@@ -1124,7 +1150,7 @@
             "ev-mvt-12-111-µg-vitamin-a-rae",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_a_rae-per_100g",
             "ev-mvt-db-c1fbf16009bd-µg-iodine",
-            "ev-mvt-db-dc8e7c7b3334-µg-iodine",
+            "ev-mvt-db-efc0e5c122f8-µg-iodine",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_iodine-per_100g",
             "ev-mvt-06-091-µg-iodine",
             "ev-mvt-06-042-µg-iodine",
@@ -1135,7 +1161,7 @@
             "ev-mvt-12-111-µg-iodine",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_iodine-per_100g",
             "ev-mvt-db-c1fbf16009bd-µg-selenium",
-            "ev-mvt-db-dc8e7c7b3334-µg-selenium",
+            "ev-mvt-db-efc0e5c122f8-µg-selenium",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_selenium-per_100g",
             "ev-mvt-06-091-µg-selenium",
             "ev-mvt-06-042-µg-selenium",
@@ -1146,7 +1172,7 @@
             "ev-mvt-12-111-µg-selenium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_selenium-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-salt",
-            "ev-mvt-db-dc8e7c7b3334-g-salt",
+            "ev-mvt-db-efc0e5c122f8-g-salt",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_salt-per_100g",
             "ev-mvt-06-091-g-salt",
             "ev-mvt-06-042-g-salt",
@@ -1157,7 +1183,7 @@
             "ev-mvt-12-111-g-salt",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_salt-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
-            "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
+            "ev-mvt-db-efc0e5c122f8-g-saturated-fat",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_saturated_fat-per_100g",
             "ev-mvt-06-091-g-saturated-fat",
             "ev-mvt-06-042-g-saturated-fat",
@@ -1168,7 +1194,7 @@
             "ev-mvt-12-111-g-saturated-fat",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-added-sugar",
-            "ev-mvt-db-dc8e7c7b3334-g-added-sugar",
+            "ev-mvt-db-efc0e5c122f8-g-added-sugar",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_added_sugar-per_100g",
             "ev-mvt-06-091-g-added-sugar",
             "ev-mvt-06-042-g-added-sugar",
@@ -1179,7 +1205,7 @@
             "ev-mvt-12-111-g-added-sugar",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_added_sugar-per_100g",
             "ev-mvt-db-c1fbf16009bd-kcal",
-            "ev-mvt-db-dc8e7c7b3334-kcal",
+            "ev-mvt-db-efc0e5c122f8-kcal",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-kcal-per_100g",
             "ev-mvt-06-091-kcal",
             "ev-mvt-06-042-kcal",
@@ -1190,7 +1216,7 @@
             "ev-mvt-12-111-kcal",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-carbohydrate",
-            "ev-mvt-db-dc8e7c7b3334-g-carbohydrate",
+            "ev-mvt-db-efc0e5c122f8-g-carbohydrate",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_carbohydrate-per_100g",
             "ev-mvt-06-091-g-carbohydrate",
             "ev-mvt-06-042-g-carbohydrate",
@@ -1201,7 +1227,7 @@
             "ev-mvt-12-111-g-carbohydrate",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_carbohydrate-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-fiber",
-            "ev-mvt-db-dc8e7c7b3334-g-fiber",
+            "ev-mvt-db-efc0e5c122f8-g-fiber",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_fiber-per_100g",
             "ev-mvt-06-091-g-fiber",
             "ev-mvt-06-042-g-fiber",
@@ -1212,7 +1238,7 @@
             "ev-mvt-12-111-g-fiber",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-total-sugar",
-            "ev-mvt-db-dc8e7c7b3334-g-total-sugar",
+            "ev-mvt-db-efc0e5c122f8-g-total-sugar",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_total_sugar-per_100g",
             "ev-mvt-06-091-g-total-sugar",
             "ev-mvt-06-042-g-total-sugar",
@@ -1223,7 +1249,7 @@
             "ev-mvt-12-111-g-total-sugar",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_total_sugar-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-fat",
-            "ev-mvt-db-dc8e7c7b3334-g-fat",
+            "ev-mvt-db-efc0e5c122f8-g-fat",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_fat-per_100g",
             "ev-mvt-06-091-g-fat",
             "ev-mvt-06-042-g-fat",
@@ -1234,7 +1260,7 @@
             "ev-mvt-12-111-g-fat",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fat-per_100g",
             "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
-            "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
+            "ev-mvt-db-efc0e5c122f8-g-saturated-fat",
             "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_saturated_fat-per_100g",
             "ev-mvt-06-091-g-saturated-fat",
             "ev-mvt-06-042-g-saturated-fat",
@@ -1260,22 +1286,22 @@
         "subjectId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 61.35624907879498,
-        "confidence": 0.5314256301372067,
+        "value": 61.4185674172845,
+        "confidence": 0.5327594200085521,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-28T21:58:44.072Z",
+        "computedAt": "2027-01-02T14:24:53.122Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 17.943244986217305,
-              "value": 64.5956819503823,
+              "contribution": 17.96510355564907,
+              "value": 64.67437280033664,
               "weight": 0.2777777777777778,
               "evidenceIds": [
                 "ev-pn-co2e-ing-kokt-ris",
-                "ev-pn-co2e-ing-brune-linser",
+                "ev-pn-co2e-ing-gronne-linser",
                 "ev-pn-co2e-ing-pasta",
                 "ev-pn-co2e-ing-mvt-kikerter",
                 "ev-pn-co2e-ing-mvt-lok",
@@ -1283,32 +1309,32 @@
                 "ev-pn-co2e-ing-mvt-tomatpure",
                 "ev-agb-fb-co2e-ing-vineddik"
               ],
-              "note": "Delskår 64.6/100 (rettens massevektede intensitet: 2.41105 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              "note": "Delskår 64.7/100 (rettens massevektede intensitet: 2.40176 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
-              "contribution": 8.42790097891011,
-              "value": 50.567405873460665,
+              "contribution": 8.446333960532224,
+              "value": 50.678003763193345,
               "weight": 0.16666666666666666,
               "evidenceIds": [
                 "ev-pn-land-ing-kokt-ris",
-                "ev-pn-land-ing-brune-linser",
+                "ev-pn-land-ing-gronne-linser",
                 "ev-pn-land-ing-pasta",
                 "ev-pn-land-ing-mvt-kikerter",
                 "ev-pn-land-ing-mvt-lok",
                 "ev-pn-land-ing-mvt-olivenolje",
                 "ev-pn-land-ing-mvt-tomatpure"
               ],
-              "note": "Delskår 50.6/100 (rettens massevektede intensitet: 7.51223 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+              "note": "Delskår 50.7/100 (rettens massevektede intensitet: 7.471543 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 6.2521105728454165,
-              "value": 56.26899515560875,
+              "contribution": 6.27023565061378,
+              "value": 56.432120855524026,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-agb-fb-ecotox-ing-kokt-ris",
-                "ev-agb-fb-ecotox-ing-brune-linser",
+                "ev-agb-fb-ecotox-ing-gronne-linser",
                 "ev-agb-ecotox-ing-pasta",
                 "ev-agb-ecotox-ing-mvt-kikerter",
                 "ev-agb-ecotox-ing-mvt-lok",
@@ -1316,16 +1342,16 @@
                 "ev-agb-ecotox-ing-mvt-tomatpure",
                 "ev-agb-fb-ecotox-ing-vineddik"
               ],
-              "note": "Delskår 56.3/100 (rettens massevektede intensitet: 56.492324 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 56.4/100 (rettens massevektede intensitet: 56.024087 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
-              "contribution": 2.390128224575804,
-              "value": 21.511154021182236,
+              "contribution": 2.3859601683514122,
+              "value": 21.47364151516271,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-watersc-ing-kokt-ris",
-                "ev-pn-watersc-ing-brune-linser",
+                "ev-pn-watersc-ing-gronne-linser",
                 "ev-pn-watersc-ing-pasta",
                 "ev-pn-watersc-ing-mvt-kikerter",
                 "ev-pn-watersc-ing-mvt-lok",
@@ -1333,16 +1359,16 @@
                 "ev-pn-watersc-ing-mvt-tomatpure",
                 "ev-agb-fb-watersc-ing-vineddik"
               ],
-              "note": "Delskår 21.5/100 (rettens massevektede intensitet: 28972.195747 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              "note": "Delskår 21.5/100 (rettens massevektede intensitet: 29020.943326 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
               "contribution": 17.77777777777778,
-              "value": 80,
+              "value": 80.00000000000001,
               "weight": 0.2222222222222222,
               "evidenceIds": [
                 "ev-deduce-bio-ing-kokt-ris",
-                "ev-deduce-bio-ing-brune-linser",
+                "ev-deduce-bio-ing-gronne-linser",
                 "ev-deduce-bio-ing-pasta",
                 "ev-deduce-bio-ing-mvt-kikerter",
                 "ev-deduce-bio-ing-mvt-lok",
@@ -1354,31 +1380,31 @@
             },
             {
               "label": "Eutrofiering og forsuring",
-              "contribution": 8.565086538468568,
-              "value": 77.08577884621712,
+              "contribution": 8.573156304360237,
+              "value": 77.15840673924214,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-so2e-ing-kokt-ris",
-                "ev-pn-so2e-ing-brune-linser",
+                "ev-pn-so2e-ing-gronne-linser",
                 "ev-pn-so2e-ing-pasta",
                 "ev-pn-so2e-ing-mvt-kikerter",
                 "ev-pn-so2e-ing-mvt-lok",
                 "ev-pn-so2e-ing-mvt-olivenolje",
                 "ev-pn-so2e-ing-mvt-tomatpure",
                 "ev-pn-po4e-ing-kokt-ris",
-                "ev-pn-po4e-ing-brune-linser",
+                "ev-pn-po4e-ing-gronne-linser",
                 "ev-pn-po4e-ing-pasta",
                 "ev-pn-po4e-ing-mvt-kikerter",
                 "ev-pn-po4e-ing-mvt-lok",
                 "ev-pn-po4e-ing-mvt-olivenolje",
                 "ev-pn-po4e-ing-mvt-tomatpure"
               ],
-              "note": "Delskår 77.1/100 (rettens massevektede intensitet: snitt av 20.143617 g SO2e/kg → 100 − 15·log2(1 + v/10) og 17.575307 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 77.2/100 (rettens massevektede intensitet: snitt av 20.068139 g SO2e/kg → 100 − 15·log2(1 + v/10) og 17.459592 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
             }
           ],
           "evidenceIds": [
             "ev-pn-co2e-ing-kokt-ris",
-            "ev-pn-co2e-ing-brune-linser",
+            "ev-pn-co2e-ing-gronne-linser",
             "ev-pn-co2e-ing-pasta",
             "ev-pn-co2e-ing-mvt-kikerter",
             "ev-pn-co2e-ing-mvt-lok",
@@ -1386,14 +1412,14 @@
             "ev-pn-co2e-ing-mvt-tomatpure",
             "ev-agb-fb-co2e-ing-vineddik",
             "ev-pn-land-ing-kokt-ris",
-            "ev-pn-land-ing-brune-linser",
+            "ev-pn-land-ing-gronne-linser",
             "ev-pn-land-ing-pasta",
             "ev-pn-land-ing-mvt-kikerter",
             "ev-pn-land-ing-mvt-lok",
             "ev-pn-land-ing-mvt-olivenolje",
             "ev-pn-land-ing-mvt-tomatpure",
             "ev-agb-fb-ecotox-ing-kokt-ris",
-            "ev-agb-fb-ecotox-ing-brune-linser",
+            "ev-agb-fb-ecotox-ing-gronne-linser",
             "ev-agb-ecotox-ing-pasta",
             "ev-agb-ecotox-ing-mvt-kikerter",
             "ev-agb-ecotox-ing-mvt-lok",
@@ -1401,7 +1427,7 @@
             "ev-agb-ecotox-ing-mvt-tomatpure",
             "ev-agb-fb-ecotox-ing-vineddik",
             "ev-pn-watersc-ing-kokt-ris",
-            "ev-pn-watersc-ing-brune-linser",
+            "ev-pn-watersc-ing-gronne-linser",
             "ev-pn-watersc-ing-pasta",
             "ev-pn-watersc-ing-mvt-kikerter",
             "ev-pn-watersc-ing-mvt-lok",
@@ -1409,7 +1435,7 @@
             "ev-pn-watersc-ing-mvt-tomatpure",
             "ev-agb-fb-watersc-ing-vineddik",
             "ev-deduce-bio-ing-kokt-ris",
-            "ev-deduce-bio-ing-brune-linser",
+            "ev-deduce-bio-ing-gronne-linser",
             "ev-deduce-bio-ing-pasta",
             "ev-deduce-bio-ing-mvt-kikerter",
             "ev-deduce-bio-ing-mvt-lok",
@@ -1417,14 +1443,14 @@
             "ev-deduce-bio-ing-mvt-tomatpure",
             "ev-deduce-bio-ing-vineddik",
             "ev-pn-so2e-ing-kokt-ris",
-            "ev-pn-so2e-ing-brune-linser",
+            "ev-pn-so2e-ing-gronne-linser",
             "ev-pn-so2e-ing-pasta",
             "ev-pn-so2e-ing-mvt-kikerter",
             "ev-pn-so2e-ing-mvt-lok",
             "ev-pn-so2e-ing-mvt-olivenolje",
             "ev-pn-so2e-ing-mvt-tomatpure",
             "ev-pn-po4e-ing-kokt-ris",
-            "ev-pn-po4e-ing-brune-linser",
+            "ev-pn-po4e-ing-gronne-linser",
             "ev-pn-po4e-ing-pasta",
             "ev-pn-po4e-ing-mvt-kikerter",
             "ev-pn-po4e-ing-mvt-lok",
@@ -1447,7 +1473,7 @@
         "confidence": 1,
         "formulaVersion": "welfare-recipe@2.1.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-        "computedAt": "2026-12-28T21:58:44.072Z",
+        "computedAt": "2027-01-02T14:24:53.122Z",
         "explanation": {
           "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
           "factors": [
@@ -1473,26 +1499,26 @@
         "subjectId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 81.5860789373906,
-        "confidence": 0.7390759786967644,
+        "value": 81.56686024493405,
+        "confidence": 0.7513372438193732,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-28T21:58:44.072Z",
+        "computedAt": "2027-01-02T14:24:53.122Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 89.71910557425801,
-              "value": 89.71910557425801,
+              "contribution": 89.54256310722563,
+              "value": 89.54256310722563,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "89.7/100 (health-recipe@1.3.0), eksponent 0.3"
+              "note": "89.5/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 61.35624907879498,
-              "value": 61.35624907879498,
+              "contribution": 61.4185674172845,
+              "value": 61.4185674172845,
               "weight": 0.35,
               "evidenceIds": [],
               "note": "61.4/100 (environment-recipe@1.1.0), eksponent 0.35"
@@ -1535,11 +1561,11 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:17:38.289Z",
-    "updatedAt": "2026-12-31T23:46:05.000Z"
+    "updatedAt": "2027-01-02T14:33:43.029Z"
   },
   "sourceIngredientLines": [
     "1 cup basmati rice",
-    "1 cup brown lentils",
+    "237 ml grønne linser, tørket",
     "1 cup elbow macaroni",
     "½ cup chickpeas",
     "½ onion, diced",

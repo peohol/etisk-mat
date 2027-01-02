@@ -1,0 +1,320 @@
+{
+  "steps": [
+    {
+      "id": "skyll",
+      "kind": "prep",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "sil",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 0,
+      "text": "Skyll linsene i en sil, og la dem renne av."
+    },
+    {
+      "id": "linser",
+      "kind": "cook",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "målebeger",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "skyll"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Linser, 20–30 minutter",
+        "optional": true
+      },
+      "order": 1,
+      "text": "Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt."
+    },
+    {
+      "id": "hakk",
+      "kind": "prep",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten bolle"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 14
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 2,
+      "text": "Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene."
+    },
+    {
+      "id": "krydder",
+      "kind": "prep",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "måleskjeer",
+        "liten bolle"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 3,
+      "text": "Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle."
+    },
+    {
+      "id": "sennep",
+      "kind": "cook",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "måleskjeer"
+      ],
+      "dependsOn": [
+        "linser",
+        "hakk",
+        "krydder"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 4,
+      "text": "Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter."
+    },
+    {
+      "id": "lok",
+      "kind": "cook",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "sennep"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 5,
+      "text": "Ha i løken og chiliene, og stek til løken er blank."
+    },
+    {
+      "id": "hvitlok",
+      "kind": "cook",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "lok",
+        "krydder"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 6,
+      "text": "Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen."
+    },
+    {
+      "id": "tomat",
+      "kind": "cook",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "hvitlok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 120,
+        "label": "Tomater, 2–3 minutter",
+        "optional": true
+      },
+      "order": 7,
+      "text": "Ha i tomatene, og stek i 2–3 minutter."
+    },
+    {
+      "id": "smakok",
+      "kind": "cook",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "tomat",
+        "linser"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 300,
+        "label": "Dalen, 5–10 minutter",
+        "optional": true
+      },
+      "order": 8,
+      "text": "Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til."
+    },
+    {
+      "id": "server",
+      "kind": "serve",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "skje",
+        "serveringsskje"
+      ],
+      "dependsOn": [
+        "smakok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 9,
+      "text": "Smak til med salt, og server med ris."
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

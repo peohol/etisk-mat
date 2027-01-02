@@ -6,29 +6,31 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ikke antall porsjoner. Tre porsjoner er et godkjent anslag, og tall per porsjon avhenger av det. Suppen er lett og trenger brød ved siden av."
+        "detail": "Vannet er ikke med i skårene, fordi koden ikke vet om det helles av. Stegene viser at bløtleggingsvannet helles av, mens de 720 ml med kokevann blir i suppen. Linjen bør avklares, for suppen er nå regnet som om den var uten vann."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden sier bare «lentils». Retten er regnet med brune linser, og med røde linser blir koketiden kortere."
-      },
-      {
-        "category": "kildevalg",
-        "detail": "Miljøtallene for byggryn er hentet fra en grov kategori for hvete og rug. Mengden er liten, så det har lite å si for skåren."
+        "detail": "Kilden oppgir ikke antall porsjoner. Tre porsjoner er et godkjent anslag. Suppen er lett og trenger brød ved siden av."
       },
       {
         "category": "annet",
-        "detail": "Kilden oppgir ingen koketid for linsene, så stegene sier bare at de skal være møre. Kokken må selv se når det er klart."
+        "detail": "Kilden oppgir ingen koketid, så stegene sier bare at linsene skal være møre. Kokken må selv se når det er klart, og byggrynene kan trenge lengst tid."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (94) har bare 19 % sikkerhet og avhenger av smøret alene. Det står i forklaringen at tallet er usikkert."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "publish",
-    "blockers": [],
+    "status": "hold",
+    "blockers": [
+      "Uklart om vekten er med bein, skall eller væske (linje 5)"
+    ],
     "notes": [
-      "Lav samlet confidence (0.22499999999999998 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.1875 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

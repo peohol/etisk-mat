@@ -70,29 +70,29 @@ Ovnsbakt kveite med sitron og timian (2 porsjoner, 6 ulike ingredienser).
 Kilde: Cookbook:Baked Lemon Thyme Halibut (src-wikibooks-cookbook).
 
 Skårer:
-### health = 76.9/100 (confidence 68 %, health-recipe@1.3.0)
+### health = 74.5/100 (confidence 68 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 18.9, vekt 35 %); Uheldig næringsbelastning (bidrag 33.5, vekt 35 %); Makroprofil/forholdstall (bidrag 16.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.1, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 17.8, vekt 35 %); Uheldig næringsbelastning (bidrag 33.5, vekt 35 %); Makroprofil/forholdstall (bidrag 15.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.1, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 68.1/100 (confidence 41 %, environment-recipe@1.1.0)
+### environment = 68.1/100 (confidence 42 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
   Delskårer: Klimagassutslipp (bidrag 15.3, vekt 28 %); Arealbeslag (bidrag 11.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.4, vekt 11 %); Vannbruk (bidrag 6.3, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.9, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 59.1/100 (confidence 16 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 75.6 % av kaloriene og trekker skåren til 59.1/100. Regnet uten fiskekraft.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.2, vekt 24 %); Kveite (bidrag 0.5, vekt 76 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,4 %, etikk 0,8 % (grense 5,0 %).
+### welfare = 58.2/100 (confidence 16 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 77.6 % av kaloriene og trekker skåren til 58.2/100. Regnet uten fiskekraft.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.2, vekt 22 %); Kveite (bidrag 0.5, vekt 78 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,4 %, etikk 0,9 % (grense 5,0 %).
 
-### ethics = 67.2/100 (confidence 35 %, ethics-recipe@2.0.0)
+### ethics = 66.2/100 (confidence 35 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 76.9, vekt 30 %); Miljø (rett) (bidrag 68.1, vekt 35 %); Dyrevelferd (rett) (bidrag 59.1, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 74.5, vekt 30 %); Miljø (rett) (bidrag 68.1, vekt 35 %); Dyrevelferd (rett) (bidrag 58.2, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian.
 
-Forklaring (kort): Retten kommer godt ut på helse, miljø og etikk, og middels ut på dyrevelferd. Kveiten står for mesteparten av kaloriene og trekker dyrevelferden ned. Dyrevelferdstallet er svært usikkert.
-Forklaring (teknisk): Helse omtrent 77 av 100 (sikkerhet 68 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 68 av 100 (sikkerhet 41 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 59 av 100 (sikkerhet 16 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kveite står for omtrent 76 % av kaloriene. Skåren er regnet uten fiskekraft, som mangler dyrevelferdstall. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 2 % og etikken med omtrent 1 %. Etikk omtrent 67 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Timian er oppgitt i kvister og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Dyrevelferden er regnet uten fiskekraft, fordi tall mangler. | Timian er ikke med i skårene, fordi den er oppgitt i kvister. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (kort): Retten kommer godt ut på helse, miljø og etikk, og middels ut på dyrevelferd. Kveiten står for mesteparten av kaloriene og trekker dyrevelferden ned. Tallet for dyrevelferd er svært usikkert.
+Forklaring (teknisk): Helse omtrent 74 av 100 (sikkerhet 68 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 68 av 100 (sikkerhet 42 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 58 av 100 (sikkerhet 16 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 78 % av kaloriene: kveite 78 %. Skåren er regnet uten fiskekraft, som mangler dyrevelferdstall. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 2 % og etikken med omtrent 1 %. Etikk omtrent 66 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Timian er ikke med i skårene, fordi krydderet er oppgitt i kvister. | Dyrevelferden er regnet uten fiskekraft, fordi tall mangler. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Kveite ← «1 halibut fillet (approximately 1 pound / 450 g)»
@@ -100,7 +100,10 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [2] Timian ← «4 sprigs of fresh thyme»
 [3] Sitron ← «1 lemon, sliced»
 [4] Fiskekraft ← «¼ cup fish stock»
-[5] Pepper ← «1 Tbsp black pepper»
+[5] Pepper ← «1 ts pepper» [koblingen er kontrollert]
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «1 Tbsp black pepper» er byttet med 1 ts pepper. 1 ss pepper på 450 g fisk blir svært sterkt. Dryss heller over mer til slutt hvis du vil.
 
 Fremgangsmåten slik leseren ser den:
 1. Sett ovnen på 200 °C.

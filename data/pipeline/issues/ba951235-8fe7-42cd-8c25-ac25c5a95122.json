@@ -1,23 +1,4 @@
 {
   "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-  "issues": [
-    {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-missing_price-line14",
-      "kind": "missing_price",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "ingredientId": "ing-mvt-kokebanan",
-      "linePosition": 14,
-      "explanation": "Ingrediensen på linje 15 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
-      "status": "open",
-      "detectedAt": "2027-01-02T07:20:15.093Z",
-      "context": {
-        "sourceLines": [
-          "sautéed sliced ripe plantains"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    }
-  ]
+  "issues": []
 }

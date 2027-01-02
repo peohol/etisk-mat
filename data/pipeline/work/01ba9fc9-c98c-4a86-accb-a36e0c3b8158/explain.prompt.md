@@ -17,25 +17,25 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 - Ikke få tall til å se mer presise ut enn grunnlaget tillater.
 
 ## Subjekt (oppskrift)
-Timatim fitfit (etiopisk tomatsalat) (4 porsjoner, 9 ulike ingredienser).
+Timatim (etiopisk tomatsalat) (4 porsjoner, 9 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 74.3/100 (confidence 66 %, health-recipe@1.3.0)
+### health = 70.7/100 (confidence 66 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 17.8, vekt 35 %); Uheldig næringsbelastning (bidrag 34.4, vekt 35 %); Makroprofil/forholdstall (bidrag 13.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.6, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 14.3, vekt 35 %); Uheldig næringsbelastning (bidrag 34.3, vekt 35 %); Makroprofil/forholdstall (bidrag 13.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 73.0/100 (confidence 63 %, environment-recipe@1.1.0)
+### environment = 71.4/100 (confidence 62 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 19.7, vekt 28 %); Arealbeslag (bidrag 12.6, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.9, vekt 11 %); Vannbruk (bidrag 4.6, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.4, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 19.1, vekt 28 %); Arealbeslag (bidrag 12.3, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.7, vekt 11 %); Vannbruk (bidrag 4.3, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 97.0/100 (confidence 14 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 6.4 % av kaloriene og trekker skåren til 97.0/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 94 %); Honning (bidrag 0.0, vekt 6 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander. | Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Dijonsennep. | Kalori-dekning: 99 % av den løste massen har kcal-data. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 11,2 %, etikk 4,1 % (grense 5,0 %). | Lånt skår for honning: 58.2/100, medianen av verpehøne, melkeku, sau og geit.
+### welfare = 96.7/100 (confidence 14 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 6.9 % av kaloriene og trekker skåren til 96.7/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 93 %); Honning (bidrag 0.1, vekt 7 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander. | Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Dijonsennep. | Kalori-dekning: 99 % av den løste massen har kcal-data. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 12,1 %, etikk 4,4 % (grense 5,0 %). | Lånt skår for honning: 58.2/100, medianen av verpehøne, melkeku, sau og geit.
 
-### ethics = 81.1/100 (confidence 37 %, ethics-recipe@2.0.0)
+### ethics = 79.2/100 (confidence 37 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 74.3, vekt 30 %); Miljø (rett) (bidrag 73.0, vekt 35 %); Dyrevelferd (rett) (bidrag 97.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 70.7, vekt 30 %); Miljø (rett) (bidrag 71.4, vekt 35 %); Dyrevelferd (rett) (bidrag 96.7, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.

@@ -6,11 +6,15 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Mengden brød er anslått til én skive på 40 g per person, fordi kilden ikke oppgir den. Det står i forbeholdene og i notatet på linjen."
+        "detail": "Mengden brød er anslått til én skive på 40 g per person, fordi kilden ikke oppgir den. Det står i forklaringen og i notatet på linjen."
       },
       {
-        "category": "konflikt_mellom_kilder",
+        "category": "skjult_usikkerhet",
         "detail": "Kilden bruker amerikanske bokser med bønner. Andelen uten væske er hentet fra norske varer. De norske varene er samstemte (60–61 %), så det betyr trolig lite."
+      },
+      {
+        "category": "annet",
+        "detail": "Mørk sirup er søtere og mildere enn melasse, så chilien kan smake litt søtere enn kildens versjon. Steget ber kokken smake til."
       }
     ],
     "requiredActions": [],

@@ -34,7 +34,7 @@
     },
     "ingredients": [
       {
-        "ingredientId": "ing-brune-linser",
+        "ingredientId": "ing-gronne-linser",
         "displayQuantity": 240,
         "displayUnit": "ml",
         "canonicalQuantity": 240,
@@ -42,8 +42,9 @@
         "optional": false,
         "condition": "tørket",
         "sourceLines": [
-          "1 cup (240 ml) lentils"
-        ]
+          "240 ml grønne linser, tørket"
+        ],
+        "confirmedIngredientId": "ing-gronne-linser"
       },
       {
         "ingredientId": "ing-mvt-byggryn",
@@ -87,7 +88,10 @@
         "optional": false,
         "sourceLines": [
           "3 cups (720 ml) water"
-        ]
+        ],
+        "cookingWater": {
+          "use": "unclear"
+        }
       },
       {
         "ingredientId": "ing-mvt-tomat",
@@ -121,6 +125,27 @@
         ]
       }
     ],
+    "adaptation": {
+      "sourceTitle": "Lentil, Barley, and Tomato Soup",
+      "changes": [
+        {
+          "sourceLines": [
+            "1 cup (240 ml) lentils"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-gronne-linser",
+              "name": "grønne linser",
+              "quantity": 240,
+              "unit": "ml",
+              "condition": "tørket"
+            }
+          ],
+          "reason": "Kilden sier bare «lentils». Tørre grønne linser er lettere å få tak i enn brune og brukes på samme måte."
+        }
+      ]
+    },
     "equipment": [
       "2 boller",
       "målebeger",
@@ -132,23 +157,18 @@
       "sleiv",
       "stavmikser"
     ],
-    "preparationSteps": [
-      "Bløtlegg linser og byggryn sammen over natten, og hell av vannet. Du kan hoppe over dette, men da blir koketiden lengre."
-    ],
-    "cookingSteps": [
-      "Stek løken i smøret til den er myk.",
-      "Ha i linser, byggryn og vann, og kok til linsene er møre.",
-      "Tilsett tomatene når suppen nesten er ferdig.",
-      "Kjør suppen glatt med en stavmikser, hurtigmikser eller foodprosessor.",
-      "Varm suppen opp igjen, og smak til med salt og pepper."
-    ],
+    "preparationSteps": [],
+    "cookingSteps": [],
     "steps": [
-      "Bløtlegg linser og byggryn sammen over natten, og hell av vannet. Du kan hoppe over dette, men da blir koketiden lengre.",
-      "Stek løken i smøret til den er myk.",
-      "Ha i linser, byggryn og vann, og kok til linsene er møre.",
-      "Tilsett tomatene når suppen nesten er ferdig.",
-      "Kjør suppen glatt med en stavmikser, hurtigmikser eller foodprosessor.",
-      "Varm suppen opp igjen, og smak til med salt og pepper."
+      "Ha linsene og byggrynene i en bolle med rikelig med vann, og la dem ligge over natten. Du kan hoppe over dette, men da blir koketiden lengre.",
+      "Hell linsene og byggrynene i et dørslag, og la dem renne av. Mål opp vannet til suppen i et målebeger.",
+      "Skrell tomatene, ta ut frøene, og skjær tomatene i terninger. Ha dem i en bolle.",
+      "Skjær løken i terninger.",
+      "Smelt smøret i en gryte, og stek løken til den er myk.",
+      "Tilsett linsene, byggrynene og vannet, og kok til linsene nesten er møre.",
+      "Tilsett tomatene, og kok til linsene er helt møre.",
+      "Ta gryten av varmen, og kjør suppen glatt med en stavmikser. Du kan også bruke hurtigmikser eller foodprosessor og helle suppen tilbake i gryten.",
+      "Varm suppen opp igjen, smak til med salt og pepper, og server."
     ],
     "structuredSteps": [
       {
@@ -1121,10 +1141,10 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2027-01-01T22:32:13.445Z",
-    "updatedAt": "2027-01-01T23:28:41.778Z"
+    "updatedAt": "2027-01-02T14:28:57.180Z"
   },
   "sourceIngredientLines": [
-    "1 cup (240 ml) lentils",
+    "240 ml grønne linser, tørket",
     "2 heaped tablespoons (30 ml) barley",
     "1 tablespoon (15 ml) butter",
     "1 onion, diced",

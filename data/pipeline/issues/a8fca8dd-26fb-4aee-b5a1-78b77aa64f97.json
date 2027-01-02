@@ -1,4 +1,23 @@
 {
   "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-  "issues": []
+  "issues": [
+    {
+      "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_welfare-line11",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
+      "ingredientId": "ing-kyllingkraft",
+      "linePosition": 11,
+      "explanation": "Ingrediensen på linje 12 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2027-01-02T14:33:40.072Z",
+      "context": {
+        "sourceLines": [
+          "60 ml kyllingkraft"
+        ]
+      },
+      "firstFoundAt": "2027-01-02T14:33:40.072Z"
+    }
+  ]
 }

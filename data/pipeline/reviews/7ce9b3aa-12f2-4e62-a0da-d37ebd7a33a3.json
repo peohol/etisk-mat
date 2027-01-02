@@ -6,19 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (75) har bare 26 % sikkerhet og må leses som et grovt anslag. Det står i forklaringen og forbeholdene."
+        "detail": "Dyrevelferd (72) har bare 26 % sikkerhet og må leses som et grovt anslag. Det står i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Mengden olje til steking (17 g) er anslått og trolig for høy, fordi kilden bruker spray. Det står i notatet på linjen at mengden er anslått."
+        "detail": "Mengden olje til steking av kjøttdeigen er anslått og trolig for høy, fordi kilden bruker spray. Det står på linjen at mengden er anslått."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden bruker ekstra mager kjøttdeig av kalkunbryst, mens ingrediensen er kalkunkjøttdeig generelt. Fettinnholdet kan derfor være regnet litt for høyt. Det står ikke i forklaringen."
+        "detail": "Kilden bruker ekstra mager kjøttdeig av kalkunbryst. Kyllingkjøttdeig er fetere, så retten har mer fett enn kildens versjon. Tallene gjelder kyllingkjøttdeigen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden bruker hermetiske tomater med grønn chili, men tallene gjelder hermetiske tomater. Chilien er en liten del, så det betyr lite. Det står i notatet på linjen."
+        "detail": "Tomatene kan kjøpes med eller uten chili. Tallene gjelder vanlige hermetiske tomater, og chilien betyr lite."
       }
     ],
     "requiredActions": [],

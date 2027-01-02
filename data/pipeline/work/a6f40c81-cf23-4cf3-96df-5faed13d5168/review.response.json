@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden sier ikke om linsene og kikertene måles tørre eller ferdig kokte. Oppskriften regner dem som tørre, fordi første steg bløtlegger tørre belgfrukter. Er de hermetiske, blir vekten av belgfrukter mindre."
+      "detail": "Kilden sier ikke om linsene og kikertene måles tørre eller ferdig kokte. Oppskriften regner dem som tørre, fordi første steg bløtlegger tørre belgfrukter."
     },
     {
       "category": "enhetskonvertering",
@@ -17,6 +17,10 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Kilden oppgir ikke salt, så saltinnholdet gjelder bare det som finnes i råvarene."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden oppgir ingen koketider, og stegene sier derfor bare når maten er mør. Steget sier at kikertene tar lengst tid, så kokken kan planlegge etter det."
     }
   ],
   "requiredActions": [],

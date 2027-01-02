@@ -6,19 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr og har bare 18 % sikkerhet. Det står i forklaringen."
+        "detail": "Dyrevelferden for kyllingkraft er lånt fra flere dyr og har bare 18 % sikkerhet. Det står i forklaringen at tallet er usikkert."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren har bare 39 % sikkerhet og må leses som et grovt anslag."
+        "detail": "Miljøskåren (79) har bare 39 % sikkerhet og må leses som et grovt anslag."
       },
       {
         "category": "annet",
-        "detail": "Kilden bruker frossent eplejuicekonsentrat, som sjelden selges i norske butikker. Leseren bør få et alternativ."
+        "detail": "Eplejuice og mindre kraft erstatter konsentratet. Mengden væske blir omtrent den samme som i kilden, så suppen blir omtrent like tykk."
       },
       {
         "category": "annet",
-        "detail": "Suppen blir omtrent 1,6 liter og får ikke alltid plass i én hurtigmikser. Steget sier at den kan kjøres i flere omganger."
+        "detail": "Suppen blir nesten halvannen liter og får ikke alltid plass i én hurtigmikser. Steget sier at den kan kjøres i flere omganger."
       }
     ],
     "requiredActions": [],

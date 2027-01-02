@@ -64,68 +64,73 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Ertesuppe med røkt svinenakke (12 porsjoner, 7 ulike ingredienser).
+Ertesuppe med bayonneskinke (12 porsjoner, 7 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Ertesuppe (Pea Soup) (src-wikibooks-cookbook).
 
 Skårer:
-### health = 68.6/100 (confidence 67 %, health-recipe@1.3.0)
+### health = 75.5/100 (confidence 73 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 19.9, vekt 35 %); Uheldig næringsbelastning (bidrag 28.1, vekt 35 %); Makroprofil/forholdstall (bidrag 16.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 4.5, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Vann. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 22.7, vekt 35 %); Uheldig næringsbelastning (bidrag 31.6, vekt 35 %); Makroprofil/forholdstall (bidrag 16.5, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 4.7, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 40.9/100 (confidence 29 %, environment-recipe@1.1.0)
+### environment = 42.6/100 (confidence 25 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 9.5, vekt 28 %); Arealbeslag (bidrag 6.3, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 4.2, vekt 11 %); Vannbruk (bidrag 0.9, vekt 11 %); Biodiversitet og avskoging (bidrag 13.9, vekt 22 %); Eutrofiering og forsuring (bidrag 6.0, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Vann. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Delskårer: Klimagassutslipp (bidrag 10.2, vekt 28 %); Arealbeslag (bidrag 6.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 4.3, vekt 11 %); Vannbruk (bidrag 1.1, vekt 11 %); Biodiversitet og avskoging (bidrag 14.3, vekt 22 %); Eutrofiering og forsuring (bidrag 6.2, vekt 11 %)
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 63.6/100 (confidence 26 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 68.3 % av kaloriene og trekker skåren til 63.6/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.3, vekt 32 %); Røkt svinenakke (bidrag 0.5, vekt 68 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Vann.
+### welfare = 75.4/100 (confidence 26 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 44.4 % av kaloriene og trekker skåren til 75.4/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 56 %); Kokt bayonneskinke (bidrag 0.3, vekt 44 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.
 
-### ethics = 55.7/100 (confidence 36 %, ethics-recipe@2.0.0)
+### ethics = 61.7/100 (confidence 35 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 68.6, vekt 30 %); Miljø (rett) (bidrag 40.9, vekt 35 %); Dyrevelferd (rett) (bidrag 63.6, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Vann.
+  Delskårer: Helse (rett) (bidrag 75.5, vekt 30 %); Miljø (rett) (bidrag 42.6, vekt 35 %); Dyrevelferd (rett) (bidrag 75.4, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.
 
-Forklaring (kort): Suppen kommer ganske godt ut på helse, middels ut på dyrevelferd og etikk, og ganske svakt ut på miljø. Den røkte svinenakken er den eneste ingrediensen fra dyr, og den trekker dyrevelferden ned. Tallene for miljø, dyrevelferd og etikk er svært usikre.
-Forklaring (teknisk): Helse omtrent 69 av 100 (sikkerhet 67 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 41 av 100 (sikkerhet 29 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 64 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der røkt svinenakke står for omtrent 68 % av kaloriene. Etikk omtrent 56 av 100 (sikkerhet 36 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Vann har ingen mengde i oppskriften og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Vann er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (kort): Suppen kommer godt ut på helse og dyrevelferd, og middels ut på miljø og etikk. Bayonneskinken er den eneste ingrediensen fra dyr, og den trekker dyrevelferden ned. Tallene for miljø, dyrevelferd og etikk er svært usikre.
+Forklaring (teknisk): Helse omtrent 75 av 100 (sikkerhet 73 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 43 av 100 (sikkerhet 25 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 75 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 44 % av kaloriene: kokt bayonneskinke 44 %. Etikk omtrent 62 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt har ingen mengde i oppskriften og er ikke med i skårene.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Erter (gule, delte) ← «16 oz split yellow Swedish peas»
 [1] Vann ← «12 cup water»
-[2] Røkt svinenakke ← «2–3 lb smoked pork butt»
+[2] Kokt bayonneskinke (se etter «kokt» på pakken, den selges også rå) ← «1000 g kokt bayonneskinke, i små terninger, se etter «kokt» på pakken, den selges også rå» [koblingen er kontrollert]
 [3] Løk (stor, gul) ← «1 large yellow onion, peeled and chopped»
 [4] Pepper (svart) ← «1 teaspoon black pepper»
-[5] Salt ← «1 teaspoon salt»
+[5] Salt (etter smak) ← «salt, etter smak» [koblingen er kontrollert]
 [6] Timian ← «¼ teaspoon thyme»
-[7] Vann (til koking av kjøttet) ← kildelinjen er ikke registrert
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- Kilden kaller retten «Ertesuppe (Pea Soup)». Kjøttet er byttet fra røkt svinenakke til kokt bayonneskinke.
+- «2–3 lb smoked pork butt» er byttet med 1000 g kokt bayonneskinke, i små terninger, se etter «kokt» på pakken, den selges også rå. Røkt svinenakke er vanskelig å få tak i i Norge. Kokt bayonneskinke er også saltet svinekjøtt, og selges i stykker på omtrent 1 kg. Velg en som er ferdig kokt, for den skal bare varmes i suppen.
+- «1 teaspoon salt» er byttet med salt, etter smak. Skinken er salt fra før, så suppen trenger lite eller ikke noe ekstra salt.
+- Tatt ut: «vann, til koking av kjøttet». Skinken er ferdig kokt og skal ikke kokes for seg.
 
 Fremgangsmåten slik leseren ser den:
 1. Ha ertene i en stor gryte med omtrent 950 ml av vannet, og la dem ligge over natten.
-2. Ha svinenakken i en annen gryte, og dekk den med vann. Kok opp, og regn drøyt 40 minutter koketid per halve kilo kjøtt.
-3. Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.
-4. Skrell og hakk løken mens ertene og kjøttet koker. Ha den i en bolle.
-5. Løft svinenakken opp av gryten, og skjær den i små terninger. Ta vare på kokevannet.
-6. Ha kjøttet og løken i ertesuppen. Rør inn timianen og halvparten av saltet og pepperen, og smak til med resten.
-7. Kok alt sammen i minst 5 minutter. Er suppen for tykk, sper du med kokevann fra kjøttet. Er den for tynn, koker du den litt lenger. Server suppen.
-Utstyrsoversikten: stor gryte, målebeger, gryte, sleiv, kniv, skjærefjøl, bolle, stekegaffel, måleskjeer, skje, øse.
+2. Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.
+3. Skrell og hakk løken mens ertene koker. Ha den i en bolle.
+4. Skjær den kokte bayonneskinken i små terninger, og ha dem i en annen bolle.
+5. Ha løken i ertesuppen. Rør inn timianen og halvparten av pepperen, og kok i minst 5 minutter.
+6. Er suppen for tykk, sper du med litt vann. Er den for tynn, koker du den litt lenger.
+7. Ha i bayonneskinken til slutt, og la den bare bli varm. Smak til med resten av pepperen og eventuelt litt salt, og server suppen.
+Utstyrsoversikten: stor gryte, målebeger, sleiv, kniv, skjærefjøl, 2 boller, måleskjeer, skje, øse.
 
 Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
 1. venter ikke på noe; hendene er opptatt i omtrent 1–3 min; passer seg selv etterpå
-2. venter ikke på noe; hendene er opptatt i omtrent 4–8 min; passer seg selv etterpå
-3. venter på steg 1; hendene er opptatt i omtrent 4–8 min; passer seg selv etterpå
-4. venter ikke på noe; hendene er opptatt i omtrent 2–4 min; kan gjøres tidligere
-5. venter på steg 2, 4; hendene er opptatt i omtrent 6–12 min
-6. venter på steg 5, 3, 4; hendene er opptatt i omtrent 2–4 min
-7. venter på steg 6; hendene er opptatt i omtrent 5–10 min
+2. venter på steg 1; hendene er opptatt i omtrent 4–8 min; passer seg selv etterpå
+3. venter ikke på noe; hendene er opptatt i omtrent 2–4 min; kan gjøres tidligere
+4. venter ikke på noe; hendene er opptatt i omtrent 5–10 min; kan gjøres tidligere
+5. venter på steg 2, 3; hendene er opptatt i omtrent 2–4 min; passer seg selv etterpå
+6. venter på steg 5; hendene er opptatt i omtrent 1–5 min
+7. venter på steg 6, 4; hendene er opptatt i omtrent 3–6 min
 
 Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
-- Steg 4 har klargjøring etter at varmebehandlingen er i gang: «Skrell».
-- Steg 5 har klargjøring etter at varmebehandlingen er i gang: «skjær».
+- Steg 3 har klargjøring etter at varmebehandlingen er i gang: «Skrell».
+- Steg 4 har klargjøring etter at varmebehandlingen er i gang: «Skjær».
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 8): Vannet brukes til å koke svinenakken i en egen gryte. Det blir ikke med i suppen, bortsett fra litt til å spe med ved behov. Kilden oppgir ingen mengde, og vann har ikke næring eller pris av betydning. Vannet i selve suppen står på sin egen linje med 2844 ml. Kontroll: Lest i kilden: kjøttet kokes i en egen gryte, og vannet derfra brukes bare til å spe med ved behov. Ingen mengde er oppgitt. Vannet i suppen har egen linje (12 kopper). Uten virkning på næring, klima og pris.

@@ -3,7 +3,7 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "prep",
+      "kind": "wait",
       "text": "Legg kikertene og linsene i vann over natten, i hver sin bolle.",
       "ingredientRefs": [
         {
@@ -16,7 +16,16 @@
       "equipment": [
         "målebeger",
         "2 boller"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -31,7 +40,18 @@
       "equipment": [
         "kjele",
         "dørslag"
-      ]
+      ],
+      "dependsOn": [
+        "s-0"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -48,7 +68,16 @@
         "kjele",
         "dørslag",
         "stor boks"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 8
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -64,7 +93,19 @@
         "kjele",
         "dørslag",
         "stor boks"
-      ]
+      ],
+      "dependsOn": [
+        "s-0",
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-4",
@@ -81,7 +122,18 @@
         "kjele",
         "dørslag",
         "stor boks"
-      ]
+      ],
+      "dependsOn": [
+        "s-3"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-5",
@@ -96,7 +148,19 @@
       "equipment": [
         "dørslag",
         "stor boks"
-      ]
+      ],
+      "dependsOn": [
+        "s-1",
+        "s-4"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-6",
@@ -117,7 +181,16 @@
         "stekepanne",
         "måleskjeer",
         "stekespade"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 15
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-7",
@@ -147,7 +220,16 @@
         "målebeger",
         "måleskjeer",
         "sleiv"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 12
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-8",
@@ -159,13 +241,24 @@
         "kjele",
         "målebeger",
         "stavmikser"
-      ]
+      ],
+      "dependsOn": [
+        "s-7"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-9",
       "order": 9,
       "kind": "serve",
-      "text": "Ha omtrent 355 ml av risblandingen i hver skål, hell over saus, og topp med 1 ss stekt løk. Smak til med hvitvinseddik og pepper.",
+      "text": "Fordel risblandingen i skålene, hell over saus, og topp med 1 ss stekt løk i hver. Smak til med hvitvinseddik og pepper.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -191,9 +284,22 @@
       ],
       "equipment": [
         "skåler",
-        "målebeger",
+        "serveringsskje",
         "måleskjeer"
-      ]
+      ],
+      "dependsOn": [
+        "s-5",
+        "s-6",
+        "s-8"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "confidence": 0.9,

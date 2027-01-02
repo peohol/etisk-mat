@@ -1,0 +1,51 @@
+{
+  "id": "run-1798900134211-26fd371d-f5f7-4dd3-83f2-4785532ca3b2",
+  "runType": "guided_step_generation",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2027-01-02T14:28:54.177Z",
+  "completedAt": "2027-01-02T14:28:54.211Z",
+  "promptVersion": {
+    "promptKey": "guided-step-generation",
+    "version": "0.16.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-d051509d",
+  "outputHash": "fnv1a-ecbce916",
+  "steps": [
+    {
+      "id": "run-1798900134212-f7ad0781-d900-4b9b-a857-9ab98f40c1b5",
+      "stepType": "extraction",
+      "status": "succeeded",
+      "startedAt": "2027-01-02T14:28:54.177Z",
+      "completedAt": "2027-01-02T14:28:54.211Z",
+      "output": {
+        "schemaName": "RecipeStepGenerationResult",
+        "schemaVersion": "0.16.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-ecbce916",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "RecipeStepGenerationResult",
+      "schemaVersion": "0.16.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-ecbce916",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

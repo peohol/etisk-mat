@@ -48,10 +48,10 @@
       }
     },
     {
-      "id": "kalkun",
+      "id": "kylling",
       "order": 2,
       "kind": "cook",
-      "text": "Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kalkunkjøttdeigen, og smuldre den mens den steker.",
+      "text": "Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kyllingkjøttdeigen, og smuldre den mens den steker.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 6
@@ -78,10 +78,10 @@
       }
     },
     {
-      "id": "kalkun-tomat",
+      "id": "kylling-tomat",
       "order": 3,
       "kind": "cook",
-      "text": "Rør tomatene inn i kjøttdeigen, og stek videre til kalkunen er gjennomstekt. Ta pannen av varmen.",
+      "text": "Rør tomatene inn i kjøttdeigen, og stek videre til kyllingkjøttdeigen er gjennomstekt. Ta pannen av varmen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
@@ -95,7 +95,7 @@
         "stekespade"
       ],
       "dependsOn": [
-        "kalkun",
+        "kylling",
         "tomat"
       ],
       "flow": {
@@ -130,7 +130,7 @@
       ],
       "dependsOn": [
         "ris",
-        "kalkun-tomat"
+        "kylling-tomat"
       ],
       "flow": {
         "activeMinutes": {
@@ -145,7 +145,7 @@
       "id": "bland",
       "order": 5,
       "kind": "serve",
-      "text": "Rør teriyakisausen jevnt inn i risen. Tilsett kalkunen med tomatene, bland godt, og server.",
+      "text": "Rør teriyakisausen jevnt inn i risen. Tilsett kyllingkjøttdeigen med tomatene, bland godt, og server.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 4
@@ -167,7 +167,7 @@
       ],
       "dependsOn": [
         "varm-ris",
-        "kalkun-tomat"
+        "kylling-tomat"
       ],
       "flow": {
         "activeMinutes": {

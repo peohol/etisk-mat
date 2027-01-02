@@ -1,22 +1,23 @@
 {
-  "title": "Cookbook:Ertesuppe (Pea Soup)",
+  "title": "Ertesuppe med bayonneskinke",
   "language": "en",
   "ingredientLines": [
     "16 oz split yellow Swedish peas",
     "12 cup water",
-    "2–3 lb smoked pork butt",
+    "1000 g kokt bayonneskinke, i små terninger, se etter «kokt» på pakken, den selges også rå",
     "1 large yellow onion, peeled and chopped",
     "1 teaspoon black pepper",
-    "1 teaspoon salt",
+    "salt, etter smak",
     "¼ teaspoon thyme"
   ],
   "steps": [
-    "Soak the dry peas overnight in about 4 cups of cold water.",
-    "Add 8 cups of water to the peas and soaking water. Simmer the peas in a pot until soft.",
-    "In a separate pot, boil the smoked butt for 40 minutes per pound.",
-    "Cut the smoked butt into small cubes, and add to the softened pea stock.",
-    "Add the onion and half the salt and pepper. Adjust to taste, and mix in the thyme.",
-    "Cook for at least 5 minutes together, adding water from the meat if the stock is too thick. Cook longer if it is too thin."
+    "Ha ertene i en stor gryte med omtrent 950 ml av vannet, og la dem ligge over natten.",
+    "Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.",
+    "Skrell og hakk løken mens ertene koker. Ha den i en bolle.",
+    "Skjær den kokte bayonneskinken i små terninger, og ha dem i en annen bolle.",
+    "Ha løken i ertesuppen. Rør inn timianen og halvparten av pepperen, og kok i minst 5 minutter.",
+    "Er suppen for tykk, sper du med litt vann. Er den for tynn, koker du den litt lenger.",
+    "Ha i bayonneskinken til slutt, og la den bare bli varm. Smak til med resten av pepperen og eventuelt litt salt, og server suppen."
   ],
   "servings": 12,
   "servingsText": "servings=12",

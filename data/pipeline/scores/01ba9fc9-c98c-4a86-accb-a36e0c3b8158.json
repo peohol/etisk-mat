@@ -6,18 +6,18 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 74.34992356286546,
-      "confidence": 0.6560411005970609,
+      "value": 70.67048925246844,
+      "confidence": 0.6550257852948326,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T17:38:27.317Z",
+      "computedAt": "2027-01-02T14:24:52.893Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 17.791229098356204,
-            "value": 50.832083138160584,
+            "contribution": 14.256003474281124,
+            "value": 40.73143849794607,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-754-g-fiber",
@@ -116,12 +116,12 @@
               "ev-mvt-06-729-µg-selenium",
               "ev-mvt-09-003-µg-selenium"
             ],
-            "note": "Delskår 50.8/100 (rettens profil per 100 g: fiber 1.7627066953848909 g/100 g → 29.4/100; fiber 2.93 g/100 kcal → 97.7/100; protein 0.93 g/100 kcal → 18.6/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 57.7/100); renormalisert andel 35 %"
+            "note": "Delskår 40.7/100 (rettens profil per 100 g: fiber 1.3704541005019155 g/100 g → 22.8/100; fiber 2.09 g/100 kcal → 69.8/100; protein 0.73 g/100 kcal → 14.7/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 55.6/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 34.42080562670388,
-            "value": 98.34515893343966,
+            "contribution": 34.31925859422568,
+            "value": 98.05502455493051,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-754-g-salt",
@@ -149,7 +149,7 @@
               "ev-mvt-06-729-kcal",
               "ev-mvt-09-003-kcal"
             ],
-            "note": "Delskår 98.3/100 (rettens profil per 100 g: salt 0 g/100 g → −0.0, salt 0.00 g/porsjon → −0.0; mettet fett 0.6288396052929268 g/100 g → −6.3; tilsatt sukker 0 g/100 g → −0.0; energitetthet 60.15697702845938 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 98.1/100 (rettens profil per 100 g: salt 0 g/100 g → −0.0, salt 0.00 g/porsjon → −0.0; mettet fett 0.7390906691264062 g/100 g → −7.4; tilsatt sukker 0 g/100 g → −0.0; energitetthet 65.4442375181047 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
@@ -188,15 +188,15 @@
               "ev-mvt-06-729-g-saturated-fat",
               "ev-mvt-09-003-g-saturated-fat"
             ],
-            "note": "Delskår 67.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 49.2 % → 100.0; sukker/karbo 100.0 % → 0.0); fettkvalitet (mettet/totalt fett 14.2 % → 85.8/100)); renormalisert andel 20 %"
+            "note": "Delskår 67.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 39.8 % → 100.0; sukker/karbo 100.0 % → 0.0); fettkvalitet (mettet/totalt fett 14.2 % → 85.8/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 8.554300396082084,
-            "value": 85.54300396082084,
+            "contribution": 8.511638742238349,
+            "value": 85.11638742238348,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 85.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 85.5/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 85.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 85.1/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -366,18 +366,18 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 72.9835714614757,
-      "confidence": 0.6258373874418118,
+      "value": 71.38798892846512,
+      "confidence": 0.6242464520107874,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T17:38:27.317Z",
+      "computedAt": "2027-01-02T14:24:52.893Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 19.711710550003026,
-            "value": 70.96215798001089,
+            "contribution": 19.106544154074193,
+            "value": 68.78355895466709,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-tomat",
@@ -388,12 +388,12 @@
               "ev-agb-fb-co2e-ing-dijonsennep",
               "ev-agb-fb-co2e-ing-mvt-honning"
             ],
-            "note": "Delskår 71.0/100 (rettens massevektede intensitet: 1.735666 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 68.8/100 (rettens massevektede intensitet: 1.950219 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 12.607469582843667,
-            "value": 75.64481749706201,
+            "contribution": 12.26042151639118,
+            "value": 73.56252909834708,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-tomat",
@@ -401,12 +401,12 @@
               "ev-pn-land-ing-mvt-olivenolje",
               "ev-pn-land-ing-mvt-sitronsaft"
             ],
-            "note": "Delskår 75.6/100 (rettens massevektede intensitet: 1.872285 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 73.6/100 (rettens massevektede intensitet: 2.143435 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 8.870989682336825,
-            "value": 79.83890714103143,
+            "contribution": 8.71971132483151,
+            "value": 78.47740192348358,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-tomat",
@@ -417,12 +417,12 @@
               "ev-agb-fb-ecotox-ing-dijonsennep",
               "ev-agb-fb-ecotox-ing-mvt-honning"
             ],
-            "note": "Delskår 79.8/100 (rettens massevektede intensitet: 13.950708 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 78.5/100 (rettens massevektede intensitet: 15.405879 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 4.612674543212603,
-            "value": 41.51407088891343,
+            "contribution": 4.260891610070035,
+            "value": 38.34802449063032,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-tomat",
@@ -433,12 +433,12 @@
               "ev-agb-fb-watersc-ing-dijonsennep",
               "ev-agb-fb-watersc-ing-mvt-honning"
             ],
-            "note": "Delskår 41.5/100 (rettens massevektede intensitet: 11600.163677 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 38.3/100 (rettens massevektede intensitet: 13452.513044 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.804566811534208,
-            "value": 80.12055065190394,
+            "contribution": 17.809218282137746,
+            "value": 80.14148226961986,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-tomat",
@@ -453,8 +453,8 @@
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 9.376160291545363,
-            "value": 84.38544262390826,
+            "contribution": 9.231202040960456,
+            "value": 83.08081836864412,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-tomat",
@@ -466,7 +466,7 @@
               "ev-pn-po4e-ing-mvt-olivenolje",
               "ev-pn-po4e-ing-mvt-sitronsaft"
             ],
-            "note": "Delskår 84.4/100 (rettens massevektede intensitet: snitt av 14.082234 g SO2e/kg → 100 − 15·log2(1 + v/10) og 7.580447 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 83.1/100 (rettens massevektede intensitet: snitt av 15.994228 g SO2e/kg → 100 − 15·log2(1 + v/10) og 8.374431 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -524,28 +524,29 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 96.9856205891823,
-      "confidence": 0.1388493153837492,
+      "value": 96.74535832612717,
+      "confidence": 0.13864951811912601,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-26T17:38:27.317Z",
+      "computedAt": "2027-01-02T14:24:52.893Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 6.4 % av kaloriene og trekker skåren til 97.0/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 6.9 % av kaloriene og trekker skåren til 96.7/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.9359488230787953,
+            "contribution": 0.9308010444915309,
             "value": 100,
-            "weight": 0.935949,
+            "weight": 0.930801,
             "evidenceIds": [],
-            "note": "kaloriandel 93.6 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 93.1 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Honning",
-            "contribution": 0.04886395399704199,
-            "weight": 0.064051,
+            "contribution": 0.05279113891644616,
+            "weight": 0.069199,
+            "borrowed": true,
             "evidenceIds": [],
-            "note": "kaloriandel 6.4 % × √(velferd 58.2/100) = 0.0489 (lånt skår, confidence 0.18)"
+            "note": "kaloriandel 6.9 % × √(velferd 58.2/100) = 0.0528 (lånt skår, confidence 0.18)"
           }
         ],
         "evidenceIds": [],
@@ -555,7 +556,7 @@
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
           "Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Dijonsennep.",
           "Kalori-dekning: 99 % av den løste massen har kcal-data.",
-          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 11,2 %, etikk 4,1 % (grense 5,0 %).",
+          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 12,1 %, etikk 4,4 % (grense 5,0 %).",
           "Lånt skår for honning: 58.2/100, medianen av verpehøne, melkeku, sau og geit."
         ],
         "notices": [
@@ -569,37 +570,37 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 81.0700646274494,
-      "confidence": 0.3747409479179563,
+      "value": 79.1609102093586,
+      "confidence": 0.3740447603162777,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T17:38:27.317Z",
+      "computedAt": "2027-01-02T14:24:52.893Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 74.34992356286546,
-            "value": 74.34992356286546,
+            "contribution": 70.67048925246844,
+            "value": 70.67048925246844,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "74.3/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "70.7/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 72.9835714614757,
-            "value": 72.9835714614757,
+            "contribution": 71.38798892846512,
+            "value": 71.38798892846512,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "73.0/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "71.4/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 96.9856205891823,
-            "value": 96.9856205891823,
+            "contribution": 96.74535832612717,
+            "value": 96.74535832612717,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "97.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "96.7/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],

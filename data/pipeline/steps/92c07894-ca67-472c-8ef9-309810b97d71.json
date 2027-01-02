@@ -35,8 +35,8 @@
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 2.3,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
           },
           {
             "recipeIngredientPosition": 6,
@@ -93,7 +93,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
@@ -111,7 +119,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -153,7 +169,17 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-1"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 9
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-3",
@@ -174,7 +200,18 @@
         },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0",
+          "s-2"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
       }
     ],
     "confidence": 0.9,

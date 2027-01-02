@@ -6,29 +6,35 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir bare 4–8 burgere, ikke antall personer. Seks porsjoner med én burger hver er et godkjent anslag, og tall per porsjon avhenger av det."
+        "detail": "Kokevannet er ikke med i skårene, fordi koden er usikker på om det helles av. Steg 5 heller linsene i en sil, så vannet skal ikke være med. Skårene er derfor trolig riktige, men linjen bør avklares så sikkerheten ikke trekkes ned."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Retten har mye salt per porsjon, mest fra spiseskjeen med hvitløkssalt. Det er kildens mengde, men kokken bør smake før det saltes mer."
+        "detail": "Kilden oppgir bare 4–8 burgere, ikke antall personer. Seks porsjoner med én burger hver er et godkjent anslag."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Hamburgerbrødene er et godkjent anslag på ett brød på 80 g per person, ikke kildens tall. De er nå med i skårene. Kilden sier at burgerne også kan serveres uten brød, og det står i siste steg."
+        "detail": "Hamburgerbrødene er et godkjent anslag på ett brød på 80 g per person, ikke kildens tall. Kilden sier at burgerne også kan serveres uten brød, og det står i siste steg."
       },
       {
         "category": "enhetskonvertering",
         "detail": "Kilden oppgir ¼–1 cup brødsmuler, og skårene er regnet med det høyeste tallet. Kokken bruker ofte mindre."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden lar kokken velge mellom vann og grønnsakskraft. Skårene er regnet med vann, så med kraft blir burgerne saltere enn tallene viser."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "publish",
-    "blockers": [],
+    "status": "hold",
+    "blockers": [
+      "Uklart om vekten er med bein, skall eller væske (linje 2)"
+    ],
     "notes": [
-      "Lav samlet confidence (0.2829283692296926 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.26115734116861905 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

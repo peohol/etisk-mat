@@ -70,9 +70,9 @@ Ovnsbakt torsk med kokos, ingefær og mynte (3 porsjoner, 9 ulike ingredienser).
 Kilde: Cookbook:Coconut Crusted Baked Cod (src-wikibooks-cookbook).
 
 Skårer:
-### health = 67.5/100 (confidence 85 %, health-recipe@1.3.0)
+### health = 64.3/100 (confidence 85 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 20.3, vekt 35 %); Uheldig næringsbelastning (bidrag 28.1, vekt 35 %); Makroprofil/forholdstall (bidrag 11.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 18.1, vekt 35 %); Uheldig næringsbelastning (bidrag 28.1, vekt 35 %); Makroprofil/forholdstall (bidrag 10.7, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 64.2/100 (confidence 29 %, environment-recipe@1.1.0)
@@ -80,30 +80,34 @@ Skårer:
   Delskårer: Klimagassutslipp (bidrag 9.3, vekt 28 %); Arealbeslag (bidrag 15.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.3, vekt 11 %); Vannbruk (bidrag 9.8, vekt 11 %); Biodiversitet og avskoging (bidrag 12.7, vekt 22 %); Eutrofiering og forsuring (bidrag 10.6, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 76.3/100 (confidence 20 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 41.4 % av kaloriene og trekker skåren til 76.3/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 59 %); Torsk (bidrag 0.3, vekt 41 %)
+### welfare = 75.2/100 (confidence 20 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 43.5 % av kaloriene og trekker skåren til 75.2/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 57 %); Torsk (bidrag 0.3, vekt 43 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 69.2/100 (confidence 35 %, ethics-recipe@2.0.0)
+### ethics = 67.9/100 (confidence 35 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 67.5, vekt 30 %); Miljø (rett) (bidrag 64.2, vekt 35 %); Dyrevelferd (rett) (bidrag 76.3, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 64.3, vekt 30 %); Miljø (rett) (bidrag 64.2, vekt 35 %); Dyrevelferd (rett) (bidrag 75.2, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-Forklaring (kort): Torsken kommer ganske godt ut på helse, miljø og etikk, og litt bedre på dyrevelferd. Tallene for miljø og særlig dyrevelferd er svært usikre.
-Forklaring (teknisk): Helse omtrent 67 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 64 av 100 (sikkerhet 29 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 76 av 100 (sikkerhet 20 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der animalske ingredienser (torsk) står for omtrent 41 % av kaloriene. Etikk omtrent 69 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Skårene for miljø og dyrevelferd har lav sikkerhet. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.
+Forklaring (kort): Torsken kommer godt ut på dyrevelferd og etikk, og middels ut på helse og miljø. Tallene for miljø og særlig dyrevelferd er svært usikre.
+Forklaring (teknisk): Helse omtrent 64 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 64 av 100 (sikkerhet 29 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 75 av 100 (sikkerhet 20 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 44 % av kaloriene: torsk 44 %. Etikk omtrent 68 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Kokosmelk ← «½ cup coconut milk»
 [1] Soyasaus (med mindre salt) ← «1 Tbsp reduced-sodium soy sauce»
 [2] Sesamolje ← «1 Tbsp sesame oil»
-[3] Chiliflak ← «1 Tbsp crushed red pepper flakes»
+[3] Chiliflak (mer etter smak) ← «1 ts chiliflak, mer etter smak» [koblingen er kontrollert]
 [4] Ingefær ← «1 Tbsp ginger, minced»
-[5] Pepper ← «1 Tbsp black pepper»
+[5] Pepper (mer etter smak) ← «1 ts pepper, mer etter smak» [koblingen er kontrollert]
 [6] Torsk (eller en annen hvit fisk) ← «5 ea. (15 ounces) cod fillets»
 [7] Mynte (til pynt) ← «1 Tbsp chopped mint»
 [8] Kokosflak (til pynt) ← «1 Tbsp coconut flakes, lightly toasted»
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «1 Tbsp crushed red pepper flakes» er byttet med 1 ts chiliflak, mer etter smak. 1 ss chiliflak på 420 g fisk blir svært sterkt for de fleste.
+- «1 Tbsp black pepper» er byttet med 1 ts pepper, mer etter smak. 1 ss pepper på 420 g fisk blir svært sterkt, særlig sammen med chilien.
 
 Fremgangsmåten slik leseren ser den:
 1. Finhakk ingefæren, og ha den i en stor bolle. Rør inn kokosmelk, soyasaus, sesamolje, chiliflak og pepper.

@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Suppen serveres med brød, men brødet er ikke en ingrediens i oppskriften. Det er derfor ikke med i skårene eller næringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Grønnsakskraften gjør at suppen har omtrent 3,4 g salt per porsjon før kokken salter selv. Hvor salt den blir, avhenger av kraften eller buljongen som brukes."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (93) har bare 26 % sikkerhet og avhenger av fløten alene. Det står i forklaringen at tallet er usikkert."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Gulrøtter, stangselleri, løk og rødbeter er oppgitt i stykk. Vektene er standardvekter, og rødbeter varierer mye i størrelse."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden koker kålen i 15 minutter og har i potetene og rødbetene de siste 5. Her koker alt i omtrent 20 minutter. Det er en forbedring, for rå rødbeter i terninger blir ikke møre på 5 minutter."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

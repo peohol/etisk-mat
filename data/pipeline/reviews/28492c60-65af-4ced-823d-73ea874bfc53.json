@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "enhetskonvertering",
-        "detail": "Persillebunten er regnet som en vanlig norsk pakke (26 g spiselig vekt). En amerikansk bunt er trolig større, så mengden kan være for lav. At vekten er en norsk bunt, står i forbeholdene."
+        "detail": "Kilden bruker én bunt persille. Her er det to norske pakker, regnet som 53 g uten de groveste stilkene. Hvor mye som skjæres bort, varierer."
       },
       {
         "category": "enhetskonvertering",
@@ -18,7 +18,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Oliven er satt inn igjen som valgfri ingrediens uten mengde. Den er ikke med i skårene, på samme måte som pepper og muskatnøtt, men forklaringen nevner bare de to siste."
+        "detail": "Pepper, muskatnøtt og oliven har ingen mengde og er ikke med i skårene. Oliven ville gitt mer salt. Det står i forklaringen at de ikke er regnet med."
       }
     ],
     "requiredActions": [],

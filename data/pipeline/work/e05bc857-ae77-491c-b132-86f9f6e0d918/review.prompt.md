@@ -70,34 +70,34 @@ Linseburgere med gulrot og persille (6 porsjoner, 15 ulike ingredienser).
 Kilde: Cookbook:Lentil Burgers (src-wikibooks-cookbook).
 
 Skårer:
-### health = 81.1/100 (confidence 63 %, health-recipe@1.3.0)
+### health = 83.1/100 (confidence 61 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 31.6, vekt 35 %); Uheldig næringsbelastning (bidrag 25.7, vekt 35 %); Makroprofil/forholdstall (bidrag 17.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 31.3, vekt 35 %); Uheldig næringsbelastning (bidrag 27.8, vekt 35 %); Makroprofil/forholdstall (bidrag 17.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.5, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 63.2/100 (confidence 62 %, environment-recipe@1.1.0)
+### environment = 63.1/100 (confidence 62 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
   Delskårer: Klimagassutslipp (bidrag 19.3, vekt 28 %); Arealbeslag (bidrag 8.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.3, vekt 11 %); Vannbruk (bidrag 2.8, vekt 11 %); Biodiversitet og avskoging (bidrag 17.2, vekt 22 %); Eutrofiering og forsuring (bidrag 8.9, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 96.1/100 (confidence 28 %, welfare-recipe@2.1.0)
+### welfare = 96.1/100 (confidence 26 %, welfare-recipe@2.1.0)
   Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 8.8 % av kaloriene og trekker skåren til 96.1/100. Regnet uten worcestersaus.
   Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 91 %); Smør (bidrag 0.0, vekt 3 %); Egg (bidrag 0.0, vekt 5 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,5 %, etikk 0,9 % (grense 5,0 %).
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,5 %, etikk 0,9 % (grense 5,0 %).
 
-### ethics = 78.9/100 (confidence 47 %, ethics-recipe@2.0.0)
+### ethics = 79.4/100 (confidence 46 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 81.1, vekt 30 %); Miljø (rett) (bidrag 63.2, vekt 35 %); Dyrevelferd (rett) (bidrag 96.1, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
+  Delskårer: Helse (rett) (bidrag 83.1, vekt 30 %); Miljø (rett) (bidrag 63.1, vekt 35 %); Dyrevelferd (rett) (bidrag 96.1, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Vann. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
 Forklaring (kort): Burgerne kommer godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Egget og smøret trekker dyrevelferden litt ned. Mengden hamburgerbrød er et anslag.
-Forklaring (teknisk): Helse omtrent 81 av 100 (sikkerhet 63 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 63 av 100 (sikkerhet 62 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 96 av 100 (sikkerhet 28 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der smør står for omtrent 3 % av kaloriene og egg for omtrent 5 %. Skåren er regnet uten worcestersaus, som mangler dyrevelferdstall. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 3 % og etikken med omtrent 1 %. Etikk omtrent 79 av 100 (sikkerhet 47 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Dyrevelferden er regnet uten worcestersaus, fordi tall mangler. | Salt og pepper er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (teknisk): Helse omtrent 83 av 100 (sikkerhet 61 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 63 av 100 (sikkerhet 62 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 96 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 9 % av kaloriene: smør 3 % og egg 5 %. Skåren er regnet uten worcestersaus, som mangler dyrevelferdstall. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 3 % og etikken med omtrent 1 %. Etikk omtrent 79 av 100 (sikkerhet 46 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene. Vann er heller ikke med, fordi vekten ikke er avgjort.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Mengden hamburgerbrød er anslått, fordi kilden ikke oppgir den. | Salt og pepper er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Vann er ikke med i skårene, fordi vekten ikke er avgjort. | Dyrevelferden er regnet uten worcestersaus, fordi tall mangler. | Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Brune linser ← «1½ cups dried lentils, picked through»
+[0] Grønne linser ← «356 ml grønne linser, tørket» [koblingen er kontrollert]
 [1] Vann (eller grønnsakskraft) ← «3–4 cups water or vegetable stock»
-[2] Hvitløkssalt ← «1 tbsp garlic salt»
+[2] Hvitløkssalt ← «1 ts hvitløkssalt» [koblingen er kontrollert]
 [3] Smør ← «1 tbsp butter»
 [4] Olivenolje ← «1 tsp olive oil»
 [5] Gulrot (middels til stor) ← «1 medium to large carrot, finely diced»
@@ -111,14 +111,18 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [13] Pepper (etter smak) ← «Pepper to taste»
 [14] Hamburgerbrød (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «a bun»
 
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «1½ cups dried lentils, picked through» er byttet med 356 ml grønne linser, tørket. Kilden sier bare «lentils». Tørre grønne linser er lettere å få tak i enn brune og brukes på samme måte. De må kokes helt møre, ellers holder ikke burgerne sammen.
+- «1 tbsp garlic salt» er byttet med 1 ts hvitløkssalt. Hvitløkssalt er for det meste salt, og 1 ss gir svært salte burgere. Smak heller til med mer.
+
 Fremgangsmåten slik leseren ser den:
 1. Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges, og hvor lenge de skal koke.
-2. Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter.
+2. Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter. De skal være helt møre og lette å mose.
 3. Skjær gulroten og stangsellerien i små terninger mens linsene koker.
 4. Smelt smøret sammen med olivenoljen i en stor stekepanne på middels varme. Stek gulroten og stangsellerien til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.
 5. Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.
 6. Bland linsene, grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.
-7. Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.
+7. Rør inn eggene og omtrent 60 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.
 8. Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og sett dem i kjøleskapet i minst 60 minutter.
 9. Stek burgerne i en stor stekepanne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.
 10. Server burgerne i hamburgerbrødene. De kan også serveres uten brød.

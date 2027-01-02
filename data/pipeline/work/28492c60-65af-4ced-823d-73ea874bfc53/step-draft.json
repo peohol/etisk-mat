@@ -8,33 +8,6 @@
     "Bland grønnsakene inn i bulguren, og eventuelt oliven og muskatnøtt.",
     "Sett salaten kaldt i minst 4 timer."
   ],
-  "lines": [
-    {
-      "ingredientId": "ing-mvt-olivenolje",
-      "note": null
-    },
-    {
-      "ingredientId": "ing-mvt-sitronsaft",
-      "note": null
-    },
-    {
-      "ingredientId": "ing-mvt-pepper",
-      "note": "etter smak"
-    },
-    {
-      "ingredientId": "ing-mvt-muskatnott",
-      "optional": true
-    },
-    {
-      "ingredientId": "ing-mvt-tomat",
-      "note": "modne, uten frø"
-    }
-  ],
-  "restore": [
-    {
-      "ingredientId": "ing-mvt-oliven",
-      "sourceLine": "Sliced ripe olives (optional)",
-      "form": "i skiver"
-    }
-  ]
+  "lines": [],
+  "restore": []
 }

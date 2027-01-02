@@ -9,7 +9,16 @@
       "equipment": [
         "ovn",
         "brødform (omtrent 20 × 10 cm)"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -24,7 +33,16 @@
       "equipment": [
         "stor bolle",
         "gaffel"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -63,7 +81,18 @@
         "målebeger",
         "måleskjeer",
         "sleiv"
-      ]
+      ],
+      "dependsOn": [
+        "s-1"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -81,6 +110,18 @@
         "durationSeconds": 3600,
         "label": "Stek bananbrødet (omtrent 60 minutter)",
         "optional": true
+      },
+      "dependsOn": [
+        "s-0",
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
       }
     }
   ],

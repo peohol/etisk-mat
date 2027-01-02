@@ -225,7 +225,22 @@
       ],
       "replaces": "recipe-gronnsaksuppe"
     },
-    "equipment": [],
+    "equipment": [
+      "kniv",
+      "grønnsaksskreller",
+      "skjærefjøl",
+      "rivjern",
+      "bolle",
+      "stor bolle",
+      "kjøkkenvekt",
+      "stor kjele",
+      "måleskjeer",
+      "sleiv",
+      "målebeger",
+      "skje",
+      "øse",
+      "skåler"
+    ],
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
@@ -237,6 +252,404 @@
       "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
       "Rør inn eddiken. Smak til med salt og pepper.",
       "Øs suppen i skåler, fordel fløten på toppen, og server med brød."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 3,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1200,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 454,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 454,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          },
+          {
+            "recipeIngredientPosition": 13,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "grønnsaksskreller",
+          "skjærefjøl",
+          "rivjern",
+          "bolle",
+          "stor bolle",
+          "kjøkkenvekt",
+          "stor kjele",
+          "måleskjeer",
+          "sleiv",
+          "målebeger",
+          "skje",
+          "øse",
+          "skåler"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "skrell",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skrell løken, gulrøttene, potetene og rødbetene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "grønnsaksskreller",
+          "skjærefjøl"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 11
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "grunnlag",
+        "order": 3,
+        "kind": "prep",
+        "text": "Riv løken på et rivjern. Finhakk gulrøttene og stangsellerien. Ha alt i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "rivjern",
+          "kniv",
+          "skjærefjøl",
+          "bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "skrell"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 11
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "terninger",
+        "order": 4,
+        "kind": "prep",
+        "text": "Finhakk kålen. Skjær potetene og rødbetene i terninger på omtrent 1 cm. Ha alt i en stor bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor bolle",
+          "kjøkkenvekt"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "skrell"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 15
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek",
+        "order": 5,
+        "kind": "cook",
+        "text": "Varm oljen i en stor kjele på middels varme. Stek løken, gulrøttene og stangsellerien i noen minutter, til de begynner å bli myke. Rør ofte.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "grunnlag",
+          "terninger"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 9
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "jevn",
+        "order": 6,
+        "kind": "cook",
+        "text": "Rør inn melet og tomatpureen. Spe med litt av kraften, og rør til det er glatt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "måleskjeer",
+          "målebeger",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "stek"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kok",
+        "order": 7,
+        "kind": "cook",
+        "text": "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "målebeger",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Suppen, omtrent 20 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "jevn",
+          "terninger"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "smak",
+        "order": 8,
+        "kind": "cook",
+        "text": "Rør inn eddiken. Smak til med salt og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [
+          "stor kjele",
+          "måleskjeer",
+          "sleiv",
+          "skje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 9,
+        "kind": "serve",
+        "text": "Øs suppen i skåler, fordel fløten på toppen, og server med brød.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 13
+          }
+        ],
+        "equipment": [
+          "øse",
+          "skåler",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "smak"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
     ],
     "source": {
       "id": "srcmeta-gronnsaksuppe-med-kal-og-rodbeter",
@@ -269,7 +682,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-02T14:14:25.128Z",
-    "updatedAt": "2027-01-02T14:15:02.472Z"
+    "updatedAt": "2027-01-02T14:28:51.571Z"
   },
   "sourceIngredientLines": [
     "1 onion, grated",

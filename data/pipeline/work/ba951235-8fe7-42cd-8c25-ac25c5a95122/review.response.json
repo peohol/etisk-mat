@@ -4,11 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kokebanan og svarte bønner er godkjente anslag på 50 g per person, ikke kildens tall. De er nå med i skårene og løfter både helse, miljø og dyrevelferd sammenlignet med kjøttsausen alene."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Risen er et godkjent anslag på 55 g tørr ris per person, ikke kildens tall. Den gjør at dyrevelferden ser bedre ut enn for kjøttsausen alene."
+      "detail": "Ris og svarte bønner er godkjente anslag per person, ikke kildens tall. Det samme gjelder mengden banan, som er 50 g per person. Tilbehøret løfter helse, miljø og dyrevelferd sammenlignet med kjøttsausen alene."
     },
     {
       "category": "skjult_usikkerhet",
@@ -19,12 +15,12 @@
       "detail": "Kilden oppgir 6–8 porsjoner. Sju er midten av intervallet og er godkjent i porsjonsvurderingen."
     },
     {
-      "category": "annet",
-      "detail": "Kilden sier bare «black beans» til servering og ikke om de er tørkede eller hermetiske. Linjen er koblet til hermetiske bønner, og steget heller av væsken, så kokken må ha ferdigkokte bønner."
+      "category": "skjult_usikkerhet",
+      "detail": "Olivenoljen til bananen (11 g) er vårt tillegg, regnet som omtrent 3 g fett per 100 g mat. Det står i oppskriften."
     },
     {
       "category": "annet",
-      "detail": "Kilden sier at kokebananen er sautert, men nevner ikke noe fett til den. Steget sier heller ikke noe om fett, og det er ikke med i skårene. Kokken trenger trolig litt olje i pannen."
+      "detail": "Vanlig banan er søtere og mykere enn kokebanan og går lett i stykker i pannen. Steget sier at den skal stekes raskt, og linjen ber om en fast banan."
     }
   ],
   "requiredActions": [],

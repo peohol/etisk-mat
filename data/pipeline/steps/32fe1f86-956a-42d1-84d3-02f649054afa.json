@@ -20,7 +20,7 @@
           },
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 1362,
+            "displayQuantity": 1000,
             "displayUnit": "g"
           },
           {
@@ -34,17 +34,12 @@
             "displayUnit": "ts"
           },
           {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 1,
-            "displayUnit": "ts"
+            "recipeIngredientPosition": 5
           },
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 0.25,
             "displayUnit": "ts"
-          },
-          {
-            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [],
@@ -61,12 +56,10 @@
         "equipment": [
           "stor gryte",
           "målebeger",
-          "gryte",
           "sleiv",
           "kniv",
           "skjærefjøl",
-          "bolle",
-          "stekegaffel",
+          "2 boller",
           "måleskjeer",
           "skje",
           "øse"
@@ -107,36 +100,8 @@
         }
       },
       {
-        "id": "kjott",
-        "order": 3,
-        "kind": "cook",
-        "text": "Ha svinenakken i en annen gryte, og dekk den med vann. Kok opp, og regn drøyt 40 minutter koketid per halve kilo kjøtt.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2
-          },
-          {
-            "recipeIngredientPosition": 7
-          }
-        ],
-        "equipment": [
-          "gryte"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [],
-        "flow": {
-          "activeMinutes": {
-            "low": 4,
-            "high": 8
-          },
-          "unattended": true,
-          "flexible": false
-        }
-      },
-      {
         "id": "erter",
-        "order": 4,
+        "order": 3,
         "kind": "cook",
         "text": "Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.",
         "ingredientRefs": [
@@ -170,9 +135,9 @@
       },
       {
         "id": "lok",
-        "order": 5,
+        "order": 4,
         "kind": "prep",
-        "text": "Skrell og hakk løken mens ertene og kjøttet koker. Ha den i en bolle.",
+        "text": "Skrell og hakk løken mens ertene koker. Ha den i en bolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
@@ -196,45 +161,38 @@
         }
       },
       {
-        "id": "terning",
-        "order": 6,
+        "id": "skinke",
+        "order": 5,
         "kind": "prep",
-        "text": "Løft svinenakken opp av gryten, og skjær den i små terninger. Ta vare på kokevannet.",
+        "text": "Skjær den kokte bayonneskinken i små terninger, og ha dem i en annen bolle.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
-          "gryte",
           "kniv",
           "skjærefjøl",
-          "stekegaffel"
+          "bolle"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "kjott",
-          "lok"
-        ],
+        "dependsOn": [],
         "flow": {
           "activeMinutes": {
-            "low": 6,
-            "high": 12
+            "low": 5,
+            "high": 10
           },
           "unattended": false,
-          "flexible": false
+          "flexible": true
         }
       },
       {
-        "id": "bland",
-        "order": 7,
+        "id": "kok-lok",
+        "order": 6,
         "kind": "cook",
-        "text": "Ha kjøttet og løken i ertesuppen. Rør inn timianen og halvparten av saltet og pepperen, og smak til med resten.",
+        "text": "Ha løken i ertesuppen. Rør inn timianen og halvparten av pepperen, og kok i minst 5 minutter.",
         "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2
-          },
           {
             "recipeIngredientPosition": 3
           },
@@ -242,48 +200,15 @@
             "recipeIngredientPosition": 6
           },
           {
-            "recipeIngredientPosition": 5
-          },
-          {
-            "recipeIngredientPosition": 4
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
           }
         ],
         "equipment": [
           "stor gryte",
           "måleskjeer",
-          "sleiv",
-          "skje"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [
-          "terning",
-          "erter",
-          "lok"
-        ],
-        "flow": {
-          "activeMinutes": {
-            "low": 2,
-            "high": 4
-          },
-          "unattended": false,
-          "flexible": false
-        }
-      },
-      {
-        "id": "kok",
-        "order": 8,
-        "kind": "cook",
-        "text": "Kok alt sammen i minst 5 minutter. Er suppen for tykk, sper du med kokevann fra kjøttet. Er den for tynn, koker du den litt lenger. Server suppen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 7
-          }
-        ],
-        "equipment": [
-          "stor gryte",
-          "sleiv",
-          "øse"
+          "sleiv"
         ],
         "timer": {
           "durationSeconds": 300,
@@ -293,12 +218,77 @@
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": [
-          "bland"
+          "erter",
+          "lok"
         ],
         "flow": {
           "activeMinutes": {
-            "low": 5,
-            "high": 10
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "juster",
+        "order": 7,
+        "kind": "cook",
+        "text": "Er suppen for tykk, sper du med litt vann. Er den for tynn, koker du den litt lenger.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok-lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 8,
+        "kind": "serve",
+        "text": "Ha i bayonneskinken til slutt, og la den bare bli varm. Smak til med resten av pepperen og eventuelt litt salt, og server suppen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv",
+          "måleskjeer",
+          "skje",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "juster",
+          "skinke"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
           },
           "unattended": false,
           "flexible": false

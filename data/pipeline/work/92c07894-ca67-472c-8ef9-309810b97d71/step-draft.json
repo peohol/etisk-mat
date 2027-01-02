@@ -6,14 +6,6 @@
     "Tilsett resten av ingrediensene, og rør godt til en jevn røre.",
     "Hell røren i formen, og stek midt i ovnen i omtrent 60 minutter, til en tannpirker stukket i midten kommer ut ren."
   ],
-  "lines": [
-    {
-      "ingredientId": "ing-mvt-salt",
-      "note": null
-    },
-    {
-      "ingredientId": "ing-kjernemelk",
-      "note": "eller surmelk"
-    }
-  ]
+  "lines": [],
+  "restore": []
 }

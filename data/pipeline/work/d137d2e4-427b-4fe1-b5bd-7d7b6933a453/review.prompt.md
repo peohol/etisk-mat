@@ -70,39 +70,43 @@ Krydret kikertsuppe med kokos (4 porsjoner, 8 ulike ingredienser).
 Kilde: Cookbook:Spicy Chickpea Soup (src-wikibooks-cookbook).
 
 Skårer:
-### health = 71.8/100 (confidence 69 %, health-recipe@1.3.0)
+### health = 71.9/100 (confidence 72 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 26.1, vekt 35 %); Uheldig næringsbelastning (bidrag 28.2, vekt 35 %); Makroprofil/forholdstall (bidrag 10.6, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.8, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 26.1, vekt 35 %); Uheldig næringsbelastning (bidrag 28.3, vekt 35 %); Makroprofil/forholdstall (bidrag 10.7, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.8, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 79.2/100 (confidence 39 %, environment-recipe@1.1.0)
+### environment = 78.8/100 (confidence 39 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 20.7, vekt 28 %); Arealbeslag (bidrag 15.0, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.6, vekt 11 %); Vannbruk (bidrag 8.1, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.9, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 20.7, vekt 28 %); Arealbeslag (bidrag 14.9, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.7, vekt 11 %); Vannbruk (bidrag 7.8, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 10.0, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 96.7/100 (confidence 18 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 5.7 % av kaloriene og trekker skåren til 96.7/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 94 %); Kyllingkraft (bidrag 0.0, vekt 6 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 10,0 %, etikk 3,6 % (grense 5,0 %). | Lånt skår for kyllingkraft: 49.5/100, medianen av sau, geit, gris, slaktekylling, kalkun, and og storfe.
+### welfare = 97.8/100 (confidence 18 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 3.7 % av kaloriene og trekker skåren til 97.8/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 1.0, vekt 96 %); Kyllingkraft (bidrag 0.0, vekt 4 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 6,5 %, etikk 2,3 % (grense 5,0 %). | Lånt skår for kyllingkraft: 49.5/100, medianen av sau, geit, gris, slaktekylling, kalkun, and og storfe.
 
-### ethics = 82.4/100 (confidence 35 %, ethics-recipe@2.0.0)
+### ethics = 82.7/100 (confidence 36 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 71.8, vekt 30 %); Miljø (rett) (bidrag 79.2, vekt 35 %); Dyrevelferd (rett) (bidrag 96.7, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 71.9, vekt 30 %); Miljø (rett) (bidrag 78.8, vekt 35 %); Dyrevelferd (rett) (bidrag 97.8, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-Forklaring (kort): Suppen kommer godt ut på helse, miljø, dyrevelferd og etikk. Kyllingkraften er den eneste ingrediensen fra dyr, og vi mangler egne dyrevelferdstall for den. Tallene for miljø, dyrevelferd og etikk er usikre.
-Forklaring (teknisk): Helse omtrent 72 av 100 (sikkerhet 69 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 79 av 100 (sikkerhet 39 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 97 av 100 (sikkerhet 18 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kyllingkraft står for omtrent 6 % av kaloriene. Skåren for kyllingkraft er lånt: omtrent 50 av 100, medianen av sau, geit, gris, slaktekylling, kalkun, and og storfe. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 10 % og etikken med omtrent 4 %. Etikk omtrent 82 av 100 (sikkerhet 35 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Skåren for kyllingkraft er lånt fra andre dyr, fordi egne tall mangler. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (kort): Suppen kommer godt ut på helse, miljø, dyrevelferd og etikk. Kyllingkraften er den eneste ingrediensen fra dyr. Tallene for miljø, dyrevelferd og etikk er usikre.
+Forklaring (teknisk): Helse omtrent 72 av 100 (sikkerhet 72 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 79 av 100 (sikkerhet 39 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 98 av 100 (sikkerhet 18 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 4 % av kaloriene: kyllingkraft 4 %. Med lavest mulig velferd for ingrediensene som mangler data, ville dyrevelferden falt med omtrent 7 % og etikken med omtrent 2 %. Etikk omtrent 83 av 100 (sikkerhet 36 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Hermetiske kikerter (uten væsken) ← «2 cans (32 ounces) chickpeas, drained»
 [1] Kokosmelk (lett) ← «1 can (14 ounces) light coconut milk»
-[2] Kyllingkraft (med lite salt) ← «1 cup low-sodium chicken broth»
+[2] Kyllingkraft (med lite salt) ← «150 ml kyllingkraft, med lite salt» [koblingen er kontrollert]
 [3] Salsa (ferdigkjøpt) ← «½ cup prepared salsa»
 [4] Garam masala ← «1½ teaspoons garam masala»
 [5] Ingefær, malt ← «1 teaspoon ground ginger»
-[6] Eplejuicekonsentrat ← «2 tablespoons frozen apple juice concentrate»
+[6] Eplejuice ← «120 ml eplejuice» [koblingen er kontrollert]
 [7] Koriander (godt pakket) ← «¼ cup packed cilantro leaves»
+
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «2 tablespoons frozen apple juice concentrate» er byttet med 120 ml eplejuice. Frossent eplejuicekonsentrat selges ikke i vanlige norske butikker. 30 ml konsentrat blandet med vann blir omtrent 120 ml juice.
+- «1 cup low-sodium chicken broth» er byttet med 150 ml kyllingkraft, med lite salt. Eplejuicen inneholder vannet konsentratet manglet, så vi bruker mindre kraft. Da blir suppen omtrent like tykk.
 
 Fremgangsmåten slik leseren ser den:
 1. Hell kikertene i et dørslag, og la dem renne av.
@@ -119,4 +123,3 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Sammensatt rett som ingrediens (linje 4): Kilden sier «½ cup prepared salsa», altså ferdigkjøpt salsa. Vår egen salsaoppskrift er en annen vare med ferske råvarer. Salsa som ingrediens har egne tall, og pastaen med svarte bønner bruker den på samme måte. Kontroll: Kilden sier «prepared salsa», altså ferdigkjøpt. Ingrediensen salsa passer bedre enn vår egen oppskrift med ferske råvarer.
-- Porsjonen er ikke vurdert: Kilden sier 4 porsjoner. 335 g rå vare per person er nær en vanlig suppeporsjon (350 g), og 381 kcal. Med 80 g brød (ca. 200 kcal) blir det ca. 580 kcal, en vanlig middag. Suppen har bare ca. 30 g salsa per person som grønnsak, så en hel porsjon anbefales. Spinat kan røres rett i suppen; brokkoli og agurk passer også til krydret kokossuppe. Kilden foreslår bare yoghurt og vårløk til pynt. Kontroll: Samme som min egen vurdering på forhånd: kildens 4 porsjoner, brød må til, spinat anbefales. 335 g og 381 kcal per person er en vanlig suppeporsjon. Salsaen gir bare ca. 30 g grønnsaker, så en hel porsjon er riktig. Kilden nevner bare yoghurt og vårløk til pynt.

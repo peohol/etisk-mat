@@ -1,10 +1,10 @@
 {
-  "title": "Cookbook:Brown Rice with Ground Turkey",
+  "title": "Brun ris med kyllingkjøttdeig og tomat",
   "language": "en",
   "ingredientLines": [
     "2 cups cooked brown rice",
-    "20 ounces of extra lean ground turkey breast",
-    "1 can (12 ounces) diced tomatoes with green chiles",
+    "560 g kyllingkjøttdeig",
+    "336 g hermetiske tomater, hermetisert, i terninger, 1 boks, gjerne med chili",
     "1 ounce vegetable oil",
     "1 tablespoon teriyaki sauce",
     "Seasonings to taste (e.g. garlic powder, lemon pepper, allspice, etc.)",
@@ -12,10 +12,12 @@
     "1 teaspoon allspice and/or other seasonings"
   ],
   "steps": [
-    "Spray skillet with cooking spray, and sprinkle in garlic powder and other seasonings. Add turkey, and crumble it as it cooks. Add tomatoes, and mix with turkey until turkey is cooked.",
-    "Add cooking oil to a wok or deep skillet. Add 1 teaspoon allspice and/or other seasonings.",
-    "As pan heats slowly add cooked rice (watch for splattering of hot oil). When rice is heated evenly add teriyaki sauce, and mix it evenly.",
-    "When ground turkey is done cooking add it to rice in wok, mix it thoroughly, and serve."
+    "Åpne boksen med tomater.",
+    "Har du ikke ferdigkokt naturris, koker du den først, etter anvisningen på pakken.",
+    "Smør en stekepanne med litt rapsolje, gjerne fra en sprayflaske, og dryss i hvitløkspulver og eventuelt annet krydder. Tilsett kyllingkjøttdeigen, og smuldre den mens den steker.",
+    "Rør tomatene inn i kjøttdeigen, og stek videre til kyllingkjøttdeigen er gjennomstekt. Ta pannen av varmen.",
+    "Ha rapsoljen og allehånden i en wok eller en dyp stekepanne. Tilsett risen mens pannen langsomt blir varm, og pass på, for varm olje kan sprute. Rør til risen er jevnt varm.",
+    "Rør teriyakisausen jevnt inn i risen. Tilsett kyllingkjøttdeigen med tomatene, bland godt, og server."
   ],
   "servings": 4,
   "servingsText": "servings=4",

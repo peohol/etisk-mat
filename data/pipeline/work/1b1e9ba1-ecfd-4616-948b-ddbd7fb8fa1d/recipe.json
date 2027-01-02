@@ -2,7 +2,7 @@
   "id": "recipe-vegansk-chili-med-bonner-og-mais",
   "title": "Vegansk chili med bønner og mais",
   "slug": "vegansk-chili-med-bonner-og-mais",
-  "description": "Chiligryte med tre slags bønner, mais, tomat og sprø paprika, rundet av med melasse.",
+  "description": "Chiligryte med tre slags bønner, mais, tomat og sprø paprika, rundet av med mørk sirup.",
   "servings": 8,
   "portions": {
     "source": {
@@ -231,15 +231,16 @@
       ]
     },
     {
-      "ingredientId": "ing-melasse",
+      "ingredientId": "ing-mork-sirup",
       "displayQuantity": 50,
       "displayUnit": "ml",
       "canonicalQuantity": 50,
       "canonicalUnit": "ml",
       "optional": false,
       "sourceLines": [
-        "50 ml molasses"
-      ]
+        "50 ml mørk sirup"
+      ],
+      "confirmedIngredientId": "ing-mork-sirup"
     },
     {
       "ingredientId": "ing-sterk-chilisaus",
@@ -277,6 +278,26 @@
       "confirmedIngredientId": "ing-mvt-loff"
     }
   ],
+  "adaptation": {
+    "sourceTitle": "Chili (Vegan)",
+    "changes": [
+      {
+        "sourceLines": [
+          "50 ml molasses"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-mork-sirup",
+            "name": "mørk sirup",
+            "quantity": 50,
+            "unit": "ml"
+          }
+        ],
+        "reason": "Melasse er vanskelig å få tak i i Norge. Mørk sirup gir mye av den samme smaken."
+      }
+    ]
+  },
   "equipment": [
     "kniv",
     "skjærefjøl",
@@ -292,28 +313,20 @@
     "lokk",
     "øse"
   ],
-  "preparationSteps": [
-    "Hakk løken, hvitløken, jalapeñoen, tomaten og paprikaene.",
-    "Hell bort væsken fra bønnene og maisen, og skyll bønnene godt."
-  ],
-  "cookingSteps": [
-    "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løk og hvitløk. Rør til løken er myk, eller til den er lett brunet.",
-    "Fres jalapeñoen med i noen sekunder. Rør inn tomatpuré, tomat, chilipulver, salt og oregano, og la gryten koke opp og småkoke.",
-    "Ha i kidneybønner, svarte bønner, hvite bønner, mais og melasse.",
-    "Smak til. Er gryten ikke sterk nok, kan du ha i litt chilisaus med hvitløk.",
-    "La chilien småkoke under lokk i minst 30 minutter. Spe med litt vann hvis den blir for tykk, eller ta av lokket så væske fordamper hvis den er for tynn.",
-    "Rør inn grønn paprika og paprika, og la dem småkoke med i et minutt eller to, så de fortsatt er sprø.",
-    "Server chilien med brød."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Hakk løken, hvitløken, jalapeñoen, tomaten og paprikaene.",
-    "Hell bort væsken fra bønnene og maisen, og skyll bønnene godt.",
-    "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løk og hvitløk. Rør til løken er myk, eller til den er lett brunet.",
-    "Fres jalapeñoen med i noen sekunder. Rør inn tomatpuré, tomat, chilipulver, salt og oregano, og la gryten koke opp og småkoke.",
-    "Ha i kidneybønner, svarte bønner, hvite bønner, mais og melasse.",
-    "Smak til. Er gryten ikke sterk nok, kan du ha i litt chilisaus med hvitløk.",
-    "La chilien småkoke under lokk i minst 30 minutter. Spe med litt vann hvis den blir for tykk, eller ta av lokket så væske fordamper hvis den er for tynn.",
-    "Rør inn grønn paprika og paprika, og la dem småkoke med i et minutt eller to, så de fortsatt er sprø.",
+    "Hakk løken og hvitløken, og ha begge deler i en bolle.",
+    "Hakk jalapeñoen, og ha den i en liten bolle.",
+    "Hakk tomaten, og bland den med tomatpuré, chilipulver, oregano og eventuelt salt i en middels stor bolle.",
+    "Åpne boksene med bønner og mais. Hell bønnene i et stort dørslag, og skyll dem godt. Hell væsken av maisen, og la alt renne av i dørslaget.",
+    "Varm olivenoljen med noen dråper vann i en stor gryte. Når vannet begynner å frese, tilsetter du løken og hvitløken. Rør til løken er myk eller lett brunet.",
+    "Tilsett jalapeñoen, og fres den i noen sekunder. Rør inn tomatblandingen, og la det koke opp.",
+    "Tilsett bønnene, maisen og sirupen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
+    "Legg på lokk, og la chilien småkoke i minst 30 minutter. Den får mer smak hvis den får stå lenger.",
+    "Hakk paprikaene mens chilien småkoker.",
+    "Ta av lokket. Er chilien for tykk, sper du med litt vann. Er den for tynn, lar du den småkoke uten lokk til den har tyknet.",
+    "Rør inn paprikaene, og la dem småkoke i et minutt eller to. De skal fortsatt være sprø.",
     "Server chilien med brød."
   ],
   "structuredSteps": [
@@ -659,7 +672,7 @@
       "id": "tilsett-bonner",
       "order": 8,
       "kind": "cook",
-      "text": "Tilsett bønnene, maisen og melassen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
+      "text": "Tilsett bønnene, maisen og sirupen, og rør om. Smak til, og ha i litt chilisaus hvis du vil ha chilien sterkere.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -864,18 +877,18 @@
       "subjectId": "recipe-vegansk-chili-med-bonner-og-mais",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 86.69005857831253,
-      "confidence": 0.6623761156884534,
+      "value": 85.65706283134529,
+      "confidence": 0.6473894471472549,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2027-01-01T21:38:48.972Z",
+      "computedAt": "2027-01-02T14:24:59.686Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 29.984158296537377,
-            "value": 85.66902370439252,
+            "contribution": 29.815217288589814,
+            "value": 85.18633511025662,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-133-g-fiber",
@@ -891,7 +904,7 @@
               "ev-mvt-06-038-g-fiber",
               "ev-mvt-06-152-g-fiber",
               "ev-mvt-08-019-g-fiber",
-              "ev-fdc-db-feb749b2ae61-g-fiber",
+              "ev-mvt-db-60de12faee29-g-fiber",
               "ev-mvt-05-060-g-fiber",
               "ev-mvt-06-133-kcal",
               "ev-mvt-06-132-kcal",
@@ -906,7 +919,7 @@
               "ev-mvt-06-038-kcal",
               "ev-mvt-06-152-kcal",
               "ev-mvt-08-019-kcal",
-              "ev-fdc-db-feb749b2ae61-kcal",
+              "ev-mvt-db-60de12faee29-kcal",
               "ev-mvt-05-060-kcal",
               "ev-mvt-06-133-g-protein",
               "ev-mvt-06-132-g-protein",
@@ -921,7 +934,7 @@
               "ev-mvt-06-038-g-protein",
               "ev-mvt-06-152-g-protein",
               "ev-mvt-08-019-g-protein",
-              "ev-fdc-db-feb749b2ae61-g-protein",
+              "ev-mvt-db-60de12faee29-g-protein",
               "ev-mvt-05-060-g-protein",
               "ev-mvt-06-133-mg-iron",
               "ev-mvt-06-132-mg-iron",
@@ -936,7 +949,7 @@
               "ev-mvt-06-038-mg-iron",
               "ev-mvt-06-152-mg-iron",
               "ev-mvt-08-019-mg-iron",
-              "ev-fdc-db-feb749b2ae61-mg-iron",
+              "ev-mvt-db-60de12faee29-mg-iron",
               "ev-mvt-05-060-mg-iron",
               "ev-mvt-06-133-mg-zinc",
               "ev-mvt-06-132-mg-zinc",
@@ -951,7 +964,7 @@
               "ev-mvt-06-038-mg-zinc",
               "ev-mvt-06-152-mg-zinc",
               "ev-mvt-08-019-mg-zinc",
-              "ev-fdc-db-feb749b2ae61-mg-zinc",
+              "ev-mvt-db-60de12faee29-mg-zinc",
               "ev-mvt-05-060-mg-zinc",
               "ev-mvt-06-133-mg-calcium",
               "ev-mvt-06-132-mg-calcium",
@@ -966,7 +979,7 @@
               "ev-mvt-06-038-mg-calcium",
               "ev-mvt-06-152-mg-calcium",
               "ev-mvt-08-019-mg-calcium",
-              "ev-fdc-db-feb749b2ae61-mg-calcium",
+              "ev-mvt-db-60de12faee29-mg-calcium",
               "ev-mvt-05-060-mg-calcium",
               "ev-mvt-06-133-mg-magnesium",
               "ev-mvt-06-132-mg-magnesium",
@@ -981,7 +994,7 @@
               "ev-mvt-06-038-mg-magnesium",
               "ev-mvt-06-152-mg-magnesium",
               "ev-mvt-08-019-mg-magnesium",
-              "ev-fdc-db-feb749b2ae61-mg-magnesium",
+              "ev-mvt-db-60de12faee29-mg-magnesium",
               "ev-mvt-05-060-mg-magnesium",
               "ev-mvt-06-133-mg-potassium",
               "ev-mvt-06-132-mg-potassium",
@@ -996,7 +1009,7 @@
               "ev-mvt-06-038-mg-potassium",
               "ev-mvt-06-152-mg-potassium",
               "ev-mvt-08-019-mg-potassium",
-              "ev-fdc-db-feb749b2ae61-mg-potassium",
+              "ev-mvt-db-60de12faee29-mg-potassium",
               "ev-mvt-05-060-mg-potassium",
               "ev-mvt-06-133-µg-folate",
               "ev-mvt-06-132-µg-folate",
@@ -1011,7 +1024,7 @@
               "ev-mvt-06-038-µg-folate",
               "ev-mvt-06-152-µg-folate",
               "ev-mvt-08-019-µg-folate",
-              "ev-fdc-db-feb749b2ae61-µg-folate",
+              "ev-mvt-db-60de12faee29-µg-folate",
               "ev-mvt-05-060-µg-folate",
               "ev-mvt-06-133-µg-b12",
               "ev-mvt-06-132-µg-b12",
@@ -1025,7 +1038,7 @@
               "ev-mvt-06-038-µg-b12",
               "ev-mvt-06-152-µg-b12",
               "ev-mvt-08-019-µg-b12",
-              "ev-fdc-db-feb749b2ae61-µg-b12",
+              "ev-mvt-db-60de12faee29-µg-b12",
               "ev-mvt-05-060-µg-b12",
               "ev-mvt-06-133-µg-vitamin-d",
               "ev-mvt-06-132-µg-vitamin-d",
@@ -1040,7 +1053,7 @@
               "ev-mvt-06-038-µg-vitamin-d",
               "ev-mvt-06-152-µg-vitamin-d",
               "ev-mvt-08-019-µg-vitamin-d",
-              "ev-fdc-db-feb749b2ae61-µg-vitamin-d",
+              "ev-mvt-db-60de12faee29-µg-vitamin-d",
               "ev-mvt-05-060-µg-vitamin-d",
               "ev-mvt-06-133-mg-vitamin-c",
               "ev-mvt-06-132-mg-vitamin-c",
@@ -1055,7 +1068,7 @@
               "ev-mvt-06-038-mg-vitamin-c",
               "ev-mvt-06-152-mg-vitamin-c",
               "ev-mvt-08-019-mg-vitamin-c",
-              "ev-fdc-db-feb749b2ae61-mg-vitamin-c",
+              "ev-mvt-db-60de12faee29-mg-vitamin-c",
               "ev-mvt-05-060-mg-vitamin-c",
               "ev-mvt-06-133-mg-vitamin-e",
               "ev-mvt-06-132-mg-vitamin-e",
@@ -1070,7 +1083,7 @@
               "ev-mvt-06-038-mg-vitamin-e",
               "ev-mvt-06-152-mg-vitamin-e",
               "ev-mvt-08-019-mg-vitamin-e",
-              "ev-fdc-db-feb749b2ae61-mg-vitamin-e",
+              "ev-mvt-db-60de12faee29-mg-vitamin-e",
               "ev-mvt-05-060-mg-vitamin-e",
               "ev-mvt-06-133-µg-vitamin-a-rae",
               "ev-mvt-06-132-µg-vitamin-a-rae",
@@ -1085,7 +1098,7 @@
               "ev-mvt-06-038-µg-vitamin-a-rae",
               "ev-mvt-06-152-µg-vitamin-a-rae",
               "ev-mvt-08-019-µg-vitamin-a-rae",
-              "ev-fdc-db-feb749b2ae61-µg-vitamin-a-rae",
+              "ev-mvt-db-60de12faee29-µg-vitamin-a-rae",
               "ev-mvt-05-060-µg-vitamin-a-rae",
               "ev-mvt-06-133-µg-iodine",
               "ev-mvt-06-132-µg-iodine",
@@ -1100,6 +1113,7 @@
               "ev-mvt-06-038-µg-iodine",
               "ev-mvt-06-152-µg-iodine",
               "ev-mvt-08-019-µg-iodine",
+              "ev-mvt-db-60de12faee29-µg-iodine",
               "ev-mvt-05-060-µg-iodine",
               "ev-mvt-06-133-µg-selenium",
               "ev-mvt-06-132-µg-selenium",
@@ -1114,15 +1128,15 @@
               "ev-mvt-06-038-µg-selenium",
               "ev-mvt-06-152-µg-selenium",
               "ev-mvt-08-019-µg-selenium",
-              "ev-fdc-db-feb749b2ae61-µg-selenium",
+              "ev-mvt-db-60de12faee29-µg-selenium",
               "ev-mvt-05-060-µg-selenium"
             ],
-            "note": "Delskår 85.7/100 (rettens profil per 100 g: fiber 4.908956147656854 g/100 g → 81.8/100; fiber 5.13 g/100 kcal → 100.0/100; protein 4.62 g/100 kcal → 92.4/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 68.5/100); renormalisert andel 35 %"
+            "note": "Delskår 85.2/100 (rettens profil per 100 g: fiber 4.911245317636267 g/100 g → 81.9/100; fiber 5.13 g/100 kcal → 100.0/100; protein 4.62 g/100 kcal → 92.4/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 66.5/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 32.15276957285339,
-            "value": 91.86505592243826,
+            "contribution": 31.276401692239443,
+            "value": 89.3611476921127,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-133-g-salt",
@@ -1138,7 +1152,7 @@
               "ev-mvt-06-038-g-salt",
               "ev-mvt-06-152-g-salt",
               "ev-mvt-08-019-g-salt",
-              "ev-fdc-db-feb749b2ae61-g-salt",
+              "ev-mvt-db-60de12faee29-g-salt",
               "ev-mvt-05-060-g-salt",
               "ev-mvt-06-133-g-saturated-fat",
               "ev-mvt-06-132-g-saturated-fat",
@@ -1153,7 +1167,7 @@
               "ev-mvt-06-038-g-saturated-fat",
               "ev-mvt-06-152-g-saturated-fat",
               "ev-mvt-08-019-g-saturated-fat",
-              "ev-fdc-db-feb749b2ae61-g-saturated-fat",
+              "ev-mvt-db-60de12faee29-g-saturated-fat",
               "ev-mvt-05-060-g-saturated-fat",
               "ev-mvt-06-133-g-added-sugar",
               "ev-mvt-06-132-g-added-sugar",
@@ -1168,6 +1182,7 @@
               "ev-mvt-06-038-g-added-sugar",
               "ev-mvt-06-152-g-added-sugar",
               "ev-mvt-08-019-g-added-sugar",
+              "ev-mvt-db-60de12faee29-g-added-sugar",
               "ev-mvt-05-060-g-added-sugar",
               "ev-mvt-06-133-kcal",
               "ev-mvt-06-132-kcal",
@@ -1182,15 +1197,15 @@
               "ev-mvt-06-038-kcal",
               "ev-mvt-06-152-kcal",
               "ev-mvt-08-019-kcal",
-              "ev-fdc-db-feb749b2ae61-kcal",
+              "ev-mvt-db-60de12faee29-kcal",
               "ev-mvt-05-060-kcal"
             ],
-            "note": "Delskår 91.9/100 (rettens profil per 100 g: salt 0.4353400868030352 g/100 g → −13.1, salt 1.42 g/porsjon → −42.7; mettet fett 0.2595387671829512 g/100 g → −2.6; tilsatt sukker 0.08797423611656585 g/100 g → −0.4; energitetthet 95.70294412054622 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 89.4/100 (rettens profil per 100 g: salt 0.43570063450806523 g/100 g → −13.1, salt 1.42 g/porsjon → −42.7; mettet fett 0.25916978824248915 g/100 g → −2.6; tilsatt sukker 2.0682669520678845 g/100 g → −8.3; energitetthet 95.79963305557679 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 16.07218382229296,
-            "value": 80.3609191114648,
+            "contribution": 16.08287371061847,
+            "value": 80.41436855309233,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-06-133-g-carbohydrate",
@@ -1206,7 +1221,7 @@
               "ev-mvt-06-038-g-carbohydrate",
               "ev-mvt-06-152-g-carbohydrate",
               "ev-mvt-08-019-g-carbohydrate",
-              "ev-fdc-db-feb749b2ae61-g-carbohydrate",
+              "ev-mvt-db-60de12faee29-g-carbohydrate",
               "ev-mvt-05-060-g-carbohydrate",
               "ev-mvt-06-133-g-fiber",
               "ev-mvt-06-132-g-fiber",
@@ -1221,7 +1236,7 @@
               "ev-mvt-06-038-g-fiber",
               "ev-mvt-06-152-g-fiber",
               "ev-mvt-08-019-g-fiber",
-              "ev-fdc-db-feb749b2ae61-g-fiber",
+              "ev-mvt-db-60de12faee29-g-fiber",
               "ev-mvt-05-060-g-fiber",
               "ev-mvt-06-133-g-total-sugar",
               "ev-mvt-06-132-g-total-sugar",
@@ -1236,7 +1251,7 @@
               "ev-mvt-06-038-g-total-sugar",
               "ev-mvt-06-152-g-total-sugar",
               "ev-mvt-08-019-g-total-sugar",
-              "ev-fdc-db-feb749b2ae61-g-total-sugar",
+              "ev-mvt-db-60de12faee29-g-total-sugar",
               "ev-mvt-05-060-g-total-sugar",
               "ev-mvt-06-133-g-fat",
               "ev-mvt-06-132-g-fat",
@@ -1251,7 +1266,7 @@
               "ev-mvt-06-038-g-fat",
               "ev-mvt-06-152-g-fat",
               "ev-mvt-08-019-g-fat",
-              "ev-fdc-db-feb749b2ae61-g-fat",
+              "ev-mvt-db-60de12faee29-g-fat",
               "ev-mvt-05-060-g-fat",
               "ev-mvt-06-133-g-saturated-fat",
               "ev-mvt-06-132-g-saturated-fat",
@@ -1266,15 +1281,15 @@
               "ev-mvt-06-038-g-saturated-fat",
               "ev-mvt-06-152-g-saturated-fat",
               "ev-mvt-08-019-g-saturated-fat",
-              "ev-fdc-db-feb749b2ae61-g-saturated-fat",
+              "ev-mvt-db-60de12faee29-g-saturated-fat",
               "ev-mvt-05-060-g-saturated-fat"
             ],
-            "note": "Delskår 80.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 34.3 % → 100.0; sukker/karbo 37.7 % → 62.3); fettkvalitet (mettet/totalt fett 20.5 % → 79.5/100)); renormalisert andel 20 %"
+            "note": "Delskår 80.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 34.5 % → 100.0; sukker/karbo 37.4 % → 62.6); fettkvalitet (mettet/totalt fett 20.5 % → 79.5/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 8.48094688662882,
-            "value": 84.80946886628819,
+            "contribution": 8.482570139897563,
+            "value": 84.82570139897562,
             "weight": 0.1,
             "evidenceIds": [],
             "note": "Delskår 84.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 84.8/100 (massedekning 100 %)); renormalisert andel 10 %"
@@ -1294,7 +1309,7 @@
           "ev-mvt-06-038-g-fiber",
           "ev-mvt-06-152-g-fiber",
           "ev-mvt-08-019-g-fiber",
-          "ev-fdc-db-feb749b2ae61-g-fiber",
+          "ev-mvt-db-60de12faee29-g-fiber",
           "ev-mvt-05-060-g-fiber",
           "ev-mvt-06-133-kcal",
           "ev-mvt-06-132-kcal",
@@ -1309,7 +1324,7 @@
           "ev-mvt-06-038-kcal",
           "ev-mvt-06-152-kcal",
           "ev-mvt-08-019-kcal",
-          "ev-fdc-db-feb749b2ae61-kcal",
+          "ev-mvt-db-60de12faee29-kcal",
           "ev-mvt-05-060-kcal",
           "ev-mvt-06-133-g-protein",
           "ev-mvt-06-132-g-protein",
@@ -1324,7 +1339,7 @@
           "ev-mvt-06-038-g-protein",
           "ev-mvt-06-152-g-protein",
           "ev-mvt-08-019-g-protein",
-          "ev-fdc-db-feb749b2ae61-g-protein",
+          "ev-mvt-db-60de12faee29-g-protein",
           "ev-mvt-05-060-g-protein",
           "ev-mvt-06-133-mg-iron",
           "ev-mvt-06-132-mg-iron",
@@ -1339,7 +1354,7 @@
           "ev-mvt-06-038-mg-iron",
           "ev-mvt-06-152-mg-iron",
           "ev-mvt-08-019-mg-iron",
-          "ev-fdc-db-feb749b2ae61-mg-iron",
+          "ev-mvt-db-60de12faee29-mg-iron",
           "ev-mvt-05-060-mg-iron",
           "ev-mvt-06-133-mg-zinc",
           "ev-mvt-06-132-mg-zinc",
@@ -1354,7 +1369,7 @@
           "ev-mvt-06-038-mg-zinc",
           "ev-mvt-06-152-mg-zinc",
           "ev-mvt-08-019-mg-zinc",
-          "ev-fdc-db-feb749b2ae61-mg-zinc",
+          "ev-mvt-db-60de12faee29-mg-zinc",
           "ev-mvt-05-060-mg-zinc",
           "ev-mvt-06-133-mg-calcium",
           "ev-mvt-06-132-mg-calcium",
@@ -1369,7 +1384,7 @@
           "ev-mvt-06-038-mg-calcium",
           "ev-mvt-06-152-mg-calcium",
           "ev-mvt-08-019-mg-calcium",
-          "ev-fdc-db-feb749b2ae61-mg-calcium",
+          "ev-mvt-db-60de12faee29-mg-calcium",
           "ev-mvt-05-060-mg-calcium",
           "ev-mvt-06-133-mg-magnesium",
           "ev-mvt-06-132-mg-magnesium",
@@ -1384,7 +1399,7 @@
           "ev-mvt-06-038-mg-magnesium",
           "ev-mvt-06-152-mg-magnesium",
           "ev-mvt-08-019-mg-magnesium",
-          "ev-fdc-db-feb749b2ae61-mg-magnesium",
+          "ev-mvt-db-60de12faee29-mg-magnesium",
           "ev-mvt-05-060-mg-magnesium",
           "ev-mvt-06-133-mg-potassium",
           "ev-mvt-06-132-mg-potassium",
@@ -1399,7 +1414,7 @@
           "ev-mvt-06-038-mg-potassium",
           "ev-mvt-06-152-mg-potassium",
           "ev-mvt-08-019-mg-potassium",
-          "ev-fdc-db-feb749b2ae61-mg-potassium",
+          "ev-mvt-db-60de12faee29-mg-potassium",
           "ev-mvt-05-060-mg-potassium",
           "ev-mvt-06-133-µg-folate",
           "ev-mvt-06-132-µg-folate",
@@ -1414,7 +1429,7 @@
           "ev-mvt-06-038-µg-folate",
           "ev-mvt-06-152-µg-folate",
           "ev-mvt-08-019-µg-folate",
-          "ev-fdc-db-feb749b2ae61-µg-folate",
+          "ev-mvt-db-60de12faee29-µg-folate",
           "ev-mvt-05-060-µg-folate",
           "ev-mvt-06-133-µg-b12",
           "ev-mvt-06-132-µg-b12",
@@ -1428,7 +1443,7 @@
           "ev-mvt-06-038-µg-b12",
           "ev-mvt-06-152-µg-b12",
           "ev-mvt-08-019-µg-b12",
-          "ev-fdc-db-feb749b2ae61-µg-b12",
+          "ev-mvt-db-60de12faee29-µg-b12",
           "ev-mvt-05-060-µg-b12",
           "ev-mvt-06-133-µg-vitamin-d",
           "ev-mvt-06-132-µg-vitamin-d",
@@ -1443,7 +1458,7 @@
           "ev-mvt-06-038-µg-vitamin-d",
           "ev-mvt-06-152-µg-vitamin-d",
           "ev-mvt-08-019-µg-vitamin-d",
-          "ev-fdc-db-feb749b2ae61-µg-vitamin-d",
+          "ev-mvt-db-60de12faee29-µg-vitamin-d",
           "ev-mvt-05-060-µg-vitamin-d",
           "ev-mvt-06-133-mg-vitamin-c",
           "ev-mvt-06-132-mg-vitamin-c",
@@ -1458,7 +1473,7 @@
           "ev-mvt-06-038-mg-vitamin-c",
           "ev-mvt-06-152-mg-vitamin-c",
           "ev-mvt-08-019-mg-vitamin-c",
-          "ev-fdc-db-feb749b2ae61-mg-vitamin-c",
+          "ev-mvt-db-60de12faee29-mg-vitamin-c",
           "ev-mvt-05-060-mg-vitamin-c",
           "ev-mvt-06-133-mg-vitamin-e",
           "ev-mvt-06-132-mg-vitamin-e",
@@ -1473,7 +1488,7 @@
           "ev-mvt-06-038-mg-vitamin-e",
           "ev-mvt-06-152-mg-vitamin-e",
           "ev-mvt-08-019-mg-vitamin-e",
-          "ev-fdc-db-feb749b2ae61-mg-vitamin-e",
+          "ev-mvt-db-60de12faee29-mg-vitamin-e",
           "ev-mvt-05-060-mg-vitamin-e",
           "ev-mvt-06-133-µg-vitamin-a-rae",
           "ev-mvt-06-132-µg-vitamin-a-rae",
@@ -1488,7 +1503,7 @@
           "ev-mvt-06-038-µg-vitamin-a-rae",
           "ev-mvt-06-152-µg-vitamin-a-rae",
           "ev-mvt-08-019-µg-vitamin-a-rae",
-          "ev-fdc-db-feb749b2ae61-µg-vitamin-a-rae",
+          "ev-mvt-db-60de12faee29-µg-vitamin-a-rae",
           "ev-mvt-05-060-µg-vitamin-a-rae",
           "ev-mvt-06-133-µg-iodine",
           "ev-mvt-06-132-µg-iodine",
@@ -1503,6 +1518,7 @@
           "ev-mvt-06-038-µg-iodine",
           "ev-mvt-06-152-µg-iodine",
           "ev-mvt-08-019-µg-iodine",
+          "ev-mvt-db-60de12faee29-µg-iodine",
           "ev-mvt-05-060-µg-iodine",
           "ev-mvt-06-133-µg-selenium",
           "ev-mvt-06-132-µg-selenium",
@@ -1517,7 +1533,7 @@
           "ev-mvt-06-038-µg-selenium",
           "ev-mvt-06-152-µg-selenium",
           "ev-mvt-08-019-µg-selenium",
-          "ev-fdc-db-feb749b2ae61-µg-selenium",
+          "ev-mvt-db-60de12faee29-µg-selenium",
           "ev-mvt-05-060-µg-selenium",
           "ev-mvt-06-133-g-salt",
           "ev-mvt-06-132-g-salt",
@@ -1532,7 +1548,7 @@
           "ev-mvt-06-038-g-salt",
           "ev-mvt-06-152-g-salt",
           "ev-mvt-08-019-g-salt",
-          "ev-fdc-db-feb749b2ae61-g-salt",
+          "ev-mvt-db-60de12faee29-g-salt",
           "ev-mvt-05-060-g-salt",
           "ev-mvt-06-133-g-saturated-fat",
           "ev-mvt-06-132-g-saturated-fat",
@@ -1547,7 +1563,7 @@
           "ev-mvt-06-038-g-saturated-fat",
           "ev-mvt-06-152-g-saturated-fat",
           "ev-mvt-08-019-g-saturated-fat",
-          "ev-fdc-db-feb749b2ae61-g-saturated-fat",
+          "ev-mvt-db-60de12faee29-g-saturated-fat",
           "ev-mvt-05-060-g-saturated-fat",
           "ev-mvt-06-133-g-added-sugar",
           "ev-mvt-06-132-g-added-sugar",
@@ -1562,6 +1578,7 @@
           "ev-mvt-06-038-g-added-sugar",
           "ev-mvt-06-152-g-added-sugar",
           "ev-mvt-08-019-g-added-sugar",
+          "ev-mvt-db-60de12faee29-g-added-sugar",
           "ev-mvt-05-060-g-added-sugar",
           "ev-mvt-06-133-kcal",
           "ev-mvt-06-132-kcal",
@@ -1576,7 +1593,7 @@
           "ev-mvt-06-038-kcal",
           "ev-mvt-06-152-kcal",
           "ev-mvt-08-019-kcal",
-          "ev-fdc-db-feb749b2ae61-kcal",
+          "ev-mvt-db-60de12faee29-kcal",
           "ev-mvt-05-060-kcal",
           "ev-mvt-06-133-g-carbohydrate",
           "ev-mvt-06-132-g-carbohydrate",
@@ -1591,7 +1608,7 @@
           "ev-mvt-06-038-g-carbohydrate",
           "ev-mvt-06-152-g-carbohydrate",
           "ev-mvt-08-019-g-carbohydrate",
-          "ev-fdc-db-feb749b2ae61-g-carbohydrate",
+          "ev-mvt-db-60de12faee29-g-carbohydrate",
           "ev-mvt-05-060-g-carbohydrate",
           "ev-mvt-06-133-g-fiber",
           "ev-mvt-06-132-g-fiber",
@@ -1606,7 +1623,7 @@
           "ev-mvt-06-038-g-fiber",
           "ev-mvt-06-152-g-fiber",
           "ev-mvt-08-019-g-fiber",
-          "ev-fdc-db-feb749b2ae61-g-fiber",
+          "ev-mvt-db-60de12faee29-g-fiber",
           "ev-mvt-05-060-g-fiber",
           "ev-mvt-06-133-g-total-sugar",
           "ev-mvt-06-132-g-total-sugar",
@@ -1621,7 +1638,7 @@
           "ev-mvt-06-038-g-total-sugar",
           "ev-mvt-06-152-g-total-sugar",
           "ev-mvt-08-019-g-total-sugar",
-          "ev-fdc-db-feb749b2ae61-g-total-sugar",
+          "ev-mvt-db-60de12faee29-g-total-sugar",
           "ev-mvt-05-060-g-total-sugar",
           "ev-mvt-06-133-g-fat",
           "ev-mvt-06-132-g-fat",
@@ -1636,7 +1653,7 @@
           "ev-mvt-06-038-g-fat",
           "ev-mvt-06-152-g-fat",
           "ev-mvt-08-019-g-fat",
-          "ev-fdc-db-feb749b2ae61-g-fat",
+          "ev-mvt-db-60de12faee29-g-fat",
           "ev-mvt-05-060-g-fat",
           "ev-mvt-06-133-g-saturated-fat",
           "ev-mvt-06-132-g-saturated-fat",
@@ -1651,7 +1668,7 @@
           "ev-mvt-06-038-g-saturated-fat",
           "ev-mvt-06-152-g-saturated-fat",
           "ev-mvt-08-019-g-saturated-fat",
-          "ev-fdc-db-feb749b2ae61-g-saturated-fat",
+          "ev-mvt-db-60de12faee29-g-saturated-fat",
           "ev-mvt-05-060-g-saturated-fat"
         ],
         "caveats": [
@@ -1670,18 +1687,18 @@
       "subjectId": "recipe-vegansk-chili-med-bonner-og-mais",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 70.68441633176772,
-      "confidence": 0.6277507281450513,
+      "value": 70.6981149157958,
+      "confidence": 0.6278415645300789,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2027-01-01T21:38:48.972Z",
+      "computedAt": "2027-01-02T14:24:59.686Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 21.58008164154221,
-            "value": 77.68829390955196,
+            "contribution": 21.579859708159837,
+            "value": 77.6874949493754,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-agb-fb-co2e-ing-mvt-kidneybonner-rode",
@@ -1696,10 +1713,10 @@
               "ev-pn-co2e-ing-mvt-lok",
               "ev-pn-co2e-ing-mvt-hvitlok",
               "ev-pn-co2e-ing-mvt-olivenolje",
-              "ev-agb-fb-co2e-ing-melasse",
+              "ev-agb-fb-co2e-ing-mork-sirup",
               "ev-pn-co2e-ing-mvt-loff"
             ],
-            "note": "Delskår 77.7/100 (rettens massevektede intensitet: 1.166829 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 77.7/100 (rettens massevektede intensitet: 1.166889 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
@@ -1723,8 +1740,8 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 7.945625241333046,
-            "value": 71.51062717199741,
+            "contribution": 7.957012913930428,
+            "value": 71.61311622537386,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-ecotox-ing-mvt-kidneybonner-rode",
@@ -1739,15 +1756,15 @@
               "ev-agb-ecotox-ing-mvt-lok",
               "ev-agb-ecotox-ing-mvt-hvitlok",
               "ev-agb-ecotox-ing-mvt-olivenolje",
-              "ev-agb-fb-ecotox-ing-melasse",
+              "ev-agb-fb-ecotox-ing-mork-sirup",
               "ev-agb-ecotox-ing-mvt-loff"
             ],
-            "note": "Delskår 71.5/100 (rettens massevektede intensitet: 24.356565 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 71.6/100 (rettens massevektede intensitet: 24.20436 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 5.924291068479391,
-            "value": 53.31861961631452,
+            "contribution": 5.924298079751487,
+            "value": 53.31868271776338,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-watersc-ing-mvt-kidneybonner-rode",
@@ -1762,15 +1779,15 @@
               "ev-pn-watersc-ing-mvt-lok",
               "ev-pn-watersc-ing-mvt-hvitlok",
               "ev-pn-watersc-ing-mvt-olivenolje",
-              "ev-agb-fb-watersc-ing-melasse",
+              "ev-agb-fb-watersc-ing-mork-sirup",
               "ev-pn-watersc-ing-mvt-loff"
             ],
-            "note": "Delskår 53.3/100 (rettens massevektede intensitet: 6555.809215 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 53.3/100 (rettens massevektede intensitet: 6555.78856 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.62626378666694,
-            "value": 79.31818704000123,
+            "contribution": 17.6287896202079,
+            "value": 79.32955329093555,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-kidneybonner-rode",
@@ -1785,7 +1802,7 @@
               "ev-deduce-bio-ing-mvt-lok",
               "ev-deduce-bio-ing-mvt-hvitlok",
               "ev-deduce-bio-ing-mvt-olivenolje",
-              "ev-deduce-bio-ing-melasse",
+              "ev-deduce-bio-ing-mork-sirup",
               "ev-deduce-bio-ing-mvt-loff"
             ],
             "note": "Delskår 79.3/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 79.3/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
@@ -1835,7 +1852,7 @@
           "ev-pn-co2e-ing-mvt-lok",
           "ev-pn-co2e-ing-mvt-hvitlok",
           "ev-pn-co2e-ing-mvt-olivenolje",
-          "ev-agb-fb-co2e-ing-melasse",
+          "ev-agb-fb-co2e-ing-mork-sirup",
           "ev-pn-co2e-ing-mvt-loff",
           "ev-pn-land-ing-mvt-kidneybonner-rode",
           "ev-pn-land-ing-mvt-svarte-bonner",
@@ -1860,7 +1877,7 @@
           "ev-agb-ecotox-ing-mvt-lok",
           "ev-agb-ecotox-ing-mvt-hvitlok",
           "ev-agb-ecotox-ing-mvt-olivenolje",
-          "ev-agb-fb-ecotox-ing-melasse",
+          "ev-agb-fb-ecotox-ing-mork-sirup",
           "ev-agb-ecotox-ing-mvt-loff",
           "ev-agb-fb-watersc-ing-mvt-kidneybonner-rode",
           "ev-agb-fb-watersc-ing-mvt-svarte-bonner",
@@ -1874,7 +1891,7 @@
           "ev-pn-watersc-ing-mvt-lok",
           "ev-pn-watersc-ing-mvt-hvitlok",
           "ev-pn-watersc-ing-mvt-olivenolje",
-          "ev-agb-fb-watersc-ing-melasse",
+          "ev-agb-fb-watersc-ing-mork-sirup",
           "ev-pn-watersc-ing-mvt-loff",
           "ev-deduce-bio-ing-mvt-kidneybonner-rode",
           "ev-deduce-bio-ing-mvt-svarte-bonner",
@@ -1888,7 +1905,7 @@
           "ev-deduce-bio-ing-mvt-lok",
           "ev-deduce-bio-ing-mvt-hvitlok",
           "ev-deduce-bio-ing-mvt-olivenolje",
-          "ev-deduce-bio-ing-melasse",
+          "ev-deduce-bio-ing-mork-sirup",
           "ev-deduce-bio-ing-mvt-loff",
           "ev-pn-so2e-ing-mvt-kidneybonner-rode",
           "ev-pn-so2e-ing-mvt-svarte-bonner",
@@ -1930,7 +1947,7 @@
       "confidence": 0.7894736842105263,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2027-01-01T21:38:48.972Z",
+      "computedAt": "2027-01-02T14:24:59.686Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): 100, regnet med loff uten melk og egg.",
         "factors": [
@@ -1959,26 +1976,26 @@
       "subjectId": "recipe-vegansk-chili-med-bonner-og-mais",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 84.85043547983155,
-      "confidence": 0.6912340263156174,
+      "value": 84.55157373680845,
+      "confidence": 0.6865392754546142,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2027-01-01T21:38:48.972Z",
+      "computedAt": "2027-01-02T14:24:59.686Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 86.69005857831253,
-            "value": 86.69005857831253,
+            "contribution": 85.65706283134529,
+            "value": 85.65706283134529,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "86.7/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "85.7/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 70.68441633176772,
-            "value": 70.68441633176772,
+            "contribution": 70.6981149157958,
+            "value": 70.6981149157958,
             "weight": 0.35,
             "evidenceIds": [],
             "note": "70.7/100 (environment-recipe@1.1.0), eksponent 0.35"
@@ -2018,5 +2035,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2027-01-01T18:50:39.052Z",
-  "updatedAt": "2027-01-01T21:39:47.624Z"
+  "updatedAt": "2027-01-02T14:33:50.774Z"
 }

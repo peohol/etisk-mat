@@ -81,14 +81,15 @@
     },
     {
       "ingredientId": "ing-mvt-natron",
-      "displayQuantity": 2.3,
-      "displayUnit": "g",
-      "canonicalQuantity": 2.3,
-      "canonicalUnit": "g",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
       "optional": false,
       "sourceLines": [
-        "Baking soda, ½ tsp (2.3 g)"
-      ]
+        "0,5 ts natron"
+      ],
+      "confirmedIngredientId": "ing-mvt-natron"
     },
     {
       "ingredientId": "ing-kjernemelk",
@@ -96,11 +97,12 @@
       "displayUnit": "g",
       "canonicalQuantity": 81,
       "canonicalUnit": "g",
-      "note": "eller surmelk",
+      "note": "omtrent 0,8 dl, eller kulturmelk",
       "optional": false,
       "sourceLines": [
-        "Sour milk or buttermilk, ⅓ cup (81 g)"
-      ]
+        "81 g kjernemelk, omtrent 0,8 dl, eller kulturmelk"
+      ],
+      "confirmedIngredientId": "ing-kjernemelk"
     },
     {
       "ingredientId": "ing-mvt-salt",
@@ -119,12 +121,66 @@
       "displayUnit": "g",
       "canonicalQuantity": 4.2,
       "canonicalUnit": "g",
+      "note": "1 ts",
       "optional": false,
       "sourceLines": [
-        "Vanilla extract, 1 tsp (4.2 g)"
-      ]
+        "4,2 g vaniljeekstrakt, 1 ts"
+      ],
+      "confirmedIngredientId": "ing-vaniljeekstrakt"
     }
   ],
+  "adaptation": {
+    "sourceTitle": "Banana Bread I",
+    "changes": [
+      {
+        "sourceLines": [
+          "Baking soda, ½ tsp (2.3 g)"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-mvt-natron",
+            "name": "natron",
+            "quantity": 0.5,
+            "unit": "ts"
+          }
+        ],
+        "reason": "Kilden oppgir også målet i vekt, men så små mengder er vanskelige å veie på en kjøkkenvekt. Bruk en teskje."
+      },
+      {
+        "sourceLines": [
+          "Vanilla extract, 1 tsp (4.2 g)"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-vaniljeekstrakt",
+            "name": "vaniljeekstrakt",
+            "quantity": 4.2,
+            "unit": "g",
+            "note": "1 ts"
+          }
+        ],
+        "reason": "Kilden oppgir også målet i vekt, men så små mengder er vanskelige å veie på en kjøkkenvekt. Bruk en teskje."
+      },
+      {
+        "sourceLines": [
+          "Sour milk or buttermilk, ⅓ cup (81 g)"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-kjernemelk",
+            "name": "kjernemelk",
+            "quantity": 81,
+            "unit": "g",
+            "note": "omtrent 0,8 dl, eller kulturmelk"
+          }
+        ],
+        "reason": "En tredels amerikansk cup er omtrent 0,8 dl, og det er enklere å måle enn 81 g. Kulturmelk er en vanlig norsk surmelk."
+      }
+    ]
+  },
   "equipment": [
     "ovn",
     "brødform (omtrent 20 × 10 cm)",
@@ -179,8 +235,8 @@
         },
         {
           "recipeIngredientPosition": 5,
-          "displayQuantity": 2.3,
-          "displayUnit": "g"
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
         },
         {
           "recipeIngredientPosition": 6,
@@ -241,9 +297,9 @@
       "flow": {
         "activeMinutes": {
           "low": 2,
-          "high": 3
+          "high": 4
         },
-        "unattended": false,
+        "unattended": true,
         "flexible": false
       }
     },
@@ -266,7 +322,7 @@
       "dependsOn": [],
       "flow": {
         "activeMinutes": {
-          "low": 2,
+          "low": 1,
           "high": 3
         },
         "unattended": false,
@@ -350,8 +406,8 @@
       ],
       "flow": {
         "activeMinutes": {
-          "low": 1,
-          "high": 3
+          "low": 2,
+          "high": 4
         },
         "unattended": true,
         "flexible": false
@@ -376,18 +432,18 @@
       "subjectId": "recipe-bananbrod",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 44.91006124194038,
-      "confidence": 0.7905740276344144,
+      "value": 44.80364222857655,
+      "confidence": 0.7905558937227044,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T17:38:50.734Z",
+      "computedAt": "2027-01-02T14:24:50.634Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 11.832900697445695,
-            "value": 33.8082877069877,
+            "contribution": 11.831494982679432,
+            "value": 33.80427137908409,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-09-002-g-fiber",
@@ -518,12 +574,12 @@
               "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_selenium-per_100g",
               "ev-mvt-12-022-µg-selenium"
             ],
-            "note": "Delskår 33.8/100 (rettens profil per 100 g: fiber 1.7621933492855064 g/100 g → 29.4/100; fiber 0.65 g/100 kcal → 21.8/100; protein 1.74 g/100 kcal → 34.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 49.3/100); renormalisert andel 35 %"
+            "note": "Delskår 33.8/100 (rettens profil per 100 g: fiber 1.761090624650799 g/100 g → 29.4/100; fiber 0.65 g/100 kcal → 21.8/100; protein 1.74 g/100 kcal → 34.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 49.3/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 19.476786346736652,
-            "value": 55.647960990676154,
+            "contribution": 19.37253307829712,
+            "value": 55.350094509420344,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-09-002-g-salt",
@@ -559,7 +615,7 @@
               "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-kcal-per_100g",
               "ev-mvt-12-022-kcal"
             ],
-            "note": "Delskår 55.6/100 (rettens profil per 100 g: salt 0.4414048348502807 g/100 g → −13.2, salt 0.41 g/porsjon → −12.3; mettet fett 5.686249077532034 g/100 g → −56.9; tilsatt sukker 17.890287810005145 g/100 g → −71.6; energitetthet 269.584274437015 kcal/100 g → 78.3/100); renormalisert andel 35 %"
+            "note": "Delskår 55.4/100 (rettens profil per 100 g: salt 0.48393116549335125 g/100 g → −14.5, salt 0.45 g/porsjon → −13.5; mettet fett 5.682690803441724 g/100 g → −56.8; tilsatt sukker 17.87909263604872 g/100 g → −71.5; energitetthet 269.41557715945913 kcal/100 g → 78.3/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
@@ -612,8 +668,8 @@
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 6.219115517433441,
-            "value": 62.19115517433441,
+            "contribution": 6.218355487275399,
+            "value": 62.18355487275399,
             "weight": 0.1,
             "evidenceIds": [],
             "note": "Delskår 62.2/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 62.2/100 (massedekning 100 %)); renormalisert andel 10 %"
@@ -835,18 +891,18 @@
       "subjectId": "recipe-bananbrod",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 66.61746116036889,
-      "confidence": 0.5677228472763731,
+      "value": 66.61975419297586,
+      "confidence": 0.567630752788725,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T17:38:50.734Z",
+      "computedAt": "2027-01-02T14:24:50.634Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 18.325109429246726,
-            "value": 65.97039394528821,
+            "contribution": 18.326100166104858,
+            "value": 65.97396059797748,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-agb-fb-co2e-ing-mvt-sukker",
@@ -857,7 +913,7 @@
               "ev-agb-fb-co2e-ing-mvt-natron",
               "ev-pn-co2e-ing-kjernemelk"
             ],
-            "note": "Delskår 66.0/100 (rettens massevektede intensitet: 2.252345 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 66.0/100 (rettens massevektede intensitet: 2.251943 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
@@ -874,8 +930,8 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 7.495456269143769,
-            "value": 67.45910642229393,
+            "contribution": 7.493209980397713,
+            "value": 67.43888982357942,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-ecotox-ing-mvt-sukker",
@@ -886,12 +942,12 @@
               "ev-agb-fb-ecotox-ing-mvt-natron",
               "ev-agb-ecotox-ing-kjernemelk"
             ],
-            "note": "Delskår 67.5/100 (rettens massevektede intensitet: 30.948365 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 67.4/100 (rettens massevektede intensitet: 30.984244 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 4.672078337219049,
-            "value": 42.04870503497145,
+            "contribution": 4.673289048177807,
+            "value": 42.059601433600264,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-watersc-ing-mvt-sukker",
@@ -902,12 +958,12 @@
               "ev-agb-fb-watersc-ing-mvt-natron",
               "ev-pn-watersc-ing-kjernemelk"
             ],
-            "note": "Delskår 42.0/100 (rettens massevektede intensitet: 11311.681716 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 42.1/100 (rettens massevektede intensitet: 11305.871352 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 16.269421800193097,
-            "value": 73.21239810086894,
+            "contribution": 16.271759673729232,
+            "value": 73.22291853178154,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-sukker",
@@ -993,10 +1049,10 @@
       "dimension": "welfare",
       "basis": "unspecified",
       "value": 84.6627115542461,
-      "confidence": 0.30673159862152577,
+      "confidence": 0.3067323170459795,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-26T17:38:50.734Z",
+      "computedAt": "2027-01-02T14:24:50.634Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 34.5 % av kaloriene og trekker skåren til 84.7/100.",
         "factors": [
@@ -1064,26 +1120,26 @@
       "subjectId": "recipe-bananbrod",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 64.36520875221039,
-      "confidence": 0.5054706859458351,
+      "value": 64.3201896239342,
+      "confidence": 0.5054389220130152,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T17:38:50.734Z",
+      "computedAt": "2027-01-02T14:24:50.634Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 44.91006124194038,
-            "value": 44.91006124194038,
+            "contribution": 44.80364222857655,
+            "value": 44.80364222857655,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "44.9/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "44.8/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 66.61746116036889,
-            "value": 66.61746116036889,
+            "contribution": 66.61975419297586,
+            "value": 66.61975419297586,
             "weight": 0.35,
             "evidenceIds": [],
             "note": "66.6/100 (environment-recipe@1.1.0), eksponent 0.35"
@@ -1121,5 +1177,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T08:36:26.976Z",
-  "updatedAt": "2026-12-29T10:36:01.339Z"
+  "updatedAt": "2027-01-02T14:33:40.397Z"
 }

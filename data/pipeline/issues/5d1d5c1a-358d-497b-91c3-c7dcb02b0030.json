@@ -1,0 +1,39 @@
+{
+  "candidateId": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
+  "issues": [
+    {
+      "id": "issue-5d1d5c1a-358d-497b-91c3-c7dcb02b0030-ill_defined_quantity-line12",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 12,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-02T14:33:34.911Z",
+      "context": {
+        "sourceLines": [
+          "1 pinch of salt (to taste)"
+        ]
+      },
+      "firstFoundAt": "2027-01-02T14:33:34.911Z"
+    },
+    {
+      "id": "issue-5d1d5c1a-358d-497b-91c3-c7dcb02b0030-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-02T14:33:34.911Z"
+    }
+  ]
+}

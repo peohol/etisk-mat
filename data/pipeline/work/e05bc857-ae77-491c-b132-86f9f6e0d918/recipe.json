@@ -55,7 +55,7 @@
   },
   "ingredients": [
     {
-      "ingredientId": "ing-brune-linser",
+      "ingredientId": "ing-gronne-linser",
       "displayQuantity": 356,
       "displayUnit": "ml",
       "canonicalQuantity": 356,
@@ -63,8 +63,9 @@
       "optional": false,
       "condition": "tørket",
       "sourceLines": [
-        "1½ cups dried lentils, picked through"
-      ]
+        "356 ml grønne linser, tørket"
+      ],
+      "confirmedIngredientId": "ing-gronne-linser"
     },
     {
       "ingredientId": "ing-mvt-vann",
@@ -79,19 +80,20 @@
         "3–4 cups water or vegetable stock"
       ],
       "cookingWater": {
-        "use": "poured_off"
+        "use": "unclear"
       }
     },
     {
       "ingredientId": "ing-hvitlokssalt",
       "displayQuantity": 1,
-      "displayUnit": "ss",
-      "canonicalQuantity": 15,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
       "canonicalUnit": "ml",
       "optional": false,
       "sourceLines": [
-        "1 tbsp garlic salt"
-      ]
+        "1 ts hvitløkssalt"
+      ],
+      "confirmedIngredientId": "ing-hvitlokssalt"
     },
     {
       "ingredientId": "ing-mvt-smor",
@@ -231,6 +233,42 @@
       "gramPerServing": 80
     }
   ],
+  "adaptation": {
+    "sourceTitle": "Lentil Burgers",
+    "changes": [
+      {
+        "sourceLines": [
+          "1½ cups dried lentils, picked through"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-gronne-linser",
+            "name": "grønne linser",
+            "quantity": 356,
+            "unit": "ml",
+            "condition": "tørket"
+          }
+        ],
+        "reason": "Kilden sier bare «lentils». Tørre grønne linser er lettere å få tak i enn brune og brukes på samme måte. De må kokes helt møre, ellers holder ikke burgerne sammen."
+      },
+      {
+        "sourceLines": [
+          "1 tbsp garlic salt"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-hvitlokssalt",
+            "name": "hvitløkssalt",
+            "quantity": 1,
+            "unit": "ts"
+          }
+        ],
+        "reason": "Hvitløkssalt er for det meste salt, og 1 ss gir svært salte burgere. Smak heller til med mer."
+      }
+    ]
+  },
   "equipment": [
     "målebeger",
     "stor kjele",
@@ -247,31 +285,19 @@
     "matpapir",
     "stekespade"
   ],
-  "preparationSteps": [
-    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
-    "Skjær gulroten og stangsellerien i små terninger."
-  ],
-  "cookingSteps": [
-    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem etter anvisningen på pakken, vanligvis 30–45 minutter.",
-    "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
-    "Stek gulroten og stangsellerien i smøret og olivenoljen på middels varme til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
-    "Bland linsene med grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
-    "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
-    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
-    "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
-    "Server burgerne i hamburgerbrød eller uten brød."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.",
-    "Skjær gulroten og stangsellerien i små terninger.",
-    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem etter anvisningen på pakken, vanligvis 30–45 minutter.",
+    "Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges, og hvor lenge de skal koke.",
+    "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter. De skal være helt møre og lette å mose.",
+    "Skjær gulroten og stangsellerien i små terninger mens linsene koker.",
+    "Smelt smøret sammen med olivenoljen i en stor stekepanne på middels varme. Stek gulroten og stangsellerien til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
     "Hell linsene i en finmasket sil, og la dem renne av seg og bli kalde.",
-    "Stek gulroten og stangsellerien i smøret og olivenoljen på middels varme til de er myke, i omtrent 10 minutter. Rør inn den tørkede løken og persillen mot slutten.",
-    "Bland linsene med grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
-    "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
-    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og la dem stå i kjøleskapet i minst 60 minutter.",
-    "Stek burgerne i en stor panne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
-    "Server burgerne i hamburgerbrød eller uten brød."
+    "Bland linsene, grønnsakene, hvitløkssaltet og worcestersausen i en stor bolle. Mos blandingen grovt, så noen av linsene fortsatt er hele. Smak til med salt og pepper.",
+    "Rør inn eggene og omtrent 60 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+    "Form deigen til burgere, og legg dem på en tallerken med matpapir mellom lagene. Dekk dem til, og sett dem i kjøleskapet i minst 60 minutter.",
+    "Stek burgerne i en stor stekepanne på middels til middels høy varme i 3–7 minutter på hver side, til de er gjennomvarme og har fått skorpe.",
+    "Server burgerne i hamburgerbrødene. De kan også serveres uten brød."
   ],
   "structuredSteps": [
     {
@@ -293,7 +319,7 @@
         {
           "recipeIngredientPosition": 2,
           "displayQuantity": 1,
-          "displayUnit": "ss"
+          "displayUnit": "ts"
         },
         {
           "recipeIngredientPosition": 3,
@@ -410,7 +436,7 @@
       "id": "kok",
       "order": 3,
       "kind": "cook",
-      "text": "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter.",
+      "text": "Ha linsene i en stor kjele, og hell på vann så det står minst 5 cm over dem. Kok dem som det står på pakken, vanligvis i 30–45 minutter. De skal være helt møre og lette å mose.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -600,7 +626,7 @@
       "id": "deig",
       "order": 8,
       "kind": "combine",
-      "text": "Rør inn eggene og omtrent 59 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
+      "text": "Rør inn eggene og omtrent 60 ml av brødsmulene. Ha i flere brødsmuler, litt om gangen, til deigen er fuktig, men ikke våt.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 10
@@ -1774,5 +1800,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:30:59.727Z",
-  "updatedAt": "2027-01-02T06:21:16.876Z"
+  "updatedAt": "2027-01-02T14:28:57.086Z"
 }

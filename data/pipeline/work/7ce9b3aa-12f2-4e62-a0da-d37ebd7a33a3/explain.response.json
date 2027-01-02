@@ -1,12 +1,12 @@
 {
   "subjectType": "recipe",
-  "shortText": "Retten kommer ganske godt ut på helse, dyrevelferd og etikk, og midt på treet på miljø. Tallet for dyrevelferd er svært usikkert.",
-  "technicalText": "Helse omtrent 72 av 100 (sikkerhet 63 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 51 av 100 (sikkerhet 67 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 75 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der animalske ingredienser (kalkunkjøttdeig) står for omtrent 41 % av kaloriene. Etikk omtrent 65 av 100 (sikkerhet 47 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Hvitløkspulver har ingen mengde i oppskriften og er ikke med i skårene.",
+  "shortText": "Retten kommer godt ut på helse og dyrevelferd, og middels ut på miljø og etikk. Kyllingkjøttdeigen er den eneste ingrediensen fra dyr. Tallet for dyrevelferd er usikkert.",
+  "technicalText": "Helse omtrent 70 av 100 (sikkerhet 69 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 51 av 100 (sikkerhet 67 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 72 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ingrediensene fra dyr står for omtrent 47 % av kaloriene: kyllingkjøttdeig 47 %. Etikk omtrent 63 av 100 (sikkerhet 49 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Hvitløkspulver har ingen mengde i oppskriften og er ikke med i skårene.",
   "caveats": [
     "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
-    "Skåren for dyrevelferd har lav sikkerhet.",
+    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.",
     "Mengden olje til steking er anslått, fordi kilden ikke oppgir den.",
     "Hvitløkspulver er ikke med i skårene, fordi oppskriften ikke oppgir mengde.",
-    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren."
+    "Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag."
   ]
 }
