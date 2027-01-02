@@ -2,24 +2,6 @@
   "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
   "issues": [
     {
-      "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line7",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
-      "ingredientId": "ing-mvt-peanottolje",
-      "linePosition": 7,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.428Z",
-      "context": {
-        "sourceLines": [
-          "Peanut (groundnut) oil, for frying"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.145Z"
-    },
-    {
       "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-missing_welfare-line10",
       "kind": "missing_welfare",
       "severity": "warning",
@@ -29,29 +11,13 @@
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.428Z",
+      "detectedAt": "2027-01-02T06:21:11.028Z",
       "context": {
         "sourceLines": [
           "2 tbsp honey"
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:35.145Z"
-    },
-    {
-      "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-unreviewed_portions",
-      "kind": "unreviewed_portions",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
-      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
-      "context": {
-        "problems": [
-          "not_reviewed",
-          "complete_for_missing"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.428Z"
     }
   ]
 }

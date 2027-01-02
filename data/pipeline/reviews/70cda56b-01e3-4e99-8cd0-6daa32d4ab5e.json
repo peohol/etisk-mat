@@ -10,11 +10,11 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferden for honning er lånt som en median av fire husdyr og har lav sikkerhet. Honningen står for omtrent 20 % av kaloriene. Det står i forklaringen."
+        "detail": "Dyrevelferden for honning er lånt som en median av fire husdyr og har lav sikkerhet. Honningen står for omtrent 17 % av kaloriene. Det står i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Peanøttoljen til steking har ingen mengde i kilden og er ikke med i skårene."
+        "detail": "Mengden peanøttolje (12 g) er et anslag etter regelen om 3 g fett per 100 g stekt mat. Kilden oppgir ingen mengde. Oljen er fra planter, så anslaget løfter dyrevelferden litt."
       },
       {
         "category": "skjult_usikkerhet",
@@ -29,13 +29,10 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 8)",
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.20769439584461907 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.22846383542908097 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

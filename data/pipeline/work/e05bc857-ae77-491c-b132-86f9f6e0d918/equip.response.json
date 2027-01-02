@@ -299,7 +299,7 @@
     {
       "id": "server",
       "kind": "serve",
-      "text": "Server burgerne, gjerne i hamburgerbrød.",
+      "text": "Server burgerne i hamburgerbrødene. De kan også serveres uten brød.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 14

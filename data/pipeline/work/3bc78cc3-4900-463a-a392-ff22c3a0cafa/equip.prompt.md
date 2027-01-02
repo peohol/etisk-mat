@@ -181,6 +181,11 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mangler vekt (linje 3): Kilden sier «4 sprigs of fresh thyme». Hele timiankvister trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «4 sprigs of fresh thyme». Hele timiankvister vises uten å telle etter regel 4ea97974, og koden fra PR 1141 er på main og rullet ut. Ny kjøring er riktig løsning.
+
 ## Oppskrift: Ovnsbakt kveite med sitron og timian
 Ingredienser (posisjon i klammer):
   [0] 1 filet kveite

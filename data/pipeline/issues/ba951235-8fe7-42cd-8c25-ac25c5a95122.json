@@ -2,42 +2,6 @@
   "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
   "issues": [
     {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line14",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "ingredientId": "ing-mvt-kokebanan",
-      "linePosition": 14,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.574Z",
-      "context": {
-        "sourceLines": [
-          "sautéed sliced ripe plantains"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    },
-    {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line15",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "ingredientId": "ing-mvt-svarte-bonner",
-      "linePosition": 15,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.574Z",
-      "context": {
-        "sourceLines": [
-          "black beans"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    },
-    {
       "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-missing_price-line14",
       "kind": "missing_price",
       "severity": "warning",
@@ -47,7 +11,7 @@
       "linePosition": 14,
       "explanation": "Ingrediensen på linje 15 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
       "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.574Z",
+      "detectedAt": "2027-01-02T06:21:13.770Z",
       "context": {
         "sourceLines": [
           "sautéed sliced ripe plantains"
@@ -69,7 +33,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-02T00:34:35.574Z"
+      "detectedAt": "2027-01-02T06:21:13.770Z"
     }
   ]
 }

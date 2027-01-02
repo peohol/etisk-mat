@@ -241,7 +241,7 @@
         "id": "stek-lok",
         "order": 6,
         "kind": "cook",
-        "text": "Varm litt peanøttolje i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Legg dem på et rent fat, og hold dem varme.",
+        "text": "Varm peanøttoljen i en wok eller stor stekepanne på middels høy varme. Stek løken og hvitløken under omrøring til hvitløken er gyllen. Legg dem på et rent fat, og hold dem varme.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 7

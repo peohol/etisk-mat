@@ -1,6 +1,6 @@
 {
   "id": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Beef_Stir-Fry",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:beef_stir-fry",
@@ -21,8 +21,12 @@
     "61b3b1ec-0143-4833-821d-f4a84ea60395",
     "run-1798849990242-a9e4d250-dc28-44a9-a5b5-db69e7820760",
     "run-1798850040133-27826971-d635-430d-a660-668efb591b29",
-    "run-1798850075425-0e3ddb78-6aa5-48e3-adc4-527717e38a55"
+    "run-1798850075425-0e3ddb78-6aa5-48e3-adc4-527717e38a55",
+    "dd28b1d1-eb8f-47bf-982b-44a92f7004a1",
+    "run-1798870798133-e14afcb4-1f83-4daf-bb03-817b7ee75a38",
+    "run-1798870839822-b7776a3a-a56a-4ba5-9330-537fd4fb318a",
+    "run-1798870871026-d26e329c-adfd-4c4f-8004-b4c6141c86f3"
   ],
   "discoveredAt": "2027-01-01T21:27:55.667Z",
-  "statusChangedAt": "2027-01-02T00:34:35.743Z"
+  "statusChangedAt": "2027-01-02T06:21:11.290Z"
 }

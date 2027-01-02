@@ -2,18 +2,18 @@
   "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
   "instructions": [
     {
-      "issueId": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line2",
-      "action": "accept_unspecified",
-      "instruction": "Kilden sier «Freshly-ground black pepper» uten mengde, og kjøttet krydres med salt og pepper i stegene (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden oppgir ingen mengde pepper, heller ikke i stegene, der kjøttet drysses med salt og pepper. Følger regel 6b54d4c1 og 1170f1de.",
-      "context": "Uklar/uspesifisert mengde (linje 3)",
-      "recordedAt": "2027-01-02T00:08:18.94+00:00"
+      "issueId": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line7",
+      "action": "set_quantity",
+      "instruction": "Kilden sier bare «for frying», og stegene oppgir ingen mengde. Regel 94253fe7 (Peder 2.1.2027): 3 g fett per 100 g mat i panne. I oljen ligger kjøttet, løken, hvitløken, chilien, gulroten og vårløken. Soyasaus, honning og riseddik er saus og er ikke med. Sesamfrøene strøs på til slutt. Ikke annet fett i retten. Kontroll: Regelen stemmer med Peders svar på kortet 2.1.2027 kl. 04:48 UTC. Kilden sier bare «for frying» og smører woken lett. Kjøtt, løk, hvitløk, chili, gulrot og vårløk stekes i den, til sammen 391 g. Soyasaus, honning og eddik er saus, og sesamfrø strøs på til slutt. Ikke annet fett. 391 × 3 % / 0,99 = 12 g.",
+      "context": "Uklar/uspesifisert mengde (linje 8)",
+      "recordedAt": "2027-01-02T04:51:08.302+00:00"
     },
     {
-      "issueId": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line1",
-      "action": "accept_unspecified",
-      "instruction": "Kilden sier «Salt, to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «Salt, to taste», og stegene oppgir heller ingen mengde. Følger regel 6b54d4c1.",
-      "context": "Uklar/uspesifisert mengde (linje 2)",
-      "recordedAt": "2027-01-02T00:08:17.089+00:00"
+      "issueId": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden oppgir 2 porsjoner, og 402 kcal og 200–225 g per person er vanlig for en hovedrett som trenger tilbehør. Kilden sier «perfect for serving over rice or noodles», så ris er standard og pasta (nudler) alternativ. Retten har 83 g grønnsaker per person (løk 80, gulrot 40, vårløk 23,6, chili 14, hvitløk 8,25 g / 2), over 75 g, så ingen grønnsak anbefales. Rettet etter kontroll. Kontroll: 2 porsjoner er kildens tall og gir 402 kcal og 200–225 g per person, vanlig for en hovedrett som trenger tilbehør. Ris og pasta (nudler) er foreslått i kilden. Retten har 83 g grønnsaker per person, så ingen grønnsak skal anbefales. Forrige funn er rettet.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T05:25:35.95+00:00"
     }
   ]
 }

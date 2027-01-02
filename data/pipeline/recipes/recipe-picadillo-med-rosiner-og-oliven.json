@@ -188,25 +188,33 @@
       },
       {
         "ingredientId": "ing-mvt-kokebanan",
-        "unspecifiedQuantity": true,
-        "note": "til servering, moden",
+        "displayQuantity": 350,
+        "displayUnit": "g",
+        "canonicalQuantity": 350,
+        "canonicalUnit": "g",
+        "note": "anslått mengde (kilden oppgir ingen), en halv grønnsaksporsjon per person; til servering, moden; porsjonen er fra Helsedirektoratet",
         "optional": false,
         "form": "i skiver",
         "condition": "stekt",
         "isGarnish": true,
         "sourceLines": [
           "sautéed sliced ripe plantains"
-        ]
+        ],
+        "gramPerServing": 50
       },
       {
         "ingredientId": "ing-mvt-svarte-bonner",
-        "unspecifiedQuantity": true,
-        "note": "til servering",
+        "displayQuantity": 350,
+        "displayUnit": "g",
+        "canonicalQuantity": 350,
+        "canonicalUnit": "g",
+        "note": "anslått mengde (kilden oppgir ingen), en halv grønnsaksporsjon per person; til servering; porsjonen er fra Helsedirektoratet",
         "optional": false,
         "isGarnish": true,
         "sourceLines": [
           "black beans"
-        ]
+        ],
+        "gramPerServing": 50
       }
     ],
     "equipment": [
@@ -224,6 +232,7 @@
       "måleskjeer",
       "lokk til kjelen",
       "liten kjele",
+      "dørslag",
       "skje",
       "stekepanne",
       "serveringsskje"
@@ -354,6 +363,7 @@
           "måleskjeer",
           "lokk til kjelen",
           "liten kjele",
+          "dørslag",
           "skje",
           "stekepanne",
           "serveringsskje"
@@ -634,7 +644,7 @@
         "id": "tilbehor",
         "order": 10,
         "kind": "prep",
-        "text": "Skrell kokebananen, og skjær den i skiver. Ha de svarte bønnene i en liten kjele.",
+        "text": "Skrell kokebananen, og skjær den i skiver. Hell væsken av de svarte bønnene i et dørslag, og ha bønnene i en liten kjele.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 14
@@ -646,7 +656,8 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
-          "liten kjele"
+          "liten kjele",
+          "dørslag"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -809,7 +820,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:03.966Z",
-    "updatedAt": "2027-01-02T00:34:00.139Z"
+    "updatedAt": "2027-01-02T06:20:39.876Z"
   },
   "sourceIngredientLines": [
     "2 pounds ground beef",

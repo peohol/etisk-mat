@@ -255,7 +255,7 @@
     {
       "id": "tilbehor",
       "kind": "prep",
-      "text": "Skrell kokebananen, og skjær den i skiver. Ha de svarte bønnene i en liten kjele.",
+      "text": "Skrell kokebananen, og skjær den i skiver. Hell væsken av de svarte bønnene i et dørslag, og ha bønnene i en liten kjele.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 14
@@ -267,7 +267,8 @@
       "equipment": [
         "kniv",
         "skjærefjøl",
-        "liten kjele"
+        "liten kjele",
+        "dørslag"
       ],
       "dependsOn": [],
       "flow": {
