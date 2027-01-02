@@ -158,30 +158,30 @@ Snittet av miljøskåren i hver gruppe av referanseretter.
 
 ## Retter som endres mest
 
-Fra dagens metode til forslaget. Ti opp og ti ned.
+Fra appen i dag til forslaget med rettede data. Ti opp og ti ned.
 
 | Rett | A | Forslaget | Endring |
 | --- | --- | --- | --- |
-| Majones som tilbehør | 67 | 79 | +12,1 |
-| Karamellsaus | 61 | 68 | +6,6 |
+| Majones som tilbehør | 67 | 76 | +9,6 |
 | Pasta med pesto | 53 | 59 | +6,4 |
 | Kokt pasta | 69 | 75 | +6,1 |
 | To brødskiver med peanøttsmør | 65 | 71 | +6,0 |
 | En neve nøtter | 57 | 62 | +5,9 |
+| Karamellsaus | 61 | 66 | +4,7 |
 | Bruschetta | 67 | 71 | +3,9 |
 | Kokt ris | 58 | 62 | +3,8 |
 | Brød uten pålegg | 69 | 73 | +3,2 |
-| Sukkerkake | 61 | 64 | +3,1 |
-| Sursøt fiskeform med paprika og tomat | 69 | 61 | −7,9 |
-| Kylling med safranris, paprika og erter | 59 | 51 | −8,2 |
-| Kylling i folie med appelsin, spinat og cherrytomater | 54 | 46 | −8,3 |
-| Svinekjøtt med poteter og kål | 54 | 45 | −8,6 |
-| Salsa | 78 | 69 | −8,8 |
+| Falafel | 66 | 68 | +2,9 |
+| Svinekjøtt med poteter og kål | 54 | 45 | −8,7 |
+| Sursøt fiskeform med paprika og tomat | 69 | 60 | −8,8 |
+| Salsa | 78 | 69 | −8,9 |
 | Lapskaus med svin | 62 | 52 | −9,2 |
 | Middagssalat med kylling | 58 | 48 | −9,4 |
-| Pico de gallo | 77 | 67 | −9,8 |
+| Pico de gallo | 77 | 67 | −9,9 |
+| Ovnsbakt kveite med sitron og timian | 68 | 58 | −10,3 |
 | Italiensk kyllinggryte med tomat og sopp | 55 | 45 | −10,5 |
-| Fiskesuppe med røkt laks og potet | 66 | 55 | −10,5 |
+| Kylling med safranris, paprika og erter | 59 | 45 | −13,6 |
+| Fiskesuppe med røkt laks og potet | 66 | 49 | −16,7 |
 
 ## Omregningen til poeng
 
@@ -291,51 +291,50 @@ Kunnskaps overslag for melk, ost, egg, kjøtt og laks ([norske-data.md](norske-d
 
 ## Følger for resten av appen
 
-Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter og nivågrenser er som i dag. Retter som mangler en skår, er ikke med.
+Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter og nivågrenser er som i dag. Retter som mangler en skår, er ikke med. De nye metodene er regnet med rettede data, fordi dataene rettes samtidig.
 
-| Metode | Miljø: lav / middels / god | Typisk endring i miljø | Over 5 poeng | Etikk: lav / middels / god | Etikk, endring | Etikk, samme rekkefølge | Miljø under 15 | Like topp ti, «Mest for pengene» | Ny verdi i menyforslag | Ny verdi i menyforslag, miljø først |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A, dagens omregning | 4 / 28 / 34 | 0,0 | 0 av 66 | 0 / 16 / 50 | 0,0 | 1,00 | 0 | 10 av 10 | 0 av 40 | 0 av 37 |
-| A, ny omregning | 5 / 37 / 24 | 2,3 | 3 av 66 | 0 / 19 / 47 | −2,5 til +0,5 | 1,00 | 0 | 10 av 10 | 7 av 40 | 7 av 37 |
-| Forslaget (halvt vekt, halvt energi) | 5 / 36 / 25 | 4,0 | 22 av 66 | 0 / 19 / 47 | −4,0 til +1,6 | 0,98 | 0 | 9 av 10 | 9 av 40 | 15 av 37 |
+| Metode | Miljø: lav / middels / god | Typisk endring i miljø | Miljø, endring | Over 5 poeng | Etikk: lav / middels / god | Etikk, endring | Etikk, samme rekkefølge | Miljø under 15 | Like topp ti, «Mest for pengene» | Ny verdi i menyforslag | Ny verdi i menyforslag, miljø først |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A, dagens omregning | 4 / 28 / 34 | 0,0 | 0,0 | 0 av 66 | 0 / 16 / 50 | 0,0 | 1,00 | 0 | 10 av 10 | 0 av 40 | 0 av 37 |
+| Kilo, ny omregning, rettede data | 5 / 37 / 24 | 2,7 | −11,9 til +1,9 | 5 av 66 | 0 / 20 / 46 | −5,1 til +0,8 | 0,99 | 0 | 9 av 10 | 10 av 40 | 10 av 37 |
+| Mengde mat, rettede data | 5 / 38 / 23 | 4,0 | −13,6 til +3,9 | 27 av 66 | 0 / 19 / 47 | −5,9 til +1,6 | 0,98 | 0 | 9 av 10 | 9 av 40 | 14 av 37 |
 
 **Ti øverste hovedretter, «Mest for pengene»**
 
-| Plass | A, dagens omregning | A, ny omregning | Forslaget (halvt vekt, halvt energi) |
+| Plass | A, dagens omregning | Kilo, ny omregning, rettede data | Mengde mat, rettede data |
 | --- | --- | --- | --- |
-| 1 | Koshary med ris, linser, makaroni og tomatsaus | Rød linsesuppe | Rød linsesuppe |
-| 2 | Linser og brun ris med spisskummen | Koshary med ris, linser, makaroni og tomatsaus | Koshary med ris, linser, makaroni og tomatsaus |
-| 3 | Ris med svarte bønner, tomat og chili | Ris med svarte bønner, tomat og chili | Linser og brun ris med spisskummen |
-| 4 | Rød linsesuppe | Linser og brun ris med spisskummen | Karrigryte med potet og kikerter |
+| 1 | Koshary med ris, linser, makaroni og tomatsaus | Ris med svarte bønner, tomat og chili | Rød linsesuppe |
+| 2 | Linser og brun ris med spisskummen | Rød linsesuppe | Koshary med ris, linser, makaroni og tomatsaus |
+| 3 | Ris med svarte bønner, tomat og chili | Koshary med ris, linser, makaroni og tomatsaus | Linser og brun ris med spisskummen |
+| 4 | Rød linsesuppe | Linser og brun ris med spisskummen | Ris med svarte bønner, tomat og chili |
 | 5 | Bønnegryte med paprika og ris | Karrigryte med potet og kikerter | Bønnegryte med paprika og ris |
 | 6 | Dal med løk og gurkemeie | Bønnegryte med paprika og ris | Dal med løk og gurkemeie |
-| 7 | Karrigryte med potet og kikerter | Dal med løk og gurkemeie | Falafel |
-| 8 | Linsesuppe med bygg og tomat | Linsesuppe med bygg og tomat | Linsesuppe med bygg og tomat |
-| 9 | Falafel | Falafel | Ris med svarte bønner, tomat og chili |
-| 10 | Kikertgryte med squash og peanøttsmør | Kikertgryte med squash og peanøttsmør | Pasta med svarte bønner, mais og tacokrydder |
+| 7 | Karrigryte med potet og kikerter | Dal med løk og gurkemeie | Karrigryte med potet og kikerter |
+| 8 | Linsesuppe med bygg og tomat | Linsesuppe med bygg og tomat | Falafel |
+| 9 | Falafel | Falafel | Linsesuppe med bygg og tomat |
+| 10 | Kikertgryte med squash og peanøttsmør | Pasta med svarte bønner, mais og tacokrydder | Pasta med svarte bønner, mais og tacokrydder |
 
 **Hovedretter som får ny verdi i menyforslagene når miljø settes først**
 
 Regnet med appens egen regel, der pris teller 20 % og verdien går i trinn på 5. Retter uten pris eller med en foreløpig skår får ingen verdi.
 
-| Rett | A, dagens omregning | A, ny omregning | Forslaget (halvt vekt, halvt energi) |
+| Rett | A, dagens omregning | Kilo, ny omregning, rettede data | Mengde mat, rettede data |
 | --- | --- | --- | --- |
 | Amerikanske pannekaker | 75 | 70 | 70 |
 | Auberginepanne med kikerter og brokkoli | 80 | 75 | 75 |
+| Fiskesuppe med røkt laks og potet | 70 | 70 | 65 |
 | Frikadeller av kalv og svin | 55 | 55 | 50 |
 | Frittata med asparges | 65 | 60 | 60 |
 | Italiensk kyllinggryte med tomat og sopp | 55 | 50 | 50 |
-| Kikertgryte med potet, safran og røkt paprika | 80 | 80 | 75 |
+| Kikertgryte med potet, safran og røkt paprika | 80 | 75 | 75 |
 | Kikertgryte med squash og peanøttsmør | 80 | 80 | 75 |
 | Kikertomelett med gurkemeie | 75 | 75 | 70 |
 | Kylling i folie med appelsin, spinat og cherrytomater | 55 | 55 | 50 |
-| Kylling med safranris, paprika og erter | 60 | 60 | 55 |
+| Kylling med safranris, paprika og erter | 60 | 55 | 55 |
 | Lasagne | 60 | 55 | 55 |
 | Ovnsbakt kylling med paprika og fløte | 50 | 50 | 45 |
-| Ovnsbakt torsk med kokos, ingefær og mynte | 65 | 65 | 60 |
+| Ovnsbakt torsk med kokos, ingefær og mynte | 65 | 60 | 60 |
 | Pasta med spinat og pekannøtter | 70 | 65 | 70 |
-| Pasta med svarte bønner, mais og tacokrydder | 80 | 80 | 75 |
-| Ris med svarte bønner, tomat og chili | 80 | 80 | 75 |
 | Ris med tofu, mandler og cashewnøtter | 70 | 65 | 70 |
 
 ## Alle rettene

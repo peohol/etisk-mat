@@ -475,7 +475,7 @@ function consequences(study: Study, before: Named, after: readonly Named[]): str
     return `${top(dishes, of).filter((title) => own.has(title)).length} av ${TOP}`;
   };
   const changeOf = (dishes: readonly AppDish[]) =>
-    dishes.map(({ environment }, i) => Math.abs(environment - first[i]!.environment));
+    dishes.map(({ environment }, i) => environment - first[i]!.environment);
   const mainDishes = named.map(({ dishes }) =>
     dishes.filter(({ dish }) => dish.mainDish && dish.onSite),
   );
@@ -489,6 +489,7 @@ function consequences(study: Study, before: Named, after: readonly Named[]): str
       "Metode",
       "Miljø: lav / middels / god",
       "Typisk endring i miljø",
+      "Miljø, endring",
       "Over 5 poeng",
       "Etikk: lav / middels / god",
       "Etikk, endring",
@@ -501,8 +502,9 @@ function consequences(study: Study, before: Named, after: readonly Named[]): str
     named.map(({ name, dishes }, index) => [
       name,
       levels(dishes.map(({ environment }) => environment)),
-      number(median(changeOf(dishes))),
-      `${changeOf(dishes).filter((value) => value > 5).length} av ${dishes.length}`,
+      number(median(changeOf(dishes).map(Math.abs))),
+      range(changeOf(dishes)),
+      `${changeOf(dishes).filter((value) => Math.abs(value) > 5).length} av ${dishes.length}`,
       levels(dishes.map(({ ethics }) => ethics)),
       range(dishes.map(({ ethics }, i) => ethics - first[i]!.ethics)),
       number(
@@ -570,6 +572,10 @@ export function studyReport(
   const variants = dataVariants(basis, spread, agribalyse, norwegian);
   const variant = (name: string) => variants.find(({ label }) => label === name)!;
   const corrected = createStudy(variant(CORRECTED).basis, referenceDishes, study.references);
+  const correctedMethods = CONTENDERS.map(({ name, method }) => ({
+    name: `${name}, rettede data`,
+    method: method(corrected),
+  }));
   return `${[
     "# Simulering av miljøskåren",
     `Laget av \`pnpm miljo:utred simuler\`, ikke rediger for hånd. Grunnlag: ${basis.dishes.length} retter og ${basis.meals.length} måltider frosset ${basis.frozenAt} (commit \`${basis.commit}\`), og ${referenceDishes.length} referanseretter. Planen og kravene står i [plan.md](plan.md), tolkningen i [README.md](README.md).`,
@@ -616,8 +622,8 @@ export function studyReport(
     "Snittet av miljøskåren i hver gruppe av referanseretter.",
     groupTable(study, shortlist),
     "## Retter som endres mest",
-    "Fra dagens metode til forslaget. Ti opp og ti ned.",
-    movers(study, current.method, proposal.method),
+    "Fra appen i dag til forslaget med rettede data. Ti opp og ti ned.",
+    movers(study, current.method, AMOUNT.method(corrected)),
     "## Omregningen til poeng",
     "«Del av forskjellene» er hvor mye av forskjellene i miljøskår mellom rettene hver delskår står for. Den bør ligne den vedtatte vekten.",
     worldAverage(study, spread),
@@ -637,8 +643,8 @@ export function studyReport(
     "Kunnskaps overslag for melk, ost, egg, kjøtt og laks ([norske-data.md](norske-data.md)). De er ikke kontrollert mot originalene. Rettene der de betyr mest:",
     norwegianDishes(study, variant(NORWEGIAN_CLIMATE)),
     "## Følger for resten av appen",
-    "Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter og nivågrenser er som i dag. Retter som mangler en skår, er ikke med.",
-    consequences(study, current, [calibrated, proposal]),
+    "Hovedretter regnes med tilbehør, som i appen. Helse, dyrevelferd, pris, vekter og nivågrenser er som i dag. Retter som mangler en skår, er ikke med. De nye metodene er regnet med rettede data, fordi dataene rettes samtidig.",
+    consequences(study, current, correctedMethods),
     "## Alle rettene",
     table(
       [

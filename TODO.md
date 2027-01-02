@@ -501,7 +501,7 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   standardtilbehør for hver del av måltidet og flere godkjente alternativer, og de tolv rettene som trenger det, har fått tilbehør. «Mest for pengene» og «Foreslå middager» sammenligner hele måltider. Tilbehøret vises i kalenderen, handlelista og matlagingen, og kan
   byttes eller fjernes der. Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
 - Revisjon av miljøskåringen ([#1146](https://github.com/peohol/etisk-mat/issues/1146)): [rapport og
-  anbefaling](docs/scoring/miljorevisjon/README.md) levert. Gjenstår: Peders svar på de seks spørsmålene der. Formel, vekter og sammenligningsgrunnlag endres ikke før
+  anbefaling](docs/scoring/miljorevisjon/README.md) levert. Gjenstår: Peders svar på spørsmålene i del 8. Formel, vekter og sammenligningsgrunnlag endres ikke før
   han har svart.
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager

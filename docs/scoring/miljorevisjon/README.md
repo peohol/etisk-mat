@@ -186,7 +186,7 @@ har laget norske overslag for klima, med importert fôr regnet med ([norske-data
 | Høyest i spennet | +5,0 (ovnsbakt laks) | +4,4 (ovnsbakt laks) |
 | Moderat avskogingsrisiko for storfe | +1,5 (wokket biff) | +1,5 (wokket biff) |
 
-- **De fleste rettene endres ikke,** og rekkefølgen er nesten lik. Osteomeletten går fra 29 til 34 i dag, og fra 30 til 34 med
+- **Omtrent halvparten av rettene endres ikke,** og rekkefølgen er nesten lik. Osteomeletten går fra 29 til 34 i dag, og fra 30 til 34 med
   mengde mat.
 - **Vi kan ikke si at norsk storfe eller lam er bedre enn appens tall.** Spennene ligger rundt dem.
 - **Noe av fordelen for kylling og svin kan skyldes at soyaen er regnet som avskogingsfri.** Arealbruksendring fra soya er 42 % av
@@ -206,23 +206,26 @@ vann alene gir en typisk rett 2 poeng mer, og median for alt gir 7.
 
 ## 6. Hva betyr anbefalingen for appen?
 
+De nye kolonnene er regnet med rettede data, fordi dataene rettes samtidig (del 9).
+
 | | I dag | Kilo, ny målestokk | Mengde mat |
 |---|---:|---:|---:|
-| Miljø: lav / middels / god | 4 / 28 / 34 | 5 / 37 / 24 | 5 / 36 / 25 |
-| Typisk endring i miljøskår | | 2 poeng | 4 poeng |
-| Retter som endres over 5 poeng | | 3 av 66 | 22 av 66 |
-| Etikk: lav / middels / god | 0 / 16 / 50 | 0 / 19 / 47 | 0 / 19 / 47 |
-| Etikkskåren endres | | −2,5 til +0,5 | −4,0 til +1,6 |
-| Like retter i topp ti, «Mest for pengene» | | 10 | 9 |
-| Hovedretter med ny verdi i menyforslagene | | 7 av 40 | 9 av 40 |
-| Hovedretter med ny verdi når miljø settes først | | 7 av 37 | 15 av 37 |
+| Miljø: lav / middels / god | 4 / 28 / 34 | 5 / 37 / 24 | 5 / 38 / 23 |
+| Typisk endring i miljøskår | | 3 poeng | 4 poeng |
+| Retter som endres over 5 poeng | | 5 av 66 | 27 av 66 |
+| Miljøskåren endres | | −11,9 til +1,9 | −13,6 til +3,9 |
+| Etikk: lav / middels / god | 0 / 16 / 50 | 0 / 20 / 46 | 0 / 19 / 47 |
+| Etikkskåren endres | | −5,1 til +0,8 | −5,9 til +1,6 |
+| Like retter i topp ti, «Mest for pengene» | | 9 | 9 |
+| Hovedretter med ny verdi i menyforslagene | | 10 av 40 | 9 av 40 |
+| Hovedretter med ny verdi når miljø settes først | | 10 av 37 | 14 av 37 |
 
-Færre retter får «God» fordi målestokken er ny, ikke fordi grunnlaget er mengde mat. Tabellen bruker dagens data.
+Færre retter får «God» fordi målestokken er ny, ikke fordi grunnlaget er mengde mat. Menyforslagene regner i trinn på 5, og ingen rett
+flytter seg mer enn ett trinn.
 
-Menyforslagene regner i trinn på 5. Ingen rett flytter seg mer enn ett trinn.
-
-**Ned med mengde mat:** vannrike retter med fisk, kylling og svin, som italiensk kyllinggryte (55 → 45) og fiskesuppe med røkt laks (66 → 55).
-**Opp:** tørr og mettende plantemat, som bruschetta (67 → 71) og pasta med pesto (53 → 59). Sukkerkake går også litt opp (61 → 64).
+**Mest ned med mengde mat:** retter med kraft, og vannrike retter med fisk og kylling. Kylling med safranris går fra 59 til 45,
+fiskesuppe med røkt laks fra 67 til 56 og italiensk kyllinggryte fra 55 til 46.
+**Litt opp:** tørr og mettende plantemat, som bruschetta (67 → 71) og falafel (66 → 68).
 
 ## 7. Forklaringer i appen
 
@@ -241,18 +244,17 @@ Navnet, setningen om bidrag og raden for vann avhenger ikke av metodevalget og k
 
 ## 8. Spørsmål til Peder
 
-Legges fram etter uavhengig kontroll.
-
 | Spørsmål | Anbefaling | Hvis ja | Hvis nei |
 |---|---|---|---|
-| **1. Skal 50 poeng bety «som verdens gjennomsnittsmat» for hver del?** | Ja. Godt begrunnet | Delene blir like strenge, og vann når ikke null. Rekkefølgen blir nesten den samme. Omtrent ti færre retter får «God» | Mer ost koster fortsatt ingenting i vanndelen |
-| **2. Skal maten måles mot like mye mat i stedet for per kilo?** | Ja, men det er et skjønn | Hermetikk og poteter gir mindre utslag, og skåren er jevnere god. Sukker og olje lønner seg mer, og den er vanskeligere å forklare | Vi beholder kilo med ny målestokk. Det er også et godt valg |
-| **3. Hvilket tall skal gjelde når en vare kan komme fra flere steder?** | Snittet av det som selges i Norge, ikke det verste | Norske tall får virkning. Laks, kylling, svin, egg og ost får litt bedre skår | Norske tall får ingen virkning, og vi beholder i praksis verdenssnittet |
-| **4. Kan den norske LCA-databasen og HESTIA bli godkjente kilder?** | Ja, begge. De er gratis | Lisensen for den norske databasen avklares først, og tallene kontrolleres mot originalene. Peder må da åpne noen nettsteder i nettverksinnstillingene | Vi beholder verdenssnittet. Da har spørsmål 3 liten betydning |
-| **5. Skal avskogingsrisikoen for storfe følge land og fôr?** | Ja. Godt støttet av kilden vi alt bruker | Norsk storfe går fra høy til moderat risiko: omtrent 3 poeng for varen, høyst 1,5 for en rett | Norsk storfe regnes fortsatt som om det kom fra områder med mye avskoging |
+| **1. Skal 50 poeng bety «som gjennomsnittsmat i verden»?** Det gjelder klima, areal, vann, forurensning og giftstoffer, ikke avskoging | Ja, godt begrunnet | Poengene betyr det samme for alle fem. Rekkefølgen på rettene blir nesten lik. Omtrent ti færre retter får «God» | Skåren er fortsatt strengere for vann enn for forurensning. Ost, nøtter og olivenolje får fortsatt 0 for vann, uansett hvor langt over grensen de er |
+| **2. Skal vi sammenligne like mye mat, målt halvt i vekt og halvt i kalorier, i stedet for per kilo?** Forutsetter ja på 1 | Ja, men det er et skjønn | Vannrik mat, som poteter og hermetiske bønner, får mindre fordel av å veie mye. Til gjengjeld lønner sukker og olje seg litt mer, og skåren er vanskeligere å forklare. 27 av 66 retter endres over 5 poeng | Vi beholder kilo. Det er også et godt valg, og bare 5 retter endres over 5 poeng |
+| **3. Når en vare kan komme fra flere land, skal vi bruke snittet av det som selges i Norge?** | Ja, ikke det dårligste tallet | Laks, kylling, svin, egg og ost kan få litt bedre skår, høyst omtrent 5 poeng for en rett. Det krever også ja på 4a | Norske tall får ingen virkning |
+| **4a. Kan vi bruke den norske databasen over matens miljøavtrykk (Universitetet i Oslo m.fl.)?** | Ja, hvis lisensen tillater det | Gratis. Lisensen er bare bekreftet for artikkelen om databasen og avklares først. Alle tall kontrolleres mot originalen før de brukes. Du må da åpne noen nettsteder, og får oppskrift på det | Vi beholder verdenssnittet for kjøtt, melk, egg og laks |
+| **4b. Kan vi bruke HESTIA, en åpen database over miljøavtrykket til planter fra mange land?** | Ja | Gratis, med åpen lisens. Importert frukt, grønt og ris kan få tall for riktig land. Noen tall er åpenbart feil, så hvert tall kontrolleres | Vi beholder verdenssnittet for importert plantemat |
+| **5. Skal avskogingsrisikoen for storfe følge land og fôr?** | Ja. Godt støttet av kilden vi alt bruker | Norsk storfe går fra høy til moderat risiko: omtrent 3 poeng for varen, høyst 1,5 for en rett. Bare 3 av 66 retter endres. Storfe fra land med mye avskoging får fortsatt høy risiko | Norsk storfe regnes fortsatt som om det kom fra områder med mye avskoging |
 | **6. Skal lam følge samme regel?** | Ja, men merket som skjønn. Kilden har ingen tall for lam | Omtrent 3 poeng for varen. Ingen av rettene har lam i dag | Lam blir stående på høy risiko, som også er skjønn |
 
-Spørsmål 2 forutsetter ja på 1. Spørsmål 3 og 4 hører sammen. 5 og 6 kan besvares for seg.
+Spørsmål 2 forutsetter ja på 1. Spørsmål 3 og 4a hører sammen. 4b, 5 og 6 kan besvares for seg.
 
 ## 9. Hvis svaret på spørsmål 1 er ja
 
