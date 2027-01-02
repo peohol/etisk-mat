@@ -6,11 +6,13 @@ import {
 } from "@etisk-mat/domain";
 import { createSupabaseServerClient } from "@etisk-mat/repository";
 import type { CliResult } from "./pipelineCli";
+import { applyAdaptation } from "./adaptations";
 import {
   clearDownstreamResponses,
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
+  loadAdaptations,
   resetWorkCopyFromRecipe,
 } from "./fileStores";
 import { rewriteOrderedSteps } from "./orderedSteps";
@@ -151,21 +153,42 @@ export async function handleOrderedReruns(
   if (waiting.length + rewritten.length === 0) {
     return { ok: true, message: "Ingen bestilte oppskrifter venter på å bli kjørt på nytt." };
   }
-  if (!options.dryRun) {
-    for (const candidate of waiting) {
+  // En ny eller endret tilpasning legges inn først. Passer den ikke, står oppskriften urørt.
+  const adaptations = await loadAdaptations(baseDir);
+  const moved: string[] = [];
+  const stuck: string[] = [];
+  for (const candidate of waiting) {
+    const { id, recipeId, fingerprint } = candidate;
+    const label = `  - ${recipeId ?? id} (${id})`;
+    const adapted = await applyAdaptation(
+      baseDir,
+      candidate,
+      adaptations.get(fingerprint),
+      stores,
+      {
+        dryRun: options.dryRun,
+      },
+    );
+    if ("problems" in adapted) {
+      stuck.push(`${label}: ${adapted.problems.join(" ")}`);
+      continue;
+    }
+    moved.push(`${label}${adapted.outcome === "applied" ? ", tilpasset norske varer" : ""}`);
+    if (!options.dryRun) {
       await returnToScoring(baseDir, candidate, stores, { recalculationOnly: true });
     }
   }
   return {
     ok: true,
     message: [
-      ...(waiting.length > 0
+      ...(moved.length > 0
         ? [
-            `${options.dryRun ? "Ville kjørt" : "Kjøres"} på nytt (→ evidence_gathered): ${waiting.length}`,
-            ...waiting.map(({ id, recipeId }) => `  - ${recipeId ?? id} (${id})`),
+            `${options.dryRun ? "Ville kjørt" : "Kjøres"} på nytt (→ evidence_gathered): ${moved.length}`,
+            ...moved,
             ...(options.dryRun ? [] : ["  Neste: skåring → forklaring → utstyr → review."]),
           ]
         : []),
+      ...(stuck.length > 0 ? [`Tilpasningen må rettes først: ${stuck.length}`, ...stuck] : []),
       ...rewritten,
     ].join("\n"),
   };

@@ -108,6 +108,8 @@ export * from "./stepQuantities";
 export * from "./recipeStepContainers";
 export * from "./recipeStepEditing";
 export * from "./stepDraft";
+export * from "./recipeAdaptation";
+export * from "./adaptRecipe";
 export * from "./ownRecipeText";
 export * from "./generatedSteps";
 export * from "./stepWorkflow";

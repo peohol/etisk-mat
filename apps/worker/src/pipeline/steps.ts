@@ -8,6 +8,11 @@ import {
   fractionText,
   practicalMeasure,
   quantityText,
+  adaptExtract,
+  adaptRecipe,
+  describeAdaptation,
+  stepTextProblems,
+  type RecipeAdaptation,
   recipeInstructionTexts,
   describeStepFlow,
   stepFlowProblems,
@@ -197,6 +202,11 @@ export interface CorpusPort {
   getRecipeIdBySlug?(slug: string): Promise<string | undefined>;
 }
 
+/** Dokumenterte tilpasninger av kilden, slått opp på kandidatens fingeravtrykk (ADR 20270102-vftf). */
+export interface AdaptationStorePort {
+  forSource(fingerprint: string): Promise<RecipeAdaptation | undefined>;
+}
+
 /** Port mot ingredienskorpuset (kanoniseringssteget, ADR 0056). */
 export interface IngredientStorePort {
   /** Eksisterende kanoniske ingredienser (plattformkorpus + tidligere pipeline-utkast). */
@@ -311,6 +321,8 @@ export interface PipelineStores {
   reviewIssues?: ReviewIssueStorePort;
   /** Lesing av kanoniseringsavgjørelser for usikker-match-deteksjon (valgfri; settes av fil-storen). */
   canonicalizations?: CanonicalizationStorePort;
+  /** Tilpasninger til norske varer. Valgfri: uten porten følges kilden som den er. */
+  adaptations?: AdaptationStorePort;
   /**
    * Lesing av redigerbare datalån fra DB (ADR 0131; valgfri). Når satt, union-es DB-lånene over
    * kode-seedet (DB vinner) i skåringen; utelatt ⇒ kun seed-registeret (uendret atferd). Filpipelinen
@@ -651,7 +663,7 @@ export async function runExtractStep(
   rawSourceContent: string,
   client: ModelClient,
   stores: PipelineStores,
-): Promise<StepResult<ExtractedRecipe>> {
+): Promise<StepResult<ExtractedRecipe> & { sourceExtract?: ExtractedRecipe }> {
   const extraction = await extractRecipe(
     { rawSourceContent, sourceUrl: candidate.sourceUrl },
     client,
@@ -699,15 +711,26 @@ export async function runExtractStep(
     );
     return { candidate: halted, run: extraction.run, outcome: "halted" };
   }
+  // Har siden en dokumentert tilpasning, er den tilpassede retten oppskriften alle de neste stegene bygger på.
+  const adaptation = await stores.adaptations?.forSource(candidate.fingerprint);
+  const adapted = adaptation
+    ? adaptSource(extraction.data, adaptation, rawSourceContent)
+    : { extract: extraction.data };
+  if ("problems" in adapted) {
+    const halted = await haltCandidate(
+      candidate,
+      `Tilpasningen passer ikke med kilden: ${adapted.problems.join(" ")}`,
+      stores,
+    );
+    return { candidate: halted, run: extraction.run, outcome: "halted" };
+  }
   // En oppskrift vi har forkastet, kommer ikke inn igjen under et annet navn eller fra en annen side. En ferdig
   // oppskrift som leses på nytt, er alt vurdert.
+  const rejectedBefore =
+    candidate.sourceRefetchedAt === undefined ? ((await stores.rejected.list?.()) ?? []) : [];
   const sameContent =
-    candidate.sourceRefetchedAt === undefined
-      ? findRejectedWithSameContent(
-          extraction.data.ingredientLines,
-          (await stores.rejected.list?.()) ?? [],
-        )
-      : undefined;
+    findRejectedWithSameContent(extraction.data.ingredientLines, rejectedBefore) ??
+    findRejectedWithSameContent(adapted.extract.ingredientLines, rejectedBefore);
   if (sameContent) {
     await stores.rejected.save(
       validateOrThrow(
@@ -746,7 +769,50 @@ export async function runExtractStep(
     },
     stores,
   );
-  return { candidate: advanced, run: extraction.run, outcome: "advanced", data: extraction.data };
+  return {
+    candidate: advanced,
+    run: extraction.run,
+    outcome: "advanced",
+    data: adapted.extract,
+    ...(adaptation ? { sourceExtract: extraction.data } : {}),
+  };
+}
+
+/** Den tilpassede uthentingen, eller alt som må rettes i tilpasningen. */
+export function adaptSource(
+  extract: ExtractedRecipe,
+  adaptation: RecipeAdaptation,
+  source: string,
+  names: readonly string[] = adaptation.changes.flatMap(({ lines }) =>
+    lines.map(({ name }) => name),
+  ),
+): { extract: ExtractedRecipe } | { problems: string[] } {
+  const { steps = [], stepsReason = "" } = adaptation;
+  const problems = stepTextProblems(steps, {
+    source,
+    extractedTexts: [...extract.steps, ...extract.ingredientLines, stepsReason],
+    names,
+  });
+  const adapted = adaptExtract(extract, adaptation);
+  return "problems" in adapted
+    ? { problems: [...adapted.problems, ...problems] }
+    : problems.length > 0
+      ? { problems }
+      : adapted;
+}
+
+/** Ingrediensene tilpasningen bruker som ikke finnes. */
+export async function unknownAdaptationIngredients(
+  { changes }: RecipeAdaptation,
+  { ingredients }: Pick<PipelineStores, "ingredients">,
+): Promise<string[]> {
+  const ids = [
+    ...new Set(changes.flatMap(({ lines }) => lines.map(({ ingredientId }) => ingredientId))),
+  ];
+  const found = await Promise.all(ids.map((id) => ingredients.getById(id)));
+  return ids
+    .filter((_id, index) => found[index] === undefined)
+    .map((id) => `${id} finnes ikke. Skriv den i newIngredients, og kjør «pnpm pipeline adapt».`);
 }
 
 /** Feilmelding agenten kan rette svaret sitt etter, eller `null` når alle kildelinjene er gjort rede for. */
@@ -922,6 +988,26 @@ export async function runStandardizeStep(
     ),
     extract,
   );
+  const adaptation = await stores.adaptations?.forSource(candidate.fingerprint);
+  const unknown = adaptation ? await unknownAdaptationIngredients(adaptation, stores) : [];
+  const adapted =
+    unknown.length > 0
+      ? { problems: unknown }
+      : adaptation
+        ? adaptRecipe(standardized, adaptation, {
+            sourceTitle: candidate.sourceTitle ?? extract.title,
+            sourceLines: extract.ingredientLines,
+            isFinished: false,
+          })
+        : { recipe: standardized };
+  if ("problems" in adapted) {
+    const halted = await haltCandidate(
+      candidate,
+      `Tilpasningen kan ikke legges inn: ${adapted.problems.join(" ")}`,
+      stores,
+    );
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
   let advanced = await advanceCandidate(
     candidate,
     "standardized",
@@ -937,7 +1023,7 @@ export async function runStandardizeStep(
     candidate: advanced,
     run: standardization.run,
     outcome: "advanced",
-    data: standardized,
+    data: validateOrThrow(Recipe, adapted.recipe, "Recipe"),
   };
 }
 
@@ -1048,6 +1134,66 @@ export function recipeCanonicalizationReferences(
 }
 
 /**
+ * Lagrer et utkast til en ny ingrediens. Slugen avledes av id-en. Masse-faktatall (tetthet/standardvekt) belegges fra
+ * start fra en godkjent kilde – Matvaretabellen primær, FAO fallback (ADR 0082/0083) – og settes bare ved et trygt
+ * kildetreff. Resten fylles i agentkøen.
+ */
+export async function saveNewIngredient(
+  {
+    id,
+    name,
+    category,
+    description,
+  }: {
+    id: string;
+    name: string | undefined;
+    category: Ingredient["category"] | undefined;
+    description?: string;
+  },
+  stores: Pick<PipelineStores, "ingredients" | "massFacts">,
+  timestamp: string,
+): Promise<void> {
+  const massFacts =
+    name === undefined ? undefined : resolveIngredientMassFacts(id, name, timestamp);
+  const { densityGramPerMl, gramPerPiece, gramPerPieceBySize, gramPerCountedUnit } =
+    massFacts ?? {};
+  const draft = validateOrThrow(
+    Ingredient,
+    {
+      id,
+      // Stor forbokstav på utkastnavn for konsistens med Matvaretabellen-importen (som er
+      // kapitalisert). KI-steget leverer ofte små forbokstaver («bakepulver»); normaliseres her.
+      canonicalName: name ? name.slice(0, 1).toUpperCase() + name.slice(1) : name,
+      slug: id.replace(/^ing-/, ""),
+      category,
+      ...(description !== undefined ? { description } : {}),
+      ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+      ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+      ...(gramPerPieceBySize !== undefined ? { gramPerPieceBySize } : {}),
+      // Delenhets-standardvekter (ADR 0123) skal også reise med utkastet, ellers lagres bevis/
+      // provenance for «1 fedd = 3 g» mens selve verdien droppes – og masse-/visningslaget finner
+      // den ikke for pipeline-opprettede ingredienser (Codex P2).
+      ...(gramPerCountedUnit !== undefined ? { gramPerCountedUnit } : {}),
+      evidenceIds: [],
+      status: "draft",
+      isExampleData: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    },
+    "Ingredient",
+  );
+  await stores.ingredients.saveDraft(draft);
+  // Persistér belegget (bevis + attributt-provenance) når storen finnes, slik at masse-faktatallene
+  // er kildebelagte fra start (ellers er verdien satt, men uten lagret provenance).
+  if (massFacts !== undefined && stores.massFacts !== undefined) {
+    await stores.massFacts.saveDraft({
+      evidence: massFacts.evidence,
+      attributeProvenance: massFacts.attributeProvenance,
+    });
+  }
+}
+
+/**
  * Steg 8: kanonisering (ADR 0052/0056) – deduped → canonicalized. Én batch-modellkjøring per
  * oppskrift; deterministiske låser etterpå:
  *
@@ -1083,6 +1229,12 @@ export async function runCanonicalizeStep(
     return { candidate: halted, run: canonicalization.run, outcome: "halted" };
   }
   const decisions = canonicalization.data.decisions;
+  // Ingrediensene en gjennomgått tilpasning har valgt, er avgjort, uansett hva modellen svarer.
+  const settledIds = new Set(
+    artifacts.recipe.ingredients.flatMap(({ ingredientId, confirmedIngredientId }) =>
+      confirmedIngredientId === ingredientId ? [ingredientId] : [],
+    ),
+  );
 
   // Deterministiske låser. Alle brudd samles før vi stopper, så feilmeldingen er komplett.
   const referenceIds = new Set(references.map((reference) => reference.recipeIngredientId));
@@ -1124,7 +1276,10 @@ export async function runCanonicalizeStep(
   }
 
   // needs_review stopper kandidaten for manuell vurdering (ingen delvis fremdrift).
-  const needsReview = decisions.filter((decision) => decision.decision === "needs_review");
+  const needsReview = decisions.filter(
+    ({ decision, recipeIngredientId }) =>
+      decision === "needs_review" && !settledIds.has(recipeIngredientId),
+  );
   if (needsReview.length > 0) {
     const summary = needsReview
       .map((decision) => `${decision.recipeIngredientId} (${decision.mergeReason})`)
@@ -1146,32 +1301,16 @@ export async function runCanonicalizeStep(
   const timestamp = nowOf(stores)().toISOString();
   const idMapping = new Map<string, string>();
   for (const decision of decisions) {
+    const { recipeIngredientId, proposedNameNb } = decision;
+    if (settledIds.has(recipeIngredientId)) continue;
     if (decision.decision === "match_existing" && decision.canonicalIngredientId !== undefined) {
-      idMapping.set(decision.recipeIngredientId, decision.canonicalIngredientId);
+      idMapping.set(recipeIngredientId, decision.canonicalIngredientId);
       continue;
     }
-    idMapping.set(decision.recipeIngredientId, decision.recipeIngredientId);
-    // Masse-faktatall (tetthet/standardvekt) belegges fra start fra en godkjent kilde – Matvaretabellen
-    // primær, FAO fallback (ADR 0082/0083). «Volum og vekt»-kortet skal alltid ha riktig, kildebelagt
-    // info når en ingrediens opprettes. Settes bare ved et trygt kildetreff (ellers ingen verdi).
-    const massFacts =
-      decision.proposedNameNb !== undefined
-        ? resolveIngredientMassFacts(
-            decision.recipeIngredientId,
-            decision.proposedNameNb,
-            timestamp,
-          )
-        : undefined;
-    const draft = validateOrThrow(
-      Ingredient,
+    await saveNewIngredient(
       {
-        id: decision.recipeIngredientId,
-        // Stor forbokstav på utkastnavn for konsistens med Matvaretabellen-importen (som er
-        // kapitalisert). KI-steget leverer ofte små forbokstaver («bakepulver»); normaliseres her.
-        canonicalName: decision.proposedNameNb
-          ? decision.proposedNameNb.slice(0, 1).toUpperCase() + decision.proposedNameNb.slice(1)
-          : decision.proposedNameNb,
-        slug: decision.recipeIngredientId.replace(/^ing-/, ""),
+        id: recipeIngredientId,
+        name: proposedNameNb,
         category: decision.categories[0],
         // Forbehold fra kanoniseringen skal REISE MED utkastet (Codex-review, PR #149): senere
         // steg (fagagenter, skeptiker, publiseringsgate) og mennesker skal se dem uten å måtte
@@ -1179,36 +1318,10 @@ export async function runCanonicalizeStep(
         ...(decision.reviewFlags.length > 0
           ? { description: `Kanoniseringsforbehold: ${decision.reviewFlags.join("; ")}.` }
           : {}),
-        ...(massFacts?.densityGramPerMl !== undefined
-          ? { densityGramPerMl: massFacts.densityGramPerMl }
-          : {}),
-        ...(massFacts?.gramPerPiece !== undefined ? { gramPerPiece: massFacts.gramPerPiece } : {}),
-        ...(massFacts?.gramPerPieceBySize !== undefined
-          ? { gramPerPieceBySize: massFacts.gramPerPieceBySize }
-          : {}),
-        // Delenhets-standardvekter (ADR 0123) skal også reise med utkastet, ellers lagres bevis/
-        // provenance for «1 fedd = 3 g» mens selve verdien droppes – og masse-/visningslaget finner
-        // den ikke for pipeline-opprettede ingredienser (Codex P2).
-        ...(massFacts?.gramPerCountedUnit !== undefined
-          ? { gramPerCountedUnit: massFacts.gramPerCountedUnit }
-          : {}),
-        evidenceIds: [],
-        status: "draft",
-        isExampleData: false,
-        createdAt: timestamp,
-        updatedAt: timestamp,
       },
-      "Ingredient",
+      stores,
+      timestamp,
     );
-    await stores.ingredients.saveDraft(draft);
-    // Persistér belegget (bevis + attributt-provenance) når storen finnes, slik at masse-faktatallene
-    // er kildebelagte fra start (ellers er verdien satt, men uten lagret provenance).
-    if (massFacts !== undefined && stores.massFacts !== undefined) {
-      await stores.massFacts.saveDraft({
-        evidence: massFacts.evidence,
-        attributeProvenance: massFacts.attributeProvenance,
-      });
-    }
   }
   // Avgjørelsen gjelder navnet, ikke linjen: «basilikum» er samme urt i en tørket og en fersk linje, men
   // to ingredienser når begge finnes (#887). Det samme gjelder fersk og hermetisk mais (#913). Tilstanden på
@@ -1219,13 +1332,15 @@ export async function runCanonicalizeStep(
       ...artifacts.recipe,
       ingredients: artifacts.recipe.ingredients.map((line) => ({
         ...line,
-        ingredientId: ingredientIdForCondition(
-          {
-            condition: line.condition,
-            ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
-          },
-          candidates,
-        ),
+        ingredientId:
+          line.confirmedIngredientId ??
+          ingredientIdForCondition(
+            {
+              condition: line.condition,
+              ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+            },
+            candidates,
+          ),
       })),
       updatedAt: timestamp,
     },
@@ -2098,7 +2213,7 @@ export function recipeOverallConfidence(scores: readonly Score[]): number {
  * så skeptikeren kan kontrollere at de faktisk er fulgt i denne kjøringen.
  */
 export function recipeSkepticEvidenceSummary(
-  recipe: Pick<Recipe, "source">,
+  recipe: Pick<Recipe, "source" | "adaptation">,
   scores: readonly Score[],
   explanation: Explanation,
   adminInstructions: readonly string[] = [],
@@ -2132,6 +2247,13 @@ export function recipeSkepticEvidenceSummary(
       "",
       "Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:",
       ...ingredientLines,
+    );
+  }
+  if (recipe.adaptation) {
+    lines.push(
+      "",
+      "Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:",
+      ...describeAdaptation(recipe.adaptation).map(({ text }) => `- ${text}`),
     );
   }
   if (method.instructions.length > 0) {

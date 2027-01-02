@@ -67,11 +67,7 @@ export interface ImportPipelineResult {
   /** ProvenanceRun-ene fra modellstegene, i kjørerekkefølge. */
   runs: ProvenanceRun[];
   outcome:
-    | "imported"
-    | "rejected_prefilter"
-    | "rejected_not_a_recipe"
-    | "rejected_duplicate"
-    | "halted";
+    "imported" | "rejected_prefilter" | "rejected_not_a_recipe" | "rejected_duplicate" | "halted";
   /** Hvilket steg som stoppet kandidaten ved `halted`. */
   haltedAt?: "extract" | "standardize" | "dedup";
   extract?: ExtractedRecipe;

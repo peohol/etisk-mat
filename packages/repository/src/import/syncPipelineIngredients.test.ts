@@ -138,6 +138,12 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     const { added, unusedDraftIds } = await syncPipelineIngredients(repos, { raw, corpus: [] });
     expect(added).toEqual(["brukt"]);
     expect(unusedDraftIds).toEqual([mapId("ing-rettet-bort")]);
+    // En tilpasning som ikke er lagt inn ennå, teller også som bruk.
+    const adapted = { ...raw, adaptedIngredientIds: new Set(["ing-rettet-bort"]) };
+    expect(await syncPipelineIngredients(repos, { raw: adapted, corpus: [] })).toMatchObject({
+      added: ["rettet-bort"],
+      unusedDraftIds: [],
+    });
   });
 
   it("et avbrudd midt i en ingrediens fullføres av neste kall, også kildesporingen", async () => {

@@ -5,6 +5,7 @@ import { foodNamedContainers } from "./generatedSteps";
 import { isCalculationNote } from "./ingredientLinePresentation";
 import { hasPackageWeightNote } from "./packageWeightNote";
 import { type Recipe, type RecipeIngredient } from "./recipe";
+import { recipeInstructionTexts } from "./recipeStepEditing";
 import { isOptionalInSource } from "./sourceQuantity";
 import { isQuotedFromSource, textsWithNumbersNotInSource } from "./sourceText";
 import { temperaturesNotInCelsius, timesAndTemperaturesNotIn } from "./timeAndTemperature";
@@ -70,6 +71,47 @@ export interface StepDraftContext {
 /** «[[Cookbook:Garlic|garlic]]» leses som «garlic», slik uthentingen gjør. */
 export const withoutWikiMarkup = (text: string): string =>
   text.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/gu, "$1").replace(/'{2,}/gu, "");
+
+/** Det som beskytter mot matforgiftning, og som ikke skal bli borte når fremgangsmåten skrives om. */
+const SAFETY_ADVICE: readonly (readonly [what: string, pattern: RegExp])[] = [
+  ["å vaske hendene", /(?<!\p{L})(?:vask\p{L}*[^.]*\shendene|håndvask)(?!\p{L})/iu],
+  ["å måle med steketermometer", /termometer/iu],
+  ["at maten skal være gjennomstekt", /gjennom(?:stekt|kokt)|kjernetemperatur|termometer/iu],
+];
+
+/** Rådene om trygg mat i dagens fremgangsmåte som den nye ikke har. */
+export function lostSafetyAdvice(before: readonly string[], after: readonly string[]): string[] {
+  const has = (steps: readonly string[], pattern: RegExp) =>
+    steps.some((step) => pattern.test(step));
+  return SAFETY_ADVICE.flatMap(([what, pattern]) =>
+    has(before, pattern) && !has(after, pattern)
+      ? [`Dagens fremgangsmåte sier ${what}, men det er borte i den nye.`]
+      : [],
+  );
+}
+
+/** Det som må rettes i en ferdig skrevet fremgangsmåte: tall kilden ikke har, og omtale av beholdere. */
+export function stepTextProblems(
+  steps: readonly string[],
+  {
+    source,
+    extractedTexts,
+    names,
+  }: { source: string; extractedTexts: readonly string[]; names: readonly string[] },
+): string[] {
+  const plainSource = withoutWikiMarkup(source);
+  return [
+    ...timesAndTemperaturesNotIn(
+      steps,
+      [plainSource, ...extractedTexts],
+      [[plainSource], extractedTexts],
+    ).map((stated) => `Stegene oppgir «${stated}», men det står ikke i kilden.`),
+    ...temperaturesNotInCelsius(steps).map((text) => `«${text}» er ikke i celsius.`),
+    ...foodNamedContainers(steps, names).map(
+      (container) => `Stegene omtaler «${container}». Skriv hva som brukes, ikke hva det ligger i.`,
+    ),
+  ];
+}
 
 /** Notatet etter en retting. Det koden har skrevet om regnestykket («anslått mengde»), blir alltid stående. */
 function correctedNote(line: RecipeIngredient, note: string | null): string | undefined {
@@ -182,15 +224,8 @@ export function applyStepDraft(
 
   const names = ingredients.map(({ ingredientId }) => ingredientName(ingredientId) ?? ingredientId);
   problems.push(
-    ...timesAndTemperaturesNotIn(
-      draft.steps,
-      [plainSource, ...extractedTexts],
-      [[plainSource], extractedTexts],
-    ).map((stated) => `Stegene oppgir «${stated}», men det står ikke i kilden.`),
-    ...temperaturesNotInCelsius(draft.steps).map((text) => `«${text}» er ikke i celsius.`),
-    ...foodNamedContainers(draft.steps, names).map(
-      (container) => `Stegene omtaler «${container}». Skriv hva som brukes, ikke hva det ligger i.`,
-    ),
+    ...stepTextProblems(draft.steps, { source, extractedTexts, names }),
+    ...lostSafetyAdvice(recipeInstructionTexts(recipe), draft.steps),
   );
   if (problems.length > 0) return { problems };
 

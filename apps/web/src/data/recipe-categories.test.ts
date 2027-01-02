@@ -9,7 +9,12 @@ import {
   stepFlowProblems,
 } from "@etisk-mat/domain";
 import { findPipelineDir } from "./pipeline-admin";
-import { loadPipelineReference, withRecipeFileData, withStepFlow } from "./pipeline-reference";
+import {
+  loadPipelineReference,
+  withRecipeAdaptation,
+  withRecipeFileData,
+  withStepFlow,
+} from "./pipeline-reference";
 
 /* Kategoriene (#825), porsjonene (ADR 20270101-h4x4) og rekkefølgen i stegene (ADR 20270101-6wx4) i de ekte oppskriftsfilene: oppskriften, arbeidskopien og
    referansedataen må si det samme. Ellers går de tapt ved neste kjøring, eller nettstedet viser gamle. */
@@ -85,6 +90,14 @@ describe("kategoriene og porsjonene i oppskriftsfilene", () => {
     );
   });
 
+  it("har de samme tilpasningene i referansedataen", () => {
+    expect(Object.fromEntries(loadPipelineReference().recipeAdaptations)).toEqual(
+      Object.fromEntries(
+        files.flatMap(({ recipe: { id, adaptation } }) => (adaptation ? [[id, adaptation]] : [])),
+      ),
+    );
+  });
+
   it("har en rekkefølge som henger sammen i alle oppskriftene der den er vurdert", () => {
     const broken = files.flatMap(({ recipe: { id, structuredSteps = [] } }) =>
       hasStepFlow(structuredSteps)
@@ -102,6 +115,24 @@ describe("kategoriene og porsjonene i oppskriftsfilene", () => {
     expect(withRecipeFileData(stored)).toEqual(files.map(({ recipe }) => recipe));
     const unknown = { ...stored[0]!, id: "recipe-finnes-ikke" };
     expect(withRecipeFileData([unknown])).toEqual([unknown]);
+  });
+
+  it("sier bare at oppskriften er tilpasset når det er den tilpassede versjonen som vises", () => {
+    const { recipe } = files[0]!;
+    const change = {
+      sourceLines: ["2 slices American cheese"],
+      ownLines: [],
+      lines: [{ ingredientId: "ing-ost", name: "ost", quantity: 40, unit: "g" as const }],
+      reason: "Amerikansk smelteost er lite vanlig i Norge.",
+    };
+    const adaptation = { sourceTitle: "Omelet", changes: [change] };
+    const showing = (line: string): Recipe => ({
+      ...recipe,
+      ingredients: [{ ...recipe.ingredients[0]!, sourceLines: [line] }],
+    });
+    const shown = (line: string) => withRecipeAdaptation(showing(line), adaptation).adaptation;
+    expect(shown("40 g ost")).toEqual(adaptation);
+    expect(shown("2 slices American cheese")).toBeUndefined();
   });
 
   it("legger rekkefølgen bare på den fremgangsmåten den er vurdert for", () => {

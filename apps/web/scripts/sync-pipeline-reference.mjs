@@ -11,11 +11,13 @@
 //                         ingrediens-katalogens (søk/handleliste/«hva kan jeg lage») prod-trygge kilde,
 //                         uten å dra med selve oppskriftene.
 //   - pendingIngredientIds: ingrediens-id-ene i oppskrifter på vei gjennom pipelinen (til vurdering eller
-//                         holdt tilbake av manglende ingrediensdata), så hullene deres kan fylles nå.
+//                         holdt tilbake av manglende ingrediensdata) og i tilpasningene som skal legges inn, så
+//                         hullene deres kan fylles nå.
 //   - recipeCategories:   måltid, serveringsrolle og rettstype per oppskrift (#825). Databasen har dem ikke;
 //                         web legger dem på oppskriftene den leser derfra.
 //   - recipePortions:     kildens ord om porsjonene og vurderingen av dem, på samme måte (ADR 20270101-h4x4).
 //   - recipeStepFlows:    rekkefølgen i stegene, med teksten den gjelder (ADR 20270101-6wx4).
+//   - recipeAdaptations:  hva som er tilpasset fra kilden, og hvorfor (ADR 20270102-vftf).
 //   - withdrawnRecipes:   adressen til oppskriftene som er tatt ut av bruk, så de skjules (ADR 20270102-vftf).
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
@@ -81,6 +83,7 @@ const reviewable = [];
 const recipeCategories = {};
 const recipePortions = {};
 const recipeStepFlows = {};
+const recipeAdaptations = {};
 const withdrawnRecipes = {};
 
 /** Samme form som `flowSheetOf` i packages/domain, som en test sammenligner med. */
@@ -105,6 +108,7 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   }
   if (recipe.categories) recipeCategories[recipe.id] = recipe.categories;
   if (recipe.portions) recipePortions[recipe.id] = recipe.portions;
+  if (recipe.adaptation) recipeAdaptations[recipe.id] = recipe.adaptation;
   const sheet = stepFlowSheet(recipe.structuredSteps ?? []);
   if (sheet) recipeStepFlows[recipe.id] = sheet;
   const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
@@ -122,6 +126,11 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
     // Tidspunkter som ikke er satt, utelates av JSON.
     reviewable.push({ candidateId, ...versionStartsByCandidateId.get(candidateId), recipe });
   }
+}
+
+for (const { changes = [] } of readJsonDir(path.join(pipelineDir, "adaptations"))) {
+  for (const { lines = [] } of changes)
+    for (const { ingredientId } of lines) pendingIngredientIds.add(ingredientId);
 }
 
 const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
@@ -144,6 +153,7 @@ writeFileSync(
       recipeCategories,
       recipePortions,
       recipeStepFlows,
+      recipeAdaptations,
       withdrawnRecipes,
     },
     null,

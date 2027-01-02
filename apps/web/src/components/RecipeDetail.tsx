@@ -1266,6 +1266,25 @@ export function RecipeDetail({
         </span>
         <SourceTag source={recipe.source} />
       </div>
+      {recipe.adaptationNotes.length > 0 ? (
+        <div className="em-adapted">
+          <Notes label="Endret fra kilden">
+            {recipe.adaptationNotes.map(({ text, sourceUrl }) => (
+              <p key={text} className="em-faint">
+                {text}
+                {sourceUrl ? (
+                  <>
+                    {" "}
+                    <a href={sourceUrl} className="em-link" target="_blank" rel="noreferrer">
+                      Kilden til endringen
+                    </a>
+                  </>
+                ) : null}
+              </p>
+            ))}
+          </Notes>
+        </div>
+      ) : null}
 
       {recipe.updatedAt ? (
         <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 10 }}>

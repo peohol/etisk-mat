@@ -1,0 +1,263 @@
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { SourceRecord } from "@etisk-mat/domain";
+import { beforeEach, describe, expect, it } from "vitest";
+import { handleAdapt } from "./adaptations";
+import {
+  listCandidates,
+  listImportedRecipes,
+  loadCandidate,
+  loadSourceExtract,
+} from "./fileStores";
+import { handleOrderedReruns } from "./orderedRerunsCli";
+import { handleStart, handleSubmit } from "./pipelineCli";
+
+const TS = "2027-01-02T12:00:00.000Z";
+const URL = "https://www.example.com/oppskrift/bacon-cheese-omelet/";
+const LINES = ["2 slices American cheese", "10 oz cooked bacon", "3 large eggs"];
+
+const SOURCE = SourceRecord.parse({
+  id: "src-godkjent-domene",
+  title: "Godkjent testdomene",
+  sourceType: "manual_entry",
+  url: "https://www.example.com/oppskrift",
+  license: "Test-lisens (fixture).",
+  reliabilityTier: "high",
+  approvalStatus: "approved",
+  allowedUse: "full",
+  allowedForDimensions: ["recipe"],
+  retrievalMethodsAllowed: ["manual"],
+  createdAt: TS,
+  updatedAt: TS,
+});
+let counter = 0;
+const io = {
+  now: () => new Date(TS),
+  createId: () => `id-${(counter += 1)}`,
+  modelName: "claude-code-test",
+  sourceRecords: [SOURCE],
+  canonicalIngredients: [{ id: "ing-mvt-egg", canonicalName: "Egg" }],
+  nutritionEvidence: [],
+};
+
+const EXTRACT = {
+  title: "Bacon Cheese Omelet",
+  language: "en",
+  ingredientLines: LINES,
+  steps: ["Fry the eggs, and add the bacon and cheese."],
+  servings: 2,
+  servingsText: "Serves 2",
+  sourceUrl: URL,
+};
+
+// En vare som ikke finnes, så testen ikke avhenger av ingrediensene vi har.
+const ADAPTATION = {
+  sourceUrl: URL,
+  title: { text: "Osteomelett med prøveost", reason: "Retten har ikke bacon." },
+  description: "Enkel omelett med prøveost.",
+  changes: [
+    {
+      sourceLines: [LINES[0]],
+      lines: [
+        { ingredientId: "ing-proveost", name: "prøveost", quantity: 40, unit: "g", form: "revet" },
+      ],
+      reason: "Amerikansk smelteost er lite vanlig i Norge.",
+    },
+    { sourceLines: [LINES[1]], reason: "Dette er en omelett uten kjøtt." },
+  ],
+  steps: ["Visp eggene.", "Stek eggene, og dryss over osten."],
+  newIngredients: [{ id: "ing-proveost", name: "prøveost", category: "meieri" }],
+};
+
+/** Slik agenten svarer: den får den tilpassede uthentingen, så baconet er ikke med. */
+const STANDARDIZED = {
+  id: "recipe-osteomelett-med-proveost",
+  title: "Osteomelett med prøveost",
+  slug: "osteomelett-med-proveost",
+  description: "Enkel omelett med prøveost.",
+  servings: 2,
+  categories: { meals: ["lunsj"], servingRoles: ["hovedrett"], dishTypes: [] },
+  ingredients: [
+    {
+      ingredientId: "ing-ost",
+      sourceLines: ["40 g prøveost, revet"],
+      displayQuantity: 40,
+      displayUnit: "g",
+      canonicalQuantity: 40,
+      canonicalUnit: "g",
+    },
+    {
+      ingredientId: "ing-egg",
+      sourceLines: [LINES[2]],
+      displayQuantity: 3,
+      displayUnit: "stk",
+    },
+  ],
+  steps: ["Visp eggene.", "Stek eggene, og dryss over osten."],
+  source: {
+    id: "src-meta-1",
+    sourceType: "manual_entry",
+    title: "Godkjent kilde",
+    url: URL,
+    retrievedAt: TS,
+  },
+  createdAt: TS,
+  updatedAt: TS,
+};
+
+let baseDir: string;
+const putJson = async (rel: string, value: unknown) => {
+  const file = path.join(baseDir, rel);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, JSON.stringify(value), "utf8");
+};
+const putAdaptation = (value: unknown = ADAPTATION) => putJson("adaptations/omelett.json", value);
+const readText = (rel: string) => readFile(path.join(baseDir, rel), "utf8");
+const onlyRecipe = async () => (await listImportedRecipes(baseDir))[0]!;
+
+const start = async (): Promise<string> => {
+  await putJson("inbox/omelett.json", {
+    sourceRecordId: SOURCE.id,
+    sourceUrl: URL,
+    rawSourceContent: `<h1>Bacon Cheese Omelet</h1> Serves 2. ${LINES.join("\n")}`,
+  });
+  const started = await handleStart("omelett.json", baseDir, io);
+  expect(started, started.message).toMatchObject({ ok: true });
+  return (await listCandidates(baseDir))[0]!.id;
+};
+const submit = async (id: string, step: string, response?: unknown) => {
+  if (response) await putJson(`work/${id}/${step}.response.json`, response);
+  const result = await handleSubmit(id, step as Parameters<typeof handleSubmit>[1], baseDir, io);
+  expect(result, result.message).toMatchObject({ ok: true });
+};
+const importOmelette = async (): Promise<string> => {
+  await handleAdapt(baseDir, { now: io.now });
+  const id = await start();
+  await submit(id, "extract", EXTRACT);
+  await submit(id, "standardize", STANDARDIZED);
+  await submit(id, "dedup", { decision: "unique", reasoning: "Ingen like.", confidence: 0.9 });
+  await submit(id, "canonicalize", {
+    decisions: [
+      // Modellen tar feil, men varen i tilpasningen er avgjort.
+      {
+        recipeIngredientId: "ing-proveost",
+        decision: "needs_review",
+        mergeConfidence: 0.4,
+        mergeReason: "Usikker på osten.",
+      },
+      {
+        recipeIngredientId: "ing-egg",
+        decision: "match_existing",
+        canonicalIngredientId: "ing-mvt-egg",
+        mergeConfidence: 0.95,
+        mergeReason: "Samme råvare.",
+      },
+    ],
+  });
+  return id;
+};
+/** Ferdig behandlet, så den kan bestilles på nytt. */
+const finish = async (id: string) =>
+  putJson(`candidates/${id}.json`, {
+    ...(await loadCandidate(baseDir, id)),
+    status: "needs_review",
+  });
+const rerun = (id: string) =>
+  handleOrderedReruns(baseDir, {
+    now: () => new Date("2027-01-02T14:00:00.000Z"),
+    orders: {
+      listSince: () =>
+        Promise.resolve([{ candidateId: id, requestedAt: "2027-01-02T13:00:00.000Z" }]),
+    },
+  });
+
+beforeEach(async () => {
+  baseDir = await mkdtemp(path.join(tmpdir(), "adaptations-"));
+  await putAdaptation();
+});
+
+describe("tilpasninger til norske varer", () => {
+  it("gjør den tilpassede retten til oppskriften når en ny side leses inn", async () => {
+    const id = await importOmelette();
+    const { recipe, sourceIngredientLines } = await onlyRecipe();
+    expect(recipe.ingredients.map(({ ingredientId }) => ingredientId)).toEqual([
+      "ing-proveost",
+      "ing-mvt-egg",
+    ]);
+    expect(recipe).toMatchObject({
+      title: "Osteomelett med prøveost",
+      steps: ADAPTATION.steps,
+      adaptation: { sourceTitle: "Bacon Cheese Omelet" },
+    });
+    expect(sourceIngredientLines).toEqual(["40 g prøveost, revet", LINES[2]]);
+    expect(JSON.parse(await readText("ingredients/ing-proveost.json"))).toMatchObject({
+      canonicalName: "Prøveost",
+      category: "meieri",
+      status: "draft",
+    });
+    // Agenten får den tilpassede retten, og kildens ord er tatt vare på.
+    expect(await readText(`work/${id}/standardize.prompt.md`)).toContain("40 g prøveost, revet");
+    expect((await loadSourceExtract(baseDir, id))?.ingredientLines).toEqual(LINES);
+  });
+
+  it("legger en endret tilpasning inn i en ferdig oppskrift når den kjøres på nytt", async () => {
+    const id = await importOmelette();
+    await finish(id);
+    const [cheese, bacon] = ADAPTATION.changes;
+    const more = { ...cheese, lines: [{ ...cheese!.lines![0], quantity: 50 }] };
+    await putAdaptation({ ...ADAPTATION, changes: [more, bacon] });
+
+    expect((await handleAdapt(baseDir, { dryRun: true })).message).toContain("klar til kjøring");
+    const result = await rerun(id);
+    expect(result.message).toContain("tilpasset norske varer");
+    const { recipe, sourceIngredientLines } = await onlyRecipe();
+    expect(recipe.ingredients[0]).toMatchObject({ displayQuantity: 50, canonicalQuantity: 50 });
+    expect(sourceIngredientLines[0]).toBe("50 g prøveost, revet");
+    expect((await loadCandidate(baseDir, id)).status).toBe("evidence_gathered");
+    // Utstyrssteget bruker teksten ordrett.
+    expect(JSON.parse(await readText(`work/${id}/step-draft.json`))).toMatchObject({
+      steps: ADAPTATION.steps,
+    });
+    expect((await handleAdapt(baseDir, { dryRun: true })).message).toContain("lagt inn");
+  });
+
+  it("lar oppskriften stå urørt når tilpasningen ikke passer", async () => {
+    const id = await importOmelette();
+    await finish(id);
+    const before = await onlyRecipe();
+    await putAdaptation({
+      ...ADAPTATION,
+      changes: [
+        ...ADAPTATION.changes,
+        { sourceLines: ["1 cup milk"], reason: "Melk trengs ikke." },
+      ],
+    });
+    expect((await rerun(id)).message).toContain("Tilpasningen må rettes først: 1");
+    expect((await onlyRecipe()).recipe).toEqual(before.recipe);
+    expect((await loadCandidate(baseDir, id)).status).toBe("needs_review");
+  });
+
+  it("sier fra om feil i fila før noe er kjørt", async () => {
+    const check = async (fields: object) => {
+      await putAdaptation({ ...ADAPTATION, ...fields });
+      return handleAdapt(baseDir, { dryRun: true });
+    };
+    expect(await check({})).toMatchObject({ ok: true });
+    expect((await check({ newIngredients: [] })).message).toContain("ing-proveost finnes ikke");
+    expect((await check({ steps: undefined })).message).toContain("må ha steps");
+    expect((await check({ changes: "feil" })).message).toContain("omelett.json: changes");
+  });
+
+  it("stopper uthentingen når kilden har fått andre linjer enn tilpasningen bygger på", async () => {
+    await handleAdapt(baseDir, { now: io.now });
+    const id = await start();
+    await putJson(`work/${id}/extract.response.json`, {
+      ...EXTRACT,
+      ingredientLines: LINES.slice(1),
+    });
+    const result = await handleSubmit(id, "extract", baseDir, io);
+    expect(result).toMatchObject({ ok: false });
+    expect(result.message).toContain("Tilpasningen passer ikke med kilden");
+  });
+});

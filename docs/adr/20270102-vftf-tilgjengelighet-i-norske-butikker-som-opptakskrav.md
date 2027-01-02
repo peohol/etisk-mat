@@ -25,6 +25,17 @@ selv om ingen norsk butikk i Kassalapp har dem. Det ble oppdaget etter at nærin
    rett kan heller ikke få id-en eller adressen til en annen, for da ville den blitt skjult sammen med den.
 4. **En bedre oppskrift på den samme retten slipper inn.** Det som er tatt ut, er ikke med i duplikatkontrollen. Den nye må ha en
    egen id og adresse, så den gamle ikke overskrives.
+5. **En tilpasning er selve oppskriften, ikke et råd ved siden av.** Et avvik fra kilden skrives i en egen fil
+   (`data/pipeline/adaptations/`, [runbook](../runbooks/tilpasninger.md)) med kildens linje ordrett, den nye linjen og grunnen,
+   og gjennomgås i en PR. Koden bytter linjen i uthentingen og i oppskriften, så næring, miljø, dyrevelferd, pris, allergener,
+   kosthold, handleliste og steg regnes av det leseren faktisk skal kjøpe. Kildens egen uthenting tas vare på. Tall i den
+   tilpassede retten må stå i kilden eller i tilpasningen. Leseren ser hva som er endret og hvorfor, nederst på
+   oppskriftssiden.
+6. **Den samme fila virker før og etter innhentingen.** Ligger den der når siden leses inn, tilpasses oppskriften fra første steg.
+   En ferdig oppskrift tilpasses ved neste bestilte kjøring og går gjennom skåring og kontroll på nytt. Passer tilpasningen ikke
+   med kilden, endres ingenting. Adressen og id-en beholdes når en ferdig rett får nytt navn.
+7. **Råd om trygg mat kan ikke forsvinne stille.** Nye steg som mangler håndvask, steketermometer eller gjennomsteking som dagens
+   steg har, stoppes, både i tilpasninger og stegutkast. En tilpasning kan si hvorfor rådet ikke trengs.
 
 ## Konsekvenser
 
