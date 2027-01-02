@@ -85,7 +85,7 @@ Ingredienser (posisjon i klammer):
   [9] koriander til pynt
 
 Fremgangsmåte (ferdig tekst):
-  1. Finhakk hvitløken og jalapeñoene.
+  1. Finhakk hvitløken og jalapeñoene. Vask hendene godt etterpå, og ikke ta deg i øynene.
   2. Del avokadoene i to, fjern steinene, og skrap kjøttet ut i en bolle. Press limesaften over, og rør så avokadoen dekkes jevnt.
   3. Rør inn pico de gallo, hvitløk, jalapeño, olivenolje, salt og pepper, og mos lett. Det skal være igjen flere store avokadobiter enn mos.
   4. Pynt med koriander, og server.

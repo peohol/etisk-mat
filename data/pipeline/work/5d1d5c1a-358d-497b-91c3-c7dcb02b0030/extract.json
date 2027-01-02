@@ -1,0 +1,60 @@
+{
+  "title": "Tadka dal med røde linser og tomat",
+  "language": "en",
+  "ingredientLines": [
+    "120 ml røde linser, tørket",
+    "2 cups water",
+    "2–3 tablespoon cooking oil",
+    "3–4 tablespoon finely diced onion",
+    "2 cloves garlic, chopped",
+    "3 g fersk ingefær, finhakket, en bit på ca. 1 cm",
+    "¼ teaspoon mustard seed",
+    "0,25 ts spisskummen, malt",
+    "1–2 tomatoes, cut into eighths",
+    "1–2 green chillies, slit lengthwise",
+    "¼ teaspoon turmeric powder",
+    "0,25 ts kajennepepper",
+    "1 pinch of salt (to taste)"
+  ],
+  "ingredientSections": [
+    {
+      "name": "Dhal",
+      "lines": [
+        "120 ml røde linser, tørket",
+        "2 cups water"
+      ]
+    },
+    {
+      "name": "Seasoning",
+      "lines": [
+        "2–3 tablespoon cooking oil",
+        "3–4 tablespoon finely diced onion",
+        "2 cloves garlic, chopped",
+        "3 g fersk ingefær, finhakket, en bit på ca. 1 cm",
+        "¼ teaspoon mustard seed",
+        "0,25 ts spisskummen, malt",
+        "1–2 tomatoes, cut into eighths",
+        "1–2 green chillies, slit lengthwise",
+        "¼ teaspoon turmeric powder",
+        "0,25 ts kajennepepper",
+        "1 pinch of salt (to taste)"
+      ]
+    }
+  ],
+  "steps": [
+    "Skyll linsene i en sil, og la dem renne av.",
+    "Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt.",
+    "Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.",
+    "Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.",
+    "Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.",
+    "Ha i løken og chiliene, og stek til løken er blank.",
+    "Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.",
+    "Ha i tomatene, og stek i 2–3 minutter.",
+    "Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.",
+    "Smak til med salt, og server med ris."
+  ],
+  "servings": 2,
+  "servingsText": "Servings = 2",
+  "category": "Indian recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tadka_Dhal_(Spiced_Lentil_Curry)_II"
+}

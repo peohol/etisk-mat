@@ -1015,414 +1015,7 @@
     }
   ],
   "adminEvidence": [],
-  "reviewable": [
-    {
-      "candidateId": "75d29587-fd4a-477c-ad84-bfcfade79701",
-      "recipe": {
-        "id": "recipe-osteomelett-med-gulost",
-        "title": "Osteomelett med gulost",
-        "slug": "osteomelett-med-gulost",
-        "description": "Enkel omelett stekt i smør og fylt med smeltet gulost.",
-        "servings": 1,
-        "portions": {
-          "source": {
-            "text": "servings=1",
-            "servings": 1
-          }
-        },
-        "totalTimeMinutes": 10,
-        "ingredients": [
-          {
-            "ingredientId": "ing-mvt-egg",
-            "displayQuantity": 3,
-            "displayUnit": "stk",
-            "optional": false,
-            "sourceLines": [
-              "3 eggs"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-gulost",
-            "displayQuantity": 100,
-            "displayUnit": "ml",
-            "canonicalQuantity": 100,
-            "canonicalUnit": "ml",
-            "note": "mild, for eksempel Norvegia",
-            "optional": false,
-            "form": "revet",
-            "sourceLines": [
-              "100 ml gulost, revet, mild, for eksempel Norvegia"
-            ],
-            "confirmedIngredientId": "ing-mvt-gulost"
-          },
-          {
-            "ingredientId": "ing-mvt-smor",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 Tablespoon of butter"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "unspecifiedQuantity": true,
-            "unspecifiedAccepted": true,
-            "note": "etter smak",
-            "optional": false,
-            "sourceLines": [
-              "salt, etter smak"
-            ],
-            "confirmedIngredientId": "ing-mvt-salt"
-          },
-          {
-            "ingredientId": "ing-mvt-pepper",
-            "unspecifiedQuantity": true,
-            "unspecifiedAccepted": true,
-            "note": "etter smak",
-            "optional": false,
-            "sourceLines": [
-              "pepper, etter smak"
-            ],
-            "confirmedIngredientId": "ing-mvt-pepper"
-          }
-        ],
-        "adaptation": {
-          "sourceTitle": "Bacon Cheese Omelet",
-          "title": {
-            "text": "Osteomelett med gulost",
-            "reason": "Retten har ikke bacon, og osten er vanlig gulost."
-          },
-          "changes": [
-            {
-              "sourceLines": [
-                "2 slices of American cheese"
-              ],
-              "ownLines": [],
-              "lines": [
-                {
-                  "ingredientId": "ing-mvt-gulost",
-                  "name": "gulost",
-                  "quantity": 100,
-                  "unit": "ml",
-                  "form": "revet",
-                  "note": "mild, for eksempel Norvegia"
-                }
-              ],
-              "reason": "Amerikansk smelteost er lite vanlig i Norge. 1 dl revet gulost veier omtrent like mye som to slike skiver."
-            },
-            {
-              "sourceLines": [
-                "2 medium (10 oz) slices of cooked bacon"
-              ],
-              "ownLines": [],
-              "lines": [],
-              "reason": "Dette er en vanlig osteomelett uten kjøtt."
-            },
-            {
-              "sourceLines": [],
-              "ownLines": [],
-              "lines": [
-                {
-                  "ingredientId": "ing-mvt-salt",
-                  "name": "salt",
-                  "note": "etter smak"
-                },
-                {
-                  "ingredientId": "ing-mvt-pepper",
-                  "name": "pepper",
-                  "note": "etter smak"
-                }
-              ],
-              "reason": "Uten bacon trenger eggene litt krydder.",
-              "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Omelette"
-            }
-          ]
-        },
-        "equipment": [
-          "bolle",
-          "visp",
-          "rivjern",
-          "målebeger",
-          "slippbelagt stekepanne",
-          "måleskjeer",
-          "stekespade"
-        ],
-        "preparationSteps": [],
-        "cookingSteps": [],
-        "steps": [
-          "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
-          "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
-          "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
-          "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
-          "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
-          "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker."
-        ],
-        "structuredSteps": [
-          {
-            "id": "gather-ingredients",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem ingrediensene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 3,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 100,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 4
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "gather-equipment",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret.",
-            "ingredientRefs": [],
-            "equipment": [
-              "bolle",
-              "visp",
-              "rivjern",
-              "målebeger",
-              "slippbelagt stekepanne",
-              "måleskjeer",
-              "stekespade"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "klargjor",
-            "order": 2,
-            "kind": "combine",
-            "text": "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 4
-              }
-            ],
-            "equipment": [
-              "bolle",
-              "visp",
-              "rivjern",
-              "målebeger"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 5
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "smor",
-            "order": 3,
-            "kind": "cook",
-            "text": "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2
-              }
-            ],
-            "equipment": [
-              "slippbelagt stekepanne",
-              "måleskjeer"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "klargjor"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 3
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "hell",
-            "order": 4,
-            "kind": "cook",
-            "text": "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "slippbelagt stekepanne"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "klargjor",
-              "smor"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 1
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "stek",
-            "order": 5,
-            "kind": "cook",
-            "text": "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "slippbelagt stekepanne",
-              "stekespade"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "hell"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 4
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "fyll",
-            "order": 6,
-            "kind": "cook",
-            "text": "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 1
-              }
-            ],
-            "equipment": [
-              "slippbelagt stekepanne",
-              "stekespade"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "klargjor",
-              "stek"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 1
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "smelt",
-            "order": 7,
-            "kind": "cook",
-            "text": "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 1
-              }
-            ],
-            "equipment": [
-              "slippbelagt stekepanne"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "fyll"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 3
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          }
-        ],
-        "source": {
-          "id": "srcmeta-osteomelett-med-gulost",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Bacon Cheese Omelet",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Bacon_Cheese_Omelet",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2027-01-02T13:55:30.147Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "categories": {
-          "meals": [
-            "frokost",
-            "lunsj",
-            "kveldsmat"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": []
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2027-01-02T13:56:08.013Z",
-        "updatedAt": "2027-01-02T13:57:05.832Z"
-      }
-    }
-  ],
+  "reviewable": [],
   "recipeIngredientIds": [
     "ing-allehande",
     "ing-brodsmuler",
@@ -1490,6 +1083,7 @@
     "ing-mvt-estragon",
     "ing-mvt-feta",
     "ing-mvt-ghee",
+    "ing-mvt-gulost",
     "ing-mvt-gulrot",
     "ing-mvt-gurkemeie",
     "ing-mvt-havregryn",
@@ -1610,6 +1204,7 @@
   ],
   "pendingIngredientIds": [
     "ing-brune-bonner",
+    "ing-chili",
     "ing-chiliflak",
     "ing-eplejuice",
     "ing-gronne-linser",
@@ -1624,20 +1219,33 @@
     "ing-kyllingkraft",
     "ing-mork-sirup",
     "ing-mvt-banan",
-    "ing-mvt-egg",
     "ing-mvt-gulost",
+    "ing-mvt-gulrot",
+    "ing-mvt-gurkemeie",
     "ing-mvt-hermetiske-tomater",
+    "ing-mvt-hodekal",
+    "ing-mvt-hvetemel",
+    "ing-mvt-hvitlok",
+    "ing-mvt-kremflote",
     "ing-mvt-loff",
+    "ing-mvt-lok",
     "ing-mvt-natron",
     "ing-mvt-olivenolje",
     "ing-mvt-pepper",
     "ing-mvt-persille",
+    "ing-mvt-potet",
+    "ing-mvt-rapsolje",
     "ing-mvt-rode-linser",
     "ing-mvt-rodvinseddik",
     "ing-mvt-salt",
     "ing-mvt-smor",
     "ing-mvt-spisskummen",
+    "ing-mvt-stangselleri",
+    "ing-mvt-tomat",
     "ing-mvt-tomatpure",
+    "ing-mvt-vann",
+    "ing-rodbete",
+    "ing-sennepsfro",
     "ing-vaniljeekstrakt"
   ],
   "recipeCategories": {
@@ -1858,6 +1466,18 @@
       ],
       "dishTypes": [
         "salat"
+      ]
+    },
+    "recipe-gronnsaksuppe-med-kal-og-rodbeter": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "suppe"
       ]
     },
     "recipe-gronnsaksuppe": {
@@ -2353,6 +1973,19 @@
       ],
       "dishTypes": [
         "salat"
+      ]
+    },
+    "recipe-tadka-dal-med-rode-linser-og-tomat": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "gryterett"
       ]
     },
     "recipe-timatim-fitfit": {
@@ -2916,6 +2549,12 @@
         "reference": "portion-reference@1.0.0"
       }
     },
+    "recipe-gronnsaksuppe-med-kal-og-rodbeter": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      }
+    },
     "recipe-gronnsaksuppe": {
       "source": {
         "text": "servings=6–8",
@@ -3455,7 +3094,46 @@
       "source": {
         "text": "servings=1",
         "servings": 1
-      }
+      },
+      "review": {
+        "servings": 1,
+        "reason": "Én omelett av tre egg gir ca. 485 kcal, en vanlig lunsj for én person.",
+        "certainty": "middels",
+        "primaryMeal": "lunsj",
+        "weighedAs": [
+          "omelett"
+        ],
+        "cookedGrams": {
+          "low": 185,
+          "high": 210,
+          "basis": "Ca. 219 g råvarer. 4–15 % vann fordamper ved steking av en tynn omelett."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servedWith": [
+        {
+          "side": "salat",
+          "inSource": true,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "tomat",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        },
+        {
+          "side": "agurk",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        }
+      ]
     },
     "recipe-ovnsbakt-kveite-med-sitron-og-timian": {
       "source": {
@@ -4104,6 +3782,12 @@
           "basis": "Bulguren blir 2–3 ganger tyngre. Den trekker bare i 5 minutter, så opptaket er usikkert."
         },
         "reference": "portion-reference@1.0.0"
+      }
+    },
+    "recipe-tadka-dal-med-rode-linser-og-tomat": {
+      "source": {
+        "text": "Servings = 2",
+        "servings": 2
       }
     },
     "recipe-timatim-fitfit": {
@@ -4971,7 +4655,7 @@
     ],
     "recipe-guacamole": [
       {
-        "text": "Finhakk hvitløken og jalapeñoene.",
+        "text": "Finhakk hvitløken og jalapeñoene. Vask hendene godt etterpå, og ikke ta deg i øynene.",
         "after": [],
         "activeMinutes": {
           "low": 4,
@@ -8097,6 +7781,63 @@
     ]
   },
   "recipeAdaptations": {
+    "recipe-gronnsaksuppe-med-kal-og-rodbeter": {
+      "sourceTitle": "Potato and Cabbage Soup",
+      "title": {
+        "text": "Grønnsaksuppe med kål og rødbeter",
+        "reason": "Suppen er laget med grønnsakskraft, og navnet sier hvilke grønnsaker som preger den."
+      },
+      "changes": [
+        {
+          "sourceLines": [
+            "1 tablespoon tomato sauce"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-tomatpure",
+              "name": "tomatpuré",
+              "quantity": 1,
+              "unit": "ss"
+            }
+          ],
+          "reason": "Kilden bruker passerte tomater. Tomatpuré gir lignende smak uten at du må åpne en hel kartong."
+        },
+        {
+          "sourceLines": [
+            "5 cups meat stock"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-gronnsakskraft",
+              "name": "grønnsakskraft",
+              "quantity": 1200,
+              "unit": "ml",
+              "note": "eller vann og grønnsaksbuljong"
+            }
+          ],
+          "reason": "Dette er en grønnsaksuppe uten kjøtt."
+        },
+        {
+          "sourceLines": [
+            "2 tablespoons vinegar"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-rodvinseddik",
+              "name": "rødvinseddik",
+              "quantity": 2,
+              "unit": "ss",
+              "note": "eller hvitvinseddik"
+            }
+          ],
+          "reason": "Kilden sier ikke hvilken eddik."
+        }
+      ],
+      "replaces": "recipe-gronnsaksuppe"
+    },
     "recipe-osteomelett-med-gulost": {
       "sourceTitle": "Bacon Cheese Omelet",
       "title": {
@@ -8148,9 +7889,104 @@
           "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Omelette"
         }
       ]
+    },
+    "recipe-tadka-dal-med-rode-linser-og-tomat": {
+      "sourceTitle": "Tadka Dhal (Spiced Lentil Curry) II",
+      "title": {
+        "text": "Tadka dal med røde linser og tomat",
+        "reason": "Retten er laget av røde linser."
+      },
+      "changes": [
+        {
+          "sourceLines": [
+            "½ cup moong dhal, washed"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-rode-linser",
+              "name": "røde linser",
+              "quantity": 120,
+              "unit": "ml",
+              "condition": "tørket",
+              "measuredAs": "dry"
+            }
+          ],
+          "reason": "Delte mungbønner selges mest i spesialbutikker. Røde linser koker ut til samme myke grøt og er også vanlige i dal."
+        },
+        {
+          "sourceLines": [
+            "1 small sliver of ginger, chopped, or ¼ teaspoon ginger paste"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-ingefaer",
+              "name": "fersk ingefær",
+              "quantity": 3,
+              "unit": "g",
+              "form": "finhakket",
+              "note": "en bit på ca. 1 cm"
+            }
+          ],
+          "reason": "Kilden sier bare en liten bit. Størrelsen er vårt anslag."
+        },
+        {
+          "sourceLines": [
+            "4–5 curry leaves",
+            "¼ teaspoon fenugreek seed"
+          ],
+          "ownLines": [],
+          "lines": [],
+          "reason": "Karriblad og bukkehornkløver selges mest i spesialbutikker, og retten er god uten."
+        },
+        {
+          "sourceLines": [
+            "¼ teaspoon cumin seed"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-spisskummen",
+              "name": "spisskummen",
+              "quantity": 0.25,
+              "unit": "ts",
+              "form": "malt"
+            }
+          ],
+          "reason": "Malt spisskummen er lettere å få enn hele frø."
+        },
+        {
+          "sourceLines": [
+            "¼ teaspoon of asafoetida (optional)"
+          ],
+          "ownLines": [],
+          "lines": [],
+          "reason": "Asafoetida er valgfritt i kilden."
+        },
+        {
+          "sourceLines": [
+            "¼ teaspoon red chilli (hot pepper) powder"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-kajennepepper",
+              "name": "kajennepepper",
+              "quantity": 0.25,
+              "unit": "ts"
+            }
+          ],
+          "reason": "Kilden mener ren, sterk chili. Norsk chilipulver er ofte blandet med salt og andre krydder."
+        }
+      ],
+      "replaces": "recipe-dal-med-lok-og-gurkemeie"
     }
   },
-  "replacedRecipes": {},
+  "replacedRecipes": {
+    "recipe-gronnsaksuppe-med-kal-og-rodbeter": "gronnsaksuppe",
+    "recipe-tadka-dal-med-rode-linser-og-tomat": "dal-med-lok-og-gurkemeie"
+  },
   "withdrawnRecipes": {
     "recipe-osteomelett": "osteomelett",
     "recipe-stekt-ris": "stekt-ris"
