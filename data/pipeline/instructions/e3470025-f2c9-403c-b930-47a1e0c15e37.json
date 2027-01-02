@@ -2,11 +2,11 @@
   "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
   "instructions": [
     {
-      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-missing_weight-line11",
-      "action": "requeue",
-      "instruction": "Kilden sier «8 saffron threads». Hele safrantråder trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «8 saffron threads or 1 teaspoon food coloring». Hele safrantråder vises uten å telle etter regel 4ea97974, og koden fra PR 1141 tåler alternativet i kildelinjen og er rullet ut. Ny kjøring er riktig løsning.",
-      "context": "Mangler vekt (linje 12)",
-      "recordedAt": "2027-01-02T05:24:27.636+00:00"
+      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden oppgir ikke antall; 7 er alt godkjent som anslag. 585 kcal og ca. 470–530 g per person er innenfor et helt måltid (400–800 kcal, 300–600 g). Risen er 53 g tørr per person og gir det mettende, kyllingen gir proteinet, og paprika, tomat, løk og erter gir ca. 140 g grønnsaker per person, godt over 75 g. Derfor ikke noe tilbehør. Kontroll: Kilden oppgir ikke antall, og 7 er likt min egen vurdering på forhånd. 585 kcal og ca. 470–530 g per person er innenfor et helt måltid. Ris (53 g tørr), kylling og ca. 140 g grønnsaker per person er med i retten, så ikke noe tilbehør trengs. Ferdig vekt er rimelig når risen tar opp en del av kraften og noe koker bort.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T06:29:39.176+00:00"
     }
   ]
 }

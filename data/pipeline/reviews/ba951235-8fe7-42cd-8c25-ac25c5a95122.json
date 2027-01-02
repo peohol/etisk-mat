@@ -18,7 +18,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir 6–8 porsjoner, og 7 er midten av intervallet."
+        "detail": "Kilden oppgir 6–8 porsjoner. Sju er midten av intervallet og er godkjent i porsjonsvurderingen."
       },
       {
         "category": "annet",
@@ -33,10 +33,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.2625 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

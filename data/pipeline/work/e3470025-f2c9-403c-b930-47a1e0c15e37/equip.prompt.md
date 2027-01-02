@@ -184,7 +184,7 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Mangler vekt (linje 12): Kilden sier «8 saffron threads». Hele safrantråder trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «8 saffron threads or 1 teaspoon food coloring». Hele safrantråder vises uten å telle etter regel 4ea97974, og koden fra PR 1141 tåler alternativet i kildelinjen og er rullet ut. Ny kjøring er riktig løsning.
+- Porsjonen er ikke vurdert: Kilden oppgir ikke antall; 7 er alt godkjent som anslag. 585 kcal og ca. 470–530 g per person er innenfor et helt måltid (400–800 kcal, 300–600 g). Risen er 53 g tørr per person og gir det mettende, kyllingen gir proteinet, og paprika, tomat, løk og erter gir ca. 140 g grønnsaker per person, godt over 75 g. Derfor ikke noe tilbehør. Kontroll: Kilden oppgir ikke antall, og 7 er likt min egen vurdering på forhånd. 585 kcal og ca. 470–530 g per person er innenfor et helt måltid. Ris (53 g tørr), kylling og ca. 140 g grønnsaker per person er med i retten, så ikke noe tilbehør trengs. Ferdig vekt er rimelig når risen tar opp en del av kraften og noe koker bort.
 
 ## Oppskrift: Kylling med safranris, paprika og erter
 Ingredienser (posisjon i klammer):

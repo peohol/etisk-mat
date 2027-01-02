@@ -14,7 +14,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ikke antall porsjoner. Sju porsjoner er et godkjent anslag."
+        "detail": "Kilden oppgir ikke antall porsjoner. Sju porsjoner er et anslag, godkjent i porsjonsvurderingen."
       },
       {
         "category": "annet",
@@ -37,10 +37,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.21005620490426932 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

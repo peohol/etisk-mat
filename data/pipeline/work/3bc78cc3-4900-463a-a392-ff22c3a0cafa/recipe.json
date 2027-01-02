@@ -3,12 +3,61 @@
   "title": "Ovnsbakt kveite med sitron og timian",
   "slug": "ovnsbakt-kveite-med-sitron-og-timian",
   "description": "Kveitefilet bakt under lokk av matpapir og folie med sitronskiver, timian, olivenolje og litt fiskekraft.",
-  "servings": 5,
+  "servings": 2,
   "portions": {
     "source": {
       "text": "Servings = 16 ounces (5 servings)",
       "servings": 5
-    }
+    },
+    "review": {
+      "servings": 2,
+      "reason": "Kildens fem porsjoner gir bare 90 g fisk til hver. Med to blir det en vanlig middag sammen med poteter.",
+      "certainty": "middels",
+      "primaryMeal": "middag",
+      "cookedGrams": {
+        "low": 430,
+        "high": 510,
+        "basis": "450 g fisk veier ca. 360–390 g stekt. Sitronskiver, olje og det som er igjen av kraften er ca. 70–120 g."
+      },
+      "reference": "portion-reference@1.0.0"
+    },
+    "completeFor": [],
+    "servedWith": [
+      {
+        "side": "poteter",
+        "inSource": false,
+        "purpose": "servering"
+      },
+      {
+        "side": "ris",
+        "inSource": false,
+        "purpose": "servering",
+        "alternative": true
+      },
+      {
+        "side": "gulrot",
+        "inSource": false,
+        "purpose": "ernaering"
+      },
+      {
+        "side": "brokkoli",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "spinat",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      },
+      {
+        "side": "erter",
+        "inSource": false,
+        "purpose": "ernaering",
+        "alternative": true
+      }
+    ]
   },
   "ingredients": [
     {
@@ -337,7 +386,543 @@
     "reliabilityTier": "medium",
     "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
   },
-  "scores": [],
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 76.90643274948152,
+      "confidence": 0.6811334083264442,
+      "formulaVersion": "health-recipe@1.3.0",
+      "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+      "computedAt": "2027-01-02T07:19:22.874Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Gunstig næringstetthet",
+            "contribution": 18.896197773136794,
+            "value": 53.98913649467656,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-db-90ce00cff0a0-g-fiber",
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-06-550-g-fiber",
+              "ev-fdc-db-508d898f0c0e-g-fiber",
+              "ev-mvt-12-111-g-fiber",
+              "ev-mvt-db-90ce00cff0a0-kcal",
+              "ev-mvt-08-019-kcal",
+              "ev-mvt-06-550-kcal",
+              "ev-fdc-db-508d898f0c0e-kcal",
+              "ev-mvt-12-111-kcal",
+              "ev-mvt-db-90ce00cff0a0-g-protein",
+              "ev-mvt-08-019-g-protein",
+              "ev-mvt-06-550-g-protein",
+              "ev-fdc-db-508d898f0c0e-g-protein",
+              "ev-mvt-12-111-g-protein",
+              "ev-mvt-db-90ce00cff0a0-mg-iron",
+              "ev-mvt-08-019-mg-iron",
+              "ev-mvt-06-550-mg-iron",
+              "ev-fdc-db-508d898f0c0e-mg-iron",
+              "ev-mvt-12-111-mg-iron",
+              "ev-mvt-db-90ce00cff0a0-mg-zinc",
+              "ev-mvt-08-019-mg-zinc",
+              "ev-mvt-06-550-mg-zinc",
+              "ev-fdc-db-508d898f0c0e-mg-zinc",
+              "ev-mvt-12-111-mg-zinc",
+              "ev-mvt-db-90ce00cff0a0-mg-calcium",
+              "ev-mvt-08-019-mg-calcium",
+              "ev-mvt-06-550-mg-calcium",
+              "ev-fdc-db-508d898f0c0e-mg-calcium",
+              "ev-mvt-12-111-mg-calcium",
+              "ev-mvt-db-90ce00cff0a0-mg-magnesium",
+              "ev-mvt-08-019-mg-magnesium",
+              "ev-mvt-06-550-mg-magnesium",
+              "ev-fdc-db-508d898f0c0e-mg-magnesium",
+              "ev-mvt-12-111-mg-magnesium",
+              "ev-mvt-db-90ce00cff0a0-mg-potassium",
+              "ev-mvt-08-019-mg-potassium",
+              "ev-mvt-06-550-mg-potassium",
+              "ev-fdc-db-508d898f0c0e-mg-potassium",
+              "ev-mvt-12-111-mg-potassium",
+              "ev-mvt-db-90ce00cff0a0-µg-folate",
+              "ev-mvt-08-019-µg-folate",
+              "ev-mvt-06-550-µg-folate",
+              "ev-fdc-db-508d898f0c0e-µg-folate",
+              "ev-mvt-12-111-µg-folate",
+              "ev-mvt-db-90ce00cff0a0-µg-b12",
+              "ev-mvt-08-019-µg-b12",
+              "ev-mvt-06-550-µg-b12",
+              "ev-fdc-db-508d898f0c0e-µg-b12",
+              "ev-mvt-12-111-µg-b12",
+              "ev-mvt-db-90ce00cff0a0-µg-vitamin-d",
+              "ev-mvt-08-019-µg-vitamin-d",
+              "ev-mvt-06-550-µg-vitamin-d",
+              "ev-fdc-db-508d898f0c0e-µg-vitamin-d",
+              "ev-mvt-12-111-µg-vitamin-d",
+              "ev-mvt-db-90ce00cff0a0-mg-vitamin-c",
+              "ev-mvt-08-019-mg-vitamin-c",
+              "ev-mvt-06-550-mg-vitamin-c",
+              "ev-fdc-db-508d898f0c0e-mg-vitamin-c",
+              "ev-mvt-12-111-mg-vitamin-c",
+              "ev-mvt-db-90ce00cff0a0-mg-vitamin-e",
+              "ev-mvt-08-019-mg-vitamin-e",
+              "ev-mvt-06-550-mg-vitamin-e",
+              "ev-fdc-db-508d898f0c0e-mg-vitamin-e",
+              "ev-mvt-12-111-mg-vitamin-e",
+              "ev-mvt-db-90ce00cff0a0-µg-vitamin-a-rae",
+              "ev-mvt-08-019-µg-vitamin-a-rae",
+              "ev-mvt-06-550-µg-vitamin-a-rae",
+              "ev-fdc-db-508d898f0c0e-µg-vitamin-a-rae",
+              "ev-mvt-12-111-µg-vitamin-a-rae",
+              "ev-mvt-db-90ce00cff0a0-µg-iodine",
+              "ev-mvt-08-019-µg-iodine",
+              "ev-mvt-06-550-µg-iodine",
+              "ev-mvt-12-111-µg-iodine",
+              "ev-mvt-db-90ce00cff0a0-µg-selenium",
+              "ev-mvt-08-019-µg-selenium",
+              "ev-mvt-06-550-µg-selenium",
+              "ev-fdc-db-508d898f0c0e-µg-selenium",
+              "ev-mvt-12-111-µg-selenium"
+            ],
+            "note": "Delskår 54.0/100 (rettens profil per 100 g: fiber 0.7615420292589361 g/100 g → 12.7/100; fiber 0.68 g/100 kcal → 22.7/100; protein 12.68 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 80.5/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Uheldig næringsbelastning",
+            "contribution": 33.506338882916,
+            "value": 95.73239680833143,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-db-90ce00cff0a0-g-salt",
+              "ev-mvt-08-019-g-salt",
+              "ev-mvt-06-550-g-salt",
+              "ev-fdc-db-508d898f0c0e-g-salt",
+              "ev-mvt-12-111-g-salt",
+              "ev-mvt-db-90ce00cff0a0-g-saturated-fat",
+              "ev-mvt-08-019-g-saturated-fat",
+              "ev-mvt-06-550-g-saturated-fat",
+              "ev-fdc-db-508d898f0c0e-g-saturated-fat",
+              "ev-mvt-12-111-g-saturated-fat",
+              "ev-mvt-db-90ce00cff0a0-g-added-sugar",
+              "ev-mvt-08-019-g-added-sugar",
+              "ev-mvt-06-550-g-added-sugar",
+              "ev-mvt-12-111-g-added-sugar",
+              "ev-mvt-db-90ce00cff0a0-kcal",
+              "ev-mvt-08-019-kcal",
+              "ev-mvt-06-550-kcal",
+              "ev-fdc-db-508d898f0c0e-kcal",
+              "ev-mvt-12-111-kcal"
+            ],
+            "note": "Delskår 95.7/100 (rettens profil per 100 g: salt 0.11228281803960412 g/100 g → −3.4, salt 0.34 g/porsjon → −10.3; mettet fett 0.9390631257746439 g/100 g → −9.4; tilsatt sukker 0 g/100 g → −0.0; energitetthet 111.61856210383436 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Makroprofil/forholdstall",
+            "contribution": 16.426611205304997,
+            "value": 82.13305602652498,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-mvt-db-90ce00cff0a0-g-carbohydrate",
+              "ev-mvt-08-019-g-carbohydrate",
+              "ev-mvt-06-550-g-carbohydrate",
+              "ev-fdc-db-508d898f0c0e-g-carbohydrate",
+              "ev-mvt-12-111-g-carbohydrate",
+              "ev-mvt-db-90ce00cff0a0-g-fiber",
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-06-550-g-fiber",
+              "ev-fdc-db-508d898f0c0e-g-fiber",
+              "ev-mvt-12-111-g-fiber",
+              "ev-mvt-db-90ce00cff0a0-g-total-sugar",
+              "ev-mvt-08-019-g-total-sugar",
+              "ev-mvt-06-550-g-total-sugar",
+              "ev-fdc-db-508d898f0c0e-g-total-sugar",
+              "ev-mvt-12-111-g-total-sugar",
+              "ev-mvt-db-90ce00cff0a0-g-fat",
+              "ev-mvt-08-019-g-fat",
+              "ev-mvt-06-550-g-fat",
+              "ev-fdc-db-508d898f0c0e-g-fat",
+              "ev-mvt-12-111-g-fat",
+              "ev-mvt-db-90ce00cff0a0-g-saturated-fat",
+              "ev-mvt-08-019-g-saturated-fat",
+              "ev-mvt-06-550-g-saturated-fat",
+              "ev-fdc-db-508d898f0c0e-g-saturated-fat",
+              "ev-mvt-12-111-g-saturated-fat"
+            ],
+            "note": "Delskår 82.1/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 84.8 % → 100.0; sukker/karbo 37.5 % → 62.5); fettkvalitet (mettet/totalt fett 17.0 % → 83.0/100)); renormalisert andel 20 %"
+          },
+          {
+            "label": "Kostråd-samsvar (matgruppe)",
+            "contribution": 8.077284888123744,
+            "value": 80.77284888123744,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Delskår 80.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 80.8/100 (massedekning 100 %)); renormalisert andel 10 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-db-90ce00cff0a0-g-fiber",
+          "ev-mvt-08-019-g-fiber",
+          "ev-mvt-06-550-g-fiber",
+          "ev-fdc-db-508d898f0c0e-g-fiber",
+          "ev-mvt-12-111-g-fiber",
+          "ev-mvt-db-90ce00cff0a0-kcal",
+          "ev-mvt-08-019-kcal",
+          "ev-mvt-06-550-kcal",
+          "ev-fdc-db-508d898f0c0e-kcal",
+          "ev-mvt-12-111-kcal",
+          "ev-mvt-db-90ce00cff0a0-g-protein",
+          "ev-mvt-08-019-g-protein",
+          "ev-mvt-06-550-g-protein",
+          "ev-fdc-db-508d898f0c0e-g-protein",
+          "ev-mvt-12-111-g-protein",
+          "ev-mvt-db-90ce00cff0a0-mg-iron",
+          "ev-mvt-08-019-mg-iron",
+          "ev-mvt-06-550-mg-iron",
+          "ev-fdc-db-508d898f0c0e-mg-iron",
+          "ev-mvt-12-111-mg-iron",
+          "ev-mvt-db-90ce00cff0a0-mg-zinc",
+          "ev-mvt-08-019-mg-zinc",
+          "ev-mvt-06-550-mg-zinc",
+          "ev-fdc-db-508d898f0c0e-mg-zinc",
+          "ev-mvt-12-111-mg-zinc",
+          "ev-mvt-db-90ce00cff0a0-mg-calcium",
+          "ev-mvt-08-019-mg-calcium",
+          "ev-mvt-06-550-mg-calcium",
+          "ev-fdc-db-508d898f0c0e-mg-calcium",
+          "ev-mvt-12-111-mg-calcium",
+          "ev-mvt-db-90ce00cff0a0-mg-magnesium",
+          "ev-mvt-08-019-mg-magnesium",
+          "ev-mvt-06-550-mg-magnesium",
+          "ev-fdc-db-508d898f0c0e-mg-magnesium",
+          "ev-mvt-12-111-mg-magnesium",
+          "ev-mvt-db-90ce00cff0a0-mg-potassium",
+          "ev-mvt-08-019-mg-potassium",
+          "ev-mvt-06-550-mg-potassium",
+          "ev-fdc-db-508d898f0c0e-mg-potassium",
+          "ev-mvt-12-111-mg-potassium",
+          "ev-mvt-db-90ce00cff0a0-µg-folate",
+          "ev-mvt-08-019-µg-folate",
+          "ev-mvt-06-550-µg-folate",
+          "ev-fdc-db-508d898f0c0e-µg-folate",
+          "ev-mvt-12-111-µg-folate",
+          "ev-mvt-db-90ce00cff0a0-µg-b12",
+          "ev-mvt-08-019-µg-b12",
+          "ev-mvt-06-550-µg-b12",
+          "ev-fdc-db-508d898f0c0e-µg-b12",
+          "ev-mvt-12-111-µg-b12",
+          "ev-mvt-db-90ce00cff0a0-µg-vitamin-d",
+          "ev-mvt-08-019-µg-vitamin-d",
+          "ev-mvt-06-550-µg-vitamin-d",
+          "ev-fdc-db-508d898f0c0e-µg-vitamin-d",
+          "ev-mvt-12-111-µg-vitamin-d",
+          "ev-mvt-db-90ce00cff0a0-mg-vitamin-c",
+          "ev-mvt-08-019-mg-vitamin-c",
+          "ev-mvt-06-550-mg-vitamin-c",
+          "ev-fdc-db-508d898f0c0e-mg-vitamin-c",
+          "ev-mvt-12-111-mg-vitamin-c",
+          "ev-mvt-db-90ce00cff0a0-mg-vitamin-e",
+          "ev-mvt-08-019-mg-vitamin-e",
+          "ev-mvt-06-550-mg-vitamin-e",
+          "ev-fdc-db-508d898f0c0e-mg-vitamin-e",
+          "ev-mvt-12-111-mg-vitamin-e",
+          "ev-mvt-db-90ce00cff0a0-µg-vitamin-a-rae",
+          "ev-mvt-08-019-µg-vitamin-a-rae",
+          "ev-mvt-06-550-µg-vitamin-a-rae",
+          "ev-fdc-db-508d898f0c0e-µg-vitamin-a-rae",
+          "ev-mvt-12-111-µg-vitamin-a-rae",
+          "ev-mvt-db-90ce00cff0a0-µg-iodine",
+          "ev-mvt-08-019-µg-iodine",
+          "ev-mvt-06-550-µg-iodine",
+          "ev-mvt-12-111-µg-iodine",
+          "ev-mvt-db-90ce00cff0a0-µg-selenium",
+          "ev-mvt-08-019-µg-selenium",
+          "ev-mvt-06-550-µg-selenium",
+          "ev-fdc-db-508d898f0c0e-µg-selenium",
+          "ev-mvt-12-111-µg-selenium",
+          "ev-mvt-db-90ce00cff0a0-g-salt",
+          "ev-mvt-08-019-g-salt",
+          "ev-mvt-06-550-g-salt",
+          "ev-fdc-db-508d898f0c0e-g-salt",
+          "ev-mvt-12-111-g-salt",
+          "ev-mvt-db-90ce00cff0a0-g-saturated-fat",
+          "ev-mvt-08-019-g-saturated-fat",
+          "ev-mvt-06-550-g-saturated-fat",
+          "ev-fdc-db-508d898f0c0e-g-saturated-fat",
+          "ev-mvt-12-111-g-saturated-fat",
+          "ev-mvt-db-90ce00cff0a0-g-added-sugar",
+          "ev-mvt-08-019-g-added-sugar",
+          "ev-mvt-06-550-g-added-sugar",
+          "ev-mvt-12-111-g-added-sugar",
+          "ev-mvt-db-90ce00cff0a0-kcal",
+          "ev-mvt-08-019-kcal",
+          "ev-mvt-06-550-kcal",
+          "ev-fdc-db-508d898f0c0e-kcal",
+          "ev-mvt-12-111-kcal",
+          "ev-mvt-db-90ce00cff0a0-g-carbohydrate",
+          "ev-mvt-08-019-g-carbohydrate",
+          "ev-mvt-06-550-g-carbohydrate",
+          "ev-fdc-db-508d898f0c0e-g-carbohydrate",
+          "ev-mvt-12-111-g-carbohydrate",
+          "ev-mvt-db-90ce00cff0a0-g-fiber",
+          "ev-mvt-08-019-g-fiber",
+          "ev-mvt-06-550-g-fiber",
+          "ev-fdc-db-508d898f0c0e-g-fiber",
+          "ev-mvt-12-111-g-fiber",
+          "ev-mvt-db-90ce00cff0a0-g-total-sugar",
+          "ev-mvt-08-019-g-total-sugar",
+          "ev-mvt-06-550-g-total-sugar",
+          "ev-fdc-db-508d898f0c0e-g-total-sugar",
+          "ev-mvt-12-111-g-total-sugar",
+          "ev-mvt-db-90ce00cff0a0-g-fat",
+          "ev-mvt-08-019-g-fat",
+          "ev-mvt-06-550-g-fat",
+          "ev-fdc-db-508d898f0c0e-g-fat",
+          "ev-mvt-12-111-g-fat",
+          "ev-mvt-db-90ce00cff0a0-g-saturated-fat",
+          "ev-mvt-08-019-g-saturated-fat",
+          "ev-mvt-06-550-g-saturated-fat",
+          "ev-fdc-db-508d898f0c0e-g-saturated-fat",
+          "ev-mvt-12-111-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian.",
+          "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+          "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+          "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 68.08722149306713,
+      "confidence": 0.4137514837786637,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2027-01-02T07:19:22.874Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 15.31836690250212,
+            "value": 55.14612084900763,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-agb-fb-co2e-ing-kveite",
+              "ev-pn-co2e-ing-mvt-olivenolje",
+              "ev-pn-co2e-ing-mvt-sitron",
+              "ev-pn-co2e-ing-fiskekraft"
+            ],
+            "note": "Delskår 55.1/100 (rettens massevektede intensitet: 3.7328 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 11.389219494201138,
+            "value": 68.33531696520683,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-olivenolje",
+              "ev-pn-land-ing-mvt-sitron",
+              "ev-pn-land-ing-fiskekraft"
+            ],
+            "note": "Delskår 68.3/100 (rettens massevektede intensitet: 2.942314 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 7.375043369066936,
+            "value": 66.37539032160242,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-fb-ecotox-ing-kveite",
+              "ev-agb-ecotox-ing-mvt-olivenolje",
+              "ev-agb-fb-ecotox-ing-mvt-sitron",
+              "ev-agb-fb-ecotox-ing-fiskekraft"
+            ],
+            "note": "Delskår 66.4/100 (rettens massevektede intensitet: 32.916669 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 6.334779494326419,
+            "value": 57.01301544893778,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-fb-watersc-ing-kveite",
+              "ev-pn-watersc-ing-mvt-olivenolje",
+              "ev-pn-watersc-ing-mvt-sitron",
+              "ev-pn-watersc-ing-fiskekraft"
+            ],
+            "note": "Delskår 57.0/100 (rettens massevektede intensitet: 5438.330043 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.777777777777775,
+            "value": 79.99999999999999,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-olivenolje",
+              "ev-deduce-bio-ing-mvt-sitron",
+              "ev-deduce-bio-ing-fiskekraft"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 9.892034455192748,
+            "value": 89.02831009673474,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-olivenolje",
+              "ev-pn-so2e-ing-mvt-sitron",
+              "ev-pn-so2e-ing-fiskekraft",
+              "ev-pn-po4e-ing-mvt-olivenolje",
+              "ev-pn-po4e-ing-mvt-sitron",
+              "ev-pn-po4e-ing-fiskekraft"
+            ],
+            "note": "Delskår 89.0/100 (rettens massevektede intensitet: snitt av 7.935001 g SO2e/kg → 100 − 15·log2(1 + v/10) og 5.369968 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-agb-fb-co2e-ing-kveite",
+          "ev-pn-co2e-ing-mvt-olivenolje",
+          "ev-pn-co2e-ing-mvt-sitron",
+          "ev-pn-co2e-ing-fiskekraft",
+          "ev-pn-land-ing-mvt-olivenolje",
+          "ev-pn-land-ing-mvt-sitron",
+          "ev-pn-land-ing-fiskekraft",
+          "ev-agb-fb-ecotox-ing-kveite",
+          "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-agb-fb-ecotox-ing-mvt-sitron",
+          "ev-agb-fb-ecotox-ing-fiskekraft",
+          "ev-agb-fb-watersc-ing-kveite",
+          "ev-pn-watersc-ing-mvt-olivenolje",
+          "ev-pn-watersc-ing-mvt-sitron",
+          "ev-pn-watersc-ing-fiskekraft",
+          "ev-deduce-bio-ing-mvt-olivenolje",
+          "ev-deduce-bio-ing-mvt-sitron",
+          "ev-deduce-bio-ing-fiskekraft",
+          "ev-pn-so2e-ing-mvt-olivenolje",
+          "ev-pn-so2e-ing-mvt-sitron",
+          "ev-pn-so2e-ing-fiskekraft",
+          "ev-pn-po4e-ing-mvt-olivenolje",
+          "ev-pn-po4e-ing-mvt-sitron",
+          "ev-pn-po4e-ing-fiskekraft"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 59.137275596478304,
+      "confidence": 0.1643932801268106,
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2027-01-02T07:19:22.874Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 75.6 % av kaloriene og trekker skåren til 59.1/100. Regnet uten fiskekraft.",
+        "factors": [
+          {
+            "label": "Plantebaserte ingredienser",
+            "contribution": 0.24358497582744518,
+            "value": 100,
+            "weight": 0.243585,
+            "evidenceIds": [],
+            "note": "kaloriandel 24.4 % × velferdsverdi 1,0 (plantebasert)"
+          },
+          {
+            "label": "Kveite",
+            "contribution": 0.5254226678047771,
+            "value": 48.25,
+            "weight": 0.756415,
+            "evidenceIds": [],
+            "note": "kaloriandel 75.6 % × √(velferd 48.3/100) = 0.5254 (welfare@1.0.0, confidence 0.20)"
+          }
+        ],
+        "evidenceIds": [
+          "ev-wild-fish-ing-kveite-wq_feeding",
+          "ev-wild-fish-ing-kveite-wq_environment",
+          "ev-wild-fish-ing-kveite-wq_health",
+          "ev-wild-fish-ing-kveite-wq_behaviour",
+          "ev-wild-fish-ing-kveite-wq_slaughter"
+        ],
+        "caveats": [
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian.",
+          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,4 %, etikk 0,8 % (grense 5,0 %)."
+        ],
+        "notices": [
+          "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.",
+          "Skåren kan være litt for høy. Fiskekraft er ikke regnet med, fordi vi mangler data om dyrevelferd."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakt-kveite-med-sitron-og-timian",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 67.22227774627792,
+      "confidence": 0.3478467287411464,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2027-01-02T07:19:22.874Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 76.90643274948152,
+            "value": 76.90643274948152,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "76.9/100 (health-recipe@1.3.0), eksponent 0.3"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 68.08722149306713,
+            "value": 68.08722149306713,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "68.1/100 (environment-recipe@1.1.0), eksponent 0.35"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 59.137275596478304,
+            "value": 59.137275596478304,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "59.1/100 (welfare-recipe@2.1.0), eksponent 0.35"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian."
+        ],
+        "notices": [
+          "Villfanget fisk har levd fritt, men blir sjelden bedøvet før den dør.",
+          "Skåren kan være litt for høy. Fiskekraft er ikke regnet med, fordi vi mangler data om dyrevelferd."
+        ]
+      },
+      "isExampleData": false
+    }
+  ],
   "tags": [],
   "categories": {
     "meals": [
@@ -350,8 +935,8 @@
       "ovnsrett"
     ]
   },
-  "status": "draft",
+  "status": "published",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:30:59.753Z",
-  "updatedAt": "2027-01-02T06:20:40.529Z"
+  "updatedAt": "2027-01-02T07:20:13.074Z"
 }

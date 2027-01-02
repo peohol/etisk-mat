@@ -11,7 +11,7 @@
       "linePosition": 4,
       "explanation": "Ingrediensen på linje 5 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2027-01-02T06:21:08.280Z",
+      "detectedAt": "2027-01-02T07:20:12.910Z",
       "context": {
         "sourceLines": [
           "¼ cup fish stock"
@@ -29,29 +29,13 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2027-01-02T06:21:08.280Z",
+      "detectedAt": "2027-01-02T07:20:12.910Z",
       "context": {
         "sourceLines": [
           "4 sprigs of fresh thyme"
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:34.860Z"
-    },
-    {
-      "id": "issue-3bc78cc3-4900-463a-a392-ff22c3a0cafa-unreviewed_portions",
-      "kind": "unreviewed_portions",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
-      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
-      "context": {
-        "problems": [
-          "not_reviewed",
-          "complete_for_missing"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T06:21:08.280Z"
     }
   ]
 }

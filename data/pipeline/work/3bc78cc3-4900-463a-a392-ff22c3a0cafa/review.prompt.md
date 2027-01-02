@@ -64,15 +64,15 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Ovnsbakt kveite med sitron og timian (5 porsjoner, 6 ulike ingredienser).
+Ovnsbakt kveite med sitron og timian (2 porsjoner, 6 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Baked Lemon Thyme Halibut (src-wikibooks-cookbook).
 
 Skårer:
-### health = 77.2/100 (confidence 68 %, health-recipe@1.3.0)
+### health = 76.9/100 (confidence 68 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 18.9, vekt 35 %); Uheldig næringsbelastning (bidrag 33.8, vekt 35 %); Makroprofil/forholdstall (bidrag 16.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.1, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 18.9, vekt 35 %); Uheldig næringsbelastning (bidrag 33.5, vekt 35 %); Makroprofil/forholdstall (bidrag 16.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.1, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 68.1/100 (confidence 41 %, environment-recipe@1.1.0)
@@ -85,9 +85,9 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.2, vekt 24 %); Kveite (bidrag 0.5, vekt 76 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,4 %, etikk 0,8 % (grense 5,0 %).
 
-### ethics = 67.3/100 (confidence 35 %, ethics-recipe@2.0.0)
+### ethics = 67.2/100 (confidence 35 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 77.2, vekt 30 %); Miljø (rett) (bidrag 68.1, vekt 35 %); Dyrevelferd (rett) (bidrag 59.1, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 76.9, vekt 30 %); Miljø (rett) (bidrag 68.1, vekt 35 %); Dyrevelferd (rett) (bidrag 59.1, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian.
 
 Forklaring (kort): Retten kommer godt ut på helse, miljø og etikk, og middels ut på dyrevelferd. Kveiten står for mesteparten av kaloriene og trekker dyrevelferden ned. Dyrevelferdstallet er svært usikkert.
@@ -118,4 +118,4 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 5. venter på steg 1, 4; hendene er opptatt i omtrent 1–3 min; passer seg selv etterpå
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
-- Mangler vekt (linje 3): Kilden sier «4 sprigs of fresh thyme». Hele timiankvister trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «4 sprigs of fresh thyme». Hele timiankvister vises uten å telle etter regel 4ea97974, og koden fra PR 1141 er på main og rullet ut. Ny kjøring er riktig løsning.
+- Porsjonen er ikke vurdert: Hele retten er ca. 680 kcal. En porsjon poteter gir ca. 130 kcal, så retten må gi minst ca. 270 kcal for at middagen skal nå 400. 5 gir 136 og 3 gir 227 kcal, altså for lite; 2 gir 340 og er nærmeste antall innenfor (225 g rå fisk per person). Ovnsbakt fisk spises vanligvis med poteter; ris er et like naturlig alternativ, og begge er uten gluten. Kilden foreslår ikke noe bestemt. Retten har ingen grønnsaker utenom sitron, så en hel porsjon anbefales. Gulrot er standard fordi den passer til hvit fisk og bare er brukt på én av 20 retter; brokkoli er alt brukt på fire. Kontroll: Min egen vurdering på forhånd var også 2. Hele retten er ca. 680 kcal: kildens 5 gir 136 kcal og 90 g rå fisk, og 3 gir 227 kcal, som ikke når 400 med en porsjon poteter. 2 gir 341 kcal og 215–255 g ferdig, vanlig for en hovedrett med tilbehør. Poteter med ris som alternativ er naturlig, og retten har ingen grønnsaker, så full porsjon gulrot er riktig. Gulrot er lite brukt fra før.
