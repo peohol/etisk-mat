@@ -37,6 +37,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Varer fra Vinmonopolet regnes som lette å få (Peder 2.1.2027).
   - [ ] Laks i rødvin, spagetti med laks og kikertgryte med safran viser et alkoholfritt bytte (Kunnskap).
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
+  - [ ] Vin og sherry beholdes i tre retter, med et bytte uten alkohol i stegene (Peder 2.1.2027). Tilpasningene er skrevet.
+        Gjenstår: kjøring og «Gjør synlig».
   - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Oppskriftene er lest inn. Gjenstår: porsjoner, ny kjøring og «Gjør synlig».
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).

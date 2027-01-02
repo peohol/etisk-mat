@@ -1208,6 +1208,7 @@
     "ing-gronne-linser",
     "ing-gronnsakskraft",
     "ing-hvitlokssalt",
+    "ing-hvitvin",
     "ing-ingefaer",
     "ing-kajennepepper",
     "ing-kjernemelk",
@@ -1230,6 +1231,8 @@
     "ing-mvt-smor",
     "ing-mvt-spisskummen",
     "ing-mvt-tomatpure",
+    "ing-rodvin",
+    "ing-sherry",
     "ing-vaniljeekstrakt"
   ],
   "recipeCategories": {
