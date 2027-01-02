@@ -623,6 +623,17 @@
       "updatedAt": "2027-01-01T21:35:17.318Z"
     },
     {
+      "id": "ing-rodbete",
+      "canonicalName": "Rødbete",
+      "slug": "rodbete",
+      "category": "grønnsak",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:49:57.208Z",
+      "updatedAt": "2027-01-02T13:49:57.208Z"
+    },
+    {
       "id": "ing-rodlok",
       "canonicalName": "Rødløk",
       "slug": "rodlok",
@@ -704,6 +715,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:43.034Z",
       "updatedAt": "2026-12-28T19:21:43.034Z"
+    },
+    {
+      "id": "ing-sennepsfro",
+      "canonicalName": "Sennepsfrø",
+      "slug": "sennepsfro",
+      "category": "krydder_urter",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:49:57.212Z",
+      "updatedAt": "2027-01-02T13:49:57.212Z"
     },
     {
       "id": "ing-sesamfro",
@@ -1114,9 +1136,16 @@
     "ing-yoghurt"
   ],
   "pendingIngredientIds": [
+    "ing-gronnsakskraft",
+    "ing-ingefaer",
+    "ing-kajennepepper",
     "ing-mvt-gulost",
     "ing-mvt-pepper",
-    "ing-mvt-salt"
+    "ing-mvt-rode-linser",
+    "ing-mvt-rodvinseddik",
+    "ing-mvt-salt",
+    "ing-mvt-spisskummen",
+    "ing-mvt-tomatpure"
   ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {
