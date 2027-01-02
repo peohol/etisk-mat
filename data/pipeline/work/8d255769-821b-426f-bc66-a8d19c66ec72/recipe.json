@@ -57,7 +57,7 @@
       "displayQuantity": 6,
       "displayQuantityMin": 3,
       "displayUnit": "stk",
-      "note": "serrano, etter ønsket styrke, begynn med 3",
+      "note": "små, sterke chilier, etter ønsket styrke, begynn med 3",
       "optional": false,
       "form": "hakket",
       "sourceLines": [
@@ -189,7 +189,15 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -212,7 +220,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-0"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -233,7 +251,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-0",
+        "s-1"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -252,7 +281,17 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "source": {
@@ -801,5 +840,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:11:51.961Z",
-  "updatedAt": "2026-12-29T10:35:58.605Z"
+  "updatedAt": "2027-01-02T13:14:58.522Z"
 }

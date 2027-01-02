@@ -8,7 +8,16 @@
       "ingredientRefs": [],
       "equipment": [
         "ovn"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-1",
@@ -42,7 +51,16 @@
         "måleskjeer",
         "foodprosessor",
         "2 dype tallerkener"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-2",
@@ -57,7 +75,16 @@
       "equipment": [
         "2 dype tallerkener",
         "gaffel"
-      ]
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 1
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-3",
@@ -72,7 +99,19 @@
       "equipment": [
         "2 dype tallerkener",
         "gaffel"
-      ]
+      ],
+      "dependsOn": [
+        "s-1",
+        "s-2"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-4",
@@ -89,12 +128,25 @@
       ],
       "equipment": [
         "ildfast form",
-        "ovn"
+        "ovn",
+        "grytekluter"
       ],
       "timer": {
         "durationSeconds": 1200,
         "label": "Stek fisken",
         "optional": true
+      },
+      "dependsOn": [
+        "s-0",
+        "s-3"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": true,
+        "flexible": false
       }
     },
     {
@@ -107,7 +159,16 @@
           "recipeIngredientPosition": 10
         }
       ],
-      "equipment": []
+      "equipment": [],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 9
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
       "id": "s-6",
@@ -122,7 +183,19 @@
           "recipeIngredientPosition": 10
         }
       ],
-      "equipment": []
+      "equipment": [],
+      "dependsOn": [
+        "s-4",
+        "s-5"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "confidence": 0.9,

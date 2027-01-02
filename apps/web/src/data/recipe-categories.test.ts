@@ -21,9 +21,14 @@ const readRecipe = (file: string, pick: (raw: Record<string, unknown>) => unknow
 
 const files = readdirSync(recipesDir)
   .filter((name) => name.endsWith(".json"))
-  .map((name) => {
+  .flatMap((name) => {
     const file = path.join(recipesDir, name);
-    const { candidateId } = JSON.parse(readFileSync(file, "utf8")) as { candidateId: string };
+    const { candidateId, recipe } = JSON.parse(readFileSync(file, "utf8")) as {
+      candidateId: string;
+      recipe: { id: string };
+    };
+    // Det som er tatt ut av bruk, legges ikke på noen oppskrift.
+    if (loadPipelineReference().withdrawnRecipes.has(recipe.id)) return [];
     return {
       recipe: readRecipe(file, (raw) => raw.recipe),
       workFile: path.join(pipelineDir, "work", candidateId, "recipe.json"),

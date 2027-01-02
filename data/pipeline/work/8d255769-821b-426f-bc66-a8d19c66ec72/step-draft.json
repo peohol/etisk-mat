@@ -8,13 +8,8 @@
   ],
   "lines": [
     {
-      "ingredientId": "ing-mvt-koriander",
-      "form": "hakket",
-      "note": "vanlig norsk bunt, 34 g spiselig vekt"
-    },
-    {
-      "ingredientId": "ing-mvt-pepper",
-      "optional": true
+      "ingredientId": "ing-chili",
+      "note": "små, sterke chilier, etter ønsket styrke, begynn med 3"
     }
   ]
 }

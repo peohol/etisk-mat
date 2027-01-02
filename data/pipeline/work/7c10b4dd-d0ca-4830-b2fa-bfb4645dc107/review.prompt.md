@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.4.0)
+# Oppgave (versjon skeptic-review@0.5.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -53,6 +53,9 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
   underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
   egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha rekkefølgen appen bruker i ventetiden. Meld med category 'annet' (ikke kritisk) når den kan gi et
+  dårlig råd: et steg som mangler noe det må vente på, noe som krever tilsyn, men er oppgitt å passe seg selv, eller noe
+  som ikke tåler å gjøres tidligere. Anslåtte minutter som er litt feil, er ikke et funn.
 - Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
@@ -61,7 +64,7 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Ris med svarte bønner, tomat og chili (4 porsjoner, 4 ulike ingredienser).
+Ris med svarte bønner, tomat og chili (2 porsjoner, 4 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Southwestern Black Beans and Rice (src-wikibooks-cookbook).
@@ -94,7 +97,7 @@ Forbehold: Vekten av svarte bønner uten væske er beregnet ut fra en lignende n
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Ris ← «2 cups cooked rice»
 [1] Svarte bønner (1 boks, uten væsken) ← «15 ounce can black beans, drained»
-[2] Hermetiske tomater (1 boks, med grønn chili) ← «10 ounce can tomatoes and green chiles»
+[2] Hermetiske tomater (1 boks, med chili) ← «10 ounce can tomatoes and green chiles»
 [3] Spisskummen ← «½ tsp cumin»
 
 Fremgangsmåten slik leseren ser den:
@@ -102,6 +105,11 @@ Fremgangsmåten slik leseren ser den:
 2. Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.
 3. Server over den varme risen.
 Utstyrsoversikten: målebeger, kjele, dørslag, middels stor kjele, måleskjeer, sleiv.
+
+Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
+1. venter ikke på noe; hendene er opptatt i omtrent 3–5 min; passer seg selv etterpå
+2. venter ikke på noe; hendene er opptatt i omtrent 6–11 min
+3. venter på steg 1, 2; hendene er opptatt i omtrent 1–2 min
 
 Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
 - Steg 2 har klargjøring etter at varmebehandlingen er i gang: «Hell væsken av».

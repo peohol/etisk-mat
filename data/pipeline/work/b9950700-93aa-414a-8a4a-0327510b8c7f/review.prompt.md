@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.4.0)
+# Oppgave (versjon skeptic-review@0.5.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -53,6 +53,9 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
   underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
   egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha rekkefølgen appen bruker i ventetiden. Meld med category 'annet' (ikke kritisk) når den kan gi et
+  dårlig råd: et steg som mangler noe det må vente på, noe som krever tilsyn, men er oppgitt å passe seg selv, eller noe
+  som ikke tåler å gjøres tidligere. Anslåtte minutter som er litt feil, er ikke et funn.
 - Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
 
 ## Statusregler
@@ -98,7 +101,7 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [3] Olivenolje (eller avokadoolje) ← «2 tablespoons avocado oil or olive oil»
 [4] Salt (etter smak) ← «Salt to taste»
 [5] Pepper (etter smak) ← «Pepper to taste»
-[6] Lysing (til sammen 200 g) ← «2 ea. (200 g) hake fillets»
+[6] Lysing (til sammen 200 g, eller torsk eller hyse) ← «2 ea. (200 g) hake fillets»
 [7] Egg ← «1 egg, beaten»
 [8] Sitronsaft (litt, til å dryppe over) ← «Lemon juice»
 [9] Olivenolje (anslått mengde; litt, til å dryppe over fisken før steking) ← «a little oil»
@@ -112,7 +115,16 @@ Fremgangsmåten slik leseren ser den:
 5. Legg filetene i en ildfast form, og drypp over litt olivenolje. Stek i 20 minutter, til paneringen er brun.
 6. Gjør klar salaten og dressingen mens fisken steker.
 7. Drypp litt sitronsaft over fisken, og server med salaten.
-Utstyrsoversikten: ovn, kniv, skjærefjøl, målebeger, måleskjeer, foodprosessor, 2 dype tallerkener, gaffel, ildfast form.
+Utstyrsoversikten: ovn, kniv, skjærefjøl, målebeger, måleskjeer, foodprosessor, 2 dype tallerkener, gaffel, ildfast form, grytekluter.
+
+Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
+1. venter ikke på noe; hendene er opptatt i omtrent 1 min
+2. venter ikke på noe; hendene er opptatt i omtrent 5–10 min
+3. venter ikke på noe; hendene er opptatt i omtrent 1 min
+4. venter på steg 2, 3; hendene er opptatt i omtrent 3–5 min
+5. venter på steg 1, 4; hendene er opptatt i omtrent 1–2 min; passer seg selv etterpå
+6. venter ikke på noe; hendene er opptatt i omtrent 5–9 min
+7. venter på steg 5, 6; hendene er opptatt i omtrent 1–2 min
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 11): Kilden serverer fisken med salat uten å oppgi mengde. Regel ae2fcaee (Peder 29.12.2026) gir 100 g per person, porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Oppskriften er til 2 porsjoner, så 2 × 100 g = 200 g. Dressingen har ingen mengde i kilden og er ikke med. Kontroll: Kilden sier «Serve with a dressed salad» uten mengde, altså salat som tilbehør og ikke pynt. Oppskriften er til 2 («servings = 2 persons»), så 2 × 100 g = 200 g. Regel ae2fcaee stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og 100 g er porsjonen Helsedirektoratet oppgir for en liten bolle med salat. Næringen er bladsalat (06.058), som passer med grønn salat. Notatet sier at mengden er anslått og at dressingen ikke er regnet med, så energi og fett er noe for lave. Endringen i helse (73 til 79) og miljø (53 til 63) er rimelig når 200 g salat kommer til.

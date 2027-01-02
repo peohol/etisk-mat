@@ -26,7 +26,6 @@ const SPINACH_PASTA = "recipe-pasta-med-spinat-og-pekannotter";
 const LENTIL_STEW = "recipe-rod-linsegryte";
 const LENTIL_SOUP = "recipe-rod-linsesuppe";
 const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
-const OMELETTE = "recipe-osteomelett";
 const TABBOULEH = "recipe-tabbouleh";
 const RICE_AND_BEANS = "recipe-ris-med-svarte-bonner-tomat-og-chili";
 const FALAFEL = "recipe-falafel";
@@ -460,20 +459,21 @@ describe("check_menu: planens eksempel", () => {
   });
 
   it("regner med tilbehøret middagen får i kalenderen, og bytter det som brukeren unngår", async () => {
-    // Osteomeletten er uten gluten, men serveres med 40 g brød per person til middag.
+    // Linsesuppen er uten gluten, men serveres med 80 g brød per person til middag, eller med ris.
     const args = {
-      menu: [{ date: day(0), recipeId: OMELETTE, servings: 4, meal: "middag" }],
+      menu: [{ date: day(0), recipeId: LENTIL_SOUP, servings: 4, meal: "middag" }],
       requirements: [{ kind: "avoid_allergens", level: "krav", allergens: ["gluten"] }],
       shoppingDates: [day(0)],
     };
     const result = await call("check_menu", args, serverFor(null));
     expect(result.meals[0].servedWith).toEqual(["brød"]);
     expect(statusOf(result, "avoid_allergens")).toBe("brutt");
-    expect(result.shopping[day(0)].buy.join("\n")).toMatch(/^Loff: .*160 g/mu);
+    // 4 × 80 g = 320 g, rundet til praktisk mengde.
+    expect(result.shopping[day(0)].buy.join("\n")).toMatch(/^Loff: 300 g$/mu);
 
     const glutenFree = serverFor(saved({ excludedAllergens: ["gluten"] }));
     const safe = await call("check_menu", args, glutenFree);
-    expect(safe.meals[0].servedWith).toBeUndefined();
+    expect(safe.meals[0].servedWith).toEqual(["ris"]);
     expect(statusOf(safe, "avoid_allergens")).toBe("oppfylt");
     expect(safe.shopping[day(0)].buy.join()).not.toContain("Loff");
   });

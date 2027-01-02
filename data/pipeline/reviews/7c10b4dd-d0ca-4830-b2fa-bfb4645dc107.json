@@ -14,11 +14,15 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden bruker en ferdig blanding av tomater og grønn chili på boks. Skårene bygger på vanlige hermetiske tomater. Chilien er ikke regnet for seg, og saltinnholdet i blandingen kan være et annet."
+        "detail": "Kilden bruker en ferdig blanding av tomater og chili på boks. Skårene bygger på vanlige hermetiske tomater. Chilien er ikke regnet for seg, og saltinnholdet i blandingen kan være et annet."
       },
       {
         "category": "annet",
         "detail": "Listen oppgir 474 ml ferdigkokt ris. Steg 1 sier at risen kan kokes først, men ikke hvor mye tørr ris som trengs."
+      },
+      {
+        "category": "annet",
+        "detail": "Merknaden sier «med chili» i stedet for kildens grønne chili, fordi slike bokser finnes i norske butikker. Det er en bevisst tilpasning. Styrken kan variere mellom merkene."
       }
     ],
     "requiredActions": [],

@@ -69,7 +69,7 @@
         "displayUnit": "g",
         "canonicalQuantity": 280,
         "canonicalUnit": "g",
-        "note": "1 boks, med grønn chili",
+        "note": "1 boks, med chili",
         "optional": false,
         "condition": "hermetisert",
         "sourceLines": [
@@ -170,7 +170,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
         "id": "s-1",
@@ -196,7 +204,15 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 11
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
         "id": "s-2",
@@ -211,7 +227,18 @@
         "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-0",
+          "s-1"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "source": {
@@ -699,7 +726,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:27:18.224Z",
-    "updatedAt": "2026-12-31T23:46:05.000Z"
+    "updatedAt": "2027-01-02T13:14:55.600Z"
   },
   "sourceIngredientLines": [
     "2 cups cooked rice",

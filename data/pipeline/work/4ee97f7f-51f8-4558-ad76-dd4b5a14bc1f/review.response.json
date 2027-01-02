@@ -20,7 +20,15 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Antallet på 6 porsjoner er et anslag som redaksjonen har godkjent. Avokadovekten er for store frukter, så porsjonene blir mindre med små."
+      "detail": "Kilden oppgir ikke antall porsjoner. Antallet på 8 er et anslag, og avokadovekten er for store frukter, så porsjonene blir mindre med små."
+    },
+    {
+      "category": "annet",
+      "detail": "Kildens alternativer til jalapeño (knust rød chili, kajennepepper og serranochili) er bevisst tatt ut av merknadene, fordi de er mye sterkere eller vanskelige å få kjøpt i Norge. Skårene er regnet med jalapeño og er uendret."
+    },
+    {
+      "category": "annet",
+      "detail": "Steg 1 hakker tre jalapeñoer uten å minne om å vaske hendene etterpå. Salsaen har et slikt råd. Det gjør ikke maten feil, men er nyttig for uøvde."
     }
   ],
   "requiredActions": [],

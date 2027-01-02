@@ -140,7 +140,7 @@
         "canonicalQuantity": 200,
         "canonicalUnit": "g",
         "countedUnit": "filet",
-        "note": "til sammen 200 g",
+        "note": "til sammen 200 g, eller torsk eller hyse",
         "section": "Fisk",
         "optional": false,
         "sourceLines": [
@@ -210,7 +210,8 @@
       "foodprosessor",
       "2 dype tallerkener",
       "gaffel",
-      "ildfast form"
+      "ildfast form",
+      "grytekluter"
     ],
     "preparationSteps": [],
     "cookingSteps": [],
@@ -296,7 +297,8 @@
           "foodprosessor",
           "2 dype tallerkener",
           "gaffel",
-          "ildfast form"
+          "ildfast form",
+          "grytekluter"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -438,7 +440,8 @@
         ],
         "equipment": [
           "ildfast form",
-          "ovn"
+          "ovn",
+          "grytekluter"
         ],
         "timer": {
           "durationSeconds": 1200,
@@ -1286,7 +1289,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T19:18:20.357Z",
-    "updatedAt": "2026-12-31T05:31:32.713Z"
+    "updatedAt": "2027-01-02T13:15:01.320Z"
   },
   "sourceIngredientLines": [
     "1 cup breadcrumbs",

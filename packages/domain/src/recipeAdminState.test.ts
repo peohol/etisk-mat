@@ -46,6 +46,15 @@ describe("buildRecipeVisibilityIndex / isRecipeSlugVisible", () => {
     expect(isRecipeSlugVisible("slettet", index)).toBe(false);
   });
 
+  it("skjuler en oppskrift som er tatt ut av bruk, også når redaktøren bare har skjult den", () => {
+    const withdrawn = buildRecipeVisibilityIndex(
+      [{ recipeSlug: "osteomelett", state: "hidden", createdAt: now, updatedAt: now }],
+      ["osteomelett"],
+    );
+    expect(isRecipeSlugVisible("osteomelett", withdrawn)).toBe(false);
+    expect(withdrawn.deleted.has("osteomelett")).toBe(true);
+  });
+
   it("viser oppskrifter uten overlegg", () => {
     expect(isRecipeSlugVisible("vanlig", index)).toBe(true);
   });

@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.3.0)
+# Oppgave (versjon skeptic-review@0.5.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,11 +21,7 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
-- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
-  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
-  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
-  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
-  underveis er ikke feil, og fett uten mengde skal ikke veies.
+- en fremgangsmåte som ikke holder i praksis (se den praktiske gjennomgangen under)
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -33,13 +29,42 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - logiske feil i etikk-/skåringssammenslåing
 - tall som ser mer presise ut enn grunnlaget tillater
 
+## Praktisk gjennomgang av fremgangsmåten
+Målet er å minimere den samlede praktiske og mentale belastningen for den som lager maten: arbeid, tidspress, ting å
+huske, ting som kan gå galt, uventede oppgaver, rot på benken og oppvask. Oppmerksomhet er en knapp ressurs. Færrest
+mulig steg, ord eller boller er ikke et mål i seg selv.
+Gå gjennom stegene ett for ett i denne situasjonen: Du står alene på et vanlig hjemmekjøkken med begrenset benkeplass
+og én normalstor skjærefjøl. Du har bare lest instruksjonene frem til og med det aktuelle steget. Du kjenner ikke de
+kommende stegene. Vurder fortløpende om du har nok plass, tid, utstyr og ferdig klargjorte ingredienser til å
+gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
+- Hvor er hver ingrediens nå, og hvordan kommer den i pannen eller gryten? Er skjærefjølen ledig når den trengs?
+- Er kniv, dørslag, boller og kokekar ledige når steget trenger dem, eller i bruk til noe annet?
+- Er alt et varmt eller tidskritisk steg trenger, gjort klart før det begynner? Dukker det opp noe å kutte, åpne,
+  skylle eller måle mens noe annet krever oppmerksomhet?
+- Er to ting satt til samme tid uten at den ene passer seg selv? Blir tilbehør og hovedrett ferdige samtidig?
+- Gjør noe steg det lista krever (revet, hakket, avrent), og får du vite ting i tide uten å lese fremover?
+- Er det beholdere, flyttinger eller steg som ikke gjør noe enklere?
+Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?»
+- Meld det som gjør retten tungvint eller stressende å lage, med category 'arbeidsflyt' og critical false: ett funn per
+  problem, med hvilket steg det gjelder, hva som skjer på kjøkkenet, og hva som bør endres. Stegene skrives da på nytt
+  før publisering, så meld bare det en kokk faktisk ville merket. Har du ingen slike funn, melder du ingen.
+- Blir maten feil eller utrygg av å følge stegene (et steg mangler, tiden er feil, råd om trygg mat er borte), er funnet
+  kritisk og har category 'annet'. Småting i ordlyden meldes også med 'annet', men er ikke kritiske.
+- Dette er ikke feil: vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, klargjøring
+  underveis når ingenting haster eller noe småkoker lenge av seg selv, fett uten mengde, og enkle retter uten
+  egen klargjøringsdel. Ikke be om flere boller, steg eller oppmålinger enn arbeidet blir lettere av.
+- Evidenspakken kan ha rekkefølgen appen bruker i ventetiden. Meld med category 'annet' (ikke kritisk) når den kan gi et
+  dårlig råd: et steg som mangler noe det må vente på, noe som krever tilsyn, men er oppgitt å passe seg selv, eller noe
+  som ikke tåler å gjøres tidligere. Anslåtte minutter som er litt feil, er ikke et funn.
+- Evidenspakken kan ha automatiske merker for arbeidsflyten. Vurder hvert av dem selv. De er tips, ikke feil.
+
 ## Statusregler
 - 'pass': ingen kritiske funn og ingen publiseringsblokkere.
 - 'pass_with_warnings': kun ikke-kritiske funn; ingen publiseringsblokkere.
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Guacamole (6 porsjoner, 9 ulike ingredienser).
+Guacamole (8 porsjoner, 9 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Guacamole I (src-wikibooks-cookbook).
@@ -73,12 +98,12 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [0] Avokado ← «4 avocados»
 [1] Pico de gallo ← «2 tablespoons pico de gallo»
 [2] Limesaft (saft av ½ lime) ← «Juice of ½ lime»
-[3] Jalapeño (eller 2 ss knust rød chili eller 1 ss kajennepepper) ← «2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper»
+[3] Jalapeño ← «2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper»
 [4] Salt ← «1 teaspoon salt»
 [5] Olivenolje ← «4 teaspoons olive oil»
 [6] Hvitløk ← «1 ½ teaspoon minced garlic»
 [7] Pepper ← «½ teaspoon of ground black pepper»
-[8] Jalapeño (eller 2 serranochilier; juster etter ønsket styrke) ← «1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)»
+[8] Jalapeño (juster etter ønsket styrke) ← «1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)»
 [9] Koriander (til pynt) ← kildelinjen er ikke registrert
 
 Fremgangsmåten slik leseren ser den:
@@ -86,6 +111,13 @@ Fremgangsmåten slik leseren ser den:
 2. Del avokadoene i to, fjern steinene, og skrap kjøttet ut i en bolle. Press limesaften over, og rør så avokadoen dekkes jevnt.
 3. Rør inn pico de gallo, hvitløk, jalapeño, olivenolje, salt og pepper, og mos lett. Det skal være igjen flere store avokadobiter enn mos.
 4. Pynt med koriander, og server.
+Utstyrsoversikten: kniv, skjærefjøl, skje, bolle, måleskjeer, gaffel.
+
+Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
+1. venter ikke på noe; hendene er opptatt i omtrent 4–7 min
+2. venter ikke på noe; hendene er opptatt i omtrent 4–7 min
+3. venter på steg 1, 2; hendene er opptatt i omtrent 2–4 min
+4. venter på steg 3; hendene er opptatt i omtrent 1–2 min
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 10): Kilden (Cookbook:Guacamole_I, råteksten lest 26.12.2026) nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». Den er ikke i ingredienslisten og har ingen vekt. Regel ca1e3124 og 1170f1de lar friske urter til pynt stå uten mengde. Kilden kaller den ikke valgfri, så den skal ikke fjernes. Notatet «til pynt» beholdes. Koriander er ikke en hovedingrediens her. Kontroll: Kilden nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». En kvist til pynt er dekket av 1170f1de, er ikke valgfri i kilden og ikke en hovedingrediens. Riktig å beholde den uten mengde.

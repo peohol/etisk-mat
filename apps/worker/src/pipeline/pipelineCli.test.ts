@@ -21,6 +21,7 @@ import {
   listImportedRecipes,
   loadCandidate,
   loadReviewIssues,
+  saveImportedRecipe,
   saveReviewIssues,
 } from "./fileStores";
 
@@ -1233,6 +1234,28 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     ]);
   });
 
+  // Den andre kan være tatt ut av bruk. Da ville den nye blitt skjult med den (ADR 20270102-vftf).
+  it.each([
+    ["id", { id: VALID_RECIPE.id, slug: "en-annen-adresse" }],
+    ["slug", { id: "recipe-en-annen", slug: VALID_RECIPE.slug }],
+  ])("standardisering: stopper når en annen oppskrift har samme %s", async (_what, taken) => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await saveImportedRecipe(baseDir, {
+      recipe: Recipe.parse({ ...VALID_RECIPE, ...taken }),
+      sourceIngredientLines: ["2 eggs"],
+      candidateId: "en-annen-kandidat",
+    });
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    const result = await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    expect(result.message).toContain("er brukt av en annen oppskrift");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("extracted");
+  });
+
   it("standardisering: provenance settes deterministisk fra kandidat + register (ADR 0055)", async () => {
     const testIo = io();
     await putInbox("linsegryte.json", INBOX_ITEM);
@@ -1339,7 +1362,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
   });
 
   it("sammenligner med alle oppskriftene, også de siste i alfabetet", async () => {
-    const { createFilePipelineStores, saveImportedRecipe } = await import("./fileStores");
+    const { createFilePipelineStores } = await import("./fileStores");
     const names = Array.from(
       { length: 60 },
       (_, index) => `gryte-${String(index).padStart(2, "0")}`,

@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import {
   applyFlowSheet,
   EvidenceItem,
@@ -39,6 +39,8 @@ export interface PipelineReference {
   recipePortions: ReadonlyMap<string, RecipePortions>;
   /** Rekkefølgen i stegene, per oppskrift-id (ADR 20270101-6wx4). Følger med teksten den gjelder. */
   recipeStepFlows: ReadonlyMap<string, StepFlowSheet>;
+  /** Oppskriftene som er tatt ut av bruk: adressen per oppskrift-id (ADR 20270102-vftf). */
+  withdrawnRecipes: ReadonlyMap<string, string>;
 }
 
 /** Gyldige verdier per oppskrift-id. En ugyldig verdi regnes som om den mangler. */
@@ -74,6 +76,7 @@ export function loadPipelineReference(): PipelineReference {
     recipeCategories?: Record<string, unknown>;
     recipePortions?: Record<string, unknown>;
     recipeStepFlows?: Record<string, unknown>;
+    withdrawnRecipes?: Record<string, unknown>;
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
     const parsed = Ingredient.safeParse(raw);
@@ -115,6 +118,7 @@ export function loadPipelineReference(): PipelineReference {
     recipeCategories: byRecipeId(RecipeCategories, source.recipeCategories),
     recipePortions: byRecipeId(RecipePortions, source.recipePortions),
     recipeStepFlows: byRecipeId(StepFlowSheet, source.recipeStepFlows),
+    withdrawnRecipes: byRecipeId(z.string().min(1), source.withdrawnRecipes),
   };
   return cachedReference;
 }
