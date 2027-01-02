@@ -6,9 +6,10 @@ import {
   FasitRecipeBasis,
   FasitWelfareBasis,
   canonicalizeDataBorrows,
+  type EvidenceItem,
   type Recipe,
 } from "@etisk-mat/domain";
-import { FasitIngredientBasis } from "@etisk-mat/matvaretabellen";
+import { FasitIngredientBasis, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { activePrices } from "@/data/active-prices";
 import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { expandStoredBorrows } from "@/data/ingredient-data-borrow";
@@ -82,6 +83,14 @@ export function committedRecipeView(recipe: Recipe): RecipeView {
 
 /** Ingrediensene oppskriftene er regnet med. */
 export const committedIngredients = ingredientByIdFor(borrowExpansion);
+/** Nærings- og miljøbevisene oppskriftene er regnet med. */
+export const committedEvidence = (ingredientId: string): EvidenceItem[] => [
+  ...matvaretabellenImport.evidence.filter(({ subjectId }) => subjectId === ingredientId),
+  ...(adminEvidence.evidenceByIngredientId.get(ingredientId) ?? []),
+  ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(ingredientId) ?? []),
+];
+/** Oppskriftene en linje kan vise til (underoppskrifter). */
+export const committedRecipesById: ReadonlyMap<string, Recipe> = recipesById;
 /** Omregningen fra tørr til kokt vare, slik appen bruker den. */
 export const committedCookedForm = (ingredientId: string) =>
   committedIngredients.get(ingredientId)?.cookedForm;

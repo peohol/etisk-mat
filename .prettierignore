@@ -15,6 +15,9 @@ data/pipeline/
 packages/**/fixtures/
 apps/worker/**/__fixtures__/
 **/__snapshots__/
+docs/scoring/miljorevisjon/agribalyse-rader.json
+docs/scoring/miljorevisjon/grunnlag.json
+docs/scoring/miljorevisjon/poore-nemecek-spredning.json
 
 # Markdown (docs/ADR/TODO) formateres ikke – bevarer norsk prosa og tabeller som de er
 **/*.md
