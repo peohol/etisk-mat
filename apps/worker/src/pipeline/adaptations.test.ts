@@ -1,7 +1,8 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { SourceRecord } from "@etisk-mat/domain";
+import { normalizeSourceUrlKey, SourceRecord } from "@etisk-mat/domain";
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleAdapt } from "./adaptations";
 import {
@@ -309,6 +310,32 @@ describe("tilpasninger til norske varer", () => {
     });
   });
 
+  it("lar stegene skrives som vanlig når filen bare sier hva den nye erstatter", async () => {
+    await putJson("recipes/recipe-gammel.json", {
+      candidateId: "gammel",
+      provenance: {},
+      sourceIngredientLines: [],
+      importedAt: TS,
+      recipe: { ...STANDARDIZED, id: "recipe-gammel", slug: "gammel", title: "Gammel omelett" },
+    });
+    await putAdaptation({ sourceUrl: URL, replaces: "recipe-gammel" });
+    expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({ ok: true });
+    const id = await start();
+    await submit(id, "extract", EXTRACT);
+    await submit(id, "standardize", {
+      ...STANDARDIZED,
+      ingredients: LINES.map((line, index) => ({
+        ingredientId: ["ing-ost", "ing-bacon", "ing-egg"][index],
+        sourceLines: [line],
+        displayQuantity: [2, 280, 3][index],
+        displayUnit: index === 1 ? "g" : "stk",
+        ...(index === 1 ? { canonicalQuantity: 280, canonicalUnit: "g" } : {}),
+      })),
+      steps: ["Stek eggene, og ha i bacon og ost."],
+    });
+    expect(existsSync(path.join(baseDir, `work/${id}/step-draft.json`))).toBe(false);
+  });
+
   it("lar en ny rett erstatte én bestemt oppskrift, og bare den", async () => {
     const id = await importOmelette();
     const original = (await onlyRecipe()).recipe;
@@ -331,6 +358,22 @@ describe("tilpasninger til norske varer", () => {
     expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({ ok: true });
     expect(await compared()).toEqual(["recipe-annen"]);
 
+    const otherUrl = `${URL}gammel/`;
+    await putJson("candidates/gammel.json", {
+      ...(await loadCandidate(baseDir, id)),
+      id: "gammel",
+      sourceUrl: otherUrl,
+      fingerprint: normalizeSourceUrlKey(otherUrl),
+    });
+    const back = { sourceUrl: otherUrl, replaces: original.id };
+    await putJson("adaptations/gammel.json", back);
+    expect((await handleAdapt(baseDir, { dryRun: true })).message).toContain(
+      "ingen av dem ville blitt vist",
+    );
+    await rm(path.join(baseDir, "adaptations/gammel.json"));
+
+    // Steg som står i tilpasningen, er ferdig skrevet.
+    expect(existsSync(path.join(baseDir, `work/${id}/step-draft.json`))).toBe(true);
     for (const replaces of ["recipe-finnes-ikke", original.id]) {
       await putAdaptation({ ...ADAPTATION, replaces });
       expect((await handleAdapt(baseDir, { dryRun: true })).message).toContain(

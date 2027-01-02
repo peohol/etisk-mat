@@ -198,6 +198,22 @@ export async function handleAdapt(
     (await listImportedRecipes(baseDir)).map((entry) => [entry.candidateId, entry.recipe]),
   );
   const recipeIds = new Set([...imported.values()].map(({ id }) => id));
+  const replacedBy = new Map(
+    [...adaptations].flatMap(([fingerprint, { replaces }]) => {
+      const recipe = imported.get(candidates.get(fingerprint)?.id ?? "");
+      return recipe && replaces !== undefined ? [[recipe.id, replaces] as const] : [];
+    }),
+  );
+  /** Erstatter oppskriften til slutt seg selv? Da ville alle i ringen blitt skjult. */
+  const isCircular = (start: string): boolean => {
+    const passed = new Set<string>();
+    for (let id = replacedBy.get(start); id !== undefined; id = replacedBy.get(id)) {
+      if (id === start) return true;
+      if (passed.has(id)) return false;
+      passed.add(id);
+    }
+    return false;
+  };
   const lines: string[] = [];
   for (const [fingerprint, adaptation] of adaptations) {
     const candidate = candidates.get(fingerprint);
@@ -208,6 +224,8 @@ export async function handleAdapt(
     const { replaces } = adaptation;
     if (replaces !== undefined && (replaces === recipe?.id || !recipeIds.has(replaces)))
       fail([`${replaces} er ikke en annen oppskrift vi har, så den kan ikke erstattes.`]);
+    else if (recipe && isCircular(recipe.id))
+      fail([`${replaces} erstatter selv denne oppskriften, så ingen av dem ville blitt vist.`]);
     if (!candidate || !recipe) {
       if (changesDish(adaptation) && !adaptation.steps)
         fail(["En side som ikke er hentet ennå, må ha steps."]);
