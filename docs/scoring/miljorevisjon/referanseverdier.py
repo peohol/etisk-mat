@@ -2,7 +2,7 @@
 
 Regnes to veier fra Poore & Nemecek (2018):
   A. nedenfra: mengden av hver vare i kostholdet (tabell S14) x snittet per kg (datasett S2, «Retail Weight»)
-  B. ovenfra: verdens samlede belastning fra mat (datasett S2, «Global Totals») delt på all maten
+  B. ovenfra: verdens samlede belastning fra mat (datasett S2, «Global Totals») delt på folketallet
 Økotoksisitet finnes bare i AGRIBALYSE og regnes bare nedenfra, med én vare per gruppe.
 
 Kjøres fra repo-roten: python3 docs/scoring/miljorevisjon/referanseverdier.py   (krever xlrd og pdftotext)
@@ -19,7 +19,9 @@ RESULTS = "sources/poore-nemecek-2018-dataset-s2-results.xls"
 AGRIBALYSE = "packages/impact/src/fixtures/agribalyse-lca-fallback.json"
 
 # Kostholdet totalt, siste linje i tabell S14.
-DAY_KCAL, DAY_GRAMS, DAY_GRAMS_FBS = 2494, 1480, 1792
+DAY_KCAL, DAY_GRAMS = 2494, 1480
+# Verdens folketall midt i perioden 2009–11, avrundet (FN).
+PEOPLE = 6.92e9
 
 NAMES = {
     "Beef (beef herd)": "Bovine Meat (beef herd)",
@@ -105,9 +107,6 @@ def main() -> None:
     retail = book.sheet_by_name("Results - Retail Weight")
     rows = {retail.cell_value(r, 0): retail.row_values(r) for r in range(3, 46)}
     totals = book.sheet_by_name("Results - Global Totals")
-    food_grams = sum(
-        totals.cell_value(r, 1) for r in range(3, 57) if isinstance(totals.cell_value(r, 1), float)
-    ) * 1e9
     adjusted, food = totals.row_values(64), totals.row_values(58)
     world = {
         "kg_co2e": adjusted[5] * 1e6,
@@ -116,6 +115,9 @@ def main() -> None:
         "g_so2e": adjusted[12] * 1e9,
         "g_po4e": adjusted[13] * 1e9,
     }
+    # Beite som kilden legger til fra FAOSTAT. Det er ikke med i tallene per vare.
+    extra_pasture = totals.cell_value(60, 4) * 1e10
+    person_days = PEOPLE * 365
 
     def show(unit, day, grams, kcal):
         full = day * DAY_KCAL / kcal
@@ -125,7 +127,8 @@ def main() -> None:
     for unit, column in MEAN.items():
         per_kg = {n: rows[NAMES.get(n, n)][column] for n in diet if NAMES.get(n, n) in rows}
         show(unit, *from_below(diet, per_kg))
-        print(f"  ovenfra, hele dagen {world[unit] / food_grams * DAY_GRAMS_FBS:9.2f}")
+        print(f"  ovenfra, hele dagen {world[unit] / person_days:9.2f}")
+    print(f"{'m2_land':17} ovenfra uten beite fra FAOSTAT {(world['m2_land'] - extra_pasture) / person_days:9.2f}")
 
     products = json.load(open(AGRIBALYSE, encoding="utf8"))["products"]
     chosen = {n: next(p for p in products if p["product"].startswith(q)) for n, q in AGB.items()}

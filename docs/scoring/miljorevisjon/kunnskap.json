@@ -16,7 +16,7 @@
       "g_po4e": 25.08,
       "ctue_ecotox": 56.2
     },
-    "note": "Referansene gjelder delen av kostholdet som har tall i kilden: 2260 kcal og 1402 g. For økotoksisitet er delen 2280 kcal og 1396 g, og forskjellen er uten betydning."
+    "note": "Referansene gjelder delen av kostholdet som har tall i kilden: 2260 kcal og 1402 g. For økotoksisitet er delen 2280 kcal og 1396 g, og forskjellen er uten betydning. foodAmount er én av to kandidater. Med kilo er den grams / 1402."
   },
   "references": [
     {
@@ -24,65 +24,70 @@
       "value": 5.4,
       "per": "person_day",
       "meaning": "dagens globale kosthold",
-      "low": 4.9,
+      "low": 5.4,
       "high": 5.4,
       "systemBoundary": "Jord til butikk, inkludert tap og arealbruksendring. Ikke tilberedning hjemme",
       "source": "Poore & Nemecek 2018, tabell S14 og datasett S2",
       "url": "https://doi.org/10.1126/science.aaq0216",
       "page": "Tillegget s. 39–40, «Results - Retail Weight» (Mean) og «Results - Global Totals»",
-      "certainty": "middels"
+      "certainty": "middels",
+      "note": "low og high er spennet mellom de to regnemåtene, ikke et usikkerhetsintervall."
     },
     {
       "indicator": "m2_land",
       "value": 11.8,
       "per": "person_day",
       "meaning": "dagens globale kosthold",
-      "low": 11.8,
-      "high": 14.9,
+      "low": 11.0,
+      "high": 16.4,
       "systemBoundary": "Jord til butikk, inkludert tap og arealbruksendring. Ikke tilberedning hjemme",
       "source": "Poore & Nemecek 2018, tabell S14 og datasett S2",
       "url": "https://doi.org/10.1126/science.aaq0216",
       "page": "Tillegget s. 39–40, «Results - Retail Weight» (Mean) og «Results - Global Totals»",
-      "certainty": "middels"
+      "certainty": "middels",
+      "note": "low og high er spennet mellom de to regnemåtene, ikke et usikkerhetsintervall. 16,4 har med beite fra FAOSTAT som ingredienstallene ikke har. Uten det er tallet 11,0."
     },
     {
       "indicator": "l_water_scarcity",
       "value": 30900,
       "per": "person_day",
       "meaning": "dagens globale kosthold",
-      "low": 26800,
+      "low": 29400,
       "high": 30900,
       "systemBoundary": "Jord til butikk, inkludert tap og arealbruksendring. Ikke tilberedning hjemme",
       "source": "Poore & Nemecek 2018, tabell S14 og datasett S2",
       "url": "https://doi.org/10.1126/science.aaq0216",
       "page": "Tillegget s. 39–40, «Results - Retail Weight» (Mean) og «Results - Global Totals»",
-      "certainty": "middels"
+      "certainty": "middels",
+      "note": "low og high er spennet mellom de to regnemåtene, ikke et usikkerhetsintervall."
     },
     {
       "indicator": "g_so2e",
       "value": 36.0,
       "per": "person_day",
       "meaning": "dagens globale kosthold",
-      "low": 33.4,
-      "high": 36.0,
+      "low": 36.0,
+      "high": 36.6,
       "systemBoundary": "Jord til butikk, inkludert tap og arealbruksendring. Ikke tilberedning hjemme",
       "source": "Poore & Nemecek 2018, tabell S14 og datasett S2",
       "url": "https://doi.org/10.1126/science.aaq0216",
       "page": "Tillegget s. 39–40, «Results - Retail Weight» (Mean) og «Results - Global Totals»",
-      "certainty": "middels"
+      "certainty": "middels",
+      "note": "low og high er spennet mellom de to regnemåtene, ikke et usikkerhetsintervall."
     },
     {
       "indicator": "g_po4e",
       "value": 27.7,
       "per": "person_day",
       "meaning": "dagens globale kosthold",
-      "low": 23.6,
+      "low": 25.8,
       "high": 27.7,
       "systemBoundary": "Jord til butikk, inkludert tap og arealbruksendring. Ikke tilberedning hjemme",
       "source": "Poore & Nemecek 2018, tabell S14 og datasett S2",
       "url": "https://doi.org/10.1126/science.aaq0216",
       "page": "Tillegget s. 39–40, «Results - Retail Weight» (Mean) og «Results - Global Totals»",
-      "certainty": "middels"
+      "certainty": "middels",
+      "note": "low og high er spennet mellom de to regnemåtene, ikke et usikkerhetsintervall."
     },
     {
       "indicator": "ctue_ecotox",
@@ -109,8 +114,8 @@
       "source": "EAT-Lancet 2019: 5 Gt CO2e per år (4,7–5,4), delt på 10 milliarder mennesker",
       "url": "https://doi.org/10.1016/S0140-6736(18)31788-4",
       "page": "Tabell 2",
-      "certainty": "middels",
-      "note": "Bare lest i søkeutdrag. 2025-utgaven har også 5 Gt."
+      "certainty": "lav",
+      "note": "Bare lest i søkeutdrag, ikke bekreftet i originalen. 2025-utgaven har også 5 Gt."
     },
     {
       "indicator": "m2_land",
@@ -123,8 +128,8 @@
       "source": "EAT-Lancet 2019: 13 mill. km² (11–15), delt på 10 milliarder mennesker",
       "url": "https://doi.org/10.1016/S0140-6736(18)31788-4",
       "page": "Tabell 2",
-      "certainty": "middels",
-      "note": "Bare lest i søkeutdrag."
+      "certainty": "lav",
+      "note": "Bare lest i søkeutdrag, ikke bekreftet i originalen."
     },
     {
       "indicator": "m2_land",
@@ -138,7 +143,7 @@
       "url": "https://doi.org/10.1016/S0140-6736(25)01201-2",
       "page": null,
       "certainty": "lav",
-      "note": "Bare lest i søkeutdrag."
+      "note": "Bare lest i søkeutdrag, ikke bekreftet i originalen."
     },
     {
       "indicator": "l_water_scarcity",

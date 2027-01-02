@@ -11,15 +11,15 @@ Merking: **[K]** har kilde, **[R]** er regnet ut her, **[S]** er vårt skjønn, 
 
 1. **Det finnes ikke ett riktig sammenligningsgrunnlag [K].** Per kg favoriserer mat med mye vann. Per kalori favoriserer olje og sukker og
    straffer grønnsaker.
-2. **Anbefaling:** samme grunnlag på alle nivåer, **mengde mat**, målt som halvparten energi og halvparten vekt uten tilsatt vann [N].
-   Måltider regnes med tilbehør. Menyer sammenlignes per person og dag ved lik energi. Kilo og tall per porsjon vises som fakta ved siden av.
+2. **Grunnlaget er ikke avgjort.** To kandidater står likt til Devs simulering er ferdig: **kilo** som i dag, og **mengde mat**, målt som halvparten energi og halvparten vekt uten tilsatt vann [N].
+   Samme grunnlag bør brukes på alle nivåer. Måltider regnes med tilbehør. Menyer sammenlignes per person og dag ved lik energi. Kilo og tall per porsjon vises som fakta ved siden av.
 3. **Kalibreringen er det tydeligste problemet.** Verdens gjennomsnittlige mat får 30 poeng for vann og 76 for overgjødsling og forsuring i dag [R]. Skalaene er
    altså ikke sammenlignbare, selv om de veies sammen.
 4. **Anbefalt fast målestokk:** verdens gjennomsnittlige kosthold gir 50 poeng på hver indikator [N]. Tallene fryses med formelversjonen, så nye
    oppskrifter aldri endrer skåren til de gamle.
 5. **Osteomeletten er ikke et offer for kilogrunnlaget.** Den får 29 i dag og 27–34 med alle alternativene vi har regnet på. Årsaken er 95 g ost per porsjon.
-6. **Anbefalingen om mengde mat er foreløpig, og gevinsten er moderat.** Rekkefølgen på rettene blir mye den samme (rangkorrelasjon 0,93 [R]). Uttynning med grønnsaker lønner seg
-   mindre enn i dag, men tilsatt sukker og olje lønner seg mer (del 4). Å beholde kilo og bare rette kalibreringen er et forsvarlig alternativ.
+6. **Mengde mat er ikke vist å være bedre enn kilo.** Uttynning med grønnsaker lønner seg mindre, men sukker og olje lønner seg mer. Ingen av dem oppfyller alle
+   kravene i del 6. Rekkefølgen på rettene blir mye den samme (rangkorrelasjon 0,93 [R]). Felles kalibrering (punkt 4) er godt begrunnet uansett hvilket grunnlag som velges.
 
 ## 1. Tre spørsmål som må holdes fra hverandre
 
@@ -47,7 +47,7 @@ Det første kan vises uten å ta stilling til de to andre, for eksempel «1,3 kg
 - **Store skåringssystemer for varer bruker vekt.** Clark m.fl. ga 57 000 produkter poeng per 100 g, der 100 er det verste produktet
   ([2022](https://doi.org/10.1073/pnas.2120584119)) [K, utdrag].
 - **Verktøy for måltider bruker ett måltid.** NAHGAST (tysk storhusholdning) har grenser per lunsj: 800 g CO₂e, 1,25 m² og 640 l vann, med under 670 kcal
-  ([Speck m.fl. 2020](https://doi.org/10.3390/su12031136)) [K, utdrag].
+  ([Speck m.fl. 2020](https://doi.org/10.3390/su12031136), opprinnelig fra Lukas m.fl. 2016) [K, utdrag].
 - **Kombinasjoner finnes, men uten felles standard.** Eaternity deler på en «Daily Food Unit», snittet av energi, protein, fett, vann og tørrstoff mot en tredel av dagsbehovet
   ([metode](https://eaternity.org/documentation/methodology/daily-food-unit)). Det er et firmas metode, og vi har ikke funnet den fagfellevurdert [K, utdrag].
 
@@ -62,7 +62,7 @@ Det første kan vises uten å ta stilling til de to andre, for eksempel «1,3 kg
 | **C. Per energi** (500 kcal) | Vann og porsjonstall betyr ingenting. Riktig når to dager eller menyer skal mette like mye | Salsa faller fra 78 til 45 poeng, og agurk fra 85 til 47. Olje og sukker løfter skåren: 20 g rapsolje gir osteomeletten 5 poeng | Hele dager og menyer |
 | **D. Per porsjon** | Fanger mengden, som A og C ikke gjør. Lett å forstå | En liten porsjon ser alltid bra ut. ADR 0037 avviste den fordi kilden bestemte antallet. Nå kontrolleres porsjonene mot [faste referanser](../portion-reference-1.0.0.md), men 400 og 800 kcal er begge godkjent, så feilen kan bli det dobbelte | Fakta ved siden av skåren |
 | **E. Per komplett måltid** | Nærmest det folk faktisk velger mellom. Har støtte i måltidsverktøyene | Småretter, tilbehør og råvarer er ikke måltider. Flere retter ville skiftet skår når tilbehøret endres | Sammenligning av middager |
-| **F. Mengde mat** (energi og vekt, halvt om halvt) | Demper de største utslagene av både A og C. Kan summeres fra råvare til uke | Arver noe av begge svakhetene: sukker og olje lønner seg mer enn i dag. Halvt om halvt er et valg, ikke et funn. Tar ikke hensyn til protein | Skår på alle nivåer |
+| **F. Mengde mat** (energi og vekt, halvt om halvt) | Demper de største utslagene av både A og C. Kan summeres fra råvare til uke | Arver noe av begge svakhetene: sukker, olje og hermetiske belgvekster lønner seg (del 4). Halvt om halvt er et valg, ikke et funn. Tar ikke hensyn til protein | Kandidat til skår på alle nivåer, sammen med A |
 
 **Ernæringsjusterte enheter** (protein eller næringstetthet i nevneren) frarådes. Helseskåren måler næringen allerede, og etikkskåren slår sammen de to. Da ville
 næring telt to ganger [S].
@@ -83,14 +83,16 @@ Referansen er 4,90 kg for en hel mengde, altså 1,45. Forholdstallet er 5,11 / 1
 
 ### Anbefaling per nivå
 
+«Felles grunnlag» er kilo eller mengde mat, det som består simuleringen best. Begge deles på verdens gjennomsnittlige kosthold.
+
 | Nivå | Skår 0–100 | Vises ved siden av |
 |---|---|---|
-| **Ingrediens** | F. Gir samme mål som i oppskriften | Per kg |
-| **Oppskrift** | F, for retten slik den er | Per porsjon, og hvilke ingredienser som bidrar mest |
-| **Måltid** | F, regnet fra alle linjene i rett og tilbehør. Aldri snitt av to skårer | Per person |
+| **Ingrediens** | Felles grunnlag, samme som i oppskriften | Per kg |
+| **Oppskrift** | Felles grunnlag, for retten slik den er | Per porsjon, og hvilke ingredienser som bidrar mest |
+| **Måltid** | Felles grunnlag, regnet fra alle linjene i rett og tilbehør. Aldri snitt av to skårer | Per person |
 | **Uke og meny** | Sum per person og dag, sammenlignet ved lik energi. Aldri snitt av skårene | Sum per person og dag |
 
-**Hva F ikke løser.** Skåren måler fortsatt hvor belastende maten er, ikke hvor mye man spiser. Dobles alt i oppskriften, er skåren lik. Det er riktig for en rett,
+**Hva ingen av dem løser.** Skåren måler fortsatt hvor belastende maten er, ikke hvor mye man spiser. Dobles alt i oppskriften, er skåren lik. Det er riktig for en rett,
 men ikke for en uke. Derfor trengs summen per person der. Dette er miljødelen av [#1050](https://github.com/peohol/etisk-mat/issues/1050).
 
 ## 3. Referanseverdier og omregning til 0–100
@@ -124,7 +126,8 @@ ingenting i vanndelen.
 
 **Hvorfor ikke planetgrensene.** EAT-Lancet setter maksimalt 5 Gt CO₂e per år for mat (4,7–5,4). Delt på 10 milliarder mennesker er det 1,4 kg per dag, mot ca. 5,4 i dag. Men
 2019-tallet gjelder bare metan og lystgass, mens våre tall også har CO₂ fra drivstoff, transport og avskoging. Vanngrensen er i km³ forbrukt vann, ikke vektet for knapphet. For
-knapphetsvektet vann, forsuring og økotoksisitet har vi ikke funnet noen grense for mat. Klimagrensen kan likevel brukes som forklaring: den ligger rundt 79 poeng på den foreslåtte skalaen [R].
+knapphetsvektet vann, forsuring og økotoksisitet har vi ikke funnet noen grense for mat. Grensene kan derfor ikke plasseres på skalaen vår.
+Tallene fra EAT-Lancet er ikke bekreftet i originalen.
 
 ### Tallene
 
@@ -132,14 +135,16 @@ Per person og dag i verden, 2009–11, 2494 kcal og 1480 g mat ved kjøp. Regnet
 
 | Indikator | Nedenfra: vare for vare (brukes) | Ovenfra: verdens total | Sikkerhet |
 |---|---:|---:|---|
-| Klima | 5,4 kg CO₂e | 4,9 | Middels til høy |
-| Areal | 11,8 m² | 14,9 | Middels. Beitearealet er usikkert |
-| Knapphetsvektet vann | 31 000 L-ekv. | 27 000 | Middels for verden, lav for enkeltvarer |
-| Forsuring | 36 g SO₂e | 33 | Middels |
-| Overgjødsling | 28 g PO₄e | 24 | Middels |
+| Klima | 5,4 kg CO₂e | 5,4 | Middels til høy |
+| Areal | 11,8 m² | 16,4 (11,0 uten ekstra beite) | Middels. Beitearealet er usikkert |
+| Knapphetsvektet vann | 31 000 L-ekv. | 29 000 | Middels for verden, lav for enkeltvarer |
+| Forsuring | 36 g SO₂e | 37 | Middels |
+| Overgjødsling | 28 g PO₄e | 26 | Middels |
 | Økotoksisitet | 62 CTUe | – | Lav |
 
-- De to veiene stemmer innen 10–25 %. En feil på 25 % flytter alle skårer 4 poeng samme vei og endrer nesten ikke rekkefølgen (rangkorrelasjon over 0,99) [R].
+- Ovenfra er verdens total delt på 6,9 milliarder mennesker. De to veiene stemmer innen 7 % for alt unntatt areal. Der er totalen 39 % høyere, fordi kilden legger til 1 361 mill. hektar beite fra
+  FAOSTAT. Tallet nedenfra er likevel riktig å bruke, for ingredienstallene har heller ikke dette beitet.
+- En feil på 25 % i alle referansene flytter alle skårer 4 poeng samme vei og endrer nesten ikke rekkefølgen (rangkorrelasjon over 0,99) [R].
 - Nedenfra dekker 2260 av 2494 kcal. Resten er skalert opp. Formelen i del 2 bruker de dekkede tallene direkte.
 - Norske voksne ligger på rundt 5,2 kg CO₂e per 10 MJ ([studie av Norkost 3](https://doi.org/10.3389/fnut.2025.1485287)) [K, utdrag]. Det er 2,2 kg per 1000 kcal, det samme som verdenstallet vårt.
   Metodene er ulike, så det er bare en grov kontroll.
@@ -164,7 +169,8 @@ poeng = 100 / (1 + forholdstall)
 - **Referansene er en del av formelversjonen.** De endres bare i en ny versjon, for eksempel når en datakilde byttes.
 - **Norske tall må måles likt som referansen.** Da får norsk mat riktig utslag mot verdenssnittet, uten at målestokken flyttes.
 
-**Avskoging og naturmangfold** er et risikotrinn, ikke en mengde, og kan ikke regnes om slik. Den beholdes uendret inntil videre. En svakhet er at den veies etter vekt: salat «tynner ut» risikoen fra storfe.
+**Avskoging og naturmangfold** er et risikotrinn, ikke en mengde, og kan ikke regnes om slik. Den beholdes uendret inntil videre. Derfor gjelder
+«50 = gjennomsnittsmat» **hver av de andre indikatorene, ikke samlet skår**: gjennomsnittskostholdet får samlet 48, 52 eller 57 poeng når risikotrinnet er 40, 60 eller 80 [R]. En svakhet er at den veies etter vekt: salat «tynner ut» risikoen fra storfe.
 Å veie den etter arealet hver ingrediens bruker, bør prøves [S].
 
 ## 4. Foreløpig utprøving
@@ -201,6 +207,9 @@ poeng = 100 / (1 + forholdstall)
   | 50 g sukker | +1,6 (5,3; 1) | +1,9 (4,4; 0) | +4,6 (7,1; 10) | +3,3 (6,0; 4) |
 
   For alle 52 rettene er utslagene større, fordi små tilbehør og salater får lite mat å fordele tillegget på: 50 g sukker gir da over 5 poeng i 22 retter med mengde mat, mot 4 i dag.
+- **Hermetiske belgvekster kommer for godt ut med begge, og mest med kilo.** Med lik belastning og 2,5 ganger vekten får de 8–10 poeng mer enn tørre når forholdstallet er 0,5–2. Med kilo er det
+  17–22, med energi 0. Det gjelder selve ingrediensen. I en rett er utslaget mindre [R].
+- **Er det en feil at mer grønnsaker løfter skåren?** Det er et verdivalg [N]. Retten blir mindre belastende per mengde, men osten eller kjøttet er der fortsatt.
 - **Samme linser, tørre eller hermetiske,** får i dag lik dom bare fordi vi bruker tallet for tørre linser på begge. Det er en datafeil, ikke en fordel ved kilo.
 
 ## 5. Funn om dataene
@@ -218,12 +227,12 @@ Biffen viser også en regel som bør prøves: Når en ingrediens mangler tall, a
 ## 6. Forslag til Devs simuleringer
 
 1. Alternativ A, C og F med dagens kurve og med den nye, og F med 25, 50 og 75 % energi. D og E for hovedretter, E med standardtilbehøret.
-2. Krav til den endelige simuleringen. Vi har alt sett foreløpige tall, så de er ikke satt helt blindt. Består ikke F i Devs simulering, bør andelen energi senkes eller kilo beholdes:
+2. Krav til den endelige simuleringen. Vi har alt sett foreløpige tall, så de er ikke satt helt blindt. Kandidatene måles mot de samme kravene, og det som ikke består, skal stå i rapporten til Peder:
    - Tilsatt vann, innkoking, annet porsjonstall og doblet oppskrift: **0 poeng** endring.
    - 20 g olje eller 50 g sukker per porsjon: **høyst 5 poeng** opp for hovedretter. F klarer kravet for olje, men **ikke for sukker i 4 av 22 retter** (høyst 6,0) i vår utprøving.
      Kilo med ny kurve klarer det. F med 25 % energi bryter det i 1 rett.
    - Mer ost eller storfekjøtt i en plantebasert rett gir **alltid** lavere skår.
-   - Tørre og hermetiske belgvekster med riktige tall for hver: **høyst 5 poeng** forskjell.
+   - Tørre og hermetiske belgvekster med riktige tall for hver: **høyst 5 poeng** forskjell. Ved lik belastning bryter både F (8–10) og kilo (17–22) kravet for selve ingrediensen.
 3. Vannkilden: bare Poore og Nemecek, bare AGRIBALYSE, og blandet som i dag.
 4. Avskoging veid etter vekt, energi og areal.
 5. Etikkgrensen på miljø under 15: hvor mange retter treffer den med ny kurve? Den er satt for dagens skala.
@@ -234,12 +243,20 @@ Biffen viser også en regel som bør prøves: Når en ingrediens mangler tall, a
 Legges fram samlet når simuleringene er klare.
 
 **1. Hva skal miljøskåren sammenligne?**
-Anbefaling: mengde mat, halvt energi og halvt vekt. Konsekvens: vannrike retter med fisk og kylling går ned, energitette planteretter opp, og ellers lite. Uttynning med
-grønnsaker lønner seg mindre, men sukker og olje litt mer. Alternativ: behold kilo. Det er enklere å forklare og har motsatt svakhet. Anbefalingen kan endres av Devs simulering.
+Kilo og mengde mat står likt nå. Anbefalingen kommer når Dev har simulert dem mot kravene i del 6.
+- **Kilo (som i dag):** enklest å forklare. Sukker og olje gir lite, men mye grønnsaker og poteter kan dekke over ost og kjøtt.
+- **Mengde mat:** grønnsaker dekker over mindre, men sukker, olje og energitett mat kommer bedre ut. Vannrike retter med fisk og kylling går ned.
+
+Verdivalget er om det skal telle positivt at en rett har mye grønnsaker, også når osten eller kjøttet er det samme.
 
 **2. Hva skal 50 poeng bety?**
-Anbefaling: verdens gjennomsnittlige kosthold, likt for alle indikatorene. Konsekvens: «over 50» betyr mindre belastning enn gjennomsnittsmat, ikke at maten er innenfor planetens tålegrense. De fleste skårer går litt ned, i snitt 3 poeng.
-Vekten hver indikator har i praksis, blir også nærmere den vedtatte. Alternativ: dagens kurver, der vann fortsatt når null.
+Anbefaling: verdens gjennomsnittlige kosthold, likt for klima, areal, vann, forsuring, overgjødsling og økotoksisitet. Konsekvenser:
+- «Over 50» på en av disse betyr mindre belastning enn gjennomsnittsmat, ikke at maten er innenfor planetens tålegrense.
+- **Det gjelder ikke samlet skår**, fordi avskogingsrisikoen har sin egen skala. Gjennomsnittskostholdet får samlet 48–57 poeng.
+- De fleste skårer går litt ned, i snitt 3 poeng (regnet med mengde mat), og vann når ikke lenger null.
+- Vekten hver indikator har i praksis, blir nærmere den vedtatte.
+
+Alternativ: dagens kurver, der vann fortsatt når null.
 
 Resten er data og teknikk som vi kan avgjøre selv innen vedtatt metode, med unntak av nye kilder.
 
@@ -247,5 +264,5 @@ Resten er data og teknikk som vi kan avgjøre selv innen vedtatt metode, med unn
 
 - **Lest direkte:** Poore og Nemecek ([2018](https://doi.org/10.1126/science.aaq0216)) med tillegg og datasett, og AGRIBALYSE 3.2. Begge ligger i `sources/`.
 - **Bare søkeutdrag:** alt merket «utdrag», og EAT-Lancet [2019](https://doi.org/10.1016/S0140-6736(18)31788-4) og [2025](https://doi.org/10.1016/S0140-6736(25)01201-2). Nettstedene er sperret i arbeidsmiljøet. Ingen av de
-  foreslåtte tallene hviler på dem, men sitatene bør kontrolleres før rapporten regnes som ferdig.
+  foreslåtte tallene hviler på dem, men sitatene, og særlig tallene fra EAT-Lancet, bør kontrolleres før rapporten regnes som ferdig.
 - **Kostholdet er fra 2009–11,** og ingredienstallene er globale snitt. Forskjeller under ca. 5 poeng bør ikke fremheves [S].
