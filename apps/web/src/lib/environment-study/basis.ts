@@ -5,6 +5,7 @@ import {
   mealAdditions,
   primaryMealOf,
   withAdditions,
+  type MealSide,
   type Recipe,
 } from "@etisk-mat/domain";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
@@ -196,11 +197,10 @@ export function extractBasis(
     const meal = isMainDish(recipe) ? primaryMealOf(recipe) : undefined;
     const additions = (meal && mealAdditions(recipe.portions, meal)) ?? [];
     if (additions.length === 0 || !view.wholeMeal) continue;
-    const sides = additions.reduce(
-      (sum, { side, grams }) =>
-        sum + (grams * MEAL_SIDES[side].grams) / (MEAL_SIDES[side].madeOf?.grams ?? grams),
-      0,
-    );
+    const sides = additions.reduce((sum, { side, grams }) => {
+      const { grams: portion, madeOf }: MealSide = MEAL_SIDES[side];
+      return sum + (grams * portion) / (madeOf?.grams ?? grams);
+    }, 0);
     meals.push(
       studyDish(
         withAdditions(recipe, additions),

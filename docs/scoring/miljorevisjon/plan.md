@@ -79,3 +79,17 @@ med porsjonene slik de står. C har en fordel her, fordi middagene har lik energ
 
 Ny etikkskår (samme formel, samme helse og dyrevelferd), «Mest for pengene», andel retter per nivå, og hvilke middager
 menymotoren setter øverst.
+
+## Endringer etter at planen ble låst
+
+02.01.2027, etter de første kjøringene og Kunnskaps bidrag:
+
+- **Ny metode med i sammenligningen:** Kunnskaps forslag «mengde mat», i tre blandinger av vekt og energi. Den måles mot de
+  samme kravene som A–F2.
+- **T2 bruker Kunnskaps referanse** (verdens gjennomsnittlige kosthold regnet vare for vare) i stedet for totalene i Poore &
+  Nemecek. Klimareferansen ble da 3,5 og ikke 2,8 kg CO₂e per kg.
+- **Krav 5 (kraft) gjelder bare supper og gryter.** I en skål nøtter gir prøven ingen mening.
+- **Nye prøver fra Kunnskap:** 20 g olje, 50 g sukker, potet, ost og storfe per person, og hermetiske i stedet for tørre
+  belgvekster. Grensen er 5 poeng.
+- **Flere datavalg:** rettet kraft og hermetikk, og median bare for vann. Norske tall venter på Kunnskaps kontroll.
+- **Krav 6** gjelder hovedretter. Alle resultatene for de opprinnelige metodene er beholdt.

@@ -99,7 +99,7 @@ const SCORE_EXPLAINERS: ScoreExplainer[] = [
     ],
     technical: [
       "Vurderingen er satt sammen av seks deler: klimagassutslipp veier mest, deretter arealbruk og risiko for avskoging og tap av naturmangfold, og til slutt vannbruk, overgjødsling og forsuring, og belastning fra sprøytemidler. Klima og natur teller altså tyngst.",
-      "Finnes det flere anslag for samme råvare – for eksempel fordi den dyrkes på ulike måter – velger vi bevisst det dårligste (mest forsiktige) anslaget og viser spennet. Når anslagene spriker mye, blir vi mindre sikre på vurderingen.",
+      "For hver råvare bruker vi ett anslag, som regel et gjennomsnitt for hele verden. Den samme råvaren kan belaste mer eller mindre enn det, ut fra hvor og hvordan den er laget. Forskjeller på noen få poeng mellom to retter betyr derfor lite.",
       "Sikkerheten i vurderingen følger hvor mange av de seks delene vi faktisk har tall for. Noen forhold, som transport og kjøling i Norge, er ikke regnet med ennå fordi vi mangler gode nok tall – det sier vi fra om i stedet for å gjette.",
     ],
   },

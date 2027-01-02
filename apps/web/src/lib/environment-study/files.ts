@@ -42,3 +42,11 @@ export type PooreNemecekSpread = z.infer<typeof PooreNemecekSpread>;
 /** Spredningen mellom produsenter og de globale totalene i Poore & Nemecek (2018). */
 export const readPooreNemecekSpread = (): PooreNemecekSpread =>
   PooreNemecekSpread.parse(read("poore-nemecek-spredning.json"));
+
+const AgribalyseRows = z.object({
+  ingredients: z.record(z.string(), z.object({ kgCo2ePerKg: z.number(), litresPerKg: z.number() })),
+});
+export type AgribalyseRows = z.infer<typeof AgribalyseRows>["ingredients"];
+/** AGRIBALYSE-raden bak økotoksisiteten til hver vare, med radens klima og vann. */
+export const readAgribalyseRows = (): AgribalyseRows =>
+  AgribalyseRows.parse(read("agribalyse-rader.json")).ingredients;

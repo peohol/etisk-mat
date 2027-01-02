@@ -1,1040 +1,1040 @@
 {
- "chosenAt": "2027-01-02",
- "note": "Valgt og låst før simuleringene ble kjørt. Mengdene er vanlige norske mengder, satt ved skjønn. Ferdig vekt er et anslag.",
- "dishes": [
-  {
-   "id": "ref-tomatsuppe",
-   "title": "Tomatsuppe",
-   "group": "suppe og gryte",
-   "servings": 4,
-   "cookedGrams": 1650,
-   "mainDish": true,
-   "lines": [
+  "chosenAt": "2027-01-02",
+  "note": "Valgt og låst før simuleringene ble kjørt. Mengdene er vanlige norske mengder, satt ved skjønn. Ferdig vekt er et anslag.",
+  "dishes": [
     {
-     "ingredientId": "ing-mvt-hermetiske-tomater",
-     "grams": 800
+      "id": "ref-tomatsuppe",
+      "title": "Tomatsuppe",
+      "group": "suppe og gryte",
+      "servings": 4,
+      "cookedGrams": 1650,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-hermetiske-tomater",
+          "grams": 800
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "grams": 800
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 15
+        },
+        {
+          "ingredientId": "ing-mvt-kremflote",
+          "grams": 50
+        }
+      ]
     },
     {
-     "ingredientId": "ing-mvt-lok",
-     "grams": 150
+      "id": "ref-lapskaus",
+      "title": "Lapskaus med svin",
+      "group": "suppe og gryte",
+      "servings": 4,
+      "cookedGrams": 2300,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-svinekjott",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 800
+        },
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-kalrot",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "grams": 800
+        }
+      ]
     },
     {
-     "ingredientId": "ing-mvt-vann",
-     "grams": 800
+      "id": "ref-linsesuppe",
+      "title": "Linsesuppe",
+      "group": "suppe og gryte",
+      "servings": 4,
+      "cookedGrams": 1550,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-rode-linser",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 15
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "grams": 1200
+        }
+      ]
     },
     {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 15
+      "id": "ref-fiskesuppe",
+      "title": "Fiskesuppe med torsk",
+      "group": "suppe og gryte",
+      "servings": 4,
+      "cookedGrams": 2150,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-torsk",
+          "grams": 500
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 500
+        },
+        {
+          "ingredientId": "ing-mvt-kremflote",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "grams": 500
+        }
+      ]
     },
     {
-     "ingredientId": "ing-mvt-kremflote",
-     "grams": 50
+      "id": "ref-gronn-salat",
+      "title": "Grønn salat",
+      "group": "salat og grønnsak",
+      "servings": 4,
+      "cookedGrams": 615,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-salat",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-agurk",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-tomat",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "id": "ref-rakost",
+      "title": "Gulrotråkost",
+      "group": "salat og grønnsak",
+      "servings": 4,
+      "cookedGrams": 420,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-sitronsaft",
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "id": "ref-brokkoli",
+      "title": "Dampet brokkoli",
+      "group": "salat og grønnsak",
+      "servings": 4,
+      "cookedGrams": 390,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-brokkoli",
+          "grams": 400
+        }
+      ]
+    },
+    {
+      "id": "ref-kyllingsalat",
+      "title": "Middagssalat med kylling",
+      "group": "salat og grønnsak",
+      "servings": 4,
+      "cookedGrams": 1000,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-kyllingfilet",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-salat",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-agurk",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-paprika-gronn",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-hermetisk-mais",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-olivenolje",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "ref-potet",
+      "title": "Kokte poteter",
+      "group": "brød, ris, pasta, potet",
+      "servings": 4,
+      "cookedGrams": 680,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 680
+        }
+      ]
+    },
+    {
+      "id": "ref-ris",
+      "title": "Kokt ris",
+      "group": "brød, ris, pasta, potet",
+      "servings": 4,
+      "cookedGrams": 640,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-kokt-ris",
+          "grams": 220
+        }
+      ]
+    },
+    {
+      "id": "ref-pasta",
+      "title": "Kokt pasta",
+      "group": "brød, ris, pasta, potet",
+      "servings": 4,
+      "cookedGrams": 780,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-pasta",
+          "grams": 300
+        }
+      ]
+    },
+    {
+      "id": "ref-loff",
+      "title": "Brød uten pålegg",
+      "group": "brød, ris, pasta, potet",
+      "servings": 4,
+      "cookedGrams": 320,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-loff",
+          "grams": 320
+        }
+      ]
+    },
+    {
+      "id": "ref-havregrot",
+      "title": "Havregrøt med melk",
+      "group": "brød, ris, pasta, potet",
+      "servings": 1,
+      "cookedGrams": 230,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-havregryn",
+          "grams": 40
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 200
+        }
+      ]
+    },
+    {
+      "id": "ref-bonnechili",
+      "title": "Bønnechili med ris",
+      "group": "belgvekst og plantebasert",
+      "servings": 4,
+      "cookedGrams": 2300,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-kidneybonner-rode",
+          "grams": 480
+        },
+        {
+          "ingredientId": "ing-mvt-svarte-bonner",
+          "grams": 240
+        },
+        {
+          "ingredientId": "ing-mvt-hermetiske-tomater",
+          "grams": 800
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-paprika-gronn",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 15
+        },
+        {
+          "ingredientId": "ing-kokt-ris",
+          "grams": 220
+        }
+      ]
+    },
+    {
+      "id": "ref-linsegryte",
+      "title": "Linsegryte med ris",
+      "group": "belgvekst og plantebasert",
+      "servings": 4,
+      "cookedGrams": 2000,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-brune-linser",
+          "grams": 240
+        },
+        {
+          "ingredientId": "ing-mvt-hermetiske-tomater",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 20
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "grams": 500
+        },
+        {
+          "ingredientId": "ing-kokt-ris",
+          "grams": 220
+        }
+      ]
+    },
+    {
+      "id": "ref-tofuwok",
+      "title": "Tofuwok med ris",
+      "group": "belgvekst og plantebasert",
+      "servings": 4,
+      "cookedGrams": 1600,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-tofu",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-brokkoli",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-paprika-gronn",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-soyasaus",
+          "grams": 45
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 30
+        },
+        {
+          "ingredientId": "ing-kokt-ris",
+          "grams": 220
+        }
+      ]
+    },
+    {
+      "id": "ref-plantebasert-burger",
+      "title": "Plantebasert burger",
+      "group": "belgvekst og plantebasert",
+      "servings": 4,
+      "cookedGrams": 960,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-plantebasert-middagsdeig",
+          "grams": 480
+        },
+        {
+          "ingredientId": "ing-hamburgerbrod",
+          "grams": 280
+        },
+        {
+          "ingredientId": "ing-salat",
+          "grams": 80
+        },
+        {
+          "ingredientId": "ing-mvt-tomat",
+          "grams": 120
+        },
+        {
+          "ingredientId": "ing-mvt-majones",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "ref-hummus",
+      "title": "Hummus",
+      "group": "belgvekst og plantebasert",
+      "servings": 6,
+      "cookedGrams": 330,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-hermetiske-kikerter",
+          "grams": 240
+        },
+        {
+          "ingredientId": "ing-sesamfro",
+          "grams": 40
+        },
+        {
+          "ingredientId": "ing-mvt-olivenolje",
+          "grams": 30
+        },
+        {
+          "ingredientId": "ing-mvt-sitronsaft",
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "id": "ref-kokte-egg",
+      "title": "To kokte egg",
+      "group": "egg, ost og meieri",
+      "servings": 1,
+      "cookedGrams": 112,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-egg",
+          "grams": 112
+        }
+      ]
+    },
+    {
+      "id": "ref-osteomelett",
+      "title": "Vanlig osteomelett",
+      "group": "egg, ost og meieri",
+      "servings": 2,
+      "cookedGrams": 275,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-egg",
+          "grams": 224
+        },
+        {
+          "ingredientId": "ing-mvt-gulost",
+          "grams": 60
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "id": "ref-omelett",
+      "title": "Omelett uten ost",
+      "group": "egg, ost og meieri",
+      "servings": 2,
+      "cookedGrams": 245,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-egg",
+          "grams": 224
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 30
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "id": "ref-brodskive-ost",
+      "title": "To brødskiver med gulost",
+      "group": "egg, ost og meieri",
+      "servings": 1,
+      "cookedGrams": 120,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-loff",
+          "grams": 80
+        },
+        {
+          "ingredientId": "ing-mvt-gulost",
+          "grams": 30
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "id": "ref-yoghurt",
+      "title": "Yoghurt med havre og bær",
+      "group": "egg, ost og meieri",
+      "servings": 1,
+      "cookedGrams": 265,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-yoghurt",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-havregryn",
+          "grams": 40
+        },
+        {
+          "ingredientId": "ing-mvt-bringebaer",
+          "grams": 75
+        }
+      ]
+    },
+    {
+      "id": "ref-pizza",
+      "title": "Pizza med mozzarella",
+      "group": "egg, ost og meieri",
+      "servings": 4,
+      "cookedGrams": 1150,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-hvetemel",
+          "grams": 500
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mozzarella",
+          "grams": 250
+        },
+        {
+          "ingredientId": "ing-mvt-hermetiske-tomater",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-olivenolje",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "ref-laksemiddag",
+      "title": "Laks med poteter og brokkoli",
+      "group": "fisk",
+      "servings": 4,
+      "cookedGrams": 1700,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-laks",
+          "grams": 600
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 680
+        },
+        {
+          "ingredientId": "ing-mvt-brokkoli",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-creme-fraiche",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "ref-torskemiddag",
+      "title": "Torsk med poteter og gulrot",
+      "group": "fisk",
+      "servings": 4,
+      "cookedGrams": 1650,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-torsk",
+          "grams": 640
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 680
+        },
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 40
+        }
+      ]
+    },
+    {
+      "id": "ref-kyllingmiddag",
+      "title": "Kylling med ris og brokkoli",
+      "group": "fjørfe og svin",
+      "servings": 4,
+      "cookedGrams": 1400,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-kyllingfilet",
+          "grams": 500
+        },
+        {
+          "ingredientId": "ing-kokt-ris",
+          "grams": 220
+        },
+        {
+          "ingredientId": "ing-mvt-brokkoli",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "id": "ref-svinemiddag",
+      "title": "Svinekjøtt med poteter og kål",
+      "group": "fjørfe og svin",
+      "servings": 4,
+      "cookedGrams": 1500,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-svinekjott",
+          "grams": 600
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 680
+        },
+        {
+          "ingredientId": "ing-mvt-hodekal",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "ref-kjottkaker",
+      "title": "Kjøttkaker med poteter og erter",
+      "group": "drøvtyggere",
+      "servings": 4,
+      "cookedGrams": 1650,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-kjottdeig",
+          "grams": 600
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 680
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-frosne-erter",
+          "grams": 320
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "ref-biff",
+      "title": "Biff med poteter og salat",
+      "group": "drøvtyggere",
+      "servings": 4,
+      "cookedGrams": 1500,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-entrecote",
+          "grams": 720
+        },
+        {
+          "ingredientId": "ing-mvt-potet",
+          "grams": 800
+        },
+        {
+          "ingredientId": "ing-salat",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 40
+        }
+      ]
+    },
+    {
+      "id": "ref-taco",
+      "title": "Taco med kjøttdeig",
+      "group": "drøvtyggere",
+      "servings": 4,
+      "cookedGrams": 1250,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-kjottdeig",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-hvetemel",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-tomat",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-hermetisk-mais",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-gulost",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-creme-fraiche",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-rapsolje",
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "id": "ref-bolognese",
+      "title": "Spagetti bolognese",
+      "group": "drøvtyggere",
+      "servings": 4,
+      "cookedGrams": 2100,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-kjottdeig",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-pasta",
+          "grams": 320
+        },
+        {
+          "ingredientId": "ing-mvt-hermetiske-tomater",
+          "grams": 800
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-mvt-parmesan",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "ref-notter",
+      "title": "En neve nøtter",
+      "group": "olje, nøtter og energitett",
+      "servings": 4,
+      "cookedGrams": 120,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-mandler",
+          "grams": 60
+        },
+        {
+          "ingredientId": "ing-mvt-cashewnotter",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "ref-brodskive-peanott",
+      "title": "To brødskiver med peanøttsmør",
+      "group": "olje, nøtter og energitett",
+      "servings": 1,
+      "cookedGrams": 110,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-loff",
+          "grams": 80
+        },
+        {
+          "ingredientId": "ing-mvt-peanottsmor",
+          "grams": 30
+        }
+      ]
+    },
+    {
+      "id": "ref-pestopasta",
+      "title": "Pasta med pesto",
+      "group": "olje, nøtter og energitett",
+      "servings": 4,
+      "cookedGrams": 1070,
+      "mainDish": true,
+      "lines": [
+        {
+          "ingredientId": "ing-pasta",
+          "grams": 320
+        },
+        {
+          "ingredientId": "ing-mvt-basilikum",
+          "grams": 50
+        },
+        {
+          "ingredientId": "ing-mvt-olivenolje",
+          "grams": 80
+        },
+        {
+          "ingredientId": "ing-mvt-pinjekjerner",
+          "grams": 50
+        },
+        {
+          "ingredientId": "ing-mvt-parmesan",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "ref-majones",
+      "title": "Majones som tilbehør",
+      "group": "olje, nøtter og energitett",
+      "servings": 4,
+      "cookedGrams": 60,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-majones",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "ref-sukkerkake",
+      "title": "Sukkerkake",
+      "group": "sukker, dessert og bakst",
+      "servings": 12,
+      "cookedGrams": 930,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-hvetemel",
+          "grams": 250
+        },
+        {
+          "ingredientId": "ing-mvt-sukker",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-egg",
+          "grams": 224
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "id": "ref-vafler",
+      "title": "Vafler",
+      "group": "sukker, dessert og bakst",
+      "servings": 4,
+      "cookedGrams": 850,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-hvetemel",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 400
+        },
+        {
+          "ingredientId": "ing-mvt-egg",
+          "grams": 168
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 100
+        },
+        {
+          "ingredientId": "ing-mvt-sukker",
+          "grams": 50
+        }
+      ]
+    },
+    {
+      "id": "ref-riskrem",
+      "title": "Riskrem",
+      "group": "sukker, dessert og bakst",
+      "servings": 6,
+      "cookedGrams": 1400,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-kokt-ris",
+          "grams": 150
+        },
+        {
+          "ingredientId": "ing-mvt-melk",
+          "grams": 1000
+        },
+        {
+          "ingredientId": "ing-mvt-kremflote",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-sukker",
+          "grams": 60
+        }
+      ]
+    },
+    {
+      "id": "ref-fruktsalat",
+      "title": "Fruktsalat",
+      "group": "sukker, dessert og bakst",
+      "servings": 4,
+      "cookedGrams": 650,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-banan",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-vannmelon",
+          "grams": 300
+        },
+        {
+          "ingredientId": "ing-mvt-bringebaer",
+          "grams": 150
+        }
+      ]
+    },
+    {
+      "id": "ref-karamellsaus",
+      "title": "Karamellsaus",
+      "group": "sukker, dessert og bakst",
+      "servings": 8,
+      "cookedGrams": 400,
+      "mainDish": false,
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-sukker",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-kremflote",
+          "grams": 200
+        },
+        {
+          "ingredientId": "ing-mvt-smor",
+          "grams": 50
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "ref-lapskaus",
-   "title": "Lapskaus med svin",
-   "group": "suppe og gryte",
-   "servings": 4,
-   "cookedGrams": 2300,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-svinekjott",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 800
-    },
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-kalrot",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-vann",
-     "grams": 800
-    }
-   ]
-  },
-  {
-   "id": "ref-linsesuppe",
-   "title": "Linsesuppe",
-   "group": "suppe og gryte",
-   "servings": 4,
-   "cookedGrams": 1550,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-rode-linser",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-lok",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 15
-    },
-    {
-     "ingredientId": "ing-mvt-vann",
-     "grams": 1200
-    }
-   ]
-  },
-  {
-   "id": "ref-fiskesuppe",
-   "title": "Fiskesuppe med torsk",
-   "group": "suppe og gryte",
-   "servings": 4,
-   "cookedGrams": 2150,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-torsk",
-     "grams": 500
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 500
-    },
-    {
-     "ingredientId": "ing-mvt-kremflote",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-vann",
-     "grams": 500
-    }
-   ]
-  },
-  {
-   "id": "ref-gronn-salat",
-   "title": "Grønn salat",
-   "group": "salat og grønnsak",
-   "servings": 4,
-   "cookedGrams": 615,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-salat",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-agurk",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-tomat",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 15
-    }
-   ]
-  },
-  {
-   "id": "ref-rakost",
-   "title": "Gulrotråkost",
-   "group": "salat og grønnsak",
-   "servings": 4,
-   "cookedGrams": 420,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-sitronsaft",
-     "grams": 20
-    }
-   ]
-  },
-  {
-   "id": "ref-brokkoli",
-   "title": "Dampet brokkoli",
-   "group": "salat og grønnsak",
-   "servings": 4,
-   "cookedGrams": 390,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-brokkoli",
-     "grams": 400
-    }
-   ]
-  },
-  {
-   "id": "ref-kyllingsalat",
-   "title": "Middagssalat med kylling",
-   "group": "salat og grønnsak",
-   "servings": 4,
-   "cookedGrams": 1000,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-kyllingfilet",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-salat",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-agurk",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-paprika-gronn",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-hermetisk-mais",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-olivenolje",
-     "grams": 30
-    }
-   ]
-  },
-  {
-   "id": "ref-potet",
-   "title": "Kokte poteter",
-   "group": "brød, ris, pasta, potet",
-   "servings": 4,
-   "cookedGrams": 680,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 680
-    }
-   ]
-  },
-  {
-   "id": "ref-ris",
-   "title": "Kokt ris",
-   "group": "brød, ris, pasta, potet",
-   "servings": 4,
-   "cookedGrams": 640,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-kokt-ris",
-     "grams": 220
-    }
-   ]
-  },
-  {
-   "id": "ref-pasta",
-   "title": "Kokt pasta",
-   "group": "brød, ris, pasta, potet",
-   "servings": 4,
-   "cookedGrams": 780,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-pasta",
-     "grams": 300
-    }
-   ]
-  },
-  {
-   "id": "ref-loff",
-   "title": "Brød uten pålegg",
-   "group": "brød, ris, pasta, potet",
-   "servings": 4,
-   "cookedGrams": 320,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-loff",
-     "grams": 320
-    }
-   ]
-  },
-  {
-   "id": "ref-havregrot",
-   "title": "Havregrøt med melk",
-   "group": "brød, ris, pasta, potet",
-   "servings": 1,
-   "cookedGrams": 230,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-havregryn",
-     "grams": 40
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 200
-    }
-   ]
-  },
-  {
-   "id": "ref-bonnechili",
-   "title": "Bønnechili med ris",
-   "group": "belgvekst og plantebasert",
-   "servings": 4,
-   "cookedGrams": 2300,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-kidneybonner-rode",
-     "grams": 480
-    },
-    {
-     "ingredientId": "ing-mvt-svarte-bonner",
-     "grams": 240
-    },
-    {
-     "ingredientId": "ing-mvt-hermetiske-tomater",
-     "grams": 800
-    },
-    {
-     "ingredientId": "ing-mvt-lok",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-paprika-gronn",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 15
-    },
-    {
-     "ingredientId": "ing-kokt-ris",
-     "grams": 220
-    }
-   ]
-  },
-  {
-   "id": "ref-linsegryte",
-   "title": "Linsegryte med ris",
-   "group": "belgvekst og plantebasert",
-   "servings": 4,
-   "cookedGrams": 2000,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-brune-linser",
-     "grams": 240
-    },
-    {
-     "ingredientId": "ing-mvt-hermetiske-tomater",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-lok",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 20
-    },
-    {
-     "ingredientId": "ing-mvt-vann",
-     "grams": 500
-    },
-    {
-     "ingredientId": "ing-kokt-ris",
-     "grams": 220
-    }
-   ]
-  },
-  {
-   "id": "ref-tofuwok",
-   "title": "Tofuwok med ris",
-   "group": "belgvekst og plantebasert",
-   "servings": 4,
-   "cookedGrams": 1600,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-tofu",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-brokkoli",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-paprika-gronn",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-soyasaus",
-     "grams": 45
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 30
-    },
-    {
-     "ingredientId": "ing-kokt-ris",
-     "grams": 220
-    }
-   ]
-  },
-  {
-   "id": "ref-plantebasert-burger",
-   "title": "Plantebasert burger",
-   "group": "belgvekst og plantebasert",
-   "servings": 4,
-   "cookedGrams": 960,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-plantebasert-middagsdeig",
-     "grams": 480
-    },
-    {
-     "ingredientId": "ing-hamburgerbrod",
-     "grams": 280
-    },
-    {
-     "ingredientId": "ing-salat",
-     "grams": 80
-    },
-    {
-     "ingredientId": "ing-mvt-tomat",
-     "grams": 120
-    },
-    {
-     "ingredientId": "ing-mvt-majones",
-     "grams": 60
-    }
-   ]
-  },
-  {
-   "id": "ref-hummus",
-   "title": "Hummus",
-   "group": "belgvekst og plantebasert",
-   "servings": 6,
-   "cookedGrams": 330,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-hermetiske-kikerter",
-     "grams": 240
-    },
-    {
-     "ingredientId": "ing-sesamfro",
-     "grams": 40
-    },
-    {
-     "ingredientId": "ing-mvt-olivenolje",
-     "grams": 30
-    },
-    {
-     "ingredientId": "ing-mvt-sitronsaft",
-     "grams": 20
-    }
-   ]
-  },
-  {
-   "id": "ref-kokte-egg",
-   "title": "To kokte egg",
-   "group": "egg, ost og meieri",
-   "servings": 1,
-   "cookedGrams": 112,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-egg",
-     "grams": 112
-    }
-   ]
-  },
-  {
-   "id": "ref-osteomelett",
-   "title": "Vanlig osteomelett",
-   "group": "egg, ost og meieri",
-   "servings": 2,
-   "cookedGrams": 275,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-egg",
-     "grams": 224
-    },
-    {
-     "ingredientId": "ing-mvt-gulost",
-     "grams": 60
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 10
-    }
-   ]
-  },
-  {
-   "id": "ref-omelett",
-   "title": "Omelett uten ost",
-   "group": "egg, ost og meieri",
-   "servings": 2,
-   "cookedGrams": 245,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-egg",
-     "grams": 224
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 30
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 10
-    }
-   ]
-  },
-  {
-   "id": "ref-brodskive-ost",
-   "title": "To brødskiver med gulost",
-   "group": "egg, ost og meieri",
-   "servings": 1,
-   "cookedGrams": 120,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-loff",
-     "grams": 80
-    },
-    {
-     "ingredientId": "ing-mvt-gulost",
-     "grams": 30
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 10
-    }
-   ]
-  },
-  {
-   "id": "ref-yoghurt",
-   "title": "Yoghurt med havre og bær",
-   "group": "egg, ost og meieri",
-   "servings": 1,
-   "cookedGrams": 265,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-yoghurt",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-havregryn",
-     "grams": 40
-    },
-    {
-     "ingredientId": "ing-mvt-bringebaer",
-     "grams": 75
-    }
-   ]
-  },
-  {
-   "id": "ref-pizza",
-   "title": "Pizza med mozzarella",
-   "group": "egg, ost og meieri",
-   "servings": 4,
-   "cookedGrams": 1150,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-hvetemel",
-     "grams": 500
-    },
-    {
-     "ingredientId": "ing-mvt-vann",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mozzarella",
-     "grams": 250
-    },
-    {
-     "ingredientId": "ing-mvt-hermetiske-tomater",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-olivenolje",
-     "grams": 30
-    }
-   ]
-  },
-  {
-   "id": "ref-laksemiddag",
-   "title": "Laks med poteter og brokkoli",
-   "group": "fisk",
-   "servings": 4,
-   "cookedGrams": 1700,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-laks",
-     "grams": 600
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 680
-    },
-    {
-     "ingredientId": "ing-mvt-brokkoli",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-creme-fraiche",
-     "grams": 150
-    }
-   ]
-  },
-  {
-   "id": "ref-torskemiddag",
-   "title": "Torsk med poteter og gulrot",
-   "group": "fisk",
-   "servings": 4,
-   "cookedGrams": 1650,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-torsk",
-     "grams": 640
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 680
-    },
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 40
-    }
-   ]
-  },
-  {
-   "id": "ref-kyllingmiddag",
-   "title": "Kylling med ris og brokkoli",
-   "group": "fjørfe og svin",
-   "servings": 4,
-   "cookedGrams": 1400,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-kyllingfilet",
-     "grams": 500
-    },
-    {
-     "ingredientId": "ing-kokt-ris",
-     "grams": 220
-    },
-    {
-     "ingredientId": "ing-mvt-brokkoli",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 20
-    }
-   ]
-  },
-  {
-   "id": "ref-svinemiddag",
-   "title": "Svinekjøtt med poteter og kål",
-   "group": "fjørfe og svin",
-   "servings": 4,
-   "cookedGrams": 1500,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-svinekjott",
-     "grams": 600
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 680
-    },
-    {
-     "ingredientId": "ing-mvt-hodekal",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 30
-    }
-   ]
-  },
-  {
-   "id": "ref-kjottkaker",
-   "title": "Kjøttkaker med poteter og erter",
-   "group": "drøvtyggere",
-   "servings": 4,
-   "cookedGrams": 1650,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-kjottdeig",
-     "grams": 600
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 680
-    },
-    {
-     "ingredientId": "ing-mvt-lok",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-frosne-erter",
-     "grams": 320
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 30
-    }
-   ]
-  },
-  {
-   "id": "ref-biff",
-   "title": "Biff med poteter og salat",
-   "group": "drøvtyggere",
-   "servings": 4,
-   "cookedGrams": 1500,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-entrecote",
-     "grams": 720
-    },
-    {
-     "ingredientId": "ing-mvt-potet",
-     "grams": 800
-    },
-    {
-     "ingredientId": "ing-salat",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 40
-    }
-   ]
-  },
-  {
-   "id": "ref-taco",
-   "title": "Taco med kjøttdeig",
-   "group": "drøvtyggere",
-   "servings": 4,
-   "cookedGrams": 1250,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-kjottdeig",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-hvetemel",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-tomat",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-hermetisk-mais",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-gulost",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-creme-fraiche",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-rapsolje",
-     "grams": 15
-    }
-   ]
-  },
-  {
-   "id": "ref-bolognese",
-   "title": "Spagetti bolognese",
-   "group": "drøvtyggere",
-   "servings": 4,
-   "cookedGrams": 2100,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-kjottdeig",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-pasta",
-     "grams": 320
-    },
-    {
-     "ingredientId": "ing-mvt-hermetiske-tomater",
-     "grams": 800
-    },
-    {
-     "ingredientId": "ing-mvt-lok",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-gulrot",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-mvt-parmesan",
-     "grams": 30
-    }
-   ]
-  },
-  {
-   "id": "ref-notter",
-   "title": "En neve nøtter",
-   "group": "olje, nøtter og energitett",
-   "servings": 4,
-   "cookedGrams": 120,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-mandler",
-     "grams": 60
-    },
-    {
-     "ingredientId": "ing-mvt-cashewnotter",
-     "grams": 60
-    }
-   ]
-  },
-  {
-   "id": "ref-brodskive-peanott",
-   "title": "To brødskiver med peanøttsmør",
-   "group": "olje, nøtter og energitett",
-   "servings": 1,
-   "cookedGrams": 110,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-loff",
-     "grams": 80
-    },
-    {
-     "ingredientId": "ing-mvt-peanottsmor",
-     "grams": 30
-    }
-   ]
-  },
-  {
-   "id": "ref-pestopasta",
-   "title": "Pasta med pesto",
-   "group": "olje, nøtter og energitett",
-   "servings": 4,
-   "cookedGrams": 1070,
-   "mainDish": true,
-   "lines": [
-    {
-     "ingredientId": "ing-pasta",
-     "grams": 320
-    },
-    {
-     "ingredientId": "ing-mvt-basilikum",
-     "grams": 50
-    },
-    {
-     "ingredientId": "ing-mvt-olivenolje",
-     "grams": 80
-    },
-    {
-     "ingredientId": "ing-mvt-pinjekjerner",
-     "grams": 50
-    },
-    {
-     "ingredientId": "ing-mvt-parmesan",
-     "grams": 60
-    }
-   ]
-  },
-  {
-   "id": "ref-majones",
-   "title": "Majones som tilbehør",
-   "group": "olje, nøtter og energitett",
-   "servings": 4,
-   "cookedGrams": 60,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-majones",
-     "grams": 60
-    }
-   ]
-  },
-  {
-   "id": "ref-sukkerkake",
-   "title": "Sukkerkake",
-   "group": "sukker, dessert og bakst",
-   "servings": 12,
-   "cookedGrams": 930,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-hvetemel",
-     "grams": 250
-    },
-    {
-     "ingredientId": "ing-mvt-sukker",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-egg",
-     "grams": 224
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 100
-    }
-   ]
-  },
-  {
-   "id": "ref-vafler",
-   "title": "Vafler",
-   "group": "sukker, dessert og bakst",
-   "servings": 4,
-   "cookedGrams": 850,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-hvetemel",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 400
-    },
-    {
-     "ingredientId": "ing-mvt-egg",
-     "grams": 168
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 100
-    },
-    {
-     "ingredientId": "ing-mvt-sukker",
-     "grams": 50
-    }
-   ]
-  },
-  {
-   "id": "ref-riskrem",
-   "title": "Riskrem",
-   "group": "sukker, dessert og bakst",
-   "servings": 6,
-   "cookedGrams": 1400,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-kokt-ris",
-     "grams": 150
-    },
-    {
-     "ingredientId": "ing-mvt-melk",
-     "grams": 1000
-    },
-    {
-     "ingredientId": "ing-mvt-kremflote",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-sukker",
-     "grams": 60
-    }
-   ]
-  },
-  {
-   "id": "ref-fruktsalat",
-   "title": "Fruktsalat",
-   "group": "sukker, dessert og bakst",
-   "servings": 4,
-   "cookedGrams": 650,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-banan",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-vannmelon",
-     "grams": 300
-    },
-    {
-     "ingredientId": "ing-mvt-bringebaer",
-     "grams": 150
-    }
-   ]
-  },
-  {
-   "id": "ref-karamellsaus",
-   "title": "Karamellsaus",
-   "group": "sukker, dessert og bakst",
-   "servings": 8,
-   "cookedGrams": 400,
-   "mainDish": false,
-   "lines": [
-    {
-     "ingredientId": "ing-mvt-sukker",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-kremflote",
-     "grams": 200
-    },
-    {
-     "ingredientId": "ing-mvt-smor",
-     "grams": 50
-    }
-   ]
-  }
- ]
+  ]
 }
