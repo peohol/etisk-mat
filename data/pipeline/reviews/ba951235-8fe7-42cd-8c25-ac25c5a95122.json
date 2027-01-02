@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kokebanan og svarte bønner har ingen mengde i kilden og er ikke med i skårene. De utgjør en del av måltidet, så kalorier, pris og skårer er for lave til mengdene er på plass."
+        "detail": "Kokebanan og svarte bønner er godkjente anslag på 50 g per person, ikke kildens tall. De er nå med i skårene og løfter både helse, miljø og dyrevelferd sammenlignet med kjøttsausen alene."
       },
       {
         "category": "skjult_usikkerhet",
@@ -22,7 +22,11 @@
       },
       {
         "category": "annet",
-        "detail": "Kilden sier bare «black beans» til servering og ikke om de er tørkede eller hermetiske. Stegene varmer dem, så kokken trenger ferdigkokte bønner."
+        "detail": "Kilden sier bare «black beans» til servering og ikke om de er tørkede eller hermetiske. Linjen er koblet til hermetiske bønner, og steget heller av væsken, så kokken må ha ferdigkokte bønner."
+      },
+      {
+        "category": "annet",
+        "detail": "Kilden sier at kokebananen er sautert, men nevner ikke noe fett til den. Steget sier heller ikke noe om fett, og det er ikke med i skårene. Kokken trenger trolig litt olje i pannen."
       }
     ],
     "requiredActions": [],
@@ -31,12 +35,10 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Uklar/uspesifisert mengde (linje 15)",
-      "Uklar/uspesifisert mengde (linje 16)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
-      "Lav samlet confidence (0.22499999999999998 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2625 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

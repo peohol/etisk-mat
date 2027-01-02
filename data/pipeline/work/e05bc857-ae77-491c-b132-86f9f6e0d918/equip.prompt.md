@@ -184,9 +184,8 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 13): Kilden: «Salt to taste». Stegene oppgir ingen mengde. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Hvitløkssaltet har egen linje med mengde. Kontroll: Kilden sier «Salt to taste», og stegene har ingen mengde. Hvitløkssaltet står på egen linje med mengde.
-- Uklar/uspesifisert mengde (linje 14): Kilden: «Pepper to taste». Stegene oppgir ingen mengde. Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper to taste», og stegene har ingen mengde.
-- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke personer, bare «4–8 burgers, depending on size». Midten er 6 burgere, én per person. Hele oppskriften har 1608 kcal, altså 268 kcal per burger, og om lag 470 kcal med et hamburgerbrød. Det er en vanlig middag (400–800 kcal). Med 4 ville en burger med brød gitt ca. 600 kcal, med 8 ca. 400 kcal. Regelen for intervaller (4e3b0f5f) gir også midten. Kontroll: Kilden oppgir 4–8 burgere, ikke personer. Min egen vurdering på forhånd var også 6, én burger hver. 268 kcal og 119 g per burger, om lag 470 kcal med brød, er en vanlig middag. Brødet må legges til som servering etterpå.
+- Uklar/uspesifisert mengde (linje 15): Kilden: «you can place on a bun … You could also serve without the bun». Brødet er valgfritt tilbehør til servering uten mengde. Regel 797a9a19 gir én standardporsjon per person. Matvaretabellens hamburgerbrød (05.061) veier 80 g per stykk, og 6 × 80 g er 480 g. Kontroll: Kilden nevner brød først og uten mengde, og «uten brød» som et annet valg. Regel 797a9a19 gir én standardporsjon per person. 6 × 80 g = 480 g, samme tall som eksempelet i ADR 0184. Min egen vurdering på forhånd var også burger med brød, og uten brødet er 268 kcal for lite til en middag.
+- Porsjonen er ikke vurdert: Kilden gir 4–8 burgere; midten er 6 (regel 4e3b0f5f), og antallet er alt godkjent. Burgerdeig 1070–1165 g + 480 g brød = 1550–1645 g, ca. 260–275 g per person og 508 kcal. Vekten sammenlignes med stekt burger i brød på samme måte som falafel i pitabrød (stekt_kjott + pitabrod, 112–337 g). Brødet gir det mettende, linser og egg gir protein. Under 30 g grønnsaker per person, så en hel porsjon anbefales: tomat, med salat, agurk eller kål som alternativer. Rettet etter kontroll. Kontroll: 6 er midten av kildens 4–8 burgere, én burger i brød til hver. Ferdig vekt 1550–1645 g gir ca. 260–275 g per person, innenfor 112–337 g med samme vektgruppe som falafel i pitabrød. 508 kcal er rimelig for en middag og stemmer med min egen vurdering på forhånd (515 kcal). Under 30 g grønnsaker per person, så full porsjon tomat med like alternativer er riktig.
 
 ## Oppskrift: Linseburgere med gulrot og persille
 Ingredienser (posisjon i klammer):
@@ -204,7 +203,7 @@ Ingredienser (posisjon i klammer):
   [11] 59.3–237 ml brødsmuler (start med litt, og ta mer ved behov)
   [12] salt etter smak
   [13] pepper etter smak
-  [14] hamburgerbrød til servering (valgfritt)
+  [14] hamburgerbrød til servering
 
 Fremgangsmåte (fritekst):
   1. Se over linsene, og plukk bort småstein og skadde linser. Sjekk på pakken om de må bløtlegges før koking.

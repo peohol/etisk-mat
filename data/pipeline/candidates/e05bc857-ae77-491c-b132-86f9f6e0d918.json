@@ -1,6 +1,6 @@
 {
   "id": "e05bc857-ae77-491c-b132-86f9f6e0d918",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil_Burgers",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentil_burgers",
@@ -25,8 +25,12 @@
     "1b7688f9-2e10-45e6-b6aa-9b3e45ddcf57",
     "run-1798852816128-a33b8ff3-ece1-4da7-876e-c3463e62ac9b",
     "run-1798852835173-ca48f9ea-476b-439d-951a-18d64df0f8d1",
-    "run-1798852861996-444ac8b6-064c-471b-9fad-908438ef4b45"
+    "run-1798852861996-444ac8b6-064c-471b-9fad-908438ef4b45",
+    "1ce7f2c5-6a88-452b-ab16-bd08098267bb",
+    "run-1798870798343-96749ba0-0a27-40db-9ffc-60999f326dfb",
+    "run-1798870840224-86f480d5-f27f-4f02-965a-61fb8bddfef1",
+    "run-1798870876590-c2e66b00-8537-4159-a24b-3cce318f3c03"
   ],
   "discoveredAt": "2027-01-01T21:27:55.798Z",
-  "statusChangedAt": "2027-01-02T01:21:02.254Z"
+  "statusChangedAt": "2027-01-02T06:21:16.877Z"
 }

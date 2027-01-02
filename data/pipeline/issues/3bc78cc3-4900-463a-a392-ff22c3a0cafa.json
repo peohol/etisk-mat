@@ -2,25 +2,6 @@
   "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
   "issues": [
     {
-      "id": "issue-3bc78cc3-4900-463a-a392-ff22c3a0cafa-missing_weight-line2",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
-      "ingredientId": "ing-mvt-timian",
-      "linePosition": 2,
-      "explanation": "«Timian» er ikke med i skårene: mengden er «4 kvist», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "4 sprigs of fresh thyme",
-        "sourceLines": [
-          "4 sprigs of fresh thyme"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:34.860Z",
-      "firstFoundAt": "2027-01-01T23:28:34.860Z"
-    },
-    {
       "id": "issue-3bc78cc3-4900-463a-a392-ff22c3a0cafa-missing_welfare-line4",
       "kind": "missing_welfare",
       "severity": "warning",
@@ -30,7 +11,7 @@
       "linePosition": 4,
       "explanation": "Ingrediensen på linje 5 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:34.860Z",
+      "detectedAt": "2027-01-02T06:21:08.280Z",
       "context": {
         "sourceLines": [
           "¼ cup fish stock"
@@ -48,28 +29,13 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:34.860Z",
+      "detectedAt": "2027-01-02T06:21:08.280Z",
       "context": {
         "sourceLines": [
           "4 sprigs of fresh thyme"
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:34.860Z"
-    },
-    {
-      "id": "issue-3bc78cc3-4900-463a-a392-ff22c3a0cafa-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 5,
-        "resolvedLines": 5,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:34.860Z"
     },
     {
       "id": "issue-3bc78cc3-4900-463a-a392-ff22c3a0cafa-unreviewed_portions",
@@ -85,7 +51,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:34.860Z"
+      "detectedAt": "2027-01-02T06:21:08.280Z"
     }
   ]
 }

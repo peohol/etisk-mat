@@ -2,11 +2,11 @@
   "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
   "instructions": [
     {
-      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line3",
-      "action": "set_quantity",
-      "instruction": "Kilden har «Olive oil» uten mengde, så mye at den dekker bunnen av pannen. Kyllingen brunes i oljen, og hvitløk, løk, paprika og tomater stekes i samme panne etterpå. Ikke noe annet fett brukes. Regel ede46865: 3 g fett per 100 g mat. 2100 g stekes (kyllingen uten bein), delt på 99 % fett i oljen: 64 g. Kontroll: Kilden oppgir ingen mengde olje, bare at den så vidt dekker bunnen. Kyllingen brunes i oljen, og hvitløk, løk, paprika og tomater stekes i samme panne før alt flyttes til gryta. Kraft, ris og erter kommer etterpå. Ikke noe annet fett. 2100 g × 3 % / 0,99 = 64 g.",
-      "context": "Uklar/uspesifisert mengde (linje 4)",
-      "recordedAt": "2027-01-02T01:48:57.234+00:00"
+      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-missing_weight-line11",
+      "action": "requeue",
+      "instruction": "Kilden sier «8 saffron threads». Hele safrantråder trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «8 saffron threads or 1 teaspoon food coloring». Hele safrantråder vises uten å telle etter regel 4ea97974, og koden fra PR 1141 tåler alternativet i kildelinjen og er rullet ut. Ny kjøring er riktig løsning.",
+      "context": "Mangler vekt (linje 12)",
+      "recordedAt": "2027-01-02T05:24:27.636+00:00"
     }
   ]
 }

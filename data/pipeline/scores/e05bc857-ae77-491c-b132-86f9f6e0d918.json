@@ -6,18 +6,18 @@
       "subjectId": "recipe-linseburgere-med-gulrot-og-persille",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 82.9493733523171,
-      "confidence": 0.5772140853604715,
+      "value": 81.13734610615765,
+      "confidence": 0.634993933386795,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2027-01-02T01:19:43.181Z",
+      "computedAt": "2027-01-02T06:19:24.538Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 33.65448497975115,
-            "value": 96.15567137071758,
+            "contribution": 31.559981618416202,
+            "value": 90.17137605261773,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-dc8e7c7b3334-g-fiber",
@@ -32,6 +32,7 @@
               "ev-mvt-10-218-g-fiber",
               "ev-mvt-02-001-g-fiber",
               "ev-mvt-db-40e3b6647103-g-fiber",
+              "ev-mvt-db-fddb3df72f10-g-fiber",
               "ev-mvt-db-dc8e7c7b3334-kcal",
               "ev-mvt-13-033-kcal",
               "ev-mvt-db-7e68a040df31-kcal",
@@ -44,6 +45,7 @@
               "ev-mvt-10-218-kcal",
               "ev-mvt-02-001-kcal",
               "ev-mvt-db-40e3b6647103-kcal",
+              "ev-mvt-db-fddb3df72f10-kcal",
               "ev-mvt-db-dc8e7c7b3334-g-protein",
               "ev-mvt-13-033-g-protein",
               "ev-mvt-db-7e68a040df31-g-protein",
@@ -56,6 +58,7 @@
               "ev-mvt-10-218-g-protein",
               "ev-mvt-02-001-g-protein",
               "ev-mvt-db-40e3b6647103-g-protein",
+              "ev-mvt-db-fddb3df72f10-g-protein",
               "ev-mvt-db-dc8e7c7b3334-mg-iron",
               "ev-mvt-13-033-mg-iron",
               "ev-mvt-db-7e68a040df31-mg-iron",
@@ -68,6 +71,7 @@
               "ev-mvt-10-218-mg-iron",
               "ev-mvt-02-001-mg-iron",
               "ev-mvt-db-40e3b6647103-mg-iron",
+              "ev-mvt-db-fddb3df72f10-mg-iron",
               "ev-mvt-db-dc8e7c7b3334-mg-zinc",
               "ev-mvt-13-033-mg-zinc",
               "ev-mvt-db-7e68a040df31-mg-zinc",
@@ -80,6 +84,7 @@
               "ev-mvt-10-218-mg-zinc",
               "ev-mvt-02-001-mg-zinc",
               "ev-mvt-db-40e3b6647103-mg-zinc",
+              "ev-mvt-db-fddb3df72f10-mg-zinc",
               "ev-mvt-db-dc8e7c7b3334-mg-calcium",
               "ev-mvt-13-033-mg-calcium",
               "ev-mvt-db-7e68a040df31-mg-calcium",
@@ -92,6 +97,7 @@
               "ev-mvt-10-218-mg-calcium",
               "ev-mvt-02-001-mg-calcium",
               "ev-mvt-db-40e3b6647103-mg-calcium",
+              "ev-mvt-db-fddb3df72f10-mg-calcium",
               "ev-mvt-db-dc8e7c7b3334-mg-magnesium",
               "ev-mvt-13-033-mg-magnesium",
               "ev-mvt-db-7e68a040df31-mg-magnesium",
@@ -104,6 +110,7 @@
               "ev-mvt-10-218-mg-magnesium",
               "ev-mvt-02-001-mg-magnesium",
               "ev-mvt-db-40e3b6647103-mg-magnesium",
+              "ev-mvt-db-fddb3df72f10-mg-magnesium",
               "ev-mvt-db-dc8e7c7b3334-mg-potassium",
               "ev-mvt-13-033-mg-potassium",
               "ev-mvt-db-7e68a040df31-mg-potassium",
@@ -116,6 +123,7 @@
               "ev-mvt-10-218-mg-potassium",
               "ev-mvt-02-001-mg-potassium",
               "ev-mvt-db-40e3b6647103-mg-potassium",
+              "ev-mvt-db-fddb3df72f10-mg-potassium",
               "ev-mvt-db-dc8e7c7b3334-µg-folate",
               "ev-mvt-13-033-µg-folate",
               "ev-mvt-db-7e68a040df31-µg-folate",
@@ -128,6 +136,7 @@
               "ev-mvt-10-218-µg-folate",
               "ev-mvt-02-001-µg-folate",
               "ev-mvt-db-40e3b6647103-µg-folate",
+              "ev-mvt-db-fddb3df72f10-µg-folate",
               "ev-mvt-db-dc8e7c7b3334-µg-b12",
               "ev-mvt-13-033-µg-b12",
               "ev-mvt-db-7e68a040df31-µg-b12",
@@ -140,6 +149,7 @@
               "ev-mvt-10-218-µg-b12",
               "ev-mvt-02-001-µg-b12",
               "ev-mvt-db-40e3b6647103-µg-b12",
+              "ev-mvt-db-fddb3df72f10-µg-b12",
               "ev-mvt-db-dc8e7c7b3334-µg-vitamin-d",
               "ev-mvt-13-033-µg-vitamin-d",
               "ev-mvt-db-7e68a040df31-µg-vitamin-d",
@@ -152,6 +162,7 @@
               "ev-mvt-10-218-µg-vitamin-d",
               "ev-mvt-02-001-µg-vitamin-d",
               "ev-mvt-db-40e3b6647103-µg-vitamin-d",
+              "ev-mvt-db-fddb3df72f10-µg-vitamin-d",
               "ev-mvt-db-dc8e7c7b3334-mg-vitamin-c",
               "ev-mvt-13-033-mg-vitamin-c",
               "ev-mvt-db-7e68a040df31-mg-vitamin-c",
@@ -164,6 +175,7 @@
               "ev-mvt-10-218-mg-vitamin-c",
               "ev-mvt-02-001-mg-vitamin-c",
               "ev-mvt-db-40e3b6647103-mg-vitamin-c",
+              "ev-mvt-db-fddb3df72f10-mg-vitamin-c",
               "ev-mvt-db-dc8e7c7b3334-mg-vitamin-e",
               "ev-mvt-13-033-mg-vitamin-e",
               "ev-mvt-db-7e68a040df31-mg-vitamin-e",
@@ -175,6 +187,7 @@
               "ev-mvt-06-167-mg-vitamin-e",
               "ev-mvt-02-001-mg-vitamin-e",
               "ev-mvt-db-40e3b6647103-mg-vitamin-e",
+              "ev-mvt-db-fddb3df72f10-mg-vitamin-e",
               "ev-mvt-db-dc8e7c7b3334-µg-vitamin-a-rae",
               "ev-mvt-13-033-µg-vitamin-a-rae",
               "ev-mvt-db-7e68a040df31-µg-vitamin-a-rae",
@@ -187,6 +200,7 @@
               "ev-mvt-10-218-µg-vitamin-a-rae",
               "ev-mvt-02-001-µg-vitamin-a-rae",
               "ev-mvt-db-40e3b6647103-µg-vitamin-a-rae",
+              "ev-mvt-db-fddb3df72f10-µg-vitamin-a-rae",
               "ev-mvt-db-dc8e7c7b3334-µg-iodine",
               "ev-mvt-13-033-µg-iodine",
               "ev-mvt-db-7e68a040df31-µg-iodine",
@@ -198,6 +212,7 @@
               "ev-mvt-10-218-µg-iodine",
               "ev-mvt-02-001-µg-iodine",
               "ev-mvt-db-40e3b6647103-µg-iodine",
+              "ev-mvt-db-fddb3df72f10-µg-iodine",
               "ev-mvt-db-dc8e7c7b3334-µg-selenium",
               "ev-mvt-13-033-µg-selenium",
               "ev-mvt-db-7e68a040df31-µg-selenium",
@@ -209,14 +224,15 @@
               "ev-mvt-06-167-µg-selenium",
               "ev-mvt-10-218-µg-selenium",
               "ev-mvt-02-001-µg-selenium",
-              "ev-mvt-db-40e3b6647103-µg-selenium"
+              "ev-mvt-db-40e3b6647103-µg-selenium",
+              "ev-mvt-db-fddb3df72f10-µg-selenium"
             ],
-            "note": "Delskår 96.2/100 (rettens profil per 100 g: fiber 11.344167628319447 g/100 g → 100.0/100; fiber 5.05 g/100 kcal → 100.0/100; protein 5.85 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 84.6/100); renormalisert andel 35 %"
+            "note": "Delskår 90.2/100 (rettens profil per 100 g: fiber 7.992297025311422 g/100 g → 100.0/100; fiber 3.13 g/100 kcal → 100.0/100; protein 4.33 g/100 kcal → 86.6/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 74.1/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 25.43433603953498,
-            "value": 72.66953154152851,
+            "contribution": 25.6626326351374,
+            "value": 73.321807528964,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-dc8e7c7b3334-g-salt",
@@ -231,6 +247,7 @@
               "ev-mvt-10-218-g-salt",
               "ev-mvt-02-001-g-salt",
               "ev-mvt-db-40e3b6647103-g-salt",
+              "ev-mvt-db-fddb3df72f10-g-salt",
               "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
               "ev-mvt-13-033-g-saturated-fat",
               "ev-mvt-db-7e68a040df31-g-saturated-fat",
@@ -243,6 +260,7 @@
               "ev-mvt-10-218-g-saturated-fat",
               "ev-mvt-02-001-g-saturated-fat",
               "ev-mvt-db-40e3b6647103-g-saturated-fat",
+              "ev-mvt-db-fddb3df72f10-g-saturated-fat",
               "ev-mvt-db-dc8e7c7b3334-g-added-sugar",
               "ev-mvt-13-033-g-added-sugar",
               "ev-mvt-db-7e68a040df31-g-added-sugar",
@@ -253,6 +271,7 @@
               "ev-mvt-06-167-g-added-sugar",
               "ev-mvt-02-001-g-added-sugar",
               "ev-mvt-db-40e3b6647103-g-added-sugar",
+              "ev-mvt-db-fddb3df72f10-g-added-sugar",
               "ev-mvt-db-dc8e7c7b3334-kcal",
               "ev-mvt-13-033-kcal",
               "ev-mvt-db-7e68a040df31-kcal",
@@ -264,14 +283,15 @@
               "ev-mvt-06-167-kcal",
               "ev-mvt-10-218-kcal",
               "ev-mvt-02-001-kcal",
-              "ev-mvt-db-40e3b6647103-kcal"
+              "ev-mvt-db-40e3b6647103-kcal",
+              "ev-mvt-db-fddb3df72f10-kcal"
             ],
-            "note": "Delskår 72.7/100 (rettens profil per 100 g: salt 2.465182724519698 g/100 g → −74.0, salt 2.94 g/porsjon → −80.0; mettet fett 1.7762407475014514 g/100 g → −17.8; tilsatt sukker 0.028302731751007622 g/100 g → −0.1; energitetthet 224.77531874418636 kcal/100 g → 85.0/100); renormalisert andel 35 %"
+            "note": "Delskår 73.3/100 (rettens profil per 100 g: salt 1.7561049175045924 g/100 g → −52.7, salt 3.50 g/porsjon → −80.0; mettet fett 1.343912457371445 g/100 g → −13.4; tilsatt sukker 2.061883642055831 g/100 g → −8.2; energitetthet 254.99323968650492 kcal/100 g → 80.5/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 16.35521953122935,
-            "value": 81.77609765614675,
+            "contribution": 17.415796781908632,
+            "value": 87.07898390954315,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-db-dc8e7c7b3334-g-carbohydrate",
@@ -286,6 +306,7 @@
               "ev-mvt-10-218-g-carbohydrate",
               "ev-mvt-02-001-g-carbohydrate",
               "ev-mvt-db-40e3b6647103-g-carbohydrate",
+              "ev-mvt-db-fddb3df72f10-g-carbohydrate",
               "ev-mvt-db-dc8e7c7b3334-g-fiber",
               "ev-mvt-13-033-g-fiber",
               "ev-mvt-db-7e68a040df31-g-fiber",
@@ -298,6 +319,7 @@
               "ev-mvt-10-218-g-fiber",
               "ev-mvt-02-001-g-fiber",
               "ev-mvt-db-40e3b6647103-g-fiber",
+              "ev-mvt-db-fddb3df72f10-g-fiber",
               "ev-mvt-db-dc8e7c7b3334-g-total-sugar",
               "ev-mvt-13-033-g-total-sugar",
               "ev-mvt-db-7e68a040df31-g-total-sugar",
@@ -310,6 +332,7 @@
               "ev-mvt-10-218-g-total-sugar",
               "ev-mvt-02-001-g-total-sugar",
               "ev-mvt-db-40e3b6647103-g-total-sugar",
+              "ev-mvt-db-fddb3df72f10-g-total-sugar",
               "ev-mvt-db-dc8e7c7b3334-g-fat",
               "ev-mvt-13-033-g-fat",
               "ev-mvt-db-7e68a040df31-g-fat",
@@ -322,6 +345,7 @@
               "ev-mvt-10-218-g-fat",
               "ev-mvt-02-001-g-fat",
               "ev-mvt-db-40e3b6647103-g-fat",
+              "ev-mvt-db-fddb3df72f10-g-fat",
               "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
               "ev-mvt-13-033-g-saturated-fat",
               "ev-mvt-db-7e68a040df31-g-saturated-fat",
@@ -333,17 +357,18 @@
               "ev-mvt-06-167-g-saturated-fat",
               "ev-mvt-10-218-g-saturated-fat",
               "ev-mvt-02-001-g-saturated-fat",
-              "ev-mvt-db-40e3b6647103-g-saturated-fat"
+              "ev-mvt-db-40e3b6647103-g-saturated-fat",
+              "ev-mvt-db-fddb3df72f10-g-saturated-fat"
             ],
-            "note": "Delskår 81.8/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 47.5 % → 100.0; sukker/karbo 13.9 % → 86.1); fettkvalitet (mettet/totalt fett 29.5 % → 70.5/100)); renormalisert andel 20 %"
+            "note": "Delskår 87.1/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 23.8 % → 100.0; sukker/karbo 12.0 % → 88.0); fettkvalitet (mettet/totalt fett 19.8 % → 80.2/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.505332801801614,
-            "value": 75.05332801801613,
+            "contribution": 6.498935070695406,
+            "value": 64.98935070695406,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 75.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 75.1/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 65.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 65.0/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -359,6 +384,7 @@
           "ev-mvt-10-218-g-fiber",
           "ev-mvt-02-001-g-fiber",
           "ev-mvt-db-40e3b6647103-g-fiber",
+          "ev-mvt-db-fddb3df72f10-g-fiber",
           "ev-mvt-db-dc8e7c7b3334-kcal",
           "ev-mvt-13-033-kcal",
           "ev-mvt-db-7e68a040df31-kcal",
@@ -371,6 +397,7 @@
           "ev-mvt-10-218-kcal",
           "ev-mvt-02-001-kcal",
           "ev-mvt-db-40e3b6647103-kcal",
+          "ev-mvt-db-fddb3df72f10-kcal",
           "ev-mvt-db-dc8e7c7b3334-g-protein",
           "ev-mvt-13-033-g-protein",
           "ev-mvt-db-7e68a040df31-g-protein",
@@ -383,6 +410,7 @@
           "ev-mvt-10-218-g-protein",
           "ev-mvt-02-001-g-protein",
           "ev-mvt-db-40e3b6647103-g-protein",
+          "ev-mvt-db-fddb3df72f10-g-protein",
           "ev-mvt-db-dc8e7c7b3334-mg-iron",
           "ev-mvt-13-033-mg-iron",
           "ev-mvt-db-7e68a040df31-mg-iron",
@@ -395,6 +423,7 @@
           "ev-mvt-10-218-mg-iron",
           "ev-mvt-02-001-mg-iron",
           "ev-mvt-db-40e3b6647103-mg-iron",
+          "ev-mvt-db-fddb3df72f10-mg-iron",
           "ev-mvt-db-dc8e7c7b3334-mg-zinc",
           "ev-mvt-13-033-mg-zinc",
           "ev-mvt-db-7e68a040df31-mg-zinc",
@@ -407,6 +436,7 @@
           "ev-mvt-10-218-mg-zinc",
           "ev-mvt-02-001-mg-zinc",
           "ev-mvt-db-40e3b6647103-mg-zinc",
+          "ev-mvt-db-fddb3df72f10-mg-zinc",
           "ev-mvt-db-dc8e7c7b3334-mg-calcium",
           "ev-mvt-13-033-mg-calcium",
           "ev-mvt-db-7e68a040df31-mg-calcium",
@@ -419,6 +449,7 @@
           "ev-mvt-10-218-mg-calcium",
           "ev-mvt-02-001-mg-calcium",
           "ev-mvt-db-40e3b6647103-mg-calcium",
+          "ev-mvt-db-fddb3df72f10-mg-calcium",
           "ev-mvt-db-dc8e7c7b3334-mg-magnesium",
           "ev-mvt-13-033-mg-magnesium",
           "ev-mvt-db-7e68a040df31-mg-magnesium",
@@ -431,6 +462,7 @@
           "ev-mvt-10-218-mg-magnesium",
           "ev-mvt-02-001-mg-magnesium",
           "ev-mvt-db-40e3b6647103-mg-magnesium",
+          "ev-mvt-db-fddb3df72f10-mg-magnesium",
           "ev-mvt-db-dc8e7c7b3334-mg-potassium",
           "ev-mvt-13-033-mg-potassium",
           "ev-mvt-db-7e68a040df31-mg-potassium",
@@ -443,6 +475,7 @@
           "ev-mvt-10-218-mg-potassium",
           "ev-mvt-02-001-mg-potassium",
           "ev-mvt-db-40e3b6647103-mg-potassium",
+          "ev-mvt-db-fddb3df72f10-mg-potassium",
           "ev-mvt-db-dc8e7c7b3334-µg-folate",
           "ev-mvt-13-033-µg-folate",
           "ev-mvt-db-7e68a040df31-µg-folate",
@@ -455,6 +488,7 @@
           "ev-mvt-10-218-µg-folate",
           "ev-mvt-02-001-µg-folate",
           "ev-mvt-db-40e3b6647103-µg-folate",
+          "ev-mvt-db-fddb3df72f10-µg-folate",
           "ev-mvt-db-dc8e7c7b3334-µg-b12",
           "ev-mvt-13-033-µg-b12",
           "ev-mvt-db-7e68a040df31-µg-b12",
@@ -467,6 +501,7 @@
           "ev-mvt-10-218-µg-b12",
           "ev-mvt-02-001-µg-b12",
           "ev-mvt-db-40e3b6647103-µg-b12",
+          "ev-mvt-db-fddb3df72f10-µg-b12",
           "ev-mvt-db-dc8e7c7b3334-µg-vitamin-d",
           "ev-mvt-13-033-µg-vitamin-d",
           "ev-mvt-db-7e68a040df31-µg-vitamin-d",
@@ -479,6 +514,7 @@
           "ev-mvt-10-218-µg-vitamin-d",
           "ev-mvt-02-001-µg-vitamin-d",
           "ev-mvt-db-40e3b6647103-µg-vitamin-d",
+          "ev-mvt-db-fddb3df72f10-µg-vitamin-d",
           "ev-mvt-db-dc8e7c7b3334-mg-vitamin-c",
           "ev-mvt-13-033-mg-vitamin-c",
           "ev-mvt-db-7e68a040df31-mg-vitamin-c",
@@ -491,6 +527,7 @@
           "ev-mvt-10-218-mg-vitamin-c",
           "ev-mvt-02-001-mg-vitamin-c",
           "ev-mvt-db-40e3b6647103-mg-vitamin-c",
+          "ev-mvt-db-fddb3df72f10-mg-vitamin-c",
           "ev-mvt-db-dc8e7c7b3334-mg-vitamin-e",
           "ev-mvt-13-033-mg-vitamin-e",
           "ev-mvt-db-7e68a040df31-mg-vitamin-e",
@@ -502,6 +539,7 @@
           "ev-mvt-06-167-mg-vitamin-e",
           "ev-mvt-02-001-mg-vitamin-e",
           "ev-mvt-db-40e3b6647103-mg-vitamin-e",
+          "ev-mvt-db-fddb3df72f10-mg-vitamin-e",
           "ev-mvt-db-dc8e7c7b3334-µg-vitamin-a-rae",
           "ev-mvt-13-033-µg-vitamin-a-rae",
           "ev-mvt-db-7e68a040df31-µg-vitamin-a-rae",
@@ -514,6 +552,7 @@
           "ev-mvt-10-218-µg-vitamin-a-rae",
           "ev-mvt-02-001-µg-vitamin-a-rae",
           "ev-mvt-db-40e3b6647103-µg-vitamin-a-rae",
+          "ev-mvt-db-fddb3df72f10-µg-vitamin-a-rae",
           "ev-mvt-db-dc8e7c7b3334-µg-iodine",
           "ev-mvt-13-033-µg-iodine",
           "ev-mvt-db-7e68a040df31-µg-iodine",
@@ -525,6 +564,7 @@
           "ev-mvt-10-218-µg-iodine",
           "ev-mvt-02-001-µg-iodine",
           "ev-mvt-db-40e3b6647103-µg-iodine",
+          "ev-mvt-db-fddb3df72f10-µg-iodine",
           "ev-mvt-db-dc8e7c7b3334-µg-selenium",
           "ev-mvt-13-033-µg-selenium",
           "ev-mvt-db-7e68a040df31-µg-selenium",
@@ -537,6 +577,7 @@
           "ev-mvt-10-218-µg-selenium",
           "ev-mvt-02-001-µg-selenium",
           "ev-mvt-db-40e3b6647103-µg-selenium",
+          "ev-mvt-db-fddb3df72f10-µg-selenium",
           "ev-mvt-db-dc8e7c7b3334-g-salt",
           "ev-mvt-13-033-g-salt",
           "ev-mvt-db-7e68a040df31-g-salt",
@@ -549,6 +590,7 @@
           "ev-mvt-10-218-g-salt",
           "ev-mvt-02-001-g-salt",
           "ev-mvt-db-40e3b6647103-g-salt",
+          "ev-mvt-db-fddb3df72f10-g-salt",
           "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
           "ev-mvt-13-033-g-saturated-fat",
           "ev-mvt-db-7e68a040df31-g-saturated-fat",
@@ -561,6 +603,7 @@
           "ev-mvt-10-218-g-saturated-fat",
           "ev-mvt-02-001-g-saturated-fat",
           "ev-mvt-db-40e3b6647103-g-saturated-fat",
+          "ev-mvt-db-fddb3df72f10-g-saturated-fat",
           "ev-mvt-db-dc8e7c7b3334-g-added-sugar",
           "ev-mvt-13-033-g-added-sugar",
           "ev-mvt-db-7e68a040df31-g-added-sugar",
@@ -571,6 +614,7 @@
           "ev-mvt-06-167-g-added-sugar",
           "ev-mvt-02-001-g-added-sugar",
           "ev-mvt-db-40e3b6647103-g-added-sugar",
+          "ev-mvt-db-fddb3df72f10-g-added-sugar",
           "ev-mvt-db-dc8e7c7b3334-kcal",
           "ev-mvt-13-033-kcal",
           "ev-mvt-db-7e68a040df31-kcal",
@@ -583,6 +627,7 @@
           "ev-mvt-10-218-kcal",
           "ev-mvt-02-001-kcal",
           "ev-mvt-db-40e3b6647103-kcal",
+          "ev-mvt-db-fddb3df72f10-kcal",
           "ev-mvt-db-dc8e7c7b3334-g-carbohydrate",
           "ev-mvt-13-033-g-carbohydrate",
           "ev-mvt-db-7e68a040df31-g-carbohydrate",
@@ -595,6 +640,7 @@
           "ev-mvt-10-218-g-carbohydrate",
           "ev-mvt-02-001-g-carbohydrate",
           "ev-mvt-db-40e3b6647103-g-carbohydrate",
+          "ev-mvt-db-fddb3df72f10-g-carbohydrate",
           "ev-mvt-db-dc8e7c7b3334-g-fiber",
           "ev-mvt-13-033-g-fiber",
           "ev-mvt-db-7e68a040df31-g-fiber",
@@ -607,6 +653,7 @@
           "ev-mvt-10-218-g-fiber",
           "ev-mvt-02-001-g-fiber",
           "ev-mvt-db-40e3b6647103-g-fiber",
+          "ev-mvt-db-fddb3df72f10-g-fiber",
           "ev-mvt-db-dc8e7c7b3334-g-total-sugar",
           "ev-mvt-13-033-g-total-sugar",
           "ev-mvt-db-7e68a040df31-g-total-sugar",
@@ -619,6 +666,7 @@
           "ev-mvt-10-218-g-total-sugar",
           "ev-mvt-02-001-g-total-sugar",
           "ev-mvt-db-40e3b6647103-g-total-sugar",
+          "ev-mvt-db-fddb3df72f10-g-total-sugar",
           "ev-mvt-db-dc8e7c7b3334-g-fat",
           "ev-mvt-13-033-g-fat",
           "ev-mvt-db-7e68a040df31-g-fat",
@@ -631,6 +679,7 @@
           "ev-mvt-10-218-g-fat",
           "ev-mvt-02-001-g-fat",
           "ev-mvt-db-40e3b6647103-g-fat",
+          "ev-mvt-db-fddb3df72f10-g-fat",
           "ev-mvt-db-dc8e7c7b3334-g-saturated-fat",
           "ev-mvt-13-033-g-saturated-fat",
           "ev-mvt-db-7e68a040df31-g-saturated-fat",
@@ -642,12 +691,13 @@
           "ev-mvt-06-167-g-saturated-fat",
           "ev-mvt-10-218-g-saturated-fat",
           "ev-mvt-02-001-g-saturated-fat",
-          "ev-mvt-db-40e3b6647103-g-saturated-fat"
+          "ev-mvt-db-40e3b6647103-g-saturated-fat",
+          "ev-mvt-db-fddb3df72f10-g-saturated-fat"
         ],
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Hamburgerbrød.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
           "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
           "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
           "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
@@ -660,18 +710,18 @@
       "subjectId": "recipe-linseburgere-med-gulrot-og-persille",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 60.81159835977823,
-      "confidence": 0.6007535499156277,
+      "value": 63.17228409038479,
+      "confidence": 0.6196444098534203,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2027-01-02T01:19:43.181Z",
+      "computedAt": "2027-01-02T06:19:24.538Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 18.736744547226987,
-            "value": 67.45228037001715,
+            "contribution": 19.30319463585415,
+            "value": 69.49150068907494,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-brune-linser",
@@ -683,14 +733,15 @@
               "ev-agb-fb-co2e-ing-torket-lok",
               "ev-agb-fb-co2e-ing-mvt-worcestersaus",
               "ev-pn-co2e-ing-mvt-egg",
-              "ev-pn-co2e-ing-brodsmuler"
+              "ev-pn-co2e-ing-brodsmuler",
+              "ev-pn-co2e-ing-hamburgerbrod"
             ],
-            "note": "Delskår 67.5/100 (rettens massevektede intensitet: 2.089527 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 69.5/100 (rettens massevektede intensitet: 1.878715 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 7.628147832112514,
-            "value": 45.768886992675085,
+            "contribution": 8.650511192153758,
+            "value": 51.90306715292255,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-brune-linser",
@@ -698,14 +749,15 @@
               "ev-pn-land-ing-mvt-gulrot",
               "ev-pn-land-ing-mvt-stangselleri",
               "ev-pn-land-ing-mvt-egg",
-              "ev-pn-land-ing-brodsmuler"
+              "ev-pn-land-ing-brodsmuler",
+              "ev-pn-land-ing-hamburgerbrod"
             ],
-            "note": "Delskår 45.8/100 (rettens massevektede intensitet: 9.479112 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 51.9/100 (rettens massevektede intensitet: 7.033665 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 5.537918772020172,
-            "value": 49.84126894818155,
+            "contribution": 6.277701226066941,
+            "value": 56.49931103460247,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-ecotox-ing-brune-linser",
@@ -717,14 +769,15 @@
               "ev-agb-fb-ecotox-ing-torket-lok",
               "ev-agb-fb-ecotox-ing-mvt-worcestersaus",
               "ev-agb-ecotox-ing-mvt-egg",
-              "ev-agb-fb-ecotox-ing-brodsmuler"
+              "ev-agb-fb-ecotox-ing-brodsmuler",
+              "ev-agb-fb-ecotox-ing-hamburgerbrod"
             ],
-            "note": "Delskår 49.8/100 (rettens massevektede intensitet: 77.842596 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 56.5/100 (rettens massevektede intensitet: 55.832184 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 3.47801799670937,
-            "value": 31.302161970384333,
+            "contribution": 2.793898931761013,
+            "value": 25.145090385849116,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-brune-linser",
@@ -736,14 +789,15 @@
               "ev-agb-fb-watersc-ing-torket-lok",
               "ev-agb-fb-watersc-ing-mvt-worcestersaus",
               "ev-pn-watersc-ing-mvt-egg",
-              "ev-pn-watersc-ing-brodsmuler"
+              "ev-pn-watersc-ing-brodsmuler",
+              "ev-pn-watersc-ing-hamburgerbrod"
             ],
-            "note": "Delskår 31.3/100 (rettens massevektede intensitet: 18611.321878 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 25.1/100 (rettens massevektede intensitet: 24606.387879 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 16.801683781901872,
-            "value": 75.60757701855843,
+            "contribution": 17.197760522851503,
+            "value": 77.38992235283177,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-brune-linser",
@@ -755,14 +809,15 @@
               "ev-deduce-bio-ing-torket-lok",
               "ev-deduce-bio-ing-mvt-worcestersaus",
               "ev-deduce-bio-ing-mvt-egg",
-              "ev-deduce-bio-ing-brodsmuler"
+              "ev-deduce-bio-ing-brodsmuler",
+              "ev-deduce-bio-ing-hamburgerbrod"
             ],
-            "note": "Delskår 75.6/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 75.6/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 77.4/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 77.4/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 8.629085429807322,
-            "value": 77.66176886826591,
+            "contribution": 8.949217581697427,
+            "value": 80.54295823527684,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-brune-linser",
@@ -771,14 +826,16 @@
               "ev-pn-so2e-ing-mvt-stangselleri",
               "ev-pn-so2e-ing-mvt-egg",
               "ev-pn-so2e-ing-brodsmuler",
+              "ev-pn-so2e-ing-hamburgerbrod",
               "ev-pn-po4e-ing-brune-linser",
               "ev-pn-po4e-ing-mvt-olivenolje",
               "ev-pn-po4e-ing-mvt-gulrot",
               "ev-pn-po4e-ing-mvt-stangselleri",
               "ev-pn-po4e-ing-mvt-egg",
-              "ev-pn-po4e-ing-brodsmuler"
+              "ev-pn-po4e-ing-brodsmuler",
+              "ev-pn-po4e-ing-hamburgerbrod"
             ],
-            "note": "Delskår 77.7/100 (rettens massevektede intensitet: snitt av 23.140186 g SO2e/kg → 100 − 15·log2(1 + v/10) og 13.781655 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 80.5/100 (rettens massevektede intensitet: snitt av 18.88705 g SO2e/kg → 100 − 15·log2(1 + v/10) og 10.905019 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -792,12 +849,14 @@
           "ev-agb-fb-co2e-ing-mvt-worcestersaus",
           "ev-pn-co2e-ing-mvt-egg",
           "ev-pn-co2e-ing-brodsmuler",
+          "ev-pn-co2e-ing-hamburgerbrod",
           "ev-pn-land-ing-brune-linser",
           "ev-pn-land-ing-mvt-olivenolje",
           "ev-pn-land-ing-mvt-gulrot",
           "ev-pn-land-ing-mvt-stangselleri",
           "ev-pn-land-ing-mvt-egg",
           "ev-pn-land-ing-brodsmuler",
+          "ev-pn-land-ing-hamburgerbrod",
           "ev-agb-fb-ecotox-ing-brune-linser",
           "ev-agb-fb-ecotox-ing-hvitlokssalt",
           "ev-agb-fb-ecotox-ing-mvt-smor",
@@ -808,6 +867,7 @@
           "ev-agb-fb-ecotox-ing-mvt-worcestersaus",
           "ev-agb-ecotox-ing-mvt-egg",
           "ev-agb-fb-ecotox-ing-brodsmuler",
+          "ev-agb-fb-ecotox-ing-hamburgerbrod",
           "ev-pn-watersc-ing-brune-linser",
           "ev-agb-fb-watersc-ing-hvitlokssalt",
           "ev-agb-fb-watersc-ing-mvt-smor",
@@ -818,6 +878,7 @@
           "ev-agb-fb-watersc-ing-mvt-worcestersaus",
           "ev-pn-watersc-ing-mvt-egg",
           "ev-pn-watersc-ing-brodsmuler",
+          "ev-pn-watersc-ing-hamburgerbrod",
           "ev-deduce-bio-ing-brune-linser",
           "ev-deduce-bio-ing-hvitlokssalt",
           "ev-deduce-bio-ing-mvt-smor",
@@ -828,22 +889,25 @@
           "ev-deduce-bio-ing-mvt-worcestersaus",
           "ev-deduce-bio-ing-mvt-egg",
           "ev-deduce-bio-ing-brodsmuler",
+          "ev-deduce-bio-ing-hamburgerbrod",
           "ev-pn-so2e-ing-brune-linser",
           "ev-pn-so2e-ing-mvt-olivenolje",
           "ev-pn-so2e-ing-mvt-gulrot",
           "ev-pn-so2e-ing-mvt-stangselleri",
           "ev-pn-so2e-ing-mvt-egg",
           "ev-pn-so2e-ing-brodsmuler",
+          "ev-pn-so2e-ing-hamburgerbrod",
           "ev-pn-po4e-ing-brune-linser",
           "ev-pn-po4e-ing-mvt-olivenolje",
           "ev-pn-po4e-ing-mvt-gulrot",
           "ev-pn-po4e-ing-mvt-stangselleri",
           "ev-pn-po4e-ing-mvt-egg",
-          "ev-pn-po4e-ing-brodsmuler"
+          "ev-pn-po4e-ing-brodsmuler",
+          "ev-pn-po4e-ing-hamburgerbrod"
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Hamburgerbrød.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
         ]
       },
@@ -854,37 +918,37 @@
       "subjectId": "recipe-linseburgere-med-gulrot-og-persille",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 92.66870619858409,
-      "confidence": 0.2579057401697158,
+      "value": 96.14692511787221,
+      "confidence": 0.2829283692296926,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2027-01-02T01:19:43.181Z",
+      "computedAt": "2027-01-02T06:19:24.538Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 16.9 % av kaloriene og trekker skåren til 92.7/100. Regnet uten worcestersaus.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 8.8 % av kaloriene og trekker skåren til 96.1/100. Regnet uten worcestersaus.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.8311040989062167,
+            "contribution": 0.912036382795633,
             "value": 100,
-            "weight": 0.831104,
+            "weight": 0.912036,
             "evidenceIds": [],
-            "note": "kaloriandel 83.1 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 91.2 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Smør",
-            "contribution": 0.049084103284954286,
+            "contribution": 0.02556376587126221,
             "value": 58.5,
-            "weight": 0.064175,
+            "weight": 0.033423,
             "evidenceIds": [],
-            "note": "kaloriandel 6.4 % × √(velferd 58.5/100) = 0.0491 (welfare@1.0.0, confidence 0.30)"
+            "note": "kaloriandel 3.3 % × √(velferd 58.5/100) = 0.0256 (welfare@1.0.0, confidence 0.30)"
           },
           {
             "label": "Egg",
-            "contribution": 0.0824576631122858,
+            "contribution": 0.04294523589147507,
             "value": 62,
-            "weight": 0.104721,
+            "weight": 0.054541,
             "evidenceIds": [],
-            "note": "kaloriandel 10.5 % × √(velferd 62.0/100) = 0.0825 (welfare@1.0.0, confidence 0.35)"
+            "note": "kaloriandel 5.5 % × √(velferd 62.0/100) = 0.0429 (welfare@1.0.0, confidence 0.35)"
           }
         ],
         "evidenceIds": [
@@ -902,8 +966,8 @@
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Hamburgerbrød.",
-          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 4,6 %, etikk 1,6 % (grense 5,0 %)."
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
+          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 2,5 %, etikk 0,9 % (grense 5,0 %)."
         ],
         "notices": [
           "Skåren kan være litt for høy. Worcestersaus er ikke regnet med, fordi vi mangler data om dyrevelferd."
@@ -916,44 +980,44 @@
       "subjectId": "recipe-linseburgere-med-gulrot-og-persille",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 77.350969990089,
-      "confidence": 0.44152586498159196,
+      "value": 78.8820034471396,
+      "confidence": 0.4744249649502487,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2027-01-02T01:19:43.181Z",
+      "computedAt": "2027-01-02T06:19:24.538Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 82.9493733523171,
-            "value": 82.9493733523171,
+            "contribution": 81.13734610615765,
+            "value": 81.13734610615765,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "82.9/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "81.1/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 60.81159835977823,
-            "value": 60.81159835977823,
+            "contribution": 63.17228409038479,
+            "value": 63.17228409038479,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "60.8/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "63.2/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 92.66870619858409,
-            "value": 92.66870619858409,
+            "contribution": 96.14692511787221,
+            "value": 96.14692511787221,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "92.7/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "96.1/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
         "caveats": [
           "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Hamburgerbrød."
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper."
         ],
         "notices": [
           "Skåren kan være litt for høy. Worcestersaus er ikke regnet med, fordi vi mangler data om dyrevelferd."

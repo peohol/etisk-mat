@@ -184,7 +184,7 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 4): Kilden har «Olive oil» uten mengde, så mye at den dekker bunnen av pannen. Kyllingen brunes i oljen, og hvitløk, løk, paprika og tomater stekes i samme panne etterpå. Ikke noe annet fett brukes. Regel ede46865: 3 g fett per 100 g mat. 2100 g stekes (kyllingen uten bein), delt på 99 % fett i oljen: 64 g. Kontroll: Kilden oppgir ingen mengde olje, bare at den så vidt dekker bunnen. Kyllingen brunes i oljen, og hvitløk, løk, paprika og tomater stekes i samme panne før alt flyttes til gryta. Kraft, ris og erter kommer etterpå. Ikke noe annet fett. 2100 g × 3 % / 0,99 = 64 g.
+- Mangler vekt (linje 12): Kilden sier «8 saffron threads». Hele safrantråder trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «8 saffron threads or 1 teaspoon food coloring». Hele safrantråder vises uten å telle etter regel 4ea97974, og koden fra PR 1141 tåler alternativet i kildelinjen og er rullet ut. Ny kjøring er riktig løsning.
 
 ## Oppskrift: Kylling med safranris, paprika og erter
 Ingredienser (posisjon i klammer):

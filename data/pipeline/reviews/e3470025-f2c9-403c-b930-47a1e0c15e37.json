@@ -10,7 +10,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Safranen mangler vekt og er ikke med i skårene. Åtte tråder betyr nesten ingenting for tallene."
+        "detail": "Safranen er oppgitt i tråder og regnes ikke med i skårene, etter den faste regelen. Åtte tråder betyr nesten ingenting for tallene."
       },
       {
         "category": "skjult_usikkerhet",
@@ -39,7 +39,6 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Mangler vekt (linje 12)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [

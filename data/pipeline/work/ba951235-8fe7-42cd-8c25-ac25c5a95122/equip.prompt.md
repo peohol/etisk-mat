@@ -184,9 +184,8 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 12): Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1.
-- Uklar/uspesifisert mengde (linje 14): Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir én standardporsjon per person, 55 g tørr ris. 7 personer × 55 g = 385 g. Kontroll: Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir 55 g tørr ris per person, og 7 × 55 = 385 g. 7 er midten av kildens 6–8. Endres antallet når kokebanan og bønner er på plass, må risen følge med.
-- Uklar/uspesifisert mengde (linje 13): Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1 og 1170f1de.
+- Uklar/uspesifisert mengde (linje 15): Kilden oppgir ingen mengde. Kokebananen serveres ved siden av retten («med kokebananen og de svarte bønnene ved siden av»). Regel e0e3ea78 (Peder 2.1.2027): 50 g per person × 7 porsjoner = 350 g. Kontroll: Kilden serverer retten «with sautéed sliced ripe plantains and black beans» uten mengde. Kokebananen ligger ved siden av retten og er ikke del av den eller pynt. Regel e0e3ea78: 50 g × 7 porsjoner = 350 g, merket som anslag.
+- Uklar/uspesifisert mengde (linje 16): Kilden oppgir ingen mengde. De svarte bønnene serveres ved siden av retten. Regel e0e3ea78 (Peder 2.1.2027): 50 g per person × 7 porsjoner = 350 g, ferdige bønner uten væske. Kontroll: Kilden serverer svarte bønner ved siden av retten uten mengde. Ingrediensen er hermetiske bønner, så 350 g er ferdige bønner uten væske. Regel e0e3ea78: 50 g × 7 porsjoner = 350 g, merket som anslag.
 
 ## Oppskrift: Picadillo med rosiner og oliven
 Ingredienser (posisjon i klammer):

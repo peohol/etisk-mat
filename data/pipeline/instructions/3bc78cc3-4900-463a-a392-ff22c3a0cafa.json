@@ -1,0 +1,12 @@
+{
+  "candidateId": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
+  "instructions": [
+    {
+      "issueId": "issue-3bc78cc3-4900-463a-a392-ff22c3a0cafa-missing_weight-line2",
+      "action": "requeue",
+      "instruction": "Kilden sier «4 sprigs of fresh thyme». Hele timiankvister trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «4 sprigs of fresh thyme». Hele timiankvister vises uten å telle etter regel 4ea97974, og koden fra PR 1141 er på main og rullet ut. Ny kjøring er riktig løsning.",
+      "context": "Mangler vekt (linje 3)",
+      "recordedAt": "2027-01-02T05:24:25.741+00:00"
+    }
+  ]
+}
