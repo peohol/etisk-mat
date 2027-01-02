@@ -201,6 +201,21 @@ describe("regler om hele krydder og «ikke aktuelt» (ADR 0190 pkt. 8–9)", () 
     expect(ruleAllowsNotApplicable(rules, { ...dill, dimension: "environment" })).toBe(false);
   });
 
+  it("timian er fersk urt og får klimatall, mens tørket timian er krydder (#1176)", () => {
+    // Virkeområdet etter migrasjonen 20270102160000. «Oregano» er den tørkede varen, og står ikke der.
+    const rules = [
+      herbRule({ ingredients: ["dill", "timian"], dimensions: ["environment"] }, [
+        "fill_environment_hole",
+      ]),
+    ];
+    const thyme = { ingredientId: "ing-mvt-timian", slug: "timian", category: "krydder_urter" };
+    const dried = { ...thyme, ingredientId: "ing-mvt-torket-timian", slug: "torket-timian" };
+    expect(ruleAllowsEnvironmentHole(rules, thyme)).toBe(true);
+    const oregano = { ...thyme, ingredientId: "ing-mvt-oregano", slug: "oregano" };
+    expect(ruleAllowsEnvironmentHole(rules, dried)).toBe(false);
+    expect(ruleAllowsEnvironmentHole(rules, oregano)).toBe(false);
+  });
+
   it("«ikke aktuelt» gjelder bare dimensjonen og kategorien i regelen", () => {
     const rule = herbRule({ categories: ["sauser_smakstilsetninger"], dimensions: ["nutrition"] }, [
       "allow_not_applicable",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expandBorrowsFor, unionBorrows } from "@/data/ingredient-data-borrow";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
-import { pipelineRecipeView } from "./recipe-data";
+import { pipelineRecipeView, recipeUnresolvedWeightLines } from "./recipe-data";
 
 // Datalån slår ut i oppskriftsskåringen (ADR 0131, slice 4b): `pipelineRecipeView` tar en datalån-
 // utvidelse, så et lån (seed eller DB∪seed) påvirker masse/næring/skår. Vi sammenligner med en TOM
@@ -29,7 +29,8 @@ describe("pipelineRecipeView – datalån påvirker skåringen (slice 4b)", () =
     expect(withSeedBorrow.energyPerServingKcal).not.toBeNull();
     const changed =
       withoutBorrow.energyPerServingKcal !== withSeedBorrow.energyPerServingKcal ||
-      withoutBorrow.energyPerServingKcalIsEstimate !== withSeedBorrow.energyPerServingKcalIsEstimate;
+      withoutBorrow.energyPerServingKcalIsEstimate !==
+        withSeedBorrow.energyPerServingKcalIsEstimate;
     expect(changed).toBe(true);
   });
 
@@ -65,5 +66,45 @@ describe("pipelineRecipeView – datalån påvirker skåringen (slice 4b)", () =
     // Sammenlign tidsstempel-uavhengige verdier (hele scores-objektet bærer `computedAt`).
     expect(healthValue(a)).toBe(healthValue(b));
     expect(a.energyPerServingKcal).toBe(b.energyPerServingKcal);
+  });
+});
+
+describe("vekt fra reservekildene når ingrediensen bare låner næring (#1175)", () => {
+  // Allehånde låner næring, men verken vekt eller spiselig andel. Vekten finnes bare hos USDA.
+  const expansion = expandBorrowsFor([
+    {
+      ingredientId: "ing-allehande",
+      nutritionFromId: "ing-mvt-kanel",
+      nutritionMatch: "proxy",
+      rationale: "Test.",
+    },
+  ]);
+  const recipe = {
+    ...recipeBySlug("krydret-tomatsuppe"),
+    ingredients: [
+      {
+        ingredientId: "ing-allehande",
+        displayQuantity: 1,
+        displayUnit: "ts" as const,
+        canonicalQuantity: 5,
+        canonicalUnit: "ml" as const,
+        optional: false,
+      },
+    ],
+  };
+
+  it("lånet gir ikke vekt selv, så testen prøver reservekilden", () => {
+    expect(expansion.borrowedDensityByIngredientId.has("ing-allehande")).toBe(false);
+    expect(expansion.edibleFractionByIngredientId.has("ing-allehande")).toBe(false);
+  });
+
+  it("vurderingen av om retten er klar, finner vekten", () => {
+    expect(recipeUnresolvedWeightLines(recipe, expansion)).toEqual([]);
+  });
+
+  it("skåringen regner med vekten fra USDA", () => {
+    // USDA 171315: én amerikansk teskje (4,929 ml) malt allehånde veier 1,9 g. 5 ml er 1,9 × 5 ÷ 4,929 = 1,93 g.
+    const [line] = pipelineRecipeView(recipe, expansion).ingredientContributions;
+    expect(line?.grams).toBeCloseTo(1.93, 2);
   });
 });

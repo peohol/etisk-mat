@@ -841,40 +841,25 @@ for (const item of matvaretabellenImport.evidence as EvidenceItem[]) {
   mvtHealthEvidenceByIngredientId.set(item.subjectId, list);
 }
 
-// Deklarativt datalån (ADR 0130/0131): låntaker-ingrediensene (limesaft, kajennepepper …) som selv
-// mangler tetthet får den LÅNT, så masselaget får riktige gram. `mvtIngredientById` holdes som RENT
-// korpus; den lånte tettheten legges på i en avledet kart-variant PER datalån-utvidelse (seed eller
-// DB∪seed), så oppskriftsskåringen kan reflektere admin-innlagte DB-lån per forespørsel (slice 4b).
-
-/** Korpus med SEED-lånt tetthet (standard/raskt). Speiler den tidligere in-place-mutasjonen. */
-const seedDensityIngredientById: ReadonlyMap<string, Ingredient> = (() => {
-  const map = new Map(mvtIngredientById);
-  for (const [id, ingredient] of map) {
-    const withDensity = SEED_BORROW_EXPANSION.applyBorrowedDensity(ingredient);
-    if (withDensity !== ingredient) map.set(id, withDensity);
-  }
-  return map;
-})();
-
-// Avledede korpus-kart per datalån-utvidelse, memoisert på utvidelses-referansen (én korpus-kopi per
-// utvidelse, ikke per oppskrift). Seed-utvidelsen bruker det forhåndsbygde kartet over.
+// `mvtIngredientById` holdes som RENT korpus. Massen legges på i en avledet kart-variant PER datalån-
+// utvidelse (seed eller DB∪seed), memoisert på utvidelses-referansen (én korpus-kopi per utvidelse, ikke
+// per oppskrift).
 const ingredientByIdCache = new WeakMap<BorrowExpansion, ReadonlyMap<string, Ingredient>>();
+
+/**
+ * Korpuset og utkastene med lånt tetthet, lagret standardvekt og reservevekt der ingrediensen selv mangler
+ * dem (ADR 0131/0185/0190/20261231-d6v7). Alle ingrediensene må gjennom: reservevektene følger navnet på
+ * varen, og finnes også når varen ikke låner vekt (#1175).
+ */
 function ingredientsWithBorrowedMass(expansion: BorrowExpansion): ReadonlyMap<string, Ingredient> {
-  if (expansion === SEED_BORROW_EXPANSION) return seedDensityIngredientById;
   const cached = ingredientByIdCache.get(expansion);
   if (cached) return cached;
-  const map = new Map(mvtIngredientById);
-  // Lånt tetthet og standardvekt fra lagrede Matvaretabellen-rader (ADR 0131/0185/0190), bare der
-  // ingrediensen selv mangler dem.
-  const ids = new Set([
-    ...expansion.borrowedDensityByIngredientId.keys(),
-    ...expansion.snapshotPieceWeightsByIngredientId.keys(),
-    ...expansion.edibleFractionByIngredientId.keys(),
-  ]);
-  for (const id of ids) {
-    const ingredient = map.get(id);
-    if (ingredient) map.set(id, expansion.applyBorrowedDensity(ingredient));
-  }
+  const map = new Map(
+    [...mvtIngredientById].map(([id, ingredient]) => [
+      id,
+      expansion.applyBorrowedDensity(ingredient),
+    ]),
+  );
   ingredientByIdCache.set(expansion, map);
   return map;
 }
