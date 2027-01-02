@@ -1,0 +1,44 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Bacon_Cheese_Omelet",
+  "title": {
+    "text": "Osteomelett med gulost",
+    "reason": "Retten har ikke bacon, og osten er vanlig gulost."
+  },
+  "description": "Enkel omelett stekt i smør og fylt med smeltet gulost.",
+  "changes": [
+    {
+      "sourceLines": ["2 slices of American cheese"],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-gulost",
+          "name": "gulost",
+          "quantity": 100,
+          "unit": "ml",
+          "form": "revet",
+          "note": "mild, for eksempel Norvegia"
+        }
+      ],
+      "reason": "Amerikansk smelteost er lite vanlig i Norge. 1 dl revet gulost veier omtrent like mye som to slike skiver."
+    },
+    {
+      "sourceLines": ["2 medium (10 oz) slices of cooked bacon"],
+      "reason": "Dette er en vanlig osteomelett uten kjøtt."
+    },
+    {
+      "lines": [
+        { "ingredientId": "ing-mvt-salt", "name": "salt", "note": "etter smak" },
+        { "ingredientId": "ing-mvt-pepper", "name": "pepper", "note": "etter smak" }
+      ],
+      "reason": "Uten bacon trenger eggene litt krydder.",
+      "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Omelette"
+    }
+  ],
+  "steps": [
+    "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
+    "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+    "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+    "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+    "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+    "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker."
+  ]
+}

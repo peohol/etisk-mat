@@ -12,15 +12,15 @@
       ],
       "lines": [
         {
-          "ingredientId": "ing-bayonneskinke",
-          "name": "bayonneskinke",
+          "ingredientId": "ing-kokt-bayonneskinke",
+          "name": "kokt bayonneskinke",
           "quantity": 1000,
           "unit": "g",
           "form": "i små terninger",
-          "condition": "ferdig kokt"
+          "note": "se etter «kokt» på pakken, den selges også rå"
         }
       ],
-      "reason": "Røkt svinenakke er vanskelig å få tak i i Norge. Kokt bayonneskinke er også saltet svinekjøtt, og selges i stykker på omtrent 1 kg."
+      "reason": "Røkt svinenakke er vanskelig å få tak i i Norge. Kokt bayonneskinke er også saltet svinekjøtt, og selges i stykker på omtrent 1 kg. Velg en som er ferdig kokt, for den skal bare varmes i suppen."
     },
     {
       "sourceLines": [
@@ -50,7 +50,7 @@
     "Ha ertene i en stor gryte med omtrent 950 ml av vannet, og la dem ligge over natten.",
     "Hell resten av vannet over ertene og bløtleggingsvannet. Kok opp, og la ertene småkoke til de er myke. Rør av og til.",
     "Skrell og hakk løken mens ertene koker. Ha den i en bolle.",
-    "Skjær bayonneskinken i små terninger, og ha dem i en annen bolle.",
+    "Skjær den kokte bayonneskinken i små terninger, og ha dem i en annen bolle.",
     "Ha løken i ertesuppen. Rør inn timianen og halvparten av pepperen, og kok i minst 5 minutter.",
     "Er suppen for tykk, sper du med litt vann. Er den for tynn, koker du den litt lenger.",
     "Ha i bayonneskinken til slutt, og la den bare bli varm. Smak til med resten av pepperen og eventuelt litt salt, og server suppen."
@@ -58,8 +58,8 @@
   "safetyReason": "Bayonneskinken er ferdig kokt og skal bare varmes, så den trenger ikke koketiden til svinenakken.",
   "newIngredients": [
     {
-      "id": "ing-bayonneskinke",
-      "name": "Bayonneskinke",
+      "id": "ing-kokt-bayonneskinke",
+      "name": "Kokt bayonneskinke",
       "category": "kjøtt"
     }
   ]

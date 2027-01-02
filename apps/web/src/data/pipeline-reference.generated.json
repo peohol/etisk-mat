@@ -23,17 +23,6 @@
       "updatedAt": "2026-12-26T06:33:49.245Z"
     },
     {
-      "id": "ing-bayonneskinke",
-      "canonicalName": "Bayonneskinke",
-      "slug": "bayonneskinke",
-      "category": "kjøtt",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2027-01-02T13:51:02.235Z",
-      "updatedAt": "2027-01-02T13:51:02.235Z"
-    },
-    {
       "id": "ing-bonnespirer",
       "canonicalName": "Bønnespirer",
       "slug": "bonnespirer",
@@ -438,6 +427,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-28T19:21:58.590Z",
       "updatedAt": "2026-12-28T19:21:58.590Z"
+    },
+    {
+      "id": "ing-kokt-bayonneskinke",
+      "canonicalName": "Kokt bayonneskinke",
+      "slug": "kokt-bayonneskinke",
+      "category": "kjøtt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2027-01-02T13:56:14.502Z",
+      "updatedAt": "2027-01-02T13:56:14.502Z"
     },
     {
       "id": "ing-kokt-brun-ris",
@@ -1180,7 +1180,6 @@
     "ing-yoghurt"
   ],
   "pendingIngredientIds": [
-    "ing-bayonneskinke",
     "ing-brune-bonner",
     "ing-chiliflak",
     "ing-eplejuice",
@@ -1188,10 +1187,12 @@
     "ing-hvitlokssalt",
     "ing-kjernemelk",
     "ing-kjottdeig",
+    "ing-kokt-bayonneskinke",
     "ing-kyllingkjottdeig",
     "ing-kyllingkraft",
     "ing-mork-sirup",
     "ing-mvt-banan",
+    "ing-mvt-gulost",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-loff",
     "ing-mvt-natron",
