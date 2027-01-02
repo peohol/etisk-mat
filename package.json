@@ -40,6 +40,7 @@
     "mengder:rapport": "vite-node -c vitest.config.ts apps/web/scripts/mengderapport.ts --",
     "verdi:simuler": "vite-node -c vitest.config.ts apps/web/scripts/verdisimulering.ts --",
     "porsjoner:utred": "vite-node -c vitest.config.ts apps/web/scripts/porsjonsutredning.ts --",
+    "miljo:utred": "vite-node -c vitest.config.ts apps/web/scripts/miljoutredning.ts --",
     "adr:ny": "pnpm --silent --filter @etisk-mat/adr run ny"
   },
   "devDependencies": {

@@ -3,7 +3,7 @@ import {
   valueForMoney,
   type ValueForMoneyParameters,
 } from "@etisk-mat/scoring";
-import { type MenuScoreDimension } from "@etisk-mat/domain";
+import type { MenuScoreDimension, Score } from "@etisk-mat/domain";
 import type { PlanRequest } from "@etisk-mat/menu-engine";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -28,8 +28,13 @@ const FIRST_PART: Partial<Record<Priority, (typeof PARTS)[number]>> = {
   dyrevelferd: "welfare",
 };
 
+/** Det verdien av en middag bygger på. */
+export interface DinnerBasis extends Pick<RecipeView, "comparablePriceNok"> {
+  scores: readonly Pick<Score, "dimension" | "value" | "confidence">[];
+}
+
 /** Skåren når den er sikker nok til å brukes. En foreløpig skår regnes som ukjent. */
-function knownScore(view: RecipeView, dimension: MenuScoreDimension): number | undefined {
+function knownScore(view: DinnerBasis, dimension: MenuScoreDimension): number | undefined {
   const state = scoreState(view.scores.find((score) => score.dimension === dimension));
   return state.kind === "preliminary" ? undefined : state.value;
 }
@@ -38,7 +43,7 @@ function knownScore(view: RecipeView, dimension: MenuScoreDimension): number | u
  * Etikkskåren inneholder helse, miljø og dyrevelferd med vedtatte vekter. Prioriterer brukeren ett av dem, settes de tre
  * sammen på nytt, og etikkskåren holdes utenfor (ADR 20261227-6v9h). Som i etikkskåren er det et geometrisk middel.
  */
-function goodness(view: RecipeView, priority: Priority): number | undefined {
+function goodness(view: DinnerBasis, priority: Priority): number | undefined {
   const first = FIRST_PART[priority];
   if (!first) return knownScore(view, "ethics");
   let product = 1;
@@ -57,7 +62,7 @@ const parametersFor = (priority: Priority): ValueForMoneyParameters =>
 
 /** Hvor god middagen er alene, fra 0 til 1. `scale` er hvor mye mat en porsjon er, mot oppskriftens egen. */
 export function dinnerValue(
-  view: RecipeView,
+  view: DinnerBasis,
   priority: Priority,
   scale: number,
 ): number | undefined {

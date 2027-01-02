@@ -227,6 +227,16 @@ export function mapEcotoxicityPerKg(ctuePerKg: number): { value: number; note: s
   };
 }
 
+/** Avbildningene per enhet, for analyse av formelen (docs/scoring/miljorevisjon/). */
+export const environmentMappings = {
+  kg_co2e: mapClimatePerKg,
+  m2_land: mapLandUsePerKg,
+  l_water_scarcity: mapWaterScarcityPerKg,
+  g_so2e: mapAcidificationPerKg,
+  g_po4e: mapEutrophicationPerKg,
+  ctue_ecotox: mapEcotoxicityPerKg,
+} as const;
+
 /**
  * Kombinert delskår «eutrofiering og forsuring»: snitt av forsuring (g_so2e) og eutrofiering (g_po4e),
  * der minst én av dem finnes. Konservativt (verste) scenario per indikator, som de øvrige.
