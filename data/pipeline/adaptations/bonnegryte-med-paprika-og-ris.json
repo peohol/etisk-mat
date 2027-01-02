@@ -1,0 +1,42 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Beans_and_Rice",
+  "description": "Tørkede brune bønner småkokt med løk, paprika, stangselleri og krydder, servert over kokt ris.",
+  "changes": [
+    {
+      "sourceLines": [
+        "1 package (16 oz) dry beans (kidney or black beans preferred)"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-brune-bonner",
+          "name": "brune bønner",
+          "quantity": 448,
+          "unit": "g",
+          "condition": "tørket",
+          "section": "Bønnegryte"
+        }
+      ],
+      "reason": "Tørre kidneybønner finnes nesten bare i spesialbutikker. Tørre brune bønner er vanlige i Norge og kokes på samme måte."
+    }
+  ],
+  "steps": [
+    "Ha bønnene i en stor bolle med rikelig med vann, og la dem ligge over natten. Har du ikke tid til det, kan du koke dem opp i vann i en gryte og la dem stå i 1 time.",
+    "Hakk løken, og finhakk hele hvitløken. Ha begge deler i en bolle.",
+    "Hakk paprikaen, og skjær stangsellerien i tynne skiver. Ha begge deler i en annen bolle.",
+    "Hell bønnene i et dørslag, og la dem renne av.",
+    "Varm olivenoljen i en stor gryte på middels varme. Fres løken og hvitløken til løken er blank.",
+    "Tilsett paprikaen og stangsellerien, og fres videre i noen minutter.",
+    "Tilsett bønnene, laurbærbladene, spisskummen, chilipulver, basilikum og eventuelt hel chili. Krydre med salt og pepper, hell i så mye vann at det dekker alt, og kok opp.",
+    "Skru ned varmen, legg på lokk, og la gryten småkoke i 1–2 timer, til bønnene er møre. Rør av og til. Gamle bønner trenger lengst tid.",
+    "Smak på bønnene. Når de begynner å bli møre, har du risen i en kjele med dobbelt så mye vann. Kok opp, og la det fosskoke til vannet står like høyt som risen.",
+    "Skru ned til svak varme, legg på lokk, og la risen småkoke i 20 minutter. Er bønnene møre før risen er ferdig, tar du gryten av varmen og lar lokket ligge på.",
+    "Ta ut laurbærbladene, og server bønnene over risen."
+  ],
+  "newIngredients": [
+    {
+      "id": "ing-brune-bonner",
+      "name": "Brune bønner",
+      "category": "belgfrukt"
+    }
+  ]
+}

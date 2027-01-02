@@ -1,0 +1,30 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chraime_(Sephardic_Fish_and_Vegetable_Casserole)",
+  "description": "Hvit fisk kokt i lag med potet, paprika, tomat og fersk koriander.",
+  "changes": [
+    {
+      "sourceLines": [
+        "challah"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-loff",
+          "name": "loff",
+          "quantity": 160,
+          "unit": "g",
+          "note": "til servering"
+        }
+      ],
+      "reason": "Challah, et flettet hvetebrød, er vanskelig å få tak i i Norge. Loff er nærmest. Mengden er én vanlig porsjon på 40 g per person."
+    }
+  ],
+  "steps": [
+    "Skjær potetene i skiver, og legg dem i bunnen av en stor gryte som tåler høy varme.",
+    "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm. Skrell og knus hvitløken. Del jalapeñoen i fire, og fjern frøene. Fordel alt over potetene, og strø på litt salt.",
+    "Grovhakk tomatene, og hakk korianderen.",
+    "Legg torsken i gryten, og dryss over paprikapulver og litt salt. Fordel tomatene og korianderen over.",
+    "Hell vannet i langs kanten av gryten. Hell olivenoljen over, og strø på rikelig med grovt salt.",
+    "Legg på lokk, og kok opp på høy varme. Skru ned, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt. Se til den etter 20 minutter, og ta av lokket resten av tiden hvis det er mye væske.",
+    "Server gryten varm eller lunken med loff."
+  ]
+}

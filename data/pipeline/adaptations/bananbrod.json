@@ -1,0 +1,50 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I",
+  "description": "Saftig bananbrød bakt med modne bananer.",
+  "changes": [
+    {
+      "sourceLines": [
+        "Baking soda, ½ tsp (2.3 g)"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-natron",
+          "name": "natron",
+          "quantity": 0.5,
+          "unit": "ts"
+        }
+      ],
+      "reason": "Kilden oppgir også målet i vekt, men så små mengder er vanskelige å veie på en kjøkkenvekt. Bruk en teskje."
+    },
+    {
+      "sourceLines": [
+        "Vanilla extract, 1 tsp (4.2 g)"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-vaniljeekstrakt",
+          "name": "vaniljeekstrakt",
+          "quantity": 4.2,
+          "unit": "g",
+          "note": "1 ts"
+        }
+      ],
+      "reason": "Kilden oppgir også målet i vekt, men så små mengder er vanskelige å veie på en kjøkkenvekt. Bruk en teskje."
+    },
+    {
+      "sourceLines": [
+        "Sour milk or buttermilk, ⅓ cup (81 g)"
+      ],
+      "lines": [
+        {
+          "ingredientId": "ing-kjernemelk",
+          "name": "kjernemelk",
+          "quantity": 81,
+          "unit": "g",
+          "note": "omtrent 0,8 dl, eller kulturmelk"
+        }
+      ],
+      "reason": "En tredels amerikansk cup er omtrent 0,8 dl, og det er enklere å måle enn 81 g. Kulturmelk er en vanlig norsk surmelk."
+    }
+  ]
+}
