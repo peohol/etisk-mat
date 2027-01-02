@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kyllingen er med bein, og det er ikke avgjort hvor mye av de 1800 grammene som spises. Den er derfor ikke med i skårene, og skårene beskriver bare risen og grønnsakene. Andelen må på plass før tallene kan brukes."
+      "detail": "Kyllingen er regnet som 71 % spiselig, altså 1278 av 1800 gram. Kilden sier 1,3–1,8 kg, og skårene er regnet med den største. En mindre kylling gir mindre kjøtt per person og litt høyere dyrevelferdsskår."
     },
     {
       "category": "skjult_usikkerhet",
@@ -12,7 +12,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ikke antall porsjoner. Seks porsjoner er et anslag ut fra én hel kylling og 370 g ris."
+      "detail": "Kilden oppgir ikke antall porsjoner. Sju porsjoner er et godkjent anslag."
     },
     {
       "category": "annet",
@@ -24,7 +24,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Olivenoljen har ingen mengde i kilden og er ikke med i skårene."
+      "detail": "Olivenoljen har ingen mengde i kilden og er ikke med i skårene. Det er redaksjonens overslag at den gir omtrent 550 kcal i hele retten, så mengden bør på plass."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferden har bare 19 % sikkerhet, og skåren for kyllingkraft er lånt fra flere dyr. Kraften står for omtrent 14 % av kaloriene. Det står i forklaringen."
     }
   ],
   "requiredActions": [],

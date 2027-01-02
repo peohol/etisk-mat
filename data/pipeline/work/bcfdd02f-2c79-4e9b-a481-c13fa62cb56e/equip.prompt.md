@@ -181,6 +181,12 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 3): Kilden skriver bare «Salt» uten mengde, og stegene sier bare at det blandes i røren. Linjen er merket «etter smak». Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden skriver bare «Salt», og steget blander det i røren uten mengde. Regelen for salt og krydder uten mengde gjelder.
+- Mangler vekt (linje 1): Kikertmel har nå vekt i volum fra USDA SR Legacy 174288 «Chickpea flour (besan)», 1 cup = 92 g (PR 1133). Kildens 1 cup (237 ml) blir 92 g. Kontroll: Kilden sier 1 cup kikertmel. Vekten (92 g per cup) er kontrollert i PR 1133, som er slått sammen og rullet ut. En ny kjøring kan nå regne linjen.
+
 ## Oppskrift: Kikertomelett med gurkemeie
 Ingredienser (posisjon i klammer):
   [0] 237 ml kikertmel

@@ -1,0 +1,19 @@
+{
+  "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
+  "instructions": [
+    {
+      "issueId": "issue-bcfdd02f-2c79-4e9b-a481-c13fa62cb56e-ill_defined_quantity-line2",
+      "action": "accept_unspecified",
+      "instruction": "Kilden skriver bare «Salt» uten mengde, og stegene sier bare at det blandes i røren. Linjen er merket «etter smak». Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden skriver bare «Salt», og steget blander det i røren uten mengde. Regelen for salt og krydder uten mengde gjelder.",
+      "context": "Uklar/uspesifisert mengde (linje 3)",
+      "recordedAt": "2027-01-02T00:57:03.496+00:00"
+    },
+    {
+      "issueId": "issue-bcfdd02f-2c79-4e9b-a481-c13fa62cb56e-missing_weight-line0",
+      "action": "requeue",
+      "instruction": "Kikertmel har nå vekt i volum fra USDA SR Legacy 174288 «Chickpea flour (besan)», 1 cup = 92 g (PR 1133). Kildens 1 cup (237 ml) blir 92 g. Kontroll: Kilden sier 1 cup kikertmel. Vekten (92 g per cup) er kontrollert i PR 1133, som er slått sammen og rullet ut. En ny kjøring kan nå regne linjen.",
+      "context": "Mangler vekt (linje 1)",
+      "recordedAt": "2027-01-02T01:06:08.528+00:00"
+    }
+  ]
+}

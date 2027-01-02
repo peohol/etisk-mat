@@ -1,6 +1,6 @@
 {
   "id": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Chickpea_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:spicy_chickpea_soup",
@@ -21,8 +21,12 @@
     "aaf479fd-b652-42b9-abdd-bc41f2afcef2",
     "run-1798849990250-ef00b277-01bc-4075-83de-3aebd54da498",
     "run-1798850040113-984f1cbf-dfc7-4d7b-876a-5ac02afd0a4c",
-    "run-1798850075645-05494028-d8c2-4642-bca9-d0bc0be844ca"
+    "run-1798850075645-05494028-d8c2-4642-bca9-d0bc0be844ca",
+    "36c94c43-509c-44ac-bf01-23e8bd032c89",
+    "run-1798852816021-36f97612-0af9-436d-9a46-47e3b31dab68",
+    "run-1798852835195-338c1bcf-da31-4a10-8c44-d93c60a27e00",
+    "run-1798852861805-14e55c5e-97c5-416b-a20d-9a739137f3d1"
   ],
   "discoveredAt": "2027-01-01T21:28:00.641Z",
-  "statusChangedAt": "2027-01-02T00:34:35.867Z"
+  "statusChangedAt": "2027-01-02T01:21:02.073Z"
 }

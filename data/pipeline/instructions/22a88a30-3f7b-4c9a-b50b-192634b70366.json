@@ -2,32 +2,11 @@
   "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
   "instructions": [
     {
-      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line4",
-      "action": "accept_unspecified",
-      "instruction": "Kilden sier bare «Salt», og stegene sier at laksen krydres med salt og pepper før den vendes i mel. Det er krydring etter smak, uten mengde noe sted i kilden (regel 6b54d4c1). Kontroll: Lest i kilden: bare «Salt», og stegene sier «press seasonings into meat». Ingen mengde noe sted. Følger regel 6b54d4c1.",
-      "context": "Uklar/uspesifisert mengde (linje 5)",
-      "recordedAt": "2027-01-02T00:07:52.808+00:00"
-    },
-    {
-      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line5",
-      "action": "accept_unspecified",
-      "instruction": "Kilden sier bare «Freshly-ground black pepper», og laksen krydres med den i stegene. Ingen mengde er oppgitt noe sted (regel 6b54d4c1 og 1170f1de). Kontroll: Lest i kilden: «Freshly-ground black pepper» uten mengde, også i stegene. Følger regel 6b54d4c1 og 1170f1de.",
-      "context": "Uklar/uspesifisert mengde (linje 6)",
-      "recordedAt": "2027-01-02T00:07:54.704+00:00"
-    },
-    {
-      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-missing_servings",
-      "action": "set_servings",
-      "instruction": "Kilden oppgir ikke antall, men bruker fire laksefileter på til sammen 24 oz (672 g). Én filet per person gir ca. 168 g laks, nær Matvaretabellens porsjon på 150–175 g. Fire var også mitt valg før jeg så kodens anslag. Kontroll: Min egen vurdering på forhånd var 4. Kilden har fire fileter på til sammen 672 g, altså 168 g per person. Energien er ikke beregnet ennå, men mitt overslag er ca. 450 kcal før tilbehør. Vurderes på nytt når porsjonene vurderes samlet.",
-      "context": "Kilden oppgir ikke antall porsjoner",
-      "recordedAt": "2027-01-02T00:07:56.652+00:00"
-    },
-    {
-      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-uncertain_edible_weight-line0",
-      "action": "set_edible_weight",
-      "instruction": "Kilden sier «salmon filets, pin bones removed», altså fileter uten bein. De har skinnet på («skin side up» i stegene). Skinnet kan spises, og Matvaretabellen regner laksefilet (04.342 og 04.343) som 100 % spiselig. Legger noen skinnet igjen, er det noen få prosent av vekten. Vurdert, men ikke valgt: 04.015 villaks, rå, med 65 % spiselig, som gjelder hel fisk. Kontroll: Kilden sier fileter uten pinnebein. Eget søk: Matvaretabellens laksefileter (04.342 og 04.343) er 100 % spiselige. 65 % gjelder 04.015, hel villaks. Skinnet kan spises og er uansett bare noen få prosent.",
-      "context": "Uklart om vekten er med bein, skall eller væske (linje 1)",
-      "recordedAt": "2027-01-02T00:07:58.482+00:00"
+      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line6",
+      "action": "set_quantity",
+      "instruction": "Laksen vendes i mel før den brunes, og kilden oppgir ingen mengde mel. Regel 0bff400d: bare det som fester seg, regnes med. 4,5 % av 672 g laks er 30 g. Kontroll: Kilden sier bare «Flour», og steget vender hele laksen i mel på alle sider før bruning. Melet brukes ikke i sausen. 672 g × 4,5 % = 30,2 g, altså 30 g etter regel 0bff400d.",
+      "context": "Uklar/uspesifisert mengde (linje 7)",
+      "recordedAt": "2027-01-02T00:57:01.576+00:00"
     }
   ]
 }

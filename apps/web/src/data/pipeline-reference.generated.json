@@ -969,6 +969,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -1312,393 +1313,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2027-01-01T22:32:14.006Z",
-        "updatedAt": "2027-01-02T00:34:02.581Z"
-      }
-    },
-    {
-      "candidateId": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
-      "recipe": {
-        "id": "recipe-krydret-kikertsuppe-med-kokos",
-        "title": "Krydret kikertsuppe med kokos",
-        "slug": "krydret-kikertsuppe-med-kokos",
-        "description": "Glatt suppe av hermetiske kikerter, lett kokosmelk og salsa, krydret med garam masala og ingefær.",
-        "servings": 4,
-        "portions": {
-          "source": {
-            "text": "servings=4",
-            "servings": 4
-          }
-        },
-        "totalTimeMinutes": 20,
-        "ingredients": [
-          {
-            "ingredientId": "ing-hermetiske-kikerter",
-            "displayQuantity": 896,
-            "displayUnit": "g",
-            "canonicalQuantity": 896,
-            "canonicalUnit": "g",
-            "note": "uten væsken",
-            "optional": false,
-            "condition": "hermetisert",
-            "sourceLines": [
-              "2 cans (32 ounces) chickpeas, drained"
-            ],
-            "weightWithLiquid": true,
-            "edibleWeight": {
-              "fraction": 0.6,
-              "productEan": "7311041085028"
-            }
-          },
-          {
-            "ingredientId": "ing-kokosmelk",
-            "displayQuantity": 392,
-            "displayUnit": "g",
-            "canonicalQuantity": 392,
-            "canonicalUnit": "g",
-            "note": "lett",
-            "optional": false,
-            "condition": "hermetisert",
-            "sourceLines": [
-              "1 can (14 ounces) light coconut milk"
-            ]
-          },
-          {
-            "ingredientId": "ing-kyllingkraft",
-            "displayQuantity": 237,
-            "displayUnit": "ml",
-            "canonicalQuantity": 237,
-            "canonicalUnit": "ml",
-            "note": "med lite salt",
-            "optional": false,
-            "sourceLines": [
-              "1 cup low-sodium chicken broth"
-            ]
-          },
-          {
-            "ingredientId": "ing-salsa",
-            "displayQuantity": 119,
-            "displayUnit": "ml",
-            "canonicalQuantity": 119,
-            "canonicalUnit": "ml",
-            "note": "ferdigkjøpt",
-            "optional": false,
-            "sourceLines": [
-              "½ cup prepared salsa"
-            ]
-          },
-          {
-            "ingredientId": "ing-garam-masala",
-            "displayQuantity": 1.5,
-            "displayUnit": "ts",
-            "canonicalQuantity": 7.5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1½ teaspoons garam masala"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-ingefaer-malt",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "form": "malt",
-            "sourceLines": [
-              "1 teaspoon ground ginger"
-            ]
-          },
-          {
-            "ingredientId": "ing-eplejuicekonsentrat",
-            "displayQuantity": 2,
-            "displayUnit": "ss",
-            "canonicalQuantity": 30,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "condition": "frossen",
-            "sourceLines": [
-              "2 tablespoons frozen apple juice concentrate"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-koriander",
-            "displayQuantity": 59,
-            "displayUnit": "ml",
-            "canonicalQuantity": 59,
-            "canonicalUnit": "ml",
-            "note": "godt pakket",
-            "optional": false,
-            "form": "blader",
-            "condition": "fersk",
-            "sourceLines": [
-              "¼ cup packed cilantro leaves"
-            ]
-          }
-        ],
-        "equipment": [
-          "dørslag",
-          "hurtigmikser",
-          "målebeger",
-          "måleskjeer",
-          "stor kjele",
-          "sleiv",
-          "øse"
-        ],
-        "preparationSteps": [
-          "Hell av væsken fra kikertene."
-        ],
-        "cookingSteps": [
-          "Kjør kikertene med kokosmelk, kyllingkraft, salsa, garam masala, ingefær, eplejuicekonsentrat og koriander i en hurtigmikser til suppen er glatt.",
-          "Hell suppen i en stor kjele, og varm den til den småkoker.",
-          "La suppen småkoke i 4–5 minutter, og rør ofte."
-        ],
-        "steps": [
-          "Hell av væsken fra kikertene.",
-          "Kjør kikertene med kokosmelk, kyllingkraft, salsa, garam masala, ingefær, eplejuicekonsentrat og koriander i en hurtigmikser til suppen er glatt.",
-          "Hell suppen i en stor kjele, og varm den til den småkoker.",
-          "La suppen småkoke i 4–5 minutter, og rør ofte."
-        ],
-        "structuredSteps": [
-          {
-            "id": "gather-ingredients",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem ingrediensene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 896,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 392,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 237,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 119,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 1.5,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 2,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "displayQuantity": 59,
-                "displayUnit": "ml"
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "gather-equipment",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret.",
-            "ingredientRefs": [],
-            "equipment": [
-              "dørslag",
-              "hurtigmikser",
-              "målebeger",
-              "måleskjeer",
-              "stor kjele",
-              "sleiv",
-              "øse"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "kikerter",
-            "order": 2,
-            "kind": "prep",
-            "text": "Hell kikertene i et dørslag, og la dem renne av.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "dørslag"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 2
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "kjor",
-            "order": 3,
-            "kind": "combine",
-            "text": "Ha kikertene og resten av ingrediensene i en hurtigmikser, og kjør suppen glatt. Ta det i flere omganger hvis ikke alt får plass.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              },
-              {
-                "recipeIngredientPosition": 6
-              },
-              {
-                "recipeIngredientPosition": 7
-              }
-            ],
-            "equipment": [
-              "hurtigmikser",
-              "målebeger",
-              "måleskjeer"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "kikerter"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 4,
-                "high": 7
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "varm",
-            "order": 4,
-            "kind": "cook",
-            "text": "Hell suppen i en stor kjele, og varm den til den småkoker. Rør ofte.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "stor kjele",
-              "sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "kjor"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 5,
-                "high": 9
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "smakok",
-            "order": 5,
-            "kind": "cook",
-            "text": "La suppen småkoke i 4–5 minutter, og rør ofte. Server den varm.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "stor kjele",
-              "sleiv",
-              "øse"
-            ],
-            "timer": {
-              "durationSeconds": 240,
-              "label": "Suppen, 4–5 minutter",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "varm"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 4,
-                "high": 6
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          }
-        ],
-        "source": {
-          "id": "srcmeta-krydret-kikertsuppe-med-kokos",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Spicy Chickpea Soup",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Chickpea_Soup",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2027-01-01T21:28:00.641Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "categories": {
-          "meals": [
-            "lunsj",
-            "middag"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": [
-            "suppe"
-          ]
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2027-01-01T21:31:08.011Z",
-        "updatedAt": "2027-01-02T00:34:00.115Z"
+        "updatedAt": "2027-01-02T01:20:33.345Z"
       }
     },
     {
@@ -1708,8 +1323,9 @@
         "title": "Kylling med safranris, paprika og erter",
         "slug": "kylling-med-safranris-paprika-og-erter",
         "description": "Kyllingdeler brunet i olivenolje og servert i ris kokt med tomat, paprika, safran og kraft.",
-        "servings": 6,
+        "servings": 7,
         "servingsNotInSource": true,
+        "servingsEstimateApproved": true,
         "portions": {
           "source": {}
         },
@@ -1726,7 +1342,11 @@
             "form": "i serveringsstykker",
             "sourceLines": [
               "1 ea. (1.3–1.8 kg) chicken, cut into serving pieces"
-            ]
+            ],
+            "edibleWeight": {
+              "fraction": 0.71,
+              "foodId": "03.006"
+            }
           },
           {
             "ingredientId": "ing-mvt-salt",
@@ -2438,7 +2058,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2027-01-01T22:32:13.988Z",
-        "updatedAt": "2027-01-02T00:34:02.553Z"
+        "updatedAt": "2027-01-02T01:20:35.361Z"
       }
     },
     {
@@ -2528,8 +2148,11 @@
           },
           {
             "ingredientId": "ing-mvt-hvetemel",
-            "unspecifiedQuantity": true,
-            "note": "til å vende laksen i",
+            "displayQuantity": 30,
+            "displayUnit": "g",
+            "canonicalQuantity": 30,
+            "canonicalUnit": "g",
+            "note": "anslått mengde; til å vende laksen i",
             "optional": false,
             "sourceLines": [
               "Flour"
@@ -3040,7 +2663,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2027-01-01T21:31:04.518Z",
-        "updatedAt": "2027-01-02T00:33:57.875Z"
+        "updatedAt": "2027-01-02T01:20:33.224Z"
       }
     },
     {
@@ -3050,8 +2673,9 @@
         "title": "Linseburgere med gulrot og persille",
         "slug": "linseburgere-med-gulrot-og-persille",
         "description": "Burgere av kokte, grovmoste linser med stekt gulrot og stangselleri, bundet med egg og brødsmuler.",
-        "servings": 4,
+        "servings": 6,
         "servingsNotInSource": true,
+        "servingsEstimateApproved": true,
         "portions": {
           "source": {}
         },
@@ -3201,6 +2825,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -3210,6 +2835,7 @@
           {
             "ingredientId": "ing-mvt-pepper",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -3745,7 +3371,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2027-01-01T21:30:59.727Z",
-        "updatedAt": "2027-01-02T00:34:02.482Z"
+        "updatedAt": "2027-01-02T01:20:35.176Z"
       }
     },
     {
@@ -4106,297 +3732,6 @@
         "isExampleData": false,
         "createdAt": "2027-01-01T21:30:59.753Z",
         "updatedAt": "2027-01-01T23:26:28.696Z"
-      }
-    },
-    {
-      "candidateId": "1bf01080-6089-48ba-9391-aa054e8310b2",
-      "recipe": {
-        "id": "recipe-ovnsbakt-kylling-med-paprika-og-flote",
-        "title": "Ovnsbakt kylling med paprika og fløte",
-        "slug": "ovnsbakt-kylling-med-paprika-og-flote",
-        "description": "Kyllingfilet bakt i ildfast form med fløte, sitronsaft, paprikapulver og ost.",
-        "servings": 2,
-        "servingsNotInSource": true,
-        "servingsEstimateApproved": true,
-        "portions": {
-          "source": {}
-        },
-        "ingredients": [
-          {
-            "ingredientId": "ing-kyllingfilet",
-            "displayQuantity": 2,
-            "displayUnit": "stk",
-            "canonicalQuantity": 390,
-            "canonicalUnit": "g",
-            "note": "anslått vekt, 195 g per filet",
-            "optional": false,
-            "sourceLines": [
-              "2 boneless chicken breasts"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-paprikapulver",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 tablespoon paprika"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-kaffeflote",
-            "displayQuantity": 4,
-            "displayUnit": "ss",
-            "canonicalQuantity": 60,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "4 tablespoons half and half"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-sitronsaft",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 tablespoon lemon juice"
-            ]
-          },
-          {
-            "ingredientId": "ing-smelteost",
-            "displayQuantity": 3,
-            "displayUnit": "stk",
-            "countedUnit": "skive",
-            "note": "eller en mild, halvfast ost av typen muenster",
-            "optional": false,
-            "sourceLines": [
-              "3 slices of Provel (a brand of processed cheese product) or Muenster"
-            ]
-          }
-        ],
-        "equipment": [
-          "stekeovn",
-          "ildfast form",
-          "måleskjeer",
-          "skje",
-          "steketermometer",
-          "grytekluter"
-        ],
-        "preparationSteps": [],
-        "cookingSteps": [
-          "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
-          "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
-        ],
-        "steps": [
-          "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
-          "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
-        ],
-        "structuredSteps": [
-          {
-            "id": "gather-ingredients",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem ingrediensene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 2,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 4,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 3,
-                "displayUnit": "stk"
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "gather-equipment",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret.",
-            "ingredientRefs": [],
-            "equipment": [
-              "stekeovn",
-              "ildfast form",
-              "måleskjeer",
-              "skje",
-              "steketermometer",
-              "grytekluter"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "ovn",
-            "order": 2,
-            "kind": "preheat",
-            "text": "Sett ovnen på 205 °C.",
-            "ingredientRefs": [],
-            "equipment": [
-              "stekeovn"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 1
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "bland",
-            "order": 3,
-            "kind": "combine",
-            "text": "Rør sammen kaffefløten, sitronsaften og paprikapulveret i en ildfast form.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 1
-              }
-            ],
-            "equipment": [
-              "ildfast form",
-              "måleskjeer",
-              "skje"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 3
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "kylling",
-            "order": 4,
-            "kind": "combine",
-            "text": "Legg kyllingen og smelteosten i formen. Vask hendene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 4
-              }
-            ],
-            "equipment": [
-              "ildfast form"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "bland"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 3
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "stek",
-            "order": 5,
-            "kind": "bake",
-            "text": "Stek kyllingen i ovnen til den holder 74 °C i midten. Mål med et steketermometer.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "stekeovn",
-              "ildfast form",
-              "steketermometer",
-              "grytekluter"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "ovn",
-              "kylling"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 5
-              },
-              "unattended": true,
-              "flexible": false
-            }
-          }
-        ],
-        "source": {
-          "id": "srcmeta-ovnsbakt-kylling-med-paprika-og-flote",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Chicken with Paprika and Cream",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Paprika_and_Cream",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2027-01-01T21:27:58.429Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "categories": {
-          "meals": [
-            "middag"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": [
-            "ovnsrett"
-          ]
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2027-01-01T21:31:07.727Z",
-        "updatedAt": "2027-01-02T00:33:57.844Z"
       }
     },
     {
@@ -5838,9 +5173,11 @@
     "ing-chiliflak",
     "ing-creme-fraiche",
     "ing-dijonsennep",
+    "ing-eplejuicekonsentrat",
     "ing-fersk-mozzarella",
     "ing-fiskekraft",
     "ing-frosne-erter",
+    "ing-garam-masala",
     "ing-gronnsakskraft",
     "ing-hermetisk-sopp",
     "ing-hermetiske-kikerter",
@@ -5857,6 +5194,7 @@
     "ing-kokt-ris",
     "ing-kylling",
     "ing-kyllingfilet",
+    "ing-kyllingkraft",
     "ing-laks",
     "ing-limesaft",
     "ing-lonnesirup",
@@ -5898,7 +5236,9 @@
     "ing-mvt-hvite-bonner",
     "ing-mvt-hvitlok",
     "ing-mvt-hvitlokspulver",
+    "ing-mvt-ingefaer-malt",
     "ing-mvt-jalape-o",
+    "ing-mvt-kaffeflote",
     "ing-mvt-kalrot",
     "ing-mvt-kanel",
     "ing-mvt-kardemomme",
@@ -5976,6 +5316,7 @@
     "ing-salat",
     "ing-salsa",
     "ing-sherry",
+    "ing-smelteost",
     "ing-spinat",
     "ing-sterk-chilisaus",
     "ing-sukkerkulor",
@@ -5991,20 +5332,15 @@
     "ing-brune-linser",
     "ing-chili",
     "ing-entrecote",
-    "ing-eplejuicekonsentrat",
     "ing-fiskekraft",
-    "ing-garam-masala",
     "ing-hamburgerbrod",
     "ing-hermetiske-erter",
-    "ing-hermetiske-kikerter",
     "ing-hvitlokssalt",
     "ing-kapers",
     "ing-kjottdeig",
-    "ing-kokosmelk",
     "ing-kokt-ris",
     "ing-kveite",
     "ing-kylling",
-    "ing-kyllingfilet",
     "ing-kyllingkraft",
     "ing-laks",
     "ing-mvt-bakepulver",
@@ -6015,8 +5351,6 @@
     "ing-mvt-honning",
     "ing-mvt-hvetemel",
     "ing-mvt-hvitlok",
-    "ing-mvt-ingefaer-malt",
-    "ing-mvt-kaffeflote",
     "ing-mvt-kikertmel",
     "ing-mvt-kokebanan",
     "ing-mvt-koriander",
@@ -6035,7 +5369,6 @@
     "ing-mvt-safran",
     "ing-mvt-salt",
     "ing-mvt-sitron",
-    "ing-mvt-sitronsaft",
     "ing-mvt-smor",
     "ing-mvt-soyasaus",
     "ing-mvt-spisskummen",
@@ -6049,10 +5382,8 @@
     "ing-mvt-worcestersaus",
     "ing-riseddik",
     "ing-rodvin",
-    "ing-salsa",
     "ing-sesamfro",
     "ing-sitronpepper",
-    "ing-smelteost",
     "ing-soyamelk",
     "ing-tomatsaus",
     "ing-torket-lok"
@@ -7599,7 +6930,47 @@
       "source": {
         "text": "servings=4",
         "servings": 4
-      }
+      },
+      "review": {
+        "servings": 4,
+        "reason": "Fire personer får en vanlig tallerken tykk suppe hver, som i kilden. Brød ved siden av gjør den til en middag, og spinat gir nok grønnsaker.",
+        "certainty": "høy",
+        "primaryMeal": "middag",
+        "weighedAs": [
+          "suppe"
+        ],
+        "cookedGrams": {
+          "low": 1260,
+          "high": 1340,
+          "basis": "Råvarene veier ca. 1340 g uten væsken fra kikertene. Litt væske damper bort på 4–5 minutter."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "brod",
+          "inSource": false,
+          "purpose": "servering"
+        },
+        {
+          "side": "spinat",
+          "inSource": false,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "brokkoli",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        },
+        {
+          "side": "agurk",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        }
+      ]
     },
     "recipe-krydret-tomatsuppe": {
       "source": {
@@ -7743,7 +7114,52 @@
       }
     },
     "recipe-ovnsbakt-kylling-med-paprika-og-flote": {
-      "source": {}
+      "source": {},
+      "review": {
+        "servings": 2,
+        "reason": "To personer får én kyllingfilet hver. Ris eller poteter ved siden av gjør den til et måltid, og brokkoli gir nok grønnsaker.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott"
+        ],
+        "cookedGrams": {
+          "low": 400,
+          "high": 480,
+          "basis": "Råvarene veier ca. 540 g. 390 g rå kylling mister 20–30 % i ovnen, og det meste av sausen følger med."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "ris",
+          "inSource": false,
+          "purpose": "servering"
+        },
+        {
+          "side": "poteter",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "pasta",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "brokkoli",
+          "inSource": false,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "erter",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        }
+      ]
     },
     "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker": {
       "source": {

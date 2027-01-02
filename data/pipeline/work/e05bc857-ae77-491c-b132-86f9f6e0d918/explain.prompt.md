@@ -17,7 +17,7 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 - Ikke få tall til å se mer presise ut enn grunnlaget tillater.
 
 ## Subjekt (oppskrift)
-Linseburgere med gulrot og persille (4 porsjoner, 15 ulike ingredienser).
+Linseburgere med gulrot og persille (6 porsjoner, 15 ulike ingredienser).
 
 ## Vurderingsgrunnlag
 ### health = 82.9/100 (confidence 58 %, health-recipe@1.3.0)

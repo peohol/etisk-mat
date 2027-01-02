@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferden har bare 30 % sikkerhet, og laksen er den eneste ingrediensen fra dyr. Det står i forklaringen."
+        "detail": "Dyrevelferden har bare 33 % sikkerhet, og laksen er den eneste ingrediensen fra dyr. Det står i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Salt, pepper og hvetemel har ingen mengde i kilden og er ikke med i skårene. Hvetemelet betyr litt for kaloriene."
+        "detail": "Mengden hvetemel (30 g) er et anslag for det som fester seg på laksen. Det er merket på linjen. Salt og pepper har ingen mengde i kilden og er ikke med i skårene."
       },
       {
         "category": "annet",
@@ -23,11 +23,10 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Uklar/uspesifisert mengde (linje 7)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
-      "Lav samlet confidence (0.30000000000000004 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.33333333333333337 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
