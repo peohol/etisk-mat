@@ -13,7 +13,7 @@ eller sammenligningsgrunnlag er endret.**
 
 ## Kort svar
 
-1. **Formelen regner riktig.** Kontrollen fant ingen beregningsfeil. Men noen varer har feil tall, og målestokken er ujevn:
+1. **Selve skåren regnes riktig,** men sikkerheten blir for lav i retter med mye vann (se del 2). I tillegg har noen varer feil tall, og målestokken er ujevn:
    verdens gjennomsnittsmat får 30 poeng for vann og 74–78 for forurensning.
 2. **Klar anbefaling: ny målestokk,** der 50 poeng betyr «som verdens gjennomsnittsmat», likt for alle delene unntatt avskoging.
    Rekkefølgen på rettene blir nesten den samme.
@@ -62,7 +62,12 @@ revisjonen gir appens skår for alle 66 retter og 28 måltider. Fire ting i teks
 
 ## 2. Hva er feil, og hva er valg?
 
-**Beregningsfeil:** ingen funnet.
+**Beregningsfeil i skåren:** ingen funnet.
+
+**Beregningsfeil i sikkerheten:** vann, salt og krydder har ingen miljøtall og skal holdes utenfor, men sikkerheten regner dem som
+manglende tall. 11 av 66 retter består av mer enn 15 % slike varer. Linser og brun ris får 20 % sikkerhet på miljø, og ville fått
+omtrent 70 % uten feilen. Rød linsesuppe er like lav. Under 20 % blir skåren «Foreløpig», og retten får ingen verdi i menyforslagene
+når miljø settes først. Litt mer vann i oppskriften er altså nok. Funnet etter den første kontrollen.
 
 **Feil i tekst og visning:** metodesiden (rettet), raden for vannforbruk og navnet «Vannbruk», se del 1.
 
@@ -225,7 +230,7 @@ flytter seg mer enn ett trinn.
 
 **Mest ned med mengde mat:** retter med kraft, og vannrike retter med fisk og kylling. Kylling med safranris går fra 59 til 45,
 fiskesuppe med røkt laks fra 67 til 56 og italiensk kyllinggryte fra 55 til 46.
-**Litt opp:** tørr og mettende plantemat, som bruschetta (67 → 71) og falafel (66 → 68).
+**Litt opp:** tørr og mettende plantemat, som bruschetta (67 → 71).
 
 ## 7. Forklaringer i appen
 
@@ -265,12 +270,13 @@ Spørsmål 2 forutsetter ja på 1. Spørsmål 3 og 4a hører sammen. 4b, 5 og 6 
    Referansene ligger i versjonen. Ny ADR som avløser grunnlaget i ADR 0037.
 3. **Alt samtidig:** rettede data, ny formel og nye forklaringer rulles ut sammen, så skårene bare flytter seg én gang. Kunnskap
    regner fasiten på nytt.
-4. **Norske tall etterpå:** de krever avklart lisens og kontroll mot originalene, og bør ikke forsinke resten. Avskogingsrisiko for
+4. **Rett sikkerheten:** vekten av varer uten miljøbelastning holdes utenfor også der. Det endrer ingen skårer, bare sikkerheten.
+5. **Norske tall etterpå:** de krever avklart lisens og kontroll mot originalene, og bør ikke forsinke resten. Avskogingsrisiko for
    storfe og lam kan være med i første runde.
-5. **Uker:** oppsummeringen og menyforslagene bruker summen per person og dag, ikke snittet av skårer. Det løser miljødelen av
+6. **Uker:** oppsummeringen og menyforslagene bruker summen per person og dag, ikke snittet av skårer. Det løser miljødelen av
    [#1050](https://github.com/peohol/etisk-mat/issues/1050). Dyrevelferd, helse og etikk blir igjen der.
 
-**Regresjonstester:** mer vann, lengre koketid, dobbel oppskrift og flere porsjoner gir 0 endring. Mer ost eller storfe gir
+**Regresjonstester:** mer vann, lengre koketid, dobbel oppskrift og flere porsjoner gir 0 endring i skåren, og mer vann gir 0 endring i sikkerheten. Mer ost eller storfe gir
 alltid lavere skår. Verdens gjennomsnittskosthold gir 50 på hver
 del. To retter er regnet for hånd. **Olje og sukker:** kravet var høyst 5 poeng. Mengde mat bryter det i noen få retter (høyst 7,2).
 Sier Peder ja til spørsmål 2, godtas det bruddet, og testen settes til 7,5 så det ikke blir større. Med kilo er største utslag 5,7. De fleste av prøvene finnes allerede i
