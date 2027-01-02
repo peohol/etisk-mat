@@ -94,10 +94,12 @@
       "displayUnit": "ml",
       "canonicalQuantity": 125,
       "canonicalUnit": "ml",
+      "note": "eller like mye vann med 1 ss sitronsaft per dl; tallene gjelder retten med hvitvin",
       "optional": false,
       "sourceLines": [
-        "½ cup (125 ml) white wine"
-      ]
+        "125 ml hvitvin, eller like mye vann med 1 ss sitronsaft per dl; tallene gjelder retten med hvitvin"
+      ],
+      "confirmedIngredientId": "ing-hvitvin"
     },
     {
       "ingredientId": "ing-mvt-kremflote",
@@ -204,17 +206,38 @@
       ]
     }
   ],
+  "adaptation": {
+    "sourceTitle": "Salmon Spaghetti",
+    "changes": [
+      {
+        "sourceLines": [
+          "½ cup (125 ml) white wine"
+        ],
+        "ownLines": [],
+        "lines": [
+          {
+            "ingredientId": "ing-hvitvin",
+            "name": "hvitvin",
+            "quantity": 125,
+            "unit": "ml",
+            "note": "eller like mye vann med 1 ss sitronsaft per dl; tallene gjelder retten med hvitvin"
+          }
+        ],
+        "reason": "Hvitvinen er beholdt, men kan byttes ut. Skårer, næring og pris gjelder retten med hvitvin."
+      }
+    ]
+  },
   "equipment": [
     "kniv",
     "skjærefjøl",
     "bolle",
     "rivjern",
     "måleskjeer",
+    "målebeger",
     "kjøkkenvekt",
     "stor kjele",
     "stor stekepanne",
     "stekespade",
-    "målebeger",
     "sleiv",
     "dørslag",
     "tallerkener"
@@ -223,12 +246,12 @@
   "cookingSteps": [],
   "steps": [
     "Hakk løken, og ha den i en bolle.",
-    "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.",
+    "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken. Vil du lage sausen uten vin, måler du opp like mye vann som vin og rører inn 1 ss sitronsaft per dl vann. Bruk resten av sitronen.",
     "Skjær laksen i biter.",
     "Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.",
     "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
     "Tilsett laksen, og stek i 3 minutter til.",
-    "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
+    "Hell i hvitvinen, eller vannet med sitronsaft, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
     "Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.",
     "Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
     "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang."
@@ -317,11 +340,11 @@
         "bolle",
         "rivjern",
         "måleskjeer",
+        "målebeger",
         "kjøkkenvekt",
         "stor kjele",
         "stor stekepanne",
         "stekespade",
-        "målebeger",
         "sleiv",
         "dørslag",
         "tallerkener"
@@ -331,7 +354,7 @@
       "dependsOn": []
     },
     {
-      "id": "s-0",
+      "id": "lok",
       "order": 2,
       "kind": "prep",
       "text": "Hakk løken, og ha den i en bolle.",
@@ -347,13 +370,21 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      }
     },
     {
-      "id": "s-1",
+      "id": "dill",
       "order": 3,
       "kind": "prep",
-      "text": "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.",
+      "text": "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken. Vil du lage sausen uten vin, måler du opp like mye vann som vin og rører inn 1 ss sitronsaft per dl vann. Bruk resten av sitronen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 12
@@ -372,14 +403,23 @@
         "kniv",
         "skjærefjøl",
         "rivjern",
-        "måleskjeer"
+        "måleskjeer",
+        "målebeger"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 4,
+          "high": 7
+        },
+        "unattended": false,
+        "flexible": true
+      }
     },
     {
-      "id": "s-2",
+      "id": "laks",
       "order": 4,
       "kind": "prep",
       "text": "Skjær laksen i biter.",
@@ -395,10 +435,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
-      "id": "s-3",
+      "id": "spagetti",
       "order": 5,
       "kind": "cook",
       "text": "Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.",
@@ -413,10 +461,18 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      }
     },
     {
-      "id": "s-4",
+      "id": "fres-lok",
       "order": 6,
       "kind": "cook",
       "text": "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
@@ -440,10 +496,22 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "lok",
+        "dill",
+        "laks"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
-      "id": "s-5",
+      "id": "stek-laks",
       "order": 7,
       "kind": "cook",
       "text": "Tilsett laksen, og stek i 3 minutter til.",
@@ -463,13 +531,23 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "fres-lok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
-      "id": "s-6",
+      "id": "saus",
       "order": 8,
       "kind": "cook",
-      "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
+      "text": "Hell i hvitvinen, eller vannet med sitronsaft, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
@@ -497,10 +575,21 @@
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "stek-laks",
+        "dill"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
-      "id": "s-7",
+      "id": "sil",
       "order": 9,
       "kind": "cook",
       "text": "Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.",
@@ -516,10 +605,20 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "spagetti"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
-      "id": "s-8",
+      "id": "smak-til",
       "order": 10,
       "kind": "cook",
       "text": "Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
@@ -540,10 +639,21 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "saus",
+        "dill"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 2
+        },
+        "unattended": false,
+        "flexible": false
+      }
     },
     {
-      "id": "s-9",
+      "id": "server",
       "order": 11,
       "kind": "serve",
       "text": "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.",
@@ -563,7 +673,19 @@
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": []
+      "dependsOn": [
+        "sil",
+        "smak-til",
+        "dill"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      }
     }
   ],
   "source": {
@@ -584,18 +706,18 @@
       "subjectId": "recipe-spagetti-med-laks-flotesaus-og-dill",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 61.044525871538816,
-      "confidence": 0.6539210959402608,
+      "value": 59.186570479608044,
+      "confidence": 0.6538860103790713,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T22:18:19.643Z",
+      "computedAt": "2027-01-02T19:08:36.775Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 14.692887404680965,
-            "value": 41.97967829908848,
+            "contribution": 13.885847801496041,
+            "value": 39.673850861417264,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-08-019-g-fiber",
@@ -758,12 +880,12 @@
               "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-µg_selenium-per_100g",
               "ev-mvt-06-550-µg-selenium"
             ],
-            "note": "Delskår 42.0/100 (rettens profil per 100 g: fiber 1.5710201283521636 g/100 g → 26.2/100; fiber 0.65 g/100 kcal → 21.6/100; protein 3.32 g/100 kcal → 66.4/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 53.7/100); renormalisert andel 35 %"
+            "note": "Delskår 39.7/100 (rettens profil per 100 g: fiber 1.3505675231827081 g/100 g → 22.5/100; fiber 0.52 g/100 kcal → 17.2/100; protein 3.32 g/100 kcal → 66.4/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 52.6/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 27.669573277033976,
-            "value": 79.05592364866851,
+            "contribution": 27.172377711067007,
+            "value": 77.63536488876288,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-08-019-g-salt",
@@ -807,12 +929,12 @@
               "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-kcal-per_100g",
               "ev-mvt-06-550-kcal"
             ],
-            "note": "Delskår 79.1/100 (rettens profil per 100 g: salt 0.047779585229192706 g/100 g → −1.4, salt 0.26 g/porsjon → −7.8; mettet fett 6.446095974283342 g/100 g → −64.5; tilsatt sukker 0 g/100 g → −0.0; energitetthet 242.04262904209233 kcal/100 g → 82.4/100); renormalisert andel 35 %"
+            "note": "Delskår 77.6/100 (rettens profil per 100 g: salt 0.05211602875457516 g/100 g → −1.6, salt 0.13 g/porsjon → −3.9; mettet fett 7.031139377602715 g/100 g → −70.0; tilsatt sukker 0 g/100 g → −0.0; energitetthet 261.2874776820267 kcal/100 g → 79.6/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 12.253607861163104,
-            "value": 61.26803930581552,
+            "contribution": 11.915127281277012,
+            "value": 59.57563640638506,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-08-019-g-carbohydrate",
@@ -866,15 +988,15 @@
               "ev-borrow-ing-pasta-from-ing-mvt-lasagneplater-g_saturated_fat-per_100g",
               "ev-mvt-06-550-g-saturated-fat"
             ],
-            "note": "Delskår 61.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 8.9 % → 44.6; sukker/karbo 9.1 % → 90.9); fettkvalitet (mettet/totalt fett 45.2 % → 54.8/100)); renormalisert andel 20 %"
+            "note": "Delskår 59.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 7.2 % → 35.9; sukker/karbo 7.1 % → 92.9); fettkvalitet (mettet/totalt fett 45.2 % → 54.8/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 6.428457328660771,
-            "value": 64.28457328660771,
+            "contribution": 6.213217685767979,
+            "value": 62.13217685767978,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 64.3/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 64.3/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 62.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 62.1/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -1144,18 +1266,18 @@
       "subjectId": "recipe-spagetti-med-laks-flotesaus-og-dill",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 55.30388194826738,
+      "value": 53.76359061075346,
       "confidence": 0.6999999999999992,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T22:18:19.643Z",
+      "computedAt": "2027-01-02T19:08:36.775Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 13.912452228424105,
-            "value": 50.084828022326775,
+            "contribution": 13.395511531404567,
+            "value": 48.22384151305644,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-olivenolje",
@@ -1169,12 +1291,12 @@
               "ev-pn-co2e-ing-pasta",
               "ev-pn-co2e-ing-mvt-sitron"
             ],
-            "note": "Delskår 50.1/100 (rettens massevektede intensitet: 4.640248 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 48.2/100 (rettens massevektede intensitet: 5.016014 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 9.388632564184661,
-            "value": 56.33179538510797,
+            "contribution": 9.122104918594502,
+            "value": 54.73262951156701,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-olivenolje",
@@ -1188,12 +1310,12 @@
               "ev-pn-land-ing-pasta",
               "ev-pn-land-ing-mvt-sitron"
             ],
-            "note": "Delskår 56.3/100 (rettens massevektede intensitet: 5.631167 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 54.7/100 (rettens massevektede intensitet: 6.106852 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 6.851656620768225,
-            "value": 61.66490958691403,
+            "contribution": 6.692765109700534,
+            "value": 60.23488598730481,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-olivenolje",
@@ -1207,12 +1329,12 @@
               "ev-agb-ecotox-ing-pasta",
               "ev-agb-fb-ecotox-ing-mvt-sitron"
             ],
-            "note": "Delskår 61.7/100 (rettens massevektede intensitet: 42.632107 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 60.2/100 (rettens massevektede intensitet: 45.995839 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 2.7812886645883386,
-            "value": 25.03159798129505,
+            "contribution": 2.574547793617346,
+            "value": 23.170930142556116,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-olivenolje",
@@ -1226,12 +1348,12 @@
               "ev-pn-watersc-ing-pasta",
               "ev-pn-watersc-ing-mvt-sitron"
             ],
-            "note": "Delskår 25.0/100 (rettens massevektede intensitet: 24732.5964 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 23.2/100 (rettens massevektede intensitet: 26892.722773 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 15.132601651935603,
-            "value": 68.09670743371022,
+            "contribution": 14.89252721785709,
+            "value": 67.0163724803569,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-olivenolje",
@@ -1245,12 +1367,12 @@
               "ev-deduce-bio-ing-pasta",
               "ev-deduce-bio-ing-mvt-sitron"
             ],
-            "note": "Delskår 68.1/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 68.1/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 67.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 67.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 7.237250218366448,
-            "value": 65.13525196529804,
+            "contribution": 7.086134039579425,
+            "value": 63.775206356214824,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-olivenolje",
@@ -1274,7 +1396,7 @@
               "ev-pn-po4e-ing-pasta",
               "ev-pn-po4e-ing-mvt-sitron"
             ],
-            "note": "Delskår 65.1/100 (rettens massevektede intensitet: snitt av 25.772857 g SO2e/kg → 100 − 15·log2(1 + v/10) og 60.117168 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 63.8/100 (rettens massevektede intensitet: snitt av 27.782528 g SO2e/kg → 100 − 15·log2(1 + v/10) og 65.279302 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -1362,45 +1484,45 @@
       "subjectId": "recipe-spagetti-med-laks-flotesaus-og-dill",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 69.77856962161134,
+      "value": 69.49219255880547,
       "confidence": 0.25954602351180106,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T22:18:19.643Z",
+      "computedAt": "2027-01-02T19:08:36.775Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 56.9 % av kaloriene og trekker skåren til 69.8/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 57.5 % av kaloriene og trekker skåren til 69.5/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.4307708404449577,
+            "contribution": 0.42483911396300517,
             "value": 100,
-            "weight": 0.430771,
+            "weight": 0.424839,
             "evidenceIds": [],
-            "note": "kaloriandel 43.1 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 42.5 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Laks",
-            "contribution": 0.13206189368426277,
+            "contribution": 0.13343806182125012,
             "value": 38.46,
-            "weight": 0.212948,
+            "weight": 0.215167,
             "evidenceIds": [],
-            "note": "kaloriandel 21.3 % × √(velferd 38.5/100) = 0.1321 (welfare@1.0.0, confidence 0.40)"
+            "note": "kaloriandel 21.5 % × √(velferd 38.5/100) = 0.1334 (welfare@1.0.0, confidence 0.40)"
           },
           {
             "label": "Kremfløte",
-            "contribution": 0.2578224054035846,
+            "contribution": 0.260509077307337,
             "value": 58.5,
-            "weight": 0.337088,
+            "weight": 0.3406,
             "evidenceIds": [],
-            "note": "kaloriandel 33.7 % × √(velferd 58.5/100) = 0.2578 (welfare@1.0.0, confidence 0.30)"
+            "note": "kaloriandel 34.1 % × √(velferd 58.5/100) = 0.2605 (welfare@1.0.0, confidence 0.30)"
           },
           {
             "label": "Crème fraîche",
-            "contribution": 0.014680539231195609,
+            "contribution": 0.014833519699369616,
             "value": 58.5,
-            "weight": 0.019194,
+            "weight": 0.019394,
             "evidenceIds": [],
-            "note": "kaloriandel 1.9 % × √(velferd 58.5/100) = 0.0147 (welfare@1.0.0, confidence 0.30)"
+            "note": "kaloriandel 1.9 % × √(velferd 58.5/100) = 0.0148 (welfare@1.0.0, confidence 0.30)"
           }
         ],
         "evidenceIds": [
@@ -1433,37 +1555,37 @@
       "subjectId": "recipe-spagetti-med-laks-flotesaus-og-dill",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 61.796119639284726,
-      "confidence": 0.48463742813181915,
+      "value": 60.53624110696206,
+      "confidence": 0.48462962714685276,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T22:18:19.643Z",
+      "computedAt": "2027-01-02T19:08:36.775Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 61.044525871538816,
-            "value": 61.044525871538816,
+            "contribution": 59.186570479608044,
+            "value": 59.186570479608044,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "61.0/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "59.2/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 55.30388194826738,
-            "value": 55.30388194826738,
+            "contribution": 53.76359061075346,
+            "value": 53.76359061075346,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "55.3/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "53.8/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 69.77856962161134,
-            "value": 69.77856962161134,
+            "contribution": 69.49219255880547,
+            "value": 69.49219255880547,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "69.8/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "69.5/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
@@ -1491,5 +1613,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:17:38.222Z",
-  "updatedAt": "2026-12-31T23:46:05.000Z"
+  "updatedAt": "2027-01-02T19:11:19.580Z"
 }

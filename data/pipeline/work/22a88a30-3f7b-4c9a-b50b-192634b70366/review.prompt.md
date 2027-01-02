@@ -75,9 +75,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 15.9, vekt 35 %); Uheldig næringsbelastning (bidrag 30.6, vekt 35 %); Makroprofil/forholdstall (bidrag 15.8, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.7, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 44.3/100 (confidence 69 %, environment-recipe@1.1.0)
+### environment = 44.4/100 (confidence 69 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 8.6, vekt 28 %); Arealbeslag (bidrag 8.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.6, vekt 11 %); Vannbruk (bidrag 1.9, vekt 11 %); Biodiversitet og avskoging (bidrag 14.0, vekt 22 %); Eutrofiering og forsuring (bidrag 5.5, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 8.6, vekt 28 %); Arealbeslag (bidrag 8.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.6, vekt 11 %); Vannbruk (bidrag 2.0, vekt 11 %); Biodiversitet og avskoging (bidrag 14.0, vekt 22 %); Eutrofiering og forsuring (bidrag 5.5, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 52.2/100 (confidence 33 %, welfare-recipe@2.1.0)
@@ -87,7 +87,7 @@ Skårer:
 
 ### ethics = 53.8/100 (confidence 53 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 69.9, vekt 30 %); Miljø (rett) (bidrag 44.3, vekt 35 %); Dyrevelferd (rett) (bidrag 52.2, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 69.9, vekt 30 %); Miljø (rett) (bidrag 44.4, vekt 35 %); Dyrevelferd (rett) (bidrag 52.2, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.
 
 Forklaring (kort): Retten kommer godt ut på helse, og middels ut på miljø, dyrevelferd og etikk. Laksen er den eneste ingrediensen fra dyr, og den trekker dyrevelferden ned. Tallet for dyrevelferd er usikkert.
@@ -96,7 +96,7 @@ Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurderi
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Laks (uten pinnebein, med skinn) ← «4 ea. (24 ounces) salmon filets, pin bones removed»
-[1] Rødvin ← «¾ cup red wine»
+[1] Rødvin (eller like mye vann med 1 ss rødvinseddik per 2 dl; tallene gjelder retten med rødvin) ← «178 ml rødvin, eller like mye vann med 1 ss rødvinseddik per 2 dl; tallene gjelder retten med rødvin» [koblingen er kontrollert]
 [2] Tomatpuré ← «¼ cup tomato paste»
 [3] Kapers ← «1 tbsp capers, finely chopped»
 [4] Salt (etter smak, til å krydre laksen med) ← «Salt»
@@ -108,8 +108,11 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [10] Timian ← «2 tsp fresh thyme»
 [11] Sitronpepper ← «1 tbsp lemon pepper»
 
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «¾ cup red wine» er endret til 178 ml rødvin, eller like mye vann med 1 ss rødvinseddik per 2 dl; tallene gjelder retten med rødvin. Rødvinen er beholdt, men kan byttes ut. Skårer, næring og pris gjelder retten med rødvin.
+
 Fremgangsmåten slik leseren ser den:
-1. Finhakk kapersen, og rør den sammen med rødvinen og tomatpureen i en bolle.
+1. Finhakk kapersen, og rør den sammen med rødvinen og tomatpureen i en bolle. Vil du lage retten uten vin, bruker du like mye vann i stedet, med 1 ss rødvinseddik per 2 dl vann. Da blir sausen litt mildere.
 2. Finhakk hvitløken, og ha den i en liten skål.
 3. Bland rosmarinen, timianen, sitronpepperet, salt og pepper på et fat. Ha hvetemel på en tallerken.
 4. Gni laksen med 1 ss av olivenoljen, og trykk krydderet inn i fisken. Vend den i hvetemelet på alle sider, og legg den tilbake på fatet. Vask hendene.

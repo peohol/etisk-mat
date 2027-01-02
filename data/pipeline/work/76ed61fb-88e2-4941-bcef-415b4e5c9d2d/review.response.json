@@ -20,7 +20,11 @@
     },
     {
       "category": "formell_inkonsistens",
-      "detail": "Steg 2 ber om en sitronskive til hver tallerken, altså to for to porsjoner, mens ingredienslisten sier 1 skive. Kilden sier «a slice of lemon». Det betyr nesten ingenting for skårene."
+      "detail": "Steg 2 ber om en sitronskive til hver tallerken, altså fire for fire porsjoner, mens ingredienslisten sier 1 skive. Kilden sier «a slice of lemon». Det betyr nesten ingenting for skårene."
+    },
+    {
+      "category": "annet",
+      "detail": "Byttet uten vin trenger omtrent 1 ss sitronsaft, mens ingredienslisten bare har sitronskiver til pynt. Steg 2 sier at resten av sitronen brukes, så én hel sitron er nok."
     }
   ],
   "requiredActions": [],

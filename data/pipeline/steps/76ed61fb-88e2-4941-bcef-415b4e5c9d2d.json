@@ -85,11 +85,11 @@
           "bolle",
           "rivjern",
           "måleskjeer",
+          "målebeger",
           "kjøkkenvekt",
           "stor kjele",
           "stor stekepanne",
           "stekespade",
-          "målebeger",
           "sleiv",
           "dørslag",
           "tallerkener"
@@ -99,7 +99,7 @@
         "dependsOn": []
       },
       {
-        "id": "s-0",
+        "id": "lok",
         "order": 2,
         "kind": "prep",
         "text": "Hakk løken, og ha den i en bolle.",
@@ -115,13 +115,21 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
       },
       {
-        "id": "s-1",
+        "id": "dill",
         "order": 3,
         "kind": "prep",
-        "text": "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken.",
+        "text": "Hold av noen dillblader til pynt. Hakk resten av dillen, og riv pepperroten. Hold dem hver for seg. Skjær en skive sitron til hver tallerken. Vil du lage sausen uten vin, måler du opp like mye vann som vin og rører inn 1 ss sitronsaft per dl vann. Bruk resten av sitronen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 12
@@ -140,14 +148,23 @@
           "kniv",
           "skjærefjøl",
           "rivjern",
-          "måleskjeer"
+          "måleskjeer",
+          "målebeger"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 4,
+            "high": 7
+          },
+          "unattended": false,
+          "flexible": true
+        }
       },
       {
-        "id": "s-2",
+        "id": "laks",
         "order": 4,
         "kind": "prep",
         "text": "Skjær laksen i biter.",
@@ -163,10 +180,18 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
-        "id": "s-3",
+        "id": "spagetti",
         "order": 5,
         "kind": "cook",
         "text": "Kok opp vann i en stor kjele, og ha i spagettien. Følg anvisningen på pakken.",
@@ -181,10 +206,18 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
       },
       {
-        "id": "s-4",
+        "id": "fres-lok",
         "order": 6,
         "kind": "cook",
         "text": "Varm olivenoljen i en stor stekepanne, og fres løken forsiktig i omtrent 2 minutter, til den er blank.",
@@ -208,10 +241,22 @@
         },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "lok",
+          "dill",
+          "laks"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
-        "id": "s-5",
+        "id": "stek-laks",
         "order": 7,
         "kind": "cook",
         "text": "Tilsett laksen, og stek i 3 minutter til.",
@@ -231,13 +276,23 @@
         },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "fres-lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
-        "id": "s-6",
+        "id": "saus",
         "order": 8,
         "kind": "cook",
-        "text": "Hell i hvitvinen, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
+        "text": "Hell i hvitvinen, eller vannet med sitronsaft, og vent i omtrent 1 minutt. Tilsett kremfløten, og rør inn crème fraîche og pepperrot. La sausen småkoke til den tykner.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
@@ -265,10 +320,21 @@
         },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "stek-laks",
+          "dill"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 11
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
-        "id": "s-7",
+        "id": "sil",
         "order": 9,
         "kind": "cook",
         "text": "Hell av vannet når spagettien er ferdig. Tykner sausen først, tar du den av varmen.",
@@ -284,10 +350,20 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "spagetti"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
-        "id": "s-8",
+        "id": "smak-til",
         "order": 10,
         "kind": "cook",
         "text": "Rør dillen inn i sausen når den har tyknet, og smak til med pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
@@ -308,10 +384,21 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "saus",
+          "dill"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 2
+          },
+          "unattended": false,
+          "flexible": false
+        }
       },
       {
-        "id": "s-9",
+        "id": "server",
         "order": 11,
         "kind": "serve",
         "text": "Fordel spagettien på tallerkener, og hell sausen over. Pynt med en skive sitron og dillblader, og server med en gang.",
@@ -331,7 +418,19 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "sil",
+          "smak-til",
+          "dill"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
       }
     ],
     "confidence": 0.9,
