@@ -17,6 +17,14 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner, én filet hver, er vurdert og godkjent. Retten trenger poteter ved siden av for å bli et helt måltid, og det er registrert som tilbehør."
+    },
+    {
+      "category": "annet",
+      "detail": "Blandingsforholdet i byttet, 1 ss rødvinseddik per 2 dl vann, blir feil når leseren endrer antall porsjoner: bare 2 dl regnes om, så dobbel rett viser 1 ss per 4 dl. Forholdet må stå fast i visningen. Teksten er riktig for oppskriftens egne porsjoner."
+    },
+    {
+      "category": "annet",
+      "detail": "Rødvinseddiken til byttet uten vin står bare i notatet og i steg 1, ikke som egen linje i ingredienslisten. Den som velger byttet, må selv huske å ha den."
     }
   ],
   "requiredActions": [],

@@ -1,23 +1,4 @@
 {
   "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
-  "issues": [
-    {
-      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-missing_environment-line10",
-      "kind": "missing_environment",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
-      "ingredientId": "ing-mvt-timian",
-      "linePosition": 10,
-      "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
-      "detectedAt": "2027-01-02T02:20:23.088Z",
-      "context": {
-        "sourceLines": [
-          "2 tsp fresh thyme"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:31.337Z"
-    }
-  ]
+  "issues": []
 }

@@ -114,7 +114,7 @@
       "id": "mal-opp",
       "order": 4,
       "kind": "measure",
-      "text": "Mål opp sherryen i et glass og kraften i et målebeger.",
+      "text": "Mål opp sherryen i et glass og kraften i et målebeger. Vil du lage gryten uten sherry, måler du opp like mye ekstra kraft eller vann i stedet og rører inn 1 ts rødvinseddik per 0,5 dl.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 7
@@ -125,7 +125,8 @@
       ],
       "equipment": [
         "glass",
-        "målebeger"
+        "målebeger",
+        "måleskjeer"
       ],
       "dependsOn": [],
       "flow": {
@@ -190,7 +191,7 @@
       "id": "sherry",
       "order": 6,
       "kind": "cook",
-      "text": "Rør inn det røkte paprikapulveret og deretter sherryen. La det koke i omtrent 1 minutt.",
+      "text": "Rør inn det røkte paprikapulveret og deretter sherryen, eller blandingen med eddik. La det koke i omtrent 1 minutt.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 6

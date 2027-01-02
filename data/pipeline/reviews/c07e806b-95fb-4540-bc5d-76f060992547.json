@@ -11,6 +11,14 @@
       {
         "category": "skjult_usikkerhet",
         "detail": "Kilden lar leseren velge mellom grønnsakskraft og vann. Skårene er regnet med kraft, så med vann blir retten mindre salt. Det står ikke i forklaringen."
+      },
+      {
+        "category": "annet",
+        "detail": "Blandingsforholdet i byttet, 1 ts rødvinseddik per 0,5 dl, blir feil når leseren endrer antall porsjoner: bare 0,5 dl regnes om, så dobbel rett viser 1 ts per 1 dl. Forholdet må stå fast i visningen. Teksten er riktig for oppskriftens egne porsjoner."
+      },
+      {
+        "category": "annet",
+        "detail": "Rødvinseddiken til byttet uten sherry står bare i notatet og i steg 5, ikke som egen linje i ingredienslisten. Den som velger byttet, må selv huske å ha den."
       }
     ],
     "requiredActions": [],

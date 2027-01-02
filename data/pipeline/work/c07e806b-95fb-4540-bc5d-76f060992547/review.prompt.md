@@ -102,7 +102,7 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [4] Safran (en klype) ← «Pinch saffron»
 [5] Potet (nypoteter eller kokefaste poteter, med skall) ← «½ pound new or boiling potatoes, unpeeled and cut into bite-sized chunks»
 [6] Røkt paprikapulver (søtt) ← «2 teaspoons smoked sweet paprika (such as Pimenton de la Vera)»
-[7] Sherry ← «¼ cup sherry»
+[7] Sherry (eller like mye kraft eller vann med 1 ts rødvinseddik per 0,5 dl; tallene gjelder retten med sherry) ← «59 ml sherry, eller like mye kraft eller vann med 1 ts rødvinseddik per 0,5 dl; tallene gjelder retten med sherry» [koblingen er kontrollert]
 [8] Hermetiske kikerter (uten væsken, eller 474 ml kokte kikerter) ← «2 cups cooked chickpeas (garbanzo beans), drained or 1 can (15 ounces) chickpeas, rinsed and drained»
 [9] Hermetiske tomater (1 boks, med væsken) ← «1 can (14½ ounces) diced tomatoes plus their liquid»
 [10] Grønnsakskraft (eller vann) ← «2½ cups vegetable stock or water»
@@ -111,21 +111,24 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [13] Ris (varm, til servering) ← «2 cups hot cooked rice»
 [14] Persille (til pynt) ← «Chopped parsley, optional garnish»
 
+Avtalte avvik fra kilden. De er kontrollert og er ikke feil, men meld fra hvis linjene eller stegene ikke følger dem:
+- «¼ cup sherry» er endret til 59 ml sherry, eller like mye kraft eller vann med 1 ts rødvinseddik per 0,5 dl; tallene gjelder retten med sherry. Sherryen er beholdt, men kan byttes ut. Skårer, næring og pris gjelder retten med sherry.
+
 Fremgangsmåten slik leseren ser den:
 1. Hakk rødløken, og finhakk hvitløken. Ha begge deler i en stor bolle.
 2. Skrell paprikaen, ta ut kjernehuset, og hakk den. Ha den i bollen med løken.
 3. Skjær potetene i munnfullstore biter med skallet på, og ha dem i den samme bollen.
 4. Hell kikertene i et dørslag, skyll dem, og la dem renne av. Åpne boksen med tomater.
-5. Mål opp sherryen i et glass og kraften i et målebeger.
+5. Mål opp sherryen i et glass og kraften i et målebeger. Vil du lage gryten uten sherry, måler du opp like mye ekstra kraft eller vann i stedet og rører inn 1 ts rødvinseddik per 0,5 dl.
 6. Varm olivenoljen på middels varme i en stor gryte. Tilsett løk, hvitløk, paprika, potet og safran, og fres i omtrent 15 minutter, til potetene begynner å bli myke. Rør av og til.
-7. Rør inn det røkte paprikapulveret og deretter sherryen. La det koke i omtrent 1 minutt.
+7. Rør inn det røkte paprikapulveret og deretter sherryen, eller blandingen med eddik. La det koke i omtrent 1 minutt.
 8. Tilsett kikertene, tomatene med væsken og kraften. Krydre med salt og pepper, og kok opp.
 9. Skru ned til lav varme, og la gryten koke med lokket på gløtt i 30–40 minutter, til potetene er møre og gryten har tyknet.
 10. Kok risen etter anvisningen på pakken, eller varm ris som alt er kokt. Gryten trenger 45–55 minutter til sammen, medregnet hvilen. Er risen klar først, lar du den stå varm under lokk.
 11. Ta gryten av varmen, og la den hvile i omtrent 15 minutter, så den tykner litt til.
 12. Hakk persillen hvis du vil ha den til pynt.
 13. Legg den varme risen i en topp midt i hver skål, og øs gryten rundt. Dryss over persillen om du vil.
-Utstyrsoversikten: kniv, skjærefjøl, stor bolle, potetskreller, dørslag, boksåpner, glass, målebeger, stor gryte, måleskjeer, sleiv, lokk, kjele, 3 skåler, øse.
+Utstyrsoversikten: kniv, skjærefjøl, stor bolle, potetskreller, dørslag, boksåpner, glass, målebeger, måleskjeer, stor gryte, sleiv, lokk, kjele, 3 skåler, øse.
 
 Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
 1. venter ikke på noe; hendene er opptatt i omtrent 3–6 min
