@@ -181,6 +181,13 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 13): Kilden: «Salt to taste». Stegene oppgir ingen mengde. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Hvitløkssaltet har egen linje med mengde. Kontroll: Kilden sier «Salt to taste», og stegene har ingen mengde. Hvitløkssaltet står på egen linje med mengde.
+- Uklar/uspesifisert mengde (linje 14): Kilden: «Pepper to taste». Stegene oppgir ingen mengde. Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper to taste», og stegene har ingen mengde.
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke personer, bare «4–8 burgers, depending on size». Midten er 6 burgere, én per person. Hele oppskriften har 1608 kcal, altså 268 kcal per burger, og om lag 470 kcal med et hamburgerbrød. Det er en vanlig middag (400–800 kcal). Med 4 ville en burger med brød gitt ca. 600 kcal, med 8 ca. 400 kcal. Regelen for intervaller (4e3b0f5f) gir også midten. Kontroll: Kilden oppgir 4–8 burgere, ikke personer. Min egen vurdering på forhånd var også 6, én burger hver. 268 kcal og 119 g per burger, om lag 470 kcal med brød, er en vanlig middag. Brødet må legges til som servering etterpå.
+
 ## Oppskrift: Linseburgere med gulrot og persille
 Ingredienser (posisjon i klammer):
   [0] 356 ml tørkede brune linser

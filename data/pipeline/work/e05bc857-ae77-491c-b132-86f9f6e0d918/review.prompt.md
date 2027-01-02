@@ -64,7 +64,7 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Linseburgere med gulrot og persille (4 porsjoner, 15 ulike ingredienser).
+Linseburgere med gulrot og persille (6 porsjoner, 15 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Lentil Burgers (src-wikibooks-cookbook).
@@ -138,3 +138,8 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 
 Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
 - tørket løk skal være finhakket, men ingen steg gjør det.
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Uklar/uspesifisert mengde (linje 13): Kilden: «Salt to taste». Stegene oppgir ingen mengde. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Hvitløkssaltet har egen linje med mengde. Kontroll: Kilden sier «Salt to taste», og stegene har ingen mengde. Hvitløkssaltet står på egen linje med mengde.
+- Uklar/uspesifisert mengde (linje 14): Kilden: «Pepper to taste». Stegene oppgir ingen mengde. Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper to taste», og stegene har ingen mengde.
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke personer, bare «4–8 burgers, depending on size». Midten er 6 burgere, én per person. Hele oppskriften har 1608 kcal, altså 268 kcal per burger, og om lag 470 kcal med et hamburgerbrød. Det er en vanlig middag (400–800 kcal). Med 4 ville en burger med brød gitt ca. 600 kcal, med 8 ca. 400 kcal. Regelen for intervaller (4e3b0f5f) gir også midten. Kontroll: Kilden oppgir 4–8 burgere, ikke personer. Min egen vurdering på forhånd var også 6, én burger hver. 268 kcal og 119 g per burger, om lag 470 kcal med brød, er en vanlig middag. Brødet må legges til som servering etterpå.

@@ -84,8 +84,11 @@
       },
       {
         "ingredientId": "ing-mvt-hvetemel",
-        "unspecifiedQuantity": true,
-        "note": "til å vende laksen i",
+        "displayQuantity": 30,
+        "displayUnit": "g",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "g",
+        "note": "anslått mengde; til å vende laksen i",
         "optional": false,
         "sourceLines": [
           "Flour"
@@ -596,7 +599,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:04.518Z",
-    "updatedAt": "2027-01-02T00:33:57.875Z"
+    "updatedAt": "2027-01-02T01:20:33.224Z"
   },
   "sourceIngredientLines": [
     "4 ea. (24 ounces) salmon filets, pin bones removed",

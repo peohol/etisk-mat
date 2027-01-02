@@ -3,8 +3,9 @@
   "title": "Linseburgere med gulrot og persille",
   "slug": "linseburgere-med-gulrot-og-persille",
   "description": "Burgere av kokte, grovmoste linser med stekt gulrot og stangselleri, bundet med egg og brødsmuler.",
-  "servings": 4,
+  "servings": 6,
   "servingsNotInSource": true,
+  "servingsEstimateApproved": true,
   "portions": {
     "source": {}
   },
@@ -154,6 +155,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "optional": false,
       "sourceLines": [
@@ -163,6 +165,7 @@
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "optional": false,
       "sourceLines": [
@@ -698,5 +701,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:30:59.727Z",
-  "updatedAt": "2027-01-02T00:34:02.482Z"
+  "updatedAt": "2027-01-02T01:20:35.176Z"
 }

@@ -2,58 +2,6 @@
   "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
   "issues": [
     {
-      "id": "issue-bcfdd02f-2c79-4e9b-a481-c13fa62cb56e-missing_weight-line0",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
-      "ingredientId": "ing-mvt-kikertmel",
-      "linePosition": 0,
-      "explanation": "«Kikertmel» er ikke med i skårene: mengden er «237 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 cup chickpea flour",
-        "sourceLines": [
-          "1 cup chickpea flour"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:38.777Z",
-      "firstFoundAt": "2027-01-02T00:34:38.777Z"
-    },
-    {
-      "id": "issue-bcfdd02f-2c79-4e9b-a481-c13fa62cb56e-ill_defined_quantity-line2",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 2,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:38.777Z",
-      "context": {
-        "sourceLines": [
-          "Salt"
-        ]
-      },
-      "firstFoundAt": "2027-01-02T00:34:38.777Z"
-    },
-    {
-      "id": "issue-bcfdd02f-2c79-4e9b-a481-c13fa62cb56e-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 5,
-        "resolvedLines": 5,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:38.777Z"
-    },
-    {
       "id": "issue-bcfdd02f-2c79-4e9b-a481-c13fa62cb56e-unreviewed_portions",
       "kind": "unreviewed_portions",
       "severity": "blocker",
@@ -67,7 +15,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-02T00:34:38.777Z"
+      "detectedAt": "2027-01-02T01:20:58.782Z"
     }
   ]
 }

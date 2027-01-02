@@ -2,24 +2,6 @@
   "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
   "issues": [
     {
-      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line6",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
-      "ingredientId": "ing-mvt-hvetemel",
-      "linePosition": 6,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-02T00:34:32.197Z",
-      "context": {
-        "sourceLines": [
-          "Flour"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:31.337Z"
-    },
-    {
       "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-missing_environment-line10",
       "kind": "missing_environment",
       "severity": "warning",
@@ -29,7 +11,7 @@
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2027-01-02T00:34:32.197Z",
+      "detectedAt": "2027-01-02T01:20:58.810Z",
       "context": {
         "sourceLines": [
           "2 tsp fresh thyme"
@@ -51,7 +33,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-02T00:34:32.197Z"
+      "detectedAt": "2027-01-02T01:20:58.810Z"
     }
   ]
 }

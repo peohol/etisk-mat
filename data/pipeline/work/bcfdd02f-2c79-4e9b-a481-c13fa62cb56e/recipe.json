@@ -37,6 +37,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "optional": false,
       "sourceLines": [
@@ -380,5 +381,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T22:32:14.006Z",
-  "updatedAt": "2027-01-02T00:34:02.581Z"
+  "updatedAt": "2027-01-02T01:20:33.345Z"
 }

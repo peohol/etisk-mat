@@ -1,6 +1,6 @@
 {
   "id": "1bf01080-6089-48ba-9391-aa054e8310b2",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Paprika_and_Cream",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_with_paprika_and_cream",
@@ -21,8 +21,12 @@
     "9e0b572d-4e84-4950-8edc-052f3f0c8eb3",
     "run-1798849988014-9ccf17d0-2f53-45b7-9156-4e29f8ee34d0",
     "run-1798850037842-94217a7d-faac-4f37-8b72-f5c92c3dc7f1",
-    "run-1798850072202-f3d357e2-b9c2-408c-a7bf-c680529fbc4c"
+    "run-1798850072202-f3d357e2-b9c2-408c-a7bf-c680529fbc4c",
+    "6a43968e-25c5-4be5-8e06-f47afe6bab38",
+    "run-1798852814114-84fee6bf-04d0-47c5-9157-2449d68a4179",
+    "run-1798852833369-3544d653-4b95-4b46-a792-4026c704706d",
+    "run-1798852858759-adb753d9-d33c-4356-a1d7-42ad17ec20b7"
   ],
   "discoveredAt": "2027-01-01T21:27:58.429Z",
-  "statusChangedAt": "2027-01-02T00:34:32.465Z"
+  "statusChangedAt": "2027-01-02T01:20:58.990Z"
 }

@@ -18,17 +18,15 @@
       },
       {
         "category": "annet",
-        "detail": "Kilden sier ikke om noe skal serveres til. Retten har ingen grønnsaker og ikke ris, poteter eller brød, så tilbehør bør vurderes sammen med porsjonen."
+        "detail": "Kilden sier ikke om noe skal serveres til. Retten har verken ris, poteter, brød eller grønnsaker, så den trenger tilbehør for å bli en middag. Ris og brokkoli er foreslått i porsjonsvurderingen."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.3 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kikertmelet mangler vekt og er ikke med i skårene, selv om det er hovedingrediensen. Skårene beskriver da bare soyamelken, oljen og krydderet og må regnes på nytt når vekten er på plass."
+        "detail": "Kikertmelet er målt i volum i kilden, og vekten (92 g per cup) er hentet fra USDA. Melet er hovedingrediensen, så et tettere pakket mål ville flyttet tallene noe."
       },
       {
         "category": "annet",
@@ -23,8 +23,6 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Mangler vekt (linje 1)",
-      "Uklar/uspesifisert mengde (linje 3)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
