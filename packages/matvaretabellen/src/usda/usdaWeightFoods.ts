@@ -22,4 +22,5 @@ export const USDA_WEIGHT_FOOD_IDS = [
   "173474", // Peppermint, fresh
   "173934", // Apple juice, frozen concentrate, undiluted
   "173944", // Bananas, raw
+  "174288", // Chickpea flour (besan)
 ] as const;

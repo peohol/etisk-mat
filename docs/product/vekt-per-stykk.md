@@ -84,6 +84,7 @@ skallet trukket fra for potet). Det er et grovt mål på hvor feil vektene kan v
 - **Deler av en vare:** stilk, bukett, blad og filet leses fra Matvaretabellen. En neve har ingen vekt, og linjen stoppes.
 - **Skiver av smelteost** er fra USDA (21 g, den minste av to ferdig skårne størrelser). Matvaretabellen har bare skiver på
   10 g, av annen ost.
+- **Kikertmel i volum** er fra USDA (92 g per cup, ca. 39 g per dl). Matvaretabellen har bare vekten av en pose.
 - **Grønnsaker i volum** vises i antall når et helt, halvt eller kvart antall er nær nok
   ([praktiske mengder](praktiske-mengder.md)). Vekten per volum avgjør antallet. For squash er den fra USDA
   (124 g per cup hakket, 0,52 g/ml).
