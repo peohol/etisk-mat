@@ -3043,43 +3043,7 @@
           "amerikansk ost"
         ],
         "controlSearch": "cheddar",
-        "chains": [
-          {
-            "chain": "BUNNPRIS",
-            "lastSeen": "2027-01-02T08:18:37.000Z",
-            "product": "GULOST ORIGINAL 480g synnøve"
-          },
-          {
-            "chain": "COOP_NO",
-            "lastSeen": "2023-01-30T08:31:34.000Z",
-            "product": "Norvegia ca 500g"
-          },
-          {
-            "chain": "JOKER_NO",
-            "lastSeen": "2027-01-02T08:00:22.000Z",
-            "product": "Gulost Original Bit 800g"
-          },
-          {
-            "chain": "KIWI",
-            "lastSeen": "2023-04-14T07:00:34.000Z",
-            "product": "Gulost Original 480g Synnøve"
-          },
-          {
-            "chain": "MENY_NO",
-            "lastSeen": "2027-01-02T08:01:11.000Z",
-            "product": "Jarlsberg 15+ Mnd Xo"
-          },
-          {
-            "chain": "ODA_NO",
-            "lastSeen": "2027-01-02T08:55:38.000Z",
-            "product": "Gulost ca. 1 kg"
-          },
-          {
-            "chain": "SPAR_NO",
-            "lastSeen": "2027-01-02T08:01:06.000Z",
-            "product": "Gulost Original Bit 800g"
-          }
-        ],
+        "chains": [],
         "note": "Ingen treff på noen av søkeordene, mens cheddar ga treff i fem kjeder samme dag. Det nærmeste i norske butikker er burgerost i skiver."
       },
       "alternative": {
