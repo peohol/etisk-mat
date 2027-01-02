@@ -25,10 +25,12 @@ export const KOSTRAD_FOOD_GROUP_REFINEMENTS: Readonly<Record<string, FoodGroupRe
   "ing-hamburgerbrod": { wholegrain: false },
   // Kjøtt: fjørfe er hvitt kjøtt og teller ikke i grensen for rødt og bearbeidet kjøtt.
   "ing-kalkunkjottdeig": { meatType: "white" },
+  "ing-kyllingkjottdeig": { meatType: "white" },
   "ing-entrecote": { meatType: "red" },
   "ing-kjottdeig": { meatType: "red" },
   // Saltet og røkt svin er bearbeidet kjøtt.
   "ing-rokt-svinenakke": { meatType: "processed" },
+  "ing-kokt-bayonneskinke": { meatType: "processed" },
   "ing-bacon": { meatType: "processed" },
 };
 

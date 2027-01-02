@@ -62,6 +62,7 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
       ["ing-mvt-avokado", 55, "src-deduce-deforestation"],
       ["ing-brunt-sukker", 55, "src-poore-nemecek-2018"],
       ["ing-melasse", 55, "src-poore-nemecek-2018"],
+      ["ing-mork-sirup", 55, "src-poore-nemecek-2018"],
       ["ing-mvt-honning", 90, "src-agribalyse"],
       ["ing-lonnesirup", 90, "src-agribalyse"],
       ["ing-mvt-bakepulver", 90, "src-deduce-deforestation"],

@@ -31,6 +31,12 @@
     "leftover": "none",
     "basis": "judged"
   },
+  "ing-brune-bonner": {
+    "name": "Brune bønner",
+    "sensitivity": "moderate",
+    "leftover": "none",
+    "basis": "judged"
+  },
   "ing-brune-linser": {
     "name": "Brune linser",
     "sensitivity": "moderate",
@@ -118,6 +124,17 @@
     "basis": "judged",
     "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
   },
+  "ing-eplejuice": {
+    "name": "Eplejuice",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Resten kan drikkes."
+  },
   "ing-eplejuicekonsentrat": {
     "name": "Eplejuicekonsentrat",
     "sensitivity": "moderate",
@@ -170,6 +187,12 @@
       "down": 0.25
     },
     "pinchMl": 0.3,
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-gronne-linser": {
+    "name": "Grønne linser",
+    "sensitivity": "moderate",
     "leftover": "none",
     "basis": "judged"
   },
@@ -416,6 +439,13 @@
     ],
     "basis": "judged"
   },
+  "ing-kokt-bayonneskinke": {
+    "name": "Kokt bayonneskinke",
+    "sensitivity": "low",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Suppen tåler litt mer eller mindre av det salte kjøttet. Resten brukes som pålegg."
+  },
   "ing-kokt-brun-ris": {
     "name": "Brun ris",
     "sensitivity": "moderate",
@@ -470,6 +500,13 @@
     "leftover": "low",
     "basis": "judged",
     "comment": "Én filet per person. Hele fileter foran rund vekt."
+  },
+  "ing-kyllingkjottdeig": {
+    "name": "Kyllingkjøttdeig",
+    "sensitivity": "moderate",
+    "leftover": "low",
+    "basis": "judged",
+    "comment": "Kan fryses. Skal ikke økes for å bruke opp pakken."
   },
   "ing-kyllingkraft": {
     "name": "Kyllingkraft",
@@ -532,6 +569,16 @@
   },
   "ing-melasse": {
     "name": "Melasse",
+    "sensitivity": "moderate",
+    "tolerance": {
+      "up": 0.15,
+      "down": 0.15
+    },
+    "leftover": "none",
+    "basis": "judged"
+  },
+  "ing-mork-sirup": {
+    "name": "Mørk sirup",
     "sensitivity": "moderate",
     "tolerance": {
       "up": 0.15,
