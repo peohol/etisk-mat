@@ -82,6 +82,16 @@ const UNCLEAR_BEFORE = new RegExp(String.raw`(?<!\p{L})(?:på|over|minst)\s*${AB
 const DIVIDED_INTO = /(?<!\p{L})i\s+(?:(?:omtrent|ca\.?|cirka)\s*)?$/iu;
 /** Mengden gjelder ett stykke, én person eller én skål. */
 const PER_ITEM = /(?<!\p{L})(?:per|pr\.?|hver|hvert)(?!\p{L})/iu;
+/**
+ * «1 ss eddik per 2 dl vann» og «1 ss per dl» er blandingsforhold: tallene står fast, ellers endrer porsjonstallet
+ * hvor sterk blandingen blir.
+ */
+const PER = String.raw`(?<!\p{L})(?:per|pr\.?|hver|hvert)\s+(?:(?:omtrent|ca\.?|cirka)\s*)?`;
+const RATIO_BEFORE = new RegExp(`${PER}$`, "iu");
+const RATIO_TAIL = String.raw`[^.;,\p{N}]*?${PER}(?:${SINGLE}|(?:[dm]?l|liter|k?g|[st]s)(?!\p{L}))`;
+const RATIO_AFTER = new RegExp(`^${RATIO_TAIL}`, "iu");
+/** «2 dl vann med 1 ss eddik per 2 dl»: forholdet gjelder skjeen, ikke de første desiliterne. */
+const LATER_RATIO = new RegExp(`(?:${SINGLE})${RATIO_TAIL}.*$`, "iu");
 /** «¾ av tomatens vekt», «halvparten av …». */
 const SHARE_OF = /^\s*(?:av|of)\s/iu;
 const PACK_CONTENT = /vanlig norsk[t]? \p{L}+,\s*$/iu;
@@ -249,6 +259,8 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
     if (isInside(text, start, end, fixedAmounts)) return role("fixed");
     if (!Number.isFinite(value)) return role("unknown");
     if (NOT_AN_AMOUNT.test(afterNumber) || PACK_CONTENT.test(before)) return role("fixed");
+    // Før linjene: «per 2 dl» er et forhold også når linjen selv er 2 dl.
+    if (RATIO_BEFORE.test(before) || RATIO_AFTER.test(afterNumber)) return role("fixed");
 
     const measure = measureOf(unitText);
     const matches = (index: number) => isLineAmount(lines[index], measure, value, valueMin);
@@ -264,10 +276,9 @@ export function findTextAmounts(text: string, context: TextAmountContext): TextA
         return { ...role("pack", ownLine), end: start + match[0].length + pack.length };
       }
     }
-    if (PER_ITEM.test(clauseAfter(afterNumber)) || SHARE_OF.test(afterNumber)) {
-      // «1 ts av dillblandingen» er en mengde. «¾ av tomatens vekt» er et forhold.
-      if (unitText === undefined || PER_ITEM.test(clauseAfter(afterNumber))) return role("fixed");
-    }
+    if (PER_ITEM.test(clauseAfter(afterNumber).replace(LATER_RATIO, ""))) return role("fixed");
+    // «1 ts av dillblandingen» er en mengde. «¾ av tomatens vekt» er et forhold.
+    if (unitText === undefined && SHARE_OF.test(afterNumber)) return role("fixed");
     if (ownLine === undefined && unitText !== undefined) {
       const ofTheStep = [...new Set(stepLines)].filter(matches);
       const candidates = ofTheStep.length > 0 ? ofTheStep : [...lines.keys()].filter(matches);
