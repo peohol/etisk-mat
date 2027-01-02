@@ -26,11 +26,11 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Olivenoljen har ingen mengde i kilden og er ikke med i skårene. Det er redaksjonens overslag at den gir omtrent 550 kcal i hele retten, så mengden bør på plass."
+        "detail": "Mengden olivenolje (64 g) er et anslag etter regelen om 3 g fett per 100 g stekt mat. Kilden sier bare at oljen så vidt skal dekke bunnen. Linjen er merket som anslått, og mengden er nå med i skårene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferden har bare 19 % sikkerhet, og skåren for kyllingkraft er lånt fra flere dyr. Kraften står for omtrent 14 % av kaloriene. Det står i forklaringen."
+        "detail": "Dyrevelferden har bare 21 % sikkerhet, og skåren for kyllingkraft er lånt fra flere dyr. Kraften står for omtrent 12 % av kaloriene. Det står i forklaringen."
       }
     ],
     "requiredActions": [],
@@ -40,11 +40,10 @@
     "status": "hold",
     "blockers": [
       "Mangler vekt (linje 12)",
-      "Uklar/uspesifisert mengde (linje 4)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
-      "Lav samlet confidence (0.1909601862766085 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.21005620490426932 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

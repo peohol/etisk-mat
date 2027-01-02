@@ -15,16 +15,18 @@
       {
         "category": "annet",
         "detail": "Sausen skal holdes på 63 °C mens laksen brunes i en annen panne. Det krever et steketermometer og litt oppmerksomhet på to panner, men det er kildens metode."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner, én filet hver, er vurdert og godkjent. Retten trenger poteter ved siden av for å bli et helt måltid, og det er registrert som tilbehør."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.33333333333333337 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

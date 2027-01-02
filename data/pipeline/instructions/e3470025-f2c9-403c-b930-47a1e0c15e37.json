@@ -2,18 +2,11 @@
   "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
   "instructions": [
     {
-      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-uncertain_edible_weight-line0",
-      "action": "set_edible_weight",
-      "instruction": "Kilden: «1 ea. (1.3–1.8 kg) chicken, cut into serving pieces». Det er en hel, rå kylling med bein og skinn. Skinnet fjernes ikke i stegene. Matvaretabellen 03.006 «Kylling, hel, med skinn, rå» har 71 % spiselig, altså 1278 g av 1800 g. Vurderte også 03.292 (uten skinn, 66 %) og 03.373 (landkylling, 71 %), som ikke er det kilden beskriver. Kontroll: Kilden har en hel kylling på 1,3–1,8 kg, delt i serveringsstykker. Skinn og bein fjernes ikke i noe steg. Rad 03.006 (hel, med skinn, rå) passer best av radene i Matvaretabellen. 71 % av 1800 g er 1278 g.",
-      "context": "Uklart om vekten er med bein, skall eller væske (linje 1)",
-      "recordedAt": "2027-01-02T00:56:59.497+00:00"
-    },
-    {
-      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-missing_servings",
-      "action": "set_servings",
-      "instruction": "Kilden oppgir ikke antall. Kylling 1278 g spiselig × 162 kcal/100 g = 2070, ris 370 g = ca. 1300, stekeolje ca. 550 og grønnsaker, erter og kraft ca. 400: til sammen ca. 4300 kcal. Ferdig vekt ca. 3300–3700 g. 7 porsjoner gir ca. 610 kcal, 470–530 g og ca. 180 g rå kylling hver, en vanlig middag. 6 gir ca. 720 kcal og 550–620 g, over grensen på 600 g i øvre ende. Oljen er et anslag til den er satt. Kontroll: Kilden oppgir ikke antall. Min egen vurdering på forhånd var også 7 (6–8 er rimelig). Kyllingen (1278 g spiselig, ca. 2070 kcal), risen (ca. 1300) og resten (ca. 400) gir ca. 540 kcal per person, og om lag 610 med stekeolje. Vekten blir ca. 470–530 g, innenfor 300–600 g.",
-      "context": "Kilden oppgir ikke antall porsjoner",
-      "recordedAt": "2027-01-02T00:58:36.99+00:00"
+      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line3",
+      "action": "set_quantity",
+      "instruction": "Kilden har «Olive oil» uten mengde, så mye at den dekker bunnen av pannen. Kyllingen brunes i oljen, og hvitløk, løk, paprika og tomater stekes i samme panne etterpå. Ikke noe annet fett brukes. Regel ede46865: 3 g fett per 100 g mat. 2100 g stekes (kyllingen uten bein), delt på 99 % fett i oljen: 64 g. Kontroll: Kilden oppgir ingen mengde olje, bare at den så vidt dekker bunnen. Kyllingen brunes i oljen, og hvitløk, løk, paprika og tomater stekes i samme panne før alt flyttes til gryta. Kraft, ris og erter kommer etterpå. Ikke noe annet fett. 2100 g × 3 % / 0,99 = 64 g.",
+      "context": "Uklar/uspesifisert mengde (linje 4)",
+      "recordedAt": "2027-01-02T01:48:57.234+00:00"
     }
   ]
 }

@@ -11,29 +11,13 @@
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2027-01-02T01:20:58.810Z",
+      "detectedAt": "2027-01-02T02:20:23.088Z",
       "context": {
         "sourceLines": [
           "2 tsp fresh thyme"
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:31.337Z"
-    },
-    {
-      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-unreviewed_portions",
-      "kind": "unreviewed_portions",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
-      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
-      "context": {
-        "problems": [
-          "not_reviewed",
-          "complete_for_missing"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T01:20:58.810Z"
     }
   ]
 }

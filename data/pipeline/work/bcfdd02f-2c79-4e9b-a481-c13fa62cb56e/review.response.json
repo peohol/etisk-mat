@@ -13,6 +13,10 @@
     {
       "category": "annet",
       "detail": "Kilden sier ikke hvor lenge den første siden skal stekes, bare at det skal komme bobler i midten. Tegnet står i steget."
+    },
+    {
+      "category": "annet",
+      "detail": "Én porsjon er kildens antall, og den er vurdert som en mettende lunsj eller stor frokost. Retten har ingen grønnsaker, så tomat er foreslått ved siden av."
     }
   ],
   "requiredActions": [],
