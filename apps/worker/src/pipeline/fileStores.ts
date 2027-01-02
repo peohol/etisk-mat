@@ -130,7 +130,6 @@ export async function listCandidates(baseDir: string): Promise<RecipeCandidate[]
   return candidates;
 }
 
-/** Sporet av ett modellsteg, eller `undefined` når det ikke er lagret (de eldste kjøringene). */
 export async function listRejectedCandidates(baseDir: string): Promise<RejectedCandidate[]> {
   const rejected: RejectedCandidate[] = [];
   for (const file of await listJsonFiles(path.join(baseDir, "rejected"))) {
@@ -139,6 +138,7 @@ export async function listRejectedCandidates(baseDir: string): Promise<RejectedC
   return rejected;
 }
 
+/** Sporet av ett modellsteg, eller `undefined` når det ikke er lagret (de eldste kjøringene). */
 export async function loadRun(baseDir: string, id: string): Promise<ProvenanceRun | undefined> {
   assertSafePathSegment(id, "runId");
   const file = path.join(baseDir, "runs", `${id}.json`);
@@ -867,6 +867,8 @@ export function createFilePipelineStores(
         const raw = (await readJson(file)) as { recipe?: unknown };
         return validateOrThrow(Recipe, raw.recipe, "Recipe");
       },
+      getRecipeIdBySlug: async (slug) =>
+        (await listImportedRecipes(baseDir)).find(({ recipe }) => recipe.slug === slug)?.recipe.id,
     },
     massFacts: {
       // Masse-faktatall-belegg (tetthet/standardvekt + kilde) per ingrediens: én JSON-fil

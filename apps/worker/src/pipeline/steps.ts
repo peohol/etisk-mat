@@ -193,6 +193,8 @@ export interface CorpusPort {
    * uten oppslaget (smale tester) hopper bare over utflatingen (foreldrelinjen skåres som plassholder).
    */
   getRecipeById?(id: string): Promise<Recipe | undefined>;
+  /** Oppskriften som har adressen, også når den er tatt ut av bruk. */
+  getRecipeIdBySlug?(slug: string): Promise<string | undefined>;
 }
 
 /** Port mot ingredienskorpuset (kanoniseringssteget, ADR 0056). */
@@ -843,14 +845,16 @@ export async function runStandardizeStep(
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
-  // En id som alt er i bruk, ville overskrevet den andre oppskriften. Det gjelder også oppskrifter som er tatt ut.
-  if (
-    candidate.recipeId === undefined &&
-    (await stores.corpus.getRecipeById?.(standardization.data.id)) !== undefined
-  ) {
+  // En id som alt er i bruk, ville overskrevet den andre oppskriften. Med en brukt adresse (`slug`) blir den nye skjult når
+  // den gamle er tatt ut, og kan ikke lagres ved siden av den i databasen.
+  const { id, slug } = standardization.data;
+  const idTaken =
+    candidate.recipeId === undefined && (await stores.corpus.getRecipeById?.(id)) !== undefined;
+  const slugOwner = await stores.corpus.getRecipeIdBySlug?.(slug);
+  if (idTaken || (slugOwner !== undefined && slugOwner !== id)) {
     const halted = await haltCandidate(
       candidate,
-      `Id-en ${standardization.data.id} er brukt av en annen oppskrift. Gi retten en mer beskrivende tittel, og bruk den i "id", "slug" og "title".`,
+      `${idTaken ? `Id-en ${id}` : `Adressen (slug) «${slug}»`} er brukt av en annen oppskrift. Gi retten en mer beskrivende tittel, og bruk den i "id", "slug" og "title".`,
       stores,
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };

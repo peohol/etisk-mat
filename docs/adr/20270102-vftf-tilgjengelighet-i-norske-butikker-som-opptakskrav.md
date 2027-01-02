@@ -21,7 +21,8 @@ selv om ingen norsk butikk i Kassalapp har dem. Det ble oppdaget etter at nærin
    ikke. Bare en ny PR kan ta den inn igjen; «Vis igjen» i admin gjelder ikke.
 3. **Det som er forkastet, kommer ikke inn igjen.** Den samme siden stoppes av adressen, som før. Den samme oppskriften fra en
    annen side eller med et annet navn stoppes rett etter uthentingen, når minst 80 % av ordene og tallene i
-   ingredienslinjene er felles. Det gjelder bare når det var innholdet som ble forkastet.
+   ingredienslinjene er felles. Det gjelder bare når det var innholdet som ble forkastet. En ny
+   rett kan heller ikke få id-en eller adressen til en annen, for da ville den blitt skjult sammen med den.
 4. **En bedre oppskrift på den samme retten slipper inn.** Det som er tatt ut, er ikke med i duplikatkontrollen. Den nye må ha en
    egen id og adresse, så den gamle ikke overskrives.
 

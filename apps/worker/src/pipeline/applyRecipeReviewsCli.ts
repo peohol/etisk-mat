@@ -240,8 +240,10 @@ export async function handleApplyRecipeReviews(
     }
   }
 
-  const recipeById = new Map(
-    (await listImportedRecipes(baseDir)).map((entry) => [entry.recipe.id, entry.recipe]),
+  const imported = await listImportedRecipes(baseDir);
+  const recipeById = new Map(imported.map(({ recipe }) => [recipe.id, recipe]));
+  const sourceLinesOf = new Map(
+    imported.map(({ candidateId, sourceIngredientLines }) => [candidateId, sourceIngredientLines]),
   );
   const plan = planRecipeReviewApplication({
     candidates: candidates.map((c) => {
@@ -301,6 +303,7 @@ export async function handleApplyRecipeReviews(
     const candidate = candidateById.get(candidateId);
     if (!candidate) continue;
     await advanceCandidate(candidate, "rejected", {}, stores);
+    const sourceIngredientLines = sourceLinesOf.get(candidateId);
     const rejected = validateOrThrow(
       RejectedCandidate,
       {
@@ -308,6 +311,8 @@ export async function handleApplyRecipeReviews(
         candidateId: candidate.id,
         fingerprint: candidate.fingerprint,
         sourceUrl: candidate.sourceUrl,
+        // Hindrer at den samme oppskriften hentes inn igjen fra en annen side (ADR 20270102-vftf).
+        ...(sourceIngredientLines?.length ? { sourceIngredientLines } : {}),
         reason: "manual",
         ...(notes ? { notes } : {}),
         rejectedAt: now().toISOString(),
