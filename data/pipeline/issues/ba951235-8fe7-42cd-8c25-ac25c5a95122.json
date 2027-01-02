@@ -18,6 +18,22 @@
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:35.490Z"
+    },
+    {
+      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-missing_ingredient-stekefett",
+      "kind": "missing_ingredient",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
+      "explanation": "Oppskriften steker mat i panne uten å nevne fett. Legg til fettet hvis maten trenger det, eller avvis hvis den stekes uten fett, i sitt eget fett eller i fett som alt er i pannen.",
+      "context": {
+        "steps": [
+          "Varm de svarte bønnene på svak varme. Stek kokebananen i en annen stekepanne så lenge."
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-02T07:29:13.256Z",
+      "firstFoundAt": "2027-01-02T07:29:13.256Z"
     }
   ]
 }

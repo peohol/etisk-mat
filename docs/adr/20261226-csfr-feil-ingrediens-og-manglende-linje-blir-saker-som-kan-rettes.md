@@ -27,6 +27,12 @@ Agentene løser saker som kjøringen har funnet. Det kjøringen er sikker på el
    Fett til å smøre en form eller et brett, og steking i ovn, gir ingen sak. Det blir én sak per oppskrift, for
    stegene skrives på nytt ved hver kjøring, og en avvisning må overleve det.
    Finnes saken på nytt etter at en linje er lagt til, trenger den en ny beslutning.
+   **Tillegg 2027-01-02 ([#1143](https://github.com/peohol/etisk-mat/issues/1143)):** det samme gjelder et steg som
+   steker mat i panne uten at fett er nevnt. Steget gir ingen sak når maten eller pannen har vært i et steg med fett
+   før, ved slippbelegg eller tørr panne, eller når steget sier at maten stekes i sitt eget fett. Sier kilden bare at
+   maten stekes («sautéed plantains»), siterer agenten de ordene, og mengden regnes ut etter regelen for stekefett
+   (ADR 0184 pkt. 13). Fettet er et nøytralt fett regelen gjelder, og linjen viser at mengden er et anslag. Av 67
+   oppskrifter fikk to en ny sak: picadillo og speilegg.
 3. **`add_ingredient` legger til linjen.** Ingrediensen må finnes, delen må finnes i oppskriften, og kildens ord må
    stå ordrett i ingredienslisten eller trinnene. Mengden må stå der, eller regnes ut av koden etter en
    avgjort regel (ADR 0184). Teller kilden fedd, skiver eller pakninger, må enheten følge med (`countedUnit`), så to
