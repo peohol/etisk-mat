@@ -1,0 +1,238 @@
+{
+  "candidateId": "75d29587-fd4a-477c-ad84-bfcfade79701",
+  "result": {
+    "steps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 100,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "bolle",
+          "visp",
+          "rivjern",
+          "målebeger",
+          "slippbelagt stekepanne",
+          "måleskjeer",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "klargjor",
+        "order": 2,
+        "kind": "combine",
+        "text": "Riv osten, hvis den ikke er ferdig revet. Visp eggene med litt salt og pepper i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "bolle",
+          "visp",
+          "rivjern",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "smor",
+        "order": 3,
+        "kind": "cook",
+        "text": "Smelt smøret i en slippbelagt stekepanne på ca. 25 cm på høy varme. Skru ned til middels varme når omtrent halvparten er smeltet, og fordel smøret i hele pannen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "slippbelagt stekepanne",
+          "måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "klargjor"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "hell",
+        "order": 4,
+        "kind": "cook",
+        "text": "Hell i eggene, og vipp på pannen så de dekker hele bunnen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "slippbelagt stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "klargjor",
+          "smor"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek",
+        "order": 5,
+        "kind": "cook",
+        "text": "Når kantene stivner, løfter du dem litt med en stekespade og vipper pannen, så det flytende egget renner under. Fortsett rundt hele kanten til det meste av egget har stivnet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "slippbelagt stekepanne",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "hell"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "fyll",
+        "order": 6,
+        "kind": "cook",
+        "text": "Strø osten over den ene halvdelen, og brett den andre halvdelen over.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "slippbelagt stekepanne",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "klargjor",
+          "stek"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "smelt",
+        "order": 7,
+        "kind": "cook",
+        "text": "Skru ned til lav varme, og la omeletten ligge til osten har smeltet. Server gjerne med salat eller grønnsaker.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "slippbelagt stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "fyll"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
+    ],
+    "confidence": 0.93,
+    "status": "needs_review"
+  }
+}

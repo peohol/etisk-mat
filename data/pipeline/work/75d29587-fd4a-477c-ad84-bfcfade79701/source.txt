@@ -1,0 +1,48 @@
+__NOTOC__
+{{recipesummary|category=Breakfast recipes|servings=1|time=5–10 minutes|difficulty=2|energy=650 Cal
+}}
+{{recipe}} | [[Cookbook:Breakfast Recipes|Breakfast Recipes]] | [[Cookbook:Omelet Recipes|Omelet Recipes]]
+
+==Ingredients== 
+*3 [[Cookbook:Egg|eggs]]
+*2 medium (10 [[Cookbook:Ounce|oz]]) slices of cooked [[Cookbook:Bacon|bacon]]
+*2 slices of American [[Cookbook:Cheese|cheese]]
+*1 [[Cookbook:Tablespoon|Tablespoon]] of [[Cookbook:Butter|butter]]
+
+== Equipment ==
+*10-[[Cookbook:Inch|inch]] [[Cookbook:Non-stick|non-stick]] [[Cookbook:Frying pan|skillet]]
+*Non-stick [[Cookbook:Spatula|spatula]]
+*[[Cookbook:Fork|Fork]] or [[Cookbook:Whisk|whisk]]
+
+== Procedure ==
+#Cut or break bacon into 1-[[Cookbook:Inch|inch]] pieces.
+#Cut or break slices of cheese into 1-inch wide strips.
+#Melt the butter in a [[Cookbook:Frying Pan|pan]] over a high heat. Make sure the pan is evenly covered in butter.
+#When half the butter is melted, turn the heat to medium.  
+#Beat or whisk eggs until evenly colored.
+#Pour in the eggs, and rotate the pan so that the egg covers the entire surface of the pan.
+#Continue rotating until the edges become thick, then use a spatula to lift side of the now cooked egg, allowing the remaining liquid egg from the centre to flow underneath on to the pan and start cooking. Continue to rotate the pan and move the spatula to adjacent areas until most of the liquid egg is cooked.
+#Lay the cheese down one side of the centre of the omelette.
+#Place the bacon on top of the cheese.
+#Carefully, flip the side with no ingredients over the top of the bacon and cheese side, so you now have a semi-circle omelette.
+#Turn to low heat until cheese has melted. Makes one serving; great with vegetables or salad.
+
+== Nutritional Information ==
+
+[[Cookbook:Calories|Energy]]: 650 kCal
+
+[[Cookbook:Fat|Fat]]: 45g
+
+[[Cookbook:Carbohydrates|Carbohydrate]]: 3g
+
+Glycemic Load: 0
+
+[[Category:Breakfast recipes|{{PAGENAME}}]]
+[[Category:Recipes using bacon|{{PAGENAME}}]]
+[[Category:Recipes using processed cheese]]
+[[Category:Recipes using egg]]
+[[Category:Low-GI recipes|{{PAGENAME}}]]
+[[Category:Naturally gluten-free recipes]]
+[[Category:Recipes for omelettes|{{PAGENAME}}]]
+[[Category:Pan fried recipes|{{PAGENAME}}]]
+[[Category:Recipes using butter]]

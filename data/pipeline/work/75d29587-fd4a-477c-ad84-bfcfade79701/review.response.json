@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (60) har bare 20 % sikkerhet, og alle kaloriene er fra dyr. Skåren må leses som et grovt anslag. Det står i forklaringen og forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Delskårene for arealbruk og for eutrofiering og forsuring mangler data for smør. Det står i forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Alt smøret (1 ss) er regnet som spist, men litt blir igjen i pannen. Det er et lite utslag i kaloriene, og det står ikke i forklaringen."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Osten er oppgitt som 1 dl revet, så vekten avhenger av hvor grovt den er revet og hvor tett den ligger."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

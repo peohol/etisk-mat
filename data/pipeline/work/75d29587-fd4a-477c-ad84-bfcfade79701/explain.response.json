@@ -1,0 +1,12 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Omeletten havner midt på treet for både helse, miljø, dyrevelferd og etikk, og svakest for miljø. Egg, ost og smør gir mye protein og mange næringsstoffer, men også en god del mettet fett og ingen fiber. Tallet for dyrevelferd er svært usikkert.",
+  "technicalText": "Helse omtrent 51 av 100 (sikkerhet 50 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 40 av 100 (sikkerhet 64 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 60 av 100 (sikkerhet 20 %, welfare-recipe@2.1.0) er vektet etter kalorier: egg 51 %, gulost 29 % og smør 21 %. Etikk omtrent 50 av 100 (sikkerhet 39 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene.",
+  "caveats": [
+    "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+    "Dyrevelferdsskåren har bare 20 % sikkerhet og må leses som et grovt anslag.",
+    "Tallene for arealbruk og for eutrofiering og forsuring mangler data for smør.",
+    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren.",
+    "Salt og pepper er ikke med i skårene, fordi oppskriften ikke oppgir mengde."
+  ]
+}
