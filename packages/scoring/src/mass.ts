@@ -189,6 +189,16 @@ function resolveEdibleMassGrams(
   if (!stated.ok || stated.grams === undefined) return stated;
   const weight = lineEdibleWeight(recipeIngredient, ingredient);
   if (weight.basis === "edible") return stated;
+  if (weight.fraction === 0) {
+    return {
+      ...stated,
+      grams: 0,
+      assumptions: [
+        ...stated.assumptions,
+        "Kokevannet helles av og er ikke en del av retten, så det regnes ikke med.",
+      ],
+    };
+  }
   if (weight.fraction === undefined) {
     return {
       ingredientId: stated.ingredientId,

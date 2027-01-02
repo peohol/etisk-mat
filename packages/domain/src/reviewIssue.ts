@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Id, IsoDateTime, foldDiacritics } from "./common";
 import { coatingContextLines, coatingDecisionApplies } from "./coating";
+import type { DecidedCookingWater } from "./cookingWater";
 import type { LineEdibleWeight } from "./edibleWeight";
 import type { SourceCorrection } from "./sourceCorrection";
 
@@ -602,6 +603,14 @@ export function edibleWeightPayload(
     ...(productEan !== undefined ? { productEan } : {}),
     line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) },
   };
+}
+
+/** `structuredPayload` for `set_edible_weight` om kokevann (#1121), bundet til linjen på samme måte. */
+export function cookingWaterPayload(
+  cookingWater: DecidedCookingWater,
+  { ingredientId, sourceLines }: MatchChoiceLine,
+): Record<string, unknown> {
+  return { cookingWater, line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) } };
 }
 
 /** `structuredPayload` for `correct_from_source`: rettelsen og kildens ord, bundet til linjen når det er en. */

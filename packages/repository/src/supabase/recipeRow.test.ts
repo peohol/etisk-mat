@@ -171,6 +171,7 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     const recipe = buildRecipe();
     const details = {
       condition: "hermetisert",
+      cookingWater: { use: "poured_off" as const },
       isGarnish: false,
       measuredAs: "dry" as const,
       sourceLines: ["2 large potatoes"],

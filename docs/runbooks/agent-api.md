@@ -393,6 +393,7 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
    matvaren med samme stykningsdel når vekten er med bein eller skall, strekkoden til en vanlig norsk butikkvare av
    samme slag når vekten er med væsken i boksen (#910), eller `allEdible: true` når alt spises;
+   er linjen vann (`cookingWater`, #1121): `pouredOff: true` når kokevannet helles av, `allEdible: true` når det blir igjen;
    `nutrition_candidates` viser andelen i `ediblePercent`),
    `set_coating` (bare for `uncertain_coating`, ADR 20261228-v9z5: linjenumrene for maten som paneres
    (`coated`), melet (`flour`), det som er blandet i melet (`mixedInFlour`), strøet (`crumbs`) og det som er blandet

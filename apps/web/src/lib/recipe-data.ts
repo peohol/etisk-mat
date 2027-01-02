@@ -405,8 +405,9 @@ function edibleView(
   line: RecipeIngredient,
   ingredient: Ingredient | undefined,
   coatingIsSourced: boolean,
-): Pick<RecipeIngredientView, "edible" | "coating" | "dryGrams"> {
+): Pick<RecipeIngredientView, "edible" | "coating" | "dryGrams" | "pouredOff"> {
   if (ingredient === undefined) return {};
+  if (line.cookingWater?.use === "poured_off") return { pouredOff: true };
   if (cookedFormOfLine(line, ingredient)) {
     return { dryGrams: resolveIngredientMassGrams(line, ingredient).grams };
   }
@@ -613,6 +614,8 @@ export interface RecipeIngredientView {
    * og hva som er trukket fra. Næring og klima er regnet av dette.
    */
   edible?: { grams: number; without: string };
+  /** Kokevann som helles av, og derfor ikke er regnet med (#1121). */
+  pouredOff?: true;
   /** Satt når varen er målt ferdig kokt (#932): vekten tørr, i gram ved oppskriftens base. Tallene er regnet av den. */
   dryGrams?: number;
   /**

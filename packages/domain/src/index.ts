@@ -47,6 +47,7 @@ export * from "./edibleWeight";
 export * from "./liquidInSteps";
 export * from "./cookedForm";
 export * from "./coating";
+export * from "./cookingWater";
 export * from "./sourceCorrection";
 export * from "./priceAge";
 export * from "./priceLookup";

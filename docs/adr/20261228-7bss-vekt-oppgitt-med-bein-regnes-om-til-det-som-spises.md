@@ -85,6 +85,24 @@ sier at varen skylles eller at væsken helles av (`withLiquidFromSteps`):
 Alle 51 oppskriftene i filene er kontrollert: bare de tre bønnelinjene i chilien, som ikke er publisert, får merket.
 Grense: nevner verken ingredienslinjen eller stegene at væsken helles av, spør koden fortsatt ikke.
 
+## Tillegg 2.1.2027: kokevann som helles av ([#1121](https://github.com/peohol/etisk-mat/issues/1121))
+
+Linseburgerne koker linsene i 948 ml vann, som helles av. Vannet ble regnet med, så retten veide 1,7 kg i stedet for
+0,7 kg, og alle tall per 100 g ble for lave. Næring og klima gjelder det som spises, så slikt vann regnes ikke med:
+
+1. Koden leser stegene før bevis- og skåringssteget og merker linjen med vann (`cookingWater`). Helles vannet av, er
+   vekten 0. Mengden vises fortsatt, med «helles av og er ikke regnet med». Merket kan ikke settes av en modell.
+   Det krever at teksten sier det rett ut: maten ble kokt i dette vannet, vannet helles av eller maten renner av rett
+   etterpå, og ingen væske nevnes senere. Siles saft, suppe eller mos, er det uklart. Deig og røre som helles ut, er
+   ikke avrenning.
+2. Er det uklart, er vekten ukjent, og linjen får saken `uncertain_edible_weight`. Agenten svarer `pouredOff: true` eller
+   `allEdible: true` (vannet blir igjen), og en annen agent kontrollerer.
+3. Vann som blir igjen i supper og gryter, og vann som ris trekker til seg, telles som før.
+
+Formler, vekter og grenser for skårene er uendret. De uavhengige fasitene regner alt uten kokevann.
+Alle 67 oppskriftene i filene er kontrollert: bare linseburgerne, som ikke er publisert, får merket.
+Grense: bare linjer med vann leses, ikke kraft som helles av, og salt i kokevannet regnes fortsatt med.
+
 ## Tillegg 28.12.2026: mengder målt ferdig kokt ([#932](https://github.com/peohol/etisk-mat/issues/932))
 
 «2 cups cooked rice» måler den kokte risen, mens tallene for «Ris» gjelder den tørre. Koden regner linjen om til tørr

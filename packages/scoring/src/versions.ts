@@ -243,9 +243,10 @@ export const FORMULA_VERSIONS = {
    * oppskriften oppgir størrelsen. 1.5.0 (#919) regner det som er blandet i strøet, med samme andel som
    * strøet. 1.6.0 (#932) regner ris og pasta målt ferdig kokt om til tørr vekt. 1.7.0 (ADR 20261231-d6v7)
    * bruker USDA som reserve for vekt, og egen vekt for varianter som bakepotet og makaroni. 1.8.0
-   * (#1078) finner også hermetikk der bare fremgangsmåten sier at væsken helles av. Se docs/scoring/recipe-mass-1.8.0.md.
+   * (#1078) finner også hermetikk der bare fremgangsmåten sier at væsken helles av. 1.9.0
+   * (#1121) regner ikke med kokevann som helles av. Se docs/scoring/recipe-mass-1.9.0.md.
    */
-  recipeMass: "recipe-mass@1.8.0",
+  recipeMass: "recipe-mass@1.9.0",
   /**
    * Hva en vanlig porsjon er (ADR 20270101-h4x4). Kontrollerer standardporsjonen, og inngår ikke i noen skår. Se
    * docs/scoring/portion-reference-1.0.0.md.

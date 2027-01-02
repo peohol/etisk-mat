@@ -12,6 +12,7 @@ import {
   withCoatingRoles,
 } from "./coating";
 import { MeasuredAs } from "./cookedForm";
+import { DecidedCookingWater } from "./cookingWater";
 import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
@@ -557,6 +558,19 @@ export function planReviewResolutions(
         const linePosition = requireLine(issue);
         const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
         const { fraction, foodId, productEan } = resolution.structuredPayload ?? {};
+        const water = DecidedCookingWater.safeParse(resolution.structuredPayload?.["cookingWater"]);
+        // Vann som kan være kokevann (#1121): svaret er om det helles av, ikke en andel.
+        if (linePosition !== undefined && existing !== undefined && water.success) {
+          nextIngredients[linePosition] = {
+            ...existing,
+            cookingWater: { use: water.data, decided: true },
+          };
+          recipeChanged = true;
+          requeue = true;
+          resolvedIssueIds.push(issueId);
+          outcomes.push({ issueId, action, applied: true });
+          break;
+        }
         const weight = LineEdibleWeight.safeParse({ fraction, foodId, productEan });
         if (linePosition === undefined || existing?.canonicalUnit !== "g") {
           skip(issueId, action, "set_edible_weight krever en linje med vekt i gram.");

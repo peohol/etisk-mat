@@ -275,6 +275,7 @@ function flattenLines(
       // Maten som er panert her, er ikke panert i foreldreretten (#869).
       const subLine = isCoatingRole(source.coating?.role) ? source : withoutCoating(source);
       const subGrams = gramsBySubLine.get(subIndex);
+      if (subLine.cookingWater?.use === "poured_off") return;
       if (subGrams !== undefined) {
         // Løst linje: injiser én masse-skalert gram-linje.
         // En vekt med bein eller skall beholdes slik den er oppgitt, med andelen som spises, så prisen
@@ -328,6 +329,7 @@ function flattenLines(
             sourceLines: subLine.sourceLines,
             // Panering der det ikke kan regnes ut hvor mye som fester seg, må også være ukjent.
             coating: subLine.coating,
+            cookingWater: subLine.cookingWater,
           }),
         );
       } else {

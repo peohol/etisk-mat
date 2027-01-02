@@ -27,6 +27,7 @@ import {
   temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
+  withCookingWaterFromSteps,
   withLiquidFromSteps,
   withoutEstimatedPieceMass,
   withServingsOrigin,
@@ -224,6 +225,21 @@ describe("oppskriftene i køen (#674)", () => {
           .map((line) => `${recipe.id}: ${line.ingredientId}`),
       );
     expect(undecided).toEqual([]);
+  });
+
+  it("har ingen publisert rett der kokevann som helles av, er regnet med (#1121)", () => {
+    const nameOf = (id: string) => ingredientsById.get(id)?.canonicalName;
+    const wrong = committed
+      .filter(({ recipe }) => recipe.status === "published")
+      .flatMap(({ recipe, extract }) =>
+        withCookingWaterFromSteps(recipe, extract?.steps ?? [], nameOf).ingredients.flatMap(
+          ({ cookingWater }, position) =>
+            cookingWater?.use === recipe.ingredients[position]!.cookingWater?.use
+              ? []
+              : [`${recipe.id}: ${cookingWater?.use ?? "blir igjen"}`],
+        ),
+      );
+    expect(wrong).toEqual([]);
   });
 
   it("har bare hele avgjørelser om panering, og aldri en lagret andel (#869)", () => {
