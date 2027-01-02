@@ -1,0 +1,87 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tadka_Dhal_(Spiced_Lentil_Curry)_II",
+  "title": {
+    "text": "Tadka dal med røde linser og tomat",
+    "reason": "Retten er laget av røde linser."
+  },
+  "description": "Myke røde linser med løk, hvitløk, tomat og krydder som er stekt i olje.",
+  "changes": [
+    {
+      "sourceLines": ["½ cup moong dhal, washed"],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-rode-linser",
+          "name": "røde linser",
+          "quantity": 120,
+          "unit": "ml",
+          "condition": "tørket",
+          "measuredAs": "dry"
+        }
+      ],
+      "reason": "Delte mungbønner selges mest i spesialbutikker. Røde linser koker ut til samme myke grøt og er også vanlige i dal."
+    },
+    {
+      "sourceLines": ["1 small sliver of ginger, chopped, or ¼ teaspoon ginger paste"],
+      "lines": [
+        {
+          "ingredientId": "ing-ingefaer",
+          "name": "fersk ingefær",
+          "quantity": 3,
+          "unit": "g",
+          "form": "finhakket",
+          "note": "en bit på ca. 1 cm"
+        }
+      ],
+      "reason": "Kilden sier bare en liten bit. Størrelsen er vårt anslag."
+    },
+    {
+      "sourceLines": ["4–5 curry leaves", "¼ teaspoon fenugreek seed"],
+      "reason": "Karriblad og bukkehornkløver selges mest i spesialbutikker, og retten er god uten."
+    },
+    {
+      "sourceLines": ["¼ teaspoon cumin seed"],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-spisskummen",
+          "name": "spisskummen",
+          "quantity": 0.25,
+          "unit": "ts",
+          "form": "malt"
+        }
+      ],
+      "reason": "Malt spisskummen er lettere å få enn hele frø."
+    },
+    {
+      "sourceLines": ["¼ teaspoon of asafoetida (optional)"],
+      "reason": "Asafoetida er valgfritt i kilden."
+    },
+    {
+      "sourceLines": ["¼ teaspoon red chilli (hot pepper) powder"],
+      "lines": [
+        {
+          "ingredientId": "ing-kajennepepper",
+          "name": "kajennepepper",
+          "quantity": 0.25,
+          "unit": "ts"
+        }
+      ],
+      "reason": "Kilden mener ren, sterk chili. Norsk chilipulver er ofte blandet med salt og andre krydder."
+    }
+  ],
+  "steps": [
+    "Skyll linsene i en sil, og la dem renne av.",
+    "Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt.",
+    "Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs.",
+    "Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.",
+    "Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.",
+    "Ha i løken og chiliene, og stek til løken er blank.",
+    "Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.",
+    "Ha i tomatene, og stek i 2–3 minutter.",
+    "Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.",
+    "Smak til med salt, og server med ris."
+  ],
+  "stepsReason": "Røde linser trenger 20–30 minutter, ifølge linsesuppen på https://en.wikibooks.org/wiki/Cookbook:Red_Lentil_Soup. Kilden koker mungbønner i 30 minutter til en time.",
+  "newIngredients": [
+    { "id": "ing-sennepsfro", "name": "Sennepsfrø", "category": "krydder_urter" }
+  ]
+}

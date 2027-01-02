@@ -1,0 +1,62 @@
+{
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup",
+  "title": {
+    "text": "Grønnsaksuppe med kål og rødbeter",
+    "reason": "Suppen er laget med grønnsakskraft, og navnet sier hvilke grønnsaker som preger den."
+  },
+  "description": "Mettende suppe med kål, poteter, rødbeter og litt fløte på toppen.",
+  "changes": [
+    {
+      "sourceLines": ["1 tablespoon tomato sauce"],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-tomatpure",
+          "name": "tomatpuré",
+          "quantity": 1,
+          "unit": "ss"
+        }
+      ],
+      "reason": "Kilden bruker passerte tomater. Tomatpuré gir lignende smak uten at du må åpne en hel kartong."
+    },
+    {
+      "sourceLines": ["5 cups meat stock"],
+      "lines": [
+        {
+          "ingredientId": "ing-gronnsakskraft",
+          "name": "grønnsakskraft",
+          "quantity": 1200,
+          "unit": "ml",
+          "note": "eller vann og grønnsaksbuljong"
+        }
+      ],
+      "reason": "Dette er en grønnsaksuppe uten kjøtt."
+    },
+    {
+      "sourceLines": ["2 tablespoons vinegar"],
+      "lines": [
+        {
+          "ingredientId": "ing-mvt-rodvinseddik",
+          "name": "rødvinseddik",
+          "quantity": 2,
+          "unit": "ss",
+          "note": "eller hvitvinseddik"
+        }
+      ],
+      "reason": "Kilden sier ikke hvilken eddik."
+    }
+  ],
+  "steps": [
+    "Skrell løken, gulrøttene, potetene og rødbetene.",
+    "Riv løken på et rivjern. Finhakk gulrøttene og stangsellerien. Ha alt i en bolle.",
+    "Finhakk kålen. Skjær potetene og rødbetene i terninger på omtrent 1 cm. Ha alt i en stor bolle.",
+    "Varm oljen i en stor kjele på middels varme. Stek løken, gulrøttene og stangsellerien i noen minutter, til de begynner å bli myke. Rør ofte.",
+    "Rør inn melet og tomatpureen. Spe med litt av kraften, og rør til det er glatt.",
+    "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
+    "Rør inn eddiken. Smak til med salt og pepper.",
+    "Øs suppen i skåler, fordel fløten på toppen, og server med brød."
+  ],
+  "stepsReason": "Kilden koker kålen i 15 minutter og har i poteter og rødbeter de siste 5. Det er for kort for terningene, så alt koker i 20 minutter. Eddiken røres inn til slutt, for syre gjør at poteter og rødbeter mykner saktere.",
+  "newIngredients": [
+    { "id": "ing-rodbete", "name": "Rødbete", "category": "grønnsak" }
+  ]
+}
