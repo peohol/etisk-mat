@@ -2268,6 +2268,22 @@
     "basis": "judged",
     "comment": "Sterk smak: for mye kan ikke tas ut igjen, for lite rettes ved bordet."
   },
+  "ing-rodbete": {
+    "name": "Rødbete",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.35,
+      "down": 0.3
+    },
+    "counts": [
+      {
+        "unit": "stk",
+        "divisible": "half"
+      }
+    ],
+    "leftover": "low",
+    "basis": "judged"
+  },
   "ing-rodlok": {
     "name": "Rødløk",
     "sensitivity": "low",
@@ -2346,6 +2362,17 @@
       "down": 0.25
     },
     "leftover": "medium",
+    "basis": "judged"
+  },
+  "ing-sennepsfro": {
+    "name": "Sennepsfrø",
+    "sensitivity": "low",
+    "tolerance": {
+      "up": 0.25,
+      "down": 0.25
+    },
+    "pinchMl": 0.3,
+    "leftover": "none",
     "basis": "judged"
   },
   "ing-sesamfro": {
