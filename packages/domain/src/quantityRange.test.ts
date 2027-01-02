@@ -4,8 +4,11 @@ import {
   quantitiesNotHighestInRange,
   quantityFoundInText,
   withSourceRange,
+  withWeightsFromSourceRange,
+  withoutEstimatedPieceMass,
 } from "./quantityCrossCheck";
 import { containsQuantityRange, sourceQuantityRange } from "./quantityRange";
+import { needsEdibleWeightDecision } from "./edibleWeight";
 import { RecipeIngredient } from "./recipe";
 import { detectRecipeShapeReviewIssues } from "./reviewIssueDetection";
 
@@ -67,7 +70,9 @@ describe("sourceQuantityRange (#616)", () => {
       quantityFoundInText([text], { displayQuantity, displayUnit });
     expect(found("2 oz (50 g) 2–3 day-old white bread", 50, "g")).toBe(true);
     expect(found("Bananas, mashed, 3 ea. (243–456 g)", 3, "stk")).toBe(true);
-    expect(found("Bananas, mashed, 3 ea. (243–456 g)", 456, "g")).toBe(false);
+    // Kilden oppgir vekten også, så den kan settes, med høyeste verdi (#1124). Koden velger den ikke selv.
+    expect(found("Bananas, mashed, 3 ea. (243–456 g)", 456, "g")).toBe(true);
+    expect(found("Bananas, mashed, 3 ea. (243–456 g)", 243, "g")).toBe(false);
     // Bare det metriske intervallet gjelder: ½ cup (118 ml) godtas ikke når kilden sier 100 ml.
     expect(found("¼–½ cup (about 50–100 ml) cider vinegar", 100, "ml")).toBe(true);
     expect(found("¼–½ cup (about 50–100 ml) cider vinegar", 118, "ml")).toBe(false);
@@ -169,5 +174,68 @@ describe("høyeste verdi på oppskriftslinjen (#616)", () => {
         displayQuantityMin: 1,
       }).success,
     ).toBe(false);
+  });
+});
+
+const withWeightFromSourceRange = (item: RecipeIngredient) =>
+  withWeightsFromSourceRange([item])[0]!;
+
+describe("vekten av et stykke som intervall (#1124)", () => {
+  const STEAK = "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias";
+  const CHICKEN = "1 ea. (1.3–1.8 kg) chicken, cut into serving pieces";
+
+  // Regnet for hånd: 8 oz = 226,8 g, 3 lb = 1360,8 g.
+  it.each([
+    [STEAK, 1, 225],
+    [CHICKEN, 1, 1800],
+    ["1 (2–3 lb) chicken", 1, 1361],
+    ["4 (6–8 oz) salmon fillets", 4, 907],
+    ["2 laksefileter (ca. 150–200 g hver)", 2, 400],
+    ["1 ribeye steak (170–225 g)", 1, 225],
+    // Antallet og vekten kan gjelde hver eller alle, så koden velger ikke.
+    ["3 ea. (243–456 g) bananas", 3, undefined],
+    ["2 steaks (300–400 g)", 2, undefined],
+    // Ikke vekten av stykket, eller ikke noe intervall i parentes.
+    ["1 egg (2–3 days old)", 1, undefined],
+    ["1 (2–3 cm) piece of ginger", 1, undefined],
+    ["1 (60–70 g fat) sausage", 1, undefined],
+    ["1 (225 g) steak", 1, undefined],
+    ["1 (225 g, 6–8 oz) steak", 1, undefined],
+  ])("«%s»: %s stk veier %s g", (source, count, grams) => {
+    expect(withWeightFromSourceRange(line(source, count, "stk")).canonicalQuantity).toBe(grams);
+  });
+
+  it("rører ikke en linje som alt har vekt, et annet antall eller en sum", () => {
+    for (const item of [
+      line(STEAK, 1, "stk", { canonicalQuantity: 200, canonicalUnit: "g" }),
+      line(STEAK, 2, "stk"),
+      line(STEAK, 225, "g"),
+      line(STEAK, 1, "stk", { sourceLines: [STEAK, CHICKEN] }),
+    ])
+      expect(withWeightFromSourceRange(item)).toBe(item);
+  });
+
+  it("velger ikke når to telte linjer bygger på samme kildelinje", () => {
+    const source = "1 (1–2 kg) chicken and 1 lemon";
+    const shared = [line(source, 1, "stk"), line(source, 1, "stk", { ingredientId: "ing-sitron" })];
+    expect(withWeightsFromSourceRange(shared)).toEqual(shared);
+    const buttered = [line(source, 1, "stk"), line(source, 10, "g")];
+    expect(withWeightsFromSourceRange(buttered)[0]!.canonicalQuantity).toBe(2000);
+  });
+
+  it("høyeste verdi kan settes på linjen, og beholdes ved ny lesing", () => {
+    const found = (displayQuantity: number) =>
+      quantityFoundInText([STEAK], { displayQuantity, displayUnit: "g" });
+    expect([225, 170, 200].map(found)).toEqual([true, false, false]);
+    const weighed = withWeightFromSourceRange(line(STEAK, 1, "stk"));
+    expect(withoutEstimatedPieceMass(weighed)).toBe(weighed);
+    expect(withSourceRange(weighed)).toEqual(weighed);
+  });
+
+  it("kyllingen veier 1800 g med bein, og det må avgjøres hvor mye som spises", () => {
+    const facts = { canonicalName: "Kylling", category: "kjøtt" as const, gramPerPiece: 990 };
+    const plain = line(CHICKEN, 1, "stk");
+    expect(needsEdibleWeightDecision(plain, facts)).toBe(false);
+    expect(needsEdibleWeightDecision(withWeightFromSourceRange(plain), facts)).toBe(true);
   });
 });

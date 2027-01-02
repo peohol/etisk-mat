@@ -148,7 +148,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
         og stegene kan dele en mengde når delene blir hele (#1108). Mel får kategori og miljøtall etter råvaren,
         og ghee regnes som smør og ikke planteolje (#1112). «2 toppede ss» følger porsjonene, og naturris og malt
         ingefær vises ikke lenger som glutenholdige (#1120). Kokevann som helles av, regnes ikke med i vekt
-        og skår (#1121, `recipe-mass@1.9.0`).
+        og skår (#1121, `recipe-mass@1.9.0`). Vekten av et stykke leses når den er et intervall (#1124), og mel uten
+        mengde, som fisk vendes i, regnes av det som fester seg (#1125).
 - [x] Kikertgryten har fått tiden «5–10 minutter» tilbake ([#862](https://github.com/peohol/etisk-mat/issues/862)).
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),

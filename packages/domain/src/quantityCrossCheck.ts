@@ -11,7 +11,11 @@ import {
   unicodeFraction,
   withoutNumberRanges,
 } from "./quantityNotation";
-import { sourceQuantityRange, type SourceQuantityRange } from "./quantityRange";
+import {
+  sourceQuantityRange,
+  withHighestWeightInParentheses,
+  type SourceQuantityRange,
+} from "./quantityRange";
 import { countedUnitsAfterNumber } from "./packageWeightNote";
 import type { RecipeIngredient } from "./recipe";
 import { ML_PER_SS, ML_PER_TS, type CanonicalUnit, type DisplayUnit } from "./units";
@@ -391,8 +395,12 @@ export function quantityFoundInText(
 }
 
 /** Teksten i lesbar form, med bare høyeste verdi av et intervall. */
-const highestOnly = (text: string): string =>
-  sourceQuantityRange(text)?.highText ?? withoutNumberRanges(normalizeQuantityText(text));
+function highestOnly(text: string): string {
+  const range = sourceQuantityRange(text);
+  if (range !== null) return range.highText;
+  const normalized = normalizeQuantityText(text);
+  return withoutNumberRanges(withHighestWeightInParentheses(normalized) ?? normalized);
+}
 
 /** Teksten etter hvert sted som oppgir nettopp dette antallet, uten masse- eller volummål. */
 function countsInText(texts: readonly string[], count: number): string[] {
@@ -443,6 +451,64 @@ export function withoutEstimatedPieceMass(line: RecipeIngredient): RecipeIngredi
     quantityFoundInText(line.sourceLines ?? [], { displayQuantity, displayUnit: canonicalUnit }),
   );
   return statedInSource ? line : rest;
+}
+
+/** «1 (225 g) steak», «1 ea. (1.8 kg) chicken» og «4 chicken breasts (8 oz each)»: det mellom antallet og vekten. */
+const WEIGHT_AFTER_COUNT = /^(?<between>[^\d(),;]*)\((?<content>[^()]*)\)/iu;
+const EACH = /^\s*(?:each|hver|per|pr)(?!\p{L})/iu;
+
+/**
+ * Linjene med vekten kilden oppgir som et intervall. Teller to linjer av samme kildelinje («1 (1–2 kg) chicken and 1
+ * lemon»), vet ikke koden hvilken vekten gjelder, og velger ikke. Ren funksjon.
+ */
+export function withWeightsFromSourceRange(
+  ingredients: readonly RecipeIngredient[],
+): RecipeIngredient[] {
+  const weighed = ingredients.map(withWeightFromSourceRange);
+  const isShared = (position: number): boolean =>
+    weighed.some(
+      (line, index) =>
+        index !== position &&
+        line !== ingredients[index] &&
+        line.sourceLines?.[0] === weighed[position]!.sourceLines?.[0],
+    );
+  return ingredients.map((line, position) => (isShared(position) ? line : weighed[position]!));
+}
+
+/**
+ * Setter vekten på en telt linje når kilden oppgir den som et intervall: «1 (170–225 g) steak» veier 225 g (#1124).
+ * Kildens vekt går foran stykkvekten til ingrediensen. Er det flere stykker, må det være klart at vekten gjelder hvert
+ * av dem: antallet står rett foran parentesen («4 (6–8 oz) fillets»), eller kilden sier det («6–8 oz each»). «3 ea.
+ * (243–456 g)» kan være vekten av alle tre, så der velger ikke koden. En linje som alt har vekt, røres ikke. Ren
+ * funksjon.
+ */
+function withWeightFromSourceRange(line: RecipeIngredient): RecipeIngredient {
+  const [sourceLine, ...others] = line.sourceLines ?? [];
+  if (
+    sourceLine === undefined ||
+    others.length > 0 ||
+    line.displayUnit !== "stk" ||
+    line.canonicalQuantity !== undefined
+  ) {
+    return line;
+  }
+  const text = withHighestWeightInParentheses(normalizeQuantityText(sourceLine.trim()));
+  const count = text === null ? null : readLeadingNumber(text);
+  if (count === null || count.value !== line.displayQuantity) return line;
+  const { between = "", content } = WEIGHT_AFTER_COUNT.exec(count.rest)?.groups ?? {};
+  if (content === undefined) return line;
+  const weight = content.replace(APPROXIMATELY, "");
+  const exact = readMeasure(weight);
+  const imprecise = exact ? null : readImpreciseQuantity(weight);
+  const grams = exact?.quantity ?? (imprecise && imprecise.value * imprecise.factors[0]!);
+  const measure = exact ?? imprecise;
+  if (!grams || measure?.unit !== "g") return line;
+  const after = weight.slice(measure.length);
+  const isEach = EACH.test(after);
+  // «(60–70 g fat)»: tallet gjelder noe annet enn varen.
+  if (!isEach && !/^\s*(?:$|[/=,;])/u.test(after)) return line;
+  if (count.value !== 1 && between.trim() !== "" && !isEach) return line;
+  return { ...line, canonicalQuantity: Math.round(grams * count.value), canonicalUnit: "g" };
 }
 
 /** «a lemon», «saft av en sitron»: artikkelen er antallet når modellen har skrevet ett stykk. */

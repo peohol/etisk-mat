@@ -126,6 +126,13 @@ belastningen, men gir for høy energi, klima og pris, så retter med intervall k
   alltid høyeste verdi, og den nedre lagres avrundet i `displayQuantityMin`, som koden setter fra
   kildelinjen (`withSourceRange`). Under ingredienslista står det at næring, miljø og pris er regnet med høyeste verdi.
 
+**Vekten av et stykke som intervall (tillegg 2.1.2027, #1124):** «1 (6–8 oz / 170–225 g) steak» er 1 stk på 225 g, og
+«1 ea. (1.3–1.8 kg) chicken» er 1 stk på 1800 g. Koden setter vekten (`withWeightsFromSourceRange`) både når oppskriften
+leses inn og når den skåres, og den går foran stykkvekten til ingrediensen. Om den er med bein, avgjøres som for andre
+vekter. Er det flere stykker, må det være klart at vekten gjelder hvert av dem («4 (6–8 oz) fillets», «6–8 oz each»). «3
+ea. (243–456 g)» kan være vekten av alle tre, så der er det fortsatt 3 stk med ingrediensens egen vekt. Mangler den, kan
+`set_quantity` sette 456 g.
+
 En linje som bygger på flere kildelinjer, er en sum og kontrolleres ikke. Det samme gjelder når kilden
 oppgir både et intervall og en tilleggsmengde («1–2 tbsp, plus 1 tbsp»).
 

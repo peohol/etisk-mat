@@ -3373,6 +3373,143 @@ describe("panering (#869)", () => {
     expect(await unknown.propose(ROLES)).toMatchObject({ code: "unknown_ingredient" });
   });
 
+  describe("mel og strø uten mengde, som fisk vendes i (#1125)", () => {
+    const startWithout = async (
+      name = "Hvetemel",
+      rules: Clarification[] = [rule],
+      fish: object = {},
+      lineIssues: object[] = [],
+    ) => {
+      const open = {
+        ...issue("issue-mel", "ill_defined_quantity"),
+        subject: { linePosition: 1, ingredientName: name, stepOrder: null, equipmentName: null },
+      };
+      const none = { displayQuantity: null, displayUnit: null, canonicalGrams: undefined };
+      const context = setup(
+        lineAt(8, "ing-laks", "Laks", {
+          displayQuantity: 4,
+          displayUnit: "stk",
+          canonicalGrams: 672,
+          ...fish,
+        }) as never,
+        [
+          lineAt(1, "ing-mel", name, {
+            ...none,
+            unspecifiedQuantity: true,
+            note: "til å vende laksen i",
+            sourceLines: ["Flour"],
+          }),
+        ] as never,
+        [open],
+      );
+      const ports = {
+        ...context.ports,
+        recipeIssues: {
+          ...context.ports.recipeIssues,
+          portionMassFacts: async () => null,
+          openLineIssues: async () => lineIssues,
+        },
+        content: { ...context.ports.content, listIngredients: async () => INGREDIENTS as never },
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            rules.filter((item) => statuses.includes(item.status)),
+        } as unknown as ClarificationPort,
+      } as typeof context.ports;
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(open.issueId);
+      context.claim(task.id);
+      const propose = (displayQuantity: number, coatedFish?: object) =>
+        dispatch(ports, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution: {
+              action: "set_quantity",
+              displayQuantity,
+              displayUnit: "g",
+              ...(coatedFish ? { coatedFish } : {}),
+            },
+            rationale: "Laksen vendes i melet på alle sider før den stekes.",
+          },
+        });
+      const check = () => [...context.tasks.values()].find((item) => item.kind === "quality_check");
+      return { propose, check };
+    };
+
+    it("koden regner ut melet som fester seg, og merker det som anslag", async () => {
+      const { propose, check } = await startWithout();
+      expect(JSON.stringify(await propose(30))).toContain("coatedFish");
+      // 672 g × 4,5 g per 100 g = 30,24 g.
+      const wrong = await propose(50, { positions: [8] });
+      expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+      expect(JSON.stringify(wrong)).toContain("30 g");
+      expect(await propose(30, { positions: [8] })).toMatchObject({ ok: true });
+      expect(check()!.payload).toMatchObject({
+        resolution: {
+          structuredPayload: {
+            displayQuantity: 30,
+            displayUnit: "g",
+            note: "anslått mengde; til å vende laksen i",
+          },
+        },
+        grantingRule: { id: rule.id },
+        derivedQuantity: {
+          method: "coating_adherence",
+          grams: 30,
+          coated: [{ position: 8, grams: 672 }],
+          dependsOnPositions: [8],
+        },
+      });
+      expect(JSON.stringify(check()!.payload.resolution)).not.toContain("coatedFish");
+    });
+
+    it("strø fester seg bedre enn mel, og mindre når det er mel under", async () => {
+      // 672 g × 23 % = 154,56 g, og 672 g × 18 % = 120,96 g.
+      const crumbs = await startWithout("Panko");
+      expect(await crumbs.propose(155, { positions: [8] })).toMatchObject({ ok: true });
+      const overFlour = await startWithout("Panko");
+      expect(await overFlour.propose(121, { positions: [8], overFlour: true })).toMatchObject({
+        ok: true,
+      });
+    });
+
+    it("gjelder bare fisk, og bare når en regel gir lov og fiskens vekt er avgjort", async () => {
+      const coatedFish = { positions: [8] };
+      const meat = await startWithout("Hvetemel", [rule], {
+        ingredientId: "ing-svin",
+        name: "Svinekjøtt",
+      });
+      expect(await meat.propose(30, coatedFish)).toMatchObject({ code: "quantity_not_in_source" });
+      const noRule = await startWithout("Hvetemel", []);
+      expect(await noRule.propose(30, coatedFish)).toMatchObject({ code: "no_rule" });
+      const unweighed = await startWithout("Hvetemel", [rule], { canonicalGrams: undefined });
+      expect(await unweighed.propose(30, coatedFish)).toMatchObject({
+        code: "quantity_not_in_source",
+      });
+      const undecided = await startWithout("Hvetemel", [rule], {}, [
+        {
+          issueId: "issue-vekt",
+          linePosition: 8,
+          kind: "uncertain_edible_weight",
+          decidedAction: null,
+        },
+      ]);
+      expect(await undecided.propose(30, coatedFish)).toMatchObject({
+        code: "reference_unsettled",
+      });
+      const salt = await startWithout("Salt");
+      expect(await salt.propose(30, coatedFish)).toMatchObject({ code: "invalid_input" });
+      const flour = await startWithout();
+      for (const wrong of [
+        { positions: [1] },
+        { positions: [42] },
+        { ...coatedFish, overFlour: true },
+      ])
+        expect(await flour.propose(30, wrong)).toMatchObject({ code: "invalid_input" });
+    });
+  });
+
   it("det kan også avgjøres at oppskriften ikke har panering", async () => {
     const { propose, check } = start([]);
     expect(await propose({ notCoating: true })).toMatchObject({ ok: true });
