@@ -184,7 +184,7 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Mangler vekt (linje 3): Kilden sier «4 sprigs of fresh thyme». Hele timiankvister trenger ikke vekt etter regel 4ea97974 og koden fra #1140. Peder avgjorde det 2.1.2027 kl. 04:48 UTC («Ja, også fremover»). Kontroll: Kilden sier «4 sprigs of fresh thyme». Hele timiankvister vises uten å telle etter regel 4ea97974, og koden fra PR 1141 er på main og rullet ut. Ny kjøring er riktig løsning.
+- Porsjonen er ikke vurdert: Hele retten er ca. 680 kcal. En porsjon poteter gir ca. 130 kcal, så retten må gi minst ca. 270 kcal for at middagen skal nå 400. 5 gir 136 og 3 gir 227 kcal, altså for lite; 2 gir 340 og er nærmeste antall innenfor (225 g rå fisk per person). Ovnsbakt fisk spises vanligvis med poteter; ris er et like naturlig alternativ, og begge er uten gluten. Kilden foreslår ikke noe bestemt. Retten har ingen grønnsaker utenom sitron, så en hel porsjon anbefales. Gulrot er standard fordi den passer til hvit fisk og bare er brukt på én av 20 retter; brokkoli er alt brukt på fire. Kontroll: Min egen vurdering på forhånd var også 2. Hele retten er ca. 680 kcal: kildens 5 gir 136 kcal og 90 g rå fisk, og 3 gir 227 kcal, som ikke når 400 med en porsjon poteter. 2 gir 341 kcal og 215–255 g ferdig, vanlig for en hovedrett med tilbehør. Poteter med ris som alternativ er naturlig, og retten har ingen grønnsaker, så full porsjon gulrot er riktig. Gulrot er lite brukt fra før.
 
 ## Oppskrift: Ovnsbakt kveite med sitron og timian
 Ingredienser (posisjon i klammer):

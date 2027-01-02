@@ -2,18 +2,11 @@
   "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
   "instructions": [
     {
-      "issueId": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line14",
-      "action": "set_quantity",
-      "instruction": "Kilden oppgir ingen mengde. Kokebananen serveres ved siden av retten («med kokebananen og de svarte bønnene ved siden av»). Regel e0e3ea78 (Peder 2.1.2027): 50 g per person × 7 porsjoner = 350 g. Kontroll: Kilden serverer retten «with sautéed sliced ripe plantains and black beans» uten mengde. Kokebananen ligger ved siden av retten og er ikke del av den eller pynt. Regel e0e3ea78: 50 g × 7 porsjoner = 350 g, merket som anslag.",
-      "context": "Uklar/uspesifisert mengde (linje 15)",
-      "recordedAt": "2027-01-02T05:24:29.385+00:00"
-    },
-    {
-      "issueId": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line15",
-      "action": "set_quantity",
-      "instruction": "Kilden oppgir ingen mengde. De svarte bønnene serveres ved siden av retten. Regel e0e3ea78 (Peder 2.1.2027): 50 g per person × 7 porsjoner = 350 g, ferdige bønner uten væske. Kontroll: Kilden serverer svarte bønner ved siden av retten uten mengde. Ingrediensen er hermetiske bønner, så 350 g er ferdige bønner uten væske. Regel e0e3ea78: 50 g × 7 porsjoner = 350 g, merket som anslag.",
-      "context": "Uklar/uspesifisert mengde (linje 16)",
-      "recordedAt": "2027-01-02T05:24:31.052+00:00"
+      "issueId": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden oppgir 6–8, og midten er 7 (regel 4e3b0f5f). 689 kcal og ca. 435–485 g per person er innenfor et helt måltid (400–800 kcal, 300–600 g). Ris, kokebanan og svarte bønner er alt egne linjer med porsjon per person, så noe mettende mangler ikke. Tomatsaus, løk og paprika gir ca. 100 g grønnsaker per person uten kokebanan og bønner, så ingen grønnsak anbefales. Kilden nevner ikke fett til å steke kokebananen i. Med regel ede46865 (3 g per 100 g) ville det gitt ca. 11 g olje i hele retten, ca. 13 kcal per person, og det endrer ikke porsjonen. Kontroll: 7 er midten av kildens 6–8 og likt min egen vurdering på forhånd. 689 kcal og ca. 435–485 g per person er innenfor et helt måltid. Ris, kokebanan og svarte bønner er egne linjer, og retten har over 75 g grønnsaker per person, så ingenting mangler. Ferdig vekt er rimelig: 385 g tørr ris tar opp ca. 650–700 g vann, og kjøtt og saus mister litt.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T06:29:37.071+00:00"
     }
   ]
 }

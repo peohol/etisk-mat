@@ -1,6 +1,6 @@
 {
   "id": "3bc78cc3-4900-463a-a392-ff22c3a0cafa",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Baked_Lemon_Thyme_Halibut",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:baked_lemon_thyme_halibut",
@@ -21,8 +21,12 @@
     "b80733e8-d467-45d8-8dfd-65372fd0cadd",
     "run-1798870798312-a26860e1-3fbd-4258-a9a3-44da08fb9699",
     "run-1798870840527-c8c98324-9151-4bd4-a344-08502abdaa55",
-    "run-1798870868277-fbfdd8a6-ebe9-479f-95ca-cadce5c9cac2"
+    "run-1798870868277-fbfdd8a6-ebe9-479f-95ca-cadce5c9cac2",
+    "57a22576-b840-4bb7-8e29-c796c01ddee8",
+    "run-1798874379266-eb84f2f2-7199-4a55-92d8-8b7a8a71a5d3",
+    "run-1798874397394-6c3b90be-393a-416d-a9ad-778f77ef7272",
+    "run-1798874412909-357c1eba-68ef-4f00-9636-8bf585c44e1f"
   ],
   "discoveredAt": "2027-01-01T21:27:55.797Z",
-  "statusChangedAt": "2027-01-02T06:21:08.534Z"
+  "statusChangedAt": "2027-01-02T07:20:13.075Z"
 }

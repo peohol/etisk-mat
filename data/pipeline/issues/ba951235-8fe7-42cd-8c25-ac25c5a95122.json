@@ -11,29 +11,13 @@
       "linePosition": 14,
       "explanation": "Ingrediensen på linje 15 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
       "status": "open",
-      "detectedAt": "2027-01-02T06:21:13.770Z",
+      "detectedAt": "2027-01-02T07:20:15.093Z",
       "context": {
         "sourceLines": [
           "sautéed sliced ripe plantains"
         ]
       },
       "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    },
-    {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-unreviewed_portions",
-      "kind": "unreviewed_portions",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
-      "context": {
-        "problems": [
-          "not_reviewed",
-          "complete_for_missing"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-02T06:21:13.770Z"
     }
   ]
 }

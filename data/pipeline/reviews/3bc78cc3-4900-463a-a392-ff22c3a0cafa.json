@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Porsjonen er liten: 450 g kveite på fem gir 90 g fisk per person. Det er kildens tall, og kilden nevner ikke tilbehør. Retten trenger noe ved siden av for å bli en middag."
+        "detail": "Kilden oppgir fem porsjoner, som bare ville gitt 90 g fisk til hver. Oppskriften bruker to porsjoner etter en godkjent vurdering, altså 225 g rå fisk per person. Retten er regnet uten poteter og grønnsaker, som foreslås ved siden av."
       },
       {
         "category": "skjult_usikkerhet",
@@ -18,17 +18,15 @@
       },
       {
         "category": "annet",
-        "detail": "En spiseskje pepper er mye til 450 g fisk. Det er kildens mengde."
+        "detail": "En spiseskje pepper er mye til 450 g fisk, særlig når retten nå er regnet for to. Det er kildens mengde."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Porsjonen er ikke vurdert"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.1643932801268106 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
