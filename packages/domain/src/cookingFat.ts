@@ -129,22 +129,22 @@ const DRY_FOOD_NAME = /(?<!\p{L})tørre?(?!\p{L})/iu;
  * Notatet på en linje med én standardporsjon per person (#770). Kilden oppgir ikke mengden, så leseren skal se
  * at den er et anslag. `foodName` er matvaren porsjonen er hentet fra: er den tørr, sier notatet det, for kokt
  * ris veier omtrent tre ganger så mye (#900). Er vekten lånt fra `foodName` (`borrowed`), sier notatet det
- * (#922). Et notat som alt sier dette, står urørt.
+ * (#922). `portion` beskriver porsjonen når den ikke er en vanlig en. Et notat som alt sier dette, står urørt.
  */
 export function standardPortionNote(
   existingNote?: string | null,
   foodName = "",
   borrowed = false,
+  portion = "én vanlig porsjon",
 ): string {
   const loan = borrowed ? `vekten er lånt fra «${foodName}»` : "";
   if (existingNote && hasEstimatedQuantityNote({ note: existingNote })) {
     return existingNote.includes(loan) ? existingNote : `${existingNote}; ${loan}`;
   }
   const dry = DRY_FOOD_NAME.test(foodName) ? `, ${WEIGHED_DRY}` : "";
-  const portion =
-    `${ESTIMATED_NOTE}${dry} (kilden oppgir ingen), én vanlig porsjon per person` +
-    (loan && `, ${loan}`);
-  return existingNote ? `${portion}; ${existingNote}` : portion;
+  const estimate =
+    `${ESTIMATED_NOTE}${dry} (kilden oppgir ingen), ${portion} per person` + (loan && `, ${loan}`);
+  return existingNote ? `${estimate}; ${existingNote}` : estimate;
 }
 
 /** Er mengden på linjen et anslag? Da sier notatet det, og mengden vises med «ca.». */

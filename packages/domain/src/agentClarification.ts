@@ -82,6 +82,8 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  *   porsjon, hentet av koden og merket som anslag (ADR 0184 pkt. 19).
  * - `side_salad_portion`: salat som tilbehør uten mengde får Helsedirektoratets porsjon per person, regnet ut
  *   av koden og merket som anslag (ADR 0184 pkt. 19).
+ * - `side_vegetable_portion`: kokebanan og svarte bønner ved siden av en rett uten mengde får 50 g per person,
+ *   regnet ut av koden og merket som anslag (ADR 0184 pkt. 20).
  * - `herb_leaves_without_weight`: urter oppgitt i blader vises med antallet og trenger ikke vekt for å være
  *   publiseringsklare. De regnes ikke med i skårene (ADR 0184 pkt. 19).
  */
@@ -106,6 +108,7 @@ export const ClarificationGrant = z.enum([
   "coating_adherence",
   "chicken_fillet_weight",
   "side_salad_portion",
+  "side_vegetable_portion",
   "herb_leaves_without_weight",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;

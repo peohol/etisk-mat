@@ -65,7 +65,7 @@ brukte dette.
    volum uten tetthet teller fortsatt. Sier ikke navnet om krydderet er helt («Pepper», «Kanel»), leses det av
    linjen («4 pepperkorn», «cinnamon stick»), og malt eller knust krydder teller ikke som helt
    (tillegg 2026-12-28, #933). Urter oppgitt i blader følger samme vei med sin egen tillatelse (ADR 0184
-   pkt. 19).
+   pkt. 19). Timiankvister og safrantråder følger denne regelen (ADR 0184 pkt. 20).
 9. **«Ikke aktuelt» etter regel (tillegg).** Repo-eier avgjorde 2026-12-10 at smakstilsetninger i
    teskjemengder uten egen rad i Matvaretabellen (vaniljeekstrakt) ikke trenger næringstall. Regelen
    (kategori sauser og smakstilsetninger, næring) får `grants: ["allow_not_applicable"]`. Da kan hullet

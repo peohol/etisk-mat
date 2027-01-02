@@ -37,3 +37,40 @@ describe("telte linjer uten vekt", () => {
     }
   });
 });
+
+describe("timiankvister og safrantråder (#1140)", () => {
+  const line = (canonicalName: string, fields: object) =>
+    uncountedLineKind(
+      { canonicalName, category: "krydder_urter" },
+      { displayUnit: "stk", ...fields },
+    );
+
+  it("vises med antallet og trenger ikke vekt", () => {
+    const thyme = { countedUnit: "kvist", sourceLines: ["4 sprigs of fresh thyme"] };
+    const saffron = {
+      countedUnit: "tråd",
+      note: "eller 1 ts gul konditorfarge",
+      sourceLines: ["8 saffron threads or 1 teaspoon food coloring for yellow rice"],
+    };
+    expect(line("Timian", thyme)).toBe("herb_sprigs");
+    expect(line("Timian", { ...thyme, countedUnit: undefined })).toBe("herb_sprigs");
+    expect(line("Safran", saffron)).toBe("spice_threads");
+    expect(line("Safran", { ...saffron, countedUnit: undefined })).toBe("spice_threads");
+  });
+
+  it.each<[string, object]>([
+    ["Timian", { displayUnit: "ts", sourceLines: ["1 tsp thyme"] }],
+    ["Timian", { countedUnit: "bunt", sourceLines: ["1 bunch thyme sprigs"] }],
+    ["Timian", { countedUnit: "kvist", sourceLines: ["4 sprigs thyme, chopped"] }],
+    ["Timian", { countedUnit: "kvist", form: "finhakket" }],
+    ["Timian", { countedUnit: "kvist", sourceLines: ["4 sprigs thyme, leaves only"] }],
+    ["Timian", { countedUnit: "kvist", sourceLines: ["4 sprigs (5 g) fresh thyme"] }],
+    ["Safran", { displayUnit: "ts", sourceLines: ["½ tsp saffron threads"] }],
+    ["Safran", { sourceLines: ["1 pinch saffron threads"] }],
+    ["Safran", { sourceLines: ["1 packet traditional saffron"] }],
+    ["Rosmarin", { countedUnit: "kvist", sourceLines: ["1 sprig rosemary"] }],
+    ["Dill", { countedUnit: "kvist" }],
+  ])("%s %j trenger fortsatt vekt", (name, fields) => {
+    expect(line(name, fields)).toBeUndefined();
+  });
+});

@@ -265,6 +265,18 @@ regnes med i skårene.
       gram, ss, bunt eller kvist, og ikke bladgrønnsaker. Virker som hele krydder (ADR 0190 pkt. 8), med samme
       kode: `uncountedLineKind`.
 
+20. **Kokebanan og svarte bønner ved siden av, timiankvister og safrantråder (tillegg 2027-01-02, #1140).**
+    Repo-eier valgte «Ja, også fremover» på et kort i prosjektet Kunnskap 2.1.2027 kl. 04:48 UTC.
+    - **Kokebanan og svarte bønner som tilbehør, `side_vegetable_portion`:** 50 g av hver per person når kilden ikke
+      oppgir mengden. Helsedirektoratets grønnsaksporsjon er 100 g, og delingen i to er repo-eiers valg. Linjen eller
+      stegene må si at varen serveres ved siden av (`isServedAlongside`). Varer i selve retten, til pynt eller med
+      mengde i kilden får ikke 50 g. Mengden følger antallet porsjoner og merkes som et anslag. Porsjonene for tilbehør
+      (også salat, pkt. 19) står i én tabell, `SIDE_PORTIONS`, så en ny avgjort porsjon er en ny rad.
+    - **Timiankvister og safrantråder:** «4 kvister timian» og «8 tråder safran» vises med antallet og teller ikke i
+      skårene. Leseren får vite det under vurderingene. De følger regelen for hele krydder
+      (`counted_spice_without_weight`, ADR 0190 pkt. 8). Hakket timian, knust safran og begge i skje, bunt eller klype
+      trenger fortsatt vekt, og det gjør også andre urter i kvister.
+
 ## Konsekvenser
 
 - En oppskrift kan publiseres med linjer uten mengde når redaksjonen har bestemt det. Prinsipp 9 holder:

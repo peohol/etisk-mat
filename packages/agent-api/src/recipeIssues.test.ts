@@ -1991,6 +1991,78 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         await (await salad(undefined, {}, { servingsNotInSource: true })).propose(200, "g"),
       ).toMatchObject({ ok: false, code: "reference_unsettled" });
     });
+
+    describe("kokebanan og svarte bønner ved siden av retten (#1140)", () => {
+      const BEANS = {
+        ingredientId: "ing-mvt-svarte-bonner",
+        name: "Svarte bønner",
+        note: "til servering",
+        sourceLines: ["black beans"],
+      };
+      const PLANTAIN = {
+        ingredientId: "ing-mvt-kokebanan",
+        name: "Kokebanan",
+        note: "til servering, moden",
+        sourceLines: ["sautéed sliced ripe plantains"],
+      };
+      const RULE = ruleWith("side_vegetable_portion");
+      const side = (line: object = {}, rules = [RULE], origin = {}) =>
+        start({ ...BEANS, ...line }, "ill_defined_quantity", rules, null, {
+          servings: 7,
+          ...origin,
+        });
+
+      it.each([BEANS, PLANTAIN])(
+        "$name til sju er 7 × 50 = 350 g, ikke noe annet",
+        async (line) => {
+          const { propose, proposed } = await side(line);
+          const wrong = await propose(700, "g");
+          expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+          expect(JSON.stringify(wrong)).toContain("350 g");
+          expect(await propose(350, "g")).toMatchObject({ ok: true });
+          expect(proposed()).toMatchObject({
+            derivedQuantity: {
+              method: "side_vegetable_portion",
+              grams: 350,
+              gramPerServing: 50,
+              servings: 7,
+              sourceId: "src-helsedir-kostrad",
+            },
+            resolution: {
+              structuredPayload: {
+                displayQuantity: 350,
+                displayUnit: "g",
+                gramPerServing: 50,
+                note: `anslått mengde (kilden oppgir ingen), en halv grønnsaksporsjon per person; ${line.note}; porsjonen er fra Helsedirektoratet`,
+              },
+            },
+          });
+        },
+      );
+
+      it("i selve retten, til pynt, uten regelen eller for andre varer blir det ingen mengde", async () => {
+        const missing = { ok: false, code: "quantity_not_in_source" };
+        const answer = async (...args: Parameters<typeof side>) =>
+          (await side(...args)).propose(350, "g");
+        expect(await answer({ note: null })).toMatchObject(missing);
+        expect(await answer({ note: "til servering og pynt" })).toMatchObject(missing);
+        expect(await answer({}, [])).toMatchObject(missing);
+        expect(await answer({}, [SALAD_RULE])).toMatchObject(missing);
+        expect(await answer({ name: "Kidneybønner" })).toMatchObject(missing);
+        expect(await answer({}, [RULE], { servingsNotInSource: true })).toMatchObject({
+          ok: false,
+          code: "reference_unsettled",
+        });
+      });
+
+      it("oppgir kilden mengden, brukes den", async () => {
+        const { propose } = await side({ sourceLines: ["1 cup black beans, for serving"] });
+        expect(await propose(350, "g")).toMatchObject({
+          ok: false,
+          code: "source_states_quantity",
+        });
+      });
+    });
   });
 
   describe("smør og olje til steking i panne eller på brød etter regel (ADR 0184 pkt. 13)", () => {

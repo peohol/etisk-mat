@@ -358,6 +358,11 @@ export function numbersWithoutBasis(
 
 const readNumber = (text: string): number => readLeadingNumber(text)?.value ?? Number.NaN;
 
+/** Oppgir teksten en vekt («4 sprigs (5 g)»)? */
+export function statesMass(text: string): boolean {
+  return statedAmounts(normalizeQuantityText(text), "g").length > 0;
+}
+
 /** Oppgir teksten en vekt eller et volum («1 pack (10 oz)»)? */
 export function statesMassOrVolume(text: string): boolean {
   const normalized = normalizeQuantityText(text);

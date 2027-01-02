@@ -112,6 +112,8 @@ describe("unresolvedWeightLines (#582)", () => {
         ingredient("pepper", "Pepper", { category: "krydder_urter", densityGramPerMl: 0.6 }),
         ingredient("kanel", "Kanel", { category: "krydder_urter" }),
         ingredient("basilikum", "Basilikum", { category: "krydder_urter" }),
+        ingredient("timian", "Timian", { category: "krydder_urter" }),
+        ingredient("safran", "Safran", { category: "krydder_urter" }),
       ].map((item) => [item.id, item] as const),
     );
     const line = (ingredientId: string, countedUnit: string, source: string) => ({
@@ -125,6 +127,8 @@ describe("unresolvedWeightLines (#582)", () => {
       line("pepper", "pepperkorn", "4 peppercorns"),
       line("kanel", "bit", "1-inch piece cinnamon stick"),
       line("basilikum", "blad", "8–12 fresh basil leaves"),
+      line("timian", "kvist", "4 sprigs of fresh thyme"),
+      line("safran", "tråd", "8 saffron threads"),
       { ...ONE_TEASPOON, ingredientId: "pepper", displayQuantity: 0.5, canonicalQuantity: 2.5 },
     ];
     const context = { recipesById: new Map(), ingredientsById: spices };
@@ -137,11 +141,14 @@ describe("unresolvedWeightLines (#582)", () => {
       ["pepper", "whole_spice"],
       ["kanel", "whole_spice"],
       ["basilikum", "herb_leaves"],
+      ["timian", "herb_sprigs"],
+      ["safran", "spice_threads"],
     ]);
     // Leseren får vite at urtene ikke er regnet med (#957).
     expect(missingMassCaveats(resolveRecipeMassLines(recipe("r", lines), spices), spices)).toEqual([
       "Hele krydder som tas ut før servering, er ikke med i skåren: Pepper, Kanel.",
       "Urter oppgitt i blader er ikke med i skåren: Basilikum.",
+      "Krydder oppgitt i kvister eller tråder er ikke med i skåren: Timian, Safran.",
     ]);
     // ½ ts = 2,5 ml · 0,6 g/ml
     expect(resolveRecipeMassLines(recipe("r", lines), spices).totalResolvedMassGrams).toBeCloseTo(
