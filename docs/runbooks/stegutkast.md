@@ -25,6 +25,8 @@ Agentens fulle instruks står i `packages/prompts/src/guidedStepGeneration.ts`, 
   ikke utstyrslister. Tider og temperaturer må stå i kilden. Summen av tider som følger etter hverandre i kilden, er
   lov når setningen sier det: «Gryten trenger 18–22 minutter til sammen». Appen teller bollene: skriv «en bolle», «en annen
   bolle» og «en egen bolle», så viser utstyrsoversikten «3 boller».
+  Skal bare en merknad rettes, kopier teksten ordrett fra `structuredSteps`, uten de to «Finn frem»-stegene.
+  Det er stegene leserne ser. Feltet `steps` i oppskriften kan være en eldre og kortere versjon.
 - **`lines`** (valgfri): retter hvordan en linje omtales, med `form`, `condition`, `note` og `optional`. Utelatte felt er
   uendret, og `null` fjerner feltet. `position` (fra 0) trengs bare når ingrediensen står på flere linjer. Merket «anslått
   mengde» og andre forklaringer på regnestykket blir stående uansett.
