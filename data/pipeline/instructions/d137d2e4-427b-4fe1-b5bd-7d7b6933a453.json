@@ -7,13 +7,6 @@
       "instruction": "Kilden sier «½ cup prepared salsa», altså ferdigkjøpt salsa. Vår egen salsaoppskrift er en annen vare med ferske råvarer. Salsa som ingrediens har egne tall, og pastaen med svarte bønner bruker den på samme måte. Kontroll: Kilden sier «prepared salsa», altså ferdigkjøpt. Ingrediensen salsa passer bedre enn vår egen oppskrift med ferske råvarer.",
       "context": "Sammensatt rett som ingrediens (linje 4)",
       "recordedAt": "2027-01-02T00:08:08.277+00:00"
-    },
-    {
-      "issueId": "issue-d137d2e4-427b-4fe1-b5bd-7d7b6933a453-unreviewed_portions",
-      "action": "set_portions",
-      "instruction": "Kilden sier 4 porsjoner. 335 g rå vare per person er nær en vanlig suppeporsjon (350 g), og 381 kcal. Med 80 g brød (ca. 200 kcal) blir det ca. 580 kcal, en vanlig middag. Suppen har bare ca. 30 g salsa per person som grønnsak, så en hel porsjon anbefales. Spinat kan røres rett i suppen; brokkoli og agurk passer også til krydret kokossuppe. Kilden foreslår bare yoghurt og vårløk til pynt. Kontroll: Samme som min egen vurdering på forhånd: kildens 4 porsjoner, brød må til, spinat anbefales. 335 g og 381 kcal per person er en vanlig suppeporsjon. Salsaen gir bare ca. 30 g grønnsaker, så en hel porsjon er riktig. Kilden nevner bare yoghurt og vårløk til pynt.",
-      "context": "Porsjonen er ikke vurdert",
-      "recordedAt": "2027-01-02T00:57:13.42+00:00"
     }
   ]
 }

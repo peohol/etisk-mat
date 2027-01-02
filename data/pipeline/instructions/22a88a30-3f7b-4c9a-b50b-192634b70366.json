@@ -2,11 +2,11 @@
   "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
   "instructions": [
     {
-      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line6",
-      "action": "set_quantity",
-      "instruction": "Laksen vendes i mel før den brunes, og kilden oppgir ingen mengde mel. Regel 0bff400d: bare det som fester seg, regnes med. 4,5 % av 672 g laks er 30 g. Kontroll: Kilden sier bare «Flour», og steget vender hele laksen i mel på alle sider før bruning. Melet brukes ikke i sausen. 672 g × 4,5 % = 30,2 g, altså 30 g etter regel 0bff400d.",
-      "context": "Uklar/uspesifisert mengde (linje 7)",
-      "recordedAt": "2027-01-02T00:57:01.576+00:00"
+      "issueId": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Som forrige forslag, men med spinat som standard og brokkoli som alternativ. Brokkoli er alt standard på 4 av 17 retter med grønnsaker og ville blitt 5 av 18, over en fjerdedel (del 2 i hele-maltider.md). Spinat blir 4 av 18. Kilden har fire fileter og ingen porsjoner; 4 er alt godkjent. 168 g rå laks og 513 kcal per person uten tilbehør, og under 800 kcal med poteter og spinat. Retten har verken mettende tilbehør eller grønnsaker av betydning. Kontroll: Samme som min egen vurdering på forhånd: 4 porsjoner (én filet hver), poteter må til, spinat anbefales. Spinat blir standard på 4 av 18 retter, under en fjerdedel. 513 kcal uten tilbehør, og under 800 med.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-02T01:49:33.245+00:00"
     }
   ]
 }

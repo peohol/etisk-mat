@@ -929,394 +929,6 @@
   "adminEvidence": [],
   "reviewable": [
     {
-      "candidateId": "bcfdd02f-2c79-4e9b-a481-c13fa62cb56e",
-      "recipe": {
-        "id": "recipe-kikertomelett-med-gurkemeie",
-        "title": "Kikertomelett med gurkemeie",
-        "slug": "kikertomelett-med-gurkemeie",
-        "description": "Stekt omelett uten egg, laget av kikertmel og soyamelk med gurkemeie og paprikapulver.",
-        "servings": 1,
-        "portions": {
-          "source": {
-            "text": "Servings = 1",
-            "servings": 1
-          }
-        },
-        "totalTimeMinutes": 5,
-        "ingredients": [
-          {
-            "ingredientId": "ing-mvt-kikertmel",
-            "displayQuantity": 237,
-            "displayUnit": "ml",
-            "canonicalQuantity": 237,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 cup chickpea flour"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-bakepulver",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 teaspoon baking powder"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "unspecifiedQuantity": true,
-            "unspecifiedAccepted": true,
-            "note": "etter smak",
-            "optional": false,
-            "sourceLines": [
-              "Salt"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-gurkemeie",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "form": "malt",
-            "sourceLines": [
-              "1 teaspoon ground turmeric"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-paprikapulver",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 teaspoon paprika"
-            ]
-          },
-          {
-            "ingredientId": "ing-soyamelk",
-            "displayQuantity": 237,
-            "displayUnit": "ml",
-            "canonicalQuantity": 237,
-            "canonicalUnit": "ml",
-            "note": "eller vann",
-            "optional": false,
-            "sourceLines": [
-              "1 cup soy milk or water"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 tablespoon olive oil"
-            ]
-          }
-        ],
-        "equipment": [
-          "bolle",
-          "målebeger",
-          "måleskjeer",
-          "visp",
-          "stekepanne",
-          "stekespade"
-        ],
-        "preparationSteps": [
-          "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
-          "Rør inn soyamelken litt etter litt, til røren er jevn."
-        ],
-        "cookingSteps": [
-          "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
-          "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
-          "Stek den andre siden i omtrent 30 sekunder, og server."
-        ],
-        "steps": [
-          "Bland kikertmel, bakepulver, salt, gurkemeie og paprikapulver i en bolle.",
-          "Rør inn soyamelken litt etter litt, til røren er jevn.",
-          "Varm en stekepanne på middels varme. Ha i olivenoljen, fordel den utover og la den bli litt varm.",
-          "Hell røren i pannen, og stek til det kommer bobler i midten. Snu omeletten forsiktig med en stekespade.",
-          "Stek den andre siden i omtrent 30 sekunder, og server."
-        ],
-        "structuredSteps": [
-          {
-            "id": "gather-ingredients",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem ingrediensene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 237,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 237,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "gather-equipment",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret.",
-            "ingredientRefs": [],
-            "equipment": [
-              "bolle",
-              "målebeger",
-              "måleskjeer",
-              "visp",
-              "stekepanne",
-              "stekespade"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "torr",
-            "order": 2,
-            "kind": "combine",
-            "text": "Bland kikertmelet, bakepulveret, gurkemeien, paprikapulveret og litt salt i en bolle.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 2
-              }
-            ],
-            "equipment": [
-              "bolle",
-              "målebeger",
-              "måleskjeer",
-              "visp"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 4
-              },
-              "unattended": false,
-              "flexible": true
-            }
-          },
-          {
-            "id": "rore",
-            "order": 3,
-            "kind": "combine",
-            "text": "Rør inn soyamelken litt etter litt, til røren er jevn.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 5
-              }
-            ],
-            "equipment": [
-              "bolle",
-              "målebeger",
-              "visp"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "torr"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 3
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "varm",
-            "order": 4,
-            "kind": "cook",
-            "text": "Ha olivenoljen i en stekepanne på middels varme. Fordel den utover bunnen, og la den bli litt varm.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 6
-              }
-            ],
-            "equipment": [
-              "stekepanne",
-              "måleskjeer"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "rore"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 3
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "stek",
-            "order": 5,
-            "kind": "cook",
-            "text": "Hell røren i pannen, og stek omeletten til det kommer bobler i midten.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              }
-            ],
-            "equipment": [
-              "stekepanne"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "varm"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 5
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "snu",
-            "order": 6,
-            "kind": "cook",
-            "text": "Snu omeletten forsiktig med en stekespade. Stek den andre siden i omtrent 30 sekunder, og server.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "stekepanne",
-              "stekespade"
-            ],
-            "timer": {
-              "durationSeconds": 30,
-              "label": "Omelett, omtrent 30 sekunder",
-              "optional": false
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "stek"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 1,
-                "high": 2
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          }
-        ],
-        "source": {
-          "id": "srcmeta-kikertomelett-med-gurkemeie",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Chickpea Omelette",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Omelette",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2027-01-01T22:29:37.990Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [
-          "vegansk"
-        ],
-        "categories": {
-          "meals": [
-            "frokost",
-            "lunsj"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": []
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2027-01-01T22:32:14.006Z",
-        "updatedAt": "2027-01-02T01:20:33.345Z"
-      }
-    },
-    {
       "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
       "recipe": {
         "id": "recipe-kylling-med-safranris-paprika-og-erter",
@@ -1370,8 +982,11 @@
           },
           {
             "ingredientId": "ing-mvt-olivenolje",
-            "unspecifiedQuantity": true,
-            "note": "til steking, så det så vidt dekker bunnen av pannen",
+            "displayQuantity": 64,
+            "displayUnit": "g",
+            "canonicalQuantity": 64,
+            "canonicalUnit": "g",
+            "note": "anslått mengde; til steking, så det så vidt dekker bunnen av pannen",
             "optional": false,
             "sourceLines": [
               "Olive oil"
@@ -2058,612 +1673,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2027-01-01T22:32:13.988Z",
-        "updatedAt": "2027-01-02T01:20:35.361Z"
-      }
-    },
-    {
-      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
-      "recipe": {
-        "id": "recipe-laks-trukket-i-rodvin-og-tomat",
-        "title": "Laks trukket i rødvin og tomat",
-        "slug": "laks-trukket-i-rodvin-og-tomat",
-        "description": "Laksefileter brunet i panne og trukket ferdig i rødvin med tomatpuré, kapers og hvitløk.",
-        "servings": 4,
-        "servingsNotInSource": true,
-        "servingsEstimateApproved": true,
-        "portions": {
-          "source": {}
-        },
-        "ingredients": [
-          {
-            "ingredientId": "ing-laks",
-            "displayQuantity": 4,
-            "displayUnit": "stk",
-            "canonicalQuantity": 672,
-            "canonicalUnit": "g",
-            "countedUnit": "filet",
-            "note": "uten pinnebein, med skinn",
-            "optional": false,
-            "sourceLines": [
-              "4 ea. (24 ounces) salmon filets, pin bones removed"
-            ],
-            "edibleWeight": {
-              "fraction": 1
-            }
-          },
-          {
-            "ingredientId": "ing-rodvin",
-            "displayQuantity": 178,
-            "displayUnit": "ml",
-            "canonicalQuantity": 178,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "¾ cup red wine"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-tomatpure",
-            "displayQuantity": 59,
-            "displayUnit": "ml",
-            "canonicalQuantity": 59,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "¼ cup tomato paste"
-            ]
-          },
-          {
-            "ingredientId": "ing-kapers",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "form": "finhakket",
-            "sourceLines": [
-              "1 tbsp capers, finely chopped"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "unspecifiedQuantity": true,
-            "unspecifiedAccepted": true,
-            "note": "etter smak, til å krydre laksen med",
-            "optional": false,
-            "sourceLines": [
-              "Salt"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-pepper",
-            "unspecifiedQuantity": true,
-            "unspecifiedAccepted": true,
-            "note": "etter smak, til å krydre laksen med",
-            "optional": false,
-            "form": "nykvernet",
-            "sourceLines": [
-              "Freshly-ground black pepper"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hvetemel",
-            "displayQuantity": 30,
-            "displayUnit": "g",
-            "canonicalQuantity": 30,
-            "canonicalUnit": "g",
-            "note": "anslått mengde; til å vende laksen i",
-            "optional": false,
-            "sourceLines": [
-              "Flour"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "displayQuantity": 2,
-            "displayUnit": "ss",
-            "canonicalQuantity": 30,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "2 tbsp olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hvitlok",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "form": "finhakket",
-            "sourceLines": [
-              "1 tbsp minced garlic"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-rosmarin",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "condition": "fersk",
-            "sourceLines": [
-              "1 tsp fresh rosemary"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-timian",
-            "displayQuantity": 2,
-            "displayUnit": "ts",
-            "canonicalQuantity": 10,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "condition": "fersk",
-            "sourceLines": [
-              "2 tsp fresh thyme"
-            ]
-          },
-          {
-            "ingredientId": "ing-sitronpepper",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 tbsp lemon pepper"
-            ]
-          }
-        ],
-        "equipment": [
-          "kniv",
-          "skjærefjøl",
-          "bolle",
-          "målebeger",
-          "måleskjeer",
-          "skje",
-          "liten skål",
-          "fat",
-          "tallerken",
-          "stor stekepanne",
-          "sleiv",
-          "steketermometer",
-          "stekepanne med slippbelegg",
-          "stekespade",
-          "gaffel"
-        ],
-        "preparationSteps": [
-          "Finhakk hvitløken og kapersen. Rør kapersen sammen med rødvinen og tomatpureen.",
-          "Gni laksen med 1 ss av olivenoljen. Trykk salt, pepper, rosmarin, timian og sitronpepper inn i laksen, og vend den i hvetemel på alle sider."
-        ],
-        "cookingSteps": [
-          "Varm resten av olivenoljen på middels høy varme i en stekepanne som er stor nok til all laksen. Stek hvitløken til den er gyllen.",
-          "Hell rødvinsblandingen over hvitløken. Skru ned varmen til sausen holder 63 °C, og hold den der.",
-          "Varm en stekepanne med slippbelegg på høy varme. Legg i 2 laksefileter med skinnsiden opp, og brun dem på alle sider. Gjør det samme med resten av laksen.",
-          "Flytt laksen over i sausen, og la den trekke til den er rosa tvers igjennom og flaker seg lett. Server med en gang."
-        ],
-        "steps": [
-          "Finhakk hvitløken og kapersen. Rør kapersen sammen med rødvinen og tomatpureen.",
-          "Gni laksen med 1 ss av olivenoljen. Trykk salt, pepper, rosmarin, timian og sitronpepper inn i laksen, og vend den i hvetemel på alle sider.",
-          "Varm resten av olivenoljen på middels høy varme i en stekepanne som er stor nok til all laksen. Stek hvitløken til den er gyllen.",
-          "Hell rødvinsblandingen over hvitløken. Skru ned varmen til sausen holder 63 °C, og hold den der.",
-          "Varm en stekepanne med slippbelegg på høy varme. Legg i 2 laksefileter med skinnsiden opp, og brun dem på alle sider. Gjør det samme med resten av laksen.",
-          "Flytt laksen over i sausen, og la den trekke til den er rosa tvers igjennom og flaker seg lett. Server med en gang."
-        ],
-        "structuredSteps": [
-          {
-            "id": "gather-ingredients",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem ingrediensene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 4,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 178,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 59,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              },
-              {
-                "recipeIngredientPosition": 6
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "displayQuantity": 2,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 8,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 9,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 10,
-                "displayQuantity": 2,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 11,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "gather-equipment",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret.",
-            "ingredientRefs": [],
-            "equipment": [
-              "kniv",
-              "skjærefjøl",
-              "bolle",
-              "målebeger",
-              "måleskjeer",
-              "skje",
-              "liten skål",
-              "fat",
-              "tallerken",
-              "stor stekepanne",
-              "sleiv",
-              "steketermometer",
-              "stekepanne med slippbelegg",
-              "stekespade",
-              "gaffel"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "saus",
-            "order": 2,
-            "kind": "combine",
-            "text": "Finhakk kapersen, og rør den sammen med rødvinen og tomatpureen i en bolle.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 2
-              }
-            ],
-            "equipment": [
-              "kniv",
-              "skjærefjøl",
-              "bolle",
-              "målebeger",
-              "måleskjeer",
-              "skje"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 3,
-                "high": 5
-              },
-              "unattended": false,
-              "flexible": true
-            }
-          },
-          {
-            "id": "hvitlok",
-            "order": 3,
-            "kind": "prep",
-            "text": "Finhakk hvitløken, og ha den i en liten skål.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 8
-              }
-            ],
-            "equipment": [
-              "kniv",
-              "skjærefjøl",
-              "liten skål"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 3,
-                "high": 6
-              },
-              "unattended": false,
-              "flexible": true
-            }
-          },
-          {
-            "id": "krydder",
-            "order": 4,
-            "kind": "prep",
-            "text": "Bland rosmarinen, timianen, sitronpepperet, salt og pepper på et fat. Ha hvetemel på en tallerken.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 9
-              },
-              {
-                "recipeIngredientPosition": 10
-              },
-              {
-                "recipeIngredientPosition": 11
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              },
-              {
-                "recipeIngredientPosition": 6
-              }
-            ],
-            "equipment": [
-              "fat",
-              "tallerken",
-              "måleskjeer"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "flow": {
-              "activeMinutes": {
-                "low": 2,
-                "high": 4
-              },
-              "unattended": false,
-              "flexible": true
-            }
-          },
-          {
-            "id": "laks",
-            "order": 5,
-            "kind": "prep",
-            "text": "Gni laksen med 1 ss av olivenoljen, og trykk krydderet inn i fisken. Vend den i hvetemelet på alle sider, og legg den tilbake på fatet. Vask hendene.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 9
-              },
-              {
-                "recipeIngredientPosition": 10
-              },
-              {
-                "recipeIngredientPosition": 11
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              },
-              {
-                "recipeIngredientPosition": 6
-              }
-            ],
-            "equipment": [
-              "fat",
-              "tallerken",
-              "måleskjeer"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "krydder"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 5,
-                "high": 8
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "stek-hvitlok",
-            "order": 6,
-            "kind": "cook",
-            "text": "Varm resten av olivenoljen på middels høy varme i en stekepanne som er stor nok til all laksen. Stek hvitløken til den er gyllen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 7,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 8
-              }
-            ],
-            "equipment": [
-              "stor stekepanne",
-              "sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "hvitlok",
-              "saus",
-              "laks"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 3,
-                "high": 5
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "hold-saus",
-            "order": 7,
-            "kind": "cook",
-            "text": "Hell rødvinsblandingen over hvitløken, og skru ned varmen. Hold sausen på 63 °C. Mål med et steketermometer.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 8
-              }
-            ],
-            "equipment": [
-              "stor stekepanne",
-              "steketermometer",
-              "sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "stek-hvitlok",
-              "saus"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 4,
-                "high": 7
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "brun",
-            "order": 8,
-            "kind": "cook",
-            "text": "Varm en stekepanne med slippbelegg på høy varme. Legg i halvparten av laksen med skinnsiden opp, og brun den på alle sider. Gjør det samme med resten.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "stekepanne med slippbelegg",
-              "stekespade"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "laks",
-              "hold-saus"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 8,
-                "high": 14
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          },
-          {
-            "id": "trekk",
-            "order": 9,
-            "kind": "cook",
-            "text": "Legg all laksen i sausen, og la den trekke til den er rosa tvers igjennom og flaker seg lett. Server med en gang.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "stor stekepanne",
-              "stekespade",
-              "gaffel"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "brun",
-              "hold-saus"
-            ],
-            "flow": {
-              "activeMinutes": {
-                "low": 4,
-                "high": 10
-              },
-              "unattended": false,
-              "flexible": false
-            }
-          }
-        ],
-        "source": {
-          "id": "srcmeta-laks-trukket-i-rodvin-og-tomat",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Italian Poached Salmon",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Italian_Poached_Salmon",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2027-01-01T21:27:58.415Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "categories": {
-          "meals": [
-            "middag"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": []
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2027-01-01T21:31:04.518Z",
-        "updatedAt": "2027-01-02T01:20:33.224Z"
+        "updatedAt": "2027-01-02T02:20:04.848Z"
       }
     },
     {
@@ -5187,6 +4197,7 @@
     "ing-kajennepepper",
     "ing-kalkunkjottdeig",
     "ing-kalvekjott",
+    "ing-kapers",
     "ing-kjernemelk",
     "ing-kokosflak",
     "ing-kokosmelk",
@@ -5246,6 +4257,7 @@
     "ing-mvt-kidneybonner",
     "ing-mvt-kidneybonner-rode",
     "ing-mvt-kikerter",
+    "ing-mvt-kikertmel",
     "ing-mvt-koriander",
     "ing-mvt-korianderfro",
     "ing-mvt-kremflote",
@@ -5283,6 +4295,7 @@
     "ing-mvt-rapsolje",
     "ing-mvt-rode-linser",
     "ing-mvt-rosiner",
+    "ing-mvt-rosmarin",
     "ing-mvt-safran",
     "ing-mvt-salt",
     "ing-mvt-sesamolje",
@@ -5310,13 +4323,16 @@
     "ing-pasta",
     "ing-pico-de-gallo",
     "ing-rodlok",
+    "ing-rodvin",
     "ing-rokt-laks",
     "ing-rokt-paprikapulver",
     "ing-rokt-svinenakke",
     "ing-salat",
     "ing-salsa",
     "ing-sherry",
+    "ing-sitronpepper",
     "ing-smelteost",
+    "ing-soyamelk",
     "ing-spinat",
     "ing-sterk-chilisaus",
     "ing-sukkerkulor",
@@ -5336,22 +4352,16 @@
     "ing-hamburgerbrod",
     "ing-hermetiske-erter",
     "ing-hvitlokssalt",
-    "ing-kapers",
     "ing-kjottdeig",
     "ing-kokt-ris",
     "ing-kveite",
     "ing-kylling",
     "ing-kyllingkraft",
-    "ing-laks",
-    "ing-mvt-bakepulver",
     "ing-mvt-egg",
     "ing-mvt-gulrot",
-    "ing-mvt-gurkemeie",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-honning",
-    "ing-mvt-hvetemel",
     "ing-mvt-hvitlok",
-    "ing-mvt-kikertmel",
     "ing-mvt-kokebanan",
     "ing-mvt-koriander",
     "ing-mvt-lok",
@@ -5365,7 +4375,6 @@
     "ing-mvt-pepper",
     "ing-mvt-rodvinseddik",
     "ing-mvt-rosiner",
-    "ing-mvt-rosmarin",
     "ing-mvt-safran",
     "ing-mvt-salt",
     "ing-mvt-sitron",
@@ -5375,16 +4384,12 @@
     "ing-mvt-stangselleri",
     "ing-mvt-svarte-bonner",
     "ing-mvt-timian",
-    "ing-mvt-tomatpure",
     "ing-mvt-torket-persille",
     "ing-mvt-vann",
     "ing-mvt-varlok",
     "ing-mvt-worcestersaus",
     "ing-riseddik",
-    "ing-rodvin",
     "ing-sesamfro",
-    "ing-sitronpepper",
-    "ing-soyamelk",
     "ing-tomatsaus",
     "ing-torket-lok"
   ],
@@ -6881,7 +5886,35 @@
       "source": {
         "text": "Servings = 1",
         "servings": 1
-      }
+      },
+      "review": {
+        "servings": 1,
+        "reason": "Én person får hele omeletten, som i kilden. Den er en mettende lunsj eller en stor frokost. Tomat ved siden av gir litt grønt.",
+        "certainty": "middels",
+        "cookedGrams": {
+          "low": 290,
+          "high": 340,
+          "basis": "Røren og oljen veier ca. 350 g. Litt væske damper bort i pannen."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [
+        "frokost",
+        "lunsj"
+      ],
+      "servedWith": [
+        {
+          "side": "tomat",
+          "inSource": false,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "agurk",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        }
+      ]
     },
     "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus": {
       "source": {
@@ -7001,7 +6034,52 @@
       "source": {}
     },
     "recipe-laks-trukket-i-rodvin-og-tomat": {
-      "source": {}
+      "source": {},
+      "review": {
+        "servings": 4,
+        "reason": "Fire personer får én laksefilet hver. Poteter ved siden av gjør retten til en middag, og spinat gir nok grønnsaker.",
+        "certainty": "høy",
+        "weighedAs": [
+          "stekt_kjott"
+        ],
+        "cookedGrams": {
+          "low": 750,
+          "high": 900,
+          "basis": "672 g rå laks mister ca. 15 %, og det meste av sausen på ca. 300 g følger med. Litt damper bort."
+        },
+        "reference": "portion-reference@1.0.0"
+      },
+      "completeFor": [],
+      "servedWith": [
+        {
+          "side": "poteter",
+          "inSource": false,
+          "purpose": "servering"
+        },
+        {
+          "side": "ris",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "pasta",
+          "inSource": false,
+          "purpose": "servering",
+          "alternative": true
+        },
+        {
+          "side": "spinat",
+          "inSource": false,
+          "purpose": "ernaering"
+        },
+        {
+          "side": "brokkoli",
+          "inSource": false,
+          "purpose": "ernaering",
+          "alternative": true
+        }
+      ]
     },
     "recipe-lasagne-etisk-mat": {
       "source": {

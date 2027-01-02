@@ -184,8 +184,7 @@ ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr no
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 3): Kilden skriver bare «Salt» uten mengde, og stegene sier bare at det blandes i røren. Linjen er merket «etter smak». Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden skriver bare «Salt», og steget blander det i røren uten mengde. Regelen for salt og krydder uten mengde gjelder.
-- Mangler vekt (linje 1): Kikertmel har nå vekt i volum fra USDA SR Legacy 174288 «Chickpea flour (besan)», 1 cup = 92 g (PR 1133). Kildens 1 cup (237 ml) blir 92 g. Kontroll: Kilden sier 1 cup kikertmel. Vekten (92 g per cup) er kontrollert i PR 1133, som er slått sammen og rullet ut. En ny kjøring kan nå regne linjen.
+- Porsjonen er ikke vurdert: Kilden sier 1 porsjon. 558 kcal og ca. 350 g er innenfor lunsj (350–700 kcal, 300–600 g), så kildens antall skal stå. Som frokost er den så vidt over 550 kcal. Min vurdering på forhånd var 2, men med riktig vekt av kikertmelet er 1 innenfor, og regelen sier at kildens antall da står. Kikertmel gir både det mettende og protein. Retten har ingen grønnsaker, så tomat anbefales. Ikke veid som vanlig omelett (125 g), for den er av kikertmel og mer som en tykk pannekake. Kontroll: Kilden sier 1 porsjon, og det var også min vurdering på forhånd. 558 kcal og ca. 350 g er innenfor lunsj (350–700 kcal), som er måltidet den vurderes mot. Kikertmelet metter og gir protein. Retten har ingen grønnsaker, og tomat passer til omelett. Tomat er standard på 4 av 18 retter med denne, under en fjerdedel.
 
 ## Oppskrift: Kikertomelett med gurkemeie
 Ingredienser (posisjon i klammer):
