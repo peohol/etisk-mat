@@ -1,0 +1,95 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-mvt-rode-linser",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rode-linser",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-rapsolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rapsolje",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kilden sier bare olje. Rapsolje er en vanlig, nøytral olje i Norge og brukes for slike linjer i de andre oppskriftene."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-ingefaer",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-ingefaer",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-sennepsfro",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-sennepsfro",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-spisskummen",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-spisskummen",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Ferske tomater, samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-chili",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chili",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Kilden sier grønn chili uten sort, så den generelle chilipepperen passer."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-gurkemeie",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gurkemeie",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-kajennepepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kajennepepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    }
+  ]
+}

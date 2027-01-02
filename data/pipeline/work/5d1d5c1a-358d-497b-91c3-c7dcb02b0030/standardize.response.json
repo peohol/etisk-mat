@@ -1,0 +1,197 @@
+{
+  "id": "recipe-tadka-dal-med-rode-linser-og-tomat",
+  "title": "Tadka dal med røde linser og tomat",
+  "slug": "tadka-dal-med-rode-linser-og-tomat",
+  "description": "Myke røde linser med løk, hvitløk, tomat og krydder som er stekt i olje.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-rode-linser",
+      "displayQuantity": 120,
+      "displayUnit": "ml",
+      "canonicalQuantity": 120,
+      "canonicalUnit": "ml",
+      "condition": "tørket",
+      "section": "Dal",
+      "sourceLines": [
+        "120 ml røde linser, tørket"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-vann",
+      "displayQuantity": 474,
+      "displayUnit": "ml",
+      "canonicalQuantity": 474,
+      "canonicalUnit": "ml",
+      "section": "Dal",
+      "sourceLines": [
+        "2 cups water"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rapsolje",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "2–3 tablespoon cooking oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "3–4 tablespoon finely diced onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "finhakket",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "2 cloves garlic, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-ingefaer",
+      "displayQuantity": 3,
+      "displayUnit": "g",
+      "canonicalQuantity": 3,
+      "canonicalUnit": "g",
+      "form": "finhakket",
+      "note": "en bit på ca. 1 cm",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "3 g fersk ingefær, finhakket, en bit på ca. 1 cm"
+      ]
+    },
+    {
+      "ingredientId": "ing-sennepsfro",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "¼ teaspoon mustard seed"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-spisskummen",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "0,25 ts spisskummen, malt"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomat",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "i båter",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "1–2 tomatoes, cut into eighths"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "splittet på langs",
+      "note": "grønn",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "1–2 green chillies, slit lengthwise"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gurkemeie",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "¼ teaspoon turmeric powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-kajennepepper",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "0,25 ts kajennepepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "en klype, etter smak",
+      "section": "Stekt krydder og grønnsaker",
+      "sourceLines": [
+        "1 pinch of salt (to taste)"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skyll linsene i en sil, og la dem renne av."
+  ],
+  "cookingSteps": [
+    "Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt.",
+    "Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.",
+    "Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.",
+    "Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.",
+    "Ha i løken og chiliene, og stek til løken er blank.",
+    "Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.",
+    "Ha i tomatene, og stek i 2–3 minutter.",
+    "Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.",
+    "Smak til med salt, og server med ris."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett",
+      "tilbehor"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [
+    "indisk"
+  ],
+  "steps": [
+    "Skyll linsene i en sil, og la dem renne av.",
+    "Ha linsene og vannet i en kjele, og kok opp. La linsene småkoke uten lokk i 20–30 minutter, til de er helt myke. Rør av og til, og spe med litt vann hvis det blir tørt.",
+    "Finhakk løken mens linsene koker. Finhakk hvitløken og ingefæren, og ha dem i en liten bolle. Del tomatene i åtte båter hver, og splitt chiliene på langs. Vask hendene godt etterpå, og ikke ta deg i øynene.",
+    "Bland gurkemeien, kajennepepperen og spisskummenen i en annen liten bolle.",
+    "Varm oljen i en stor stekepanne på middels varme når linsene er myke. Ha i sennepsfrøene, og hold litt avstand, for de spretter.",
+    "Ha i løken og chiliene, og stek til løken er blank.",
+    "Skru ned til lav varme. Ha i hvitløken og ingefæren, og stek til hvitløken er litt mørkere. Den skal ikke bli brun. Rør inn krydderblandingen.",
+    "Ha i tomatene, og stek i 2–3 minutter.",
+    "Rør inn linsene, og la alt småkoke i 5–10 minutter, til tomatene er myke. Rør av og til.",
+    "Smak til med salt, og server med ris."
+  ]
+}

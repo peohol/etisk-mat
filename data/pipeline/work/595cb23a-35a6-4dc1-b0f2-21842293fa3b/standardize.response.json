@@ -1,0 +1,184 @@
+{
+  "id": "recipe-gronnsaksuppe-med-kal-og-rodbeter",
+  "title": "Grønnsaksuppe med kål og rødbeter",
+  "slug": "gronnsaksuppe-med-kal-og-rodbeter",
+  "description": "Mettende suppe med kål, poteter, rødbeter og litt fløte på toppen.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "revet",
+      "sourceLines": [
+        "1 onion, grated"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rapsolje",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "note": "eller margarin",
+      "sourceLines": [
+        "3 tablespoons oil or margarine"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "sourceLines": [
+        "2 carrots, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-stangselleri",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "countedUnit": "stilk",
+      "form": "finhakket",
+      "sourceLines": [
+        "3 celery stalks, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvetemel",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tablespoon flour"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomatpure",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 ss tomatpuré"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronnsakskraft",
+      "displayQuantity": 1200,
+      "displayUnit": "ml",
+      "canonicalQuantity": 1200,
+      "canonicalUnit": "ml",
+      "note": "eller vann og grønnsaksbuljong",
+      "sourceLines": [
+        "1200 ml grønnsakskraft, eller vann og grønnsaksbuljong"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hodekal",
+      "displayQuantity": 454,
+      "displayUnit": "g",
+      "canonicalQuantity": 454,
+      "canonicalUnit": "g",
+      "form": "finhakket",
+      "sourceLines": [
+        "1 pound cabbage, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-rodvinseddik",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "eller hvitvinseddik",
+      "sourceLines": [
+        "2 ss rødvinseddik, eller hvitvinseddik"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-potet",
+      "displayQuantity": 454,
+      "displayUnit": "g",
+      "canonicalQuantity": 454,
+      "canonicalUnit": "g",
+      "form": "i terninger",
+      "sourceLines": [
+        "1 pound potatoes, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-rodbete",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "i terninger",
+      "sourceLines": [
+        "2 beet roots, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-kremflote",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "4 tablespoons cream"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skrell løken, gulrøttene, potetene og rødbetene.",
+    "Riv løken på et rivjern. Finhakk gulrøttene og stangsellerien. Ha alt i en bolle.",
+    "Finhakk kålen. Skjær potetene og rødbetene i terninger på omtrent 1 cm. Ha alt i en stor bolle."
+  ],
+  "cookingSteps": [
+    "Varm oljen i en stor kjele på middels varme. Stek løken, gulrøttene og stangsellerien i noen minutter, til de begynner å bli myke. Rør ofte.",
+    "Rør inn melet og tomatpureen. Spe med litt av kraften, og rør til det er glatt.",
+    "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
+    "Rør inn eddiken. Smak til med salt og pepper.",
+    "Øs suppen i skåler, fordel fløten på toppen, og server med brød."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "suppe"
+    ]
+  },
+  "tags": [
+    "albansk"
+  ],
+  "steps": [
+    "Skrell løken, gulrøttene, potetene og rødbetene.",
+    "Riv løken på et rivjern. Finhakk gulrøttene og stangsellerien. Ha alt i en bolle.",
+    "Finhakk kålen. Skjær potetene og rødbetene i terninger på omtrent 1 cm. Ha alt i en stor bolle.",
+    "Varm oljen i en stor kjele på middels varme. Stek løken, gulrøttene og stangsellerien i noen minutter, til de begynner å bli myke. Rør ofte.",
+    "Rør inn melet og tomatpureen. Spe med litt av kraften, og rør til det er glatt.",
+    "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
+    "Rør inn eddiken. Smak til med salt og pepper.",
+    "Øs suppen i skåler, fordel fløten på toppen, og server med brød."
+  ]
+}

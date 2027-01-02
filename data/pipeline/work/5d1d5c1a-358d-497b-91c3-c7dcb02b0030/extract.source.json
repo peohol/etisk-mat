@@ -1,0 +1,63 @@
+{
+  "title": "Cookbook:Tadka Dhal (Spiced Lentil Curry) II",
+  "language": "en",
+  "ingredientLines": [
+    "½ cup moong dhal, washed",
+    "2 cups water",
+    "2–3 tablespoon cooking oil",
+    "3–4 tablespoon finely diced onion",
+    "2 cloves garlic, chopped",
+    "1 small sliver of ginger, chopped, or ¼ teaspoon ginger paste",
+    "4–5 curry leaves",
+    "¼ teaspoon mustard seed",
+    "¼ teaspoon cumin seed",
+    "¼ teaspoon fenugreek seed",
+    "¼ teaspoon of asafoetida (optional)",
+    "1–2 tomatoes, cut into eighths",
+    "1–2 green chillies, slit lengthwise",
+    "¼ teaspoon turmeric powder",
+    "¼ teaspoon red chilli (hot pepper) powder",
+    "1 pinch of salt (to taste)"
+  ],
+  "ingredientSections": [
+    {
+      "name": "Dhal",
+      "lines": [
+        "½ cup moong dhal, washed",
+        "2 cups water"
+      ]
+    },
+    {
+      "name": "Seasoning",
+      "lines": [
+        "2–3 tablespoon cooking oil",
+        "3–4 tablespoon finely diced onion",
+        "2 cloves garlic, chopped",
+        "1 small sliver of ginger, chopped, or ¼ teaspoon ginger paste",
+        "4–5 curry leaves",
+        "¼ teaspoon mustard seed",
+        "¼ teaspoon cumin seed",
+        "¼ teaspoon fenugreek seed",
+        "¼ teaspoon of asafoetida (optional)",
+        "1–2 tomatoes, cut into eighths",
+        "1–2 green chillies, slit lengthwise",
+        "¼ teaspoon turmeric powder",
+        "¼ teaspoon red chilli (hot pepper) powder",
+        "1 pinch of salt (to taste)"
+      ]
+    }
+  ],
+  "steps": [
+    "Set the dhal and water in an open pot on moderate heat until quite mushy, adding water if it becomes dry and stirring occasionally. This may take 30 minutes to an hour. A pressure cooker may be used to speed up this part of the process; this should take about 10–12 minutes at 5 psi.",
+    "Heat the oil in a pan. Add mustard seed, standing well back (they tend to spatter).",
+    "Add cumin seed, fenugreek, curry leaves, green chillies and onions",
+    "Wait for the onions to turn translucent. Add garlic and ginger, turn the heat low until the garlic changes to a darker shade. Avoid caramelizing the garlic. Add turmeric, red chilli and asafoetida powder.",
+    "Throw in tomatoes, and wait for 2–3 minutes, letting the tomatoes fry in the hot oil. Pour in the mushy dhal, addding salt to taste.",
+    "Simmer until the tomatoes become soft (5–10 minutes), stirring occasionally.",
+    "Serve with rice or chapatis."
+  ],
+  "servings": 2,
+  "servingsText": "Servings = 2",
+  "category": "Indian recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tadka_Dhal_(Spiced_Lentil_Curry)_II"
+}

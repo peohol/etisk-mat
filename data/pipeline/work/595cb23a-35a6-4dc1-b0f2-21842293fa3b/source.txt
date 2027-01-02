@@ -1,0 +1,51 @@
+{{Recipe summary
+| Category = Soup recipes
+| Servings = 4
+| Difficulty = 3
+}}
+
+{{recipe}}
+
+'''Potato and cabbage soup''' (Albanian: '''supë borsh me patate e lakër''') is an [[Cookbook:Cuisine of Albania|Albania]]n [[Cookbook:Soup|soup]].
+
+==Ingredients==
+* 1 [[Cookbook:Onion|onion]], [[Cookbook:Grating|grated]]
+* 3 [[Cookbook:Tablespoon|tablespoons]] [[Cookbook:Oil and Fat|oil]] or [[Cookbook:Margarine|margarine]]
+* 2 [[Cookbook:Carrot|carrot]]s, finely [[Cookbook:Chopping|chopped]]
+* 3 [[Cookbook:Celery|celery]] stalks, finely chopped
+* 1 tablespoon [[Cookbook:Flour|flour]]
+* 1 tablespoon [[Cookbook:Tomato|tomato]] sauce
+* 5 [[Cookbook:Cup|cups]] meat [[Cookbook:Stock|stock]]
+* 1 pound [[Cookbook:Cabbage|cabbage]], finely chopped
+* 2 tablespoons [[Cookbook:Vinegar|vinegar]]
+* 1 pound [[Cookbook:Potato|potato]]es, [[Cookbook:Dice|diced]]
+* 2 [[Cookbook:Beet|beet]] roots, diced
+* [[Cookbook:Salt|Salt]]
+* [[Cookbook:Pepper|Pepper]]
+* 4 tablespoons [[Cookbook:Cream|cream]]
+
+== Procedure ==
+# [[Cookbook:saute|Sauté]] onion lightly in oil. 
+# Add carrots and celery and continue to sauté. 
+# Add flour and continue to sauté. 
+# Add tomato sauce and a few tablespoons of stock slowly, stirring continuously. Cook over low heat until the sauce is ready. 
+# [[Cookbook:Boiling|Boil]] the remaining stock and add cabbage. 
+# Add vinegar and cook for 15 minutes, then add potatoes and beet roots and cook for another 5 minutes. 
+# Season with salt and pepper and serve hot, covered with a tablespoon of cream for each dish.
+
+==References==
+''This article contains information from [http://www.frosina.org Frosina.org] and it is used with [[Wikipedia:User:Dori/www.frosina.org permission|permission]].''
+
+[[Category:Albanian recipes]]
+[[Category:Recipes for soup]]
+[[Category:Recipes using potato]]
+[[Category:Recipes using cabbage]]
+[[Category:Recipes using beet]]
+[[Category:Recipes using carrot]]
+[[Category:Recipes using celery]]
+[[Category:Recipes using cream]]
+[[Category:Recipes using salt]]
+[[Category:Recipes using pepper]]
+[[Category:Recipes using wheat flour]]
+[[Category:Recipes using broth and stock]]
+[[Category:Recipes using margarine]]

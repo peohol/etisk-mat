@@ -1,0 +1,34 @@
+{
+  "title": "Grønnsaksuppe med kål og rødbeter",
+  "language": "en",
+  "ingredientLines": [
+    "1 onion, grated",
+    "3 tablespoons oil or margarine",
+    "2 carrots, finely chopped",
+    "3 celery stalks, finely chopped",
+    "1 tablespoon flour",
+    "1 ss tomatpuré",
+    "1200 ml grønnsakskraft, eller vann og grønnsaksbuljong",
+    "1 pound cabbage, finely chopped",
+    "2 ss rødvinseddik, eller hvitvinseddik",
+    "1 pound potatoes, diced",
+    "2 beet roots, diced",
+    "Salt",
+    "Pepper",
+    "4 tablespoons cream"
+  ],
+  "steps": [
+    "Skrell løken, gulrøttene, potetene og rødbetene.",
+    "Riv løken på et rivjern. Finhakk gulrøttene og stangsellerien. Ha alt i en bolle.",
+    "Finhakk kålen. Skjær potetene og rødbetene i terninger på omtrent 1 cm. Ha alt i en stor bolle.",
+    "Varm oljen i en stor kjele på middels varme. Stek løken, gulrøttene og stangsellerien i noen minutter, til de begynner å bli myke. Rør ofte.",
+    "Rør inn melet og tomatpureen. Spe med litt av kraften, og rør til det er glatt.",
+    "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
+    "Rør inn eddiken. Smak til med salt og pepper.",
+    "Øs suppen i skåler, fordel fløten på toppen, og server med brød."
+  ],
+  "servings": 4,
+  "servingsText": "Servings = 4",
+  "category": "Soup recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup"
+}
