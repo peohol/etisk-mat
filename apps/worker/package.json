@@ -12,6 +12,7 @@
   },
   "kontrollomfang": {
     "leser": [
+      "data/availability/",
       "data/pipeline/"
     ]
   },

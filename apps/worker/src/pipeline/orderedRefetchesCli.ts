@@ -114,7 +114,11 @@ async function takeIntoUse(
   const moved = await advanceCandidate(
     candidate,
     "prefiltered",
-    { sourceRefetchedAt: checkedAt },
+    {
+      sourceRefetchedAt: checkedAt,
+      // Samme tidspunkt viser at den nye versjonen bygger på ny tekst, og ikke bare er regnet ut på nytt.
+      ...(candidate.status === "published" ? { reworkStartedAt: checkedAt } : {}),
+    },
     stores,
   );
   await writeExtractPrompt(baseDir, candidate.id, item);

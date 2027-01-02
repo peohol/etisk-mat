@@ -9,6 +9,9 @@ import {
   practicalMeasure,
   quantityText,
   adaptExtract,
+  availabilityProblems,
+  requestedProductProblems,
+  type AvailabilityRegister,
   isOftenMeasuredCooked,
   adaptRecipe,
   describeAdaptation,
@@ -208,6 +211,11 @@ export interface AdaptationStorePort {
   forSource(fingerprint: string): Promise<RecipeAdaptation | undefined>;
 }
 
+/** Port for registeret over hva som er å få i norske butikker (ADR 20270102-vftf). Uten fila er svaret `undefined`. */
+export interface AvailabilityStorePort {
+  load(): Promise<AvailabilityRegister | undefined>;
+}
+
 /** Port mot ingredienskorpuset (kanoniseringssteget, ADR 0056). */
 export interface IngredientStorePort {
   /** Eksisterende kanoniske ingredienser (plattformkorpus + tidligere pipeline-utkast). */
@@ -324,6 +332,8 @@ export interface PipelineStores {
   canonicalizations?: CanonicalizationStorePort;
   /** Tilpasninger til norske varer. Valgfri: uten porten følges kilden som den er. */
   adaptations?: AdaptationStorePort;
+  /** Registeret over tilgjengelighet. Valgfri: uten det vurderes ikke om varene er å få. */
+  availability?: AvailabilityStorePort;
   /**
    * Lesing av redigerbare datalån fra DB (ADR 0131; valgfri). Når satt, union-es DB-lånene over
    * kode-seedet (DB vinner) i skåringen; utelatt ⇒ kun seed-registeret (uendret atferd). Filpipelinen
@@ -760,6 +770,16 @@ export async function runExtractStep(
       data: extraction.data,
     };
   }
+  const unavailable = await requestedButUnavailable(
+    candidate,
+    extraction.data,
+    adapted.extract,
+    stores,
+  );
+  if (unavailable !== undefined) {
+    const halted = await haltCandidate(candidate, unavailable, stores);
+    return { candidate: halted, run: extraction.run, outcome: "halted" };
+  }
   const advanced = await advanceCandidate(
     candidate,
     "extracted",
@@ -777,6 +797,85 @@ export async function runExtractStep(
     data: adapted.extract,
     ...(adaptation ? { sourceExtract: extraction.data } : {}),
   };
+}
+
+/** Starten på meldingen når en oppskrift stopper fordi en vare ikke er lett å få, eller ikke er vurdert. */
+export const AVAILABILITY_STOP = "Tilgjengelighet:";
+
+/** Venter oppskriften på en vurdering eller en tilpasning av en vare? Da hjelper det ikke å svare på nytt. */
+export const waitsForAvailability = ({ lastError }: Pick<RecipeCandidate, "lastError">): boolean =>
+  lastError?.includes(AVAILABILITY_STOP) ?? false;
+
+type Versions = Pick<RecipeCandidate, "reworkStartedAt" | "sourceRefetchedAt">;
+
+/** Regnes en ferdig oppskrift bare ut på nytt? Er kilden hentet på nytt, kan den ha andre varer. */
+const isOnlyRecalculated = ({ reworkStartedAt, sourceRefetchedAt }: Versions): boolean =>
+  reworkStartedAt !== undefined &&
+  (sourceRefetchedAt === undefined || Date.parse(sourceRefetchedAt) < Date.parse(reworkStartedAt));
+
+/** Registeret, når varene ikke er vurdert før. En ny utregning skal ikke stoppe en ferdig oppskrift. */
+async function availabilityOfNew(
+  candidate: Versions,
+  stores: PipelineStores,
+): Promise<{ register: AvailabilityRegister; nameById: Map<string, string> } | undefined> {
+  const register = isOnlyRecalculated(candidate) ? undefined : await stores.availability?.load();
+  return (
+    register && {
+      register,
+      nameById: new Map(
+        (await stores.ingredients.listCanonical()).map(({ id, canonicalName }) => [
+          id,
+          canonicalName,
+        ]),
+      ),
+    }
+  );
+}
+
+/**
+ * Den tidlige kontrollen: varer kilden uttrykkelig ber om, og som er nødvendige for retten. Linjer en tilpasning har byttet,
+ * er alt avgjort. Svaret er meldingen oppskriften stopper med.
+ */
+async function requestedButUnavailable(
+  candidate: RecipeCandidate,
+  { products, ingredientLines }: ExtractedRecipe,
+  adapted: Pick<ExtractedRecipe, "ingredientLines">,
+  stores: PipelineStores,
+): Promise<string | undefined> {
+  const known = await availabilityOfNew(candidate, stores);
+  if (!known) return undefined;
+  if (!products)
+    return 'Ekstraktet mangler "products". Bruk [] når kilden ikke ber om noe bestemt.';
+  const invented = products.filter(({ line }) => !ingredientLines.includes(line));
+  if (invented.length > 0)
+    return invented
+      .map(({ line }) => `"products" viser til «${line}», som ikke er en av linjene.`)
+      .join(" ");
+  const problems = requestedProductProblems(
+    products.filter(({ line }) => adapted.ingredientLines.includes(line)),
+    known.register,
+    known.nameById,
+  );
+  return problems.length > 0 ? `${AVAILABILITY_STOP} ${problems.join(" ")}` : undefined;
+}
+
+/** Varene i en ny oppskrift som ikke er lette å få, eller ikke er vurdert, når ingrediensene er koblet. */
+export async function unavailableIngredients(
+  candidate: RecipeCandidate,
+  { ingredients }: Pick<Recipe, "ingredients">,
+  stores: PipelineStores,
+): Promise<string[]> {
+  const known = await availabilityOfNew(candidate, stores);
+  if (!known) return [];
+  const lines = ingredients
+    .filter(({ subRecipeId }) => subRecipeId === undefined)
+    .map(({ ingredientId, condition, optional }) => ({
+      ingredientId,
+      name: known.nameById.get(ingredientId) ?? ingredientId,
+      condition,
+      optional,
+    }));
+  return availabilityProblems(lines, known.register);
 }
 
 /** Den tilpassede uthentingen, eller alt som må rettes i tilpasningen. */
@@ -802,10 +901,10 @@ export function adaptSource(
       : adapted;
 }
 
-/** Det i tilpasningen som må rettes uansett hvilken oppskrift den gjelder: varene, hvordan de er målt, og kildene. */
+/** Det i tilpasningen som må rettes uansett hvilken oppskrift den gjelder: varene, om de er å få, hvordan de er målt, og kildene. */
 export async function adaptationBasisProblems(
   { changes }: RecipeAdaptation,
-  { ingredients }: Pick<PipelineStores, "ingredients">,
+  { ingredients, availability }: Pick<PipelineStores, "ingredients" | "availability">,
   /** Ingredienser som blir opprettet, og som derfor ikke finnes ennå i en prøvekjøring. */
   upcoming: ReadonlySet<string> = new Set(),
 ): Promise<string[]> {
@@ -833,6 +932,12 @@ export async function adaptationBasisProblems(
       problems.push(
         `«${name}»: skriv measuredAs, «dry» når mengden er målt tørr, og «cooked» når den er målt kokt.`,
       );
+  }
+  // Varen vi bytter til, må selv være lett å få.
+  const register = await availability?.load();
+  if (register) {
+    const replacements = changes.flatMap(({ lines }) => lines);
+    problems.push(...availabilityProblems(replacements, register));
   }
   return [...new Set(problems)];
 }
@@ -1486,6 +1591,21 @@ export async function runGatherEvidenceStep(
   stores: PipelineStores,
 ): Promise<StepResult<RecipeEvidenceGatheringResult>> {
   const startedAt = nowOf(stores)().toISOString();
+
+  // Er varene å få? Sjekkes før noe annet, så det ikke hentes data til en rett som må tilpasses eller forkastes.
+  const unavailable = await unavailableIngredients(candidate, recipe, stores);
+  if (unavailable.length > 0) {
+    const parked = await advanceCandidate(
+      candidate,
+      "blocked_on_ingredients",
+      {
+        lastError: `HOLDT TILBAKE. ${AVAILABILITY_STOP} ${unavailable.join(" ")}`,
+        provenanceRunIds: [...candidate.provenanceRunIds],
+      },
+      stores,
+    );
+    return { candidate: parked, outcome: "advanced" };
+  }
 
   // LEVEDYKTIGHETS-GATEN (ADR 0093, reviderer ADR 0089) kjøres FØRST: bare «de aller tynneste»
   // holdes tilbake. Kan retten ikke gi NOEN delskår (ingen substansiell linje har både løst masse og

@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,6 +58,35 @@ describe("handleWithdraw (ADR 20270102-vftf)", () => {
       expect((await handleWithdraw(baseDir, input)).ok).toBe(false);
       expect((await read("live-catalog-allowlist.json")).recipeIds).toContain(SALAD);
     }
+  });
+});
+
+describe("en ny oppskrift som ikke kan brukes", () => {
+  it("stoppes med kandidat-id-en, og kildelinjene hindrer at den hentes inn igjen", async () => {
+    const stores = createFilePipelineStores(baseDir);
+    const sourceUrl = "https://en.wikibooks.org/wiki/Cookbook:Rare_Stew";
+    const started = await startCandidate(
+      { sourceRecordId: "src-wikibooks-cookbook", sourceUrl, sourceTitle: "Rare Stew" },
+      stores,
+    );
+    const lines = ["500 g kangaroo tail", "2 onions"];
+    await mkdir(path.join(baseDir, "work", started.id), { recursive: true });
+    await writeFile(
+      path.join(baseDir, "work", started.id, "extract.response.json"),
+      JSON.stringify({
+        title: "Rare Stew",
+        language: "en",
+        ingredientLines: lines,
+        steps: ["Stew the tail."],
+        sourceUrl,
+      }),
+    );
+    await stores.candidates.save(RecipeCandidate.parse({ ...started, status: "prefiltered" }));
+    expect((await handleWithdraw(baseDir, { [started.id]: REASON })).ok).toBe(true);
+    expect((await loadCandidate(baseDir, started.id)).status).toBe("rejected");
+    expect(
+      (await listRejectedCandidates(baseDir)).find(({ candidateId }) => candidateId === started.id),
+    ).toMatchObject({ reason: "withdrawn", sourceIngredientLines: lines });
   });
 });
 

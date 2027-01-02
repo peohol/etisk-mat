@@ -19,6 +19,7 @@ import {
   StepDraft,
   ExtractedRecipe,
   normalizeSourceUrlKey,
+  AvailabilityRegister,
   RecipeAdaptation,
   AttributeProvenance,
   EvidenceItem,
@@ -72,6 +73,20 @@ export const PIPELINE_SUBDIRS = [
   "canonicalizations",
 ] as const;
 
+/** Registeret over tilgjengelighet ligger ved siden av pipelinen, som mengdene (`data/quantities/`). */
+const availabilityPath = (baseDir: string): string =>
+  path.join(baseDir, "..", "availability", "ingredients.json");
+
+export async function loadAvailability(baseDir: string): Promise<AvailabilityRegister | undefined> {
+  const file = availabilityPath(baseDir);
+  return existsSync(file)
+    ? validateOrThrow(AvailabilityRegister, await readJson(file), "AvailabilityRegister")
+    : undefined;
+}
+
+export const saveAvailability = (baseDir: string, register: AvailabilityRegister): Promise<void> =>
+  writeJson(availabilityPath(baseDir), register);
+
 /** Tilpasningene til norske varer, nøklet på fingeravtrykket til siden de gjelder (ADR 20270102-vftf). */
 export async function loadAdaptations(baseDir: string): Promise<Map<string, RecipeAdaptation>> {
   const loaded = new Map<string, RecipeAdaptation>();
@@ -122,6 +137,20 @@ export async function loadSourceExtract(
   return file === undefined
     ? undefined
     : validateOrThrow(ExtractedRecipe, await readJson(file), "ExtractedRecipe");
+}
+
+/** Kildens ingredienslinjer, også når oppskriften stoppet rett etter uthentingen og bare agentens svar er lagret. */
+export async function loadSubmittedIngredientLines(
+  baseDir: string,
+  candidateId: string,
+): Promise<string[] | undefined> {
+  const saved = await loadSourceExtract(baseDir, candidateId);
+  if (saved) return saved.ingredientLines;
+  const response = extractFile(baseDir, candidateId, "extract.response.json");
+  const parsed = existsSync(response)
+    ? ExtractedRecipe.safeParse(await readJson(response))
+    : undefined;
+  return parsed?.success ? parsed.data.ingredientLines : undefined;
 }
 
 /** Importert oppskriftsutkast + kilde-ingredienslinjene (trengs som navnegrunnlag for dedup). */
@@ -994,6 +1023,7 @@ export function createFilePipelineStores(
     adaptations: {
       forSource: async (fingerprint) => (await loadAdaptations(baseDir)).get(fingerprint),
     },
+    availability: { load: () => loadAvailability(baseDir) },
     usedStepDraft: async (candidateId) => {
       const file = usedStepDraftPath(baseDir, candidateId);
       return existsSync(file)

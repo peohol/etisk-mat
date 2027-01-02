@@ -12,6 +12,7 @@ pnpm-lock.yaml
 # Genererte filer og deterministiske datasnapshots – aldri håndredigert, skal beholdes verbatim
 **/*.generated.json
 data/pipeline/
+data/availability/ingredients.json
 packages/**/fixtures/
 apps/worker/**/__fixtures__/
 **/__snapshots__/

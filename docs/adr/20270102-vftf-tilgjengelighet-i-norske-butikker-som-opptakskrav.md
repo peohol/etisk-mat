@@ -37,8 +37,18 @@ selv om ingen norsk butikk i Kassalapp har dem. Det ble oppdaget etter at nærin
    med kilden, endres ingenting. Adressen og id-en beholdes når en ferdig rett får nytt navn.
 7. **Råd om trygg mat kan ikke forsvinne stille.** Nye steg som mangler håndvask, steketermometer eller gjennomsteking som dagens
    steg har, stoppes, både i tilpasninger og stegutkast. En tilpasning kan si hvorfor rådet ikke trengs.
+8. **Hver vare vurderes én gang, i ett register.** `data/availability/ingredients.json` har klassen, butikkene den bygger på, søkeordene og et
+   alternativ ([runbook](../runbooks/tilgjengelighet.md)). Koden regner klassen av butikkene, og et avvik krever en begrunnelse. En
+   sort eller form er en variant av ingrediensen, aldri en ny ingrediens.
+9. **Nye oppskrifter kontrolleres to ganger.** Rett etter uthentingen stopper en bestemt sort kilden ber om, når den er nødvendig for
+   retten og ikke er lett å få eller ikke er vurdert. Når ingrediensene er koblet, må alle varer som ikke er valgfrie, være vurdert og
+   lette å få, før det hentes data om dem. Ferdige oppskrifter stoppes ikke av en ny utregning.
+10. **Ikke vurdert er ikke utilgjengelig.** Oppskriften venter til varen er vurdert, og forkastes ikke av det. Koden skriver bare
+    positive funn. At en vare er vanskelig å få, krever flere søk, et kontrollsøk og en begrunnelse.
 
 ## Konsekvenser
+
+- Oppslaget bruker Kassalapp, som er godkjent fra før. Kilden følger ikke alle kjedene lenger, så noen vanlige varer må vurderes for hånd.
 
 - Den manuelle seeden sletter ikke raden til en oppskrift som er tatt ut (tillegg til ADR 0157).
 - Adressen til en oppskrift som er tatt ut, kan ikke brukes om igjen.
