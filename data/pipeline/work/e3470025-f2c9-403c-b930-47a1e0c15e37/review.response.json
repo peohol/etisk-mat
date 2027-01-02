@@ -4,11 +4,15 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ikke antall porsjoner. Seks porsjoner er et anslag ut fra én hel kylling og 370 g ris."
+      "detail": "Kyllingen er med bein, og det er ikke avgjort hvor mye av de 1800 grammene som spises. Den er derfor ikke med i skårene, og skårene beskriver bare risen og grønnsakene. Andelen må på plass før tallene kan brukes."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr. Kraften står for omtrent 17 % av kaloriene, så skåren er et grovt anslag. Det står i forklaringen."
+      "detail": "Safranen mangler vekt og er ikke med i skårene. Åtte tråder betyr nesten ingenting for tallene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Seks porsjoner er et anslag ut fra én hel kylling og 370 g ris."
     },
     {
       "category": "annet",

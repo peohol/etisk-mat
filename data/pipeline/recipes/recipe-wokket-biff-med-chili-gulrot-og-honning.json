@@ -16,6 +16,8 @@
         "ingredientId": "ing-entrecote",
         "displayQuantity": 1,
         "displayUnit": "stk",
+        "canonicalQuantity": 225,
+        "canonicalUnit": "g",
         "optional": false,
         "form": "i tynne skiver på tvers av fibrene",
         "sourceLines": [
@@ -25,6 +27,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -34,6 +37,8 @@
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
+        "note": "etter smak",
         "optional": false,
         "form": "nykvernet",
         "sourceLines": [
@@ -602,7 +607,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:30:59.575Z",
-    "updatedAt": "2027-01-01T23:26:28.715Z"
+    "updatedAt": "2027-01-02T00:34:00.135Z"
   },
   "sourceIngredientLines": [
     "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias",

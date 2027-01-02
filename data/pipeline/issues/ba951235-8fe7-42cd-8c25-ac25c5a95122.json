@@ -2,60 +2,6 @@
   "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
   "issues": [
     {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line11",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 11,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z",
-      "context": {
-        "sourceLines": [
-          "Salt and fresh ground black pepper to taste"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    },
-    {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line12",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 12,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z",
-      "context": {
-        "sourceLines": [
-          "Salt and fresh ground black pepper to taste"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    },
-    {
-      "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line13",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
-      "ingredientId": "ing-kokt-ris",
-      "linePosition": 13,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z",
-      "context": {
-        "sourceLines": [
-          "steamed rice"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.490Z"
-    },
-    {
       "id": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line14",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -65,7 +11,7 @@
       "linePosition": 14,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z",
+      "detectedAt": "2027-01-02T00:34:35.574Z",
       "context": {
         "sourceLines": [
           "sautéed sliced ripe plantains"
@@ -83,7 +29,7 @@
       "linePosition": 15,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z",
+      "detectedAt": "2027-01-02T00:34:35.574Z",
       "context": {
         "sourceLines": [
           "black beans"
@@ -101,7 +47,7 @@
       "linePosition": 14,
       "explanation": "Ingrediensen på linje 15 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z",
+      "detectedAt": "2027-01-02T00:34:35.574Z",
       "context": {
         "sourceLines": [
           "sautéed sliced ripe plantains"
@@ -123,7 +69,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.490Z"
+      "detectedAt": "2027-01-02T00:34:35.574Z"
     }
   ]
 }

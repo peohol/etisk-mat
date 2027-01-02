@@ -1,21 +1,4 @@
 {
   "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
-  "issues": [
-    {
-      "id": "issue-f4c96dd3-c336-45ab-bf4a-6ca6554da16a-unreviewed_portions",
-      "kind": "unreviewed_portions",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "f4c96dd3-c336-45ab-bf4a-6ca6554da16a",
-      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
-      "context": {
-        "problems": [
-          "not_reviewed",
-          "complete_for_missing"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:41.757Z"
-    }
-  ]
+  "issues": []
 }

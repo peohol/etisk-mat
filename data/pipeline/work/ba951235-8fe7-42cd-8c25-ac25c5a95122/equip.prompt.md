@@ -181,6 +181,13 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1.
+- Uklar/uspesifisert mengde (linje 14): Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir én standardporsjon per person, 55 g tørr ris. 7 personer × 55 g = 385 g. Kontroll: Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir 55 g tørr ris per person, og 7 × 55 = 385 g. 7 er midten av kildens 6–8. Endres antallet når kokebanan og bønner er på plass, må risen følge med.
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1 og 1170f1de.
+
 ## Oppskrift: Picadillo med rosiner og oliven
 Ingredienser (posisjon i klammer):
   [0] 908 g kvernet kjøttdeig av storfe

@@ -70,22 +70,32 @@ Ovnsbakt kylling med paprika og fløte (2 porsjoner, 5 ulike ingredienser).
 Kilde: Cookbook:Chicken with Paprika and Cream (src-wikibooks-cookbook).
 
 Skårer:
-### health = 73.7/100 (confidence 51 %, health-recipe@1.3.0)
+### health = 63.2/100 (confidence 81 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 27.3, vekt 35 %); Uheldig næringsbelastning (bidrag 30.5, vekt 35 %); Makroprofil/forholdstall (bidrag 10.3, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 5.7, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Kyllingfilet, Smelteost. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 17.8, vekt 35 %); Uheldig næringsbelastning (bidrag 28.9, vekt 35 %); Makroprofil/forholdstall (bidrag 11.3, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 5.1, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 59.7/100 (confidence 63 %, environment-recipe@1.1.0)
+### environment = 37.8/100 (confidence 68 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 17.5, vekt 28 %); Arealbeslag (bidrag 8.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.5, vekt 11 %); Vannbruk (bidrag 3.7, vekt 11 %); Biodiversitet og avskoging (bidrag 13.3, vekt 22 %); Eutrofiering og forsuring (bidrag 9.2, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke med i skåren fordi vekten mangler: Kyllingfilet, Smelteost. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Delskårer: Klimagassutslipp (bidrag 8.2, vekt 28 %); Arealbeslag (bidrag 4.9, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 4.3, vekt 11 %); Vannbruk (bidrag 2.0, vekt 11 %); Biodiversitet og avskoging (bidrag 12.4, vekt 22 %); Eutrofiering og forsuring (bidrag 6.1, vekt 11 %)
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-Forklaring (kort): Retten kommer godt ut på helse og middels ut på miljø. Kyllingen og smelteosten mangler vekt i beregningen, så tallene sier lite om den ferdige retten. Dyrevelferd og etikk er ikke vurdert ennå.
-Forklaring (teknisk): Helse omtrent 74 av 100 (sikkerhet 51 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 60 av 100 (sikkerhet 63 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd og etikk er ikke skåret. Kyllingfilet og smelteost mangler vekt og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Dyrevelferd og etikk er ikke skåret ennå. | Kyllingfilet og smelteost er ikke med i skårene, fordi vekten mangler.
+### welfare = 52.9/100 (confidence 30 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 96.1 % av kaloriene og trekker skåren til 52.9/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.0, vekt 4 %); Kyllingfilet (bidrag 0.4, vekt 56 %); Kaffefløte (bidrag 0.1, vekt 9 %); Smelteost (bidrag 0.2, vekt 30 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
+
+### ethics = 49.6/100 (confidence 54 %, ethics-recipe@2.0.0)
+  Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
+  Delskårer: Helse (rett) (bidrag 63.2, vekt 30 %); Miljø (rett) (bidrag 37.8, vekt 35 %); Dyrevelferd (rett) (bidrag 52.9, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
+
+Forklaring (kort): Retten kommer middels ut på helse, dyrevelferd og etikk, og svakt ut på miljø. Kyllingen, smelteosten og fløten trekker dyrevelferden ned. Tallet for dyrevelferd er usikkert.
+Forklaring (teknisk): Helse omtrent 63 av 100 (sikkerhet 81 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 38 av 100 (sikkerhet 68 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 53 av 100 (sikkerhet 30 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kyllingfilet står for omtrent 56 % av kaloriene, kaffefløte for omtrent 9 % og smelteost for omtrent 30 %. Etikk omtrent 50 av 100 (sikkerhet 54 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Dyrevelferd har lav sikkerhet og må leses som et grovt anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Kyllingfilet ← «2 boneless chicken breasts»
+[0] Kyllingfilet (anslått vekt, 195 g per filet) ← «2 boneless chicken breasts»
 [1] Paprikapulver ← «1 tablespoon paprika»
 [2] Kaffefløte ← «4 tablespoons half and half»
 [3] Sitronsaft ← «1 tablespoon lemon juice»
@@ -103,3 +113,8 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 2. venter ikke på noe; hendene er opptatt i omtrent 2–3 min
 3. venter på steg 2; hendene er opptatt i omtrent 1–3 min
 4. venter på steg 1, 3; hendene er opptatt i omtrent 2–5 min; passer seg selv etterpå
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall, men bruker to hele kyllingfileter. Én filet per person (195 g etter regelen) er Matvaretabellens porsjon. Med ost og fløte blir det ca. 300–350 kcal per person før tilbehør. To var også mitt valg på forhånd. Kontroll: Min egen vurdering på forhånd var 2: to hele kyllingfileter, én per person. Mitt overslag er ca. 355 kcal og 210 g per porsjon før tilbehør. Kilden oppgir ikke antall.
+- Mangler vekt (linje 1): Kilden sier «2 boneless chicken breasts», altså to hele fileter uten vekt. Regel 9591d72f gir 195 g per hele filet, hentet av koden og merket som anslag. Kontroll: Kilden sier «2 boneless chicken breasts» uten vekt noe sted. De legges hele i formen, så det er to fileter og ikke strimler eller doble bryst. Regel 9591d72f gir 2 × 195 = 390 g, merket som anslag.
+- Mangler vekt (linje 5): Smelteost har nå vekten av en ferdig skåret skive fra USDA: 21 g (PR 1126). Kilden sier «3 slices», altså 63 g til to porsjoner. Kontroll: Skivevekten (21 g, USDA 171290) er kontrollert i PR 1126, som er slått sammen og rullet ut. Kilden sier tre skiver, altså 63 g. En ny kjøring kan nå regne linjen.

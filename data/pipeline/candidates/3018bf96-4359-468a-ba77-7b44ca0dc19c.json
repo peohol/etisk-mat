@@ -1,6 +1,6 @@
 {
   "id": "3018bf96-4359-468a-ba77-7b44ca0dc19c",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Smoked_Salmon_Chowder",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:smoked_salmon_chowder",
@@ -17,8 +17,12 @@
     "2df92b44-c2c8-4a21-8e7f-f603e9210509",
     "run-1798845707208-b99c014d-4640-4728-a1b9-ff89b02c3f30",
     "run-1798845986260-6841e9cf-a85e-4fab-8f4d-43e6de6613c8",
-    "run-1798846111381-f1f95047-d4eb-48ea-91ae-fad897890333"
+    "run-1798846111381-f1f95047-d4eb-48ea-91ae-fad897890333",
+    "1792109a-ddc5-4b63-9067-0586036848f8",
+    "run-1798849987995-04102dba-2489-4f5b-889e-258f81cc62f6",
+    "run-1798850037860-c7259e3c-44c1-4565-890c-fdb941450ce4",
+    "run-1798850072293-1ccd958c-fb0f-4b65-a65d-9eed418cf203"
   ],
   "discoveredAt": "2027-01-01T21:27:58.361Z",
-  "statusChangedAt": "2027-01-01T23:28:31.663Z"
+  "statusChangedAt": "2027-01-02T00:34:32.547Z"
 }

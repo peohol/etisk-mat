@@ -181,9 +181,16 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Sammensatt rett som ingrediens (linje 4): Kilden sier «½ cup prepared salsa», altså ferdigkjøpt salsa. Vår egen salsaoppskrift er en annen vare med ferske råvarer. Salsa som ingrediens har egne tall, og pastaen med svarte bønner bruker den på samme måte. Kontroll: Kilden sier «prepared salsa», altså ferdigkjøpt. Ingrediensen salsa passer bedre enn vår egen oppskrift med ferske råvarer.
+- Uklart om vekten er med bein, skall eller væske (linje 1): Kilden sier «2 cans (32 ounces) chickpeas, drained». 16 oz per boks er vekten på boksen med væske, og væsken helles av. Valgt vare er vanlige hermetiske kikerter (First Price), samme vare som i kikertgryten med potet og safran, med 60 % kikerter. 896 g × 0,6 = ca. 538 g. Andre vanlige norske bokser ligger på 57–60 %. Kontroll: «2 cans (32 ounces) chickpeas, drained»: 16 oz er vekten på hele boksen, og væsken helles av. Jeg regnet selv med ca. 540 g på forhånd. 896 × 0,6 = 538 g. Samme vare og andel er brukt i kikertgryten med potet og safran.
+- Mangler vekt (linje 5): Garam masala har nå en kontrollert, lånt vekt per volum fra malt karri (3 g per ts). 1,5 ts blir ca. 4,5 g. Kontroll: Den lånte vekten (3 g per ts fra malt karri) er kontrollert og godkjent, så en ny kjøring kan regne linjen: 1,5 ts blir 4,5 g.
+
 ## Oppskrift: Krydret kikertsuppe med kokos
 Ingredienser (posisjon i klammer):
-  [0] 896 g hermetiske kikerter (uten væsken)
+  [0] 896 g hermetiske kikerter (hell av væsken)
   [1] 392 g hermetisk kokosmelk (lett)
   [2] 237 ml kyllingkraft (med lite salt)
   [3] 119 ml salsa (ferdigkjøpt)

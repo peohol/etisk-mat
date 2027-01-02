@@ -5,8 +5,12 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
+        "category": "enhetskonvertering",
+        "detail": "Kilden oppgir 170–225 g entrecôte, og skårene er regnet med det høyeste tallet. Med et mindre stykke blir miljøbelastningen lavere."
+      },
+      {
         "category": "skjult_usikkerhet",
-        "detail": "Entrecôten mangler vekt og er ikke med i skårene. Miljøskåren på omtrent 83 gjelder derfor bare grønnsakene og sausen, og den kommer til å falle mye når storfekjøttet kommer med. Kilden oppgir 170–225 g."
+        "detail": "Dyrevelferden for honning er lånt som en median av fire husdyr og har lav sikkerhet. Honningen står for omtrent 20 % av kaloriene. Det står i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
@@ -27,13 +31,11 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Mangler vekt (linje 1)",
-      "Uklar/uspesifisert mengde (linje 2)",
-      "Uklar/uspesifisert mengde (linje 3)",
       "Uklar/uspesifisert mengde (linje 8)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
+      "Lav samlet confidence (0.20769439584461907 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

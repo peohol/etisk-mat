@@ -4,7 +4,11 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Ris, kokebanan og svarte bønner har ingen mengde i kilden og er ikke med i skårene. De utgjør en stor del av måltidet, så kalorier, pris og skårer gjelder bare kjøttsausen."
+      "detail": "Kokebanan og svarte bønner har ingen mengde i kilden og er ikke med i skårene. De utgjør en del av måltidet, så kalorier, pris og skårer er for lave til mengdene er på plass."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Risen er et godkjent anslag på 55 g tørr ris per person, ikke kildens tall. Den gjør at dyrevelferden ser bedre ut enn for kjøttsausen alene."
     },
     {
       "category": "skjult_usikkerhet",

@@ -24,7 +24,11 @@
       "sourceLines": [
         "2 cans (32 ounces) chickpeas, drained"
       ],
-      "weightWithLiquid": true
+      "weightWithLiquid": true,
+      "edibleWeight": {
+        "fraction": 0.6,
+        "productEan": "7311041085028"
+      }
     },
     {
       "ingredientId": "ing-kokosmelk",
@@ -375,5 +379,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2027-01-01T21:31:08.011Z",
-  "updatedAt": "2027-01-01T23:26:31.104Z"
+  "updatedAt": "2027-01-02T00:34:00.115Z"
 }

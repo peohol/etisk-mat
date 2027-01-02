@@ -1,0 +1,19 @@
+{
+  "candidateId": "e3470025-f2c9-403c-b930-47a1e0c15e37",
+  "instructions": [
+    {
+      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line1",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Salt to taste» uten mengde (regel 6b54d4c1). Kontroll: Lista sier «to taste». Merk at første steg sier to klyper salt. Det står riktig i vårt steg, og en klype er tidligere regnet som uten mengde (frittata i fasiten). Det gjelder under 1 g i hele retten. Følger regel 6b54d4c1.",
+      "context": "Uklar/uspesifisert mengde (linje 2)",
+      "recordedAt": "2027-01-02T00:08:20.634+00:00"
+    },
+    {
+      "issueId": "issue-e3470025-f2c9-403c-b930-47a1e0c15e37-ill_defined_quantity-line2",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Pepper to taste» uten mengde (regel 6b54d4c1 og 1170f1de). Kontroll: Lista sier «to taste». Første steg sier en klype pepper, og det står riktig i vårt steg. En klype er tidligere regnet som uten mengde og betyr ingenting for tallene. Følger regel 6b54d4c1 og 1170f1de.",
+      "context": "Uklar/uspesifisert mengde (linje 3)",
+      "recordedAt": "2027-01-02T00:08:22.362+00:00"
+    }
+  ]
+}

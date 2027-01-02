@@ -15,6 +15,8 @@
         "ingredientId": "ing-kylling",
         "displayQuantity": 1,
         "displayUnit": "stk",
+        "canonicalQuantity": 1800,
+        "canonicalUnit": "g",
         "note": "hel, med bein",
         "optional": false,
         "form": "i serveringsstykker",
@@ -25,6 +27,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -34,6 +37,7 @@
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -730,7 +734,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T22:32:13.988Z",
-    "updatedAt": "2027-01-01T23:26:31.325Z"
+    "updatedAt": "2027-01-02T00:34:02.553Z"
   },
   "sourceIngredientLines": [
     "1 ea. (1.3–1.8 kg) chicken, cut into serving pieces",

@@ -181,14 +181,22 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 5): Kilden sier bare «Salt», og stegene sier at laksen krydres med salt og pepper før den vendes i mel. Det er krydring etter smak, uten mengde noe sted i kilden (regel 6b54d4c1). Kontroll: Lest i kilden: bare «Salt», og stegene sier «press seasonings into meat». Ingen mengde noe sted. Følger regel 6b54d4c1.
+- Uklar/uspesifisert mengde (linje 6): Kilden sier bare «Freshly-ground black pepper», og laksen krydres med den i stegene. Ingen mengde er oppgitt noe sted (regel 6b54d4c1 og 1170f1de). Kontroll: Lest i kilden: «Freshly-ground black pepper» uten mengde, også i stegene. Følger regel 6b54d4c1 og 1170f1de.
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall, men bruker fire laksefileter på til sammen 24 oz (672 g). Én filet per person gir ca. 168 g laks, nær Matvaretabellens porsjon på 150–175 g. Fire var også mitt valg før jeg så kodens anslag. Kontroll: Min egen vurdering på forhånd var 4. Kilden har fire fileter på til sammen 672 g, altså 168 g per person. Energien er ikke beregnet ennå, men mitt overslag er ca. 450 kcal før tilbehør. Vurderes på nytt når porsjonene vurderes samlet.
+- Uklart om vekten er med bein, skall eller væske (linje 1): Kilden sier «salmon filets, pin bones removed», altså fileter uten bein. De har skinnet på («skin side up» i stegene). Skinnet kan spises, og Matvaretabellen regner laksefilet (04.342 og 04.343) som 100 % spiselig. Legger noen skinnet igjen, er det noen få prosent av vekten. Vurdert, men ikke valgt: 04.015 villaks, rå, med 65 % spiselig, som gjelder hel fisk. Kontroll: Kilden sier fileter uten pinnebein. Eget søk: Matvaretabellens laksefileter (04.342 og 04.343) er 100 % spiselige. 65 % gjelder 04.015, hel villaks. Skinnet kan spises og er uansett bare noen få prosent.
+
 ## Oppskrift: Laks trukket i rødvin og tomat
 Ingredienser (posisjon i klammer):
   [0] 4 filet laks (uten pinnebein, med skinn)
   [1] 178 ml rødvin
   [2] 59 ml tomatpuré
   [3] 1 ss finhakket kapers
-  [4] salt til å krydre laksen med
-  [5] nykvernet pepper til å krydre laksen med
+  [4] salt etter smak (til å krydre laksen med)
+  [5] nykvernet pepper etter smak (til å krydre laksen med)
   [6] hvetemel til å vende laksen i
   [7] 2 ss olivenolje
   [8] 1 ss finhakket hvitløk

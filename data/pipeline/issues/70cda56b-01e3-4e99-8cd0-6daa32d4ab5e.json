@@ -2,61 +2,6 @@
   "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
   "issues": [
     {
-      "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-missing_weight-line0",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
-      "ingredientId": "ing-entrecote",
-      "linePosition": 0,
-      "explanation": "«Entrecôte» er ikke med i skårene: mengden er «1 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias",
-        "sourceLines": [
-          "1 (6–8 oz / 170–225 g) ribeye steak, sliced thinly across the grain on a bias"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.145Z",
-      "firstFoundAt": "2027-01-01T23:28:35.145Z"
-    },
-    {
-      "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line1",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 1,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.145Z",
-      "context": {
-        "sourceLines": [
-          "Salt, to taste"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.145Z"
-    },
-    {
-      "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line2",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 2,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.145Z",
-      "context": {
-        "sourceLines": [
-          "Freshly-ground black pepper"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T23:28:35.145Z"
-    },
-    {
       "id": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line7",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -66,7 +11,7 @@
       "linePosition": 7,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.145Z",
+      "detectedAt": "2027-01-02T00:34:35.428Z",
       "context": {
         "sourceLines": [
           "Peanut (groundnut) oil, for frying"
@@ -84,7 +29,7 @@
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.145Z",
+      "detectedAt": "2027-01-02T00:34:35.428Z",
       "context": {
         "sourceLines": [
           "2 tbsp honey"
@@ -106,7 +51,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-01T23:28:35.145Z"
+      "detectedAt": "2027-01-02T00:34:35.428Z"
     }
   ]
 }

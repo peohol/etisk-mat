@@ -70,29 +70,29 @@ Picadillo med rosiner og oliven (7 porsjoner, 16 ulike ingredienser).
 Kilde: Cookbook:Cuban Picadillo (src-wikibooks-cookbook).
 
 Skårer:
-### health = 65.5/100 (confidence 57 %, health-recipe@1.3.0)
+### health = 64.6/100 (confidence 62 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 18.7, vekt 35 %); Uheldig næringsbelastning (bidrag 28.9, vekt 35 %); Makroprofil/forholdstall (bidrag 12.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 5.8, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Ris, Kokebanan, Svarte bønner. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 17.5, vekt 35 %); Uheldig næringsbelastning (bidrag 29.3, vekt 35 %); Makroprofil/forholdstall (bidrag 12.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 5.7, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Kokebanan, Svarte bønner. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 31.1/100 (confidence 63 %, environment-recipe@1.1.0)
+### environment = 34.3/100 (confidence 63 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 4.4, vekt 28 %); Arealbeslag (bidrag 4.2, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.1, vekt 11 %); Vannbruk (bidrag 0.3, vekt 11 %); Biodiversitet og avskoging (bidrag 13.4, vekt 22 %); Eutrofiering og forsuring (bidrag 3.8, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Ris, Kokebanan, Svarte bønner. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Delskårer: Klimagassutslipp (bidrag 5.5, vekt 28 %); Arealbeslag (bidrag 4.8, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.2, vekt 11 %); Vannbruk (bidrag 0.4, vekt 11 %); Biodiversitet og avskoging (bidrag 14.1, vekt 22 %); Eutrofiering og forsuring (bidrag 4.2, vekt 11 %)
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Kokebanan, Svarte bønner. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 67.3/100 (confidence 21 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 64.0 % av kaloriene og trekker skåren til 67.3/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.4, vekt 36 %); Kjøttdeig av storfe (bidrag 0.5, vekt 64 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Ris, Kokebanan, Svarte bønner.
+### welfare = 77.1/100 (confidence 22 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 43.5 % av kaloriene og trekker skåren til 77.1/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 57 %); Kjøttdeig av storfe (bidrag 0.3, vekt 43 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Kokebanan, Svarte bønner.
 
-### ethics = 51.0/100 (confidence 41 %, ethics-recipe@2.0.0)
+### ethics = 55.1/100 (confidence 44 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 65.5, vekt 30 %); Miljø (rett) (bidrag 31.1, vekt 35 %); Dyrevelferd (rett) (bidrag 67.3, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Ris, Kokebanan, Svarte bønner.
+  Delskårer: Helse (rett) (bidrag 64.6, vekt 30 %); Miljø (rett) (bidrag 34.3, vekt 35 %); Dyrevelferd (rett) (bidrag 77.1, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Kokebanan, Svarte bønner.
 
-Forklaring (kort): Retten kommer middels ut på helse, dyrevelferd og etikk, og svakt ut på miljø. Kjøttdeigen er den eneste ingrediensen fra dyr, og den trekker dyrevelferden ned. Risen, kokebananene og bønnene er ikke med i tallene, fordi oppskriften ikke oppgir mengde.
-Forklaring (teknisk): Helse omtrent 66 av 100 (sikkerhet 57 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 31 av 100 (sikkerhet 63 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 67 av 100 (sikkerhet 21 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kjøttdeig av storfe står for omtrent 64 % av kaloriene. Etikk omtrent 51 av 100 (sikkerhet 41 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt, pepper, ris, kokebanan og svarte bønner har ingen mengde i oppskriften og er ikke med i skårene.
-Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt, pepper, ris, kokebanan og svarte bønner er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
+Forklaring (kort): Retten kommer middels ut på helse og etikk, godt ut på dyrevelferd og svakt ut på miljø. Kjøttdeigen er den eneste ingrediensen fra dyr, og den trekker dyrevelferden ned. Kokebananene og bønnene er ikke med i tallene, fordi oppskriften ikke oppgir mengde. Mengden ris er et anslag.
+Forklaring (teknisk): Helse omtrent 65 av 100 (sikkerhet 62 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 34 av 100 (sikkerhet 63 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 77 av 100 (sikkerhet 22 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der kjøttdeig av storfe står for omtrent 43 % av kaloriene. Etikk omtrent 55 av 100 (sikkerhet 44 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35). Salt, pepper, kokebanan og svarte bønner har ingen mengde i oppskriften og er ikke med i skårene.
+Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Salt, pepper, kokebanan og svarte bønner er ikke med i skårene, fordi oppskriften ikke oppgir mengde. | Dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Kjøttdeig av storfe ← «2 pounds ground beef»
@@ -108,14 +108,14 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [10] Rødvinseddik ← «2 tablespoons red wine vinegar»
 [11] Salt (etter smak) ← «Salt and fresh ground black pepper to taste»
 [12] Pepper (etter smak) ← «Salt and fresh ground black pepper to taste»
-[13] Ris (til servering) ← «steamed rice»
+[13] Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «steamed rice»
 [14] Kokebanan (til servering, moden) ← «sautéed sliced ripe plantains»
 [15] Svarte bønner (til servering) ← «black beans»
 
 Fremgangsmåten slik leseren ser den:
 1. Skjær løken og paprikaen i terninger, og hakk hvitløken. Ha alt i en bolle.
 2. Hakk olivenene, og ha dem i en liten bolle sammen med rosinene.
-3. Mål opp ris og vann etter anvisningen på pakken, og ha begge deler i en kjele. Sjekk hvor lang koketid risen trenger.
+3. Vei opp risen, og ha den i en kjele med vann etter anvisningen på pakken. Sjekk hvor lang koketid risen trenger.
 4. Varm halvparten av olivenoljen i en stor stekepanne på høy varme, og brun kjøttdeigen. Hell av fettet, og ha kjøttdeigen over i en stor bolle.
 5. Ha resten av olivenoljen i den samme pannen, og stek løken, paprikaen og hvitløken til de er lett brune.
 6. Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.
@@ -125,7 +125,7 @@ Fremgangsmåten slik leseren ser den:
 10. Rør kjøttdeigen, rosinene og olivenene inn i sausen, og smak til med salt og pepper. Kok opp igjen, og la alt småkoke i 10 minutter.
 11. Varm de svarte bønnene på svak varme. Stek kokebananen i en annen stekepanne så lenge.
 12. Server picadilloen over risen, med kokebananen og de svarte bønnene ved siden av.
-Utstyrsoversikten: kniv, skjærefjøl, bolle, liten bolle, målebeger, kjele, stor stekepanne, stekespade, stor bolle, sleiv, måleskjeer, lokk til kjelen, liten kjele, skje, stekepanne, serveringsskje.
+Utstyrsoversikten: kniv, skjærefjøl, bolle, liten bolle, målebeger, kjøkkenvekt, kjele, stor stekepanne, stekespade, stor bolle, sleiv, måleskjeer, lokk til kjelen, liten kjele, skje, stekepanne, serveringsskje.
 
 Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke):
 1. venter ikke på noe; hendene er opptatt i omtrent 6–11 min; kan gjøres tidligere
@@ -140,3 +140,8 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 10. venter på steg 7, 2, 4; hendene er opptatt i omtrent 3–6 min; passer seg selv etterpå
 11. venter på steg 9; hendene er opptatt i omtrent 5–10 min
 12. venter på steg 10, 8, 11; hendene er opptatt i omtrent 1–3 min
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1.
+- Uklar/uspesifisert mengde (linje 14): Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir én standardporsjon per person, 55 g tørr ris. 7 personer × 55 g = 385 g. Kontroll: Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir 55 g tørr ris per person, og 7 × 55 = 385 g. 7 er midten av kildens 6–8. Endres antallet når kokebanan og bønner er på plass, må risen følge med.
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1 og 1170f1de.

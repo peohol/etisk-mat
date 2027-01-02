@@ -126,3 +126,7 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 Automatiske merker for arbeidsflyten (tips, ikke feil – vurder hvert av dem):
 - Steg 4 har klargjøring etter at varmebehandlingen er i gang: «Skrell».
 - Steg 5 har klargjøring etter at varmebehandlingen er i gang: «skjær».
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Uklar/uspesifisert mengde (linje 8): Vannet brukes til å koke svinenakken i en egen gryte. Det blir ikke med i suppen, bortsett fra litt til å spe med ved behov. Kilden oppgir ingen mengde, og vann har ikke næring eller pris av betydning. Vannet i selve suppen står på sin egen linje med 2844 ml. Kontroll: Lest i kilden: kjøttet kokes i en egen gryte, og vannet derfra brukes bare til å spe med ved behov. Ingen mengde er oppgitt. Vannet i suppen har egen linje (12 kopper). Uten virkning på næring, klima og pris.
+- Porsjonen er ikke vurdert: Kilden sier 12 porsjoner. Det gir 409 kcal og ca. 402 g rå vekt, omtrent 340–400 g ferdig, nær en vanlig suppeporsjon på 350 g. Med brød (80 g, ca. 200 kcal) blir måltidet ca. 610 kcal, innenfor 400–800. Ertene teller som protein, så retten mangler noe mettende. Løken gir bare ca. 13 g grønnsaker, så gulrot anbefales. Kilden skriver «with bread for a simple meal». Kontroll: Min egen vurdering på forhånd: 12 porsjoner som i kilden, brød må til, gulrot anbefales. 409 kcal og ca. 340–400 g ferdig, og ca. 610 kcal med brød. Kilden nevner brød, så inSource er riktig. Retten har bare 13 g grønnsaker, så hel porsjon gulrot er riktig.

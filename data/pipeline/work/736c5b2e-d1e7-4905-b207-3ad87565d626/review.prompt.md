@@ -64,15 +64,15 @@ Svar deretter på: «Ville en erfaren hjemmekokk som ønsker å lage denne rette
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Dal med løk og gurkemeie (4 porsjoner, 6 ulike ingredienser).
+Dal med løk og gurkemeie (3 porsjoner, 6 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Langar Dal (src-wikibooks-cookbook).
 
 Skårer:
-### health = 83.6/100 (confidence 85 %, health-recipe@1.3.0)
+### health = 83.2/100 (confidence 85 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 30.8, vekt 35 %); Uheldig næringsbelastning (bidrag 31.2, vekt 35 %); Makroprofil/forholdstall (bidrag 14.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.1, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 30.8, vekt 35 %); Uheldig næringsbelastning (bidrag 30.8, vekt 35 %); Makroprofil/forholdstall (bidrag 14.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.1, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
 ### environment = 60.1/100 (confidence 33 %, environment-recipe@1.1.0)
@@ -85,13 +85,13 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.8, vekt 83 %); Ghee (bidrag 0.1, vekt 17 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 77.0/100 (confidence 42 %, ethics-recipe@2.0.0)
+### ethics = 76.9/100 (confidence 42 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 83.6, vekt 30 %); Miljø (rett) (bidrag 60.1, vekt 35 %); Dyrevelferd (rett) (bidrag 92.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 83.2, vekt 30 %); Miljø (rett) (bidrag 60.1, vekt 35 %); Dyrevelferd (rett) (bidrag 92.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
 Forklaring (kort): Retten kommer godt ut på helse, dyrevelferd og etikk, og middels ut på miljø. Ghee er den eneste ingrediensen fra dyr og trekker dyrevelferden litt ned. Tallene for miljø, dyrevelferd og etikk er usikre.
-Forklaring (teknisk): Helse omtrent 84 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 60 av 100 (sikkerhet 33 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 92 av 100 (sikkerhet 30 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ghee står for omtrent 17 % av kaloriene. Etikk omtrent 77 av 100 (sikkerhet 42 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
+Forklaring (teknisk): Helse omtrent 83 av 100 (sikkerhet 85 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 60 av 100 (sikkerhet 33 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), pesticid- og økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 92 av 100 (sikkerhet 30 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der ghee står for omtrent 17 % av kaloriene. Etikk omtrent 77 av 100 (sikkerhet 42 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).
 Forbehold: Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren. | Miljø, dyrevelferd og etikk har lav sikkerhet og må leses som grove anslag.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
@@ -120,4 +120,4 @@ Rekkefølgen appen bruker til å foreslå noe i ventetiden (leseren ser den ikke
 6. venter på steg 5; hendene er opptatt i omtrent 1–2 min; passer seg selv etterpå
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
-- Usikker ingrediens-match (linje 1): Kilden sier «1 cup raw dal (any variety)», altså tørre, delte linser av valgfri sort. Røde linser er delte linser, koker mykt uten bløtlegging slik retten krever, og er den vanlige typen i norske butikker. Vurdert: brune linser (hele, holder formen og trenger lengre koketid) og gule splitterter (en annen belgvekst). Koblingen beholdes. Kontroll: Kilden sier delte linser av valgfri sort. Røde linser er delte og kokes uten bløtlegging, som i trinnene.
+- Porsjonen er ikke vurdert: Hele retten er 4 × 174 = ca. 696 kcal. På fire blir det 174 + ris 178 = 352 kcal, under 400 for middag. På tre blir det 232 + 178 = 410 kcal. Vekten per person er ca. 160 g dal og 160 g kokt ris. Dal er en tykk gryte som trenger noe mettende ved siden av; kilden nevner ikke tilbehør. Retten har bare ca. 10 g løk per person, så grønnsaker anbefales. Valgt før jeg så kodens svar: 3 porsjoner, ris må til, grønnsaker anbefales. Kontroll: Min egen vurdering før jeg så forslaget: 3 porsjoner, ris må til, spinat anbefales. Kildens 4 gir 174 + 178 = 352 kcal, under 400 og under 450 g. Ved 3 blir det 410 kcal. Råvarer og vann veier ca. 505 g, så ferdig vekt 440–510 g stemmer. Kilden nevner ikke tilbehør.

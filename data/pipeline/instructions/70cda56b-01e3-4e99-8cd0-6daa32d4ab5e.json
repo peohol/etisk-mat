@@ -1,0 +1,19 @@
+{
+  "candidateId": "70cda56b-01e3-4e99-8cd0-6daa32d4ab5e",
+  "instructions": [
+    {
+      "issueId": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line2",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Freshly-ground black pepper» uten mengde, og kjøttet krydres med salt og pepper i stegene (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden oppgir ingen mengde pepper, heller ikke i stegene, der kjøttet drysses med salt og pepper. Følger regel 6b54d4c1 og 1170f1de.",
+      "context": "Uklar/uspesifisert mengde (linje 3)",
+      "recordedAt": "2027-01-02T00:08:18.94+00:00"
+    },
+    {
+      "issueId": "issue-70cda56b-01e3-4e99-8cd0-6daa32d4ab5e-ill_defined_quantity-line1",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Salt, to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «Salt, to taste», og stegene oppgir heller ingen mengde. Følger regel 6b54d4c1.",
+      "context": "Uklar/uspesifisert mengde (linje 2)",
+      "recordedAt": "2027-01-02T00:08:17.089+00:00"
+    }
+  ]
+}

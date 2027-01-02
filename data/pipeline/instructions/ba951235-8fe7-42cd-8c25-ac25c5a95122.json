@@ -1,0 +1,26 @@
+{
+  "candidateId": "ba951235-8fe7-42cd-8c25-ac25c5a95122",
+  "instructions": [
+    {
+      "issueId": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line11",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1.",
+      "context": "Uklar/uspesifisert mengde (linje 12)",
+      "recordedAt": "2027-01-02T00:08:11.875+00:00"
+    },
+    {
+      "issueId": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line13",
+      "action": "set_quantity",
+      "instruction": "Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir én standardporsjon per person, 55 g tørr ris. 7 personer × 55 g = 385 g. Kontroll: Kilden sier «serve over steamed rice» uten mengde. Regel 797a9a19 gir 55 g tørr ris per person, og 7 × 55 = 385 g. 7 er midten av kildens 6–8. Endres antallet når kokebanan og bønner er på plass, må risen følge med.",
+      "context": "Uklar/uspesifisert mengde (linje 14)",
+      "recordedAt": "2027-01-02T00:08:15.351+00:00"
+    },
+    {
+      "issueId": "issue-ba951235-8fe7-42cd-8c25-ac25c5a95122-ill_defined_quantity-line12",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Salt and fresh ground black pepper to taste» uten mengde (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden sier «to taste» i både lista og stegene, uten mengde. Følger regel 6b54d4c1 og 1170f1de.",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2027-01-02T00:08:13.625+00:00"
+    }
+  ]
+}

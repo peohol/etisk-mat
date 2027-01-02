@@ -181,6 +181,12 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir bare hvor mye suppe det blir (1 gallon), ikke antall personer. Hele retten er 2170 kcal og 4795 g. På ti blir det 217 kcal og ca. 480 g suppe, og med brød ved siden av ca. 420 kcal. På åtte blir det 271 kcal, men ca. 600 g suppe, som er mye for én person (vanlig porsjon er 350 g). På tolv blir energien for lav selv med brød. Før jeg så tallene, anslo jeg åtte, fordi energi og vekt trekker hver sin vei; vekten taler for ti. Kontroll: Min egen vurdering på forhånd var 9, med 10 på grensen, fordi jeg anslo 510 g per porsjon. Med appens 4795 g blir 9 porsjoner 533 g, over grensen på 525 g for suppe. 10 gir 480 g og 217 kcal, og ca. 420 kcal med brød. Kilden oppgir bare 1 gallon, ikke antall personer. 10 er nærmeste antall som er innenfor.
+- Porsjonen er ikke vurdert: 217 kcal og 480 g rå vekt per porsjon med 10. Med brød (80 g, ca. 200 kcal) blir måltidet ca. 417 kcal. Færre porsjoner gir for mye suppe: 9 gir ca. 530 g, over grensen på 525 g. Potetene gir bare ca. 13 kcal per person, så retten mangler noe mettende, og brød må til. Løk, selleri og gulrot gir ca. 61 g grønnsaker, under 75 g. 50 g erter fyller det opp, og kilden sier at grønnsaker kan tilsettes. Kilden nevner ikke brød. Kontroll: Min egen vurdering på forhånd: brød må til, og 50 g erter anbefales. Antallet var 9, men med appens vekt blir det 533 g, over 525 g for suppe. 10 gir 480 g, og 217 + ca. 200 kcal = ca. 417 kcal. Retten har ca. 61 g grønnsaker, så halv porsjon er riktig. Kilden nevner ikke brød, og sier bare generelt at frosne grønnsaker kan tilsettes i suppen.
+
 ## Oppskrift: Fiskesuppe med røkt laks og potet
 Ingredienser (posisjon i klammer):
   [0] 2 ss rapsolje (eller druekjerneolje eller saflorolje)

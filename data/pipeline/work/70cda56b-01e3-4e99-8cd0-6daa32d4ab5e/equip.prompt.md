@@ -181,11 +181,17 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 3): Kilden sier «Freshly-ground black pepper» uten mengde, og kjøttet krydres med salt og pepper i stegene (regel 6b54d4c1 og 1170f1de). Kontroll: Kilden oppgir ingen mengde pepper, heller ikke i stegene, der kjøttet drysses med salt og pepper. Følger regel 6b54d4c1 og 1170f1de.
+- Uklar/uspesifisert mengde (linje 2): Kilden sier «Salt, to taste» uten mengde (regel 6b54d4c1). Kontroll: Kilden sier «Salt, to taste», og stegene oppgir heller ingen mengde. Følger regel 6b54d4c1.
+
 ## Oppskrift: Wokket biff med chili, gulrot og honning
 Ingredienser (posisjon i klammer):
   [0] 1 stk entrecôte
   [1] salt etter smak
-  [2] nykvernet pepper
+  [2] nykvernet pepper etter smak
   [3] 2 ss soyasaus
   [4] 1–2 stk fersk chilipepper (små thailandske, eller en mildere chili)
   [5] 1 ss finhakket hvitløk

@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kikertene mangler vekt og er ikke med i skårene, selv om de er hovedingrediensen. Skårene for helse, miljø og etikk beskriver da bare resten av suppen og må regnes på nytt når vekten er på plass."
+        "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr og har bare 18 % sikkerhet. Det står i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferden for kyllingkraft er lånt som en median av flere dyr og har bare 14 % sikkerhet. Det står i forklaringen."
+        "detail": "Miljøskåren har bare 39 % sikkerhet og må leses som et grovt anslag."
       },
       {
         "category": "annet",
@@ -27,13 +27,10 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Mangler vekt (linje 5)",
-      "Uklart om vekten er med bein, skall eller væske (linje 1)",
-      "Sammensatt rett som ingrediens (linje 4)",
       "Porsjonen er ikke vurdert"
     ],
     "notes": [
-      "Lav samlet confidence (0.135 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.18 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
