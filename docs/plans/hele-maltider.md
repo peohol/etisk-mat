@@ -270,7 +270,7 @@ Grensene regnes ikke som ferdige før de er prøvd på retter de ikke ble laget 
 | Nye tilbehør som kan regnes med (under) | Dev legger dem inn | Ferdig ([#1053](https://github.com/peohol/etisk-mat/pull/1053)) |
 | Legge tilbehøret i del 4 inn på rettene | Kunnskap | Ferdig |
 | Mulighet for å opprette en ingrediens som bare brukes som tilbehør, så grovt brød og rødkål kan få tall | Dev | Gjenstår. Nye ingredienser kommer i dag bare fra oppskrifter |
-| Prøve grensene på nye oppskrifter | Kunnskap | Ikke startet, 0 av 10 |
+| Prøve grensene på nye oppskrifter | Kunnskap | Ferdig 02.01.2027, 10 av 10 (del 6) |
 | Mengde eller andel i skårene, [#1050](https://github.com/peohol/etisk-mat/issues/1050) | Kunnskap | Senere |
 
 **De nye tilbehørene.** Ris, poteter, brød, revet gulrot og revet kål fantes fra før. Grønnsaker veies rå, og matvaren er den ingrediensen selv bruker.
