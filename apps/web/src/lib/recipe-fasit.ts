@@ -40,7 +40,7 @@ export interface FasitComparison {
  * Kr per porsjon vises avrundet til 0,1 kr (`pipelineRecipeView`). Avrundingen er ikke et
  * regnefeil, så toleransen for disse tallene er minst et halvt avrundingstrinn.
  */
-const PER_SERVING_DISPLAY_ROUNDING: Partial<Record<FasitValueKey, number>> = {
+export const PER_SERVING_DISPLAY_ROUNDING: Partial<Record<FasitValueKey, number>> = {
   nok: 0.05,
   nok_low: 0.05,
   nok_high: 0.05,
