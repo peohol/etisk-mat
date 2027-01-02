@@ -13,7 +13,7 @@ selv om ingen norsk butikk i Kassalapp har dem. Det ble oppdaget etter at nærin
 ## Beslutning
 
 1. **Tilgjengelighet er et krav for å komme inn, ikke en skår.** Det linjen faktisk ber om, skal kunne kjøpes i vanlige norske
-   dagligvarebutikker. Klassene og kriteriene står i [#1147](https://github.com/peohol/etisk-mat/issues/1147). Ukjent
+   dagligvarebutikker eller på Vinmonopolet, som repo-eier regner som lett å få (2.1.2027). Klassene og kriteriene står i [#1147](https://github.com/peohol/etisk-mat/issues/1147). Ukjent
    er ikke det samme som utilgjengelig.
 2. **En ferdig oppskrift tas ut med `pnpm pipeline withdraw`**, i en PR med begrunnelse. Kandidaten blir `rejected`,
    oppskriften går av katalogen, og fila, skårene og historikken blir liggende. Nettstedet og agentene ser den ikke fra neste

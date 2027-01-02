@@ -1,6 +1,6 @@
 # Runbook: er varene å få i Norge?
 
-Varene i en oppskrift skal kunne kjøpes i vanlige norske dagligvarebutikker
+Varene i en oppskrift skal kunne kjøpes i vanlige norske dagligvarebutikker eller på Vinmonopolet
 ([ADR 20270102-vftf](../adr/20270102-vftf-tilgjengelighet-i-norske-butikker-som-opptakskrav.md)). Dette er et krav for å komme inn, ikke
 en skår. Vurderingene ligger i `data/availability/ingredients.json`, eies av Kunnskap og kontrolleres av en annen i PR-en. En vare
 vurderes én gang og gjenbrukes i alle oppskrifter.
@@ -11,6 +11,7 @@ vurderes én gang og gjenbrukes i alle oppskrifter.
 | --- | --- | --- |
 | `common` | Selges nå i minst to dagligvarekjeder, og minst én lavpriskjede (KIWI, REMA 1000, Bunnpris) har eller har hatt den | godkjennes |
 | `larger_stores` | Selges nå hos MENY, SPAR eller Coop, men oppfyller ikke den over | godkjennes |
+| `vinmonopolet` | Vin, sherry, brennevin og annet som i Norge selges på Vinmonopolet. Skrives for hånd med en `note` | godkjennes |
 | `specialty` | Finnes hovedsakelig i spesialbutikk, hos grossist eller på restsalg | må tilpasses |
 | `hard_to_find` | Flere søkeord og et kontrollsøk, og en positiv grunn til at den ikke er å få | må tilpasses eller forkastes |
 | `unknown` | Ikke avklart | stopper til den er avklart, men forkaster aldri |
@@ -21,6 +22,7 @@ vurderes én gang og gjenbrukes i alle oppskrifter.
 - **Et tomt søk dokumenterer ingenting.** Prøv norsk navn, synonymer og kildens ord, og gjør et kontrollsøk på en vare i samme
   gruppe. Ferske varer, løsvekt og sesongvarer er ofte dårlig dekket. Er varen en åpenbar norsk hverdagsvare, settes klassen med en
   begrunnelse i `note` og lavere confidence.
+- **Vinmonopolet regnes som lett å få** (Peder 2.1.2027). Vinen blir stående i oppskriften, og alle tall gjelder retten med vin.
 - **Formen teller.** Tørre kidneybønner er ikke det samme som hermetiske. Da får formen sin egen post med `variant.conditions`. Uten en slik post gjelder den
   vanlige varen, så `pnpm pipeline availability` lister formene i nye oppskrifter.
 
@@ -55,8 +57,8 @@ vurderes én gang og gjenbrukes i alle oppskrifter.
 1. **Rett etter uthentingen**, før noe annet hentes eller regnes ut. Agenten som leser kilden, lister det kilden ber om av bestemte
    sorter, og om hver er et eksempel, en anbefaling eller nødvendig for retten. Bare det nødvendige stopper, når det ikke er lett å få
    eller ikke er vurdert.
-2. **Når ingrediensene er koblet**, før næring, pris og skår. Alle linjer som ikke er valgfrie, må være `common` eller
-   `larger_stores`. Ellers holdes oppskriften tilbake.
+2. **Når ingrediensene er koblet**, før næring, pris og skår. Alle linjer som ikke er valgfrie, må være `common`,
+   `larger_stores` eller `vinmonopolet`. Ellers holdes oppskriften tilbake.
 
 Ferdige oppskrifter stoppes ikke når de regnes ut på nytt. En test sier fra når en oppskrift i bruk har en vare som ikke er vurdert.
 Hentes kilden til en ferdig oppskrift på nytt, kontrolleres varene som for en ny. Versjonen vi har, blir stående imens.

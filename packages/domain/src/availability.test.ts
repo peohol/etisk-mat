@@ -115,6 +115,14 @@ const register: AvailabilityRegister = {
     }),
     entry("ing-okra", { class: "larger_stores", basis: { checkedAt: CHECKED, note: NOTE } }),
     entry("ing-vin", { class: "unknown", basis: { checkedAt: CHECKED } }),
+    entry("ing-sherry", {
+      class: "vinmonopolet",
+      basis: {
+        checkedAt: CHECKED,
+        searchTerms: ["sherry", "tørr sherry"],
+        note: "Selges på Vinmonopolet.",
+      },
+    }),
   ],
 };
 
@@ -143,6 +151,19 @@ describe("linjene i oppskriften", () => {
     expect(problems[1]).toBe("«Ukjent vare» er ikke vurdert.");
     expect(problems[2]).toBe("«Hvitvin» er ikke vurdert.");
   });
+
+  it("godtar en vare fra Vinmonopolet, men bare når den er vurdert og begrunnet", () => {
+    expect(
+      availabilityProblems([{ ingredientId: "ing-sherry", name: "Sherry" }], register),
+    ).toEqual([]);
+    const withoutNote = {
+      ingredientId: "ing-sherry",
+      class: "vinmonopolet",
+      basis: { checkedAt: CHECKED },
+      confidence: 0.9,
+    };
+    expect(AvailabilityEntry.safeParse(withoutNote).success).toBe(false);
+  });
 });
 
 describe("varene kilden uttrykkelig ber om (osteomeletten)", () => {
@@ -170,6 +191,10 @@ describe("varene kilden uttrykkelig ber om (osteomeletten)", () => {
     expect(check(product("Pepper Jack", "Pepper Jack-ost"))).toEqual([
       "«Pepper Jack-ost» er ikke vurdert.",
     ]);
+  });
+
+  it("godtar vin og sherry kilden ber om", () => {
+    expect(check(product("dry sherry", "tørr sherry"))).toEqual([]);
   });
 
   it("finner varen også på ordene den er slått opp med", () => {
