@@ -1113,7 +1113,11 @@
     "ing-vineddik",
     "ing-yoghurt"
   ],
-  "pendingIngredientIds": [],
+  "pendingIngredientIds": [
+    "ing-mvt-gulost",
+    "ing-mvt-pepper",
+    "ing-mvt-salt"
+  ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {
       "meals": [
