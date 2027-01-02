@@ -912,14 +912,18 @@ export function createFilePipelineStores(
         // tegn. Blir det for mye, må et forfilter sortere etter likhet, aldri etter filnavn.
         // Kandidatens egen oppskrift finnes alt når kilden er hentet på nytt, og er ikke en annen rett. En oppskrift som
         // er tatt ut av bruk, skal kunne erstattes av en bedre på samme rett.
+        // Det samme gjelder oppskriften en tilpasning sier at denne erstatter.
+        const candidates = await listCandidates(baseDir);
+        const own = candidates.find(({ id }) => id === options.excludeCandidateId);
+        const replaces = own && (await loadAdaptations(baseDir)).get(own.fingerprint)?.replaces;
         const withdrawn = new Set(
-          (await listCandidates(baseDir))
-            .filter(({ status }) => status === "rejected")
-            .map(({ id }) => id),
+          candidates.filter(({ status }) => status === "rejected").map(({ id }) => id),
         );
         const imported = (await listImportedRecipes(baseDir)).filter(
-          ({ candidateId }) =>
-            candidateId !== options.excludeCandidateId && !withdrawn.has(candidateId),
+          ({ candidateId, recipe }) =>
+            candidateId !== options.excludeCandidateId &&
+            !withdrawn.has(candidateId) &&
+            recipe.id !== replaces,
         );
         return imported.map((entry) => ({
           recipeId: entry.recipe.id,

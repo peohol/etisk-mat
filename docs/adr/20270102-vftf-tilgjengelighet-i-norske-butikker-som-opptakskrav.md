@@ -24,7 +24,8 @@ selv om ingen norsk butikk i Kassalapp har dem. Det ble oppdaget etter at nærin
    ingredienslinjene er felles. Det gjelder bare når det var innholdet som ble forkastet. En ny
    rett kan heller ikke få id-en eller adressen til en annen, for da ville den blitt skjult sammen med den.
 4. **En bedre oppskrift på den samme retten slipper inn.** Det som er tatt ut, er ikke med i duplikatkontrollen. Den nye må ha en
-   egen id og adresse, så den gamle ikke overskrives.
+   egen id og adresse, så den gamle ikke overskrives. Er den gamle fortsatt synlig, sier den nye med `replaces` hvilken
+   oppskrift den erstatter. Da ser duplikatkontrollen bort fra akkurat den, og nettstedet bytter dem når den nye blir synlig.
 5. **En tilpasning er selve oppskriften, ikke et råd ved siden av.** Et avvik fra kilden skrives i en egen fil
    (`data/pipeline/adaptations/`, [runbook](../runbooks/tilpasninger.md)) med kildens linje ordrett, den nye linjen og grunnen,
    og gjennomgås i en PR. Koden bytter linjen i uthentingen og i oppskriften, så næring, miljø, dyrevelferd, pris, allergener,

@@ -11,6 +11,7 @@ import {
 import { findPipelineDir } from "./pipeline-admin";
 import {
   loadPipelineReference,
+  replacedRecipeSlugs,
   withRecipeAdaptation,
   withRecipeFileData,
   withStepFlow,
@@ -133,6 +134,17 @@ describe("kategoriene og porsjonene i oppskriftsfilene", () => {
     const shown = (line: string) => withRecipeAdaptation(showing(line), adaptation).adaptation;
     expect(shown("40 g ost")).toEqual(adaptation);
     expect(shown("2 slices American cheese")).toBeUndefined();
+  });
+
+  it("skjuler en erstattet oppskrift først når den nye er synlig", () => {
+    const reference = { replacedRecipes: new Map([["recipe-ny", "gammel"]]) };
+    const shown = (...recipes: { id: string; externalId?: string }[]) =>
+      replacedRecipeSlugs(recipes, reference);
+    expect(shown({ id: "recipe-gammel" })).toEqual([]);
+    // Databasen har sin egen id, og oppskriftens id i externalId.
+    expect(shown({ id: "uuid", externalId: "recipe-ny" }, { id: "recipe-gammel" })).toEqual([
+      "gammel",
+    ]);
   });
 
   it("legger rekkefølgen bare på den fremgangsmåten den er vurdert for", () => {

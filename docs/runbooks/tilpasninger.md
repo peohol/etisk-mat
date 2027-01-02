@@ -67,6 +67,8 @@ Skjemaet er `RecipeAdaptation` i `packages/domain/src/recipeAdaptation.ts`.
   lenger trenger det.
 - **`title`** og **`description`**: nytt navn når retten ikke lenger er det kilden kaller den. Får en ferdig rett andre varer, må
   beskrivelsen skrives, også når den er uendret. Adressen til en ferdig rett endres ikke.
+- **`replaces`**: id-en til en oppskrift vi har på den samme retten, som denne skal erstatte. Den kan stå alene når den nye ellers
+  følger kilden. Se [Erstatte en oppskrift](#erstatte-en-oppskrift).
 - **`newIngredients`** (`id`, `name`, `category`): varer vi ikke har fra før. Søk først. Kategorien er en av `korn`, `grønnsak`, `frukt`,
   `belgfrukt`, `nøtter_frø`, `meieri`, `kjøtt`, `fisk_skalldyr`, `egg`, `fett_olje`, `krydder_urter`, `sauser_smakstilsetninger`,
   `tørrvarer_bakevarer` og `annet`.
@@ -87,6 +89,15 @@ Allergener, kosthold, pris og skårer skal ikke skrives. De regnes av de nye lin
    kontrollen. Passer den ikke, står oppskriften urørt, og meldingen sier hva som må rettes.
 6. Er oppskriften alt synlig, viser nettstedet den gamle til redaktøren trykker «Vis alle på nettstedet» under «Nye versjoner av
    synlige oppskrifter» i Admin → «Oppskrifter og data».
+
+## Erstatte en oppskrift
+
+1. Skriv `replaces` i filen til den nye, og få den på `main` før siden sendes inn. Duplikatkontrollen ser da bort fra den ene
+   oppskriften, men ikke fra andre som ligner. Den nye må få en egen id og adresse, for eksempel «Dal med sennepsfrø».
+2. Den gamle står synlig til redaktøren gjør den nye synlig. Da bytter nettstedet og agentene dem av seg selv, så utvalget aldri får
+   et hull. Skjules den nye igjen, kommer den gamle tilbake.
+3. Arkiver den gamle med `pnpm pipeline withdraw` når den nye er synlig, med grunnen «erstattet av …». Filen og historikken blir
+   liggende.
 
 ## Rette en tilpasning
 

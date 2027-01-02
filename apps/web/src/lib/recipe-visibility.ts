@@ -9,7 +9,8 @@ import {
   isRecipeSlugVisible,
   type RecipeVisibilityIndex,
 } from "@etisk-mat/domain";
-import { loadPipelineReference } from "@/data/pipeline-reference";
+import { loadPipelineReference, replacedRecipeSlugs } from "@/data/pipeline-reference";
+import { loadPublishedPipelineData } from "@/data/published-recipes";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { publishedRecipeViews, type RecipeView } from "@/lib/recipe-data";
 import { toRecipeListItem } from "@/lib/search-data";
@@ -19,12 +20,18 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
 export { isRecipeSlugVisible };
 export type { RecipeVisibilityIndex };
 
-/** Hva som er skjult, slettet eller tatt ut av bruk. Uten Supabase gjelder bare det siste. */
+/** Hva som er skjult, slettet, erstattet eller tatt ut av bruk. Uten Supabase gjelder ikke de to første. */
 export async function loadRecipeVisibility(): Promise<RecipeVisibilityIndex> {
-  return buildRecipeVisibilityIndex(
-    await loadRecipeAdminStates(),
-    loadPipelineReference().withdrawnRecipes.values(),
-  );
+  const reference = loadPipelineReference();
+  const states = await loadRecipeAdminStates();
+  const index = buildRecipeVisibilityIndex(states, reference.withdrawnRecipes.values());
+  if (reference.replacedRecipes.size === 0) return index;
+  const { recipes } = await loadPublishedPipelineData();
+  const visible = recipes.filter(({ slug }) => isRecipeSlugVisible(slug, index));
+  return buildRecipeVisibilityIndex(states, [
+    ...reference.withdrawnRecipes.values(),
+    ...replacedRecipeSlugs(visible),
+  ]);
 }
 
 /** Synlige oppskrifts-visninger: publiserte (inkl. godkjente) minus skjulte/slettede. */

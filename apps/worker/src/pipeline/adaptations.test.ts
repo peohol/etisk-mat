@@ -5,6 +5,7 @@ import { SourceRecord } from "@etisk-mat/domain";
 import { beforeEach, describe, expect, it } from "vitest";
 import { handleAdapt } from "./adaptations";
 import {
+  createFilePipelineStores,
   listCandidates,
   listImportedRecipes,
   loadCandidate,
@@ -306,5 +307,35 @@ describe("tilpasninger til norske varer", () => {
       ok: false,
       message: expect.stringContaining("ikke en godkjent kilde"),
     });
+  });
+
+  it("lar en ny rett erstatte én bestemt oppskrift, og bare den", async () => {
+    const id = await importOmelette();
+    const original = (await onlyRecipe()).recipe;
+    const entry = { provenance: {}, sourceIngredientLines: [], importedAt: TS };
+    for (const name of ["gammel", "annen"])
+      await putJson(`recipes/recipe-${name}.json`, {
+        ...entry,
+        candidateId: name,
+        recipe: { ...original, id: `recipe-${name}`, slug: name },
+      });
+    const compared = async () =>
+      (
+        await createFilePipelineStores(baseDir, {
+          excludeCandidateId: id,
+        }).corpus.findComparableRecipes("omelett", [])
+      ).map(({ recipeId }) => recipeId);
+    expect((await compared()).sort()).toEqual(["recipe-annen", "recipe-gammel"]);
+
+    await putAdaptation({ ...ADAPTATION, replaces: "recipe-gammel" });
+    expect(await handleAdapt(baseDir, { dryRun: true })).toMatchObject({ ok: true });
+    expect(await compared()).toEqual(["recipe-annen"]);
+
+    for (const replaces of ["recipe-finnes-ikke", original.id]) {
+      await putAdaptation({ ...ADAPTATION, replaces });
+      expect((await handleAdapt(baseDir, { dryRun: true })).message).toContain(
+        "kan ikke erstattes",
+      );
+    }
   });
 });

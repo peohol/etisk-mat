@@ -146,6 +146,10 @@ async function addNewIngredients(
   return { added, problems };
 }
 
+/** En fil kan også bare si hvilken oppskrift siden erstatter. Da følger retten kilden. */
+const changesDish = ({ title, changes }: RecipeAdaptation): boolean =>
+  title !== undefined || changes.length > 0;
+
 /** Hvor mye de nye linjene regnes som, så den som kontrollerer, ser om en vekt er feil. */
 async function weightsOf(
   { ingredients }: Pick<Recipe, "ingredients">,
@@ -193,6 +197,7 @@ export async function handleAdapt(
   const imported = new Map(
     (await listImportedRecipes(baseDir)).map((entry) => [entry.candidateId, entry.recipe]),
   );
+  const recipeIds = new Set([...imported.values()].map(({ id }) => id));
   const lines: string[] = [];
   for (const [fingerprint, adaptation] of adaptations) {
     const candidate = candidates.get(fingerprint);
@@ -200,9 +205,15 @@ export async function handleAdapt(
     const title = adaptation.title?.text ?? recipe?.title ?? adaptation.sourceUrl;
     const fail = (texts: string[]) => problems.push(...texts.map((text) => `${title}: ${text}`));
     fail(await adaptationBasisProblems(adaptation, stores, added));
+    const { replaces } = adaptation;
+    if (replaces !== undefined && (replaces === recipe?.id || !recipeIds.has(replaces)))
+      fail([`${replaces} er ikke en annen oppskrift vi har, så den kan ikke erstattes.`]);
     if (!candidate || !recipe) {
-      if (!adaptation.steps) fail(["En side som ikke er hentet ennå, må ha steps."]);
-      lines.push(`  - ${title}: tilpasses når siden hentes.`);
+      if (changesDish(adaptation) && !adaptation.steps)
+        fail(["En side som ikke er hentet ennå, må ha steps."]);
+      lines.push(
+        `  - ${title}: ${changesDish(adaptation) ? "tilpasses" : "regnes som erstatning"} når siden hentes.`,
+      );
       continue;
     }
     const planned = await planAdaptation(baseDir, candidate, recipe, adaptation, stores);

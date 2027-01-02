@@ -43,6 +43,8 @@ export interface PipelineReference {
   recipeStepFlows: ReadonlyMap<string, StepFlowSheet>;
   /** Hva som er tilpasset fra kilden, per oppskrift-id (ADR 20270102-vftf). */
   recipeAdaptations: ReadonlyMap<string, AppliedAdaptation>;
+  /** Adressen til oppskriften en ny erstatter, per id på den nye (ADR 20270102-vftf). */
+  replacedRecipes: ReadonlyMap<string, string>;
   /** Oppskriftene som er tatt ut av bruk: adressen per oppskrift-id (ADR 20270102-vftf). */
   withdrawnRecipes: ReadonlyMap<string, string>;
 }
@@ -81,6 +83,7 @@ export function loadPipelineReference(): PipelineReference {
     recipePortions?: Record<string, unknown>;
     recipeStepFlows?: Record<string, unknown>;
     recipeAdaptations?: Record<string, unknown>;
+    replacedRecipes?: Record<string, unknown>;
     withdrawnRecipes?: Record<string, unknown>;
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
@@ -124,6 +127,7 @@ export function loadPipelineReference(): PipelineReference {
     recipePortions: byRecipeId(RecipePortions, source.recipePortions),
     recipeStepFlows: byRecipeId(StepFlowSheet, source.recipeStepFlows),
     recipeAdaptations: byRecipeId(AppliedAdaptation, source.recipeAdaptations),
+    replacedRecipes: byRecipeId(z.string().min(1), source.replacedRecipes),
     withdrawnRecipes: byRecipeId(z.string().min(1), source.withdrawnRecipes),
   };
   return cachedReference;
@@ -164,4 +168,15 @@ export function withRecipeFileData(recipes: readonly Recipe[]): Recipe[] {
     if (!categories && !portions) return recipe;
     return { ...recipe, ...(categories ? { categories } : {}), ...(portions ? { portions } : {}) };
   });
+}
+
+/**
+ * Adressene til oppskriftene som er erstattet: den nye er synlig, så den gamle skal ikke vises. Før det står den gamle, så
+ * utvalget aldri får et hull.
+ */
+export function replacedRecipeSlugs(
+  visible: readonly Pick<Recipe, "id" | "externalId">[],
+  { replacedRecipes }: Pick<PipelineReference, "replacedRecipes"> = loadPipelineReference(),
+): string[] {
+  return visible.flatMap(({ id, externalId }) => replacedRecipes.get(externalId ?? id) ?? []);
 }

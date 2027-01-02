@@ -7480,6 +7480,7 @@
     ]
   },
   "recipeAdaptations": {},
+  "replacedRecipes": {},
   "withdrawnRecipes": {
     "recipe-osteomelett": "osteomelett",
     "recipe-stekt-ris": "stekt-ris"
