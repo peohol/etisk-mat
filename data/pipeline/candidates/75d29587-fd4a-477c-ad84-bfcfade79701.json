@@ -1,6 +1,6 @@
 {
   "id": "75d29587-fd4a-477c-ad84-bfcfade79701",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Bacon_Cheese_Omelet",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:bacon_cheese_omelet",
@@ -17,8 +17,12 @@
     "b823ee05-66c4-4291-a2f7-edf2c56813e5",
     "run-1798898211487-20033c9a-17a7-429e-afd7-e6237fcf80ec",
     "run-1798898225829-00006dd0-cdeb-4efb-a8ad-49d67890b075",
-    "run-1798898238708-a7b05766-689a-4ab7-a44e-40295482ab79"
+    "run-1798898238708-a7b05766-689a-4ab7-a44e-40295482ab79",
+    "f4bf5ac7-a642-4e6e-917f-7ff48af5f720",
+    "run-1798899198746-af6daaa8-6acf-4f0a-b8dc-e233db22ba49",
+    "run-1798899200416-e0da194c-7251-4819-897c-a08764876469",
+    "run-1798899237739-8c6fc53d-ba95-4db2-bd1b-6e9c74e975fe"
   ],
   "discoveredAt": "2027-01-02T13:55:30.147Z",
-  "statusChangedAt": "2027-01-02T13:57:18.916Z"
+  "statusChangedAt": "2027-01-02T14:13:58.009Z"
 }

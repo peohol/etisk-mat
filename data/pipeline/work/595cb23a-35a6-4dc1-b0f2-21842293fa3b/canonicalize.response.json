@@ -1,0 +1,102 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-rapsolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rapsolje",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kilden sier bare olje. Rapsolje er en vanlig, nøytral olje i Norge og brukes for slike linjer i de andre oppskriftene."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-stangselleri",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-stangselleri",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-hvetemel",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvetemel",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-tomatpure",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-gronnsakskraft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-gronnsakskraft",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-hodekal",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hodekal",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-rodvinseddik",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rodvinseddik",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Varen er bestemt i tilpasningen til norske varer og finnes fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-potet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-potet",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-rodbete",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-rodbete",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme vare som den vi har fra før."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-kremflote",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kremflote",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Kilden sier bare fløte. Kremfløte brukes for slike linjer i de andre oppskriftene."
+    }
+  ]
+}

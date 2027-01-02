@@ -1,0 +1,20 @@
+{
+  "id": "595cb23a-35a6-4dc1-b0f2-21842293fa3b",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:potato_and_cabbage_soup",
+  "recipeId": "recipe-gronnsaksuppe-med-kal-og-rodbeter",
+  "submissionId": "587172de-ea04-513a-ae36-e773f10a8a98",
+  "sourceTitle": "Cookbook:Potato and Cabbage Soup",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798899193143-4f75267f-a147-455c-bc61-61475da7cc29",
+    "run-1798899265132-9bfb9fc1-43a1-4d49-8d27-e9afdd2c138c",
+    "run-1798899275839-f71d300f-1b03-4e63-a6b1-ff7349650fdd",
+    "run-1798899302470-9c09bf8f-504d-4592-9dfa-19f94512751a"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Rødbete mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-02T14:12:29.550Z",
+  "statusChangedAt": "2027-01-02T14:15:20.459Z"
+}

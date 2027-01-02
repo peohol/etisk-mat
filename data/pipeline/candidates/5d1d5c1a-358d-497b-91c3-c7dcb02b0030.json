@@ -1,0 +1,20 @@
+{
+  "id": "5d1d5c1a-358d-497b-91c3-c7dcb02b0030",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tadka_Dhal_(Spiced_Lentil_Curry)_II",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:tadka_dhal_(spiced_lentil_curry)_ii",
+  "recipeId": "recipe-tadka-dal-med-rode-linser-og-tomat",
+  "submissionId": "9b25b196-343d-56bc-ba3c-c8f01f67a45b",
+  "sourceTitle": "Cookbook:Tadka Dhal (Spiced Lentil Curry) II",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798899195007-03456e21-ba1a-4389-8b02-4b648afcc4aa",
+    "run-1798899268210-a6d718b0-8409-44ae-8e12-9fa1b0163124",
+    "run-1798899304312-ab52b5a4-1d4b-4536-bbed-95351c28cb84",
+    "run-1798899317814-4e004512-741e-434a-a074-2bd09d877a1e"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Sennepsfrø mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2027-01-02T14:12:31.422Z",
+  "statusChangedAt": "2027-01-02T14:15:23.420Z"
+}

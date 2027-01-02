@@ -1,0 +1,291 @@
+{
+  "recipe": {
+    "id": "recipe-gronnsaksuppe-med-kal-og-rodbeter",
+    "title": "Grønnsaksuppe med kål og rødbeter",
+    "slug": "gronnsaksuppe-med-kal-og-rodbeter",
+    "description": "Mettende suppe med kål, poteter, rødbeter og litt fløte på toppen.",
+    "servings": 4,
+    "portions": {
+      "source": {
+        "text": "Servings = 4",
+        "servings": 4
+      }
+    },
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "revet",
+        "sourceLines": [
+          "1 onion, grated"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-rapsolje",
+        "displayQuantity": 3,
+        "displayUnit": "ss",
+        "canonicalQuantity": 45,
+        "canonicalUnit": "ml",
+        "note": "eller margarin",
+        "optional": false,
+        "sourceLines": [
+          "3 tablespoons oil or margarine"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-gulrot",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "2 carrots, finely chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-stangselleri",
+        "displayQuantity": 3,
+        "displayUnit": "stk",
+        "countedUnit": "stilk",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "3 celery stalks, finely chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvetemel",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tablespoon flour"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-tomatpure",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 ss tomatpuré"
+        ],
+        "confirmedIngredientId": "ing-mvt-tomatpure"
+      },
+      {
+        "ingredientId": "ing-gronnsakskraft",
+        "displayQuantity": 1200,
+        "displayUnit": "ml",
+        "canonicalQuantity": 1200,
+        "canonicalUnit": "ml",
+        "note": "eller vann og grønnsaksbuljong",
+        "optional": false,
+        "sourceLines": [
+          "1200 ml grønnsakskraft, eller vann og grønnsaksbuljong"
+        ],
+        "confirmedIngredientId": "ing-gronnsakskraft"
+      },
+      {
+        "ingredientId": "ing-mvt-hodekal",
+        "displayQuantity": 454,
+        "displayUnit": "g",
+        "canonicalQuantity": 454,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "1 pound cabbage, finely chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-rodvinseddik",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "eller hvitvinseddik",
+        "optional": false,
+        "sourceLines": [
+          "2 ss rødvinseddik, eller hvitvinseddik"
+        ],
+        "confirmedIngredientId": "ing-mvt-rodvinseddik"
+      },
+      {
+        "ingredientId": "ing-mvt-potet",
+        "displayQuantity": 454,
+        "displayUnit": "g",
+        "canonicalQuantity": 454,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "i terninger",
+        "sourceLines": [
+          "1 pound potatoes, diced"
+        ]
+      },
+      {
+        "ingredientId": "ing-rodbete",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i terninger",
+        "sourceLines": [
+          "2 beet roots, diced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Salt"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Pepper"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-kremflote",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "4 tablespoons cream"
+        ]
+      }
+    ],
+    "adaptation": {
+      "sourceTitle": "Potato and Cabbage Soup",
+      "title": {
+        "text": "Grønnsaksuppe med kål og rødbeter",
+        "reason": "Suppen er laget med grønnsakskraft, og navnet sier hvilke grønnsaker som preger den."
+      },
+      "changes": [
+        {
+          "sourceLines": [
+            "1 tablespoon tomato sauce"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-tomatpure",
+              "name": "tomatpuré",
+              "quantity": 1,
+              "unit": "ss"
+            }
+          ],
+          "reason": "Kilden bruker passerte tomater. Tomatpuré gir lignende smak uten at du må åpne en hel kartong."
+        },
+        {
+          "sourceLines": [
+            "5 cups meat stock"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-gronnsakskraft",
+              "name": "grønnsakskraft",
+              "quantity": 1200,
+              "unit": "ml",
+              "note": "eller vann og grønnsaksbuljong"
+            }
+          ],
+          "reason": "Dette er en grønnsaksuppe uten kjøtt."
+        },
+        {
+          "sourceLines": [
+            "2 tablespoons vinegar"
+          ],
+          "ownLines": [],
+          "lines": [
+            {
+              "ingredientId": "ing-mvt-rodvinseddik",
+              "name": "rødvinseddik",
+              "quantity": 2,
+              "unit": "ss",
+              "note": "eller hvitvinseddik"
+            }
+          ],
+          "reason": "Kilden sier ikke hvilken eddik."
+        }
+      ],
+      "replaces": "recipe-gronnsaksuppe"
+    },
+    "equipment": [],
+    "preparationSteps": [],
+    "cookingSteps": [],
+    "steps": [
+      "Skrell løken, gulrøttene, potetene og rødbetene.",
+      "Riv løken på et rivjern. Finhakk gulrøttene og stangsellerien. Ha alt i en bolle.",
+      "Finhakk kålen. Skjær potetene og rødbetene i terninger på omtrent 1 cm. Ha alt i en stor bolle.",
+      "Varm oljen i en stor kjele på middels varme. Stek løken, gulrøttene og stangsellerien i noen minutter, til de begynner å bli myke. Rør ofte.",
+      "Rør inn melet og tomatpureen. Spe med litt av kraften, og rør til det er glatt.",
+      "Ha i resten av kraften, kålen, potetene og rødbetene. Kok opp, og la suppen småkoke i omtrent 20 minutter, til rødbetene er møre. De bruker lengst tid.",
+      "Rør inn eddiken. Smak til med salt og pepper.",
+      "Øs suppen i skåler, fordel fløten på toppen, og server med brød."
+    ],
+    "source": {
+      "id": "srcmeta-gronnsaksuppe-med-kal-og-rodbeter",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Potato and Cabbage Soup",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Potato_and_Cabbage_Soup",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2027-01-02T14:12:29.550Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [
+      "albansk"
+    ],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2027-01-02T14:14:25.128Z",
+    "updatedAt": "2027-01-02T14:15:02.472Z"
+  },
+  "sourceIngredientLines": [
+    "1 onion, grated",
+    "3 tablespoons oil or margarine",
+    "2 carrots, finely chopped",
+    "3 celery stalks, finely chopped",
+    "1 tablespoon flour",
+    "1 ss tomatpuré",
+    "1200 ml grønnsakskraft, eller vann og grønnsaksbuljong",
+    "1 pound cabbage, finely chopped",
+    "2 ss rødvinseddik, eller hvitvinseddik",
+    "1 pound potatoes, diced",
+    "2 beet roots, diced",
+    "Salt",
+    "Pepper",
+    "4 tablespoons cream"
+  ],
+  "candidateId": "595cb23a-35a6-4dc1-b0f2-21842293fa3b"
+}
