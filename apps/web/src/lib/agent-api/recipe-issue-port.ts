@@ -38,11 +38,11 @@ import type {
   RecipePortionBasis,
 } from "@etisk-mat/agent-api";
 import {
-  applySnapshotPieceWeights,
   ediblePartFor,
   portionFactsOf,
   recipePortionProblems,
   type SnapshotPieceWeights,
+  withStoredAndReserveWeights,
 } from "@etisk-mat/matvaretabellen";
 import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
 import {
@@ -816,21 +816,27 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           ? borrowedDensityByIngredientId.get(line.ingredientId)
           : undefined;
       const servingPortion = servingPortionByIngredientId.get(line.ingredientId);
-      const gramPerPiece = facts?.gramPerPiece;
-      // Ingrediensens egne delvekter går foran dem fra en lagret rad, som i skåringen (#922).
       const cookedForm = knownIngredient(line.ingredientId)?.cookedForm;
-      const { gramPerCountedUnit, cookedForm: cooked } =
-        applySnapshotPieceWeights<SnapshotPieceWeights>(
-          {
-            ...(facts?.gramPerCountedUnit ? { gramPerCountedUnit: facts.gramPerCountedUnit } : {}),
-            ...(cookedForm ? { cookedForm } : {}),
-          },
-          expansion.snapshotPieceWeightsByIngredientId.get(line.ingredientId),
-        );
-      const sliceStandIn = expansion.weightStandInFor(
-        { id: line.ingredientId, gramPerCountedUnit: facts?.gramPerCountedUnit },
-        "gramPerCountedUnit.skive",
+      const own = {
+        id: line.ingredientId,
+        canonicalName: line.name,
+        ...(facts?.gramPerPiece !== undefined ? { gramPerPiece: facts.gramPerPiece } : {}),
+        ...(facts?.gramPerPieceBySize ? { gramPerPieceBySize: facts.gramPerPieceBySize } : {}),
+        ...(facts?.gramPerCountedUnit ? { gramPerCountedUnit: facts.gramPerCountedUnit } : {}),
+        ...(cookedForm ? { cookedForm } : {}),
+      };
+      // Ingrediensens egne vekter går foran dem fra en lagret rad, som i skåringen (#922, #1136).
+      const {
+        gramPerPiece,
+        gramPerPieceBySize,
+        gramPerCountedUnit,
+        cookedForm: cooked,
+      } = withStoredAndReserveWeights<typeof own & SnapshotPieceWeights>(
+        own,
+        expansion.snapshotPieceWeightsByIngredientId.get(line.ingredientId),
       );
+      const pieceStandIn = expansion.weightStandInFor(own, "gramPerPiece");
+      const sliceStandIn = expansion.weightStandInFor(own, "gramPerCountedUnit.skive");
       // Et volum målt ferdig kokt har vekten til den kokte varen.
       const cookedDensity = line.measuredCooked ? cooked?.densityGramPerMl : undefined;
       const densityGramPerMl = cookedDensity ?? facts?.densityGramPerMl ?? borrowed?.value;
@@ -848,9 +854,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }
       return {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
-        ...(facts?.gramPerPieceBySize ? { gramPerPieceBySize: facts.gramPerPieceBySize } : {}),
+        ...(gramPerPieceBySize ? { gramPerPieceBySize } : {}),
         ...(variantWeights ? { variantWeights } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
+        ...(pieceStandIn !== undefined ? { pieceStandIn } : {}),
         ...(sliceStandIn !== undefined ? { sliceStandIn } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
         ...(gramPerBreadSlice !== undefined ? { gramPerBreadSlice } : {}),

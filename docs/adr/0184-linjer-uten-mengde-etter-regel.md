@@ -61,6 +61,10 @@ regnes med i skårene.
    var avgjort med fritekst uten valgt svar, fikk valgt svar 1 og tillatelsen med migrasjon
    20261209985000.
 
+   **Vekten fra en lagret rad (tillegg 2.1.2027, #1136).** Standardporsjonen bruker de samme vektene som skåringen og
+   visningen (`withStoredAndReserveWeights`), også når vekten av et helt stykke bare ligger i den lagrede raden.
+   Hamburgerbrød er 80 g, så seks porsjoner er 480 g.
+
    **Ris og annet uten del eller stykke (tillegg 2026-12-28, #900).** Repo-eier valgte det samme for ris og
    annet tilbehør «til servering». Har varen verken del eller stykke, bruker koden matvarens eget mål
    «porsjon» (ris 55 g tørr). Målet leses bare fra raden ingrediensen selv bruker, aldri fra en
@@ -197,7 +201,7 @@ regnes med i skårene.
     - Vekt per volum, per helt stykk og per skive kan lånes. En skive er et stykke med samme form og oppdeling, så
       den følger av regelen (tillegg 2026-12-28, #922). Et helt stykke gir aldri en skivevekt, eller omvendt.
       Vekten av andre deler («fedd») vises ikke med egen kilde, så et slikt lån ville vært usynlig for leseren.
-    - Bygger en standardporsjon (pkt. 8) på en lånt skivevekt, sier notatet på linjen hvilken matvare den er lånt
+    - Bygger en standardporsjon (pkt. 8) på en lånt vekt per skive eller stykk, sier notatet på linjen hvilken matvare den er lånt
       fra, og kontrolløren ser det i `derivedQuantity.borrowedWeight`. Challah låner fra loff: 4 porsjoner × 40 g =
       160 g.
 16. **Olje som helles over brød (tillegg 2026-12-26).** Repo-eier valgte «8 g per 100 g brød (anslag)» for olje
