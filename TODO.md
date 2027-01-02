@@ -35,7 +35,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Vekter fra USDA gjelder også når varen bare låner næring ([#1175](https://github.com/peohol/etisk-mat/issues/1175)),
         og alle ferske urter kan få klimatall etter regelen ([#1176](https://github.com/peohol/etisk-mat/issues/1176)).
   - [x] Varer fra Vinmonopolet regnes som lette å få (Peder 2.1.2027).
-  - [ ] Laks i rødvin, spagetti med laks og kikertgryte med safran viser et alkoholfritt bytte (Kunnskap).
+  - [x] Blandingsforhold som «1 ss eddik per 2 dl vann» står fast når leseren endrer antall porsjoner.
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
   - [ ] Vin og sherry beholdes i tre retter, med et bytte uten alkohol i stegene (Peder 2.1.2027). Tilpasningene er skrevet.
         Gjenstår: kjøring og «Gjør synlig».

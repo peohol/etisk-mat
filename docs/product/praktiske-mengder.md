@@ -143,8 +143,8 @@ opplagt, står den i `comment`.
 
 Skriv mengder med enhet («1,5 liter vann», «eller 2 små auberginer»). Da følger de porsjonene. Er mengden den samme
 som på ingredienslinjen, vises linjens mengde. Har flere linjer samme mengde, gjelder den
-som er nevnt nærmest. Tid, temperatur, størrelse, «per filet» og forhold står fast. Stopper
-testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser i
+som er nevnt nærmest. Tid, temperatur, størrelse, «per filet» og blandingsforhold
+(«1 ss eddik per 2 dl») står fast. Stopper testen på et tall, gjøres teksten tydeligere, eller utdraget føres i `fixedAmounts`. Antall bokser i
 notatet vises bare ved oppskriftens eget porsjonstall. Ellers regnes det ut fra `packs`.
 
 ## Legge til en ny oppskrift
