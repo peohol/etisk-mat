@@ -845,24 +845,30 @@
       "ingredientId": "ing-hermetiske-erter",
       "class": "common",
       "basis": {
-        "checkedAt": "2027-01-02T14:06:35.887Z",
+        "checkedAt": "2027-01-02T14:30:00.000Z",
         "sourceId": "src-kassalapp",
         "searchTerms": [
           "grønne erter",
-          "erter grønne",
-          "grønnsakserter",
-          "erter bonduelle",
-          "erter hermetiske",
-          "erter små"
+          "erter grønne"
         ],
         "chains": [
           {
             "chain": "JOKER_NO",
             "lastSeen": "2027-01-02T08:00:32.000Z",
             "product": "Grønne Erter Konservert 690g Kedainiu"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2025-09-01T07:01:06.000Z",
+            "product": "Erter Grønne Ekstra Fine 690g Kedainiu"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2027-01-02T08:01:10.000Z",
+            "product": "Erter Grønne Ekstra Fine 690g Kedainiu"
           }
         ],
-        "note": "Joker selger den nå, og Coop hadde «Coop Grønne Erter 500g» i 2023. En fast hverdagsvare i norske butikker."
+        "note": "Treffene alene gir «større butikker». Vurdert som vanlig fordi hermetiske erter er en fast hverdagsvare i norske butikker."
       },
       "confidence": 0.6
     },
@@ -1100,22 +1106,28 @@
       "ingredientId": "ing-kalvekjott",
       "class": "specialty",
       "basis": {
-        "checkedAt": "2027-01-02T14:04:48.445Z",
+        "checkedAt": "2027-01-02T14:30:00.000Z",
         "sourceId": "src-kassalapp",
         "searchTerms": [
           "kalvekjøtt",
           "kalvekjøttdeig",
           "kalvefilet",
-          "kalv"
+          "kalv",
+          "kjøttdeig av kalv"
         ],
         "chains": [
           {
+            "chain": "COOP_NO",
+            "lastSeen": "2023-01-30T08:30:55.000Z",
+            "product": "Coop Smak Kjøttdeig av Kalv 9% 400g"
+          },
+          {
             "chain": "MENY_NO",
-            "lastSeen": "2023-08-03T05:01:19.000Z",
-            "product": "Kalv Kam u/B Ca2kg Skjeggerød"
+            "lastSeen": "2023-06-26T05:00:35.000Z",
+            "product": "Kjøttdeig Av Kalv pr Kg"
           }
         ],
-        "note": "Kvernet kalvekjøtt ga ingen treff, og MENY hadde sist hele stykker i 2023. Kjøpes hovedsakelig hos slakter eller i ferskvaredisk."
+        "note": "Kvernet kalvekjøtt er ikke sett i dagligvarekjedene siden 2023, da Coop og MENY hadde det. Kjøpes hovedsakelig hos slakter eller i ferskvaredisk."
       },
       "alternative": {
         "ingredientId": "ing-kjottdeig",
@@ -1209,7 +1221,8 @@
             "lastSeen": "2027-01-02T08:01:31.000Z",
             "product": "Kulturmelk 1000g Tine"
           }
-        ]
+        ],
+        "note": "Produktene er kulturmelk, som er det norske motstykket til kjernemelk."
       },
       "confidence": 0.8
     },
@@ -5537,6 +5550,50 @@
       "confidence": 0.8
     },
     {
+      "ingredientId": "ing-mvt-pepperrot",
+      "variant": {
+        "name": "fersk pepperrot",
+        "terms": [
+          "fresh horseradish",
+          "fersk pepperrot"
+        ],
+        "conditions": [
+          "fersk"
+        ]
+      },
+      "class": "larger_stores",
+      "basis": {
+        "checkedAt": "2027-01-02T14:30:00.000Z",
+        "sourceId": "src-kassalapp",
+        "searchTerms": [
+          "pepperrot"
+        ],
+        "chains": [
+          {
+            "chain": "COOP_NO",
+            "lastSeen": "2022-12-04T14:16:49.000Z",
+            "product": "Pepperrot"
+          },
+          {
+            "chain": "MENY_NO",
+            "lastSeen": "2027-01-02T08:00:35.000Z",
+            "product": "Pepperrot 100g Brett"
+          },
+          {
+            "chain": "SPAR_NO",
+            "lastSeen": "2023-08-03T05:02:21.000Z",
+            "product": "Pepperrot 100g Brett"
+          }
+        ]
+      },
+      "alternative": {
+        "ingredientId": "ing-mvt-pepperrot",
+        "text": "pepperrot på tube",
+        "reason": "Selges i flere butikker. Den er mildere og inneholder ofte eddik og salt, så man smaker seg frem."
+      },
+      "confidence": 0.7
+    },
+    {
       "ingredientId": "ing-mvt-persille",
       "class": "common",
       "basis": {
@@ -8078,38 +8135,37 @@
       "ingredientId": "ing-svinekjott",
       "class": "common",
       "basis": {
-        "checkedAt": "2027-01-02T14:06:35.887Z",
+        "checkedAt": "2027-01-02T14:30:00.000Z",
         "sourceId": "src-kassalapp",
         "searchTerms": [
-          "svinekjøttdeig",
-          "svinekoteletter",
-          "kjøttdeig av svin"
+          "kjøttdeig av svin",
+          "kjøttdeig svin"
         ],
         "chains": [
           {
             "chain": "BUNNPRIS",
-            "lastSeen": "2027-01-02T08:19:04.000Z",
-            "product": "SVINEKOTELETTER 2pk 360g grilstad"
+            "lastSeen": "2027-01-02T08:18:17.000Z",
+            "product": "KJØTTDEIG SVIN 400 g Billig middag"
           },
           {
             "chain": "COOP_NO",
-            "lastSeen": "2023-01-30T08:31:52.000Z",
-            "product": "X-tra Svinekoteletter 2kg"
+            "lastSeen": "2023-01-30T08:31:46.000Z",
+            "product": "Coop Kjøttdeig av Svin 9% 400g"
           },
           {
             "chain": "JOKER_NO",
-            "lastSeen": "2026-10-17T07:00:37.000Z",
-            "product": "Svinekoteletter 4pk Ca700g Folkets"
+            "lastSeen": "2027-01-02T08:00:46.000Z",
+            "product": "Kjøttdeig Svin 9% u/salt og Vann 400g Folkets"
           },
           {
             "chain": "KIWI",
-            "lastSeen": "2023-04-13T04:59:50.000Z",
-            "product": "Svinekoteletter Ca1,3kg First Price"
+            "lastSeen": "2023-04-13T04:59:55.000Z",
+            "product": "Kjøttdeig Svin 9% u/Salt og Vann 400g Folkets"
           },
           {
             "chain": "MENY_NO",
-            "lastSeen": "2027-01-02T08:00:20.000Z",
-            "product": "Svinekoteletter 4pk Ca700g Meny"
+            "lastSeen": "2027-01-02T08:01:11.000Z",
+            "product": "Kjøttdeig Svin 9% u/salt og Vann 400g Meny"
           },
           {
             "chain": "ODA_NO",
@@ -8118,8 +8174,8 @@
           },
           {
             "chain": "SPAR_NO",
-            "lastSeen": "2027-01-02T08:01:26.000Z",
-            "product": "Svinekoteletter Ca1,3kg First Price"
+            "lastSeen": "2027-01-02T08:01:17.000Z",
+            "product": "Kjøttdeig Svin 9% u/salt og Vann 400g Spar"
           }
         ]
       },
@@ -8270,7 +8326,8 @@
             "lastSeen": "2027-01-02T08:01:37.000Z",
             "product": "Løkpulver 44g glass Hindu"
           }
-        ]
+        ],
+        "note": "Gjelder løkpulver. Løkflak ga ingen treff i kjedene."
       },
       "confidence": 0.8
     },
