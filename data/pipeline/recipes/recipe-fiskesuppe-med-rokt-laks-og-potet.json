@@ -122,7 +122,20 @@
         ]
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "kjele",
+      "kniv",
+      "skjærefjøl",
+      "stor bolle",
+      "liten bolle",
+      "dørslag",
+      "potetstapper",
+      "stort målebeger",
+      "stor gryte",
+      "måleskjeer",
+      "sleiv",
+      "øse"
+    ],
     "preparationSteps": [
       "Kok potetene møre, og mos dem.",
       "Hakk løken, stangsellerien og gulrøttene, og del den røkte laksen i små biter."
@@ -140,6 +153,373 @@
       "Ha i estragon og fiskekraft, og skrap løs det som sitter fast i bunnen.",
       "Rør inn de moste potetene og den røkte laksen, og la suppen koke opp til den småkoker. Rør hele tiden.",
       "Rør inn melken og pepperen, og server."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 224,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1893,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 1893,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kjele",
+          "kniv",
+          "skjærefjøl",
+          "stor bolle",
+          "liten bolle",
+          "dørslag",
+          "potetstapper",
+          "stort målebeger",
+          "stor gryte",
+          "måleskjeer",
+          "sleiv",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "potet",
+        "order": 2,
+        "kind": "cook",
+        "text": "Ha potetene i en kjele, dekk dem med vann, og kok dem møre.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "kjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 5
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "gronnsaker",
+        "order": 3,
+        "kind": "prep",
+        "text": "Hakk løken, stangsellerien og gulrøttene mens potetene koker. Ha alt i en stor bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 15
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "fisk",
+        "order": 4,
+        "kind": "prep",
+        "text": "Del den røkte laksen i små biter, og ha den i en liten bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "liten bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "mos",
+        "order": 5,
+        "kind": "prep",
+        "text": "Hell vannet av potetene, og mos dem i kjelen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "dørslag",
+          "potetstapper"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "potet"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kraft",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp fiskekraften i et stort målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "stort målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "stek",
+        "order": 7,
+        "kind": "cook",
+        "text": "Varm rapsoljen i en stor gryte på middels varme. Stek løken, stangsellerien og gulrøttene under omrøring til løken er blank.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "gronnsaker",
+          "fisk",
+          "mos",
+          "kraft"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 12
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kraft-i",
+        "order": 8,
+        "kind": "cook",
+        "text": "Tilsett estragonen og fiskekraften, og skrap løs det som sitter fast i bunnen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv",
+          "stort målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "stek",
+          "kraft"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kok",
+        "order": 9,
+        "kind": "cook",
+        "text": "Rør inn de moste potetene og den røkte laksen. Varm suppen til den småkoker, og rør hele tiden.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kraft-i",
+          "mos",
+          "fisk"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 15
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 10,
+        "kind": "serve",
+        "text": "Rør inn melken og pepperen, og varm suppen igjen før du serverer den.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "stort målebeger",
+          "måleskjeer",
+          "sleiv",
+          "øse"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
     ],
     "source": {
       "id": "srcmeta-fiskesuppe-med-rokt-laks-og-potet",
@@ -170,7 +550,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:04.160Z",
-    "updatedAt": "2027-01-01T21:36:00.193Z"
+    "updatedAt": "2027-01-01T23:26:26.263Z"
   },
   "sourceIngredientLines": [
     "2 tbsp grape seed/safflower/canola oil",

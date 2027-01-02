@@ -181,6 +181,14 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «Salt to taste». Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt to taste» og oppgir ingen mengde noe sted.
+- Uklar/uspesifisert mengde (linje 14): Kilden sier «Pepper to taste». Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper to taste» og oppgir ingen mengde noe sted.
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall. Hele retten gir 880 kcal og ca. 1000 g, medregnet 7 dl vann der noe koker bort. Med 2 porsjoner blir det 440 kcal og høyst 500 g, en vanlig middag når ris og linser er i retten. Med 3 blir det 293 kcal, for lite. Min egen vurdering før kodens svar var også 2. Kontroll: Min egen vurdering, skrevet på forhånd, var også 2. Kilden oppgir ikke antall. 440 kcal passer med at risen er regnet tørr, som kilden sier. Retten er et helt måltid; grønnsakene er få, så kål bør anbefales i porsjonssaken.
+- Porsjonen er ikke vurdert: Kilden oppgir ikke antall. Hele retten har 880 kcal og 1002 g råvekt med vannet. Delt på 2: 440 kcal og om lag 350–450 g ferdig, innenfor 400–800 kcal for middag. 3 porsjoner ville gitt 293 kcal. Min egen vurdering før appens tall var også 2. Linser og ris metter og gir protein, så retten kan stå alene. Bare løken (ca. 30 g per person) er grønnsak, under 75 g, så en grønnsak anbefales. Kål er rimelig og passer til linser og spisskummen; kilden foreslår bare yoghurt og parmesan som pynt. Retten er gryterett med ris i, så den veies ikke som vanlig gryte. Kontroll: Min egen vurdering før appens tall var den samme: 2 personer, helt måltid, og kål anbefales fordi retten bare har ca. 35 g grønnsaker per person. 440 kcal er innenfor 400–800.
+
 ## Oppskrift: Linser og brun ris med spisskummen
 Ingredienser (posisjon i klammer):
   [0] 119 ml tørkede brune linser (bløtlagt i minst en time)

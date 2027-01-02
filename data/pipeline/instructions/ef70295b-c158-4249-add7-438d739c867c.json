@@ -1,0 +1,19 @@
+{
+  "candidateId": "ef70295b-c158-4249-add7-438d739c867c",
+  "instructions": [
+    {
+      "issueId": "issue-ef70295b-c158-4249-add7-438d739c867c-missing_servings",
+      "action": "set_servings",
+      "instruction": "Kilden oppgir ikke antall. Hele retten gir 1236 kcal og ca. 1920 g. Med 4 porsjoner blir det 309 kcal, 480 g og 175 g fisk per person, og risen kilden foreslår, kommer i tillegg (ca. 190 kcal), altså ca. 500 kcal. Med 5 blir det 247 kcal og 140 g fisk, og med 3 blir det 640 g mat uten ris, som er mye. Min egen vurdering før kodens svar var også 4. Kontroll: Min egen vurdering, skrevet på forhånd, var også 4. Kilden oppgir ikke antall. 309 kcal og 175 g fisk, og med ris ca. 490 kcal. Ris må til i porsjonssaken.",
+      "context": "Kilden oppgir ikke antall porsjoner",
+      "recordedAt": "2027-01-01T22:51:27.287+00:00"
+    },
+    {
+      "issueId": "issue-ef70295b-c158-4249-add7-438d739c867c-unreviewed_portions",
+      "action": "set_portions",
+      "instruction": "Kilden oppgir ikke antall. Delt på 4: 309 kcal, 479 g og 175 g fisk per person. Med en standardporsjon ris (55 g tørr, om lag 195 kcal) blir måltidet om lag 500 kcal, innenfor 400–800 kcal for middag. Innledningen i kilden sier «It goes well with rice and a green salad», så risen er fra kilden. Salaten er ikke tatt med, fordi retten har nok grønnsaker (paprika og 6 tomater). Kontroll: Rettet: risen er nå merket som kildens. 4 porsjoner med ris er likt min egen vurdering, og måltidet blir ca. 500 kcal.",
+      "context": "Porsjonen er ikke vurdert",
+      "recordedAt": "2027-01-01T23:07:12.571+00:00"
+    }
+  ]
+}

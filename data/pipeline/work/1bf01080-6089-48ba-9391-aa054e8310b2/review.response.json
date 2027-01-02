@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kyllingfiletene og smelteosten mangler vekt og er ikke med i skårene. Skårene beskriver da bare fløten, sitronsaften og paprikapulveret, ikke retten. Vektene må på plass før tallene kan brukes."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. To porsjoner er et anslag ut fra to kyllingfileter."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden oppgir ingen steketid, bare kjernetemperaturen på 74 °C. Kokken trenger et steketermometer, og det står i steget."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden sier ikke om noe skal serveres til. Retten har ingen grønnsaker og ikke ris, poteter eller brød, så tilbehør bør vurderes sammen med porsjonen."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

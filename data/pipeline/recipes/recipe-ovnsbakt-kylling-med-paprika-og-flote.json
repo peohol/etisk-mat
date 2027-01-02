@@ -64,7 +64,14 @@
         ]
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "stekeovn",
+      "ildfast form",
+      "måleskjeer",
+      "skje",
+      "steketermometer",
+      "grytekluter"
+    ],
     "preparationSteps": [],
     "cookingSteps": [
       "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
@@ -73,6 +80,178 @@
     "steps": [
       "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
       "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stekeovn",
+          "ildfast form",
+          "måleskjeer",
+          "skje",
+          "steketermometer",
+          "grytekluter"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "ovn",
+        "order": 2,
+        "kind": "preheat",
+        "text": "Sett ovnen på 205 °C.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stekeovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 1
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "bland",
+        "order": 3,
+        "kind": "combine",
+        "text": "Rør sammen kaffefløten, sitronsaften og paprikapulveret i en ildfast form.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "ildfast form",
+          "måleskjeer",
+          "skje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "kylling",
+        "order": 4,
+        "kind": "combine",
+        "text": "Legg kyllingen og smelteosten i formen. Vask hendene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "ildfast form"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "bland"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek",
+        "order": 5,
+        "kind": "bake",
+        "text": "Stek kyllingen i ovnen til den holder 74 °C i midten. Mål med et steketermometer.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stekeovn",
+          "ildfast form",
+          "steketermometer",
+          "grytekluter"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "ovn",
+          "kylling"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      }
     ],
     "source": {
       "id": "srcmeta-ovnsbakt-kylling-med-paprika-og-flote",
@@ -102,7 +281,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:07.727Z",
-    "updatedAt": "2027-01-01T21:36:17.057Z"
+    "updatedAt": "2027-01-01T23:26:26.279Z"
   },
   "sourceIngredientLines": [
     "2 boneless chicken breasts",

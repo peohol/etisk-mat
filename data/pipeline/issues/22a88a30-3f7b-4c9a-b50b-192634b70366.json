@@ -1,0 +1,141 @@
+{
+  "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+  "issues": [
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-uncertain_edible_weight-line0",
+      "kind": "uncertain_edible_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "ingredientId": "ing-laks",
+      "linePosition": 0,
+      "explanation": "Vekten av «Laks» (672 g) kan være med bein eller skall. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
+      "context": {
+        "ingredientName": "Laks",
+        "statedGrams": 672,
+        "sourceLines": [
+          "4 ea. (24 ounces) salmon filets, pin bones removed"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z",
+      "firstFoundAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line4",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 4,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z",
+      "context": {
+        "sourceLines": [
+          "Salt"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line5",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 5,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z",
+      "context": {
+        "sourceLines": [
+          "Freshly-ground black pepper"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-ill_defined_quantity-line6",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "ingredientId": "ing-mvt-hvetemel",
+      "linePosition": 6,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z",
+      "context": {
+        "sourceLines": [
+          "Flour"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-missing_environment-line10",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "ingredientId": "ing-mvt-timian",
+      "linePosition": 10,
+      "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z",
+      "context": {
+        "sourceLines": [
+          "2 tsp fresh thyme"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 8,
+        "resolvedLines": 8,
+        "unresolvedMassLines": 1
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z"
+    },
+    {
+      "id": "issue-22a88a30-3f7b-4c9a-b50b-192634b70366-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "22a88a30-3f7b-4c9a-b50b-192634b70366",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.337Z"
+    }
+  ]
+}

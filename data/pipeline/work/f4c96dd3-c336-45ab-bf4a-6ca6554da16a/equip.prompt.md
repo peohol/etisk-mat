@@ -181,6 +181,15 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 14): Kilden sier «enough water to cover all ingredients» og gir ingen mengde. Vannet har verken næring, klimaavtrykk av betydning eller pris i skårene, og leseren får vite at det skal dekke alt i gryten. Kontroll: Kilden sier bare at vannet skal dekke alt i gryten. Vann har ingen virkning på skår eller pris, som i den veganske chilien. Husk at ferdig vekt per porsjon må regnes med vannet når porsjonene vurderes.
+- Uklar/uspesifisert mengde (linje 11): Kilden sier «Salt to taste», og trinnene oppgir ingen mengde. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt to taste» og gir ingen mengde, heller ikke i trinnene.
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Pepper, to taste», og trinnene oppgir ingen mengde. Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper, to taste» og gir ingen mengde, heller ikke i trinnene.
+- Uklar/uspesifisert mengde (linje 16): Kilden sier «twice as much water» som risen. Linjen har notatet «dobbelt så mye som risen», så leseren vet hvor mye som skal til. Koden tar ikke imot 948 ml som en mengde utledet av kilden. Vann gir ingen næring, og avtrykket og prisen er ubetydelige. Kontroll: Notatet «dobbelt så mye som risen» sier det samme som kilden. Vann har ingen virkning på skår eller pris.
+- Uklar/uspesifisert mengde (linje 10): Kilden sier bare «Olive oil», og trinnene oppgir ingen mengde. Løk og hvitløk freses i oljen, og deretter paprika og stangselleri i samme gryte. Bønnene tilsettes med vannet og stekes ikke. Ikke annet fett i oppskriften. Regel ede46865 gir 3 g per 100 g mat som stekes; koden regner 383 g grønnsaker til 12 g olje. Kontroll: Kilden oppgir ikke mengden. Løk, hvitløk, paprika og selleri stekes i oljen, bønnene gjør ikke det. 383 g × 3 % gir 11,5 g fett, altså ca. 12 g olje. Ikke annet fett i gryten.
+
 ## Oppskrift: Bønnegryte med paprika og ris
 Ingredienser (posisjon i klammer):
   [0] 448 g tørkede kidneybønner (eller svarte bønner)

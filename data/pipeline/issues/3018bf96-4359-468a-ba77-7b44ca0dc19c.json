@@ -1,0 +1,52 @@
+{
+  "candidateId": "3018bf96-4359-468a-ba77-7b44ca0dc19c",
+  "issues": [
+    {
+      "id": "issue-3018bf96-4359-468a-ba77-7b44ca0dc19c-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "3018bf96-4359-468a-ba77-7b44ca0dc19c",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 10 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 10
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.384Z"
+    },
+    {
+      "id": "issue-3018bf96-4359-468a-ba77-7b44ca0dc19c-missing_welfare-line7",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3018bf96-4359-468a-ba77-7b44ca0dc19c",
+      "ingredientId": "ing-fiskekraft",
+      "linePosition": 7,
+      "explanation": "Ingrediensen på linje 8 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.384Z",
+      "context": {
+        "sourceLines": [
+          "½ gallon salmon/fish stock"
+        ]
+      },
+      "firstFoundAt": "2027-01-01T23:28:31.384Z"
+    },
+    {
+      "id": "issue-3018bf96-4359-468a-ba77-7b44ca0dc19c-unreviewed_portions",
+      "kind": "unreviewed_portions",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "3018bf96-4359-468a-ba77-7b44ca0dc19c",
+      "explanation": "Antallet porsjoner er ikke vurdert. Det er ikke vurdert om hovedretten er et helt måltid.",
+      "context": {
+        "problems": [
+          "not_reviewed",
+          "complete_for_missing"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2027-01-01T23:28:31.384Z"
+    }
+  ]
+}

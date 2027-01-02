@@ -1,0 +1,27 @@
+{
+  "id": "97182232-4ba3-40f2-9d8a-f169d5aa77fd",
+  "runType": "scoring",
+  "status": "succeeded",
+  "createdBy": "system",
+  "startedAt": "2027-01-01T23:20:09.984Z",
+  "completedAt": "2027-01-01T23:20:10.012Z",
+  "inputHash": "fnv1a-07a2e2bb",
+  "outputHash": "fnv1a-0ca91e16",
+  "steps": [
+    {
+      "id": "aaa04d6d-8c85-4aaf-852a-e7ee074338eb",
+      "stepType": "scoring",
+      "status": "succeeded",
+      "startedAt": "2027-01-01T23:20:09.984Z",
+      "completedAt": "2027-01-01T23:20:10.012Z",
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": [],
+  "notes": "Skåring (recipeScoresV2): health=66, environment=83; massedekning 69 %."
+}

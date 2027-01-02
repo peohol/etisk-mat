@@ -1,6 +1,6 @@
 {
   "id": "32fe1f86-956a-42d1-84d3-02f649054afa",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Ertesuppe_(Pea_Soup)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:ertesuppe_(pea_soup)",
@@ -12,9 +12,13 @@
     "run-1798842871291-48051999-38de-48b0-8f5c-494f91298eef",
     "run-1798842873248-afb5a091-1937-48ba-80e9-0ac601c5d9c5",
     "run-1798842874489-20f7a611-33a0-471f-817d-77e14ef91168",
-    "run-1798842888157-da741b4e-4c9d-41ad-97f6-e31f4570554e"
+    "run-1798842888157-da741b4e-4c9d-41ad-97f6-e31f4570554e",
+    "16b57202-150e-4275-b073-7cc5c5b77e82",
+    "fef9cc09-c2b5-4310-bc6c-02afef9543bd",
+    "run-1798846045486-2943726c-b8c9-4b07-b592-14e33364e567",
+    "run-1798846047579-1363c378-1589-4968-a641-16b6ce583028",
+    "run-1798846111372-69eebccf-6569-42d9-854d-09f28ceb3e54"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Røkt svinenakke mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T22:34:12.807Z",
-  "statusChangedAt": "2027-01-01T22:35:04.928Z"
+  "statusChangedAt": "2027-01-01T23:28:31.711Z"
 }

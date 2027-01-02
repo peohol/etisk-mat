@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Entrecôten mangler vekt og er ikke med i skårene. Miljøskåren på omtrent 83 gjelder derfor bare grønnsakene og sausen, og den kommer til å falle mye når storfekjøttet kommer med. Kilden oppgir 170–225 g."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Peanøttoljen til steking har ingen mengde i kilden og er ikke med i skårene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Salt per porsjon er omtrent 2,9 g, nesten bare fra soyasausen, før kokken salter selv."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden ber om ferdig ristede sesamfrø. Det står på ingredienslinjen, men ikke i stegene."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

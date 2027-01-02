@@ -181,6 +181,11 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Usikker ingrediens-match (linje 1): Kilden sier «1 cup raw dal (any variety)», altså tørre, delte linser av valgfri sort. Røde linser er delte linser, koker mykt uten bløtlegging slik retten krever, og er den vanlige typen i norske butikker. Vurdert: brune linser (hele, holder formen og trenger lengre koketid) og gule splitterter (en annen belgvekst). Koblingen beholdes. Kontroll: Kilden sier delte linser av valgfri sort. Røde linser er delte og kokes uten bløtlegging, som i trinnene.
+
 ## Oppskrift: Dal med løk og gurkemeie
 Ingredienser (posisjon i klammer):
   [0] 240 ml tørkede røde linser (delte linser av valgfri type)

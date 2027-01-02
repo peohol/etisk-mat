@@ -1,0 +1,397 @@
+{
+  "steps": [
+    {
+      "id": "gronnsaker",
+      "kind": "prep",
+      "text": "Skjær løken og paprikaen i terninger, og hakk hvitløken. Ha alt i en bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "bolle"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 6,
+          "high": 11
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 0
+    },
+    {
+      "id": "oliven",
+      "kind": "prep",
+      "text": "Hakk olivenene, og ha dem i en liten bolle sammen med rosinene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten bolle",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 1
+    },
+    {
+      "id": "klargjor-ris",
+      "kind": "prep",
+      "text": "Mål opp ris og vann etter anvisningen på pakken, og ha begge deler i en kjele. Sjekk hvor lang koketid risen trenger.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "målebeger"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 2
+    },
+    {
+      "id": "brun",
+      "kind": "cook",
+      "text": "Varm halvparten av olivenoljen i en stor stekepanne på høy varme, og brun kjøttdeigen. Hell av fettet, og ha kjøttdeigen over i en stor bolle.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 29.5,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "målebeger",
+        "stekespade",
+        "stor bolle"
+      ],
+      "dependsOn": [
+        "gronnsaker",
+        "oliven",
+        "klargjor-ris"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 8,
+          "high": 14
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 3
+    },
+    {
+      "id": "stek-lok",
+      "kind": "cook",
+      "text": "Ha resten av olivenoljen i den samme pannen, og stek løken, paprikaen og hvitløken til de er lett brune.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 29.5,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "målebeger",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "brun",
+        "gronnsaker"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 4
+    },
+    {
+      "id": "saus",
+      "kind": "cook",
+      "text": "Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "måleskjeer",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "stek-lok"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 5
+    },
+    {
+      "id": "smakok",
+      "kind": "cook",
+      "text": "Skru ned varmen, og la sausen småkoke i 20 minutter, til den har tyknet. Rør av og til.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv"
+      ],
+      "dependsOn": [
+        "saus"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Sausen, 20 minutter",
+        "optional": true
+      },
+      "order": 6
+    },
+    {
+      "id": "ris",
+      "kind": "cook",
+      "text": "Kok risen som det står på pakken. Sausen og kjøttet trenger 30 minutter til sammen. Er risen ferdig først, lar du den stå under lokk.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 13
+        }
+      ],
+      "equipment": [
+        "kjele",
+        "lokk til kjelen"
+      ],
+      "dependsOn": [
+        "klargjor-ris"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 4
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "order": 7
+    },
+    {
+      "id": "tilbehor",
+      "kind": "prep",
+      "text": "Skrell kokebananen, og skjær den i skiver. Ha de svarte bønnene i en liten kjele.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 14
+        },
+        {
+          "recipeIngredientPosition": 15
+        }
+      ],
+      "equipment": [
+        "kniv",
+        "skjærefjøl",
+        "liten kjele"
+      ],
+      "dependsOn": [],
+      "flow": {
+        "activeMinutes": {
+          "low": 2,
+          "high": 5
+        },
+        "unattended": false,
+        "flexible": true
+      },
+      "order": 8
+    },
+    {
+      "id": "kjott-i",
+      "kind": "cook",
+      "text": "Rør kjøttdeigen, rosinene og olivenene inn i sausen, og smak til med salt og pepper. Kok opp igjen, og la alt småkoke i 10 minutter.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "stor stekepanne",
+        "sleiv",
+        "skje"
+      ],
+      "dependsOn": [
+        "smakok",
+        "oliven",
+        "brun"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 3,
+          "high": 6
+        },
+        "unattended": true,
+        "flexible": false
+      },
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Picadillo, 10 minutter",
+        "optional": true
+      },
+      "order": 9
+    },
+    {
+      "id": "stek-banan",
+      "kind": "cook",
+      "text": "Varm de svarte bønnene på svak varme. Stek kokebananen i en annen stekepanne så lenge.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 15
+        },
+        {
+          "recipeIngredientPosition": 14
+        }
+      ],
+      "equipment": [
+        "liten kjele",
+        "stekepanne",
+        "stekespade"
+      ],
+      "dependsOn": [
+        "tilbehor"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 5,
+          "high": 10
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 10
+    },
+    {
+      "id": "server",
+      "kind": "serve",
+      "text": "Server picadilloen over risen, med kokebananen og de svarte bønnene ved siden av.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 14
+        },
+        {
+          "recipeIngredientPosition": 15
+        }
+      ],
+      "equipment": [
+        "serveringsskje"
+      ],
+      "dependsOn": [
+        "kjott-i",
+        "ris",
+        "stek-banan"
+      ],
+      "flow": {
+        "activeMinutes": {
+          "low": 1,
+          "high": 3
+        },
+        "unattended": false,
+        "flexible": false
+      },
+      "order": 11
+    }
+  ],
+  "confidence": 0.82,
+  "status": "needs_review"
+}

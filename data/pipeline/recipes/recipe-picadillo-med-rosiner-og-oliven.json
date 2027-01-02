@@ -203,7 +203,24 @@
         ]
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "kniv",
+      "skjærefjøl",
+      "bolle",
+      "liten bolle",
+      "målebeger",
+      "kjele",
+      "stor stekepanne",
+      "stekespade",
+      "stor bolle",
+      "sleiv",
+      "måleskjeer",
+      "lokk til kjelen",
+      "liten kjele",
+      "skje",
+      "stekepanne",
+      "serveringsskje"
+    ],
     "preparationSteps": [
       "Skjær løken og paprikaen i terninger, og hakk hvitløken og olivenene."
     ],
@@ -225,6 +242,533 @@
       "Rør inn kjøttdeigen, rosinene og olivenene, og smak til med salt og pepper. Kok opp igjen, og la gryten småkoke i 10 minutter.",
       "Stek kokebananen i skiver, og varm de svarte bønnene.",
       "Server gryten over kokt ris, med kokebananen og de svarte bønnene ved siden av."
+    ],
+    "structuredSteps": [
+      {
+        "id": "gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem ingrediensene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 908,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 59,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 420,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 119,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 119,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          },
+          {
+            "recipeIngredientPosition": 13
+          },
+          {
+            "recipeIngredientPosition": 14
+          },
+          {
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle",
+          "liten bolle",
+          "målebeger",
+          "kjele",
+          "stor stekepanne",
+          "stekespade",
+          "stor bolle",
+          "sleiv",
+          "måleskjeer",
+          "lokk til kjelen",
+          "liten kjele",
+          "skje",
+          "stekepanne",
+          "serveringsskje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "gronnsaker",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skjær løken og paprikaen i terninger, og hakk hvitløken. Ha alt i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 6,
+            "high": 11
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "oliven",
+        "order": 3,
+        "kind": "prep",
+        "text": "Hakk olivenene, og ha dem i en liten bolle sammen med rosinene.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "liten bolle",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "klargjor-ris",
+        "order": 4,
+        "kind": "prep",
+        "text": "Mål opp ris og vann etter anvisningen på pakken, og ha begge deler i en kjele. Sjekk hvor lang koketid risen trenger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 13
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "målebeger"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "brun",
+        "order": 5,
+        "kind": "cook",
+        "text": "Varm halvparten av olivenoljen i en stor stekepanne på høy varme, og brun kjøttdeigen. Hell av fettet, og ha kjøttdeigen over i en stor bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 29.5,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "målebeger",
+          "stekespade",
+          "stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "gronnsaker",
+          "oliven",
+          "klargjor-ris"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 8,
+            "high": 14
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek-lok",
+        "order": 6,
+        "kind": "cook",
+        "text": "Ha resten av olivenoljen i den samme pannen, og stek løken, paprikaen og hvitløken til de er lett brune.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 29.5,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "målebeger",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "brun",
+          "gronnsaker"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "saus",
+        "order": 7,
+        "kind": "cook",
+        "text": "Rør inn tomatsausen, rødvinseddiken, spisskummenen og oreganoen, og kok opp.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 10
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "stek-lok"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "smakok",
+        "order": 8,
+        "kind": "cook",
+        "text": "Skru ned varmen, og la sausen småkoke i 20 minutter, til den har tyknet. Rør av og til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Sausen, 20 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "saus"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "ris",
+        "order": 9,
+        "kind": "cook",
+        "text": "Kok risen som det står på pakken. Sausen og kjøttet trenger 30 minutter til sammen. Er risen ferdig først, lar du den stå under lokk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 13
+          }
+        ],
+        "equipment": [
+          "kjele",
+          "lokk til kjelen"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "klargjor-ris"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 4
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "tilbehor",
+        "order": 10,
+        "kind": "prep",
+        "text": "Skrell kokebananen, og skjær den i skiver. Ha de svarte bønnene i en liten kjele.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 14
+          },
+          {
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "liten kjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "flow": {
+          "activeMinutes": {
+            "low": 2,
+            "high": 5
+          },
+          "unattended": false,
+          "flexible": true
+        }
+      },
+      {
+        "id": "kjott-i",
+        "order": 11,
+        "kind": "cook",
+        "text": "Rør kjøttdeigen, rosinene og olivenene inn i sausen, og smak til med salt og pepper. Kok opp igjen, og la alt småkoke i 10 minutter.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [
+          "stor stekepanne",
+          "sleiv",
+          "skje"
+        ],
+        "timer": {
+          "durationSeconds": 600,
+          "label": "Picadillo, 10 minutter",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "smakok",
+          "oliven",
+          "brun"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 3,
+            "high": 6
+          },
+          "unattended": true,
+          "flexible": false
+        }
+      },
+      {
+        "id": "stek-banan",
+        "order": 12,
+        "kind": "cook",
+        "text": "Varm de svarte bønnene på svak varme. Stek kokebananen i en annen stekepanne så lenge.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 15
+          },
+          {
+            "recipeIngredientPosition": 14
+          }
+        ],
+        "equipment": [
+          "liten kjele",
+          "stekepanne",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "tilbehor"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 5,
+            "high": 10
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      },
+      {
+        "id": "server",
+        "order": 13,
+        "kind": "serve",
+        "text": "Server picadilloen over risen, med kokebananen og de svarte bønnene ved siden av.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 13
+          },
+          {
+            "recipeIngredientPosition": 14
+          },
+          {
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [
+          "serveringsskje"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "kjott-i",
+          "ris",
+          "stek-banan"
+        ],
+        "flow": {
+          "activeMinutes": {
+            "low": 1,
+            "high": 3
+          },
+          "unattended": false,
+          "flexible": false
+        }
+      }
     ],
     "source": {
       "id": "srcmeta-picadillo-med-rosiner-og-oliven",
@@ -256,7 +800,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:03.966Z",
-    "updatedAt": "2027-01-01T21:35:42.747Z"
+    "updatedAt": "2027-01-01T23:26:28.735Z"
   },
   "sourceIngredientLines": [
     "2 pounds ground beef",

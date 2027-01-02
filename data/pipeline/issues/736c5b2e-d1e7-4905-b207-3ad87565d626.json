@@ -2,85 +2,6 @@
   "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
   "issues": [
     {
-      "id": "issue-736c5b2e-d1e7-4905-b207-3ad87565d626-missing_welfare-line4",
-      "kind": "missing_welfare",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
-      "ingredientId": "ing-mvt-ghee",
-      "linePosition": 4,
-      "explanation": "Ingrediensen på linje 5 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
-      "status": "open",
-      "detectedAt": "2027-01-01T22:37:09.699Z",
-      "context": {
-        "sourceLines": [
-          "1 tbsp (15 ml) ghee"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T22:37:09.699Z"
-    },
-    {
-      "id": "issue-736c5b2e-d1e7-4905-b207-3ad87565d626-missing_environment-line4",
-      "kind": "missing_environment",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
-      "ingredientId": "ing-mvt-ghee",
-      "linePosition": 4,
-      "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
-      "detectedAt": "2027-01-01T22:37:09.699Z",
-      "context": {
-        "sourceLines": [
-          "1 tbsp (15 ml) ghee"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T22:37:09.699Z"
-    },
-    {
-      "id": "issue-736c5b2e-d1e7-4905-b207-3ad87565d626-missing_price-line4",
-      "kind": "missing_price",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
-      "ingredientId": "ing-mvt-ghee",
-      "linePosition": 4,
-      "explanation": "Ingrediensen på linje 5 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
-      "status": "open",
-      "detectedAt": "2027-01-01T22:37:09.699Z",
-      "context": {
-        "sourceLines": [
-          "1 tbsp (15 ml) ghee"
-        ]
-      },
-      "firstFoundAt": "2027-01-01T22:37:09.699Z"
-    },
-    {
-      "id": "issue-736c5b2e-d1e7-4905-b207-3ad87565d626-uncertain_ingredient_match-line0",
-      "kind": "uncertain_ingredient_match",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
-      "ingredientId": "ing-mvt-rode-linser",
-      "linePosition": 0,
-      "explanation": "Linjen ble matchet til «Røde linser» med lav sikkerhet (75 %). Dal er delte linser, og kilden godtar alle typer. Røde linser er den vanligste delte linsen i norske butikker. Velg ingrediensen linjen skal ha. Er koblingen riktig, velg den samme for å bekrefte den.",
-      "context": {
-        "matchedIngredientId": "ing-mvt-rode-linser",
-        "matchedIngredientName": "Røde linser",
-        "mergeConfidence": 0.75,
-        "mergeReason": "Dal er delte linser, og kilden godtar alle typer. Røde linser er den vanligste delte linsen i norske butikker.",
-        "sourceLines": [
-          "1 cup (240 ml) raw dal (any variety)"
-        ],
-        "reviewFlags": [
-          "Kilden sier «any variety»"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2027-01-01T22:37:09.699Z",
-      "firstFoundAt": "2027-01-01T22:37:09.699Z"
-    },
-    {
       "id": "issue-736c5b2e-d1e7-4905-b207-3ad87565d626-unreviewed_portions",
       "kind": "unreviewed_portions",
       "severity": "blocker",
@@ -94,7 +15,7 @@
         ]
       },
       "status": "open",
-      "detectedAt": "2027-01-01T22:37:09.699Z"
+      "detectedAt": "2027-01-01T23:28:35.048Z"
     }
   ]
 }

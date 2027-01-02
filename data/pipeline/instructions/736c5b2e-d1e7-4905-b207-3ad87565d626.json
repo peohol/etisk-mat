@@ -1,0 +1,12 @@
+{
+  "candidateId": "736c5b2e-d1e7-4905-b207-3ad87565d626",
+  "instructions": [
+    {
+      "issueId": "issue-736c5b2e-d1e7-4905-b207-3ad87565d626-uncertain_ingredient_match-line0",
+      "action": "choose_match",
+      "instruction": "Kilden sier «1 cup raw dal (any variety)», altså tørre, delte linser av valgfri sort. Røde linser er delte linser, koker mykt uten bløtlegging slik retten krever, og er den vanlige typen i norske butikker. Vurdert: brune linser (hele, holder formen og trenger lengre koketid) og gule splitterter (en annen belgvekst). Koblingen beholdes. Kontroll: Kilden sier delte linser av valgfri sort. Røde linser er delte og kokes uten bløtlegging, som i trinnene.",
+      "context": "Usikker ingrediens-match (linje 1)",
+      "recordedAt": "2027-01-01T23:07:15.853+00:00"
+    }
+  ]
+}

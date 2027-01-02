@@ -1,6 +1,6 @@
 {
   "id": "e05bc857-ae77-491c-b132-86f9f6e0d918",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lentil_Burgers",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lentil_burgers",
@@ -12,9 +12,13 @@
     "run-1798838921779-b340e14f-f9b5-4794-a504-3ad234504ea2",
     "run-1798839059742-b8e64dee-5a12-4c9d-9f7b-0c3687ef5b3f",
     "run-1798839144919-9d3aef0d-6ce0-4364-8823-fa4f0a3e2e8d",
-    "run-1798839308907-3219d704-ff51-473c-aec2-991f13629605"
+    "run-1798839308907-3219d704-ff51-473c-aec2-991f13629605",
+    "060928cb-aa9c-44b1-a09c-d5f9df142765",
+    "26e545e8-09cd-4012-a8f0-c857dcbb7eb7",
+    "run-1798845712166-438756fa-36e2-42b3-ab48-ac4e5147a3f5",
+    "run-1798845991191-e7a6413a-f899-48ca-b666-badaf315644e",
+    "run-1798846118415-4b258e23-07e5-488a-8226-7802a1f8123b"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Hvitløkssalt, Tørket løk mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T21:27:55.798Z",
-  "statusChangedAt": "2027-01-01T21:36:34.003Z"
+  "statusChangedAt": "2027-01-01T23:28:38.751Z"
 }

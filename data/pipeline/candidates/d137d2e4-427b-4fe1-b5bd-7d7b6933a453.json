@@ -1,6 +1,6 @@
 {
   "id": "d137d2e4-427b-4fe1-b5bd-7d7b6933a453",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Chickpea_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:spicy_chickpea_soup",
@@ -12,9 +12,13 @@
     "run-1798838926239-5fff10e6-b76b-4e79-8dcc-9a00c7fa731b",
     "run-1798839068016-df16246a-73ca-46df-82cf-0ec7823eee0e",
     "run-1798839176023-1fe39a77-7226-4a4c-9f79-a3c03fc28efc",
-    "run-1798839385639-ce78319a-fca7-418b-ac45-1f4a8b4fd9c7"
+    "run-1798839385639-ce78319a-fca7-418b-ac45-1f4a8b4fd9c7",
+    "e6b6b42c-2537-4fb4-8a63-b125ed3cfb6d",
+    "7178a038-d33f-4ba8-a327-5d978a3091af",
+    "run-1798845712072-233f8266-9dde-487d-be95-f7273c81c6e4",
+    "run-1798845991100-b84b3a32-2583-45c0-846b-f6fbe6eee5a3",
+    "run-1798846118276-c00d8e7b-e91b-4ace-8f1c-c1fa54282b64"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kyllingkraft, Garam masala, Eplejuicekonsentrat mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2027-01-01T21:28:00.641Z",
-  "statusChangedAt": "2027-01-01T21:36:40.155Z"
+  "statusChangedAt": "2027-01-01T23:28:38.600Z"
 }

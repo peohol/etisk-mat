@@ -181,6 +181,14 @@ gjennomføre hvert steg rolig og uten uventede avbrytelser. Hold øye med dette:
 Spør til slutt: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» og «Har en bruker som aldri har laget denne retten før, fått alle opplysningene som er nødvendige for å lykkes?» Er svaret nei, skriv om. Kontroller samtidig at
 ingenting er diktet opp, og at ingen ingrediens og ingen opplysning som betyr noe, er falt ut.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall. Hele suppen har 788 kcal og 1312 g. Delt på 3: 263 kcal og 437 g suppe, en vanlig tallerken. Med en skive brød på 40 g blir måltidet om lag 360 kcal og 477 g, som er innenfor når måltidet veier minst 450 g (nedre grense 340 kcal). 4 porsjoner ville gitt bare 197 kcal og 328 g, og 2 ville gitt 656 g suppe per person, som er mye. Min egen vurdering før appens tall var også 3, med brød. Kontroll: Min egen vurdering før appens tall var også 3, med brød til. 262 kcal og 437 g suppe er en vanlig tallerken når brød hører til. 4 gir for lite suppe.
+- Uklar/uspesifisert mengde (linje 7): Kilden sier «Salt to taste», og trinnene oppgir ingen mengde. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt to taste» og gir ingen mengde, heller ikke i trinnene.
+- Uklar/uspesifisert mengde (linje 8): Kilden sier «Pepper, to taste», og trinnene oppgir ingen mengde. Regel 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper, to taste» og gir ingen mengde, heller ikke i trinnene.
+- Porsjonen er ikke vurdert: Kilden oppgir ikke antall. 788 kcal og 1312 g i alt gir 262 kcal og 437 g per person med 3 porsjoner. Med 40 g brød blir måltidet om lag 360 kcal og 477 g, over 340 kcal som holder når måltidet veier minst 450 g. 4 porsjoner ville gitt 197 kcal før brødet, og 2 ville gitt 656 g suppe. Suppen har belgvekster og om lag 115 g grønnsaker per person, men er lett, så brød må til. Kilden nevner ikke tilbehør. Min egen vurdering før appens tall var også 3, med brød. Kontroll: Likt min egen vurdering: 3 porsjoner, brød må til, og ingen ekstra grønnsaker. Suppe med brød gir ca. 360 kcal og 477 g, som er nok når måltidet veier over 450 g.
+
 ## Oppskrift: Linsesuppe med bygg og tomat
 Ingredienser (posisjon i klammer):
   [0] 240 ml tørkede brune linser

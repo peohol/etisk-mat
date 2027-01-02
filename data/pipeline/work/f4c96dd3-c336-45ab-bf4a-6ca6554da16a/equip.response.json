@@ -111,7 +111,7 @@
     {
       "id": "fres-lok",
       "kind": "cook",
-      "text": "Varm olivenolje i en stor gryte på middels varme. Fres løken og hvitløken til løken er blank.",
+      "text": "Varm olivenoljen i en stor gryte på middels varme. Fres løken og hvitløken til løken er blank.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 9
