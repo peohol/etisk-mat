@@ -106,7 +106,7 @@
         "displayQuantity": 3,
         "displayUnit": "stk",
         "countedUnit": "skive",
-        "note": "eller en mild, halvfast ost av typen muenster",
+        "note": "i skiver, som hamburgerost, eller mild gulost",
         "optional": false,
         "sourceLines": [
           "3 slices of Provel (a brand of processed cheese product) or Muenster"
@@ -122,13 +122,12 @@
       "grytekluter"
     ],
     "preparationSteps": [],
-    "cookingSteps": [
-      "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
-      "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
-    ],
+    "cookingSteps": [],
     "steps": [
-      "Legg kyllingen i en ildfast form sammen med paprikapulveret, kaffefløten, sitronsaften og smelteosten.",
-      "Stek kyllingen i ovnen på 205 °C til den holder 74 °C i midten."
+      "Sett ovnen på 205 °C.",
+      "Rør sammen kaffefløten, sitronsaften og paprikapulveret i en ildfast form.",
+      "Legg kyllingen og smelteosten i formen. Vask hendene.",
+      "Stek kyllingen i ovnen til den holder 74 °C i midten. Mål med et steketermometer."
     ],
     "structuredSteps": [
       {
@@ -885,7 +884,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2027-01-01T21:31:07.727Z",
-    "updatedAt": "2027-01-02T01:20:58.989Z"
+    "updatedAt": "2027-01-02T13:31:02.947Z"
   },
   "sourceIngredientLines": [
     "2 boneless chicken breasts",

@@ -99,7 +99,7 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [1] Paprikapulver ← «1 tablespoon paprika»
 [2] Kaffefløte ← «4 tablespoons half and half»
 [3] Sitronsaft ← «1 tablespoon lemon juice»
-[4] Smelteost (eller en mild, halvfast ost av typen muenster) ← «3 slices of Provel (a brand of processed cheese product) or Muenster»
+[4] Smelteost (i skiver, som hamburgerost, eller mild gulost) ← «3 slices of Provel (a brand of processed cheese product) or Muenster»
 
 Fremgangsmåten slik leseren ser den:
 1. Sett ovnen på 205 °C.
