@@ -31,6 +31,7 @@ const NOT_A_NAME = new Set(
     "can cans canned tin tins jar jars boks boksen bokser glass ounce ounces gram grams pound pounds " +
     "small medium large whole cooked fresh dried low sodium reduced salt free added about each and the with from " +
     "drained rinsed chopped diced sliced crushed package " +
+    "cup cups tablespoon tablespoons teaspoon teaspoons tbsp tsp pint pints quart quarts kopp kopper " +
     "liten stor store små middels hel hele hermetisk hermetiske ferdig kokt kokte uten med eller fra avrent skylt " +
     "black white red green yellow brown svart svarte hvit hvite rød røde grønn grønne gul gule brun brune"
   ).split(" "),

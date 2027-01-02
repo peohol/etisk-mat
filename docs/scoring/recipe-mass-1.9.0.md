@@ -11,9 +11,9 @@ Gjelder linjer med en oppgitt mengde vann. Koden leser kildens steg og våre egn
 
 | Stegene sier | Vekt |
 |---|---|
-| vannet helles av etter kokingen, eller maten siles | 0 g |
+| vannet helles av etter kokingen, eller maten renner av rett etterpå | 0 g |
 | ingenting om at vannet helles av (suppe, gryte, ris som trekker til seg vannet) | som oppgitt |
-| uklart: noe av vannet brukes videre, kraften siles, eller kilden og våre steg er uenige | ukjent til det er avgjort |
+| uklart: avrenningen kan gjelde vannet, men teksten sier det ikke rett ut, noe av væsken brukes, eller kilden og våre steg er uenige | ukjent til det er avgjort |
 
 Vannet vises fortsatt i ingredienslisten med mengde. Vann til skylling, bløtlegging, avkjøling og tining er ikke
 mengden på linjen.
