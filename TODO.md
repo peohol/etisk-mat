@@ -485,6 +485,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 
+- Miljødata for mat kjøpt i Norge: [utredning](docs/scoring/miljorevisjon/norske-data.md) levert, med tre valg til
+  Peder ([#1146](https://github.com/peohol/etisk-mat/issues/1146)). Ingen tall i appen er endret.
 - Ernæring over tid og bruk av skårene sammen: [forslag 09](docs/scoring/proposals/09-ernaeringsdekning-over-tid.md)
   og regneeksempler levert, og valgene er vedtatt ([ADR 20261227-6v9h](docs/adr/20261227-6v9h-ernaering-over-tid-og-bruk-av-skarene-sammen.md)).
   Bygges i etappe 5 og 6, etter at Peder har evaluert piloten.
