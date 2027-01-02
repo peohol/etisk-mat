@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AttributeProvenance,
@@ -51,6 +54,30 @@ describe("loadPipelineCorpus (disk)", () => {
     for (const recipe of raw.recipes) {
       expect(recipe).toBeTypeOf("object");
       expect(recipe).toHaveProperty("title");
+    }
+  });
+
+  it("regner en ny ingrediens i en tilpasning som brukt, også når den står uendret fra kilden (#1163)", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "korpus-"));
+    try {
+      mkdirSync(path.join(dir, "adaptations"));
+      const adaptation = {
+        sourceUrl: "https://example.org/suppe",
+        changes: [
+          {
+            sourceLines: ["1 cup stock"],
+            lines: [{ ingredientId: "ing-kraft", name: "kraft", quantity: 2, unit: "ss" }],
+            reason: "Kraften finnes i norske butikker.",
+          },
+        ],
+        newIngredients: [{ id: "ing-rodbete", name: "rødbete", category: "grønnsak" }],
+      };
+      writeFileSync(path.join(dir, "adaptations", "suppe.json"), JSON.stringify(adaptation));
+      expect(loadPipelineCorpus(dir).adaptedIngredientIds).toEqual(
+        new Set(["ing-kraft", "ing-rodbete"]),
+      );
+    } finally {
+      rmSync(dir, { recursive: true });
     }
   });
 

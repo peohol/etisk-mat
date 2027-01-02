@@ -9,6 +9,7 @@ import {
   resolveCanonicalIngredientId,
   withReviewableRecipeIngredients,
 } from "./published-ingredients";
+import { loadPipelineCorpus } from "@etisk-mat/repository";
 import { loadPipelineReference } from "./published-recipes";
 import { SEED_BORROW_EXPANSION } from "./ingredient-data-borrow";
 import { aliasesFor } from "./ingredients";
@@ -188,6 +189,12 @@ describe("hull måles også for oppskrifter som venter på vurdering", () => {
     (id) => !catalogueIds.has(id) && !draftIds.has(id),
   );
   const ids = (list: readonly { id: string }[]) => new Set(list.map((item) => item.id));
+
+  it("tar med de samme ingrediensene fra tilpasningene som databasen gjør (#1163)", () => {
+    expect(reference.pendingIngredientIds).toEqual(
+      expect.arrayContaining([...loadPipelineCorpus().adaptedIngredientIds!]),
+    );
+  });
 
   it("beholder hele katalogen og tar med nye korpus-ingredienser uten duplikater", () => {
     const extended = withReviewableRecipeIngredients(

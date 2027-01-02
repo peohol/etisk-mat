@@ -1082,7 +1082,6 @@
     "ing-mvt-erter",
     "ing-mvt-estragon",
     "ing-mvt-feta",
-    "ing-mvt-ghee",
     "ing-mvt-gulost",
     "ing-mvt-gulrot",
     "ing-mvt-gurkemeie",
@@ -1122,7 +1121,6 @@
     "ing-mvt-mynte",
     "ing-mvt-natron",
     "ing-mvt-nellik",
-    "ing-mvt-nepe",
     "ing-mvt-oliven",
     "ing-mvt-olivenolje",
     "ing-mvt-oregano",
@@ -1231,7 +1229,9 @@
     "ing-mvt-smor",
     "ing-mvt-spisskummen",
     "ing-mvt-tomatpure",
+    "ing-rodbete",
     "ing-rodvin",
+    "ing-sennepsfro",
     "ing-sherry",
     "ing-vaniljeekstrakt"
   ],
@@ -1338,19 +1338,6 @@
       ],
       "dishTypes": [
         "salat"
-      ]
-    },
-    "recipe-dal-med-lok-og-gurkemeie": {
-      "meals": [
-        "lunsj",
-        "middag"
-      ],
-      "servingRoles": [
-        "hovedrett",
-        "tilbehor"
-      ],
-      "dishTypes": [
-        "gryterett"
       ]
     },
     "recipe-eggerore": {
@@ -1462,19 +1449,6 @@
       ],
       "servingRoles": [
         "hovedrett"
-      ],
-      "dishTypes": [
-        "suppe"
-      ]
-    },
-    "recipe-gronnsaksuppe": {
-      "meals": [
-        "lunsj",
-        "middag"
-      ],
-      "servingRoles": [
-        "forrett",
-        "smarett"
       ],
       "dishTypes": [
         "suppe"
@@ -2222,39 +2196,6 @@
         "servings": 6
       }
     },
-    "recipe-dal-med-lok-og-gurkemeie": {
-      "source": {
-        "text": "Servings = 4",
-        "servings": 4
-      },
-      "review": {
-        "servings": 3,
-        "reason": "Kildens fire porsjoner er små til en middag. Tre porsjoner med ris ved siden av gir en lett middag.",
-        "certainty": "middels",
-        "weighedAs": [
-          "gryte"
-        ],
-        "cookedGrams": {
-          "low": 440,
-          "high": 510,
-          "basis": "Råvarene med vannet veier ca. 505 g. I trykkoker damper lite bort."
-        },
-        "reference": "portion-reference@1.0.0"
-      },
-      "completeFor": [],
-      "servedWith": [
-        {
-          "side": "ris",
-          "inSource": false,
-          "purpose": "servering"
-        },
-        {
-          "side": "spinat",
-          "inSource": false,
-          "purpose": "ernaering"
-        }
-      ]
-    },
     "recipe-eggerore": {
       "source": {
         "servings": 1
@@ -2568,36 +2509,6 @@
           "inSource": false,
           "purpose": "servering",
           "alternative": true
-        }
-      ]
-    },
-    "recipe-gronnsaksuppe": {
-      "source": {
-        "text": "servings=6–8",
-        "range": {
-          "min": 6,
-          "max": 8
-        }
-      },
-      "review": {
-        "servings": 7,
-        "reason": "Ca. 280 g suppe per person som forrett.",
-        "certainty": "middels",
-        "primaryMeal": "lunsj",
-        "weighedAs": [
-          "suppe"
-        ],
-        "cookedGrams": {
-          "low": 1850,
-          "high": 2100,
-          "basis": "1420 ml vann og ca. 750 g råvarer. 5–15 % koker bort."
-        },
-        "reference": "portion-reference@1.0.0"
-      },
-      "servedWith": [
-        {
-          "side": "brod",
-          "inSource": false
         }
       ]
     },
@@ -4353,79 +4264,6 @@
           "high": 4
         },
         "unattended": false,
-        "flexible": false
-      }
-    ],
-    "recipe-dal-med-lok-og-gurkemeie": [
-      {
-        "text": "Skyll linsene tre ganger, og la dem renne av i en sil.",
-        "after": [],
-        "activeMinutes": {
-          "low": 2,
-          "high": 4
-        },
-        "unattended": false,
-        "flexible": false
-      },
-      {
-        "text": "Skjær løken i terninger på omtrent 1 cm. Mål opp vannet i et målebeger.",
-        "after": [
-          1
-        ],
-        "activeMinutes": {
-          "low": 2,
-          "high": 4
-        },
-        "unattended": false,
-        "flexible": false
-      },
-      {
-        "text": "Smelt ghee i en trykkoker uten lokk. Tilsett løken, og fres den i 3 minutter. Pass på, for varm ghee kan sprute.",
-        "after": [
-          2
-        ],
-        "activeMinutes": {
-          "low": 5,
-          "high": 7
-        },
-        "unattended": false,
-        "flexible": false
-      },
-      {
-        "text": "Rør gurkemeien godt inn i løken. Tilsett linsene, vannet og saltet.",
-        "after": [
-          3,
-          1
-        ],
-        "activeMinutes": {
-          "low": 1,
-          "high": 3
-        },
-        "unattended": false,
-        "flexible": false
-      },
-      {
-        "text": "Legg på lokket, lukk ventilen, og trykkok i 12 minutter.",
-        "after": [
-          4
-        ],
-        "activeMinutes": {
-          "low": 1,
-          "high": 3
-        },
-        "unattended": true,
-        "flexible": false
-      },
-      {
-        "text": "Ta trykkokeren av varmen, og la trykket gå ned av seg selv før du åpner lokket. Server linsene.",
-        "after": [
-          5
-        ],
-        "activeMinutes": {
-          "low": 1,
-          "high": 2
-        },
-        "unattended": true,
         "flexible": false
       }
     ],
@@ -9246,11 +9084,10 @@
       ]
     }
   },
-  "replacedRecipes": {
-    "recipe-gronnsaksuppe-med-kal-og-rodbeter": "gronnsaksuppe",
-    "recipe-tadka-dal-med-rode-linser-og-tomat": "dal-med-lok-og-gurkemeie"
-  },
+  "replacedRecipes": {},
   "withdrawnRecipes": {
+    "recipe-dal-med-lok-og-gurkemeie": "dal-med-lok-og-gurkemeie",
+    "recipe-gronnsaksuppe": "gronnsaksuppe",
     "recipe-osteomelett": "osteomelett",
     "recipe-stekt-ris": "stekt-ris"
   }

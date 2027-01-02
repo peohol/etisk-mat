@@ -1,6 +1,6 @@
 {
   "id": "1246b270-9425-49e4-b7eb-ae94642bb1bb",
-  "status": "published",
+  "status": "rejected",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:vegetable_soup",
@@ -33,5 +33,5 @@
     "run-1798540547102-cec43d03-1e68-4a27-bedb-4053e08ebefd"
   ],
   "discoveredAt": "2026-07-02T21:09:53.215Z",
-  "statusChangedAt": "2026-12-29T10:35:47.372Z"
+  "statusChangedAt": "2027-01-02T19:21:07.216Z"
 }

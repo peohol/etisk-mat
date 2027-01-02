@@ -32,15 +32,17 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] En ny oppskrift kan erstatte en bestemt gammel, uten hull i utvalget.
   - [x] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen ([runbook](docs/runbooks/tilgjengelighet.md)).
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
+  - [x] Fasiten er regnet på nytt for fire retter som har fått byttet en vare (Kunnskap).
   - [x] Vekter fra USDA gjelder også når varen bare låner næring ([#1175](https://github.com/peohol/etisk-mat/issues/1175)),
         og alle ferske urter kan få klimatall etter regelen ([#1176](https://github.com/peohol/etisk-mat/issues/1176)).
   - [x] Varer fra Vinmonopolet regnes som lette å få (Peder 2.1.2027).
   - [x] Blandingsforhold som «1 ss eddik per 2 dl vann» står fast når leseren endrer antall porsjoner.
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
-  - [ ] Laks i rødvin, spagetti med laks og kikertgryte med safran beholder vinen eller sherryen og viser et bytte uten alkohol
-        (Peder 2.1.2027). Kjørt og kontrollert. Gjenstår: «Gjør synlig».
-  - [x] Fasiten er regnet på nytt for fire retter som har fått byttet en vare (Kunnskap).
-  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Oppskriftene er lest inn. Gjenstår: porsjoner, ny kjøring og «Gjør synlig».
+  - [ ] Vin og sherry beholdes i tre retter, med et bytte uten alkohol i stegene (Peder 2.1.2027). Rettene er kjørt og
+        kontrollert. Gjenstår: «Vis alle på nettstedet».
+  - [x] Ny dal og grønnsaksuppe er synlige, og de gamle er arkivert.
+  - [x] Nye ingredienser i en tilpasning kommer i køen også når de står uendret fra kilden
+        ([#1163](https://github.com/peohol/etisk-mat/issues/1163)).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
