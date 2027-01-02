@@ -91,7 +91,7 @@ Alle metodene er målt mot de samme kravene. Her er omregningen til poeng den sa
 | **D** Porsjon | **Antall porsjoner:** opptil 20 poeng | 201 | 0,78 | 28 % |
 | **E** Helt måltid | **Antall porsjoner:** opptil 18 poeng | 217 | 0,81 | 29 % |
 | **F2** Næringsindeks | Antall porsjoner. Teller næring to ganger, for den er også i helseskåren | 311 | 0,77 | 28 % |
-| **Mengde mat** (F, halvt vekt og halvt energi) | Sukker, olje og poteter, men mindre enn C og A | **3** | **0,88** | **32 %** |
+| **Mengde mat** (F, halvt vekt og halvt energi) | Sukker og olje (mer enn A, mye mindre enn C) og poteter (mindre enn A) | **3** | **0,88** | **32 %** |
 
 ¹ Retter med klart lavere belastning både per kilo og per kalori som likevel får dårligst skår, av 2 547 par.
 ² Rangkorrelasjon for 2 000 tilfeldige uker med 600 kcal hver kveld. 1 er perfekt.
@@ -112,7 +112,7 @@ Valget står mellom **kilo** og **mengde mat**:
 | Enkel å forklare | Ja | Litt vanskeligere | Kilo |
 
 **Ingen av dem består alle kravene.** Mengde mat består ikke for kraft, og bryter sukkergrensen i fire retter (høyst 7,2
-poeng). Kraften løses i dataene. Sukker og olje trekker samtidig ned helseskåren, så det lønner seg ikke samlet på samme måte.
+poeng). Kraften løses i dataene. Sukker trekker samtidig ned helseskåren.
 
 Halvt om halvt er et valg, ikke et funn. Med 75 % vekt blir metoden nær dagens, med 25 % følger den ukens belastning litt
 bedre (0,91), men da gir olje og sukker over 5 poeng i 14 og 11 retter.

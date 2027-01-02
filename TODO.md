@@ -25,6 +25,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Nå
 
+- [ ] Tilgjengelighet i norske butikker som krav
+      ([#1147](https://github.com/peohol/etisk-mat/issues/1147), høy). Alle aktive oppskrifter er lest, og
+      rettinger og tilpasninger følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
@@ -493,7 +496,7 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   standardtilbehør for hver del av måltidet og flere godkjente alternativer, og de tolv rettene som trenger det, har fått tilbehør. «Mest for pengene» og «Foreslå middager» sammenligner hele måltider. Tilbehøret vises i kalenderen, handlelista og matlagingen, og kan
   byttes eller fjernes der. Mengde eller andel i skårene vurderes senere i [#1050](https://github.com/peohol/etisk-mat/issues/1050).
 - Revisjon av miljøskåringen ([#1146](https://github.com/peohol/etisk-mat/issues/1146)): [rapport og
-  anbefaling](docs/scoring/miljorevisjon/README.md) levert. Formel, vekter og sammenligningsgrunnlag endres ikke før Peder har
+  anbefaling](docs/scoring/miljorevisjon/README.md) levert. Gjenstår: norske data og Peders valg. Formel, vekter og sammenligningsgrunnlag endres ikke før Peder har
   svart på spørsmålet der.
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
