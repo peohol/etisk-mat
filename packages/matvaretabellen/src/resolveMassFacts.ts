@@ -1,6 +1,7 @@
 import {
   AttributeProvenance,
   EvidenceItem,
+  massValueOf,
   type GramPerPieceBySize,
   type VariantWeight,
 } from "@etisk-mat/domain";
@@ -236,14 +237,14 @@ export function resolveIngredientMassFacts(
 ): ResolvedIngredientMassFacts | undefined {
   const primary = fromPrimarySources(ingredientId, name, retrievedAt);
   const missing = reserveMassFactsFor(name, ingredientId).filter(
-    ({ attribute }) => primary?.[attribute] === undefined,
+    ({ attribute }) => primary === undefined || massValueOf(primary, attribute) === undefined,
   );
   const [first] = missing;
   if (first === undefined)
     return primary && withReserveWeights<ResolvedIngredientMassFacts>(name, primary);
   return withReserveWeights<ResolvedIngredientMassFacts>(name, {
+    // Vektene selv legges inn av `withReserveWeights`.
     ...(primary ?? { source: "usda" as const, matchedFoodName: first.matchedFoodName }),
-    ...Object.fromEntries(missing.map(({ attribute, value }) => [attribute, value])),
     evidence: [...(primary?.evidence ?? []), ...missing.map(({ evidence }) => evidence)],
     attributeProvenance: [
       ...(primary?.attributeProvenance ?? []),

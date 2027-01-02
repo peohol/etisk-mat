@@ -209,6 +209,27 @@ describe("vekter fra USDA når Matvaretabellen mangler dem", () => {
     expect(withReserveWeights("Potet", once)).toBe(once);
   });
 
+  it("gir smelteost vekten av en ferdig skåret skive, men bytter ikke ut en egen", () => {
+    // Tre skiver på 3/4 ounce: 3 × 21 g.
+    const facts = resolveIngredientMassFacts(
+      "ing-smelteost",
+      "Smelteost",
+      "2027-01-02T00:00:00.000Z",
+    )!;
+    expect(3 * facts.gramPerCountedUnit!.skive!).toBe(63);
+    const provenance = facts.attributeProvenance.find(
+      ({ attribute }) => attribute === "gramPerCountedUnit.skive",
+    );
+    expect(provenance).toMatchObject({ value: 21, valueUnit: "g/skive" });
+    expect(facts.evidence.at(-1)!.source.notes).toContain("171290");
+    expect(withReserveWeights("Smelteost", { gramPerCountedUnit: { skive: 17, bit: 5 } })).toEqual({
+      gramPerCountedUnit: { skive: 17, bit: 5 },
+    });
+    expect(withReserveWeights("Smelteost", { gramPerCountedUnit: { bit: 5 } })).toEqual({
+      gramPerCountedUnit: { bit: 5, skive: 21 },
+    });
+  });
+
   it("har kilde med rad, utgave og lavere sikkerhet enn norske tall", () => {
     const facts = resolveIngredientMassFacts("ing-x", "Tomat", "2026-12-31T00:00:00.000Z")!;
     const provenance = facts.attributeProvenance.find((p) => p.attribute === "densityGramPerMl")!;
