@@ -33,7 +33,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   - [x] Register over tilgjengelighet, og kontroll av hele ingredienslinjen tidlig i innhentingen ([runbook](docs/runbooks/tilgjengelighet.md)).
   - [x] Alle aktive oppskrifter er lest (Kunnskap).
   - [ ] Rettinger og tilpasninger av dem følges i [#1148](https://github.com/peohol/etisk-mat/issues/1148).
-  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Gjenstår: innsending, og data for sennepsfrø og rødbete (#1163).
+  - [ ] Ny dal og grønnsaksuppe: tilpasningene er skrevet. Oppskriftene er lest inn. Gjenstår: porsjoner, ny kjøring og «Gjør synlig».
 - [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
       ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
       Felles filtre og kontroll av menyforslag ([#837](https://github.com/peohol/etisk-mat/issues/837)),
@@ -160,7 +160,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
         og skår (#1121, `recipe-mass@1.9.0`). Vekten av et stykke leses når den er et intervall (#1124), og mel uten
         mengde, som fisk vendes i, regnes av det som fester seg (#1125). Hamburgerbrød og andre varer med vekten i en
         lagret rad får standardporsjon (#1136). Timiankvister og safrantråder vises uten å telle i skårene, og
-        kokebanan og svarte bønner ved siden av retten får 50 g per person (#1140).
+        kokebanan og svarte bønner ved siden av retten får 50 g per person (#1140). Testene av måltider og porsjoner
+        bruker rettene leserne ser, ikke nye versjoner som venter på «Gjør synlig» (#1147).
 - [x] Kikertgryten har fått tiden «5–10 minutter» tilbake ([#862](https://github.com/peohol/etisk-mat/issues/862)).
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),

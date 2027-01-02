@@ -7,7 +7,9 @@ import {
   FasitWelfareBasis,
   canonicalizeDataBorrows,
   type EvidenceItem,
+  type FasitSiteRecipe,
   type Recipe,
+  type RecipeIngredient,
 } from "@etisk-mat/domain";
 import { FasitIngredientBasis, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { activePrices } from "@/data/active-prices";
@@ -101,25 +103,38 @@ const LIVE_CATALOG = fileURLToPath(
 /** Slettet fra nettstedet av en administrator (`recipe_admin_state`), men står fortsatt i katalogen. */
 const DELETED_ON_SITE: ReadonlySet<string> = new Set(["recipe-speilegg"]);
 
-/** Rettene leseren ser på nettstedet, med redaktørendringene som er eksportert. */
+/**
+ * Linjene leseren får, med fil-id-er. `gramPerServing` er ikke med i eksporten, og følger med fra fila når linjen
+ * gjelder samme ingrediens.
+ */
+function siteLines(site: FasitSiteRecipe, file: Recipe): RecipeIngredient[] {
+  return site.ingredients.map((line, index) => {
+    const ingredientId = canonicalIngredientId(line.ingredientId);
+    const own = file.ingredients[index];
+    return {
+      ...(own?.ingredientId === ingredientId && own.gramPerServing !== undefined
+        ? { gramPerServing: own.gramPerServing }
+        : {}),
+      ...line,
+      ingredientId,
+    };
+  });
+}
+
+/**
+ * Rettene leseren ser på nettstedet. Porsjoner og linjer kommer fra eksporten når retten er med der: en ny kjøring
+ * kan ha byttet varer i fila før den nye versjonen er gjort synlig. Andre retter leses fra fila.
+ */
 export function committedSiteRecipes(): Recipe[] {
   const { recipeIds } = JSON.parse(readFileSync(LIVE_CATALOG, "utf8")) as { recipeIds: string[] };
   const live = new Set(recipeIds.filter((id) => !DELETED_ON_SITE.has(id)));
-  const editedBySlug = new Map(
-    siteRecipes.filter(({ editorOverride }) => editorOverride).map((site) => [site.slug, site]),
-  );
+  const siteBySlug = new Map(siteRecipes.map((site) => [site.slug, site]));
   return corpus
     .filter(({ id }) => live.has(id))
     .map((recipe) => {
-      const edited = editedBySlug.get(recipe.slug);
-      return edited
-        ? {
-            ...recipe,
-            ingredients: edited.ingredients.map((line) => ({
-              ...line,
-              ingredientId: canonicalIngredientId(line.ingredientId),
-            })),
-          }
+      const site = siteBySlug.get(recipe.slug);
+      return site
+        ? { ...recipe, servings: site.servings, ingredients: siteLines(site, recipe) }
         : recipe;
     });
 }

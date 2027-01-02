@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "@etisk-mat/domain";
 import { FASIT_DIR, committedRecipeView, committedSiteRecipes } from "@/lib/committed-basis";
 import type { IngredientContribution } from "@/lib/recipe-data";
+import { PER_SERVING_DISPLAY_ROUNDING } from "@/lib/recipe-fasit";
 
 /**
  * Uavhengig fasit for hele måltider (docs/scoring/fasit/hele-maltider/README.md): retten med standardtilbehøret, regnet for
@@ -20,6 +21,9 @@ const fasit = JSON.parse(readFileSync(`${FASIT_DIR}hele-maltider/hele-maltider.j
   welfareTolerance: number;
   meals: FasitMeal[];
 };
+/** Prisen vises avrundet til 0,1 kr, som i fasiten for hver rett. */
+const displayRounding = (measure: (typeof MEASURES)[number]): number =>
+  measure === "nok" ? (PER_SERVING_DISPLAY_ROUNDING.nok ?? 0) : 0;
 const recipes = new Map(committedSiteRecipes().map((recipe) => [recipe.slug, recipe]));
 
 describe("uavhengig fasit for hele måltider", () => {
@@ -56,7 +60,9 @@ describe("uavhengig fasit for hele måltider", () => {
       for (const measure of MEASURES) {
         const { value, calculation } = perServing[measure];
         const allowed =
-          measure === "welfare" ? fasit.welfareTolerance : value * fasit.tolerance.relative;
+          measure === "welfare"
+            ? fasit.welfareTolerance
+            : Math.max(value * fasit.tolerance.relative, displayRounding(measure));
         expect(
           Math.abs(actual[measure] - value),
           `${measure}: ${actual[measure]} mot ${calculation}`,
